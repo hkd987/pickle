@@ -36,7 +36,7 @@ Feature: The project's pickle.json
         | true |
 
   @id:config-keys
-  Rule: pickle.json may hold only the keys $schema, schemaVersion, name, kind, features, shape, profile, settings, subjectWords and build; every other key is a problem with the message the key and ": unknown key", in the order of its keys; $schema may hold anything
+  Rule: pickle.json may hold only the keys $schema, schemaVersion, name, kind, features, shape, profile, adapters, settings, subjectWords and build; every other key is a problem with the message the key and ": unknown key", in the order of its keys; $schema may hold anything
 
     Scenario Outline: refusing unknown keys
       When pickle.json holds:
@@ -254,6 +254,48 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": {"source": "builtin:bun-service"}} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": null} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out", "profile.source: must be \"builtin:<name>\" or \"path:<folder>\""] |
 
+  @id:config-adapters
+  Rule: pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message "adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"; a service may list any of them, and a library whose adapters list at least one is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out'
+
+    Scenario Outline: reading adapters
+      When pickle.json holds:
+        """
+        <config>
+        """
+      Then the config's "adapters" is:
+        """
+        <adapters>
+        """
+
+      Examples:
+        | config | adapters |
+        | {"schemaVersion": 1, "name": "shop"} | [] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": []} | [] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger"]} | ["logger"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["secrets", "auth", "logger"]} | ["secrets", "auth", "logger"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": []} | [] |
+
+    Scenario Outline: refusing adapters
+      When pickle.json holds:
+        """
+        <config>
+        """
+      Then pickle.json is refused with:
+        """
+        <problems>
+        """
+
+      Examples:
+        | config | problems |
+        | {"schemaVersion": 1, "name": "shop", "adapters": "logger"} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": null} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": {"logger": true}} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["store"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["Logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", 1]} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", "auth", "logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["logger"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
+
   @id:config-settings
   Rule: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting whose value is not text is a problem with the message "settings.", its name, and ": must be a string"; the settings whose values are text are kept in order, each as its name and its value
 
@@ -402,16 +444,16 @@ Feature: The project's pickle.json
         | {"repairRetries": 11, "speed": 2} | ["build.speed: unknown key", "build.repairRetries: must be an integer from 0 to 10"] |
 
   @id:config-problems
-  Rule: pickle.json's problems come in this order: its keys', its schemaVersion's, its name's, its features', its shape's, its kind's, its settings', its subjectWords', its profile's and its build's; pickle.json with any problem is refused with all of them
+  Rule: pickle.json's problems come in this order: its keys', its schemaVersion's, its name's, its features', its shape's, its kind's, its settings', its subjectWords', its profile's, its adapters' and its build's; pickle.json with any problem is refused with all of them
 
     Scenario: refusing pickle.json with every problem
       When pickle.json holds:
         """
-        {"schemaVersion": 2, "name": "Bad Name", "features": [], "shape": "", "extra": true, "profile": {"source": "npm:acme", "other": 1}, "settings": {"a": 1}, "subjectWords": ["money"], "build": {"repairRetries": 99, "model": "", "targets": ["amiga"], "unknown": 1}}
+        {"schemaVersion": 2, "name": "Bad Name", "features": [], "shape": "", "extra": true, "profile": {"source": "npm:acme", "other": 1}, "adapters": ["vault"], "settings": {"a": 1}, "subjectWords": ["money"], "build": {"repairRetries": 99, "model": "", "targets": ["amiga"], "unknown": 1}}
         """
       Then pickle.json is refused with:
         """
-        ["extra: unknown key", "schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "features: must list one or more globs", "shape: must be the path of the shape file", "settings.a: must be a string", "subjectWords: must list technology words in lower case, from: json, yaml, status code", "profile.other: unknown key", "profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:", "build.unknown: unknown key", "build.repairRetries: must be an integer from 0 to 10", "build.model: must be a non-empty string", "build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64"]
+        ["extra: unknown key", "schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "features: must list one or more globs", "shape: must be the path of the shape file", "settings.a: must be a string", "subjectWords: must list technology words in lower case, from: json, yaml, status code", "profile.other: unknown key", "profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:", "adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets", "build.unknown: unknown key", "build.repairRetries: must be an integer from 0 to 10", "build.model: must be a non-empty string", "build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64"]
         """
 
     Scenario: refusing a library with a profile and other problems
@@ -425,7 +467,7 @@ Feature: The project's pickle.json
         """
 
   @id:config-read
-  Rule: pickle.json with no problems is read as its schemaVersion, name, kind, features, shape, profile, settings, subjectWords and build
+  Rule: pickle.json with no problems is read as its schemaVersion, name, kind, features, shape, profile, adapters, settings, subjectWords and build
 
     Scenario: reading the least pickle.json
       When pickle.json holds:
@@ -434,17 +476,17 @@ Feature: The project's pickle.json
         """
       Then the config is:
         """
-        {"schemaVersion": 1, "name": "shop", "kind": "service", "features": ["features/**/*.feature"], "shape": "shape.yaml", "profile": {"kind": "builtin", "name": "bun-service"}, "settings": [], "subjectWords": [], "build": {"repairRetries": 3, "model": "sonnet", "testModel": "sonnet", "propertyRuns": 200, "targets": ["bun-linux-x64"]}}
+        {"schemaVersion": 1, "name": "shop", "kind": "service", "features": ["features/**/*.feature"], "shape": "shape.yaml", "profile": {"kind": "builtin", "name": "bun-service"}, "adapters": [], "settings": [], "subjectWords": [], "build": {"repairRetries": 3, "model": "sonnet", "testModel": "sonnet", "propertyRuns": 200, "targets": ["bun-linux-x64"]}}
         """
 
     Scenario: reading every key
       When pickle.json holds:
         """
-        {"$schema": "./pickle.schema.json", "schemaVersion": 1, "name": "shop", "kind": "service", "features": ["specs/*.feature"], "shape": "model.yaml", "profile": {"source": "path:profiles/acme"}, "settings": {"region": "eu"}, "subjectWords": ["json", "status code"], "build": {"repairRetries": 1, "model": "a", "testModel": "b", "propertyRuns": 50, "targets": ["bun-linux-arm64"]}}
+        {"$schema": "./pickle.schema.json", "schemaVersion": 1, "name": "shop", "kind": "service", "features": ["specs/*.feature"], "shape": "model.yaml", "profile": {"source": "path:profiles/acme"}, "adapters": ["logger", "auth"], "settings": {"region": "eu"}, "subjectWords": ["json", "status code"], "build": {"repairRetries": 1, "model": "a", "testModel": "b", "propertyRuns": 50, "targets": ["bun-linux-arm64"]}}
         """
       Then the config is:
         """
-        {"schemaVersion": 1, "name": "shop", "kind": "service", "features": ["specs/*.feature"], "shape": "model.yaml", "profile": {"kind": "path", "path": "profiles/acme"}, "settings": [{"name": "region", "value": "eu"}], "subjectWords": ["json", "status code"], "build": {"repairRetries": 1, "model": "a", "testModel": "b", "propertyRuns": 50, "targets": ["bun-linux-arm64"]}}
+        {"schemaVersion": 1, "name": "shop", "kind": "service", "features": ["specs/*.feature"], "shape": "model.yaml", "profile": {"kind": "path", "path": "profiles/acme"}, "adapters": ["logger", "auth"], "settings": [{"name": "region", "value": "eu"}], "subjectWords": ["json", "status code"], "build": {"repairRetries": 1, "model": "a", "testModel": "b", "propertyRuns": 50, "targets": ["bun-linux-arm64"]}}
         """
 
     Scenario: reading a library
@@ -454,5 +496,5 @@ Feature: The project's pickle.json
         """
       Then the config is:
         """
-        {"schemaVersion": 1, "name": "names", "kind": "library", "features": ["features/**/*.feature"], "shape": "shape.yaml", "profile": {"kind": "builtin", "name": "bun-service"}, "settings": [], "subjectWords": ["json"], "build": {"repairRetries": 3, "model": "sonnet", "testModel": "sonnet", "propertyRuns": 200, "targets": ["bun-linux-x64"]}}
+        {"schemaVersion": 1, "name": "names", "kind": "library", "features": ["features/**/*.feature"], "shape": "shape.yaml", "profile": {"kind": "builtin", "name": "bun-service"}, "adapters": [], "settings": [], "subjectWords": ["json"], "build": {"repairRetries": 3, "model": "sonnet", "testModel": "sonnet", "propertyRuns": 200, "targets": ["bun-linux-x64"]}}
         """

@@ -69,6 +69,11 @@ build.
 | `no-finite-value`        | a type that always contains itself; make a field optional or a list, or give the union a variant without it |
 | `bad-public`             | `public` that is not a list of names                                            |
 | `unknown-public`         | `public` naming no entity or operation                                          |
+| `bad-owned`              | `owned` that is not a list of names                                             |
+| `unknown-owned`          | `owned` naming no entity                                                        |
+| `owned-public`           | an owned entity that needs no sign-in, or a public operation on one             |
+| `owner-field`            | a field named `owner` on an owned entity                                        |
+| `job-ownership`          | a job that reads owned records and stores records that are not, or the reverse  |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

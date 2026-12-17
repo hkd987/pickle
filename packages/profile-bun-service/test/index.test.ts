@@ -1,7 +1,7 @@
 import { describe, expect, spyOn, test } from 'bun:test';
-import type { Clock } from '@pickle/runtime';
+import type { Adapters, Clock, LogFields, Logger, Secrets } from '@pickle/runtime';
 import { PORT_CONTRACT_VERSION } from '@pickle/runtime';
-import { PROFILE, cryptoRandom, envSecrets, jsonLogger, sqliteStore, systemClock, tokenAuth } from '../src/index.ts';
+import { PROFILE, bindPorts, cryptoRandom, envSecrets, jsonLogger, sqliteStore, systemClock, tokenAuth } from '../src/index.ts';
 
 function parseLine(line: string | undefined): unknown {
   return JSON.parse(line ?? 'null');
@@ -99,5 +99,65 @@ describe('process stderr logging', () => {
     } finally {
       write.mockRestore();
     }
+  });
+});
+
+describe("a project's own adapters", () => {
+  const settings = { PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: 'https://id.example.test', PICKLE_AUTH_AUDIENCE: 'shop' } as const;
+
+  function recordingLogger(): { readonly logger: Logger; readonly lines: string[] } {
+    const lines: string[] = [];
+    const log = (level: string) => (event: string, fields?: LogFields) => {
+      lines.push(`${level} ${event} ${JSON.stringify(fields ?? {})}`);
+    };
+    return { logger: { info: log('info'), warn: log('warn'), error: log('error') }, lines };
+  }
+
+  test("a project's logger replaces the profile's, and the profile's sign-in logs to it", async () => {
+    const own = recordingLogger();
+    const given: Adapters[] = [];
+    const adapters = bindPorts(settings, {
+      logger: (got, bound) => {
+        expect(got).toBe(settings);
+        given.push(bound);
+        return own.logger;
+      },
+    });
+    expect(adapters.logger).toBe(own.logger);
+    expect(given.map((bound) => bound.logger)).not.toContain(own.logger);
+    expect(await adapters.auth.authenticate('Bearer not-a-token')).toBeUndefined();
+    expect(own.lines).toEqual(['info sign-in-refused {"reason":"malformed"}']);
+    await adapters.store.close();
+  });
+
+  test('secrets are given the project logger, and sign-in the project logger and secrets', async () => {
+    const own = recordingLogger();
+    const secrets: Secrets = { get: (name) => (name === 'VAULT' ? 'opened' : undefined) };
+    const seen: string[] = [];
+    const adapters = bindPorts(settings, {
+      auth: (_got, bound) => {
+        seen.push(`auth sees ${bound.logger === own.logger ? 'own' : 'profile'} logger and ${String(bound.secrets.get('VAULT'))}`);
+        return { authenticate: (header) => Promise.resolve(header === 'Bearer letmein' ? { subject: 'sam' } : undefined) };
+      },
+      secrets: (_got, bound) => {
+        seen.push(`secrets sees ${bound.logger === own.logger ? 'own' : 'profile'} logger`);
+        return secrets;
+      },
+      logger: () => own.logger,
+    });
+    expect(seen).toEqual(['secrets sees own logger', 'auth sees own logger and opened']);
+    expect(adapters.secrets).toBe(secrets);
+    expect(await adapters.auth.authenticate('Bearer letmein')).toEqual({ subject: 'sam' });
+    await adapters.store.close();
+  });
+
+  test('a port the project leaves to the profile keeps its adapter', async () => {
+    const plain = bindPorts(settings);
+    const own = bindPorts(settings, { secrets: () => ({ get: () => 'x' }) });
+    expect(own.secrets.get('PICKLE_AUTH_AUDIENCE')).toBe('x');
+    expect(plain.secrets.get('PICKLE_AUTH_AUDIENCE')).toBe('shop');
+    expect(await own.auth.authenticate(undefined)).toBeUndefined();
+    await plain.store.close();
+    await own.store.close();
   });
 });

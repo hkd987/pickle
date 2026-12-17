@@ -16,12 +16,18 @@ export interface LibraryFiles {
   readonly profile: ReadonlyMap<string, string>;
 }
 
-/** Writes the app to the build folder: generated files, then the copied runtime and profile. */
+/**
+ * Writes the app to the build folder: generated files, the project's own adapter modules in
+ * src/adapters, then the copied runtime and profile.
+ */
 export async function writeApp(session: Session, files: readonly GeneratedFile[], library: LibraryFiles): Promise<void> {
   const { fs } = session.ports;
   await fs.removeOwned(session.layout.app);
   for (const file of files) {
     await fs.writeText(joinPath([session.layout.app, file.path]), file.content);
+  }
+  for (const [path, content] of session.project.adapters) {
+    await fs.writeText(joinPath([session.layout.app, 'src/adapters', path]), content);
   }
   for (const [path, content] of library.runtime) {
     await fs.writeText(joinPath([session.layout.app, 'lib/runtime', path]), content);

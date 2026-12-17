@@ -1,0 +1,11 @@
+{
+  "key": "ea8b7b570a6e73868546c0bde81904c629182f9f00de708121599c5c621b83e9",
+  "restated": "For any call to read owned, the rule's scenarios must pass.",
+  "rule": "job-ownership",
+  "text": "A job that stores new records (into) must store an owned entity when the entity it reads (each) is owned, and an entity that is not owned when it is not; otherwise it is a job-ownership problem with the message \"jobs.\", its name, \" reads \", the entity it reads, \" and stores \", the entity it stores, \"; both must be owned, or neither.\"; a job that stores no new records may read any entity",
+  "tree": {
+    "assumes": [],
+    "operation": "readOwned",
+    "rule": "job-ownership"
+  }
+}

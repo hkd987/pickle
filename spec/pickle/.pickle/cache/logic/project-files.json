@@ -1,6 +1,6 @@
 {
-  "body": "const isLibrary = kind === 'library';\nconst contract: T.Json = isLibrary ? libraryContractJson(name, shape) : contractJson(name, shape);\nconst architecture: string = isLibrary ? libraryArchitectureFile() : architectureFile();\nconst files: readonly T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'contract-json' }),\n    content: prettyJson(contract),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'contract-md' }),\n    content: contractText(kind, name, shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'tsconfig' }),\n    content: tsconfigFile(),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'architecture' }),\n    content: architecture,\n    origin: 'template',\n  },\n];\nreturn files;",
-  "key": "1a7fb2bc47eaf840c15535da7417964304deb097df028ff2e9e6b6ec3fb53539",
+  "body": "const json = kind === 'library' ? libraryContractJson(name, shape) : contractJson(name, shape);\nconst architecture = kind === 'library' ? libraryArchitectureFile() : architectureFile();\nreturn [\n  { path: filePath({ kind: 'contract-json' }), content: prettyJson(json), origin: 'template' },\n  { path: filePath({ kind: 'contract-md' }), content: contractText(kind, name, shape), origin: 'template' },\n  { path: filePath({ kind: 'tsconfig' }), content: tsconfigFile(), origin: 'template' },\n  { path: filePath({ kind: 'architecture' }), content: architecture, origin: 'template' },\n];",
+  "key": "7e28fd68e18fd988f6848eedbbd359fedc93fdefb23c5c08b854625480c30c54",
   "operation": "projectFiles",
   "rules": [
     "project-files"

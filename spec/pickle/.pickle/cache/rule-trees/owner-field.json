@@ -1,0 +1,11 @@
+{
+  "key": "0f3ba01c9114bb593e7822b749af10b302f258ed8b67a020e2c5fe1af8e88253",
+  "restated": "For any call to read owned, the rule's scenarios must pass.",
+  "rule": "owner-field",
+  "text": "An owned entity with a field named owner is an owner-field problem with the message \"Entity \", its name, ' is owned, so pickle stores its owner itself; rename its field \"owner\".'; an entity that is not owned may have a field named owner",
+  "tree": {
+    "assumes": [],
+    "operation": "readOwned",
+    "rule": "owner-field"
+  }
+}

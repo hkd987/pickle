@@ -1,6 +1,6 @@
 {
   "body": "const lines: string[] = [\n  \"{\",\n  \"  method: 'POST',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"',\",\n  \"  policy: \" + routePolicy(entity.access) + \",\",\n  \"  handle: async (request) => {\",\n  \"    const problems: string[] = [];\",\n  \"    const fields = decode\" + pascalCase(entity.name) + \"Create(request.body, problems);\",\n  \"    if (fields === undefined) {\",\n  \"      return invalid(problems);\",\n  \"    }\",\n  \"    const id = await ports.store.insert(TABLE, \" + entityParam(entity.name) + \"Row(fields));\",\n  \"    return reply(201, { ...fields, id });\",\n  \"  },\",\n  \"}\",\n];\nreturn lines.join(\"\\n\");",
-  "key": "8aa8ee9874022bcb0ad4db009509aac8951ee2d1fb8b2ea65c649319264793a9",
+  "key": "87aa69365803e1cd50dc518792b1ebab341bc85019283906ac7832df285e80d6",
   "operation": "createRouteCode",
   "rules": [
     "create-route-code"

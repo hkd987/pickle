@@ -6,8 +6,8 @@ Feature: The generated app's own files
 
   Shapes are written as JSON. Unless a scenario says otherwise, the shape has the machines
   CartStatus, starting in open, and Light, starting in off; and the entities Cart, which has a
-  field of each kind, LineItem, whose power field names a machine the shape does not have, and Box,
-  which has no fields.
+  field of each kind and whose records belong to the user who created them, LineItem, whose power
+  field names a machine the shape does not have, and Box, which has no fields.
 
   Background:
     Given this shape:
@@ -17,7 +17,7 @@ Feature: The generated app's own files
         {"name": "Light", "states": ["off", "on"], "initial": "off", "transitions": [], "requires": []}
        ],
        "entities": [
-        {"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "note", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "frozen", "type": {"kind": "scalar", "scalar": "bool"}}, {"name": "count", "type": {"kind": "scalar", "scalar": "int"}}], "access": "authenticated"},
+        {"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "note", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "frozen", "type": {"kind": "scalar", "scalar": "bool"}}, {"name": "count", "type": {"kind": "scalar", "scalar": "int"}}], "access": "authenticated", "owned": true},
         {"name": "LineItem", "fields": [{"name": "glow", "type": {"kind": "machine", "machine": "Light"}}, {"name": "power", "type": {"kind": "machine", "machine": "Ghost"}}], "access": "public"},
         {"name": "Box", "fields": [], "access": "public"}
        ],
@@ -25,7 +25,7 @@ Feature: The generated app's own files
       """
 
   @id:schema-file
-  Rule: A service's schema file is the header of a file generated from "the shape file", an empty line, "import type { TableSpec } from '@pickle/runtime';", an empty line, "export const tables: readonly TableSpec[] = [", the lines of each entity's table, in order, "];" and an empty line, each line followed by a line break; an entity's table is "  {", then "    name: " and its table name quoted and ",", then "    columns: [", then for each of its fields "      { name: ", the field's name quoted, ", kind: '", its column kind, "', initial: ", its initial value and " },", then "    ]," and "  },"
+  Rule: A service's schema file is the header of a file generated from "the shape file", an empty line, "import type { TableSpec } from '@pickle/runtime';", an empty line, "export const tables: readonly TableSpec[] = [", the lines of each entity's table, in order, "];" and an empty line, each line followed by a line break; an entity's table is "  {", then "    name: " and its table name quoted and ",", then "    columns: [", then for each of its fields "      { name: ", the field's name quoted, ", kind: '", its column kind, "', initial: ", its initial value and " },", then "    ],", then "    owned: true," when the entity is owned, and "  },"
 
     Scenario: a service's schema file
       When the schema file is written
@@ -45,6 +45,7 @@ Feature: The generated app's own files
               { name: 'frozen', kind: 'integer', initial: 0 },
               { name: 'count', kind: 'integer', initial: 0 },
             ],
+            owned: true,
           },
           {
             name: 'line_item',
@@ -73,7 +74,7 @@ Feature: The generated app's own files
         """
 
   @id:main-file
-  Rule: A service's main file is the header of a file generated from "pickle.json", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break
+  Rule: A service's main file is the header of a file generated from "pickle.json", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break; when the project binds ports itself, the main file imports each, in the order auth, logger, secrets, with the line "import { ", the port, " } from './adapters/", the port, ".ts';", after the profile's import, and hands them to the profile with the line "  own: { ", those ports in that order joined by a comma and a space, and " },", after "  bind: bindPorts,"
 
     Scenario Outline: a service's main file
       When the main file of the service "<name>" at version "<version>" is written
@@ -106,6 +107,66 @@ Feature: The generated app's own files
         | name | version     | quoted name | quoted version |
         | shop | 1.2.0       | 'shop'      | '1.2.0'        |
         | cart | 0.0.0+abc12 | 'cart'      | '0.0.0+abc12'  |
+
+    Scenario: a service that binds its own logger
+      When the main file of the service "shop" at version "1.0.0", which binds its logger itself, is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from pickle.json. Do not edit: change pickle.json instead.
+
+        import { runMain } from '@pickle/runtime';
+        import { bindPorts } from '@pickle/profile';
+        import { logger } from './adapters/logger.ts';
+        import { commands, jobs, routes } from './http/routes.ts';
+        import { tables } from './schema.ts';
+
+        process.exitCode = await runMain({
+          name: 'shop',
+          version: '1.0.0',
+          argv: process.argv.slice(2),
+          settings: process.env,
+          bind: bindPorts,
+          own: { logger },
+          routes,
+          commands,
+          tables,
+          jobs,
+          out: (text) => {
+            process.stdout.write(text);
+          },
+        });
+        """
+
+    Scenario: a service that binds every port it may
+      When the main file of the service "shop" at version "1.0.0", which binds its secrets, its sign-in and its logger itself, is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from pickle.json. Do not edit: change pickle.json instead.
+
+        import { runMain } from '@pickle/runtime';
+        import { bindPorts } from '@pickle/profile';
+        import { auth } from './adapters/auth.ts';
+        import { logger } from './adapters/logger.ts';
+        import { secrets } from './adapters/secrets.ts';
+        import { commands, jobs, routes } from './http/routes.ts';
+        import { tables } from './schema.ts';
+
+        process.exitCode = await runMain({
+          name: 'shop',
+          version: '1.0.0',
+          argv: process.argv.slice(2),
+          settings: process.env,
+          bind: bindPorts,
+          own: { auth, logger, secrets },
+          routes,
+          commands,
+          tables,
+          jobs,
+          out: (text) => {
+            process.stdout.write(text);
+          },
+        });
+        """
 
   @id:compiler-settings
   Rule: An app's compiler settings file is an object with "compilerOptions", the settings shown below, and "include", the folders "src", "lib" and "test", written as pretty JSON

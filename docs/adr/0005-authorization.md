@@ -47,7 +47,11 @@ owned: [Todo, Digest, Notice]
 - A signed-in caller sees and changes only their own records. Another owner's record answers 404,
   exactly like a record that does not exist, so a record's existence does not leak. A list shows
   only the caller's records.
-- An owned entity cannot be in `public`: there would be no owner.
+- An owned entity cannot be in `public`, and neither can an operation on one: a caller who has not
+  signed in owns no records.
+- `owned` lists entities only, each a declared one. pickle reports what is wrong with it in plain
+  words, with the codes `bad-owned`, `unknown-owned`, `owned-public`, `owner-field` and
+  `job-ownership` (features/ownership.feature in spec/pickle).
 
 **On Postgres, row-level security does the enforcing, not the generated code.** `migrate` turns on
 row-level security for each owned table, forced so that it applies to the table's owner too, with

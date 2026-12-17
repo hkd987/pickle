@@ -1,6 +1,6 @@
 {
-  "body": "const lines: string[] = [];\nconst trees = task.rules.map((r) => r.tree);\nconst isFunction = task.operation.kind === 'function';\nlet n = 0;\nfor (const check of task.rules) {\n  n += 1;\n  lines.push(`${n}. ${check.rule.id}: ${check.rule.text}`);\n  for (const a of check.rule.assumes) {\n    lines.push(`   Assumes: ${a}`);\n  }\n  const checked = treeAsChecked(check.tree, trees, task.shape);\n  lines.push(`   Checked as: ${restate(checked, task.shape)}`);\n  lines.push(\n    isFunction\n      ? '   Examples, run by calling the function directly:'\n      : '   Examples, run end to end through the service:'\n  );\n  for (const l of scenarioLines(check.rule, '     ')) {\n    lines.push(l);\n  }\n}\nreturn lines;",
-  "key": "13ea3ee2d02ebc964e531ab622540a19d97b132427e9188c26658407bb3a0340",
+  "body": "const trees: readonly T.RuleTree[] = task.rules.map((check) => check.tree);\nconst examplesLine =\n  task.operation.kind === 'function'\n    ? '   Examples, run by calling the function directly:'\n    : '   Examples, run end to end through the service:';\nconst lines: string[] = [];\nlet index = 0;\nfor (const check of task.rules) {\n  index += 1;\n  lines.push(index + '. ' + check.rule.id + ': ' + check.rule.text);\n  for (const assumption of check.rule.assumes) {\n    lines.push('   Assumes: ' + assumption);\n  }\n  const checked = treeAsChecked(check.tree, trees, task.shape);\n  lines.push('   Checked as: ' + restate(checked, task.shape));\n  lines.push(examplesLine);\n  for (const line of scenarioLines(check.rule, '     ')) {\n    lines.push(line);\n  }\n}\nreturn lines;",
+  "key": "9dc4feaee263fc18e3d6cd31bb52dcded2c226fd34d7901b1b2101ac5bc97bd8",
   "operation": "logicRuleLines",
   "rules": [
     "logic-rule-lines"

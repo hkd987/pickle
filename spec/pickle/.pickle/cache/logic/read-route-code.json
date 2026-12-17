@@ -1,6 +1,6 @@
 {
-  "body": "const loadLines = loadRowLines(entity).map((line) => '    ' + line);\nconst param = entityParam(entity.name);\nconst lines: string[] = [\n  '{',\n  \"  method: 'GET',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"/:id',\",\n  '  policy: ' + routePolicy(entity.access) + ',',\n  '  handle: async (request) => {',\n  '    const problems: string[] = [];',\n  '    const id = readId(request.params, problems);',\n  '    if (id === undefined) {',\n  '      return invalid(problems);',\n  '    }',\n  '    const tx = ports.store;',\n  ...loadLines,\n  '    return reply(200, ' + param + ');',\n  '  },',\n  '}',\n];\nreturn lines.join('\\n');",
-  "key": "4b133d1b1367ec113b54d56f329f609eb9e64cb4e8fee20cdf372c5ef146dfae",
+  "body": "const lines: string[] = [\n  \"{\",\n  \"  method: 'GET',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"/:id',\",\n  \"  policy: \" + routePolicy(entity.access) + \",\",\n  \"  handle: async (request) => {\",\n  \"    const problems: string[] = [];\",\n  \"    const id = readId(request.params, problems);\",\n  \"    if (id === undefined) {\",\n  \"      return invalid(problems);\",\n  \"    }\",\n  \"    const tx = ports.store;\",\n];\nfor (const line of loadRowLines(entity)) {\n  lines.push(\"    \" + line);\n}\nlines.push(\"    return reply(200, \" + entityParam(entity.name) + \");\");\nlines.push(\"  },\");\nlines.push(\"}\");\nreturn lines.join(\"\\n\");",
+  "key": "8455de03c361227f380847b380f4b0c1bb0b8bc7df4da3af8ed18ba9a41df6af",
   "operation": "readRouteCode",
   "rules": [
     "read-route-code"

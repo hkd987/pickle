@@ -129,3 +129,52 @@ describe('what the compiler cannot decide alone', () => {
     expect(f.calls.some((c) => c.purpose === 'steps')).toBe(false);
   });
 });
+
+describe("a project's own adapters (docs/adr/0008-adapters-a-project-plugs-in.md)", () => {
+  const LOGGER = "export function logger() {\n  return { info: () => {}, warn: () => {}, error: () => {} };\n}\n";
+
+  function withAdapters(adapters: readonly string[] | undefined, modules: Readonly<Record<string, string>>): Map<string, string> {
+    const files = projectFiles({ schemaVersion: 1, name: 'cart-discounts', build: { repairRetries: 2 }, ...(adapters === undefined ? {} : { adapters: [...adapters] }) });
+    for (const [path, content] of Object.entries(modules)) {
+      files.set(`${ROOT}/adapters/${path}`, content);
+    }
+    return files;
+  }
+
+  test('pickle.json naming a port loads every file of the adapters folder, by its path in it', async () => {
+    const loaded = await loadProject(ROOT, fakes(withAdapters(['logger'], { 'logger.ts': LOGGER, 'lib/fields.ts': 'export const service = "shop";\n' })).ports);
+    expect(loaded.problems).toEqual([]);
+    expect([...(loaded.project?.adapters ?? [])]).toEqual([
+      ['lib/fields.ts', 'export const service = "shop";\n'],
+      ['logger.ts', LOGGER],
+    ]);
+  });
+
+  test('a port named without its module is refused, each one', async () => {
+    const loaded = await loadProject(ROOT, fakes(withAdapters(['logger', 'auth', 'secrets'], { 'logger.ts': LOGGER })).ports);
+    expect(loaded.project).toBeUndefined();
+    expect(loaded.problems.map((p) => [p.code, p.message])).toEqual([
+      ['no-adapter', 'pickle.json says the project binds auth itself, but adapters/auth.ts is missing.'],
+      ['no-adapter', 'pickle.json says the project binds secrets itself, but adapters/secrets.ts is missing.'],
+    ]);
+  });
+
+  test('without adapters in pickle.json, the folder is neither read nor copied', async () => {
+    for (const adapters of [undefined, []]) {
+      const loaded = await loadProject(ROOT, fakes(withAdapters(adapters, { 'logger.ts': LOGGER })).ports);
+      expect(loaded.problems).toEqual([]);
+      expect(loaded.project?.adapters.size).toBe(0);
+    }
+  });
+
+  test("the build copies the folder into the app's src/adapters, and its main file hands the port to the profile", async () => {
+    const f = fakes(withAdapters(['logger'], { 'logger.ts': LOGGER, 'lib/fields.ts': 'x\n' }));
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(f.files.get(`${ROOT}/.pickle/build/app/src/adapters/logger.ts`)).toBe(LOGGER);
+    expect(f.files.get(`${ROOT}/.pickle/build/app/src/adapters/lib/fields.ts`)).toBe('x\n');
+    const main = f.files.get(`${ROOT}/.pickle/build/app/src/main.ts`) ?? '';
+    expect(main).toContain("import { logger } from './adapters/logger.ts';");
+    expect(main).toContain('  own: { logger },');
+  });
+});

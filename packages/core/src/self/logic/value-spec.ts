@@ -11,8 +11,8 @@ export function valueSpec(type: T.ValueType, shape: T.Shape, bounds: T.Range): s
   switch (type.kind) {
     case 'machine': {
       const machine = shape.machines.find((m) => m.name === type.machine);
-      const states = machine === undefined ? [] : machine.states;
-      return "{ kind: 'enum', values: [" + states.map((s) => quote(s)).join(', ') + '] }';
+      const states = machine === undefined ? [] : machine.states.map((s) => quote(s));
+      return "{ kind: 'enum', values: [" + states.join(', ') + '] }';
     }
     case 'list':
       return "{ kind: 'list', of: " + valueSpec(type.of, shape, {}) + ' }';

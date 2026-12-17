@@ -371,6 +371,7 @@ describe('templates for declared types', () => {
       steps: [],
       examples: [],
       propertyRuns: 10,
+      adapters: [],
     });
     const paths = files.map((f) => f.path);
     expect(paths).toContain('src/types/index.ts');

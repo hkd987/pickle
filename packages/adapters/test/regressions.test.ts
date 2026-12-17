@@ -93,6 +93,7 @@ describe('generated checks', () => {
       steps: [{ feature: 'features/colours.feature', source: "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [];\n" }],
       examples: [],
       propertyRuns: 5,
+      adapters: [],
     });
     const appDir = join(await dirs.make(), 'app');
     for (const file of generated) {

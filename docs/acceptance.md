@@ -12,8 +12,8 @@ It checks what comes back and what the database keeps.
 | --- | --- | --- |
 | `examples/hello` | `hello-acceptance.test.ts` | The exact greeting for names in any script, with spaces, markup and line breaks, and for the longest name a request may carry; no sign-in; bad requests refused; the command line. |
 | `examples/pilot` | `pilot-acceptance.test.ts` | The coupon maths against exact integer arithmetic across the whole money range; rounding when coupons are applied one after another or at the same time; percents out of range refused with nothing changed; a paid cart keeps its total; every state transition; sign-in on every route; bad requests; carts that outlive a restart. |
-| `examples/todo` | `todo-acceptance.test.ts` | On a Postgres database of its own: the table the service makes; titles stored exactly as given, read back from Postgres without the service; renaming trims the title, an empty title changes nothing, and a done or archived todo keeps its title, with every state transition; bad requests, missing todos and sign-in, with nothing stored by a refused call; todos that outlive a restart; and two copies of the service on one database, which hand out distinct ids and let only one of ten simultaneous moves to done succeed. |
-| `examples/todo` | `todo-jobs-acceptance.test.ts` | Its three jobs, on Postgres. The digest job counts every todo, past the first hundred, and a run with no todos makes no digest. With two copies of the service running, the schedule itself makes exactly one digest in the next minute, and claims that minute once. The archive job archives exactly the done todos, keeps their titles, and finds nothing on a second run. A stored todo it can't read fails the whole run, and none of its changes are kept. The notice job makes a notice for each move into done, and for no create, rename, other move or refused move. It cuts titles at 100 characters without splitting an emoji, and stores the longest title and quoted text exactly. With two copies working one queue, each move gets one notice. A message whose todo can't be read is tried five times, then kept as failed and never tried again. A message whose todo is gone is dropped. A message left waiting across a restart is worked when the service starts again. |
+| `examples/todo` | `todo-acceptance.test.ts` | On a Postgres database of its own, signed in through a test identity provider: the table the service makes, with each todo's owner; titles stored exactly as given, read back from Postgres without the service; renaming trims the title, an empty title changes nothing, and a done or archived todo keeps its title, with every state transition; bad requests and missing todos, with nothing stored by a refused call; tokens that are missing, malformed, forged, for another audience or issuer, expired or with no subject, all refused. Two people, Ada and Bo: each lists, reads and changes only their own todos, the other's are "not found", and no reply carries an owner or lets a request set one. A connection acting for Bo in the database itself, sending its own SQL, reads, changes and deletes none of Ada's todos and cannot store one for her. Every log line is in the project's own logger's format, a refused sign-in says why, and no token is ever written. Todos outlive a restart; two copies of the service on one database hand out distinct ids and let only one of ten simultaneous moves to done succeed. |
+| `examples/todo` | `todo-jobs-acceptance.test.ts` | Its three jobs, on Postgres, for each person on their own. The digest job makes one digest for each person who has todos, counting their todos past the first hundred, and a run with no todos makes no digest; a todo that belongs to no one is not counted. With two copies of the service running, the schedule itself makes exactly one digest for each person in the next minute, and claims that minute once. Each person reads only their own digests. The archive job archives exactly each person's done todos, past their first hundred records, keeps the titles, and finds nothing on a second run. One person's stored todo it can't read fails the whole run, and no one's changes are kept. The notice job makes a notice for each move into done, owned by the todo's owner, and for no create, rename, other move or refused move. A message sent on behalf of someone who doesn't own the todo is dropped. It cuts titles at 100 characters without splitting an emoji, and stores the longest title and quoted text exactly. With two copies working one queue, each move gets one notice. A message whose todo can't be read is tried five times, then kept as failed and never tried again. A message whose todo is gone is dropped. A message left waiting across a restart is worked when the service starts again. |
 
 Integer amounts are computed with `BigInt` in the tests, so an oracle never shares the app's
 floating-point mistakes. The tests that need Postgres read `PICKLE_TEST_POSTGRES_URL`, which
@@ -56,6 +56,21 @@ Building the todo example's jobs found two bugs in pickle before any test ran.
 
 The acceptance test itself passed on its first run against the built app, apart from one
 mistake of its own: it read the failure's reason from the wrong field.
+
+## What ownership and sign-in found
+
+The todo example now declares `owned: [Todo, Digest, Notice]`, signs people in through an
+identity provider, and logs through its own logger. The acceptance tests found no bug in the built
+service. They found three mistakes in the tests themselves:
+
+- **The database probe aborted its own transaction.** Postgres refused the planted insert, as it
+  should, but a refused statement aborts the whole transaction, so the probe's own commit failed.
+  The insert now runs in a savepoint.
+- **A precondition asked for the wrong thing.** "Past the first hundred" means the archive job
+  reads every page of a person's todos. The test asked for more than a hundred done todos instead,
+  which the seed data never had.
+- **The owner column comes last.** pickle adds `owner` after an owned entity's own fields; the
+  test expected it first.
 
 ## Known gaps
 

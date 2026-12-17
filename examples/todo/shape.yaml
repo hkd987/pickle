@@ -1,7 +1,8 @@
 # A todo list kept in a database: todos with a title, which move from open to done and back, and
 # from done to archived. Three jobs work on the todos without anyone asking: one archives the done
 # todos every night, one counts the todos into a digest every minute, and one makes a notice each
-# time a todo becomes done.
+# time a todo becomes done. Each todo, digest and notice belongs to the person who made it (owned,
+# below), so each person sees only their own, and each job works for each person on their own.
 #
 # This file is what ties the feature files together. Each feature is about one operation below,
 # and each job names the operation it runs:
@@ -19,6 +20,11 @@ entities:
     archived: int
   Notice:
     message: text
+
+# Each record of these belongs to the person who created it: the service never shows it to anyone
+# else, and Postgres refuses anyone else's rows. A digest and a notice belong to the owner of the
+# todos they are made from.
+owned: [Todo, Digest, Notice]
 
 machines:
   TodoStatus:
@@ -55,15 +61,16 @@ jobs:
     each: Todo
     schedule: "0 3 * * *"
     run: archive
-  # Every minute, a new digest starts with every count at 0, tally runs on it once for every todo,
-  # with that todo's status as its input, and the digest is stored.
+  # Every minute, for each person who has todos, a new digest starts with every count at 0, tally
+  # runs on it once for each of their todos, with that todo's status as its input, and the digest
+  # is stored as theirs.
   countTodos:
     each: Todo
     schedule: "* * * * *"
     into: Digest
     run: tally
   # Each time a todo's status becomes done, announce runs on a new notice, with that todo's title
-  # as its input, and the notice is stored.
+  # as its input, and the notice is stored as the todo owner's.
   announceDone:
     each: Todo
     enters:

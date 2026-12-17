@@ -1,11 +1,17 @@
 # examples/todo
 
-A todo list kept in Postgres, with three jobs that run without anyone asking:
+A todo list kept in Postgres, for people who sign in through an identity provider. Each person's
+todos, digests and notices are their own: the service shows them to no one else, and Postgres
+itself refuses anyone else's rows. Three jobs run without anyone asking:
 
 - **archiveFinished**, a cron job: every night at 03:00 UTC it archives the todos that are done.
-- **countTodos**, a cron job: every minute it reads every todo and stores a digest of how many
-  are open, done and archived.
-- **announceDone**, a queue job: each time a todo becomes done, it stores a notice that says so.
+- **countTodos**, a cron job: every minute it reads each person's todos and stores a digest for
+  them of how many are open, done and archived.
+- **announceDone**, a queue job: each time a todo becomes done, it stores a notice that says so,
+  for the owner of the todo.
+
+It logs through a logger module of its own, as an enterprise would plug in the logger it already
+runs.
 
 It is also the example to read for a project with more than one feature file. Four features
 describe four operations, and one shape file ties them together.
@@ -13,10 +19,13 @@ describe four operations, and one shape file ties them together.
 ## How the files connect
 
 ```
-pickle.json         features: features/**/*.feature     shape: shape.yaml
-                                     │                            │
-shape.yaml  ─────────────────────────┼────────────────────────────┘
-  entities    Todo, Digest, Notice   │  the records, their tables and their routes
+pickle.json         features: features/**/*.feature     shape: shape.yaml     adapters: [logger]
+                                     │                            │                     │
+shape.yaml  ─────────────────────────┼────────────────────────────┘                     │
+  entities    Todo, Digest, Notice   │  the records, their tables and their routes      │
+  owned       Todo, Digest, Notice   │  each record belongs to the person who made it   │
+                                     │                                                  │
+adapters/logger.ts ◄─────────────────┼──────────────────────────────────────────────────┘
   machines    TodoStatus             │  open → done → archived, and done → open
   operations  rename ◄───────────────┼── features/renaming.feature    (a person calls it)
               archive ◄──────────────┼── features/archiving.feature   (run by archiveFinished)
@@ -44,10 +53,43 @@ shape.yaml  ──────────────────────�
 - **Rule ids are one list for the whole project.** `@id:archive-done-todo` may be used once,
   whatever the file.
 
+## Who sees what
+
+`owned: [Todo, Digest, Notice]` in the shape file makes each of those records belong to the person
+who created it. Nothing else in the project mentions owners: no feature, no operation and no
+field.
+
+- **The service keeps the owner beside each record and never shows it.** A request can't set it,
+  and no reply includes it. A person's list holds only their records. Another person's record is
+  not found, whatever they try to do to it.
+- **Postgres enforces it too.** Each owned table has a row-level security policy, forced even on
+  the table's owner. Every transaction says whose rows it may touch, and the database refuses the
+  rest, so a bug in generated code, or a query written by hand, still can't reach another
+  person's rows. When the service connects as a superuser, it acts as the role `pickle_rls`, which
+  the policies hold to.
+- **Jobs work for each person on their own.** A scheduled job runs once for each person who owns
+  a todo, inside one transaction, and makes that person's digest from their todos alone. A notice
+  belongs to the owner of the todo that became done.
+- **pickle checks that ownership can work.** It refuses an owned entity that needs no sign-in, a
+  public operation on an owned entity, a field named `owner`, and a job that reads owned records
+  and stores records that are not owned, or the other way round.
+
+[docs/adr/0005-authorization.md](../../docs/adr/0005-authorization.md) explains the design.
+
+## Signing in, and logging
+
+The service checks the tokens an identity provider signs (OpenID Connect): their issuer, their
+audience, their times and their signature, against the keys the provider publishes. It stores no
+passwords. The token's subject is the person. The logger in `adapters/logger.ts` replaces the
+profile's: every line the service writes, a refused sign-in included, goes through it, and no
+token is ever written. [docs/adr/0008-adapters-a-project-plugs-in.md](../../docs/adr/0008-adapters-a-project-plugs-in.md)
+explains how a project plugs in its own logger, sign-in or secrets.
+
 ## How the jobs behave
 
-- **A run is one transaction.** A digest counts the todos as they stood at one moment. A run that
-  fails, for instance on a stored todo it can't read, keeps none of its changes.
+- **A run is one transaction, for everyone.** A digest counts the todos as they stood at one
+  moment. A run that fails, for instance on one person's stored todo it can't read, keeps none of
+  its changes, anyone's.
 - **Two copies of the service share the work.** On one database, each minute's digest is made once
   between them, and each notice once.
 - **A notice is sent in the same transaction as the move.** A move to done that is refused sends
@@ -61,7 +103,8 @@ shape.yaml  ──────────────────────�
 
 ```sh
 bun run pickle build --release --dir examples/todo
-export PICKLE_DATABASE_URL=postgres://localhost/todos PICKLE_API_TOKENS=me=secret
+export PICKLE_DATABASE_URL=postgres://localhost/todos
+export PICKLE_AUTH_ISSUER=https://your-identity-provider.example PICKLE_AUTH_AUDIENCE=todos-api
 bun examples/todo/.pickle/build/app/src/main.ts serve --port 8080   # routes, schedule and queue
 bun examples/todo/.pickle/build/app/src/main.ts run count-todos     # one digest, now
 bun examples/todo/.pickle/build/app/src/main.ts run archive-finished
@@ -75,12 +118,21 @@ command's is.
 Two hand-written acceptance tests run the release build against a Postgres database of their own,
 and read what it keeps straight from Postgres:
 
-- `packages/e2e/test/todo-acceptance.test.ts` covers todos and renaming.
+Both sign in two people, Ada and Bo, through an identity provider the tests run on the same
+machine.
+
+- `packages/e2e/test/todo-acceptance.test.ts` covers todos, renaming, sign-in and ownership:
+  - tokens that are forged, expired, or for another issuer or audience, refused on every route;
+  - Bo can neither see nor change Ada's todos, and each list holds its owner's todos alone;
+  - the owner kept beside each row in Postgres, and in no reply;
+  - a connection acting for Bo, sending its own SQL, held to Bo's rows by Postgres itself;
+  - every log line in the project logger's format, and no token in the log.
 - `packages/e2e/test/todo-jobs-acceptance.test.ts` covers the jobs:
-  - every count in a digest, over more than one page of todos;
-  - a digest made by the schedule itself, once per minute with two copies running;
+  - every count in each person's digest, over more than one page of todos;
+  - a digest for each person made by the schedule itself, once per minute with two copies running;
   - archiving exactly the done todos, and a failed run that keeps nothing;
-  - a notice for each move into done, and for nothing else;
+  - a notice for each move into done, owned by the todo's owner, and for nothing else;
+  - a queued message sent on behalf of someone who does not own the todo, dropped;
   - titles cut at 100 characters without splitting an emoji;
   - two copies working one queue;
   - five tries, then a dead letter;

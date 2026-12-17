@@ -151,6 +151,88 @@ jobs:
   one database run each scheduled time once between them. A job on `enters` retries a record that
   fails up to five times, then keeps it as failed.
 
+## Records that belong to one person
+
+`owned` lists the entities whose records each belong to the person who created them. Add it to
+the shape above, and each person sees only their own todos, digests and notices:
+
+```yaml shape
+entities:
+  Todo:
+    title: text
+  Digest:
+    open: int
+
+operations:
+  rename:
+    on: Todo
+    input:
+      title: text
+    changes: [title]
+  tally:
+    on: Digest
+    changes: [open]
+
+jobs:
+  countTodos:
+    each: Todo
+    schedule: "* * * * *"
+    into: Digest
+    run: tally
+
+owned: [Todo, Digest]
+```
+
+- The service keeps each record's owner, the signed-in caller's subject, beside it, and never
+  shows it. A request can't set it. Another person's record is not found.
+- On Postgres, a row-level security policy on each owned table holds every query to the caller's
+  rows, so the database refuses the rest even if a query is wrong.
+- A scheduled job over an owned entity runs once for each owner, on that owner's records alone.
+  A job on `enters` runs as the owner of the record that moved. What a job stores with `into`
+  belongs to that owner.
+- No field, feature or operation mentions the owner. A rule about one record holds for every
+  owner's records.
+
+pickle refuses ownership that can't work:
+
+```yaml shape wrong owned-public owner-field job-ownership
+entities:
+  Todo:
+    title: text
+  Page:
+    content: text
+  Account:
+    owner: text
+  Digest:
+    open: int
+
+operations:
+  peek:
+    on: Todo
+    output:
+      title: text
+  tally:
+    on: Digest
+    changes: [open]
+
+jobs:
+  countTodos:
+    each: Todo
+    schedule: "* * * * *"
+    into: Digest
+    run: tally
+
+public: [Page, peek]
+owned: [Todo, Page, Account]
+```
+
+- `Page` needs no sign-in, and a caller who has not signed in owns nothing (`owned-public`). So
+  does `peek`, a public operation on an owned entity.
+- `Account` has a field named `owner`, which pickle keeps itself (`owner-field`).
+- `countTodos` reads owned todos and stores digests that are not owned (`job-ownership`). A job
+  must store owned records when it reads owned ones, and records that are not owned when it reads
+  ones that are not.
+
 ## A library
 
 ```yaml shape library

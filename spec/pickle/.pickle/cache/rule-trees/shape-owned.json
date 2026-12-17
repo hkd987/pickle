@@ -1,0 +1,11 @@
+{
+  "key": "c88806d547badde2142f8390f4f5df7b5b485ac499302a96853aed36a7380320",
+  "restated": "For any call to read owned, the rule's scenarios must pass.",
+  "rule": "shape-owned",
+  "text": "The shape file's owned is read with the entities and the operations that could be read, each with the access public gives it, and with the jobs that could be read, and owned left out is read as null; in the shape, each entity owned names is owned, and every other entity leaves owned out",
+  "tree": {
+    "assumes": [],
+    "operation": "readOwned",
+    "rule": "shape-owned"
+  }
+}

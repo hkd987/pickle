@@ -1,6 +1,6 @@
 {
   "body": "return reachableTypes(shape.types, signatureTypes(shape, fn));",
-  "key": "bfecc8bdb4c4eabb56989aaa9efafc4c3f0e33c7a28e7b3fe6ec6ebcb65a279a",
+  "key": "93a1de5ed2ffd24fe74634f89f9d041eaeb3f62d3342e38c93f541aef9e16d50",
   "operation": "functionTypes",
   "rules": [
     "function-types"

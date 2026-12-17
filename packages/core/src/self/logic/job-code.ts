@@ -25,49 +25,21 @@ export function jobCode(shape: T.Shape, job: T.Job): string {
   }
   let intoEntity: T.Entity | undefined = undefined;
   if (job.into !== undefined) {
-    const intoName = job.into;
-    intoEntity = shape.entities.find((e) => e.name === intoName);
+    const wanted = job.into;
+    intoEntity = shape.entities.find((e) => e.name === wanted);
     if (intoEntity === undefined) {
       return '';
     }
   }
 
-  const P = entityParam(job.each);
-  const opName = operation.name;
-  const opPascal = pascalCase(opName);
-
-  const transitionChecks = (R: string): string[] => {
-    const out: string[] = [];
-    const acts = operation.on === undefined ? undefined : shape.entities.find((e) => e.name === operation.on);
-    if (acts === undefined) {
-      return out;
-    }
-    for (const change of operation.changes) {
-      const field = acts.fields.find((f) => f.name === change);
-      if (field === undefined) {
-        continue;
-      }
-      if (field.type.kind !== 'machine') {
-        continue;
-      }
-      const machineName = field.type.machine;
-      const machine = shape.machines.find((m) => m.name === machineName);
-      if (machine === undefined) {
-        continue;
-      }
-      out.push(
-        'if (output.' + change + ' !== ' + R + '.' + change + ' && !canTransition(' + transitionsConst(machine.name) + ', ' + R + '.' + change + ', output.' + change + ')) {',
-        "  return jobFailed('transition-not-allowed', { field: " + quote(change) + ', from: ' + R + '.' + change + ', to: output.' + change + ' });',
-        '}',
-      );
-    }
-    return out;
-  };
+  const P = entityParam(entity.name);
+  const R = intoEntity !== undefined ? entityParam(intoEntity.name) : P;
+  const opPascal = pascalCase(operation.name);
 
   const readLines: string[] = [
-    'const ' + P + ' = decode' + pascalCase(job.each) + 'Row(row, problems);',
+    'const ' + P + ' = decode' + pascalCase(entity.name) + 'Row(row, problems);',
     'if (' + P + ' === undefined) {',
-    "  return jobFailed('stored-record-invalid', { table: " + quote(tableName(job.each)) + ', problems });',
+    "  return jobFailed('stored-record-invalid', { table: " + quote(tableName(entity.name)) + ', problems });',
     '}',
   ];
 
@@ -75,102 +47,124 @@ export function jobCode(shape: T.Shape, job: T.Job): string {
   if (intoEntity === undefined) {
     entries.push(P + ': ' + P + 'Fields(' + P + ')');
   } else {
-    entries.push(entityParam(intoEntity.name));
+    entries.push(R);
     for (const f of operation.input) {
       entries.push(f.name + ': ' + P + '.' + f.name);
     }
   }
 
   const callLines: string[] = [
-    'const input: ' + inputType(opName) + ' = { ' + entries.join(', ') + ' };',
+    'const input: ' + inputType(operation.name) + ' = { ' + entries.join(', ') + ' };',
     'if (unmet' + opPascal + 'Assumptions(input).length > 0) {',
     '  continue;',
     '}',
-    'const output = ' + opName + '(input);',
+    'const output = ' + operation.name + '(input);',
     'const broken = broken' + opPascal + 'Invariants(input, output);',
     'if (broken.length > 0) {',
-    "  return jobFailed('invariant-broken', { operation: " + quote(opName) + ', broken });',
+    "  return jobFailed('invariant-broken', { operation: " + quote(operation.name) + ', broken });',
     '}',
   ];
 
-  const indent2 = (lines: string[]): string[] => lines.map((l) => '  ' + l);
+  const actsOn = operation.on === undefined ? undefined : shape.entities.find((e) => e.name === operation.on);
+  const transitionLines: string[] = [];
+  if (actsOn !== undefined) {
+    for (const change of operation.changes) {
+      const field = actsOn.fields.find((f) => f.name === change);
+      if (field === undefined) {
+        continue;
+      }
+      const ft = field.type;
+      switch (ft.kind) {
+        case 'machine': {
+          const machineName = ft.machine;
+          const machine = shape.machines.find((m) => m.name === machineName);
+          if (machine !== undefined) {
+            transitionLines.push(
+              'if (output.' + change + ' !== ' + R + '.' + change + ' && !canTransition(' + transitionsConst(machine.name) + ', ' + R + '.' + change + ', output.' + change + ')) {',
+              "  return jobFailed('transition-not-allowed', { field: " + quote(change) + ', from: ' + R + '.' + change + ', to: output.' + change + ' });',
+              '}',
+            );
+          }
+          break;
+        }
+        case 'scalar':
+          break;
+      }
+    }
+  }
 
-  let work: string[] = [];
+  const common: string[] = [...readLines, ...callLines, ...transitionLines].map((l) => '  ' + l);
+  const work: string[] = [];
+  const changeAssign = operation.changes.map((c) => ', ' + c + ': output.' + c).join('');
+
   if (intoEntity === undefined) {
-    const conds = operation.changes.length === 0
-      ? 'true'
-      : operation.changes.map((c) => 'output.' + c + ' === ' + P + '.' + c).join(' && ');
-    const assigns = operation.changes.map((c) => ', ' + c + ': output.' + c).join('');
-    work = [
+    work.push(
       'const problems: string[] = [];',
       'const result = { records: 0, changed: 0 };',
       'for await (const row of rows) {',
       '  result.records += 1;',
-      ...indent2(readLines),
-      ...indent2(callLines),
-      ...indent2(transitionChecks(P)),
+      ...common,
+    );
+    const conds = operation.changes.length === 0
+      ? 'true'
+      : operation.changes.map((c) => 'output.' + c + ' === ' + P + '.' + c).join(' && ');
+    work.push(
       '  if (' + conds + ') {',
       '    continue;',
       '  }',
-      '  const updated: ' + pascalCase(entity.name) + ' = { ...' + P + assigns + ' };',
+      '  const updated: ' + pascalCase(entity.name) + ' = { ...' + P + changeAssign + ' };',
       '  await tx.update(' + quote(tableName(entity.name)) + ', ' + P + '.id, ' + P + 'Row(updated));',
       '  result.changed += 1;',
       '}',
       'return result;',
-    ];
+    );
   } else {
-    const Q = entityParam(intoEntity.name);
-    const fieldInits = intoEntity.fields
-      .map((f) => {
-        const isBool = f.type.kind === 'scalar' && f.type.scalar === 'bool';
-        return f.name + ': ' + (isBool ? 'false' : initialValue(f.type, shape));
-      })
-      .join(', ');
-    const assigns = operation.changes.map((c) => ', ' + c + ': output.' + c).join('');
-    work = [
+    const fieldInits = intoEntity.fields.map((f) => {
+      const ft = f.type;
+      switch (ft.kind) {
+        case 'scalar':
+          return f.name + ': ' + (ft.scalar === 'bool' ? 'false' : initialValue(ft, shape));
+        case 'machine':
+          return f.name + ': ' + initialValue(ft, shape);
+      }
+    });
+    work.push(
       'const problems: string[] = [];',
       'const result = { records: 0, used: 0 };',
-      'let ' + Q + ': ' + pascalCase(intoEntity.name) + 'Fields = { ' + fieldInits + ' };',
+      'let ' + R + ': ' + pascalCase(intoEntity.name) + 'Fields = { ' + fieldInits.join(', ') + ' };',
       'for await (const row of rows) {',
       '  result.records += 1;',
-      ...indent2(readLines),
-      ...indent2(callLines),
-      ...indent2(transitionChecks(Q)),
-      '  ' + Q + ' = { ...' + Q + assigns + ' };',
+      ...common,
+      '  ' + R + ' = { ...' + R + changeAssign + ' };',
       '  result.used += 1;',
       '}',
       'if (result.used === 0) {',
       '  return { ...result, created: null };',
       '}',
-      'const id = await tx.insert(' + quote(tableName(intoEntity.name)) + ', ' + Q + 'Row(' + Q + '));',
-      'return { ...result, created: { ...' + Q + ', id } };',
-    ];
+      'const id = await tx.insert(' + quote(tableName(intoEntity.name)) + ', ' + R + 'Row(' + R + '));',
+      'return { ...result, created: { ...' + R + ', id } };',
+    );
   }
 
-  const trigger = job.trigger;
+  const trig = job.trigger;
   let kindLine = '';
   let summary = '';
-  let triggerLines: string[] = [];
-  switch (trigger.kind) {
-    case 'schedule': {
+  const triggerLines: string[] = [];
+  switch (trig.kind) {
+    case 'schedule':
       kindLine = "  kind: 'schedule',";
-      summary = job.into === undefined
-        ? 'Runs ' + opName + ' on every ' + job.each + '.'
-        : 'Makes a ' + job.into + ' by running ' + opName + ' for every ' + job.each + '.';
-      triggerLines = ['  schedule: ' + scheduleCode(trigger.schedule) + ','];
+      summary = intoEntity === undefined
+        ? 'Runs ' + operation.name + ' on every ' + entity.name + '.'
+        : 'Makes a ' + intoEntity.name + ' by running ' + operation.name + ' for every ' + entity.name + '.';
+      triggerLines.push('  schedule: ' + scheduleCode(trig.schedule) + ',');
       break;
-    }
-    case 'enters': {
+    case 'enters':
       kindLine = "  kind: 'queue',";
-      summary = job.into === undefined
-        ? 'Runs ' + opName + ' on each ' + job.each + ' whose ' + trigger.field + ' becomes ' + trigger.state + '.'
-        : 'Makes a ' + job.into + ' by running ' + opName + ' for each ' + job.each + ' whose ' + trigger.field + ' becomes ' + trigger.state + '.';
-      triggerLines = [
-        '  field: ' + quote(trigger.field) + ',',
-        '  state: ' + quote(trigger.state) + ',',
-      ];
+      summary = intoEntity === undefined
+        ? 'Runs ' + operation.name + ' on each ' + entity.name + ' whose ' + trig.field + ' becomes ' + trig.state + '.'
+        : 'Makes a ' + intoEntity.name + ' by running ' + operation.name + ' for each ' + entity.name + ' whose ' + trig.field + ' becomes ' + trig.state + '.';
+      triggerLines.push('  field: ' + quote(trig.field) + ',', '  state: ' + quote(trig.state) + ',');
       break;
-    }
   }
 
   const lines: string[] = [
@@ -178,7 +172,7 @@ export function jobCode(shape: T.Shape, job: T.Job): string {
     kindLine,
     '  name: ' + quote(kebabCase(job.name)) + ',',
     '  summary: ' + quote(summary) + ',',
-    '  table: ' + quote(tableName(job.each)) + ',',
+    '  table: ' + quote(tableName(entity.name)) + ',',
     ...triggerLines,
     '  run: async (tx, rows) => {',
     ...work.map((l) => '    ' + l),

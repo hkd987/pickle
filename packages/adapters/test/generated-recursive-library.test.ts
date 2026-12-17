@@ -166,6 +166,7 @@ beforeAll(async () => {
     steps: [{ feature: 'features/expressions.feature', source: STEPS }],
     examples: [],
     propertyRuns: 300,
+    adapters: [],
   });
   files = new Map(generated.map((f) => [f.path, f.content]));
   for (const [path, content] of files) {

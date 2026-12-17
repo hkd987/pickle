@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, public and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, public, owned and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -143,8 +143,42 @@ Feature: The shape file
         | []                         | {"Cart": "authenticated", "Line": "authenticated", "ping": "authenticated", "pay": "authenticated"} |
         | null                       | {"Cart": "authenticated", "Line": "authenticated", "ping": "authenticated", "pay": "authenticated"} |
 
+  @id:shape-owned
+  Rule: The shape file's owned is read with the entities and the operations that could be read, each with the access public gives it, and with the jobs that could be read, and owned left out is read as null; in the shape, each entity owned names is owned, and every other entity leaves owned out
+
+    Scenario: reading a shape file with owned entities
+      When this shape file is read:
+        """
+        {"entities": {"Todo": {"title": "text"}, "Tag": {"label": "text"}}, "operations": {"rename": {"on": "Todo", "input": {"title": "text"}, "changes": ["title"]}}, "owned": ["Todo"]}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Todo", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated", "owned": true}, {"name": "Tag", "fields": [{"name": "label", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated"}], "machines": [], "operations": [{"kind": "operation", "name": "rename", "on": "Todo", "input": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["title"], "output": [], "access": "authenticated"}], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario Outline: checking owned against the rest of the shape file
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"entities": {"Todo": {"title": "text"}}, "public": ["Todo", "Nope"], "owned": ["Todo", "Gone"]} | [{"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}, {"severity": "error", "code": "unknown-owned", "message": "\"owned\" names \"Gone\", which is not a declared entity."}, {"severity": "error", "code": "owned-public", "message": "Entity Todo is owned and needs no sign-in; a caller who has not signed in owns no records."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "operations": {"peek": {"on": "Todo", "output": {"title": "text"}}}, "public": ["peek"], "owned": ["Todo"]} | [{"severity": "error", "code": "owned-public", "message": "Operation peek needs no sign-in but acts on Todo, which is owned; a caller who has not signed in owns no records."}] |
+        | {"entities": {"Todo": {"title": "text"}, "Digest": {"open": "int"}}, "operations": {"tally": {"on": "Digest", "changes": ["open"]}}, "jobs": {"summarize": {"each": "Todo", "schedule": "0 * * * *", "into": "Digest", "run": "tally"}}, "owned": ["Todo"]} | [{"severity": "error", "code": "job-ownership", "message": "jobs.summarize reads Todo and stores Digest; both must be owned, or neither."}] |
+
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', and its public's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', its public's, and its owned's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:
@@ -177,12 +211,12 @@ Feature: The shape file
     Scenario: a shape file with something wrong in every part
       When this shape file is read:
         """
-        {"public": ["Nope"], "jobs": {"j": {"each": "E", "schedule": "x", "run": "op"}}, "functions": {"f": {"output": "int", "uses": ["f"]}}, "types": {"T": []}, "operations": {"op": {}}, "entities": {"E": {}}, "machines": {"M": {"states": []}}, "externals": {"x": 1}, "extra": 1}
+        {"owned": "E", "public": ["Nope"], "jobs": {"j": {"each": "E", "schedule": "x", "run": "op"}}, "functions": {"f": {"output": "int", "uses": ["f"]}}, "types": {"T": []}, "operations": {"op": {}}, "entities": {"E": {}}, "machines": {"M": {"states": []}}, "externals": {"x": 1}, "extra": 1}
         """
       Then no shape is declared
       And the problems are:
         """
-        [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "bad-schedule", "message": "jobs.j.schedule \"x\": must have five fields (minute hour day month weekday) or six (second minute hour day month weekday)."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}]
+        [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "bad-schedule", "message": "jobs.j.schedule \"x\": must have five fields (minute hour day month weekday) or six (second minute hour day month weekday)."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}, {"severity": "error", "code": "bad-owned", "message": "\"owned\" must list the entities whose records belong to the user who created them."}]
         """
 
     Scenario: reading a service's shape file with jobs

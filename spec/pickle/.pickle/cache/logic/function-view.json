@@ -1,6 +1,6 @@
 {
-  "body": "const types = functionTypes(shape, fn);\nconst names: string[] = [];\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    names.push(m);\n  }\n}\nfor (const decl of types) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      names.push(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => names.includes(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name),\n);\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types,\n};",
-  "key": "d09d3edd8d97cf995cbff0cb5d071da26190ee254545f956a02ecba43f1b4c38",
+  "body": "const names = new Set<string>();\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    names.add(m);\n  }\n}\nconst types = functionTypes(shape, fn);\nfor (const decl of types) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      names.add(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => names.has(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name)\n);\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types,\n};",
+  "key": "1c3c1fdabeb47b7b9b8dc7b36a3e98377363772b895fba770a2b19828de9372c",
   "operation": "functionView",
   "rules": [
     "function-view"

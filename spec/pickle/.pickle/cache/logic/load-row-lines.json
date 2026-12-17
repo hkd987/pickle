@@ -1,6 +1,6 @@
 {
-  "body": "const name = entity.name;\nconst param = entityParam(name);\nconst pascal = pascalCase(name);\nconst lower = name.toLowerCase();\nconst idRef = '$' + '{id}';\nconst lines: readonly string[] = [\n  'const row = await tx.get(TABLE, id);',\n  'if (row === undefined) {',\n  '  return notFound(`No ' + lower + ' has id ' + idRef + '.`);',\n  '}',\n  'const ' + param + ' = decode' + pascal + 'Row(row, problems);',\n  'if (' + param + ' === undefined) {',\n  \"  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\",\n  '  return internalError();',\n  '}',\n];\nreturn lines;",
-  "key": "f3bc1f86b516d4098a3d8105060aac3b8b65fe39c60b389baeb54950b6adc886",
+  "body": "const param = entityParam(entity.name);\nconst pascal = pascalCase(entity.name);\nconst lower = entity.name.toLowerCase();\nreturn [\n  \"const row = await tx.get(TABLE, id);\",\n  \"if (row === undefined) {\",\n  \"  return notFound(`No \" + lower + \" has id ${id}.`);\",\n  \"}\",\n  \"const \" + param + \" = decode\" + pascal + \"Row(row, problems);\",\n  \"if (\" + param + \" === undefined) {\",\n  \"  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\",\n  \"  return internalError();\",\n  \"}\",\n];",
+  "key": "301646abf6c6345ac086a612d839d3a44e82a1c27bcffa663e524ccc4156c598",
   "operation": "loadRowLines",
   "rules": [
     "load-row-lines"

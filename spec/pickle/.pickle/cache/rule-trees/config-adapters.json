@@ -1,0 +1,11 @@
+{
+  "key": "7bd19541013c5b21bd9254a449d1bc02ecd89e644280be2beaf8e2cde9f2c246",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-adapters",
+  "text": "pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message \"adapters: must list the ports the project binds itself, each once, from: auth, logger, secrets\"; a service may list any of them, and a library whose adapters list at least one is a problem with the message 'adapters: a library has no ports to bind; leave \"adapters\" out'",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-adapters"
+  }
+}

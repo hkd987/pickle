@@ -1,6 +1,6 @@
 {
-  "body": "switch (type.kind) {\n  case 'enum':\n    return \"{ kind: 'enum', values: [\" + type.values.map((v) => quote(v)).join(', ') + '] }';\n  case 'record': {\n    const tags: readonly string[] = type.tag === undefined ? [] : [type.tag];\n    return recordSpec(type.fields, shape, tags);\n  }\n  case 'union': {\n    const parts = type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, []));\n    return \"{ kind: 'union', variants: { \" + parts.join(', ') + ' } }';\n  }\n}",
-  "key": "5da21029275f2ad5542b2cffcb5a898a368a2fc48fce3ceb5603a56bf74373db",
+  "body": "switch (type.kind) {\n  case 'enum':\n    return \"{ kind: 'enum', values: [\" + type.values.map((v) => quote(v)).join(', ') + '] }';\n  case 'record':\n    return recordSpec(type.fields, shape, type.tag === undefined ? [] : [type.tag]);\n  case 'union':\n    return (\n      \"{ kind: 'union', variants: { \" +\n      type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, [])).join(', ') +\n      ' } }'\n    );\n}",
+  "key": "6681af7be16a39c58de5755d60d456cf1c9e6d2658037fc03d30ea9e021d0e16",
   "operation": "declSpec",
   "rules": [
     "decl-spec"

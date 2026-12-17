@@ -1,16 +1,21 @@
 // Acceptance tests for the three jobs of examples/todo, on Postgres: the digest made every minute,
-// the nightly archive, and the notice made each time a todo becomes done. Like
+// the nightly archive, and the notice made each time a todo becomes done. Todos, digests and
+// notices each belong to one person, so each job works for each person on their own: a digest
+// counts its owner's todos, and a notice belongs to the owner of its todo. Like
 // todo-acceptance.test.ts, they are written by hand from what the shape and feature files mean, not
 // from the code pickle generated: they start the release build against a database of their own,
-// use it as a client and from its command line, and read what it keeps straight from Postgres.
-// They need PICKLE_TEST_POSTGRES_URL, which `bun tools/with-postgres.ts` sets for `bun run check`.
+// use it as two people signed in through an identity provider and from its command line, and read
+// what it keeps straight from Postgres. They need PICKLE_TEST_POSTGRES_URL, which
+// `bun tools/with-postgres.ts` sets for `bun run check`.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import { join } from 'node:path';
-import type { Service } from '../src/index.ts';
+import type { IdentityProvider } from '../src/identity.ts';
+import { identityProvider } from '../src/identity.ts';
+import type { Call, Service } from '../src/index.ts';
 import { REPO, client, releaseBuild, runApp, scratch, serve } from '../src/index.ts';
 
-const TOKEN = 'jobs-token';
+const AUDIENCE = 'todos-api';
 const MAX_TEXT = 10_000;
 /** A notice holds at most this many characters of a title, each Unicode code point one character. */
 const NOTICE_CHARACTERS = 100;
@@ -23,15 +28,18 @@ let url = '';
 let db: SQL;
 let first: Service | undefined;
 let second: Service | undefined;
-const env = (): Record<string, string> => ({ PICKLE_DATABASE_URL: url, PICKLE_API_TOKENS: `someone=${TOKEN}` });
+let idp: IdentityProvider;
+const env = (): Record<string, string> => ({ PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE });
 const running = (service: Service | undefined): Service => {
   if (service === undefined) {
     throw new Error('The service is not running.');
   }
   return service;
 };
-const call = client(() => running(first), TOKEN);
-const callSecond = client(() => running(second), TOKEN);
+/** Ada, on either copy of the service, and Bo; tests act as Ada unless they say otherwise. */
+let call: Call;
+let callSecond: Call;
+let asBo: Call;
 
 interface Counts {
   readonly open: number;
@@ -50,30 +58,41 @@ async function number(query: string, values: readonly unknown[] = []): Promise<n
   return Number(row?.n ?? 0);
 }
 
-/** How many todos Postgres holds in each status, counted without the service. */
-async function statusCounts(): Promise<Counts> {
-  const rows = await db.unsafe<{ status: string; n: string }[]>('SELECT status, count(*)::text AS n FROM todo GROUP BY status');
+/** How many of an owner's todos Postgres holds in each status, counted without the service. */
+async function statusCounts(owner: string): Promise<Counts> {
+  const rows = await db.unsafe<{ status: string; n: string }[]>('SELECT status, count(*)::text AS n FROM todo WHERE owner = $1 GROUP BY status', [owner]);
   const of = (status: string): number => Number(rows.find((row) => row.status === status)?.n ?? 0);
   return { open: of('open'), done: of('done'), archived: of('archived') };
 }
 
-async function todos(): Promise<readonly Stored[]> {
-  const rows = await db.unsafe<{ id: string; title: string; status: string }[]>('SELECT id::text AS id, title, status FROM todo ORDER BY id');
+async function todos(owner: string): Promise<readonly Stored[]> {
+  const rows = await db.unsafe<{ id: string; title: string; status: string }[]>('SELECT id::text AS id, title, status FROM todo WHERE owner = $1 ORDER BY id', [owner]);
   return rows.map((row) => ({ id: Number(row.id), title: row.title, status: row.status }));
 }
 
-/** Writes a todo straight into Postgres, as another program sharing the database might. */
-async function insertTodo(title: string, status: string): Promise<number> {
-  return number('INSERT INTO todo (title, status) VALUES ($1, $2) RETURNING id::text AS n', [title, status]);
+/** Writes an owner's todo straight into Postgres, as another program sharing the database might. */
+async function insertTodo(title: string, status: string, owner = 'ada'): Promise<number> {
+  return number('INSERT INTO todo (owner, title, status) VALUES ($1, $2, $3) RETURNING id::text AS n', [owner, title, status]);
 }
 
-async function insertMessage(record: number): Promise<number> {
-  return number("INSERT INTO pickle_message (job, record, state, attempts, error) VALUES ('announce-done', $1, 'pending', 0, '') RETURNING id::text AS n", [record]);
+/** Queues a message straight into Postgres, for the todo `record`, sent on behalf of `subject`. */
+async function insertMessage(record: number, subject = 'ada'): Promise<number> {
+  return number("INSERT INTO pickle_message (job, record, subject, state, attempts, error) VALUES ('announce-done', $1, $2, 'pending', 0, '') RETURNING id::text AS n", [record, subject]);
 }
 
-async function notices(): Promise<readonly string[]> {
-  const rows = await db.unsafe<{ message: string }[]>('SELECT message FROM notice ORDER BY id');
+/** Every notice's message, oldest first; or only those `owner` owns. */
+async function notices(owner?: string): Promise<readonly string[]> {
+  const rows = await db.unsafe<{ message: string }[]>(owner === undefined ? 'SELECT message FROM notice ORDER BY id' : 'SELECT message FROM notice WHERE owner = $1 ORDER BY id', owner === undefined ? [] : [owner]);
   return rows.map((row) => row.message);
+}
+
+/** Each digest made after the digest `after`, with its owner, oldest first. */
+async function digestsAfter(after: number): Promise<readonly (Counts & { readonly owner: string })[]> {
+  const rows = await db.unsafe<{ owner: string; open: string; done: string; archived: string }[]>(
+    'SELECT owner, open::text, done::text, archived::text FROM digest WHERE id > $1 ORDER BY id',
+    [after],
+  );
+  return rows.map((d) => ({ owner: d.owner, open: Number(d.open), done: Number(d.done), archived: Number(d.archived) }));
 }
 
 async function create(title: string, as = call): Promise<number> {
@@ -145,6 +164,11 @@ beforeAll(async () => {
   parsed.pathname = `/${database}`;
   url = parsed.toString();
   db = new SQL({ url, max: 2 });
+  idp = await identityProvider(AUDIENCE);
+  const ada = await idp.tokenFor('ada');
+  call = client(() => running(first), ada);
+  callSecond = client(() => running(second), ada);
+  asBo = client(() => running(first), await idp.tokenFor('bo'));
   root = await scratch();
   app = await releaseBuild(join(REPO, 'examples', 'todo'), join(root.dir, 'todo'));
 }, 180_000);
@@ -152,6 +176,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await first?.stop();
   await second?.stop();
+  await idp.stop();
   await db.close();
   const admin = new SQL(server);
   await admin.unsafe(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
@@ -178,29 +203,34 @@ describe('the command line', () => {
   });
 });
 
-describe('count-todos makes a digest of the todos', () => {
+describe("count-todos makes a digest of each person's todos", () => {
   test('a run on an empty database makes the tables and no digest', async () => {
-    expect(await runJob('count-todos')).toEqual({ code: 0, result: { records: 0, used: 0, created: null } });
+    expect(await runJob('count-todos')).toEqual({ code: 0, result: { owners: 0, results: [] } });
     expect(await number('SELECT count(*)::text AS n FROM digest')).toBe(0);
     expect(await number('SELECT count(*)::text AS n FROM todo')).toBe(0);
   });
 
-  test('a run counts every todo, past the first hundred, into one stored digest', async () => {
-    await db.unsafe("INSERT INTO todo (title, status) SELECT 'todo ' || g, (ARRAY['open', 'done', 'archived'])[g % 3 + 1] FROM generate_series(1, 230) AS g");
+  test("a run counts each person's todos, past the first hundred, into a digest of their own", async () => {
+    await db.unsafe("INSERT INTO todo (owner, title, status) SELECT 'ada', 'todo ' || g, (ARRAY['open', 'done', 'archived'])[g % 3 + 1] FROM generate_series(1, 230) AS g");
     await insertTodo('open again', 'open');
-    const counts = await statusCounts();
-    expect(counts).toEqual({ open: 77, done: 77, archived: 77 });
+    for (const status of ['open', 'done', 'done']) {
+      await insertTodo(`Bo's ${status}`, status, 'bo');
+    }
+    await insertTodo('Nobody signed in made this', 'open', '');
+    const ada = await statusCounts('ada');
+    const bo = await statusCounts('bo');
+    expect(ada).toEqual({ open: 77, done: 77, archived: 77 });
+    expect(bo).toEqual({ open: 1, done: 2, archived: 0 });
+    const before = await number('SELECT coalesce(max(id), 0)::text AS n FROM digest');
     const run = await runJob('count-todos');
-    expect(run).toMatchObject({ code: 0, result: { records: 231, used: 231, created: counts } });
-    const created = (run.result as { created: { id: number } }).created;
-    const [stored] = await db.unsafe<{ open: string; done: string; archived: string }[]>(
-      'SELECT open::text, done::text, archived::text FROM digest WHERE id = $1',
-      [created.id],
-    );
-    expect({ open: Number(stored?.open), done: Number(stored?.done), archived: Number(stored?.archived) }).toEqual(counts);
+    expect(run).toMatchObject({ code: 0, result: { owners: 2, results: [{ records: 231, used: 231, created: ada }, { records: 3, used: 3, created: bo }] } });
+    expect(await digestsAfter(before)).toEqual([
+      { owner: 'ada', ...ada },
+      { owner: 'bo', ...bo },
+    ]);
   });
 
-  test('two copies of the service make one digest each minute between them', async () => {
+  test('two copies of the service make one digest for each person each minute between them', async () => {
     first = await serve(app, env());
     second = await serve(app, env());
     // Keep clear of a minute that is about to turn: the copies must both be up before it does.
@@ -210,53 +240,76 @@ describe('count-todos makes a digest of the todos', () => {
     }
     const turn = Math.ceil(Date.now() / 60_000) * 60_000;
     const before = await number('SELECT coalesce(max(id), 0)::text AS n FROM digest');
-    const counts = await statusCounts();
+    const ada = await statusCounts('ada');
+    const bo = await statusCounts('bo');
     await Bun.sleep(turn + 5_000 - Date.now());
-    const made = await db.unsafe<{ open: string; done: string; archived: string }[]>(
-      'SELECT open::text, done::text, archived::text FROM digest WHERE id > $1 ORDER BY id',
-      [before],
-    );
-    expect(made.map((d) => ({ open: Number(d.open), done: Number(d.done), archived: Number(d.archived) }))).toEqual([counts]);
+    expect(await digestsAfter(before)).toEqual([
+      { owner: 'ada', ...ada },
+      { owner: 'bo', ...bo },
+    ]);
     const claims = await db.unsafe<{ slot: string }[]>("SELECT slot::text AS slot FROM pickle_job WHERE name = 'count-todos'");
     expect(claims.map((c) => Number(c.slot))).toEqual([turn]);
   }, 90_000);
+
+  test('a person sees their own digests and no one else\'s', async () => {
+    const [ada] = await db.unsafe<{ id: string }[]>("SELECT id::text AS id FROM digest WHERE owner = 'ada' ORDER BY id DESC LIMIT 1");
+    const [bo] = await db.unsafe<{ id: string }[]>("SELECT id::text AS id FROM digest WHERE owner = 'bo' ORDER BY id DESC LIMIT 1");
+    expect((await call('GET', `/digests/${String(ada?.id)}`)).status).toBe(200);
+    expect((await call('GET', `/digests/${String(bo?.id)}`)).status).toBe(404);
+    expect((await asBo('GET', `/digests/${String(bo?.id)}`)).status).toBe(200);
+  });
 });
 
-describe('archive-finished archives the done todos', () => {
+describe("archive-finished archives each person's done todos", () => {
   test('a run archives every done todo, past the first hundred, keeps their titles, and changes nothing else', async () => {
-    const before = await todos();
-    const done = before.filter((t) => t.status === 'done').length;
-    expect(done).toBeGreaterThan(0);
-    expect(await runJob('archive-finished')).toEqual({ code: 0, result: { records: before.length, changed: done } });
-    expect(await todos()).toEqual(before.map((t) => (t.status === 'done' ? { ...t, status: 'archived' } : t)));
+    const ada = await todos('ada');
+    const bo = await todos('bo');
+    const done = (list: readonly Stored[]): number => list.filter((t) => t.status === 'done').length;
+    // Ada's done todos run past her first hundred records, so the job must read every page.
+    expect(ada.slice(100).some((t) => t.status === 'done')).toBe(true);
+    expect(done(bo)).toBeGreaterThan(0);
+    expect(await runJob('archive-finished')).toEqual({
+      code: 0,
+      result: { owners: 2, results: [{ records: ada.length, changed: done(ada) }, { records: bo.length, changed: done(bo) }] },
+    });
+    const archived = (list: readonly Stored[]): readonly Stored[] => list.map((t) => (t.status === 'done' ? { ...t, status: 'archived' } : t));
+    expect(await todos('ada')).toEqual(archived(ada));
+    expect(await todos('bo')).toEqual(archived(bo));
   });
 
   test('a second run finds nothing left to archive', async () => {
-    const before = await todos();
-    expect(await runJob('archive-finished')).toEqual({ code: 0, result: { records: before.length, changed: 0 } });
-    expect(await todos()).toEqual(before);
+    const ada = await todos('ada');
+    const bo = await todos('bo');
+    expect(await runJob('archive-finished')).toEqual({ code: 0, result: { owners: 2, results: [{ records: ada.length, changed: 0 }, { records: bo.length, changed: 0 }] } });
+    expect(await todos('ada')).toEqual(ada);
+    expect(await todos('bo')).toEqual(bo);
   });
 
-  test('a stored todo the service cannot read fails the whole run, and keeps none of its changes', async () => {
-    const done = await insertTodo('Finished first', 'done');
-    const broken = await insertTodo('Broken', 'lost');
-    const before = await todos();
+  test("one person's stored todo the service cannot read fails the whole run, and keeps no one's changes", async () => {
+    const done = await insertTodo('Finished first', 'done', 'ada');
+    const broken = await insertTodo('Broken', 'lost', 'bo');
+    const before = [await todos('ada'), await todos('bo')];
     const run = await runJob('archive-finished');
     expect(run.code).toBe(1);
     expect(run.result).toEqual({ error: 'job-failed', message: 'Job archive-finished failed, and none of its changes were kept.' });
-    expect(await todos()).toEqual(before);
+    expect([await todos('ada'), await todos('bo')]).toEqual(before);
     await db.unsafe("UPDATE todo SET status = 'open' WHERE id = $1", [broken]);
-    expect(await runJob('archive-finished')).toMatchObject({ code: 0, result: { changed: 1 } });
-    expect((await todos()).find((t) => t.id === done)?.status).toBe('archived');
+    expect(await runJob('archive-finished')).toMatchObject({ code: 0, result: { owners: 2, results: [{ changed: 1 }, { changed: 0 }] } });
+    expect((await todos('ada')).find((t) => t.id === done)?.status).toBe('archived');
   });
 });
 
 describe('announce-done makes a notice each time a todo becomes done', () => {
-  test('a todo that becomes done gets a notice that says so', async () => {
+  test('a todo that becomes done gets a notice that says so, which belongs to the owner of the todo', async () => {
     const before = (await notices()).length;
     const id = await create('Buy milk');
     expect(await move(id, 'done')).toBe(200);
     expect(await nextNotice(before)).toBe('Done: Buy milk');
+    const bo = await create("Bo's chores", asBo);
+    expect(await move(bo, 'done', asBo)).toBe(200);
+    expect(await nextNotice(before + 1)).toBe("Done: Bo's chores");
+    expect((await notices('ada')).slice(-1)).toEqual(['Done: Buy milk']);
+    expect((await notices('bo')).slice(-1)).toEqual(["Done: Bo's chores"]);
   });
 
   test.each([
@@ -319,6 +372,14 @@ describe('announce-done makes a notice each time a todo becomes done', () => {
     await db.unsafe("UPDATE todo SET status = 'open' WHERE id = $1", [broken]);
     await Bun.sleep(1_000);
     expect(await number("SELECT count(*)::text AS n FROM pickle_message WHERE id = $1 AND state = 'failed' AND attempts = 5", [message])).toBe(1);
+    expect(await notices()).toHaveLength(before);
+  });
+
+  test("a message sent on behalf of someone who does not own the todo is dropped, with no notice", async () => {
+    const before = (await notices()).length;
+    const adas = await insertTodo('Not for Bo', 'done', 'ada');
+    const message = await insertMessage(adas, 'bo');
+    await waitFor('the message to go', async () => ((await number('SELECT count(*)::text AS n FROM pickle_message WHERE id = $1', [message])) === 0 ? true : undefined));
     expect(await notices()).toHaveLength(before);
   });
 

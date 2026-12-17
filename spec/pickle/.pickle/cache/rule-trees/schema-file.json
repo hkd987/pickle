@@ -1,8 +1,8 @@
 {
-  "key": "acf2deacacd3ad7e764dc7b4aa775822f65ec5c525053f7e94ecea18b7801caf",
+  "key": "40752fd4a82644c0da6f957f8b54741b2e0da26bf629e4dd416ff5c370fc26d2",
   "restated": "For any call to schema file, the rule's scenarios must pass.",
   "rule": "schema-file",
-  "text": "A service's schema file is the header of a file generated from \"the shape file\", an empty line, \"import type { TableSpec } from '@pickle/runtime';\", an empty line, \"export const tables: readonly TableSpec[] = [\", the lines of each entity's table, in order, \"];\" and an empty line, each line followed by a line break; an entity's table is \" {\", then \" name: \" and its table name quoted and \",\", then \" columns: [\", then for each of its fields \" { name: \", the field's name quoted, \", kind: '\", its column kind, \"', initial: \", its initial value and \" },\", then \" ],\" and \" },\"",
+  "text": "A service's schema file is the header of a file generated from \"the shape file\", an empty line, \"import type { TableSpec } from '@pickle/runtime';\", an empty line, \"export const tables: readonly TableSpec[] = [\", the lines of each entity's table, in order, \"];\" and an empty line, each line followed by a line break; an entity's table is \" {\", then \" name: \" and its table name quoted and \",\", then \" columns: [\", then for each of its fields \" { name: \", the field's name quoted, \", kind: '\", its column kind, \"', initial: \", its initial value and \" },\", then \" ],\", then \" owned: true,\" when the entity is owned, and \" },\"",
   "tree": {
     "assumes": [],
     "operation": "schemaFile",

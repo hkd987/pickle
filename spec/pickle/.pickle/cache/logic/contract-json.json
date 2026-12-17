@@ -1,6 +1,6 @@
 {
-  "body": "const routes = contractRoutes(shape);\nconst out: T.Json[] = routes.map((r): T.Json => {\n  const body: T.Json =\n    r.method === 'GET'\n      ? null\n      : r.body.map((b): T.Json => ({ name: b.name, type: b.type }));\n  return {\n    method: r.method,\n    path: r.path,\n    access: r.access,\n    summary: r.summary,\n    body: body,\n    reply: r.reply,\n  };\n});\nreturn { service: name, money: 'whole cents', routes: out };",
-  "key": "253c81f219caaaf493220ca39a4f28f6733cbe276fe8a5ec51f2b06d8ab440f5",
+  "body": "const routes = contractRoutes(shape);\nconst out: T.Json[] = routes.map((route): T.Json => {\n  const body: T.Json =\n    route.method === 'GET'\n      ? null\n      : route.body.map((field): T.Json => ({ name: field.name, type: field.type }));\n  return {\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    body,\n    reply: route.reply,\n  };\n});\nreturn {\n  service: name,\n  money: 'whole cents',\n  routes: out,\n};",
+  "key": "2cc3525c9de4b91ee2b6305e035c4768ea2f81ea4e6c5f94c3ba1821303a8a23",
   "operation": "contractJson",
   "rules": [
     "contract-data"

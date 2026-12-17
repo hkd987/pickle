@@ -24,21 +24,27 @@ must stay deterministic and offline (ADR 3).
   source and the HTTP server stay the profile's: the store carries row-level security (ADR 5), and
   the tests rely on the others.
 - The module for a port is `adapters/<port>.ts`. It exports a function named after the port, which
-  takes the settings and the profile's own adapters and returns the adapter:
+  takes the settings and the adapters bound before it, and returns the adapter:
 
   ```ts
   import type { Adapters, Logger, Settings } from '@pickle/runtime';
 
-  export function logger(settings: Settings, profile: Adapters): Logger { ... }
+  export function logger(settings: Settings, bound: Adapters): Logger { ... }
   ```
 
-  Being given the profile's adapters lets a module wrap one (add fields to every log line, then
-  write it the usual way) or use another (a sign-in adapter that logs).
+  The profile binds its own adapters first, then the project's modules in a fixed order: the
+  logger, given the profile's adapters; secrets, given those with the project's logger; sign-in,
+  given those with the project's secrets too. Being given what is bound lets a module wrap an
+  adapter (add fields to every log line, then write it the usual way) or use another (a sign-in
+  adapter that logs). When the project binds its own logger, the profile's own sign-in logs to it,
+  so every line the service writes goes through the project's logger.
+- The runtime's `BindPorts` takes the project's modules as `OwnAdapters`, and a profile must bind
+  them this way: it is part of port contract version 2.
 - A module may import `@pickle/runtime` for types, Bun's and Node's built-in modules, and other
   files in the `adapters` folder.
 
-**The build copies the `adapters` folder into the app, and the generated `main.ts` binds each named
-module over the profile's adapter.** The copy is byte for byte, so a release build stays
+**The build copies the `adapters` folder into the app's `src/adapters`, and the generated `main.ts`
+hands each named module to the profile.** The copy is byte for byte, so a release build stays
 reproducible, and the app's typecheck gate refuses a module that does not fit its port. pickle
 reads nothing in the folder but its file names; the model never sees it.
 

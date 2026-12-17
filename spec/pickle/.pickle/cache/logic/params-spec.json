@@ -1,6 +1,6 @@
 {
-  "body": "if (fn.params.length === 0) {\n  return \"{ kind: 'object', fields: {} }\";\n}\nconst lines: string[] = [];\nfor (const p of fn.params) {\n  const range = assumedRange(assumes, 'input.' + p.name);\n  lines.push(pad + '  ' + p.name + ': ' + valueSpec(p.type, shape, range) + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
-  "key": "c54f7f486c64028bb7583a35f0e711dbe0e8c3f91074ed6cf3108f968af56f45",
+  "body": "if (fn.params.length === 0) {\n  return \"{ kind: 'object', fields: {} }\";\n}\nconst lines: string[] = [];\nfor (const param of fn.params) {\n  const range = assumedRange(assumes, 'input.' + param.name);\n  const spec = valueSpec(param.type, shape, range);\n  lines.push(pad + '  ' + param.name + ': ' + spec + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
+  "key": "c403fd15d163c037dcf65eb138929c0d4a710b64fbfdfa7101a1a62a440b367a",
   "operation": "paramsSpec",
   "rules": [
     "params-spec"

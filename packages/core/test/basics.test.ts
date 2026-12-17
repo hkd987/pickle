@@ -89,6 +89,7 @@ describe('config', () => {
         settings: [{ name: 'region', value: 'eu' }],
         subjectWords: ['json', 'status code'],
         build: { repairRetries: 1, model: 'a', testModel: 'b', propertyRuns: 50, targets: ['bun-linux-arm64'] },
+        adapters: [],
       },
     });
   });

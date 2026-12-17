@@ -12,9 +12,10 @@ export function paramsSpec(fn: T.Fn, shape: T.Shape, assumes: readonly T.Assumpt
     return "{ kind: 'object', fields: {} }";
   }
   const lines: string[] = [];
-  for (const p of fn.params) {
-    const range = assumedRange(assumes, 'input.' + p.name);
-    lines.push(pad + '  ' + p.name + ': ' + valueSpec(p.type, shape, range) + ',');
+  for (const param of fn.params) {
+    const range = assumedRange(assumes, 'input.' + param.name);
+    const spec = valueSpec(param.type, shape, range);
+    lines.push(pad + '  ' + param.name + ': ' + spec + ',');
   }
   return "{ kind: 'object', fields: {\n" + lines.join('\n') + '\n' + pad + '} }';
   // --- end of body ---

@@ -11,14 +11,14 @@ export function declSpec(type: T.TypeDecl, shape: T.Shape): string {
   switch (type.kind) {
     case 'enum':
       return "{ kind: 'enum', values: [" + type.values.map((v) => quote(v)).join(', ') + '] }';
-    case 'record': {
-      const tags: readonly string[] = type.tag === undefined ? [] : [type.tag];
-      return recordSpec(type.fields, shape, tags);
-    }
-    case 'union': {
-      const parts = type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, []));
-      return "{ kind: 'union', variants: { " + parts.join(', ') + ' } }';
-    }
+    case 'record':
+      return recordSpec(type.fields, shape, type.tag === undefined ? [] : [type.tag]);
+    case 'union':
+      return (
+        "{ kind: 'union', variants: { " +
+        type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, [])).join(', ') +
+        ' } }'
+      );
   }
   // --- end of body ---
 }

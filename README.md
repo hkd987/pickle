@@ -64,9 +64,10 @@ codes are pickle's own.
 ## A project
 
 ```
-pickle.json        name, kind (service or library), features, shape file, subject words, build settings
+pickle.json        name, kind (service or library), features, shape file, adapters, subject words, build settings
 shape.yaml         a service's entities, state machines, operations and jobs, or a library's functions
 features/*.feature rules and scenarios: what must be true
+adapters/*.ts      a service's own logger, sign-in or secrets module, when pickle.json names one
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
 ```
@@ -83,6 +84,14 @@ jobs:
     into: Digest          # optional: the record it makes; without it, it changes the records read
     run: tally            # the operation it runs
 ```
+
+A service's records can each belong to the person who created them. `owned: [Todo]` in the shape
+file is all it takes: the service shows each person only their own todos, and on Postgres a
+row-level security policy makes the database refuse everyone else's rows too. Jobs then work for
+each owner on their own. Callers sign in with bearer tokens, or with an identity provider's signed
+tokens (OpenID Connect), and a project can plug in its own logger, sign-in or secrets module.
+[ADR 0005](docs/adr/0005-authorization.md) and [ADR 0008](docs/adr/0008-adapters-a-project-plugs-in.md)
+say how; [examples/todo](examples/todo) shows all of it.
 
 A library declares functions in its shape file. Each function lists its parameters in order and its
 result type, which may be:
@@ -171,9 +180,10 @@ Passing the gates doesn't prove an app does what was meant, so each example also
 hand-written acceptance test that drives its release build as a client would:
 [docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
 
-Design decisions are recorded in [docs/adr](docs/adr). [Jobs and queues](docs/adr/0007-jobs-and-queues.md)
-is built. Two are proposals, not yet built: [who may call what](docs/adr/0005-authorization.md) and
-[SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).
+Design decisions are recorded in [docs/adr](docs/adr). [Jobs and queues](docs/adr/0007-jobs-and-queues.md),
+[records that belong to one person](docs/adr/0005-authorization.md) and
+[adapters a project plugs in](docs/adr/0008-adapters-a-project-plugs-in.md) are built. One is a
+proposal, not yet built: [SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).
 
 ## Done means pickle builds pickle
 

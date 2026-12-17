@@ -185,10 +185,13 @@ functions:
     input: { name: text, value: json, entities: 'Entity[]', machines: 'Machine[]', operations: 'Operation[]' }
     output: JobRead
     uses: [checkName, readSchedule]
+  readOwned:
+    input: { value: json, entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
+    output: OwnedRead
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses, readJob, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses, readJob, readOwned, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -460,7 +463,7 @@ functions:
     output: text
     uses: [header, quote, tableName, columnKind, initialValue]
   mainFile:
-    input: { name: text, version: text }
+    input: { name: text, version: text, adapters: 'OwnPort[]' }
     output: text
     uses: [header, quote]
   tsconfigFile:
@@ -1052,10 +1055,13 @@ types:
     name: text
     type: FieldType
   Access: [authenticated, public]
+  # An entity of a service. An owned entity's records each belong to the user who created them
+  # (features/ownership.feature): owned is true, and left out for an entity that is not owned.
   Entity:
     name: text
     fields: Field[]
     access: Access
+    owned?: bool
   Transition:
     from: text
     to: text
@@ -1187,6 +1193,10 @@ types:
   JobRead:
     job?: Job
     problems: Problem[]
+  # The entities the shape file's owned names, with what was wrong.
+  OwnedRead:
+    owned: text[]
+    problems: Problem[]
   ShapeRead:
     shape?: Shape
     problems: Problem[]
@@ -1198,6 +1208,8 @@ types:
   # What a project builds: a service (entities and operations behind HTTP routes, over a profile)
   # or a library (functions, exported from one module, with no profile and no I/O).
   AppKind: [service, library]
+  # A port a project may bind with a module of its own, in its adapters folder (ADR 8).
+  OwnPort: [auth, logger, secrets]
   # pickle.json, read: what the project is called and what kind of app it builds, where its
   # feature files and shape file are, where its profile comes from, its settings, the technology
   # words its feature files may use, and how pickle builds it.
@@ -1208,6 +1220,7 @@ types:
     features: text[]
     shape: text
     profile: ProfileSource
+    adapters: OwnPort[]
     settings: Setting[]
     subjectWords: text[]
     build: BuildSettings
@@ -1482,6 +1495,7 @@ types:
     steps: StepsSource[]
     examples: RuleExamples[]
     propertyRuns: int
+    adapters: OwnPort[]
 
   # The prompts. One request to the model: fixed instructions, and the task.
   Prompt:

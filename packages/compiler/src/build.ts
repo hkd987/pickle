@@ -110,6 +110,7 @@ async function gateLoop(
       steps: steps.flatMap((u) => (u.source === undefined ? [] : [{ feature: u.feature.file, source: u.source }])),
       examples: [...examples].map(([rule, list]) => ({ rule, examples: list })),
       propertyRuns: config.build.propertyRuns,
+      adapters: config.adapters,
     });
     await writeApp(session, files, library);
     session.ports.reporter.progress(`  gates: round ${round + 1}`);

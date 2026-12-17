@@ -19,7 +19,7 @@ export function ruleTreePrompt(task: T.RuleTreeTask): T.Prompt {
   const lists = isService ? 'operations' : 'functions';
   const noun = isService ? 'operation' : 'function';
 
-  const instructions = [
+  const system = [
     'You read one business rule from a feature file and record, as JSON, which ' + what + ' it constrains and what it claims.',
     'Use only the ' + lists + ' and field paths listed. Never invent one.',
     'Answer with exactly one ```json block and nothing else.',
@@ -40,7 +40,7 @@ export function ruleTreePrompt(task: T.RuleTreeTask): T.Prompt {
   lines.push(
     isService
       ? 'Operations and the field paths you may use:'
-      : "Functions and the field paths you may use (a function's result is the path output):",
+      : "Functions and the field paths you may use (a function's result is the path output):"
   );
   for (const c of callables(task.shape)) {
     lines.push('- ' + callableLabel(c) + ':');
@@ -66,6 +66,6 @@ export function ruleTreePrompt(task: T.RuleTreeTask): T.Prompt {
     }
   }
 
-  return { system: instructions, user: lines.join('\n') };
+  return { system, user: lines.join('\n') };
   // --- end of body ---
 }

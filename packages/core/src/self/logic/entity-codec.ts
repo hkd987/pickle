@@ -22,13 +22,13 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
     }
   };
   const pascal = pascalCase(entity.name);
+  const fieldsT = fieldsType(entity.name);
   const param = entityParam(entity.name);
-  const fType = fieldsType(entity.name);
   const fields = entity.fields;
   const plain = fields.filter((f) => !isMachine(f));
-  const machineFields = fields.filter((f) => isMachine(f));
+  const machines = fields.filter((f) => isMachine(f));
 
-  const rowConds = ['id === undefined', ...fields.map((f) => `${f.name} === undefined`)];
+  const rowConds = ['id', ...fields.map((f) => f.name)].map((n) => `${n} === undefined`);
   const createConds = [...plain.map((f) => `${f.name} === undefined`), 'problems.length > 0'];
 
   const lines: string[] = [];
@@ -44,23 +44,23 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
   lines.push(`  return { id, ${fields.map((f) => f.name).join(', ')} };`);
   lines.push('}');
   lines.push('');
-  lines.push(`export function ${param}Row(fields: ${fType}): Row {`);
+  lines.push(`export function ${param}Row(fields: ${fieldsT}): Row {`);
   lines.push(
     `  return { ${fields.map((f) => `${f.name}: ${storeExpr(f, 'fields.' + f.name)}`).join(', ')} };`,
   );
   lines.push('}');
   lines.push('');
-  lines.push(`export function ${param}Fields(record: ${pascal}): ${fType} {`);
+  lines.push(`export function ${param}Fields(record: ${pascal}): ${fieldsT} {`);
   lines.push(`  return { ${fields.map((f) => `${f.name}: record.${f.name}`).join(', ')} };`);
   lines.push('}');
   lines.push('');
   lines.push(
-    `/** The body of a request that creates a ${entity.name}. ${machineFields
+    `/** The body of a request that creates a ${entity.name}. ${machines
       .map((f) => `${f.name} starts as ${initialValue(f.type, shape)}`)
       .join('; ')} */`,
   );
   lines.push(
-    `export function decode${pascal}Create(body: JsonValue | undefined, problems: string[]): ${fType} | undefined {`,
+    `export function decode${pascal}Create(body: JsonValue | undefined, problems: string[]): ${fieldsT} | undefined {`,
   );
   lines.push('  const source = readObject(body, problems);');
   lines.push(`  onlyKeys(source, [${plain.map((f) => quote(f.name)).join(', ')}], problems);`);

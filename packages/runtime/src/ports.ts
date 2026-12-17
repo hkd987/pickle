@@ -151,4 +151,22 @@ export interface Ports extends Omit<Adapters, 'store'> {
 /** Process settings a profile reads when it binds ports: environment variables, already parsed. */
 export type Settings = Readonly<Record<string, string | undefined>>;
 
-export type BindPorts = (settings: Settings) => Adapters;
+/**
+ * A module a project writes to bind a port itself (ADR 8). It is given the settings and the
+ * adapters bound before it, and returns its adapter.
+ */
+export type OwnAdapter<T> = (settings: Settings, bound: Adapters) => T;
+
+/**
+ * The ports a project may bind itself, bound in this order: the logger, given the profile's
+ * adapters; secrets, given those with the project's logger; and sign-in, given those with the
+ * project's secrets too. The profile's own sign-in logs to the project's logger.
+ */
+export interface OwnAdapters {
+  readonly logger?: OwnAdapter<Logger>;
+  readonly secrets?: OwnAdapter<Secrets>;
+  readonly auth?: OwnAdapter<Auth>;
+}
+
+/** What a profile exports to bind every port: its own adapters, and the project's over them. */
+export type BindPorts = (settings: Settings, own?: OwnAdapters) => Adapters;

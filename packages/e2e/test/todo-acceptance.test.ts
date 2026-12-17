@@ -1,15 +1,18 @@
 // Acceptance tests for examples/todo on Postgres. They are written by hand from what its feature and
 // shape files mean, not from the code pickle generated, and they never use the model-written steps:
-// they start the release build against a database of their own, use it over HTTP as a client
-// would, and read the rows it keeps straight from Postgres. They need PICKLE_TEST_POSTGRES_URL,
-// which `bun tools/with-postgres.ts` sets (and `bun run check` uses).
+// they start the release build against a database of their own, sign in through an identity
+// provider on this machine, use the service over HTTP as a client would, and read the rows it keeps
+// straight from Postgres. They need PICKLE_TEST_POSTGRES_URL, which `bun tools/with-postgres.ts`
+// sets (and `bun run check` uses).
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import { join } from 'node:path';
-import type { Service } from '../src/index.ts';
+import type { IdentityProvider } from '../src/identity.ts';
+import { identityProvider } from '../src/identity.ts';
+import type { Call, Service } from '../src/index.ts';
 import { REPO, client, releaseBuild, scratch, serve } from '../src/index.ts';
 
-const TOKEN = 'todo-token';
+const AUDIENCE = 'todos-api';
 const MAX_TEXT = 10_000;
 const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
 const database = `todo_acceptance_${crypto.randomUUID().replaceAll('-', '')}`;
@@ -19,8 +22,11 @@ let app: string;
 let url = '';
 let db: SQL;
 let service: Service;
-const env = (): Record<string, string> => ({ PICKLE_DATABASE_URL: url, PICKLE_API_TOKENS: `someone=${TOKEN}` });
-const call = client(() => service, TOKEN);
+let idp: IdentityProvider;
+/** Ada and Bo, two people signed in through the identity provider; most tests act as Ada. */
+let call: Call;
+let asBo: Call;
+const env = (): Record<string, string> => ({ PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, TODOS_ENVIRONMENT: 'acceptance' });
 
 interface Todo {
   readonly id: number;
@@ -68,6 +74,9 @@ beforeAll(async () => {
   parsed.pathname = `/${database}`;
   url = parsed.toString();
   db = new SQL({ url, max: 2 });
+  idp = await identityProvider(AUDIENCE);
+  call = client(() => service, await idp.tokenFor('ada'));
+  asBo = client(() => service, await idp.tokenFor('bo'));
   root = await scratch();
   app = await releaseBuild(join(REPO, 'examples', 'todo'), join(root.dir, 'todo'));
   service = await serve(app, env());
@@ -75,6 +84,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await service.stop();
+  await idp.stop();
   await db.close();
   const admin = new SQL(server);
   await admin.unsafe(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
@@ -91,6 +101,7 @@ describe('todos are kept in Postgres', () => {
       ['id', 'bigint'],
       ['title', 'text'],
       ['status', 'text'],
+      ['owner', 'text'],
     ]);
   });
 
@@ -199,7 +210,7 @@ describe('requests', () => {
     expect((await call('GET', '/todos/zero')).status).toBe(400);
   });
 
-  test('every route needs a valid token, and a refused call changes nothing', async () => {
+  test('every route needs a valid token from the identity provider, and a refused call changes nothing', async () => {
     const todo = await create('Private');
     const routes: readonly (readonly [string, string, unknown])[] = [
       ['POST', '/todos', { title: 'x' }],
@@ -208,11 +219,99 @@ describe('requests', () => {
       ['POST', `/todos/${todo.id}/status`, { to: 'done' }],
       ['POST', `/todos/${todo.id}/rename`, { title: 'Public' }],
     ];
+    const refused = [
+      null,
+      'wrong',
+      await idp.forgedFor('ada'),
+      await idp.tokenFor('ada', { aud: 'another-api' }),
+      await idp.tokenFor('ada', { iss: 'https://id.example.test' }),
+      await idp.tokenFor('ada', { exp: Math.floor(Date.now() / 1000) - 3600 }),
+      await idp.tokenFor(''),
+    ];
     for (const [method, path, body] of routes) {
-      expect((await call(method, path, body, null)).status).toBe(401);
-      expect((await call(method, path, body, 'wrong')).status).toBe(401);
+      for (const token of refused) {
+        expect((await call(method, path, body, token)).status).toBe(401);
+      }
     }
     expect(await stored(todo.id)).toEqual(todo);
+  });
+});
+
+describe('each person sees and changes only their own todos', () => {
+  test("Bo can neither see nor change Ada's todo, and it stays as Ada left it", async () => {
+    const todo = await create("Ada's secret");
+    expect((await asBo('GET', `/todos/${todo.id}`)).status).toBe(404);
+    expect((await asBo('POST', `/todos/${todo.id}/rename`, { title: 'Mine now' })).status).toBe(404);
+    expect((await asBo('POST', `/todos/${todo.id}/status`, { to: 'done' })).status).toBe(404);
+    expect((await call('GET', `/todos/${todo.id}`)).body).toEqual(todo);
+    expect(await stored(todo.id)).toEqual(todo);
+  });
+
+  test("each list holds its owner's todos and none of anyone else's", async () => {
+    const ada = await create('Ada only');
+    const created = await asBo('POST', '/todos', { title: 'Bo only' });
+    expect(created.status).toBe(201);
+    const bo = todoOf(created.body);
+    const listed = async (as: Call): Promise<readonly number[]> => {
+      const body = (await as('GET', '/todos')).body;
+      const items: unknown = typeof body === 'object' && body !== null && 'items' in body ? body.items : [];
+      return Array.isArray(items) ? items.map((item: unknown) => todoOf(item).id) : [];
+    };
+    const [adas, bos] = [await listed(call), await listed(asBo)];
+    expect(adas).toContain(ada.id);
+    expect(adas).not.toContain(bo.id);
+    expect(bos).toEqual([bo.id]);
+  });
+
+  test('Postgres keeps who owns each todo beside it, and no reply shows it', async () => {
+    const todo = await create('Whose is this?');
+    const [row] = await db.unsafe<{ owner: string }[]>('SELECT owner FROM todo WHERE id = $1', [todo.id]);
+    expect(row?.owner).toBe('ada');
+    expect(Object.keys((await call('GET', `/todos/${todo.id}`)).body as object).sort()).toEqual(['id', 'status', 'title']);
+    expect((await call('POST', '/todos', { title: 'Sneaky', owner: 'bo' })).status).toBe(400);
+  });
+
+  test("the database itself holds a connection acting for Bo to Bo's rows, whatever SQL it sends", async () => {
+    const todo = await create('Guarded by the database');
+    const asRole = new SQL({ url, max: 1 });
+    try {
+      const seen = await asRole.begin(async (tx) => {
+        await tx.unsafe('SET LOCAL ROLE pickle_rls');
+        await tx.unsafe("SELECT set_config('pickle.scope', 'owner', true), set_config('pickle.subject', 'bo', true)");
+        const rows = await tx.unsafe<{ id: string }[]>('SELECT id::text AS id FROM todo WHERE id = $1', [todo.id]);
+        const updated = await tx.unsafe<{ id: string }[]>("UPDATE todo SET title = 'taken' WHERE id = $1 RETURNING id::text AS id", [todo.id]);
+        const deleted = await tx.unsafe<{ id: string }[]>('DELETE FROM todo WHERE id = $1 RETURNING id::text AS id', [todo.id]);
+        // A refused statement aborts its transaction, so the insert runs in a savepoint of its own.
+        let inserted = 'stored';
+        try {
+          await tx.savepoint(async (sp) => { await sp.unsafe("INSERT INTO todo (owner, title, status) VALUES ('ada', 'planted', 'open')"); });
+        } catch (error) {
+          inserted = error instanceof Error ? error.message : String(error);
+        }
+        return { rows: rows.length, updated: updated.length, deleted: deleted.length, inserted };
+      });
+      expect({ ...seen, inserted: seen.inserted.includes('row-level security') }).toEqual({ rows: 0, updated: 0, deleted: 0, inserted: true });
+    } finally {
+      await asRole.close();
+    }
+    expect(await stored(todo.id)).toEqual(todo);
+  });
+});
+
+describe("the service logs through the project's own logger", () => {
+  test('every line is in its format, a refused sign-in says why, and no token is ever written', async () => {
+    const token = await idp.tokenFor('ada', { aud: 'another-api' });
+    expect((await call('GET', '/todos', undefined, token)).status).toBe(401);
+    await Bun.sleep(200);
+    const lines = service.log().split('\n').filter((line) => line.length > 0).map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(Object.keys(line).sort()).toEqual(['@timestamp', 'log.level', 'message', 'pickle', 'service']);
+      expect(line['service']).toEqual({ name: 'todos', environment: 'acceptance' });
+    }
+    const refusals = lines.filter((line) => line['message'] === 'sign-in-refused').map((line) => [line['log.level'], line['pickle']]);
+    expect(refusals).toContainEqual(['info', { reason: 'audience' }]);
+    expect(service.log()).not.toContain(token.split('.')[2] ?? token);
   });
 });
 
@@ -229,7 +328,7 @@ describe('the database is the only state', () => {
 
   test('two copies of the service on one database share it, and lose no change', async () => {
     const second = await serve(app, env());
-    const other = client(() => second, TOKEN);
+    const other = client(() => second, await idp.tokenFor('ada'));
     try {
       const made = await Promise.all(Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? call : other)('POST', '/todos', { title: `todo ${String(i)}` })));
       const ids = made.map((reply) => todoOf(reply.body).id);

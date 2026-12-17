@@ -1,8 +1,8 @@
 {
-  "key": "3c34f24ed70ff0d663b6c0dd789c083daecea82362168bfad0aba50ed18be23f",
+  "key": "87110547368fd491b21c40db2a3d3a1ce5108a8076d98740b29d47bbd33beb91",
   "restated": "For any call to surface files, the rule's scenarios must pass.",
   "rule": "surface-files",
-  "text": "A library's surface file is its index file, with a types module when it needs one, at the index path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name and version, at the main path; a template writes each",
+  "text": "A library's surface file is its index file, with a types module when it needs one, at the index path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each",
   "tree": {
     "assumes": [],
     "operation": "surfaceFiles",

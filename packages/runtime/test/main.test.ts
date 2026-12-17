@@ -6,7 +6,7 @@ import type { Job, Running } from '../src/jobs.ts';
 import { JOB_TABLES, jobFailed, MESSAGE_TABLE } from '../src/jobs.ts';
 import type { Command, MainOptions } from '../src/main.ts';
 import { runMain } from '../src/main.ts';
-import type { Adapters, Handler, LogFields, Settings, TableSpec } from '../src/ports.ts';
+import type { Adapters, Handler, LogFields, OwnAdapters, Settings, TableSpec } from '../src/ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 interface Recorder {
@@ -370,5 +370,31 @@ describe('settings the profile refuses', () => {
     });
     expect(code).toBe(2);
     expect(out.join('')).toBe('PICKLE_AUTH_AUDIENCE must name this service when PICKLE_AUTH_ISSUER is set.\n');
+  });
+});
+
+describe("a project's own adapters", () => {
+  test('the profile is given them with the settings, for serve and for run', async () => {
+    const own: OwnAdapters = { logger: (_settings, bound) => bound.logger };
+    for (const argv of [['serve'], ['run', 'echo']]) {
+      const given: unknown[] = [];
+      await runMain({
+        name: 'shop',
+        version: '1',
+        argv,
+        settings: { REGION: 'eu' },
+        bind: (settings, ownGiven) => {
+          given.push(settings, ownGiven);
+          throw new Error('stop here');
+        },
+        own,
+        routes: () => [],
+        commands: () => [],
+        tables: [],
+        jobs: [],
+        out: () => undefined,
+      });
+      expect(given).toEqual([{ REGION: 'eu' }, own]);
+    }
   });
 });

@@ -32,6 +32,7 @@ const pilotApp = (bodies: readonly Body[] = [{ name: 'applyCoupon', body: 'retur
     steps: [{ feature: 'features/discounts.feature', source: 'export const steps = [];\n' }],
     examples: [{ rule: 'discount-never-negative', examples: [{ cart: { total: 5, status: 'open' }, percent: 1 }] }],
     propertyRuns: 50,
+    adapters: [],
   });
 
 const fileOf = (files: readonly GeneratedFile[], path: string): string => {
@@ -139,7 +140,7 @@ describe('the Leadline copy of a feature', () => {
 describe('the rich shape', () => {
   const rich = shapeOf(RICH_SHAPE);
   const richTrees: readonly RuleTree[] = rich.operations.map((o) => ({ rule: `rule-${o.name}`, operation: o.name, assumes: [] }));
-  const files = generateApp({ name: 'bank', kind: 'service', version: '1', shape: rich, features: [], trees: richTrees, bodies: [], steps: [], examples: [], propertyRuns: 10 });
+  const files = generateApp({ name: 'bank', kind: 'service', version: '1', shape: rich, features: [], trees: richTrees, bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [] });
 
   test('routes follow the shape: entity routes, machine moves, operations and public access', () => {
     const account = fileOf(files, 'src/http/account.ts');
@@ -184,6 +185,7 @@ describe('the rich shape', () => {
       steps: [],
       examples: [],
       propertyRuns: 10,
+      adapters: [],
     });
     expect(fileOf(app, 'test/checks/mono.check.ts')).toContain("property: { kind: 'monotonic', in: ['input', 'total'], on: ['output', 'share'], direction: 'increasing' },");
     expect(fileOf(app, 'test/checks/mono.check.ts')).toContain("people: { kind: 'int', min: 1, max: 50 },");
@@ -229,7 +231,7 @@ function unusedImports(text: string): string[] {
 
 describe('every kind of shape', () => {
   test.each(KINDS_OF_SHAPE)('%s: each generated file uses every name it imports', (_label, kind, shape) => {
-    const files = generateApp({ name: 'kinds', kind, version: '0', shape: shapeOf(shape), features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10 });
+    const files = generateApp({ name: 'kinds', kind, version: '0', shape: shapeOf(shape), features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [] });
     const unused = files.filter((file) => file.path.endsWith('.ts')).flatMap((file) => unusedImports(file.content).map((name) => `${file.path}: ${name}`));
     expect(unused).toEqual([]);
   });

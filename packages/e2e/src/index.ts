@@ -99,12 +99,28 @@ export const REPLACED_BY_SELF_HOSTING: readonly string[] = [
 
 export interface Service {
   readonly url: string;
+  /** Everything the service has written to its log so far. */
+  log(): string;
   stop(): Promise<void>;
 }
 
 /**
+ * The port a log reports in its first line that says "listening" and gives a port, in whichever
+ * fields its logger writes them.
+ */
+function listeningPort(log: string): string | undefined {
+  for (const line of log.split('\n')) {
+    const port = /"port":(\d+)/u.exec(line);
+    if (port !== null && line.includes('"listening"')) {
+      return port[1];
+    }
+  }
+  return undefined;
+}
+
+/**
  * Starts a built app with `serve --port 0` and waits up to `waitMs` for the port it reports in its
- * `listening` log line.
+ * `listening` log line, keeping the rest of its log.
  */
 export async function serve(appDir: string, env: Readonly<Record<string, string>>, waitMs = 15_000): Promise<Service> {
   const child = Bun.spawn([process.execPath, join(appDir, 'src', 'main.ts'), 'serve', '--port', '0'], {
@@ -128,16 +144,15 @@ export async function serve(appDir: string, env: Readonly<Record<string, string>
       break;
     }
     seen += decoder.decode(next.value, { stream: true });
-    const port = /"event":"listening".*?"port":(\d+)|"port":(\d+).*?"event":"listening"/u.exec(seen);
-    const digits = port?.[1] ?? port?.[2];
+    const digits = listeningPort(seen);
     if (digits !== undefined) {
-      // Keep draining the log, so a full pipe never stalls the service.
+      // Keep reading the log, so a full pipe never stalls the service and the tests can read it.
       void (async () => {
         for (let more = await reader.read(); !more.done; more = await reader.read()) {
-          // discard
+          seen += decoder.decode(more.value, { stream: true });
         }
       })();
-      return { url: `http://127.0.0.1:${digits}`, stop };
+      return { url: `http://127.0.0.1:${digits}`, log: () => seen, stop };
     }
   }
   await stop();

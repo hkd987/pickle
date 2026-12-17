@@ -1,8 +1,8 @@
 {
-  "key": "52b619c23e8b0e42b016df37ce3db2b475c15ad76f0e561ecc03af3f3de7276c",
+  "key": "599c6e4607084cda080bb264d3eb1985fbe4c35ffbef07d51cb35029bed209bd",
   "restated": "For any call to main file, the rule's scenarios must pass.",
   "rule": "main-file",
-  "text": "A service's main file is the header of a file generated from \"pickle.json\", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break",
+  "text": "A service's main file is the header of a file generated from \"pickle.json\", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break; when the project binds ports itself, the main file imports each, in the order auth, logger, secrets, with the line \"import { \", the port, \" } from './adapters/\", the port, \".ts';\", after the profile's import, and hands them to the profile with the line \" own: { \", those ports in that order joined by a comma and a space, and \" },\", after \" bind: bindPorts,\"",
   "tree": {
     "assumes": [],
     "operation": "mainFile",

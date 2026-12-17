@@ -12,19 +12,19 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
   const words = (name: string): string =>
     name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
 
-  const out: T.SignatureField[] = [];
+  const result: T.SignatureField[] = [];
 
   switch (callable.kind) {
     case 'function': {
       for (const p of callable.params) {
-        out.push({
+        result.push({
           path: 'input.' + p.name,
           type: p.type,
           side: 'input',
           words: 'the ' + words(p.name),
         });
       }
-      out.push({
+      result.push({
         path: 'output',
         type: callable.output,
         side: 'output',
@@ -38,19 +38,17 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
           ? undefined
           : shape.entities.find((e) => e.name === callable.on);
       if (entity !== undefined) {
-        const entityWords = words(entity.name);
-        const key = camelCase(entityWords);
         for (const f of entity.fields) {
-          out.push({
-            path: 'input.' + key + '.' + f.name,
+          result.push({
+            path: 'input.' + camelCase(entity.name) + '.' + f.name,
             type: f.type,
             side: 'input',
-            words: 'the ' + entityWords + "'s " + words(f.name) + ' before',
+            words: 'the ' + words(entity.name) + "'s " + words(f.name) + ' before',
           });
         }
       }
       for (const f of callable.input) {
-        out.push({
+        result.push({
           path: 'input.' + f.name,
           type: f.type,
           side: 'input',
@@ -58,10 +56,10 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
         });
       }
       if (entity !== undefined) {
-        for (const c of callable.changes) {
-          const f = entity.fields.find((x) => x.name === c);
+        for (const change of callable.changes) {
+          const f = entity.fields.find((x) => x.name === change);
           if (f !== undefined) {
-            out.push({
+            result.push({
               path: 'output.' + f.name,
               type: f.type,
               side: 'output',
@@ -71,7 +69,7 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
         }
       }
       for (const f of callable.output) {
-        out.push({
+        result.push({
           path: 'output.' + f.name,
           type: f.type,
           side: 'output',
@@ -82,6 +80,6 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
     }
   }
 
-  return out;
+  return result;
   // --- end of body ---
 }

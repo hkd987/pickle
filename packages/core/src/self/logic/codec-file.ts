@@ -29,17 +29,10 @@ export function codecFile(shape: T.Shape, trees: readonly T.RuleTree[]): string 
       body.push(line);
     }
   }
-  const bodyText = body.join('\n');
+  const text = body.join('\n');
 
-  const unique = (names: readonly string[]): string[] => {
-    const seen: string[] = [];
-    for (const name of names) {
-      if (!seen.includes(name)) {
-        seen.push(name);
-      }
-    }
-    return seen;
-  };
+  const unique = (names: readonly string[]): readonly string[] =>
+    names.filter((name, index) => names.indexOf(name) === index);
 
   const runtimeTypeNames = ['JsonValue', 'Row'];
   const runtimeNames = [
@@ -75,10 +68,10 @@ export function codecFile(shape: T.Shape, trees: readonly T.RuleTree[]): string 
     valueNames.push(valuesConst(machine.name));
   }
 
-  const usedRuntimeTypes = wordsIn(unique(runtimeTypeNames), bodyText);
-  const usedRuntime = wordsIn(unique(runtimeNames), bodyText);
-  const usedTypes = wordsIn(unique(typeNames), bodyText);
-  const usedValues = wordsIn(unique(valueNames), bodyText);
+  const usedRuntimeTypes = wordsIn(unique(runtimeTypeNames), text);
+  const usedRuntime = wordsIn(unique(runtimeNames), text);
+  const usedTypes = wordsIn(unique(typeNames), text);
+  const usedValues = wordsIn(unique(valueNames), text);
 
   const parts: string[] = [header('the shape file and the rule trees')];
   if (usedRuntimeTypes.length > 0) {
@@ -94,7 +87,7 @@ export function codecFile(shape: T.Shape, trees: readonly T.RuleTree[]): string 
     parts.push("import { " + usedValues.join(', ') + " } from '../types/index.ts';");
   }
   parts.push('');
-  parts.push(bodyText);
+  parts.push(text);
 
   return parts.join('\n').replace(/\s+$/, '') + '\n';
   // --- end of body ---

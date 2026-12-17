@@ -3,7 +3,7 @@ import type { Reply, Route } from './http.ts';
 import { buildApp, internalError, toJson } from './http.ts';
 import type { Job, JobOptions, Running, ScheduledJob } from './jobs.ts';
 import { JOB_DEFAULTS, JOB_TABLES, JobFailure, runScheduled, startJobs, watchStore } from './jobs.ts';
-import type { Adapters, BindPorts, Ports, Settings, TableSpec } from './ports.ts';
+import type { Adapters, BindPorts, OwnAdapters, Ports, Settings, TableSpec } from './ports.ts';
 import { NONE, portsFor } from './scope.ts';
 
 /** A standalone operation run from the command line: `<binary> run <name> '<json>'`. */
@@ -19,6 +19,8 @@ export interface MainOptions {
   readonly argv: readonly string[];
   readonly settings: Settings;
   readonly bind: BindPorts;
+  /** The ports the project binds with its own modules, over the profile's. */
+  readonly own?: OwnAdapters;
   readonly routes: (ports: Ports) => readonly Route[];
   readonly commands: (ports: Ports) => readonly Command[];
   readonly tables: readonly TableSpec[];
@@ -53,7 +55,7 @@ function usage(options: MainOptions, ports: Ports | undefined): string {
  */
 function bindAdapters(options: MainOptions): Adapters | { readonly refused: string } {
   try {
-    const adapters = options.bind(options.settings);
+    const adapters = options.bind(options.settings, options.own);
     return { ...adapters, store: watchStore(adapters.store, options.jobs) };
   } catch (error) {
     return { refused: error instanceof Error ? error.message : String(error) };

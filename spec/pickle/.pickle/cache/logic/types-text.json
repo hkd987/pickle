@@ -1,6 +1,6 @@
 {
   "body": "return typesModule(shape, true);",
-  "key": "61aa29cd2e2b59b17328751177c64caf4998cf31f204b38a476697e7ccf9d320",
+  "key": "a4288e13f313b56f8825681f213771d429e70cf6aad008acd7a0fa7ba94720b8",
   "operation": "typesText",
   "rules": [
     "types-text"

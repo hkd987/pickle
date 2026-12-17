@@ -48,6 +48,7 @@ export { readMachine } from './logic/read-machine.ts';
 export { readOperation } from './logic/read-operation.ts';
 export { readSchedule } from './logic/read-schedule.ts';
 export { readJob } from './logic/read-job.ts';
+export { readOwned } from './logic/read-owned.ts';
 export { readShape } from './logic/read-shape.ts';
 export { shapeUnits } from './logic/shape-units.ts';
 export { readProfile } from './logic/read-profile.ts';

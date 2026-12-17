@@ -226,6 +226,7 @@ function libraryApp(shape: Shape, bodies: readonly Body[] = []): readonly Genera
     steps: [{ feature: 'features/names.feature', source: 'export const steps = [];\n' }],
     examples: [{ rule: 'kebab-is-stable', examples: [{ name: 'A' }] }],
     propertyRuns: 20,
+    adapters: [],
   });
 }
 
@@ -345,6 +346,7 @@ describe('a library app', () => {
       steps: [],
       examples: [],
       propertyRuns: 10,
+      adapters: [],
     }).map((f) => f.path);
     expect(paths).not.toContain('src/types/index.ts');
     expect(paths).toContain('src/index.ts');

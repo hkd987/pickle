@@ -1,6 +1,6 @@
 {
-  "body": "const include = kind === 'service' || needsTypes(shape);\nif (!include) {\n  return [];\n}\nconst files: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'types' }),\n    content: typesFile(shape),\n    origin: 'template',\n  },\n];\nfor (const decl of shape.types) {\n  files.push({\n    path: filePath({ kind: 'declared-type', name: decl.name }),\n    content: declaredTypeFile(decl),\n    origin: 'template',\n  });\n}\nreturn files;",
-  "key": "2e03445dfd7800c1510c481ff11ece93a98a0e3f9958f70ca01c4eebbf2edd49",
+  "body": "const files: T.GeneratedFile[] = [];\nconst include = kind === 'service' || needsTypes(shape);\nif (include) {\n  files.push({\n    path: filePath({ kind: 'types' }),\n    content: typesFile(shape),\n    origin: 'template',\n  });\n  for (const decl of shape.types) {\n    files.push({\n      path: filePath({ kind: 'declared-type', name: decl.name }),\n      content: declaredTypeFile(decl),\n      origin: 'template',\n    });\n  }\n}\nreturn files;",
+  "key": "7f6debc62dc0403d89bbbfb861e2933e2e688ab6fc48335513c09be4e29bb934",
   "operation": "typeFiles",
   "rules": [
     "type-files"

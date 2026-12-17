@@ -16,35 +16,32 @@ export function operationsFile(shape: T.Shape): string {
   const own = shape.operations.filter((op) => op.on === undefined);
   const hasOwn = own.length > 0;
   const p = hasOwn ? 'ports' : '_ports';
-  const lines: string[] = [header('the shape file')];
-
+  const lines: string[] = [];
+  lines.push(header('the shape file'));
   if (hasOwn) {
     lines.push("import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';");
     lines.push("import { internalError, invalid, preconditionFailed, reply } from '@pickle/runtime';");
     for (const op of own) {
       lines.push('import { ' + op.name + " } from '../logic/" + kebabCase(op.name) + ".ts';");
     }
-    const inputTypes = own.map((op) => inputType(op.name));
-    lines.push('import type { ' + inputTypes.join(', ') + " } from '../types/index.ts';");
-    const codecNames: string[] = [];
+    lines.push('import type { ' + own.map((op) => inputType(op.name)).join(', ') + " } from '../types/index.ts';");
+    const codecs: string[] = [];
     for (const op of own) {
       const pc = pascalCase(op.name);
-      codecNames.push('decode' + pc + 'Request');
-      codecNames.push('unmet' + pc + 'Assumptions');
-      codecNames.push('broken' + pc + 'Invariants');
+      codecs.push('decode' + pc + 'Request');
+      codecs.push('unmet' + pc + 'Assumptions');
+      codecs.push('broken' + pc + 'Invariants');
     }
-    codecNames.sort();
-    lines.push('import { ' + codecNames.join(', ') + " } from './codec.ts';");
+    codecs.sort();
+    lines.push('import { ' + codecs.join(', ') + " } from './codec.ts';");
   } else {
     lines.push("import type { Command, Ports, Route } from '@pickle/runtime';");
   }
-
   lines.push('');
   for (const op of own) {
     lines.push(operationHandlerCode(shape, op));
     lines.push('');
   }
-
   lines.push('export function operationRoutes(' + p + ': Ports): readonly Route[] {');
   lines.push('  return [');
   for (const op of own) {
@@ -64,8 +61,8 @@ export function operationsFile(shape: T.Shape): string {
   lines.push('export function operationCommands(' + p + ': Ports): readonly Command[] {');
   lines.push('  return [');
   for (const op of own) {
-    const names = op.input.map((f) => f.name);
-    const summary = op.name + ': ' + (names.length === 0 ? 'no input' : names.join(', '));
+    const names = op.input.map((f) => f.name).join(', ');
+    const summary = op.name + ': ' + (names === '' ? 'no input' : names);
     lines.push(
       "    { name: '" +
         kebabCase(op.name) +
@@ -79,7 +76,6 @@ export function operationsFile(shape: T.Shape): string {
   lines.push('  ];');
   lines.push('}');
   lines.push('');
-
   return lines.join('\n');
   // --- end of body ---
 }

@@ -25,6 +25,7 @@ export function callsFile(shape: T.Shape): string {
   }
   const names = typeImports(allTypes);
   const hasTypes = shape.types.length > 0;
+
   const lines: string[] = [];
   lines.push(header('the shape file'));
   lines.push("import type { FunctionCall } from '@pickle/runtime';");
@@ -38,6 +39,7 @@ export function callsFile(shape: T.Shape): string {
     lines.push("import { VALUE_TYPES } from './value-types.ts';");
   }
   lines.push('');
+
   for (const fn of fns) {
     lines.push(
       'const call_' + fn.name + ': FunctionCall<' + argsType(fn) + ', ' + tsType(fn.output, '') + '> = {'
@@ -53,11 +55,13 @@ export function callsFile(shape: T.Shape): string {
     lines.push('};');
     lines.push('');
   }
+
   lines.push('/** Every function of the library, as scenarios call them. */');
   lines.push(
-    'export const calls: readonly FunctionCall[] = [' + fns.map((f) => 'call_' + f.name).join(', ') + '];'
+    'export const calls: readonly FunctionCall[] = [' + fns.map((fn) => 'call_' + fn.name).join(', ') + '];'
   );
   lines.push('');
+
   return lines.join('\n');
   // --- end of body ---
 }

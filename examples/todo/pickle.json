@@ -4,5 +4,6 @@
   "features": ["features/**/*.feature"],
   "shape": "shape.yaml",
   "profile": { "source": "builtin:bun-service" },
+  "adapters": ["logger"],
   "build": { "propertyRuns": 200 }
 }

@@ -6,4 +6,5 @@ export type Entity = {
   readonly name: string;
   readonly fields: readonly Field[];
   readonly access: Access;
+  readonly owned?: boolean;
 };

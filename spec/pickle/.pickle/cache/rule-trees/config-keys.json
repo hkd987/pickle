@@ -1,8 +1,8 @@
 {
-  "key": "d3636a7d50eed63924db29bf55d16e1ffd5426824e3442467ba84d6648bf0cd1",
+  "key": "75fdd2e0fa9695c4f57e2bec226b8513a5c9e9efd14cae1e5d1948a118b833c1",
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-keys",
-  "text": "pickle.json may hold only the keys $schema, schemaVersion, name, kind, features, shape, profile, settings, subjectWords and build; every other key is a problem with the message the key and \": unknown key\", in the order of its keys; $schema may hold anything",
+  "text": "pickle.json may hold only the keys $schema, schemaVersion, name, kind, features, shape, profile, adapters, settings, subjectWords and build; every other key is a problem with the message the key and \": unknown key\", in the order of its keys; $schema may hold anything",
   "tree": {
     "assumes": [],
     "operation": "decodeConfig",

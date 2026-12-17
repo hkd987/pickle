@@ -20,11 +20,11 @@ export function logicFiles(app: T.AppInput): readonly T.GeneratedFile[] {
     const origin: T.Origin = found === undefined ? 'template' : 'model';
     const path = filePath({ kind: 'logic', name: callable.name });
     switch (callable.kind) {
-      case 'function':
-        files.push({ path, content: functionFile(callable, rules, body), origin });
-        break;
       case 'operation':
         files.push({ path, content: logicFile(callable, rules, body), origin });
+        break;
+      case 'function':
+        files.push({ path, content: functionFile(callable, rules, body), origin });
         break;
     }
   }

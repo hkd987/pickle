@@ -13,29 +13,29 @@ export function operationReads(shape: T.Shape, callable: T.Callable): readonly s
   switch (callable.kind) {
     case 'operation': {
       out.push('operation:' + callable.name);
-      const names: string[] = [];
+      const found: string[] = [];
       if (callable.on !== undefined) {
         out.push('entity:' + callable.on);
-        const on = callable.on;
-        const entity = shape.entities.find((e) => e.name === on);
-        if (entity !== undefined) {
-          for (const f of entity.fields) {
-            names.push(...machinesIn(f.type));
+        for (const entity of shape.entities) {
+          if (entity.name === callable.on) {
+            for (const f of entity.fields) {
+              found.push(...machinesIn(f.type));
+            }
           }
         }
       }
       for (const f of callable.input) {
-        names.push(...machinesIn(f.type));
+        found.push(...machinesIn(f.type));
       }
       for (const f of callable.output) {
-        names.push(...machinesIn(f.type));
+        found.push(...machinesIn(f.type));
       }
-      const known = new Set(shape.machines.map((m) => m.name));
-      const seen = new Set<string>();
-      for (const n of names) {
-        if (known.has(n) && !seen.has(n)) {
-          seen.add(n);
-          out.push('machine:' + n);
+      const wanted = new Set<string>(found);
+      const added = new Set<string>();
+      for (const m of shape.machines) {
+        if (wanted.has(m.name) && !added.has(m.name)) {
+          added.add(m.name);
+          out.push('machine:' + m.name);
         }
       }
       break;

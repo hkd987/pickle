@@ -2,7 +2,8 @@
 // - the marketplace and plugin manifests, and each skill's frontmatter, size and links;
 // - every example: a ```gherkin block is a feature file, a ```yaml shape block a shape file and a
 //   ```json pickle block a pickle.json, each read by pickle's own loader, which must find exactly
-//   the problem codes the block lists after "wrong" (none when it lists none);
+//   the problem codes the block lists after "wrong" (none when it lists none); a ```ts adapter
+//   <port> block is a project's own adapter module, type-checked against the runtime's ports;
 // - every route a skill names is one pickle writes for that skill's example shapes;
 // - the reserved and technology word lists, and every problem code in a reference table, are
 //   pickle's own;
@@ -120,6 +121,29 @@ async function codesOf(project: { readonly config: string; readonly shape: strin
 
 const config = (kind: 'service' | 'library'): string => JSON.stringify({ schemaVersion: 1, name: 'example', kind });
 
+/** The ports a project may bind with its own module (docs/adr/0008-adapters-a-project-plugs-in.md). */
+const OWN_PORTS = ['auth', 'logger', 'secrets'];
+
+/**
+ * What TypeScript finds wrong with an adapter module from a skill, checked as a project's
+ * `adapters/<port>.ts` that a generated main file hands to the profile, under the strict settings
+ * every pickle app is checked with.
+ */
+async function adapterErrors(port: string, source: string): Promise<string[]> {
+  const dir = await mkdtemp(join(tmpdir(), 'vinegar-adapter-'));
+  try {
+    await mkdir(join(dir, 'adapters'));
+    await writeFile(join(dir, 'adapters', `${port}.ts`), source);
+    await writeFile(join(dir, 'main.ts'), `import type { OwnAdapters } from '@pickle/runtime';\nimport { ${port} } from './adapters/${port}.ts';\n\nexport const own: OwnAdapters = { ${port} };\n`);
+    const compilerOptions = { types: ['bun'], typeRoots: [join(REPO, 'node_modules', '@types')], paths: { '@pickle/runtime': [join(REPO, 'packages', 'runtime', 'src', 'index.ts')] } };
+    await writeFile(join(dir, 'tsconfig.json'), JSON.stringify({ extends: join(REPO, 'tsconfig.base.json'), compilerOptions, include: ['main.ts', 'adapters'] }));
+    const run = Bun.spawnSync([process.execPath, join(REPO, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', dir], { cwd: dir, stdout: 'pipe', stderr: 'pipe' });
+    return run.exitCode === 0 ? [] : `${run.stdout.toString()}${run.stderr.toString()}`.split('\n').filter((line) => line.trim() !== '');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 /** Checks an example block; gives the shape it declares when it is a service's shape. */
 async function checkBlock(block: Block): Promise<string | undefined> {
   const [language, ...rest] = block.info;
@@ -130,6 +154,12 @@ async function checkBlock(block: Block): Promise<string | undefined> {
   let found: string[];
   let serviceShape: string | undefined;
   if (language === 'sh' || language === 'text') {
+    return undefined;
+  } else if (language === 'ts' && words[0] === 'adapter' && words.length === 2 && wrong < 0 && OWN_PORTS.includes(words[1] ?? '')) {
+    counted.examples++;
+    for (const error of await adapterErrors(words[1] ?? '', block.source)) {
+      failures.push(`${where}: ${error}`);
+    }
     return undefined;
   } else if (language === 'gherkin' && words.length === 0) {
     found = await codesOf({ config: config('service'), shape: HELLO_SHAPE, feature: block.source });
@@ -145,7 +175,7 @@ async function checkBlock(block: Block): Promise<string | undefined> {
     const kind = block.source.includes('"library"') ? 'library' : 'service';
     found = await codesOf({ config: block.source, shape: kind === 'library' ? LIBRARY_SHAPE : HELLO_SHAPE, feature: HELLO_FEATURE });
   } else {
-    failures.push(`${where}: a code block must be gherkin, yaml shape, json pickle, sh or text, each optionally followed by "wrong" and the problem codes pickle must find; got "${block.info.join(' ')}"`);
+    failures.push(`${where}: a code block must be gherkin, yaml shape, json pickle, sh, text, each optionally followed by "wrong" and the problem codes pickle must find, or ts adapter and one of ${OWN_PORTS.join(', ')}; got "${block.info.join(' ')}"`);
     return undefined;
   }
   counted.examples++;
@@ -168,7 +198,7 @@ async function routesOf(shapeSource: string): Promise<string[]> {
     await writeFile(join(dir, 'features', 'example.feature'), HELLO_FEATURE);
     const loaded = await loadProject(dir, ports);
     if (loaded.project === undefined) return [];
-    const files = generateApp({ name: 'example', kind: 'service', version: '0', shape: loaded.project.shape, features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10 });
+    const files = generateApp({ name: 'example', kind: 'service', version: '0', shape: loaded.project.shape, features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [] });
     const contract = files.find((f) => f.path === 'contract.md')?.content ?? '';
     return [...contract.matchAll(ROUTE)].map((m) => `${m[1] ?? ''} ${m[2] ?? ''}`);
   } finally {

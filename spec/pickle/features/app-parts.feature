@@ -153,7 +153,7 @@ Feature: App parts
       And the file "src/logic/title.ts" is the function file of "title" with its rules and the missing body
 
   @id:surface-files
-  Rule: A library's surface file is its index file, with a types module when it needs one, at the index path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name and version, at the main path; a template writes each
+  Rule: A library's surface file is its index file, with a types module when it needs one, at the index path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each
 
     Scenario: the surface of a library that needs a types module
       When its surface files are written
@@ -193,6 +193,12 @@ Feature: App parts
       And the file "src/http/routes.ts" is the routes file
       And the file "src/schema.ts" is the schema file
       And the file "src/main.ts" is the main file of "shop" at version "2.1.0"
+
+    Scenario: the main file of a service that binds its own logger
+      Given the app is the service "shop" at version "2.1.0", with 50 property runs
+      And the app binds its own logger
+      When its surface files are written
+      Then the file "src/main.ts" is the main file of "shop" at version "2.1.0", which binds its logger itself
 
   @id:test-data-files
   Rule: An app's test data files are its calls file at the calls path when its shape has functions, then its value types file at the value-types path when its shape has declared types; a template writes each

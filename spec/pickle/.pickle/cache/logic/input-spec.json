@@ -1,6 +1,6 @@
 {
-  "body": "const entity = operation.on === undefined\n  ? undefined\n  : shape.entities.find((e) => e.name === operation.on);\nconst parts: string[] = [];\nif (entity !== undefined) {\n  const param = entityParam(entity.name);\n  parts.push(\n    '    ' + param + ': ' + objectSpec(entity.fields, 'input.' + param, shape, assumes, '    ') + ','\n  );\n}\nfor (const field of operation.input) {\n  const range = assumedRange(assumes, 'input.' + field.name);\n  parts.push('    ' + field.name + ': ' + valueSpec(field.type, shape, range) + ',');\n}\nreturn \"{ kind: 'object', fields: {\" + '\\n' + parts.join('\\n') + '\\n' + '  } }';",
-  "key": "7dc1a8d47fd50fdbf0714f5c662aa5f374a1a9aa6c8a51144a367cf5e960873e",
+  "body": "const parts: string[] = [];\nif (operation.on !== undefined) {\n  const entity = shape.entities.find((e) => e.name === operation.on);\n  if (entity !== undefined) {\n    const param = entityParam(entity.name);\n    parts.push(\n      '    ' + param + ': ' + objectSpec(entity.fields, 'input.' + param, shape, assumes, '    ') + ','\n    );\n  }\n}\nfor (const field of operation.input) {\n  const range = assumedRange(assumes, 'input.' + field.name);\n  parts.push('    ' + field.name + ': ' + valueSpec(field.type, shape, range) + ',');\n}\nreturn \"{ kind: 'object', fields: {\" + '\\n' + parts.join('\\n') + '\\n' + '  } }';",
+  "key": "2c6c3091c620e9b146f5012fc6b59085b945b1a640d1fd1ded6f1332d353a2ca",
   "operation": "inputSpec",
   "rules": [
     "input-spec"

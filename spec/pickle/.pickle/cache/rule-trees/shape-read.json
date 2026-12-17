@@ -1,8 +1,8 @@
 {
-  "key": "4286f2f1126ef099ade4e975eb5a766d79fab76a8c87ef6eac58cfc47e692228",
+  "key": "b0c24fa312510c4071a8a2ddc50e2886cf56f2899f1a2cba4f18db6072488410",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-read",
-  "text": "The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', and its public's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them",
+  "text": "The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', its public's, and its owned's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them",
   "tree": {
     "assumes": [],
     "operation": "readShape",

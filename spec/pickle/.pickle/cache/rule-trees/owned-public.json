@@ -1,0 +1,11 @@
+{
+  "key": "493d597e3d35b3a89c5164a70dc477fd9db31dd6d03e2217803e47313c967fcf",
+  "restated": "For any call to read owned, the rule's scenarios must pass.",
+  "rule": "owned-public",
+  "text": "An owned entity that needs no sign-in is an owned-public problem with the message \"Entity \", its name, \" is owned and needs no sign-in; a caller who has not signed in owns no records.\"; an operation that needs no sign-in and acts on an owned entity is an owned-public problem with the message \"Operation \", its name, \" needs no sign-in but acts on \", the entity, \", which is owned; a caller who has not signed in owns no records.\"; an operation that acts on no entity may need no sign-in",
+  "tree": {
+    "assumes": [],
+    "operation": "readOwned",
+    "rule": "owned-public"
+  }
+}

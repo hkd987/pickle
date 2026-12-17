@@ -1,6 +1,6 @@
 {
-  "body": "const entity = operation.on === undefined\n  ? undefined\n  : shape.entities.find((e) => e.name === operation.on);\nconst result: T.Field[] = [];\nif (entity !== undefined) {\n  for (const change of operation.changes) {\n    const field = entity.fields.find((f) => f.name === change);\n    if (field !== undefined) {\n      result.push(field);\n    }\n  }\n}\nfor (const f of operation.output) {\n  result.push(f);\n}\nreturn result;",
-  "key": "ff267184f54b8ddd04d15a1b33103a82042d429a2ae58a7752f54b08a5365f82",
+  "body": "const result: T.Field[] = [];\nconst entity = operation.on === undefined\n  ? undefined\n  : shape.entities.find((e) => e.name === operation.on);\nif (entity !== undefined) {\n  for (const change of operation.changes) {\n    const field = entity.fields.find((f) => f.name === change);\n    if (field !== undefined) {\n      result.push(field);\n    }\n  }\n}\nfor (const f of operation.output) {\n  result.push(f);\n}\nreturn result;",
+  "key": "64cd3b880bb817bc4e455efb41990edade7ff5df4851770a6fdcac60f99cb6e5",
   "operation": "outputFields",
   "rules": [
     "output-fields"

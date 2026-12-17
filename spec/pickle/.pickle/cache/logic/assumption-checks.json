@@ -1,6 +1,6 @@
 {
-  "body": "const lines: string[] = [];\nconst seen = new Set<string>();\nfor (const tree of trees) {\n  for (const assumption of tree.assumes) {\n    const parts: string[] = [];\n    if (assumption.min !== undefined) {\n      parts.push(assumption.on + ' >= ' + String(assumption.min));\n    }\n    if (assumption.max !== undefined) {\n      parts.push(assumption.on + ' <= ' + String(assumption.max));\n    }\n    const condition = parts.join(' && ');\n    if (seen.has(condition)) {\n      continue;\n    }\n    seen.add(condition);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(describeAssumption(assumption, shape, operation)) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
-  "key": "52bc7e281f70ac50bd49297b83f1b6807139eee086a42afb5d650ab39bd0d9bc",
+  "body": "const lines: string[] = [];\nconst seen: string[] = [];\nfor (const tree of trees) {\n  for (const assumption of tree.assumes) {\n    const parts: string[] = [];\n    if (assumption.min !== undefined) {\n      parts.push(assumption.on + ' >= ' + String(assumption.min));\n    }\n    if (assumption.max !== undefined) {\n      parts.push(assumption.on + ' <= ' + String(assumption.max));\n    }\n    const condition = parts.join(' && ');\n    if (seen.includes(condition)) {\n      continue;\n    }\n    seen.push(condition);\n    const description = describeAssumption(assumption, shape, operation);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(description) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
+  "key": "3202e940e34b4461e7c433f8daf6ff7e396b260c75632a47e24d41f69a17b2cc",
   "operation": "assumptionChecks",
   "rules": [
     "assumption-checks"
