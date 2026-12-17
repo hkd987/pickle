@@ -1,0 +1,11 @@
+{
+  "key": "3e9adee5d02346ccabbb9c68ec719ac0f33a0684cfda58ca58ee411cf1aa58f4",
+  "restated": "For any call to type files, the rule's scenarios must pass.",
+  "rule": "type-files",
+  "text": "An app's type files are, for a service, or for a library that needs a types module, the types module at the types path and then, for each declared type in order, its declared type file at the declared-type path of its name; a library that needs no types module has none; a template writes each",
+  "tree": {
+    "assumes": [],
+    "operation": "typeFiles",
+    "rule": "type-files"
+  }
+}

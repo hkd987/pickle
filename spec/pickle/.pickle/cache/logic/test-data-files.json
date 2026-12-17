@@ -1,0 +1,8 @@
+{
+  "body": "const files: T.GeneratedFile[] = [];\nif (shape.functions.length > 0) {\n  files.push({\n    path: filePath({ kind: 'calls' }),\n    content: callsFile(shape),\n    origin: 'template',\n  });\n}\nif (shape.types.length > 0) {\n  files.push({\n    path: filePath({ kind: 'value-types' }),\n    content: valueTypesFile(shape),\n    origin: 'template',\n  });\n}\nreturn files;",
+  "key": "226449adddd7bd7974f89fd939bfde7b37a708eceb59e81fc4b13b19aa6eea06",
+  "operation": "testDataFiles",
+  "rules": [
+    "test-data-files"
+  ]
+}

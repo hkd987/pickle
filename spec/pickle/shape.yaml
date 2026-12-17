@@ -677,6 +677,64 @@ functions:
     output: text
     uses: [header, entityParam, kebabCase]
 
+  # The generated app, assembled. Where a file of the app lives.
+  filePath:
+    input: { file: AppFile }
+    output: text
+    uses: [kebabCase, featureSlug]
+  seedOf:
+    input: { rule: text }
+    output: int
+  rulesOf:
+    input: { callable: Callable, features: 'Feature[]', trees: 'RuleTree[]' }
+    output: SpecRule[]
+  missingBody:
+    output: text
+  contractText:
+    input: { kind: AppKind, name: text, shape: Shape }
+    output: text
+    uses: [libraryContractMarkdown, contractMarkdown]
+  stepsContract:
+    input: { kind: AppKind, name: text, shape: Shape, feature: Feature, trees: 'RuleTree[]' }
+    output: text
+    uses: [contractText, reachableTypes]
+  routeFiles:
+    input: { shape: Shape }
+    output: GeneratedFile[]
+    uses: [filePath, entityRoutesFile, operationsFile, routesFile]
+  typeFiles:
+    input: { kind: AppKind, shape: Shape }
+    output: GeneratedFile[]
+    uses: [needsTypes, filePath, typesFile, declaredTypeFile]
+  logicFiles:
+    input: { app: AppInput }
+    output: GeneratedFile[]
+    uses: [callables, rulesOf, missingBody, filePath, functionFile, logicFile]
+  surfaceFiles:
+    input: { app: AppInput }
+    output: GeneratedFile[]
+    uses: [needsTypes, filePath, indexFile, codecFile, routeFiles, schemaFile, mainFile]
+  testDataFiles:
+    input: { shape: Shape }
+    output: GeneratedFile[]
+    uses: [filePath, callsFile, valueTypesFile]
+  checkFiles:
+    input: { app: AppInput }
+    output: GeneratedFile[]
+    uses: [callablesNamed, seedOf, filePath, checkFile, functionCheckFile]
+  featureFiles:
+    input: { app: AppInput }
+    output: GeneratedFile[]
+    uses: [callablesNamed, filePath, leadlineFeature]
+  projectFiles:
+    input: { kind: AppKind, name: text, shape: Shape }
+    output: GeneratedFile[]
+    uses: [filePath, prettyJson, libraryContractJson, contractJson, contractText, tsconfigFile, libraryArchitectureFile, architectureFile]
+  generateApp:
+    input: { app: AppInput }
+    output: GeneratedFile[]
+    uses: [typeFiles, logicFiles, surfaceFiles, testDataFiles, checkFiles, featureFiles, projectFiles]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -1115,3 +1173,63 @@ types:
   ProvedRule:
     line: int
     operation: text
+  # Who wrote a generated file: a template, which is deterministic, or the model, whose files the
+  # gates check.
+  Origin: [template, model]
+  # A file of the generated app: where it goes, what it holds, and who wrote it.
+  GeneratedFile:
+    path: text
+    content: text
+    origin: Origin
+  # A file of the generated app, by what it holds.
+  AppFile:
+    union:
+      types: {}
+      declared-type:
+        name: text
+      logic:
+        name: text
+      index: {}
+      calls: {}
+      value-types: {}
+      codec: {}
+      entity-routes:
+        entity: text
+      operation-routes: {}
+      routes: {}
+      schema: {}
+      main: {}
+      check:
+        rule: text
+      steps:
+        feature: text
+      feature:
+        file: text
+      contract-json: {}
+      contract-md: {}
+      tsconfig: {}
+      architecture: {}
+  # The body of an operation or a function, as the model wrote it.
+  Body:
+    name: text
+    body: text
+  # A feature's step definitions, as the model wrote them.
+  StepsSource:
+    feature: text
+    source: text
+  # A rule's stored counterexamples, which its property check tries first.
+  RuleExamples:
+    rule: text
+    examples: 'json[]'
+  # Everything an app is generated from.
+  AppInput:
+    name: text
+    kind: AppKind
+    version: text
+    shape: Shape
+    features: Feature[]
+    trees: RuleTree[]
+    bodies: Body[]
+    steps: StepsSource[]
+    examples: RuleExamples[]
+    propertyRuns: int

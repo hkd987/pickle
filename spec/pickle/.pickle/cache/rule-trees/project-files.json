@@ -1,0 +1,11 @@
+{
+  "key": "f6e77c78d92af6ddbb920373bb0e9ee036282531b4109da64b8e9aff62b034f3",
+  "restated": "For any call to project files, the rule's scenarios must pass.",
+  "rule": "project-files",
+  "text": "An app's project files are its contract as pretty JSON at the contract-json path: the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file at the tsconfig path; and the module boundaries file of a library or of a service at the architecture path; a template writes each",
+  "tree": {
+    "assumes": [],
+    "operation": "projectFiles",
+    "rule": "project-files"
+  }
+}

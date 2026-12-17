@@ -1,0 +1,11 @@
+{
+  "key": "a7d7841227df4795bc892a3cd19879a0a34776d0e4af7d78e4bfea3b48a812ea",
+  "restated": "For any call to missing body, the rule's scenarios must pass.",
+  "rule": "missing-body",
+  "text": "The body of an operation or a function that the model has not written yet is \"throw new Error('not generated yet');\"",
+  "tree": {
+    "assumes": [],
+    "operation": "missingBody",
+    "rule": "missing-body"
+  }
+}

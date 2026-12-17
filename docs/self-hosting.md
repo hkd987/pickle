@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the eighth part of step 3e that is 1,731 lines of hand-written logic in 59 named functions,
+After the ninth part of step 3e that is 1,549 lines of hand-written logic in 52 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-8,131 lines of itself.
+8,740 lines of itself.
 
 ## The gap
 
@@ -140,8 +140,8 @@ The capabilities that rung 2 added to pickle:
 - **Doc strings.** A step's doc string reaches the prompts and the rule hash, and outlines may put
   placeholders in it, so an example can be many lines long.
 - **Subject words.** `subjectWords` in `pickle.json` lists the technology words a project is about.
-  Pickle's features talk about JSON, TypeScript and JavaScript; any other technology word is still
-  refused.
+  Pickle's features talk about JSON, TypeScript, JavaScript, YAML, Bun and HTTP; any other
+  technology word is still refused.
 
 How it was verified:
 1. Before any model ran, the hand-written modules were aligned with the spec: `prettyJson` sorts keys
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, routes ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, routes ✓, the whole app ✓, `prompts` |        |
 
 ### 3a: unions, recursion and names
 
@@ -1007,6 +1007,71 @@ How it was verified:
    filter that keeps only machine fields.
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    255 files in `src/self`.
+5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 9: the whole app
+
+The template that puts an app together from its parts was the last hand-written template. Four
+features specify its fifteen functions:
+- `file-paths.feature`, 3 rules: where each file of an app goes, a property check's seed, and the
+  body an operation or a function has until the model writes one;
+- `app-contracts.feature`, 3 rules: which rules are about a callable, an app's contract in words,
+  and the contract each feature's steps see;
+- `app-parts.feature`, 5 rules: an app's route, type, logic, surface and test data files;
+- `app-assembly.feature`, 4 rules: its check, feature and project files, and the whole app.
+
+Together they have 15 rules and 73 scenario runs. Pickle builds all fifteen, and
+`templates/index.ts` is deleted. Of `core`, only `prompts.ts` is still written by hand.
+
+Before the spec was written, the module was changed to fit the shape language. A differential of
+the old module against the new agreed on 20,000 apps, made from the pilot and from `spec/pickle`
+with random subsets of their features, rule trees, bodies, steps and stored examples.
+- `PATHS`, a table of strings and functions, became `filePath` over a union of the app's files.
+- An app's inputs are lists, not maps, as the shape language has no maps. Where a map kept the last
+  of two entries with one key, a list's reader takes the first. The compiler never gives two.
+- `generateApp` pushed files one by one. It is now seven parts, joined and sorted by path.
+- `appHashInput` had one caller left, a test, and is gone.
+
+**Rules about what other functions write.** These rules say that a file "is the types module" or
+"is the function file of a callable, with its rules and its body". Their steps check that by
+calling the function that writes it, which the rule's tree does not name. A library feature's steps
+see only the functions its rules are about. So `app-parts.feature` and `app-assembly.feature` each
+begin with one scenario before their rules, which checks the parts together: no two files share a
+path. A feature with a scenario outside its rules sees every function. The build warns, twice,
+that those scenarios test no rule, and that is expected. The other way, showing every feature's
+steps the functions their functions use, would have changed the contract the steps see in 26 of the
+34 other features, and every one of those steps would have been written again.
+
+**A rule that misread the module.** The first steps-contract rule said that a feature that sees
+every function sees the app's whole contract. The module has always left out the declared types no
+function reaches, as part 3b decided, and the scenarios' shape had no such type. So the model wrote
+the rule as worded, and every scenario passed. Three checks caught it once the module was swapped:
+a core test that declares an unused type, `self-host.ts --check`, whose release build missed the
+cache for the two features with a scenario outside their rules, and the differential. The rule
+now says which functions a feature sees and that only the types they reach come with them, and a
+scenario declares a type no function reaches. Before writing a part's spec, carry the hand-written
+module's own test cases into its scenarios: they hold the cases its author thought worth a test.
+
+**HTTP is a subject word.** A service's routes live under `src/http/`, and pickle's features name
+those paths, so pickle's `subjectWords` gained http.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module before any model ran, with its
+   inputs checked against pickle's declared types. Each of 28 one-line changes to the module was
+   caught: a path, the seed's multiplier, the last tree, body, steps or stored examples taken in
+   place of the first, the order of the route files, a codec without the rule trees, the order of
+   two files with one path, a steps contract that keeps every declared type, and others.
+2. The dev build passed in 1 round, with 34 model calls, for $1.49. Every rule went to the function
+   it was written for. No body hedges, and the steps pass every value through as written. The
+   corrected steps-contract rule took one more build: 3 model calls, for $0.17.
+3. **Differential.** The built functions and the hand-written module agreed on 50,000 generated
+   apps for `generateApp` and each of its seven parts, 250,000 for `rulesOf`, 500,000 for `seedOf`
+   and `filePath`, and 100,000 for the corrected `stepsContract`. A coverage probe reached every
+   line of the 15 built functions but the tie-break between two files with one path, and a further
+   3,000 apps with repeated feature files covered that too.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   277 files in `src/self`.
 5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 

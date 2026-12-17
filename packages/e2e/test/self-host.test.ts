@@ -202,6 +202,15 @@ describe('rung 3e: pickle builds the prompts and the templates', () => {
     }
     expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/templates/routes.ts');
   });
+
+  test('the build assembles the whole app, whose hand-written module stays deleted', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const fns = ['file-path', 'seed-of', 'rules-of', 'missing-body', 'contract-text', 'steps-contract', 'route-files', 'type-files'];
+    for (const fn of [...fns, 'logic-files', 'surface-files', 'test-data-files', 'check-files', 'feature-files', 'project-files', 'generate-app']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/templates/index.ts');
+  });
 });
 
 test('the hand-written modules that pickle now builds stay deleted', () => {

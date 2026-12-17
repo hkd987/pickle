@@ -1,0 +1,11 @@
+{
+  "key": "5d7379613157f68e738b912f25ef30a008905a8bf1a4904f2c2f1e8a857583ac",
+  "restated": "For any call to seed of, the rule's scenarios must pass.",
+  "rule": "seed-of",
+  "text": "A rule's seed is the 32-bit FNV-1a hash of its id: the hash starts at 2166136261; for each UTF-16 code unit of the id in order, the hash becomes the exclusive or of the hash and the code unit, then that times 16777619, keeping its low 32 bits; the seed is the hash read as an unsigned 32-bit integer",
+  "tree": {
+    "assumes": [],
+    "operation": "seedOf",
+    "rule": "seed-of"
+  }
+}

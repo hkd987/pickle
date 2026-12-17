@@ -1,0 +1,8 @@
+{
+  "body": "const isLibrary = kind === 'library';\nconst contract = isLibrary ? libraryContractJson(name, shape) : contractJson(name, shape);\nconst architecture = isLibrary ? libraryArchitectureFile() : architectureFile();\nreturn [\n  {\n    path: filePath({ kind: 'contract-json' }),\n    content: prettyJson(contract),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'contract-md' }),\n    content: contractText(kind, name, shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'tsconfig' }),\n    content: tsconfigFile(),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'architecture' }),\n    content: architecture,\n    origin: 'template',\n  },\n];",
+  "key": "583464c61263f20a9c4478970ea2a8b3a6599c55b4fa972a5a05e035029f42f1",
+  "operation": "projectFiles",
+  "rules": [
+    "project-files"
+  ]
+}

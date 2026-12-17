@@ -1,0 +1,8 @@
+{
+  "body": "switch (kind) {\n  case 'library':\n    return libraryContractMarkdown(name, shape);\n  case 'service':\n    return contractMarkdown(name, shape);\n}",
+  "key": "b278f02b3c6f3f6a6035c48ede029cc510389b2e25d866fc7d4d35475109330f",
+  "operation": "contractText",
+  "rules": [
+    "contract-text"
+  ]
+}

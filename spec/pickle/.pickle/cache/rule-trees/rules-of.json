@@ -1,0 +1,11 @@
+{
+  "key": "4beeb570d3b64022589f50dc258a4130219315380f3e8a4291eddb6ac3b3eacc",
+  "restated": "For any call to rules of, the rule's scenarios must pass.",
+  "rule": "rules-of",
+  "text": "A callable's rules are the rules of every feature, in order, whose rule tree names the callable; a rule's tree is the first rule tree with its id, and a rule with no tree names nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "rulesOf",
+    "rule": "rules-of"
+  }
+}

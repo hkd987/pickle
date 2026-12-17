@@ -1,0 +1,8 @@
+{
+  "body": "const files: T.GeneratedFile[] = [];\nfor (const feature of app.features) {\n  for (const rule of feature.rules) {\n    const tree = app.trees.find((t) => t.rule === rule.id);\n    if (tree === undefined) {\n      continue;\n    }\n    const callable = callablesNamed(app.shape, tree.operation)[0];\n    if (callable === undefined) {\n      continue;\n    }\n    const stored = app.examples.find((e) => e.rule === rule.id);\n    const examples: readonly T.Json[] = stored === undefined ? [] : stored.examples;\n    const settings: T.CheckSettings = { seed: seedOf(rule.id), runs: app.propertyRuns };\n    const path = filePath({ kind: 'check', rule: rule.id });\n    switch (callable.kind) {\n      case 'function':\n        files.push({\n          path,\n          content: functionCheckFile(rule, tree, app.shape, callable, settings, examples),\n          origin: 'template',\n        });\n        break;\n      case 'operation':\n        files.push({\n          path,\n          content: checkFile(rule, tree, app.shape, callable, settings, examples),\n          origin: 'template',\n        });\n        break;\n    }\n  }\n}\nreturn files;",
+  "key": "bc7a1c0805f88859e4339454b736963b96ff31493580162285b54a48dcafdcb8",
+  "operation": "checkFiles",
+  "rules": [
+    "check-files"
+  ]
+}

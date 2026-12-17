@@ -1,0 +1,11 @@
+{
+  "key": "dc980673ee792adb2a7ada59c427fae587fa103b7753689d55937d9ebdbc9c68",
+  "restated": "For any call to logic files, the rule's scenarios must pass.",
+  "rule": "logic-files",
+  "text": "An app's logic files are, for each callable of its shape in order, operations first, a file at the logic path of its name: for a function, its function file, and for an operation, its logic file, each of the callable, its rules and its body; its body is that of the first body with its name, and the model wrote the file; a callable with no body has the missing body, and a template wrote the file",
+  "tree": {
+    "assumes": [],
+    "operation": "logicFiles",
+    "rule": "logic-files"
+  }
+}

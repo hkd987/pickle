@@ -1,0 +1,11 @@
+{
+  "key": "5f1592855900422027863015f3313f9b01e1c71610b565e4449e691356ab2b43",
+  "restated": "For any call to check files, the rule's scenarios must pass.",
+  "rule": "check-files",
+  "text": "An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each",
+  "tree": {
+    "assumes": [],
+    "operation": "checkFiles",
+    "rule": "check-files"
+  }
+}

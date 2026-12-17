@@ -1,0 +1,11 @@
+{
+  "key": "edfd952b2145ac63e1254beec26702748f8a97ee0b72114e0137140b977f9b25",
+  "restated": "For any call to steps contract, the rule's scenarios must pass.",
+  "rule": "steps-contract",
+  "text": "The contract one feature's step definitions see is, for a service, the app's contract in words; for a library, the contract in words of the app's shape with only the functions the feature sees, and only the declared types that those functions' parameter types and output types reach, as the reachable types give them; a feature sees every function when it has a scenario outside its rules or a rule with no rule tree, and otherwise the functions that the trees of its rules name, in the shape's order; a rule's tree is the first rule tree with its id",
+  "tree": {
+    "assumes": [],
+    "operation": "stepsContract",
+    "rule": "steps-contract"
+  }
+}

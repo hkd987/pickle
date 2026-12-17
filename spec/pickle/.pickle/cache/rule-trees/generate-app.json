@@ -1,0 +1,11 @@
+{
+  "key": "ad7fe01a194e90344180e1fbe4d5828561a1e34f989f88bb60751b59631c8ade",
+  "restated": "For any call to generate app, the rule's scenarios must pass.",
+  "rule": "generate-app",
+  "text": "An app's files are its type files, logic files, surface files, test data files, check files, feature files and project files, in that order, then sorted by path, comparing UTF-16 code units, files with the same path keeping their order",
+  "tree": {
+    "assumes": [],
+    "operation": "generateApp",
+    "rule": "generate-app"
+  }
+}

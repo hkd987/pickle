@@ -1,0 +1,8 @@
+{
+  "body": "const result: T.SpecRule[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    let tree: T.RuleTree | undefined = undefined;\n    for (const candidate of trees) {\n      if (candidate.rule === rule.id) {\n        tree = candidate;\n        break;\n      }\n    }\n    if (tree !== undefined && tree.operation === callable.name) {\n      result.push(rule);\n    }\n  }\n}\nreturn result;",
+  "key": "bba224ee85ac8ad0c23f460f7ee1d08a8cef8b590139892759bbc5bab5d85c8c",
+  "operation": "rulesOf",
+  "rules": [
+    "rules-of"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "body": "switch (file.kind) {\n  case 'types':\n    return 'src/types/index.ts';\n  case 'declared-type':\n    return 'src/types/declared/' + kebabCase(file.name) + '.ts';\n  case 'logic':\n    return 'src/logic/' + kebabCase(file.name) + '.ts';\n  case 'index':\n    return 'src/index.ts';\n  case 'calls':\n    return 'test/calls.ts';\n  case 'value-types':\n    return 'test/value-types.ts';\n  case 'codec':\n    return 'src/http/codec.ts';\n  case 'entity-routes':\n    return 'src/http/' + kebabCase(file.entity) + '.ts';\n  case 'operation-routes':\n    return 'src/http/operations.ts';\n  case 'routes':\n    return 'src/http/routes.ts';\n  case 'schema':\n    return 'src/schema.ts';\n  case 'main':\n    return 'src/main.ts';\n  case 'check':\n    return 'test/checks/' + file.rule + '.check.ts';\n  case 'steps':\n    return 'test/steps/' + featureSlug(file.feature) + '.steps.ts';\n  case 'feature': {\n    const prefix = 'features/';\n    const rest = file.file.startsWith(prefix)\n      ? file.file.slice(prefix.length)\n      : file.file;\n    return prefix + rest;\n  }\n  case 'contract-json':\n    return 'contract.json';\n  case 'contract-md':\n    return 'contract.md';\n  case 'tsconfig':\n    return 'tsconfig.json';\n  case 'architecture':\n    return 'architecture.json';\n}",
+  "key": "8d7cf48ebb68503d62c3de0eb1b2170b1a93cfc8e50b628e56ff42394f0679c2",
+  "operation": "filePath",
+  "rules": [
+    "file-path"
+  ]
+}

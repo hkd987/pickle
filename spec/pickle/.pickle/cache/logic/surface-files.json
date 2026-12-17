@@ -1,0 +1,8 @@
+{
+  "body": "switch (app.kind) {\n  case 'library': {\n    const withTypes = needsTypes(app.shape);\n    return [\n      {\n        path: filePath({ kind: 'index' }),\n        content: indexFile(app.shape, withTypes),\n        origin: 'template',\n      },\n    ];\n  }\n  case 'service': {\n    const files: readonly T.GeneratedFile[] = [\n      {\n        path: filePath({ kind: 'codec' }),\n        content: codecFile(app.shape, app.trees),\n        origin: 'template',\n      },\n      ...routeFiles(app.shape),\n      {\n        path: filePath({ kind: 'schema' }),\n        content: schemaFile(app.shape),\n        origin: 'template',\n      },\n      {\n        path: filePath({ kind: 'main' }),\n        content: mainFile(app.name, app.version),\n        origin: 'template',\n      },\n    ];\n    return files;\n  }\n}",
+  "key": "a638465d8033937a85bc97c4d09c51ca7e995a23c758d7967cae58feebfe8075",
+  "operation": "surfaceFiles",
+  "rules": [
+    "surface-files"
+  ]
+}

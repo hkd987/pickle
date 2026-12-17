@@ -1,0 +1,8 @@
+{
+  "body": "if (kind === 'service') {\n  return contractText(kind, name, shape);\n}\n\nlet seesAll = feature.scenarios.length > 0;\nconst named: string[] = [];\nfor (const rule of feature.rules) {\n  const tree = trees.find((t) => t.rule === rule.id);\n  if (tree === undefined) {\n    seesAll = true;\n  } else {\n    named.push(tree.operation);\n  }\n}\n\nconst fns = seesAll\n  ? shape.functions\n  : shape.functions.filter((f) => named.includes(f.name));\n\nconst from: T.ValueType[] = [];\nfor (const f of fns) {\n  for (const p of f.params) {\n    from.push(p.type);\n  }\n  from.push(f.output);\n}\n\nconst types = reachableTypes(shape.types, from);\n\nreturn contractText(kind, name, {\n  entities: shape.entities,\n  machines: shape.machines,\n  operations: shape.operations,\n  functions: fns,\n  types: types,\n});",
+  "key": "ca25a15187f4848819729da56cd63c3c3c797c5aa0582cd25c8498d562c4d9f3",
+  "operation": "stepsContract",
+  "rules": [
+    "steps-contract"
+  ]
+}
