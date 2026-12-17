@@ -62,11 +62,7 @@ export function operationReads(shape: Shape, operation: Operation): readonly str
 
 /** The hashes of the given shape entries, as a record for the cache. */
 export function readHashes(units: readonly string[], hashes: ReadonlyMap<string, string>): Readonly<Record<string, string>> {
-  const out: Record<string, string> = {};
-  for (const unit of units) {
-    out[unit] = hashes.get(unit) ?? 'missing';
-  }
-  return out;
+  return Object.fromEntries(units.map((unit) => [unit, hashes.get(unit) ?? 'missing']));
 }
 
 /** True when every shape entry a cached output read still has the hash it had. */
@@ -127,9 +123,5 @@ export function templateShare(stats: BuildStats): number {
 
 /** A record of hashes for the build state file, keyed by unit. */
 export function hashRecord(entries: readonly (readonly [string, string])[]): JsonObject {
-  const out: Record<string, string> = {};
-  for (const [k, v] of [...entries].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    out[k] = v;
-  }
-  return out;
+  return Object.fromEntries([...entries].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 }

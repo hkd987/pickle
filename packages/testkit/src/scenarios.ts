@@ -17,7 +17,10 @@ export interface FeatureUnderTest {
 export interface ScenarioVerdict {
   readonly feature: string;
   readonly scenario: string;
+  /** The line of the Scenario (or Scenario Outline). */
   readonly line: number;
+  /** For an outline, the line of the Examples row this run used. */
+  readonly example?: number;
   readonly status: 'passed' | 'failed' | 'undefined' | 'ambiguous' | 'errored';
   readonly step?: { readonly keyword: string; readonly text: string; readonly line: number };
   readonly message?: string;
@@ -70,6 +73,15 @@ function compileDefinitions(definitions: readonly StepDefinition[]): readonly Co
   return definitions.map((definition) => ({ definition, expression: new CucumberExpression(definition.expression, registry) }));
 }
 
+/** A step argument as a number: blank text is not zero. */
+function numeric(v: unknown): number {
+  if (typeof v === 'number') {
+    return v;
+  }
+  const text = String(v).trim();
+  return text.length === 0 ? Number.NaN : Number(text);
+}
+
 function stepArgs(values: readonly unknown[], docString: string | undefined, table: readonly (readonly string[])[] | undefined): StepArgs {
   const value = (index: number): unknown => {
     if (index < 0 || index >= values.length) {
@@ -80,7 +92,7 @@ function stepArgs(values: readonly unknown[], docString: string | undefined, tab
   return {
     int(index) {
       const v = value(index);
-      const n = typeof v === 'number' ? v : Number(v);
+      const n = numeric(v);
       if (!Number.isInteger(n)) {
         throw new Error(`Argument ${index} is not a whole number: ${String(v)}`);
       }
@@ -88,7 +100,7 @@ function stepArgs(values: readonly unknown[], docString: string | undefined, tab
     },
     number(index) {
       const v = value(index);
-      const n = typeof v === 'number' ? v : Number(v);
+      const n = numeric(v);
       if (!Number.isFinite(n)) {
         throw new Error(`Argument ${index} is not a number: ${String(v)}`);
       }
@@ -116,8 +128,14 @@ function withTimeout<T>(work: Promise<T>, ms: number, what: string): Promise<T> 
 
 async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIndex, definitions: readonly Compiled[], run: ScenarioRun): Promise<ScenarioVerdict> {
   const scenario = index.scenarios.get(pickle.astNodeIds[0] ?? '');
-  const base = { feature: feature.file, scenario: pickle.name, line: scenario?.location.line ?? pickle.location?.line ?? 0 };
-  const service = await run.newService();
+  const row = pickle.astNodeIds.length > 1 ? pickle.location?.line : undefined;
+  const base = { feature: feature.file, scenario: pickle.name, line: scenario?.location.line ?? pickle.location?.line ?? 0, ...(row === undefined ? {} : { example: row }) };
+  let service: ServiceUnderTest;
+  try {
+    service = await run.newService();
+  } catch (error) {
+    return { ...base, status: 'errored', message: `The service could not start: ${describeError(error)}` };
+  }
   const world = createWorld(service, run.token);
   try {
     for (const step of pickle.steps) {

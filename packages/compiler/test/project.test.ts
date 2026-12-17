@@ -1,0 +1,114 @@
+import { describe, expect, test } from 'bun:test';
+import { build, joinPath, layoutOf, loadProject } from '../src/index.ts';
+import { fakes, FEATURE, passing, projectFiles, ROOT, SHAPE } from './fakes.ts';
+
+const problemCodes = async (files: Map<string, string>): Promise<readonly string[]> => (await loadProject(ROOT, fakes(files).ports)).problems.map((p) => p.code);
+
+describe('loading a project', () => {
+  test('paths and layout', () => {
+    expect(joinPath('/a/', '/b', '', 'c')).toBe('/a/b/c');
+    expect(layoutOf('/p')).toEqual({ root: '/p', cache: '/p/.pickle/cache', build: '/p/.pickle/build', app: '/p/.pickle/build/app', report: '/p/.pickle/build/report.json', releases: '/p/.pickle/releases' });
+  });
+
+  test('loads the pilot', async () => {
+    const loaded = await loadProject(ROOT, fakes().ports);
+    expect(loaded.problems).toEqual([]);
+    expect(loaded.project?.rules.map((r) => r.id)).toEqual(['never-negative', 'percent-off']);
+    expect(loaded.project?.shapeSource).toBe(SHAPE);
+  });
+
+  test('explains what is missing or malformed', async () => {
+    expect(await problemCodes(new Map())).toEqual(['no-config']);
+    const files = (change: (m: Map<string, string>) => void): Map<string, string> => {
+      const m = projectFiles();
+      change(m);
+      return m;
+    };
+    expect(await problemCodes(files((m) => m.set(`${ROOT}/pickle.json`, '{oops')))).toEqual(['bad-config']);
+    expect(await problemCodes(files((m) => m.set(`${ROOT}/pickle.json`, '{"schemaVersion": 3}')))).toContain('bad-config');
+    expect(await problemCodes(files((m) => m.delete(`${ROOT}/shape.yaml`)))).toContain('no-shape');
+    expect(await problemCodes(files((m) => m.set(`${ROOT}/shape.yaml`, '{bad yaml')))).toContain('bad-shape');
+    expect(await problemCodes(files((m) => m.set(`${ROOT}/shape.yaml`, '{"entities": {"cart": {"total": "money"}}}')))).toContain('bad-name');
+    expect(await problemCodes(files((m) => m.delete(`${ROOT}/features/discounts.feature`)))).toContain('no-features');
+    expect(await problemCodes(files((m) => m.set(`${ROOT}/features/discounts.feature`, 'SYNTAX ERROR')))).toContain('gherkin-syntax');
+  });
+
+  test('a build that cannot load reports why and builds nothing', async () => {
+    const { report, files } = await build(fakes(new Map()).ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.problems.map((p) => p.code)).toEqual(['no-config']);
+    expect(files).toEqual([]);
+  });
+});
+
+describe('profiles', () => {
+  test('an unknown built-in profile stops the build', async () => {
+    const f = fakes(projectFiles({ schemaVersion: 1, name: 'cart-discounts', profile: { source: 'builtin:lambda' } }));
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems.map((p) => p.message)).toContain('There is no built-in profile named "lambda".');
+  });
+
+  test('a profile folder in the repository is copied into the build', async () => {
+    const files = projectFiles({ schemaVersion: 1, name: 'cart-discounts', profile: { source: 'path:profiles/acme' } });
+    files.set(`${ROOT}/profiles/acme/index.ts`, 'export const acme = 1;\n');
+    files.set(`${ROOT}/profiles/acme/index.test.ts`, 'test\n');
+    const f = fakes(files);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(f.files.get(`${ROOT}/.pickle/build/app/lib/profile/index.ts`)).toBe('export const acme = 1;\n');
+    expect(f.files.has(`${ROOT}/.pickle/build/app/lib/profile/index.test.ts`)).toBe(false);
+  });
+
+  test('an empty profile folder stops the build', async () => {
+    const f = fakes(projectFiles({ schemaVersion: 1, name: 'cart-discounts', profile: { source: 'path:profiles/none' } }));
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems.map((p) => p.code)).toContain('no-profile');
+  });
+});
+
+describe('what the compiler cannot decide alone', () => {
+  test('an ambiguous rule becomes a question and nothing is generated for it', async () => {
+    const program = passing();
+    program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "applyCoupon", "assumes": [], "ambiguities": ["Is the new total rounded up or down?"]}\n```']);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.questions).toEqual([{ rule: 'percent-off', question: 'Is the new total rounded up or down?' }]);
+    expect(f.calls.map((c) => c.purpose)).toEqual(['rule-tree', 'rule-tree']);
+  });
+
+  test('an operation no rule talks about is a gap in the spec', async () => {
+    const files = projectFiles();
+    files.set(
+      `${ROOT}/shape.yaml`,
+      JSON.stringify({ ...(JSON.parse(SHAPE) as object), operations: { applyCoupon: { on: 'Cart', input: { percent: 'int' }, changes: ['total'] }, refund: { on: 'Cart', changes: ['total'] } } }),
+    );
+    const { report } = await build(fakes(files).ports, ROOT, 'dev');
+    expect(report.problems.map((p) => p.code)).toEqual(['operation-without-rule']);
+    expect(report.problems[0]?.message).toContain('Operation refund has no rule');
+  });
+
+  test('a model that cannot be reached fails the units that need it', async () => {
+    const program = passing();
+    program.replies.delete('logic:applyCoupon');
+    program.replies.delete('steps:features/discounts.feature');
+    const { report } = await build(fakes(projectFiles(), program).ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.failures.some((f) => f.includes('logic applyCoupon'))).toBe(true);
+  });
+
+  test('stored counterexamples are dropped when the operation changes', async () => {
+    const files = projectFiles();
+    files.set(`${ROOT}/.pickle/cache/examples/never-negative.json`, JSON.stringify({ rule: 'never-negative', signature: 'old', examples: [{ percent: 1 }] }));
+    const f = fakes(files);
+    await build(f.ports, ROOT, 'dev');
+    expect(f.files.get(`${ROOT}/.pickle/build/app/test/checks/never-negative.check.ts`)).toContain('examples: [],');
+  });
+
+  test('a feature without scenarios needs no steps', async () => {
+    const quiet = { ...FEATURE, rules: FEATURE.rules.map((r) => ({ ...r, scenarios: [] })) };
+    const f = fakes(projectFiles(), passing(), [quiet]);
+    await build(f.ports, ROOT, 'dev');
+    expect(f.calls.some((c) => c.purpose === 'steps')).toBe(false);
+  });
+});

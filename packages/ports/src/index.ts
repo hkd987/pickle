@@ -89,3 +89,6 @@ export interface CompilerPorts {
   readonly library: Library;
   readonly reporter: Reporter;
 }
+
+/** Every port the compiler needs, by name: wiring is checked against this list, so a new port cannot go unbound. */
+export const PORT_NAMES = ['code', 'data', 'fs', 'gherkin', 'hash', 'identity', 'library', 'model', 'reporter', 'tests'] as const satisfies readonly (keyof CompilerPorts)[];

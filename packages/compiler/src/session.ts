@@ -25,6 +25,8 @@ export interface LogicUnit {
   readonly rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[];
   readonly key: string;
   body?: string;
+  /** Why the latest attempt produced no body (the model was unreachable, or never answered in format). */
+  generationError?: string;
   status: UnitStatus;
   attempts: number;
   failures: readonly string[];
@@ -34,6 +36,8 @@ export interface StepsUnit {
   readonly feature: Feature;
   readonly key: string;
   source?: string;
+  /** Why the latest attempt produced no step definitions. */
+  generationError?: string;
   status: UnitStatus;
   attempts: number;
   failures: readonly string[];

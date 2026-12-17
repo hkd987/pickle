@@ -36,7 +36,10 @@ export interface FailedStep {
 export interface ScenarioResult {
   readonly feature: string;
   readonly scenario: string;
+  /** The line of the Scenario (or Scenario Outline) the run came from: rules are found by it. */
   readonly line: number;
+  /** For an outline, the line of the Examples row this run used. */
+  readonly example?: number;
   readonly status: ScenarioStatus;
   readonly step?: FailedStep;
   readonly message?: string;
@@ -89,7 +92,7 @@ export function decodeScenarioResults(value: Json): Result<readonly ScenarioResu
     if (!isObject(item)) {
       return err('Each scenario result must be an object.');
     }
-    const { feature, scenario, line, status, step, message } = item;
+    const { feature, scenario, line, example, status, step, message } = item;
     if (typeof feature !== 'string' || typeof scenario !== 'string' || typeof line !== 'number' || !isScenarioStatus(status)) {
       return err(`A scenario result is malformed: ${JSON.stringify(item)}`);
     }
@@ -101,6 +104,7 @@ export function decodeScenarioResults(value: Json): Result<readonly ScenarioResu
       feature,
       scenario,
       line,
+      ...(typeof example === 'number' ? { example } : {}),
       status,
       ...(failed === undefined ? {} : { step: failed }),
       ...(typeof message === 'string' ? { message } : {}),

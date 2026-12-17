@@ -99,7 +99,8 @@ export function architectureFile(): string {
  * source the spec owner wrote.
  */
 export function leadlineFeature(feature: Feature, operationOfRule: ReadonlyMap<string, string>): string {
-  const lines = [...feature.source.split('\n')];
+  const lines = feature.source.split('\n');
+  const tagged = new Map<number, string>();
   for (const rule of feature.rules) {
     const operation = operationOfRule.get(rule.id);
     if (rule.level !== 'proved' || operation === undefined) {
@@ -109,10 +110,12 @@ export function leadlineFeature(feature: Feature, operationOfRule: ReadonlyMap<s
     while (at >= 0 && (lines[at] ?? '').trim().length === 0) {
       at -= 1;
     }
-    const tagLine = lines[at];
-    if (tagLine?.trim().startsWith('@') === true) {
-      lines[at] = `${tagLine.trimEnd()} @proves:${operation}`;
+    if (lines[at]?.trim().startsWith('@') === true) {
+      tagged.set(at, operation);
     }
   }
-  return lines.join('\n');
+  return lines.map((line, i) => {
+    const operation = tagged.get(i);
+    return operation === undefined ? line : `${line.trimEnd()} @proves:${operation}`;
+  }).join('\n');
 }

@@ -40,6 +40,42 @@ function restrictedImports(module, { tests }) {
   return ['error', { paths, patterns }];
 }
 
+/**
+ * Syntax banned in every source file, each a mistake made here more than twice. The message names
+ * the fix, so the next occurrence costs one lint run.
+ */
+const SAFETY_SYNTAX = [
+  {
+    selector: 'AssignmentExpression > MemberExpression.left[computed=true]:not([property.type="Literal"])',
+    message:
+      'No computed-key assignment: with data-supplied keys, "__proto__" replaces the prototype instead of becoming a field. Build objects with Object.fromEntries, arrays with map or a spread.',
+  },
+];
+
+/** Array.isArray widens a JSON array to any[]; only the guard files call it. */
+const IS_ARRAY = {
+  selector: 'CallExpression[callee.object.name="Array"][callee.property.name="isArray"]',
+  message: 'Use isJsonArray (@pickle/core) or isJsonList (@pickle/runtime): Array.isArray widens JSON arrays to any[].',
+};
+const IS_ARRAY_GUARDS = ['packages/core/src/json.ts', 'packages/runtime/src/json.ts', 'packages/runtime/src/http.ts', 'packages/adapters/src/basics.ts'];
+
+const PURE_SYNTAX = [
+  { selector: 'ThrowStatement', message: 'A pure module returns results and does not throw.' },
+  { selector: 'ClassDeclaration', message: 'A pure module is plain functions; no classes.' },
+  { selector: 'ClassExpression', message: 'A pure module is plain functions; no classes.' },
+  { selector: 'AwaitExpression', message: 'A pure module is synchronous.' },
+  { selector: 'FunctionDeclaration[async=true]', message: 'A pure module is synchronous.' },
+  { selector: 'ArrowFunctionExpression[async=true]', message: 'A pure module is synchronous.' },
+];
+
+/** The guard files may call Array.isArray; everything else about them is checked as usual. */
+const guardConfigs = IS_ARRAY_GUARDS.map((file) => ({
+  files: [file],
+  rules: {
+    'no-restricted-syntax': ['error', ...SAFETY_SYNTAX, ...(modules.some((m) => m.pure && file.startsWith(`${m.path}/`)) ? PURE_SYNTAX : [])],
+  },
+}));
+
 const moduleConfigs = modules.flatMap((module) => [
   {
     files: [`${module.path}/**/*.ts`],
@@ -65,15 +101,7 @@ const pureConfigs = modules
         { property: 'toLocaleString', message: 'A pure module reads no locale.' },
         { property: 'localeCompare', message: 'A pure module reads no locale.' },
       ],
-      'no-restricted-syntax': [
-        'error',
-        { selector: 'ThrowStatement', message: 'A pure module returns results and does not throw.' },
-        { selector: 'ClassDeclaration', message: 'A pure module is plain functions; no classes.' },
-        { selector: 'ClassExpression', message: 'A pure module is plain functions; no classes.' },
-        { selector: 'AwaitExpression', message: 'A pure module is synchronous.' },
-        { selector: 'FunctionDeclaration[async=true]', message: 'A pure module is synchronous.' },
-        { selector: 'ArrowFunctionExpression[async=true]', message: 'A pure module is synchronous.' },
-      ],
+      'no-restricted-syntax': ['error', ...SAFETY_SYNTAX, IS_ARRAY, ...PURE_SYNTAX],
     },
   }));
 
@@ -100,7 +128,17 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
+  {
+    files: ['packages/*/src/**/*.ts', 'tools/**/*.ts'],
+    ignores: ['**/*.test.ts', ...modules.filter((m) => m.pure).map((m) => `${m.path}/**/*.ts`)],
+    rules: { 'no-restricted-syntax': ['error', ...SAFETY_SYNTAX, IS_ARRAY] },
+  },
   ...pureConfigs,
+  ...guardConfigs,
+  {
+    files: ['tools/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
   {
     files: ['**/*.test.ts', '**/test/**/*.ts'],
     rules: {

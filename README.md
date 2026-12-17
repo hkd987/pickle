@@ -1,0 +1,84 @@
+# pickle
+
+Pickle is a compiler. You give it Gherkin feature files and a shape file. It gives back a working,
+verified TypeScript service on Bun, or a CLI.
+
+The model writes only three things:
+- the bodies of the business-logic functions,
+- the rule trees: each rule restated as a claim that can be checked,
+- the step definitions.
+
+Templates write everything else. Deterministic gates decide whether the generated code is accepted:
+type check, lint, property checks and every scenario. When a gate fails, pickle repairs the code within
+a fixed number of rounds. When it cannot decide something alone, it asks the spec owner a question in
+plain words.
+
+A release build calls no model. It rebuilds from the committed cache, so two checkouts of the same
+commit build the same app byte for byte.
+
+## Quick start
+
+```sh
+bun tools/fetch-deps.ts        # pinned source dependencies (Leadline) into .deps/
+bun install
+bun run pickle build --release --dir examples/pilot   # rebuild the pilot from its cache, no model
+bun examples/pilot/.pickle/build/app/src/main.ts serve --port 8080
+```
+
+A dev build (`pickle build` without `--release`) asks a model for anything missing from
+`.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
+
+| value                | what it uses                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `claude-cli` (default) | the `claude` command; the build's `model` setting is passed through |
+| `anthropic`          | the Messages API; needs `ANTHROPIC_API_KEY`                         |
+| `none`               | no model: anything not in the cache fails                           |
+
+Commit `.pickle/cache` after a dev build. A release build reads only that folder.
+
+## A project
+
+```
+pickle.json        name, features, shape file, build settings (model, repair budget, property runs)
+shape.yaml         entities, enums, state machines and operations: what exists and what changes
+features/*.feature rules and scenarios: what must be true
+.pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
+.pickle/build/     the generated app and report.json (not committed)
+```
+
+Write the tags on the line above `Rule:`. Put the rule's `Assumes:` lines in its description. For
+example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is
+checked like any other today. The generated feature copy marks it for Leadline's proof lane, which
+is milestone M1 and not built yet.
+
+## Layout
+
+The repository is an Nx monorepo built on ports and adapters. `architecture.json` is the single
+source of truth for which module may import what:
+- `tools/check-architecture.ts` checks it against the Nx project graph.
+- `eslint.config.js` generates the import rules from it.
+
+| package               | role                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `core`                | pure: the spec and shape model, rule trees, plans, prompts, templates. No I/O, no throw |
+| `ports`               | the interfaces the compiler needs from the outside world                               |
+| `compiler`            | the build: units, the gate loop, repair and the cache, over ports only                 |
+| `adapters`            | ports bound to real things: files, Gherkin, the model, the TypeScript checker, Bun      |
+| `cli`                 | argument parsing and wiring                                                            |
+| `runtime`             | the request pipeline every generated app runs; copied into each build                  |
+| `profile-bun-service` | the default adapters for a generated app: SQLite, tokens, logging, Bun.serve           |
+| `testkit`             | property checks (fast-check) and the scenario runner for generated apps                |
+| `e2e`                 | milestone exit gates, run against the CLI as a separate process                        |
+
+## Checks
+
+`bun run check` runs:
+- lint, typecheck and tests (with coverage thresholds) for every package, including the e2e gates;
+- the architecture check;
+- the root typecheck and lint;
+- `unslop check`.
+
+CI runs the same command on every push and pull request. When the same mistake happens more than
+once, it becomes a check here: a lint rule, a test or a script.
+
+Design decisions are recorded in [docs/adr](docs/adr).

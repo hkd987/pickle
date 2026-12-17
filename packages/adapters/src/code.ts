@@ -7,8 +7,11 @@ import type { CodeChecker } from '@pickle/ports';
 const LOGIC_FORBIDDEN = [
   'Date', 'fetch', 'process', 'Bun', 'Deno', 'globalThis', 'window', 'self', 'eval', 'Function', 'console', 'require', 'module', 'exports',
   'setTimeout', 'setInterval', 'setImmediate', 'queueMicrotask', 'crypto', 'performance', 'Intl', 'Atomics', 'SharedArrayBuffer',
-  'WebAssembly', 'Worker', 'XMLHttpRequest', 'WebSocket', 'Proxy', 'navigator', 'localStorage', '__dirname', '__filename',
+  'WebAssembly', 'Worker', 'XMLHttpRequest', 'WebSocket', 'Proxy', 'Reflect', 'navigator', 'localStorage', '__dirname', '__filename',
 ];
+
+/** Property names that lead from any value to the Function constructor or a prototype. */
+const ESCAPE_PROPERTIES = new Set(['constructor', 'prototype', '__proto__', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__']);
 
 /** Globals step definitions may not reach: they test through the World only. */
 const STEPS_FORBIDDEN = [
@@ -34,7 +37,17 @@ function isReference(node: ts.Identifier): boolean {
   if (ts.isQualifiedName(parent) && parent.right === node) {
     return false;
   }
-  if ((ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent) || ts.isPropertyDeclaration(parent) || ts.isMethodDeclaration(parent)) && parent.name === node) {
+  if (
+    (ts.isPropertyAssignment(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isPropertyDeclaration(parent) ||
+      ts.isMethodDeclaration(parent) ||
+      ts.isMethodSignature(parent) ||
+      ts.isGetAccessorDeclaration(parent) ||
+      ts.isSetAccessorDeclaration(parent) ||
+      ts.isEnumMember(parent)) &&
+    parent.name === node
+  ) {
     return false;
   }
   if (ts.isBindingElement(parent) && parent.propertyName === node) {
@@ -44,6 +57,22 @@ function isReference(node: ts.Identifier): boolean {
     return false;
   }
   return true;
+}
+
+/** The property a member access names, when it is written as a name or a string literal. */
+function accessedName(node: ts.Node): string | undefined {
+  if (ts.isPropertyAccessExpression(node)) {
+    return node.name.text;
+  }
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
+    return node.argumentExpression.text;
+  }
+  return undefined;
+}
+
+/** `Math` may be used only as `Math.<name>`, so its members cannot be reached in a way the lint cannot see. */
+function isPlainMathUse(node: ts.Identifier): boolean {
+  return ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node && node.parent.name.text !== 'random';
 }
 
 function isAsConst(node: ts.AsExpression): boolean {
@@ -66,11 +95,17 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
     }
   });
   const visit = (node: ts.Node): void => {
+    const property = accessedName(node);
     if (ts.isImportDeclaration(node)) {
       const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
       if (from !== rules.importFrom || node.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
         report(node, `Only \`import type\` from '${rules.importFrom}' is allowed here; found an import from '${from}'.`);
       }
+    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
+      const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
+      report(node, `Only \`import type\` from '${rules.importFrom}' is allowed here; found an export from '${from}'.`);
+    } else if (property !== undefined && ESCAPE_PROPERTIES.has(property)) {
+      report(node, `Uses .${property}, which reaches outside what this code may touch.`);
     } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       report(node, 'Dynamic import() is not allowed.');
     } else if (node.kind === ts.SyntaxKind.AnyKeyword) {
@@ -91,6 +126,8 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
       report(node, 'Declares an async function: the function is synchronous.');
     } else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Math' && node.name.text === 'random') {
       report(node, 'Uses Math.random: results must depend only on the input.');
+    } else if (ts.isIdentifier(node) && node.text === 'Math' && isReference(node) && !isPlainMathUse(node) && !ts.isPropertyAccessExpression(node.parent)) {
+      report(node, 'Uses Math other than as Math.<function>, which hides what it calls: write Math.<function>(...).');
     } else if (ts.isIdentifier(node) && rules.forbidden.has(node.text) && isReference(node)) {
       report(node, `Uses ${node.text}, which is outside what this code may touch.`);
     } else if (node.kind === ts.SyntaxKind.DebuggerStatement || ts.isWithStatement(node)) {

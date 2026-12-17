@@ -1,0 +1,89 @@
+import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+
+/** The pickle checkout under test. The gates drive it as a separate process, the way a person would. */
+export const REPO = join(import.meta.dir, '..', '..', '..');
+export const CLI = join(REPO, 'packages', 'cli', 'src', 'bin.ts');
+
+export interface Run {
+  readonly code: number;
+  readonly out: string;
+  readonly err: string;
+}
+
+/** A scratch folder, removed by `cleanup`. */
+export async function scratch(): Promise<{ readonly dir: string; cleanup(): Promise<void> }> {
+  const dir = await mkdtemp(join(tmpdir(), 'pickle-e2e-'));
+  return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
+}
+
+/** Copies a project as a fresh checkout would have it: sources and the committed cache, no build output. */
+export async function checkout(project: string, to: string): Promise<string> {
+  await cp(project, to, { recursive: true, filter: (source) => !relative(project, source).split(/[\\/]/u).join('/').startsWith('.pickle/build') });
+  return to;
+}
+
+/** Runs the pickle CLI with only the environment given, so nothing from the caller's shell leaks in. */
+export async function pickle(args: readonly string[], env: Readonly<Record<string, string>> = {}): Promise<Run> {
+  const child = Bun.spawn([process.execPath, CLI, ...args], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '', ...env },
+  });
+  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  return { code, out, err };
+}
+
+/** Every file under a folder, by relative path, with its text: for comparing two builds byte for byte. */
+export async function tree(dir: string): Promise<ReadonlyMap<string, string>> {
+  const names = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+  const files = new Map<string, string>();
+  for (const name of names.sort()) {
+    files.set(relative(dir, name).split('\\').join('/'), await readFile(name, 'utf8'));
+  }
+  return files;
+}
+
+export interface Service {
+  readonly url: string;
+  stop(): Promise<void>;
+}
+
+/** Starts a built app with `serve --port 0` and waits for the port it reports in its `listening` log line. */
+export async function serve(appDir: string, env: Readonly<Record<string, string>>): Promise<Service> {
+  const child = Bun.spawn([process.execPath, join(appDir, 'src', 'main.ts'), 'serve', '--port', '0'], {
+    cwd: appDir,
+    stdout: 'ignore',
+    stderr: 'pipe',
+    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '', ...env },
+  });
+  const stop = async (): Promise<void> => {
+    child.kill();
+    await child.exited;
+  };
+  const reader = child.stderr.getReader();
+  const decoder = new TextDecoder();
+  let seen = '';
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    const next = await reader.read();
+    if (next.done) {
+      break;
+    }
+    seen += decoder.decode(next.value, { stream: true });
+    const port = /"event":"listening".*?"port":(\d+)|"port":(\d+).*?"event":"listening"/u.exec(seen);
+    const digits = port?.[1] ?? port?.[2];
+    if (digits !== undefined) {
+      // Keep draining the log, so a full pipe never stalls the service.
+      void (async () => {
+        for (let more = await reader.read(); !more.done; more = await reader.read()) {
+          // discard
+        }
+      })();
+      return { url: `http://127.0.0.1:${digits}`, stop };
+    }
+  }
+  await stop();
+  throw new Error(`The service did not report a port. It wrote: ${seen.slice(-2000)}`);
+}

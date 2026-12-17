@@ -1,0 +1,230 @@
+import { describe, expect, test } from 'bun:test';
+import type { JsonValue, PropertySpec, ValueSpec } from '@pickle/runtime';
+import { runCheck } from '../src/properties.ts';
+import { fieldsOf, numberAt, ruleCheck } from './helpers.ts';
+
+const priceAndDiscount: ValueSpec = {
+  kind: 'object',
+  fields: { price: { kind: 'money', min: 0, max: 10_000 }, discount: { kind: 'money', min: 0, max: 20_000 } },
+};
+const totalOnly: ValueSpec = { kind: 'object', fields: { total: { kind: 'money' } } };
+const rawTotal = (input: JsonValue): JsonValue => ({ total: numberAt(input, 'price') - numberAt(input, 'discount') });
+const clampedTotal = (input: JsonValue): JsonValue => ({ total: Math.max(0, numberAt(input, 'price') - numberAt(input, 'discount')) });
+
+describe('bounds', () => {
+  const nonNegative: PropertySpec = { kind: 'bounds', on: ['output', 'total'], min: { value: 0 } };
+
+  test('passes when the output stays within the bound', () => {
+    const verdict = runCheck(ruleCheck({ input: priceAndDiscount, output: totalOnly, property: nonNegative, call: clampedTotal }));
+    expect(verdict).toEqual({ rule: 'R1', operation: 'checkout', status: 'passed', runs: 100 });
+  });
+
+  test('fails with a counterexample and names the field below the minimum', () => {
+    const verdict = runCheck(ruleCheck({ input: priceAndDiscount, output: totalOnly, property: nonNegative, call: rawTotal }));
+    expect(verdict.status).toBe('failed');
+    expect(verdict.runs).toBeGreaterThan(0);
+    const example = verdict.counterexample ?? null;
+    const total = numberAt(example, 'price') - numberAt(example, 'discount');
+    expect(total).toBeLessThan(0);
+    expect(verdict.message).toBe(`output.total is ${total}, below the minimum 0`);
+  });
+
+  test('reads a bound from another path and reports a value above the maximum', () => {
+    const atMostPrice: PropertySpec = { kind: 'bounds', on: ['output', 'total'], min: { value: 0 }, max: { ref: ['input', 'price'] } };
+    const inflated = (input: JsonValue): JsonValue => ({ total: numberAt(input, 'price') + numberAt(input, 'discount') });
+    expect(runCheck(ruleCheck({ input: priceAndDiscount, output: totalOnly, property: atMostPrice, call: clampedTotal })).status).toBe('passed');
+    const verdict = runCheck(ruleCheck({ input: priceAndDiscount, output: totalOnly, property: atMostPrice, call: inflated }));
+    const example = verdict.counterexample ?? null;
+    expect(verdict.status).toBe('failed');
+    expect(verdict.message).toBe(
+      `output.total is ${numberAt(example, 'price') + numberAt(example, 'discount')}, above the maximum ${numberAt(example, 'price')}`,
+    );
+  });
+
+  test('errors when the bounded path is not a number', () => {
+    const missing: PropertySpec = { kind: 'bounds', on: ['output', 'nothing'], min: { value: 0 } };
+    const verdict = runCheck(ruleCheck({ input: priceAndDiscount, output: totalOnly, property: missing, call: clampedTotal }));
+    expect(verdict).toEqual({ rule: 'R1', operation: 'checkout', status: 'errored', runs: 0, message: 'output.nothing is not a number: null' });
+  });
+});
+
+describe('monotonic', () => {
+  const order: ValueSpec = { kind: 'object', fields: { quantity: { kind: 'int', min: 0, max: 100 }, unitPrice: { kind: 'money', min: 1, max: 1_000 } } };
+  const lineTotal = (input: JsonValue): JsonValue => ({ total: numberAt(input, 'quantity') * numberAt(input, 'unitPrice') });
+  const stockLeft = (input: JsonValue): JsonValue => ({ total: 100_000 - numberAt(input, 'quantity') * numberAt(input, 'unitPrice') });
+  const rising: PropertySpec = { kind: 'monotonic', in: ['input', 'quantity'], on: ['output', 'total'], direction: 'increasing' };
+  const falling: PropertySpec = { kind: 'monotonic', in: ['input', 'quantity'], on: ['output', 'total'], direction: 'decreasing' };
+  const movedPattern = /^raising input\.quantity to (\d+) moved output\.total from (-?\d+) to (-?\d+)$/u;
+
+  test('increasing passes for a rising output and keeps the raised value in range', () => {
+    const quantities: number[] = [];
+    const verdict = runCheck(
+      ruleCheck({
+        input: order,
+        output: totalOnly,
+        property: rising,
+        call: (input) => {
+          quantities.push(numberAt(input, 'quantity'));
+          return lineTotal(input);
+        },
+      }),
+    );
+    expect(verdict.status).toBe('passed');
+    expect(quantities).toHaveLength(200);
+    expect(quantities.every((q) => q >= 0 && q <= 100)).toBe(true);
+  });
+
+  test('increasing fails for a falling output', () => {
+    const verdict = runCheck(ruleCheck({ input: order, output: totalOnly, property: rising, call: stockLeft }));
+    expect(verdict.status).toBe('failed');
+    expect(verdict.message).toMatch(movedPattern);
+    const sample = fieldsOf(verdict.counterexample);
+    expect(sample['higher']).toBeGreaterThan(numberAt(sample['input'], 'quantity'));
+  });
+
+  test('decreasing passes for a falling output and fails for a rising one', () => {
+    expect(runCheck(ruleCheck({ input: order, output: totalOnly, property: falling, call: stockLeft })).status).toBe('passed');
+    const verdict = runCheck(ruleCheck({ input: order, output: totalOnly, property: falling, call: lineTotal }));
+    expect(verdict.status).toBe('failed');
+    const [, higher, low, high] = movedPattern.exec(verdict.message ?? '') ?? [];
+    expect(Number(high)).toBeGreaterThan(Number(low));
+    expect(fieldsOf(verdict.counterexample)['higher']).toBe(Number(higher));
+  });
+
+  test('works on a field with no declared range', () => {
+    const open: ValueSpec = { kind: 'object', fields: { quantity: { kind: 'int' } } };
+    const doubled = (input: JsonValue): JsonValue => ({ total: numberAt(input, 'quantity') * 2 });
+    expect(runCheck(ruleCheck({ input: open, output: totalOnly, property: rising, call: doubled })).status).toBe('passed');
+  });
+
+  test('reports a problem on the raised call', () => {
+    const capped = (input: JsonValue): JsonValue => {
+      if (numberAt(input, 'quantity') > 50) {
+        throw new Error('too many');
+      }
+      return lineTotal(input);
+    };
+    const verdict = runCheck(ruleCheck({ input: order, output: totalOnly, property: rising, call: capped }));
+    expect(verdict.status).toBe('failed');
+    expect(verdict.message).toBe('the function threw: too many');
+  });
+
+  test('errors when the raised path is not in the input', () => {
+    const missing: PropertySpec = { kind: 'monotonic', in: ['input', 'missing'], on: ['output', 'total'], direction: 'increasing' };
+    const verdict = runCheck(ruleCheck({ input: order, output: totalOnly, property: missing, call: lineTotal }));
+    expect(verdict.status).toBe('errored');
+    expect(verdict.message).toBe('input.missing is not a number: null');
+  });
+
+  test('a stored example without a raised value is reported as malformed', () => {
+    const constant = (): JsonValue => ({ total: 0 });
+    for (const example of [{ input: { quantity: 1, unitPrice: 1 } }, 7]) {
+      const verdict = runCheck(ruleCheck({ input: order, output: totalOnly, property: rising, call: constant, examples: [example] }));
+      expect(verdict).toMatchObject({ status: 'failed', runs: 0, counterexample: example, message: 'internal: monotonic sample is malformed' });
+    }
+  });
+});
+
+describe('idempotent', () => {
+  const cartInput: ValueSpec = {
+    kind: 'object',
+    fields: { cart: { kind: 'object', fields: { total: { kind: 'money', min: 0, max: 10_000 }, discounted: { kind: 'bool' } } } },
+  };
+  const cartOutput: ValueSpec = { kind: 'object', fields: { total: { kind: 'money' }, discounted: { kind: 'bool' } } };
+  const once: PropertySpec = { kind: 'idempotent', entity: 'cart', changes: ['total', 'discounted'] };
+  const cartOf = (input: JsonValue): { total: number; discounted: boolean } => {
+    const cart = fieldsOf(input)['cart'];
+    return { total: numberAt(cart, 'total'), discounted: fieldsOf(cart)['discounted'] === true };
+  };
+
+  test('passes when the second call sees the changed entity and changes nothing', () => {
+    const discountOnce = (input: JsonValue): JsonValue => {
+      const cart = cartOf(input);
+      return cart.discounted ? { total: cart.total, discounted: true } : { total: cart.total - 100, discounted: true };
+    };
+    expect(runCheck(ruleCheck({ input: cartInput, output: cartOutput, property: once, call: discountOnce })).status).toBe('passed');
+  });
+
+  test('fails when the changed field moves again on the second call', () => {
+    const discountAlways = (input: JsonValue): JsonValue => ({ total: cartOf(input).total - 100, discounted: true });
+    const verdict = runCheck(ruleCheck({ input: cartInput, output: cartOutput, property: once, call: discountAlways }));
+    expect(verdict.status).toBe('failed');
+    const start = cartOf(verdict.counterexample ?? null).total;
+    expect(verdict.message).toBe(`a second call changed total again: ${start - 100} then ${start - 200}`);
+  });
+
+  test('reports a problem on the second call', () => {
+    const refuseTwice = (input: JsonValue): JsonValue => {
+      const cart = cartOf(input);
+      if (cart.discounted) {
+        throw new Error('already discounted');
+      }
+      return { total: cart.total - 100, discounted: true };
+    };
+    const example = { cart: { total: 500, discounted: false } };
+    const verdict = runCheck(ruleCheck({ input: cartInput, output: cartOutput, property: once, call: refuseTwice, examples: [example] }));
+    expect(verdict).toMatchObject({ status: 'failed', runs: 0, counterexample: example, message: 'on the second call, the function threw: already discounted' });
+  });
+});
+
+describe('conservation', () => {
+  const accounts: ValueSpec = {
+    kind: 'object',
+    fields: { source: { kind: 'money', min: 0, max: 10_000 }, target: { kind: 'money', min: 0, max: 10_000 }, amount: { kind: 'money', min: 0, max: 10_000 } },
+  };
+  const balances: ValueSpec = { kind: 'object', fields: { source: { kind: 'money' }, target: { kind: 'money' } } };
+  const conserved: PropertySpec = {
+    kind: 'conservation',
+    from: [
+      ['input', 'source'],
+      ['input', 'target'],
+    ],
+    to: [
+      ['output', 'source'],
+      ['output', 'target'],
+    ],
+  };
+
+  test('passes when money only moves', () => {
+    const transfer = (input: JsonValue): JsonValue => ({
+      source: numberAt(input, 'source') - numberAt(input, 'amount'),
+      target: numberAt(input, 'target') + numberAt(input, 'amount'),
+    });
+    expect(runCheck(ruleCheck({ input: accounts, output: balances, property: conserved, call: transfer })).status).toBe('passed');
+  });
+
+  test('fails when money leaks, naming both sides', () => {
+    const leaky = (input: JsonValue): JsonValue => ({
+      source: numberAt(input, 'source') - numberAt(input, 'amount'),
+      target: numberAt(input, 'target') + numberAt(input, 'amount') - (numberAt(input, 'amount') > 500 ? 1 : 0),
+    });
+    const verdict = runCheck(ruleCheck({ input: accounts, output: balances, property: conserved, call: leaky }));
+    expect(verdict.status).toBe('failed');
+    const example = verdict.counterexample ?? null;
+    const before = numberAt(example, 'source') + numberAt(example, 'target');
+    expect(numberAt(example, 'amount')).toBeGreaterThan(500);
+    expect(verdict.message).toBe(`output.source + output.target is ${before - 1}, but input.source + input.target is ${before}`);
+  });
+});
+
+describe('total', () => {
+  const amount: ValueSpec = { kind: 'object', fields: { amount: { kind: 'int', min: -100, max: 100 } } };
+
+  test('passes when the function always answers', () => {
+    const verdict = runCheck(ruleCheck({ input: amount, output: totalOnly, property: { kind: 'total' }, call: (input) => ({ total: numberAt(input, 'amount') }) }));
+    expect(verdict.status).toBe('passed');
+  });
+
+  test('fails with "threw" when the function throws', () => {
+    const picky = (input: JsonValue): JsonValue => {
+      if (numberAt(input, 'amount') < 0) {
+        throw new Error('negative amount');
+      }
+      return { total: numberAt(input, 'amount') };
+    };
+    const verdict = runCheck(ruleCheck({ input: amount, output: totalOnly, property: { kind: 'total' }, call: picky }));
+    expect(verdict.status).toBe('failed');
+    expect(verdict.message).toBe('the function threw: negative amount');
+    expect(numberAt(verdict.counterexample, 'amount')).toBeLessThan(0);
+  });
+});

@@ -137,8 +137,3 @@ export function indent(text: string, by: string): string {
 export function quote(text: string): string {
   return `'${text.replace(/\\/gu, '\\\\').replace(/'/gu, "\\'").replace(/\n/gu, '\\n')}'`;
 }
-
-/** A path such as `input.cart.total` as a TypeScript expression. Paths are validated identifiers. */
-export function pathExpr(path: string): string {
-  return path;
-}

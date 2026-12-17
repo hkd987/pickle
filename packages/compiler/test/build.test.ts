@@ -1,0 +1,167 @@
+import { describe, expect, test } from 'bun:test';
+import { build, CACHE_FILES } from '../src/index.ts';
+import { fakes, FEATURE, LOGIC_REPLY, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
+
+const cachePath = (file: string): string => `${ROOT}/.pickle/cache/${file}`;
+
+describe('a dev build', () => {
+  test('generates every unit, passes the gates and fills the cache', async () => {
+    const f = fakes();
+    const { report, files } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems).toEqual([]);
+    expect(report.ok).toBe(true);
+    expect(report.rounds).toBe(1);
+    expect(report.modelCalls).toBe(4);
+    expect(report.costUsd).toBeCloseTo(0.04);
+    expect(f.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['rule-tree:never-negative', 'rule-tree:percent-off', 'logic:applyCoupon', 'steps:features/discounts.feature']);
+    expect(report.rules.map((r) => [r.id, r.verdict, r.scenarios.length])).toEqual([
+      ['never-negative', 'verified', 1],
+      ['percent-off', 'verified', 1],
+    ]);
+    expect(report.units.map((u) => `${u.kind} ${u.status}`)).toEqual(['rule-tree generated', 'rule-tree generated', 'logic generated', 'steps generated']);
+    expect(files.some((file) => file.path === 'src/logic/apply-coupon.ts')).toBe(true);
+    for (const file of [CACHE_FILES.ruleTree('never-negative'), CACHE_FILES.ruleTree('percent-off'), CACHE_FILES.logic('applyCoupon'), CACHE_FILES.steps(FEATURE.file)]) {
+      expect(f.files.has(cachePath(file))).toBe(true);
+    }
+    expect(f.files.get(`${ROOT}/.pickle/build/app/lib/profile/index.ts`)).toContain('bindPorts');
+    expect(f.files.get(`${ROOT}/.pickle/build/app/src/logic/apply-coupon.ts`)).toContain('return { total: input.cart.total };');
+    expect(f.files.get(`${ROOT}/.pickle/build/report.json`)).toContain('"ok": true');
+    expect(report.version).toMatch(/^0\.0\.0\+[0-9a-f]+$/u);
+    expect(report.templateShare).toBeGreaterThan(0.5);
+  });
+
+  test('a second build reuses the cache and asks no model', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const again = fakes(files);
+    const { report } = await build(again.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(again.calls).toEqual([]);
+    expect(report.units.every((u) => u.status === 'reused')).toBe(true);
+  });
+
+  test('a changed rule regenerates its tree and the logic, not the untouched tree', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const edited = { ...FEATURE, rules: FEATURE.rules.map((r) => (r.name.startsWith('A coupon') ? { ...r, name: 'A coupon takes its percent off the total' } : r)) };
+    const again = fakes(files, passing(), [edited]);
+    await build(again.ports, ROOT, 'dev');
+    expect(again.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['rule-tree:percent-off', 'logic:applyCoupon']);
+  });
+});
+
+describe('a release build', () => {
+  test('passes from the committed cache alone', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const release = fakes(files);
+    release.modelAvailable = false;
+    const { report } = await build(release.ports, ROOT, 'release');
+    expect(report.ok).toBe(true);
+    expect(report.mode).toBe('release');
+    expect(report.modelCalls).toBe(0);
+  });
+
+  test('fails on a cache miss and never repairs', async () => {
+    const f = fakes();
+    f.modelAvailable = false;
+    const { report } = await build(f.ports, ROOT, 'release');
+    expect(report.ok).toBe(false);
+    expect(report.problems.map((p) => p.code)).toEqual(['rule-not-understood', 'rule-not-understood']);
+    expect(report.problems[0]?.message).toContain('no model for never-negative');
+  });
+});
+
+describe('repair', () => {
+  test('a property failure sends the counterexample back and stores it', async () => {
+    const program = passing();
+    program.properties.unshift([
+      { rule: 'never-negative', operation: 'applyCoupon', status: 'failed', runs: 7, counterexample: { cart: { total: 0, status: 'open' }, percent: 5 }, message: 'output.total is -1, below the minimum 0' },
+    ]);
+    program.replies.set('logic:applyCoupon', ['```ts\nreturn { total: -1 };\n```', LOGIC_REPLY]);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(report.rounds).toBe(2);
+    const repair = f.calls.at(-1);
+    expect(repair?.purpose).toBe('logic');
+    expect(repair?.prompt.user).toContain(
+      'Rule never-negative fails for input {"cart":{"status":"open","total":0},"percent":5}: output.total is -1, below the minimum 0. The rule, as checked: For any call to apply coupon where the percent is at least 0 and at most 100, the total after is at least 0.00.',
+    );
+    expect(repair?.prompt.user).toContain('return { total: -1 };');
+    expect(report.units.find((u) => u.kind === 'logic')?.status).toBe('repaired');
+    expect(f.files.get(cachePath(CACHE_FILES.examples('never-negative')))).toContain('"percent": 5');
+  });
+
+  test('a failing scenario blames the logic first, then the steps', async () => {
+    const program = passing();
+    const failing = [
+      { feature: 'features/discounts.feature', scenario: 'ten percent', line: 12, status: 'failed' as const, step: { keyword: 'Then', text: 'the total is 90', line: 13 }, message: 'expected 90, got 100' },
+    ];
+    program.scenarios.unshift(failing, failing);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(f.calls.slice(4).map((c) => c.purpose)).toEqual(['logic', 'steps']);
+    expect(f.calls.at(-1)?.prompt.user).toContain('already corrected once');
+  });
+
+  test('a step that matches nothing goes to the steps', async () => {
+    const program = passing();
+    program.scenarios.unshift([{ feature: 'features/discounts.feature', scenario: 'full discount', line: 7, status: 'undefined', message: 'No step definition matches' }]);
+    const f = fakes(projectFiles(), program);
+    await build(f.ports, ROOT, 'dev');
+    expect(f.calls.slice(4).map((c) => c.purpose)).toEqual(['steps']);
+  });
+
+  test('a type error in a logic file goes to that logic', async () => {
+    const program = passing();
+    program.diagnostics.unshift([{ file: 'src/logic/apply-coupon.ts', line: 12, message: "Type 'string' is not assignable to type 'number'." }]);
+    const f = fakes(projectFiles(), program);
+    await build(f.ports, ROOT, 'dev');
+    expect(f.calls.at(-1)?.prompt.user).toContain("line 12: Type 'string' is not assignable");
+  });
+
+  test('a failure in template output is a compiler fault and is never sent to the model', async () => {
+    const program = passing();
+    program.diagnostics.splice(0, 1, [{ file: 'src/http/codec.ts', line: 3, message: 'broken' }]);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.rounds).toBe(1);
+    expect(report.failures).toEqual(['compiler: src/http/codec.ts:3: broken']);
+    expect(f.calls).toHaveLength(4);
+  });
+
+  test('a harness that cannot report is a compiler fault', async () => {
+    const program = passing();
+    program.properties.splice(0, 1, 'crashed');
+    const { report } = await build(fakes(projectFiles(), program).ports, ROOT, 'dev');
+    expect(report.failures).toEqual(['compiler: Property checks: crashed']);
+  });
+
+  test('the repair budget is bounded, and failing units are not cached', async () => {
+    const program = passing();
+    program.properties.splice(0, 1, [{ rule: 'never-negative', operation: 'applyCoupon', status: 'errored', runs: 0, message: 'import failed' }]);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.rounds).toBe(3);
+    expect(f.calls.filter((c) => c.purpose === 'logic')).toHaveLength(3);
+    expect(report.failures[0]).toContain('could not run: import failed');
+    expect(report.rules.find((r) => r.id === 'never-negative')?.verdict).toBe('failed');
+    expect(f.files.has(cachePath(CACHE_FILES.logic('applyCoupon')))).toBe(false);
+    expect(f.files.has(cachePath(CACHE_FILES.steps(FEATURE.file)))).toBe(true);
+  });
+
+  test('a reply in the wrong format is asked again', async () => {
+    const program = passing();
+    program.replies.set('logic:applyCoupon', ['I would write it like this.', LOGIC_REPLY]);
+    program.replies.set('steps:features/discounts.feature', ['nothing', STEPS_REPLY]);
+    program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "nope"}\n```', '```json\n{"operation": "applyCoupon", "assumes": []}\n```']);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(f.calls).toHaveLength(7);
+  });
+});

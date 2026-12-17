@@ -14,8 +14,8 @@ export type Row = Readonly<Record<string, RowValue>>;
 export interface ColumnSpec {
   readonly name: string;
   readonly kind: 'integer' | 'text';
-  /** The value existing records get when the column is added. */
-  readonly initial: RowValue;
+  /** The value existing records get when the column is added. Columns are NOT NULL, so never null. */
+  readonly initial: number | string;
 }
 
 export interface TableSpec {
@@ -38,7 +38,11 @@ export interface EntityStoreTx {
 export interface EntityStore extends EntityStoreTx {
   /** Creates missing tables and adds missing columns. Never drops or changes a column. */
   migrate(tables: readonly TableSpec[]): Promise<void>;
-  /** Runs `work` atomically: every write in it lands, or none does. Transactions do not interleave. */
+  /**
+   * Runs `work` atomically: every write in it lands, or none does. Transactions do not interleave.
+   * Inside `work`, use only `tx`: a call on the store itself waits for this transaction to end, so it
+   * never returns.
+   */
   transaction<T>(work: (tx: EntityStoreTx) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }

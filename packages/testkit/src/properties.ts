@@ -18,24 +18,32 @@ export function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Half the width of the range drawn from when a bound is missing. */
+const DEFAULT_SPAN = 1_000_000;
+
+/**
+ * The range to draw whole numbers from. A missing bound is ±DEFAULT_SPAN, unless the given bound lies
+ * beyond it: then the range extends 2 × DEFAULT_SPAN past the given bound, so it is never empty.
+ */
+export function integerRange(min: number | undefined, max: number | undefined): { readonly min: number; readonly max: number } {
+  const lo = min ?? (max !== undefined && max < -DEFAULT_SPAN ? max - 2 * DEFAULT_SPAN : -DEFAULT_SPAN);
+  const hi = max ?? (lo > DEFAULT_SPAN ? lo + 2 * DEFAULT_SPAN : DEFAULT_SPAN);
+  return { min: lo, max: hi };
+}
+
 export function arbitrary(spec: ValueSpec): Arbitrary<JsonValue> {
   switch (spec.kind) {
     case 'money':
     case 'int':
-      return fc.integer({ min: spec.min ?? -1_000_000, max: spec.max ?? 1_000_000 });
+      return fc.integer(integerRange(spec.min, spec.max));
     case 'text':
       return fc.string({ maxLength: 40 });
     case 'bool':
       return fc.boolean();
     case 'enum':
       return fc.constantFrom(...spec.values);
-    case 'object': {
-      const fields: Record<string, Arbitrary<JsonValue>> = {};
-      for (const [name, field] of Object.entries(spec.fields)) {
-        fields[name] = arbitrary(field);
-      }
-      return fc.record(fields);
-    }
+    case 'object':
+      return fc.record(Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => [name, arbitrary(field)])));
   }
 }
 

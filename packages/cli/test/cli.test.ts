@@ -1,0 +1,172 @@
+import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { BuildReport } from '@pickle/compiler';
+import type { CompilerPorts, ModelProvider } from '@pickle/ports';
+import { PORT_NAMES } from '@pickle/ports';
+import type { CliIo } from '../src/index.ts';
+import { modelProvider, realPorts, runCli, summary } from '../src/index.ts';
+
+interface Captured {
+  readonly io: CliIo;
+  readonly out: string[];
+  readonly err: string[];
+}
+
+function capture(argv: readonly string[], options: { readonly env?: Readonly<Record<string, string>>; readonly cwd?: string; readonly ports?: CliIo['ports'] } = {}): Captured {
+  const out: string[] = [];
+  const err: string[] = [];
+  const io: CliIo = {
+    argv,
+    env: options.env ?? { PICKLE_MODEL_PROVIDER: 'none' },
+    cwd: options.cwd ?? '/nowhere',
+    out: (text) => {
+      out.push(text);
+    },
+    err: (text) => {
+      err.push(text);
+    },
+    ...(options.ports === undefined ? {} : { ports: options.ports }),
+  };
+  return { io, out, err };
+}
+
+const REPORT: BuildReport = {
+  service: 'cart-discounts',
+  version: '0.0.0+abc',
+  mode: 'dev',
+  ok: false,
+  rounds: 2,
+  rules: [
+    {
+      id: 'never-negative',
+      text: 'A discount never makes a total negative',
+      level: 'proved',
+      operation: 'applyCoupon',
+      restated: 'For any call to apply coupon, the total after is at least 0.00.',
+      property: { rule: 'never-negative', operation: 'applyCoupon', status: 'passed', runs: 200 },
+      scenarios: [
+        { feature: 'features/discounts.feature', scenario: 'a', line: 9, status: 'passed' },
+        { feature: 'features/discounts.feature', scenario: 'b', line: 12, status: 'failed' },
+      ],
+      verdict: 'failed',
+    },
+    { id: 'percent-off', text: 'Percent off', level: 'standard', scenarios: [], verdict: 'verified' },
+    { id: 'not-built', text: 'Not built', level: 'standard', scenarios: [], verdict: 'not-built' },
+  ],
+  units: [
+    { kind: 'rule-tree', name: 'never-negative', status: 'reused', attempts: 0 },
+    { kind: 'logic', name: 'applyCoupon', status: 'repaired', attempts: 2 },
+    { kind: 'steps', name: 'features/discounts.feature', status: 'failed', attempts: 4 },
+  ],
+  failures: ['steps features/discounts.feature: step undefined'],
+  questions: [{ rule: 'percent-off', question: 'Is the total rounded down or to the nearest cent?' }],
+  problems: [
+    { severity: 'warning', code: 'w', message: 'a warning without a place' },
+    { severity: 'error', code: 'e', message: 'an error with a place', location: { file: 'features/discounts.feature', line: 3 } },
+  ],
+  modelCalls: 5,
+  costUsd: 0.0651,
+  templateShare: 0.953,
+};
+
+describe('summary', () => {
+  test('says what was checked, what failed and what to answer', () => {
+    const text = summary(REPORT);
+    expect(text).toContain('warning: a warning without a place');
+    expect(text).toContain('error: features/discounts.feature:3: an error with a place');
+    expect(text).toContain('question about rule percent-off: Is the total rounded down or to the nearest cent?');
+    expect(text).toContain('cart-discounts 0.0.0+abc');
+    expect(text).toContain('  FAIL never-negative [@prove], property passed (200 runs), scenarios 1/2');
+    expect(text).toContain('       read as: For any call to apply coupon, the total after is at least 0.00.');
+    expect(text).toContain('  ok   percent-off\n');
+    expect(text).toContain('  --   not-built\n');
+    expect(text).toContain('  failure: steps features/discounts.feature: step undefined');
+    expect(text).toContain('rule trees 1 (1 reused, 0 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 generated, 0 repaired, 1 failed)');
+    expect(text).toContain('gate rounds 2; model calls 5 ($0.0651); template share 95.3%');
+    expect(text.endsWith('build failed\n')).toBe(true);
+  });
+
+  test('a report with nothing built is one line', () => {
+    expect(summary({ ...REPORT, ok: true, rules: [], units: [], failures: [], questions: [], problems: [] })).toBe('build verified\n');
+  });
+});
+
+describe('modelProvider', () => {
+  test('a release build never has a model', () => {
+    expect(modelProvider('release', { PICKLE_MODEL_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' })).toMatchObject({ name: 'none' });
+  });
+
+  test('a dev build uses the Claude CLI unless told otherwise', () => {
+    expect(modelProvider('dev', {})).toMatchObject({ name: 'claude-cli' });
+    expect(modelProvider('dev', { PICKLE_CLAUDE_COMMAND: '/opt/claude' })).toMatchObject({ name: 'claude-cli' });
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'none' })).toMatchObject({ name: 'none' });
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' })).toMatchObject({ name: 'anthropic' });
+  });
+
+  test('a misconfigured provider is explained, not guessed', () => {
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'anthropic' })).toBe('PICKLE_MODEL_PROVIDER=anthropic needs ANTHROPIC_API_KEY.');
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'gpt' })).toBe('Unknown PICKLE_MODEL_PROVIDER "gpt": use claude-cli, anthropic or none.');
+  });
+});
+
+describe('runCli', () => {
+  test('help is shown on request and when no command is given', async () => {
+    const asked = capture(['help']);
+    expect(await runCli(asked.io)).toBe(0);
+    expect(asked.out.join('')).toContain('pickle build [--release] [--dir <folder>]');
+    const flag = capture(['--help']);
+    expect(await runCli(flag.io)).toBe(0);
+    const bare = capture([]);
+    expect(await runCli(bare.io)).toBe(2);
+    expect(bare.out.join('')).toContain('Usage:');
+  });
+
+  test('an unknown command is refused with the usage', async () => {
+    const c = capture(['deploy']);
+    expect(await runCli(c.io)).toBe(2);
+    expect(c.err.join('')).toContain('Unknown command "deploy".');
+  });
+
+  test('a misconfigured model stops the build before it starts', async () => {
+    const c = capture(['build'], { env: { PICKLE_MODEL_PROVIDER: 'gpt' } });
+    expect(await runCli(c.io)).toBe(2);
+    expect(c.err.join('')).toContain('Unknown PICKLE_MODEL_PROVIDER');
+  });
+
+  test('a build of a folder with no project fails with the reason', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-cli-'));
+    try {
+      const c = capture(['build', '--release', '--dir', 'empty'], { cwd: dir });
+      expect(await runCli(c.io)).toBe(1);
+      const text = c.out.join('');
+      expect(text).toContain('error: ');
+      expect(text).toContain('pickle.json');
+      expect(text.endsWith('build failed\n')).toBe(true);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('injected ports replace the real ones and get the chosen model', async () => {
+    const seen: string[] = [];
+    const ports = (model: ModelProvider, progress: (text: string) => void): CompilerPorts => {
+      seen.push(model.name);
+      progress('injected');
+      return realPorts(model, progress);
+    };
+    const c = capture(['build'], { cwd: '/definitely/not/here', ports });
+    expect(await runCli(c.io)).toBe(1);
+    expect(seen).toEqual(['none']);
+    expect(c.err.join('')).toContain('injected');
+  });
+});
+
+describe('realPorts', () => {
+  test('binds every port', () => {
+    const ports = realPorts(modelProvider('release', {}) as ModelProvider, () => undefined);
+    expect(Object.keys(ports).sort()).toEqual([...PORT_NAMES]);
+    expect(ports.hash('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
+});

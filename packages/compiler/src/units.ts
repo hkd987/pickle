@@ -96,15 +96,17 @@ export async function writeLogic(session: Session, unit: LogicUnit, failures: re
     const prompt = logicPrompt({ operation: unit.operation, shape, types: typesFile(shape), rules: unit.rules }, repair);
     const reply = await ask(session, 'logic', unit.operation.name, config.build.model, prompt);
     if (!reply.ok) {
-      unit.failures = [reply.error];
+      unit.generationError = reply.error;
       return;
     }
     const body = bodyBlock(reply.value, unit.operation.name);
     if (body.ok) {
       unit.body = body.value;
+      delete unit.generationError;
       unit.status = failures.length > 0 ? 'repaired' : 'generated';
       return;
     }
+    unit.generationError = `the model never answered in the requested format: ${body.error}`;
     repair = { previous: reply.value, failures: [body.error] };
   }
 }
@@ -142,15 +144,17 @@ export async function writeSteps(session: Session, unit: StepsUnit, api: string,
     unit.attempts += 1;
     const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ feature: unit.feature, contract: session.contract, api }, repair));
     if (!reply.ok) {
-      unit.failures = [reply.error];
+      unit.generationError = reply.error;
       return;
     }
     const source = moduleBlock(reply.value);
     if (source.ok) {
       unit.source = source.value;
+      delete unit.generationError;
       unit.status = failures.length > 0 ? 'repaired' : 'generated';
       return;
     }
+    unit.generationError = `the model never answered in the requested format: ${source.error}`;
     repair = { previous: reply.value, failures: [source.error] };
   }
 }

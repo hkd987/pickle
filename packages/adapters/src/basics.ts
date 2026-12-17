@@ -17,6 +17,14 @@ export const leadlineIdentity: RuleIdentity = {
   parseAssumes,
 };
 
+/** Terminal colour and cursor codes: a command run with FORCE_COLOR (as under Nx or CI) writes them. */
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[ -/]*[@-~]`, 'gu');
+
+/** A command's output as plain text for a report: no escape codes, no surrounding blank space. */
+export function plain(text: string): string {
+  return text.replace(ANSI, '').trim();
+}
+
 /** Converts a parsed value to JSON, refusing anything JSON cannot hold. */
 export function toCoreJson(value: unknown): Json | undefined {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') {
@@ -37,15 +45,15 @@ export function toCoreJson(value: unknown): Json | undefined {
     return out;
   }
   if (typeof value === 'object') {
-    const out: Record<string, Json> = {};
+    const out: (readonly [string, Json])[] = [];
     for (const [k, v] of Object.entries(value)) {
       const converted = toCoreJson(v);
       if (converted === undefined) {
         return undefined;
       }
-      out[k] = converted;
+      out.push([k, converted]);
     }
-    return out;
+    return Object.fromEntries(out);
   }
   return undefined;
 }

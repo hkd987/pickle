@@ -1,0 +1,9 @@
+{
+  "overrides": [
+    {
+      "rule": "base/e2e-suite-required",
+      "action": "disable",
+      "reason": "The rule asks for a Playwright or Cypress config, but pickle is a compiler CLI and the services it builds are HTTP APIs with no pages to drive. The end-to-end suite is packages/e2e: it runs the pickle CLI as a separate process on a fresh checkout of examples/pilot, serves the built app and calls it over HTTP, and it runs in `bun run check` and in CI."
+    }
+  ]
+}

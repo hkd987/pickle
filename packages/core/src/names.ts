@@ -59,4 +59,6 @@ export const STATE = /^[a-z][a-z0-9_]*$/u;
 export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'id', 'input', 'output', 'result', 'error', 'type', 'class', 'function', 'return', 'default', 'new', 'delete',
   'import', 'export', 'const', 'let', 'var', 'this', 'null', 'undefined', 'true', 'false', 'void', 'typeof',
+  // Local names in generated request handlers and decoders.
+  'problems', 'source', 'row', 'rows', 'body', 'fields', 'record', 'request', 'raw', 'ports', 'tx', 'unmet', 'broken', 'updated', 'items',
 ]);

@@ -42,11 +42,7 @@ function sortKeys(value: Json): Json {
     return value.map((v) => sortKeys(v));
   }
   if (isObject(value)) {
-    const out: Record<string, Json> = {};
-    for (const key of Object.keys(value).sort()) {
-      out[key] = sortKeys(value[key] ?? null);
-    }
-    return out;
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortKeys(value[key] ?? null)]));
   }
   return value;
 }

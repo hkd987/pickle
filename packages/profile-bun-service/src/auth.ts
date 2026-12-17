@@ -25,7 +25,8 @@ export function tokenAuth(setting: string | undefined): Auth {
   }
   return {
     authenticate(authorization: string | undefined): Principal | undefined {
-      const presented = /^Bearer (\S+)$/u.exec(authorization ?? '')?.[1];
+      // RFC 9110: the scheme name is case-insensitive; the token is not.
+      const presented = /^bearer (\S+)$/iu.exec(authorization ?? '')?.[1];
       if (presented === undefined) {
         return undefined;
       }

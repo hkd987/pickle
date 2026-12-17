@@ -1,6 +1,6 @@
 import type { JsonValue } from './json.ts';
 import type { Reply, Route } from './http.ts';
-import { buildApp, toJson } from './http.ts';
+import { buildApp, internalError, toJson } from './http.ts';
 import type { BindPorts, Ports, Settings, TableSpec } from './ports.ts';
 
 /** A standalone operation run from the command line: `<binary> run <name> '<json>'`. */
@@ -37,11 +37,16 @@ function usage(options: MainOptions, ports: Ports | undefined): string {
   ].join('\n');
 }
 
+/** The port: `--port`, else PICKLE_PORT unless empty, else 8080. Decimal digits only. */
 function portFrom(argv: readonly string[], settings: Settings): number | undefined {
   const flag = argv.indexOf('--port');
-  const text = flag >= 0 ? argv[flag + 1] : settings['PICKLE_PORT'] ?? '8080';
+  const setting = settings['PICKLE_PORT'];
+  const text = flag >= 0 ? argv[flag + 1] ?? '' : setting === undefined || setting.length === 0 ? '8080' : setting;
+  if (!/^[0-9]{1,5}$/u.test(text)) {
+    return undefined;
+  }
   const port = Number(text);
-  return Number.isInteger(port) && port >= 0 && port <= 65_535 ? port : undefined;
+  return port <= 65_535 ? port : undefined;
 }
 
 /**
@@ -73,12 +78,6 @@ export async function runMain(options: MainOptions): Promise<number> {
   }
   if (command === 'run') {
     const [name, text] = rest;
-    const ports = options.bind(options.settings);
-    const found = options.commands(ports).find((c) => c.name === name);
-    if (found === undefined) {
-      options.out(usage(options, ports));
-      return 2;
-    }
     let input: JsonValue | undefined;
     try {
       const parsed: unknown = text === undefined ? {} : JSON.parse(text);
@@ -87,10 +86,24 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out('The input must be valid JSON.\n');
       return 2;
     }
-    const result = await found.run(input);
-    options.out(`${JSON.stringify(result.body)}\n`);
-    await ports.store.close();
-    return result.status < 400 ? 0 : 1;
+    const ports = options.bind(options.settings);
+    try {
+      const found = options.commands(ports).find((c) => c.name === name);
+      if (found === undefined) {
+        options.out(usage(options, ports));
+        return 2;
+      }
+      await ports.store.migrate(options.tables);
+      const result = await found.run(input);
+      options.out(`${JSON.stringify(result.body)}\n`);
+      return result.status < 400 ? 0 : 1;
+    } catch (error) {
+      ports.logger.error('command-failed', { command: name ?? '', message: error instanceof Error ? error.message : String(error) });
+      options.out(`${JSON.stringify(internalError().body)}\n`);
+      return 1;
+    } finally {
+      await ports.store.close();
+    }
   }
   options.out(usage(options, undefined));
   return 2;

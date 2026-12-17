@@ -1,7 +1,7 @@
-import type { Result } from '@pickle/core';
+import type { Json, Result } from '@pickle/core';
 import { err, isJsonArray, isObject, ok } from '@pickle/core';
 import type { ModelProvider, ModelReply, ModelRequest } from '@pickle/ports';
-import { toCoreJson } from './basics.ts';
+import { plain, toCoreJson } from './basics.ts';
 
 function text(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -30,13 +30,17 @@ export function claudeCli(options: { readonly command?: string; readonly timeout
         request.prompt.system,
       ];
       try {
-        const child = Bun.spawn(args, { stdin: new TextEncoder().encode(request.prompt.user), stdout: 'pipe', stderr: 'pipe', timeout: options.timeoutMs ?? 600_000 });
+        const timeoutMs = options.timeoutMs ?? 600_000;
+        const child = Bun.spawn(args, { stdin: new TextEncoder().encode(request.prompt.user), stdout: 'pipe', stderr: 'pipe', timeout: timeoutMs });
         const [out, errText, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+        if (child.signalCode !== null) {
+          return err(`The model command was stopped by ${child.signalCode}; it may have run past the ${timeoutMs} ms limit.`);
+        }
         let parsed: unknown;
         try {
           parsed = JSON.parse(out);
         } catch {
-          return err(`The model command failed (exit ${code}): ${errText.trim() || out.trim()}`.slice(0, 2000));
+          return err(`The model command failed (exit ${code}): ${plain(errText) || plain(out)}`.slice(0, 2000));
         }
         const value = toCoreJson(parsed);
         if (!isObject(value)) {
@@ -74,9 +78,15 @@ export function anthropicApi(options: { readonly apiKey: string; readonly baseUr
             messages: [{ role: 'user', content: request.prompt.user }],
           }),
         });
-        const value = toCoreJson(await response.json());
+        const body = await response.text();
+        let value: Json | undefined;
+        try {
+          value = toCoreJson(JSON.parse(body));
+        } catch {
+          value = undefined;
+        }
         if (!response.ok || !isObject(value)) {
-          return err(`The model API answered ${response.status}: ${JSON.stringify(value).slice(0, 500)}`);
+          return err(`The model API answered ${response.status}: ${body.slice(0, 500)}`);
         }
         const content = value['content'];
         const textParts = isJsonArray(content) ? content.flatMap((part) => (isObject(part) && typeof part['text'] === 'string' ? [part['text']] : [])) : [];

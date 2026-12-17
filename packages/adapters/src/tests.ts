@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import type { Json, PropertyResult, Result, ScenarioResult } from '@pickle/core';
 import { decodePropertyResults, decodeScenarioResults, err } from '@pickle/core';
 import type { Library, TestRunner } from '@pickle/ports';
-import { bunData } from './basics.ts';
+import { bunData, plain } from './basics.ts';
 
 export interface TestRunnerOptions {
   /** The testkit's entry file, imported by the harness. */
@@ -45,7 +45,13 @@ function scenariosHarness(testkit: string, appDir: string, features: readonly { 
     'const features = [];',
     'const broken = [];',
     'for (const f of list) {',
-    '  const source = await Bun.file(f.source).text();',
+    '  let source;',
+    '  try {',
+    '    source = await Bun.file(f.source).text();',
+    '  } catch (error) {',
+    "    broken.push({ feature: f.file, scenario: '(feature file)', line: 0, status: 'errored', message: error instanceof Error ? error.message : String(error) });",
+    '    continue;',
+    '  }',
     '  try {',
     '    const m = await import(f.steps);',
     "    if (!Array.isArray(m.steps)) throw new Error('The module does not export `steps` as a list.');",
@@ -71,24 +77,29 @@ function scenariosHarness(testkit: string, appDir: string, features: readonly { 
 
 async function runHarness(options: TestRunnerOptions, appDir: string, name: string, source: string): Promise<Result<Json, string>> {
   const dir = join(dirname(appDir), 'harness');
-  await mkdir(dir, { recursive: true });
   const script = join(dir, `${name}.ts`);
   const output = join(dir, `${name}.json`);
-  await writeFile(script, source, 'utf8');
-  await rm(output, { force: true });
-  const child = Bun.spawn([options.bun ?? process.execPath, script, output], {
-    cwd: dir,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    timeout: options.timeoutMs ?? 300_000,
-    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '' },
-  });
+  let child: Bun.Subprocess<'ignore', 'pipe', 'pipe'>;
+  try {
+    await mkdir(dir, { recursive: true });
+    await writeFile(script, source, 'utf8');
+    await rm(output, { force: true });
+    child = Bun.spawn([options.bun ?? process.execPath, script, output], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      timeout: options.timeoutMs ?? 300_000,
+      env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '' },
+    });
+  } catch (error) {
+    return err(`The ${name} run could not start: ${error instanceof Error ? error.message : String(error)}`);
+  }
   const [, errText, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
   let text: string;
   try {
     text = await readFile(output, 'utf8');
   } catch {
-    return err(`The ${name} run stopped before reporting (exit ${code}${child.signalCode === null ? '' : `, ${child.signalCode}`}): ${errText.trim().slice(-2000)}`);
+    return err(`The ${name} run stopped before reporting (exit ${code}${child.signalCode === null ? '' : `, ${child.signalCode}`}): ${plain(errText).slice(-2000)}`);
   }
   return bunData.json(text);
 }

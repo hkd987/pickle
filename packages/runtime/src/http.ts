@@ -60,40 +60,53 @@ interface Match {
   readonly params: Readonly<Record<string, string>>;
 }
 
-/** Matches a path against `/a/:b/c` patterns. */
+function decoded(segment: string): string | undefined {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Matches a path against `/a/:b/c` patterns. A parameter that is not valid percent-encoding matches nothing. */
 export function matchPath(pattern: string, path: string): Readonly<Record<string, string>> | undefined {
   const want = pattern.split('/');
   const got = path.split('/');
   if (want.length !== got.length) {
     return undefined;
   }
-  const params: Record<string, string> = {};
+  const params: (readonly [string, string])[] = [];
   for (const [i, part] of want.entries()) {
     const actual = got[i] ?? '';
     if (part.startsWith(':')) {
-      if (actual.length === 0) {
+      const value = actual.length === 0 ? undefined : decoded(actual);
+      if (value === undefined) {
         return undefined;
       }
-      params[part.slice(1)] = decodeURIComponent(actual);
+      params.push([part.slice(1), value]);
     } else if (part !== actual) {
       return undefined;
     }
   }
-  return params;
+  return Object.fromEntries(params);
 }
 
-function find(routes: readonly Route[], method: string, path: string): Match | 'wrong-method' | undefined {
-  let pathMatched = false;
+interface WrongMethod {
+  readonly allowed: readonly string[];
+}
+
+function find(routes: readonly Route[], method: string, path: string): Match | WrongMethod | undefined {
+  const allowed: string[] = [];
   for (const route of routes) {
     const params = matchPath(route.path, path);
     if (params !== undefined) {
       if (route.method === method) {
         return { route, params };
       }
-      pathMatched = true;
+      allowed.push(route.method);
     }
   }
-  return pathMatched ? 'wrong-method' : undefined;
+  return allowed.length > 0 ? { allowed: [...new Set(allowed)].sort() } : undefined;
 }
 
 const HEADERS: Readonly<Record<string, string>> = {
@@ -103,17 +116,60 @@ const HEADERS: Readonly<Record<string, string>> = {
   'referrer-policy': 'no-referrer',
 };
 
-function respond(result: Reply, requestId: string): Response {
-  return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...HEADERS, 'x-request-id': requestId } });
+function respond(result: Reply, requestId: string, extra: Readonly<Record<string, string>> = {}): Response {
+  return new Response(JSON.stringify(result.body), { status: result.status, headers: { ...HEADERS, ...extra, 'x-request-id': requestId } });
+}
+
+const TOO_LARGE = reply(413, { error: 'too-large', message: 'The request is too large.' });
+
+/** The body's bytes, read no further than the limit: a client cannot make the service buffer more. */
+async function limitedBytes(request: Request): Promise<Uint8Array | Reply> {
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_BODY_BYTES) {
+    return TOO_LARGE;
+  }
+  if (request.body === null) {
+    return new Uint8Array();
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    // A request body is a byte stream; the platform types its chunks as anything.
+    const chunk: unknown = next.value;
+    if (!(chunk instanceof Uint8Array)) {
+      await reader.cancel();
+      return invalid(['The request body could not be read.']);
+    }
+    size += chunk.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return TOO_LARGE;
+    }
+    chunks.push(chunk);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
 }
 
 async function readBody(request: Request): Promise<{ readonly body: JsonValue | undefined } | Reply> {
   if (request.method === 'GET') {
     return { body: undefined };
   }
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
-    return reply(413, { error: 'too-large', message: 'The request is too large.' });
+  const bytes = await limitedBytes(request);
+  if (!(bytes instanceof Uint8Array)) {
+    return bytes;
+  }
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return invalid(['The request is not valid UTF-8.']);
   }
   if (text.trim().length === 0) {
     return { body: {} };
@@ -126,7 +182,10 @@ async function readBody(request: Request): Promise<{ readonly body: JsonValue | 
   }
 }
 
-/** Converts a parsed JSON value to the typed form, without a cast. */
+/**
+ * Converts a parsed JSON value to the typed form, without a cast. Every key stays an own field, so a
+ * `__proto__` key is a field like any other (and is refused as unknown), never the prototype.
+ */
 export function toJson(value: unknown): JsonValue {
   if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
     return value;
@@ -135,13 +194,22 @@ export function toJson(value: unknown): JsonValue {
     return value.map((v: unknown) => toJson(v));
   }
   if (typeof value === 'object') {
-    const out: Record<string, JsonValue> = {};
-    for (const [k, v] of Object.entries(value)) {
-      out[k] = toJson(v);
-    }
-    return out;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toJson(v)]));
   }
   return null;
+}
+
+async function handled(match: Match, body: JsonValue | undefined, principal: Principal | undefined, requestId: string, ports: Ports): Promise<Reply> {
+  try {
+    return await match.route.handle({ params: match.params, body, principal });
+  } catch (error) {
+    ports.logger.error('handler-failed', {
+      requestId,
+      route: `${match.route.method} ${match.route.path}`,
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return internalError();
+  }
 }
 
 export interface App {
@@ -159,33 +227,32 @@ export function buildApp(routes: readonly Route[], ports: Ports): App {
       const requestId = ports.random.id();
       const started = ports.clock.now();
       const url = new URL(request.url);
-      const match = find(routes, request.method, url.pathname);
       let result: Reply;
-      if (match === undefined) {
-        result = notFound('No such route.');
-      } else if (match === 'wrong-method') {
-        result = reply(405, { error: 'method-not-allowed', message: `${request.method} is not allowed here.` });
-      } else {
-        const principal = ports.auth.authenticate(request.headers.get('authorization') ?? undefined);
-        if (match.route.policy.access === 'authenticated' && principal === undefined) {
-          result = reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
+      let headers: Readonly<Record<string, string>> = {};
+      try {
+        const match = find(routes, request.method, url.pathname);
+        if (match === undefined) {
+          result = notFound('No such route.');
+        } else if ('allowed' in match) {
+          result = reply(405, { error: 'method-not-allowed', message: `${request.method} is not allowed here.` });
+          headers = { allow: match.allowed.join(', ') };
         } else {
-          const read = await readBody(request);
-          if ('status' in read) {
-            result = read;
+          const principal = ports.auth.authenticate(request.headers.get('authorization') ?? undefined);
+          if (match.route.policy.access === 'authenticated' && principal === undefined) {
+            result = reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
           } else {
-            try {
-              result = await match.route.handle({ params: match.params, body: read.body, principal });
-            } catch (error) {
-              ports.logger.error('handler-failed', {
-                requestId,
-                route: `${match.route.method} ${match.route.path}`,
-                message: error instanceof Error ? error.message : String(error),
-              });
-              result = internalError();
-            }
+            const read = await readBody(request);
+            result = 'status' in read ? read : await handled(match, read.body, principal, requestId, ports);
           }
         }
+      } catch (error) {
+        ports.logger.error('request-failed', {
+          requestId,
+          method: request.method,
+          path: url.pathname,
+          message: error instanceof Error ? error.message : String(error),
+        });
+        result = internalError();
       }
       ports.logger.info('request', {
         requestId,
@@ -194,7 +261,7 @@ export function buildApp(routes: readonly Route[], ports: Ports): App {
         status: result.status,
         ms: ports.clock.now() - started,
       });
-      return respond(result, requestId);
+      return respond(result, requestId, headers);
     },
   };
 }

@@ -1,0 +1,44 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Leadline (fetched below) needs Node 22.18+ and pins its pnpm version; corepack honours the pin.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Fetch pinned source dependencies
+        run: bun tools/fetch-deps.ts
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # Lint, typecheck and tests of every package (the e2e exit gates included), then the
+      # architecture check, root typecheck and lint, and unslop. No model is called anywhere.
+      - name: Check
+        run: bun run check
+        env:
+          NX_SKIP_NX_CACHE: 'true'
+          PICKLE_MODEL_PROVIDER: none

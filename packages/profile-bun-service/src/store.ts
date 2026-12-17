@@ -25,22 +25,18 @@ function toRow(value: unknown): Row {
   if (typeof value !== 'object' || value === null) {
     throw new Error('Unexpected stored row');
   }
-  const row: Record<string, RowValue> = {};
-  for (const [k, v] of Object.entries(value)) {
-    row[k] = rowValue(v);
-  }
-  return row;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rowValue(v)]));
 }
 
-type Binding = Record<string, string | number | null>;
+type Binding = Readonly<Record<string, string | number | null>>;
 
 function bindings(values: Row): Binding {
-  const out: Binding = {};
-  for (const [k, v] of Object.entries(values)) {
-    name(k);
-    out[`$${k}`] = v;
-  }
-  return out;
+  return Object.fromEntries(
+    Object.entries(values).map(([k, v]) => {
+      name(k);
+      return [`$${k}`, v];
+    }),
+  );
 }
 
 function operations(db: Database): EntityStoreTx {
@@ -65,7 +61,8 @@ function operations(db: Database): EntityStoreTx {
     update(table: string, id: number, values: Row): Promise<boolean> {
       const keys = Object.keys(values).filter((k) => k !== 'id');
       if (keys.length === 0) {
-        return Promise.resolve(true);
+        const found: unknown = db.query(`SELECT 1 FROM ${name(table)} WHERE id = $id`).get({ $id: id });
+        return Promise.resolve(found !== null && found !== undefined);
       }
       const sql = `UPDATE ${name(table)} SET ${keys.map((k) => `${name(k)} = $${k}`).join(', ')} WHERE id = $id`;
       const changed: Row = Object.fromEntries(keys.map((k) => [k, values[k] ?? null]));
@@ -75,10 +72,7 @@ function operations(db: Database): EntityStoreTx {
   };
 }
 
-function columnDefault(value: RowValue): string {
-  if (value === null) {
-    return 'NULL';
-  }
+function columnDefault(value: number | string): string {
   if (typeof value === 'number') {
     if (!Number.isSafeInteger(value)) {
       throw new Error(`A column default must be a whole number: ${String(value)}`);

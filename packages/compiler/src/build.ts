@@ -79,6 +79,27 @@ function emptyReport(service: string, mode: BuildMode, problems: readonly Proble
   return { service, version: '', mode, ok: false, rounds: 0, rules: [], units: [], failures: [], questions: [], problems, modelCalls: 0, costUsd: 0, templateShare: 1 };
 }
 
+/** A unit the model wrote nothing for fails, whatever the gates said about the placeholder in its place. */
+function withMissing(last: Attribution, logic: readonly LogicUnit[], steps: readonly StepsUnit[]): Attribution {
+  const missing = (have: string | undefined, error: string | undefined, list: readonly string[] | undefined): readonly string[] | undefined =>
+    have === undefined ? [`nothing was generated: ${error ?? 'no answer'}`, ...(list ?? [])] : list;
+  const logicFailures = new Map(last.logic);
+  for (const u of logic) {
+    const list = missing(u.body, u.generationError, logicFailures.get(u.operation.name));
+    if (list !== undefined) {
+      logicFailures.set(u.operation.name, list);
+    }
+  }
+  const stepFailures = new Map(last.steps);
+  for (const u of steps) {
+    const list = missing(u.source, u.generationError, stepFailures.get(u.feature.file));
+    if (list !== undefined) {
+      stepFailures.set(u.feature.file, list);
+    }
+  }
+  return { ...last, logic: logicFailures, steps: stepFailures };
+}
+
 interface Loop {
   readonly files: readonly GeneratedFile[];
   readonly last: Attribution;
@@ -114,7 +135,7 @@ async function gateLoop(
     await writeApp(session, files, library);
     session.ports.reporter.progress(`  gates: round ${round + 1}`);
     const run = await runGates(session, files, steps);
-    const last = attribute(session, run, logic, steps, trees, blame);
+    const last = withMissing(attribute(session, run, logic, steps, trees, blame), logic, steps);
     for (const [rule, example] of last.counterexamples) {
       examples.set(rule, withExample(examples.get(rule) ?? [], example));
     }

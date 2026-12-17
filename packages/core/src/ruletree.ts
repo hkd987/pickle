@@ -115,7 +115,7 @@ export function decodeRuleTree(value: unknown, rule: SpecRule, shape: Shape): Re
   }
   const assumes: Assumption[] = [];
   const assumesValue = value['assumes'] ?? [];
-  if (!Array.isArray(assumesValue)) {
+  if (!isJsonArray(assumesValue)) {
     errors.push('"assumes" must be a list.');
   } else {
     for (const [i, a] of assumesValue.entries()) {

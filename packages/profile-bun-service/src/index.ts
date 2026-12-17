@@ -25,7 +25,8 @@ export function jsonLogger(clock: Clock, write: (line: string) => void): Logger 
   const log =
     (level: string) =>
     (event: string, fields?: LogFields): void => {
-      write(`${JSON.stringify({ time: new Date(clock.now()).toISOString(), level, event, ...fields })}\n`);
+      // The line's own keys come last, so a field can never pass itself off as the time, level or event.
+      write(`${JSON.stringify({ ...fields, time: new Date(clock.now()).toISOString(), level, event })}\n`);
     };
   return { info: log('info'), warn: log('warn'), error: log('error') };
 }

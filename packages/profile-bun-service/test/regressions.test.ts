@@ -1,0 +1,39 @@
+// Each test here pins a bug that was found and fixed; the comment names what used to happen.
+import { describe, expect, test } from 'bun:test';
+import { tokenAuth } from '../src/auth.ts';
+import { jsonLogger } from '../src/index.ts';
+import { sqliteStore } from '../src/store.ts';
+
+describe('update', () => {
+  // An update with no columns but the id returned true without looking, even for a missing record.
+  test('with nothing to change, says whether the record exists', async () => {
+    const store = sqliteStore(':memory:');
+    await store.migrate([{ name: 'carts', columns: [{ name: 'total', kind: 'integer', initial: 0 }] }]);
+    const id = await store.insert('carts', { total: 5 });
+    expect(await store.update('carts', id, {})).toBe(true);
+    expect(await store.update('carts', id, { id })).toBe(true);
+    expect(await store.update('carts', 999, {})).toBe(false);
+    await store.close();
+  });
+});
+
+describe('tokenAuth', () => {
+  // The scheme was matched case-sensitively; RFC 9110 makes it case-insensitive.
+  test('accepts any case of the scheme but not of the token', () => {
+    const auth = tokenAuth('ops=s3cret');
+    expect(auth.authenticate('bearer s3cret')).toEqual({ subject: 'ops' });
+    expect(auth.authenticate('BEARER s3cret')).toEqual({ subject: 'ops' });
+    expect(auth.authenticate('Bearer S3CRET')).toBeUndefined();
+  });
+});
+
+describe('jsonLogger', () => {
+  // Fields were spread after time, level and event, so a field named "level" rewrote the level.
+  test('a field cannot overwrite the time, level or event', () => {
+    const lines: string[] = [];
+    const logger = jsonLogger({ now: () => 0 }, (line) => lines.push(line));
+    logger.info('request', { level: 'error', event: 'forged', time: 'never', path: '/a' });
+    const line: unknown = JSON.parse(lines[0] ?? '');
+    expect(line).toEqual({ path: '/a', level: 'info', event: 'request', time: '1970-01-01T00:00:00.000Z' });
+  });
+});

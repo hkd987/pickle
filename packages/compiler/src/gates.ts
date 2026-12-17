@@ -108,15 +108,15 @@ export function attribute(
     }
     const tree = trees.get(p.rule);
     const operation = tree?.operation ?? p.operation;
-    const claim = tree === undefined ? p.rule : `${p.rule} (${restate(tree, session.project.shape)})`;
+    const claim = tree === undefined ? '' : ` The rule, as checked: ${restate(tree, session.project.shape)}`;
     if (p.status === 'errored' && p.counterexample === undefined) {
-      push(logicFailures, operation, `The check of rule ${claim} could not run: ${p.message ?? 'unknown error'}`);
+      push(logicFailures, operation, `The check of rule ${p.rule} could not run: ${p.message ?? 'unknown error'}.${claim}`);
       continue;
     }
     if (p.counterexample !== undefined) {
       counterexamples.set(p.rule, p.counterexample);
     }
-    push(logicFailures, operation, `Rule ${claim} fails for input ${canonicalJson(p.counterexample ?? null)}: ${p.message ?? 'the property does not hold'}`);
+    push(logicFailures, operation, `Rule ${p.rule} fails for input ${canonicalJson(p.counterexample ?? null)}: ${p.message ?? 'the property does not hold'}.${claim}`);
   }
   for (const s of run.scenarios) {
     if (s.status === 'passed') {

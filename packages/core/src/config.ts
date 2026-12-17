@@ -152,18 +152,19 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
     errors.push('shape: must be the path of the shape file');
   }
   const settingsValue = value['settings'] ?? {};
-  const settings: Record<string, string> = {};
+  const settingEntries: (readonly [string, string])[] = [];
   if (!isObject(settingsValue)) {
     errors.push('settings: must map names to strings');
   } else {
     for (const [k, v] of Object.entries(settingsValue)) {
       if (typeof v === 'string') {
-        settings[k] = v;
+        settingEntries.push([k, v]);
       } else {
         errors.push(`settings.${k}: must be a string`);
       }
     }
   }
+  const settings: Readonly<Record<string, string>> = Object.fromEntries(settingEntries);
   const profile = readProfile(value['profile'], errors);
   const build = readBuild(value['build'], errors);
   if (errors.length > 0 || typeof name !== 'string' || !isStringArray(features) || typeof shape !== 'string') {
