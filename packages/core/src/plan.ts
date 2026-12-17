@@ -1,50 +1,41 @@
-import type { Callable, Feature, Json, JsonObject, Machine, RuleTree, Shape, SpecRule } from './self/index.ts';
-import { canonicalJson, encodeRuleTree, functionTypes, functionView, machinesIn, shapeUnits } from './self/index.ts';
+import type { Callable, Json, JsonObject, Machine, RuleTree, Shape, SpecRule } from './self/index.ts';
+import { encodeRuleTree, functionTypes, functionView, machinesIn } from './self/index.ts';
 
-/** A content hash, as lowercase hex. Supplied by an adapter, so the core stays free of crypto. */
-export type Hasher = (text: string) => string;
-
-/**
- * Bump when a template's output changes shape: every template output is regenerated (cheap) and every
- * gate runs again. Model outputs are not affected.
- */
-export const TEMPLATE_VERSION = 1;
-
-/** Bump when a prompt changes in a way that should regenerate model output on the next dev build. */
-export const PROMPT_VERSION = 1;
-
-/** Version of the runtime port interfaces generated logic is written against. */
-export const PORT_VERSION = 1;
-
-function hashJson(hash: Hasher, value: Json): string {
-  return hash(canonicalJson(value));
+/** The hash of one shape entry, by its id, such as entity:Cart. */
+export interface UnitHash {
+  readonly unit: string;
+  readonly hash: string;
 }
 
-/** Everything that changes what a rule claims or how it is tested end to end. */
-export function ruleHash(rule: SpecRule, hash: Hasher): string {
-  return hashJson(hash, {
+/** A rule on a callable, for the callable's logic key: its id, the hash of its fingerprint and its tree. */
+export interface HashedRule {
+  readonly id: string;
+  readonly hash: string;
+  readonly tree: RuleTree;
+}
+
+/** Bump when a prompt changes in a way that should regenerate model output on the next dev build. */
+const PROMPT_VERSION = 1;
+
+/** Version of the runtime port interfaces generated logic is written against. */
+const PORT_VERSION = 1;
+
+/** Everything that changes what a rule claims or how it is tested end to end; its hash is the rule's hash. */
+export function ruleFingerprint(rule: SpecRule): Json {
+  return {
     id: rule.id,
     text: rule.text,
     assumes: rule.assumes,
     pattern: rule.pattern ?? null,
     level: rule.level,
-    // Examples and doc strings join a scenario's hash only when there are some, so plain scenarios keep
-    // the hashes they had.
+    // Examples and doc strings join a scenario's fingerprint only when there are some, so plain
+    // scenarios keep the hashes they had.
     scenarios: rule.scenarios.map((s) => ({
       name: s.name,
       steps: s.steps.map((st) => (st.docString === undefined ? `${st.keyword} ${st.text}` : `${st.keyword} ${st.text}\n${JSON.stringify(st.docString)}`)),
       ...(s.examples.length === 0 ? {} : { examples: s.examples.map((e) => [e.header, ...e.rows]) }),
     })),
-  });
-}
-
-/** One hash per shape entry: `entity:Cart`, `machine:CartStatus`, `operation:applyCoupon`. */
-export function shapeHashes(shape: Shape, hash: Hasher): ReadonlyMap<string, string> {
-  const out = new Map<string, string>();
-  for (const { id, unit } of shapeUnits(shape)) {
-    out.set(id, hashJson(hash, unit));
-  }
-  return out;
+  };
 }
 
 function machinesOf(shape: Shape, callable: Callable): readonly Machine[] {
@@ -60,7 +51,7 @@ function machinesOf(shape: Shape, callable: Callable): readonly Machine[] {
  * The shape entries a callable's signature reads: the callable, its entity or the functions it uses,
  * the declared types and machines its types reach.
  */
-export function operationReads(shape: Shape, callable: Callable): readonly string[] {
+export function operationReads(shape: Shape, callable: Callable): string[] {
   const own =
     callable.kind === 'function'
       ? [`function:${callable.name}`, ...callable.uses.map((u) => `function:${u}`), ...functionTypes(shape, callable).map((t) => `type:${t.name}`)]
@@ -68,68 +59,30 @@ export function operationReads(shape: Shape, callable: Callable): readonly strin
   return [...own, ...machinesOf(shape, callable).map((m) => `machine:${m.name}`)].sort();
 }
 
-/** The hashes of the given shape entries, as a record for the cache. */
-export function readHashes(units: readonly string[], hashes: ReadonlyMap<string, string>): Readonly<Record<string, string>> {
-  return Object.fromEntries(units.map((unit) => [unit, hashes.get(unit) ?? 'missing']));
+/** The hashes of the given shape entries, keyed by entry; an entry with no hash reads as missing. */
+export function readHashes(units: readonly string[], hashes: readonly UnitHash[]): JsonObject {
+  return Object.fromEntries(units.map((unit) => [unit, hashes.find((h) => h.unit === unit)?.hash ?? 'missing']));
 }
 
-/** True when every shape entry a cached output read still has the hash it had. */
-export function readsUnchanged(reads: Readonly<Record<string, string>>, hashes: ReadonlyMap<string, string>): boolean {
-  return Object.entries(reads).every(([unit, h]) => hashes.get(unit) === h);
-}
-
-/** Cache key for the logic of one operation or function: its signature, the rules on it, and the generator settings. */
-export function logicKey(
-  shape: Shape,
-  operation: Callable,
-  rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[],
-  hashes: ReadonlyMap<string, string>,
-  model: string,
-  hash: Hasher,
-): string {
-  const sorted = [...rules].sort((a, b) => (a.rule.id < b.rule.id ? -1 : a.rule.id > b.rule.id ? 1 : 0));
-  return hashJson(hash, {
+/** What the cache key for one callable's logic hashes: its signature's reads, the rules on it, and the generator settings. */
+export function logicKeyInput(shape: Shape, callable: Callable, rules: readonly HashedRule[], hashes: readonly UnitHash[], model: string): Json {
+  const sorted = [...rules].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return {
     stage: 'logic',
     prompt: PROMPT_VERSION,
     ports: PORT_VERSION,
     model,
-    reads: readHashes(operationReads(shape, operation), hashes),
-    rules: sorted.map(({ rule, tree }) => ({ hash: ruleHash(rule, hash), tree: encodeRuleTree(tree) })),
-  });
+    reads: readHashes(operationReads(shape, callable), hashes),
+    rules: sorted.map(({ hash, tree }) => ({ hash, tree: encodeRuleTree(tree) })),
+  };
 }
 
-/** Cache key for one feature's step definitions: the feature text and the public surface only. */
-export function stepsKey(feature: Feature, contractHash: string, model: string, hash: Hasher): string {
-  return hashJson(hash, { stage: 'steps', prompt: PROMPT_VERSION, model, feature: feature.source, contract: contractHash });
+/** What the cache key for one feature's step definitions hashes: the feature's text and the public surface only. */
+export function stepsKeyInput(source: string, contractHash: string, model: string): Json {
+  return { stage: 'steps', prompt: PROMPT_VERSION, model, feature: source, contract: contractHash };
 }
 
-/** Cache key for one rule's tree: the rule, and the operation catalogue it was chosen from. */
-export function ruleTreeKey(rule: SpecRule, model: string, hash: Hasher): string {
-  return hashJson(hash, { stage: 'rule-tree', prompt: PROMPT_VERSION, model, rule: ruleHash(rule, hash) });
-}
-
-export type UnitStatus = 'reused' | 'generated' | 'repaired';
-
-/** What a build did, for the report every build prints. */
-export interface BuildStats {
-  readonly rulesTotal: number;
-  readonly rulesRegenerated: number;
-  readonly operationsTotal: number;
-  readonly operationsRegenerated: number;
-  readonly featuresTotal: number;
-  readonly featuresRegenerated: number;
-  readonly modelCalls: number;
-  readonly templateLines: number;
-  readonly modelLines: number;
-}
-
-/** Share of generated lines that came from templates and the library, as opposed to the model. */
-export function templateShare(stats: BuildStats): number {
-  const total = stats.templateLines + stats.modelLines;
-  return total === 0 ? 1 : stats.templateLines / total;
-}
-
-/** A record of hashes for the build state file, keyed by unit. */
-export function hashRecord(entries: readonly (readonly [string, string])[]): JsonObject {
-  return Object.fromEntries([...entries].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+/** What the cache key for one rule's tree hashes: the rule's hash and the model. */
+export function ruleTreeKeyInput(ruleHash: string, model: string): Json {
+  return { stage: 'rule-tree', prompt: PROMPT_VERSION, model, rule: ruleHash };
 }

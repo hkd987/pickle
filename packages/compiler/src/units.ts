@@ -6,20 +6,20 @@ import {
   findFunction,
   decodeRuleTree,
   encodeRuleTree,
-  logicKey,
+  logicKeyInput,
   logicPrompt,
   moduleBlock,
   restate,
-  ruleTreeKey,
+  ruleTreeKeyInput,
   ruleTreePrompt,
   stepsContract,
-  stepsKey,
+  stepsKeyInput,
   stepsPrompt,
   typesText,
 } from '@pickle/core';
 import { CACHE_FILES, cachedText } from './cache.ts';
 import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
-import { ask } from './session.ts';
+import { ask, hashOf, ruleHash } from './session.ts';
 
 /** Attempts the model gets to answer in the requested format before a unit fails. */
 const FORMAT_ATTEMPTS = 2;
@@ -37,7 +37,7 @@ function jsonReply(session: Session, reply: string): Result<Json, string> {
 /** One rule's tree: from the cache when the rule is unchanged, otherwise from the model, checked against the shape. */
 export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<TreeUnit> {
   const { config, shape } = session.project;
-  const key = ruleTreeKey(rule, config.build.model, session.ports.hash);
+  const key = hashOf(session, ruleTreeKeyInput(ruleHash(session, rule), config.build.model));
   const unit: TreeUnit = { rule, key, status: 'failed', problems: [], questions: [] };
   const cached = await session.cache.read(CACHE_FILES.ruleTree(rule.id));
   if (cached?.['key'] === key) {
@@ -88,7 +88,8 @@ export async function saveRuleTree(session: Session, unit: TreeUnit): Promise<vo
 
 export function logicUnit(session: Session, callable: Callable, rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[]): LogicUnit {
   const { config, shape } = session.project;
-  const key = logicKey(shape, callable, rules, session.shapeHashes, config.build.model, session.ports.hash);
+  const hashed = rules.map(({ rule, tree }) => ({ id: rule.id, hash: ruleHash(session, rule), tree }));
+  const key = hashOf(session, logicKeyInput(shape, callable, hashed, session.shapeHashes, config.build.model));
   return { callable, rules, key, status: 'failed', attempts: 0, failures: [] };
 }
 
@@ -152,7 +153,7 @@ export async function saveLogic(session: Session, unit: LogicUnit): Promise<void
 export function stepsUnit(session: Session, feature: Feature, trees: ReadonlyMap<string, RuleTree>): StepsUnit {
   const { config, shape } = session.project;
   const contract = stepsContract(config.kind, config.name, shape, feature, trees);
-  const key = stepsKey(feature, session.ports.hash(contract), config.build.testModel, session.ports.hash);
+  const key = hashOf(session, stepsKeyInput(feature.source, session.ports.hash(contract), config.build.testModel));
   return { feature, contract, key, status: 'failed', attempts: 0, failures: [] };
 }
 

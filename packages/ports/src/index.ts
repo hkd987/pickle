@@ -1,6 +1,7 @@
-import type { AppKind, Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, ScenarioResult, Wording } from '@pickle/core';
+import type { AppKind, Diagnostic, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, ScenarioResult, Wording } from '@pickle/core';
 
-export type { Hasher } from '@pickle/core';
+/** A content hash of a text, as lowercase hex. Supplied by an adapter, so the core stays free of crypto. */
+export type Hasher = (text: string) => string;
 
 /**
  * Leadline's wording of one text of a feature file. Leadline owns these functions; the compiler

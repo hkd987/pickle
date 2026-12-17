@@ -1,5 +1,5 @@
-import type { Callable, Feature, Result, RuleTree, SpecRule } from '@pickle/core';
-import { canonicalJson, err, ok, shapeHashes } from '@pickle/core';
+import type { Callable, Feature, Json, Result, RuleTree, SpecRule, UnitHash } from '@pickle/core';
+import { canonicalJson, err, ok, ruleFingerprint, shapeUnits } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
@@ -53,10 +53,20 @@ export interface Session {
   readonly layout: Layout;
   readonly cache: CacheStore;
   readonly mode: BuildMode;
-  readonly shapeHashes: ReadonlyMap<string, string>;
+  readonly shapeHashes: readonly UnitHash[];
   readonly version: string;
   modelCalls: number;
   costUsd: number;
+}
+
+/** The hash of a JSON value's canonical text, by the hash port: how every cache key is made. */
+export function hashOf(session: Session, value: Json): string {
+  return session.ports.hash(canonicalJson(value));
+}
+
+/** A rule's hash: the hash of its fingerprint. */
+export function ruleHash(session: Session, rule: SpecRule): string {
+  return hashOf(session, ruleFingerprint(rule));
 }
 
 export function openSession(ports: CompilerPorts, project: Project, mode: BuildMode): Session {
@@ -68,7 +78,7 @@ export function openSession(ports: CompilerPorts, project: Project, mode: BuildM
     layout,
     cache: cacheStore(layout.cache, ports),
     mode,
-    shapeHashes: shapeHashes(project.shape, ports.hash),
+    shapeHashes: shapeUnits(project.shape).map(({ id, unit }) => ({ unit: id, hash: ports.hash(canonicalJson(unit)) })),
     version: `0.0.0+${specHash.slice(0, 12)}`,
     modelCalls: 0,
     costUsd: 0,

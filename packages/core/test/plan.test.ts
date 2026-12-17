@@ -1,47 +1,47 @@
 import { describe, expect, test } from 'bun:test';
-import type { Hasher, ScenarioResult, SpecRule } from '../src/index.ts';
+import type { ScenarioResult, Shape, SpecRule, UnitHash } from '../src/index.ts';
 import {
+  canonicalJson,
   decodePropertyResults,
   decodeScenarioResults,
   findOperation,
-  hashRecord,
-  logicKey,
+  logicKeyInput,
   logicPrompt,
   operationReads,
   readHashes,
-  readsUnchanged,
-  ruleHash,
+  ruleFingerprint,
   ruleOfScenario,
-  ruleTreeKey,
+  ruleTreeKeyInput,
   ruleTreePrompt,
-  shapeHashes,
-  stepsKey,
+  shapeUnits,
+  stepsKeyInput,
   stepsPrompt,
-  templateShare,
   typesText,
 } from '../src/index.ts';
 import { pilot, PILOT_SHAPE, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
 
-/** A readable stand-in for SHA-256: the hash is the text itself, shortened. */
-const hash: Hasher = (text) => `h(${text.length}:${text.slice(0, 40)})`;
+/** A readable stand-in for the hash port: the hash of a value is its canonical text. */
+const hashed = (value: Parameters<typeof canonicalJson>[0]): string => canonicalJson(value);
+const fingerprint = (rule: SpecRule): string => hashed(ruleFingerprint(rule));
+const shapeHashes = (s: Shape): UnitHash[] => shapeUnits(s).map(({ id, unit }) => ({ unit: id, hash: hashed(unit) }));
 const { shape, rules, features, trees } = pilot();
 const proved = ruleOf(rules, 'discount-never-negative');
 const plain = ruleOf(rules, 'a-coupon-takes-its-percent-off-the-cart-total');
 
 describe('cache keys', () => {
-  test('a rule hash changes with what the rule says, not with where it is', () => {
-    expect(ruleHash(proved, hash)).toBe(ruleHash({ ...proved, location: { file: 'x', line: 99 } }, hash));
-    expect(ruleHash(proved, hash)).not.toBe(ruleHash({ ...proved, text: 'Something else' }, hash));
-    // A doc string joins the hash of its step only when there is one, so other rules keep their hashes.
+  test('a rule fingerprint changes with what the rule says, not with where it is', () => {
+    expect(fingerprint(proved)).toBe(fingerprint({ ...proved, location: { file: 'x', line: 99 } }));
+    expect(fingerprint(proved)).not.toBe(fingerprint({ ...proved, text: 'Something else' }));
+    // A doc string joins the fingerprint of its step only when there is one, so other rules keep their hashes.
     const scenario = (docString: string | null): SpecRule => ({
       ...proved,
       scenarios: [{ name: 's', line: 4, examples: [], steps: [{ keyword: 'Given', text: 'a reply', line: 5, ...(docString === null ? {} : { docString }) }] }],
     });
     const withSteps = scenario(null);
     const withDoc = (docString: string): SpecRule => scenario(docString);
-    expect(ruleHash(withDoc('one'), hash)).not.toBe(ruleHash(withSteps, hash));
-    expect(ruleHash(withDoc('one'), hash)).not.toBe(ruleHash(withDoc('three'), hash));
-    expect(ruleTreeKey(proved, 'm1', hash)).not.toBe(ruleTreeKey(proved, 'm2', hash));
+    expect(fingerprint(withDoc('one'))).not.toBe(fingerprint(withSteps));
+    expect(fingerprint(withDoc('one'))).not.toBe(fingerprint(withDoc('three')));
+    expect(hashed(ruleTreeKeyInput(fingerprint(proved), 'm1'))).not.toBe(hashed(ruleTreeKeyInput(fingerprint(proved), 'm2')));
   });
 
   test('operation reads cover the operation, its entity and its machines', () => {
@@ -51,14 +51,14 @@ describe('cache keys', () => {
     expect(split === undefined ? [] : operationReads(shapeOf(RICH_SHAPE), split)).toEqual(['operation:splitBill']);
   });
 
-  test('reads are unchanged until a shape entry they read changes', () => {
-    const before = shapeHashes(shape, hash);
+  test('read hashes change when a shape entry they read changes, and an entry with no hash reads as missing', () => {
+    const before = shapeHashes(shape);
     const reads = readHashes(['entity:Cart', 'operation:missing'], before);
     expect(reads['operation:missing']).toBe('missing');
-    const cartOnly = readHashes(['entity:Cart'], before);
-    expect(readsUnchanged(cartOnly, before)).toBe(true);
-    const changed = shapeHashes(shapeOf({ ...PILOT_SHAPE, entities: { Cart: { total: 'money', status: 'CartStatus', note: 'text' } } }), hash);
-    expect(readsUnchanged(cartOnly, changed)).toBe(false);
+    expect(reads['entity:Cart']).toBe(before.find((h) => h.unit === 'entity:Cart')?.hash);
+    const changed = shapeHashes(shapeOf({ ...PILOT_SHAPE, entities: { Cart: { total: 'money', status: 'CartStatus', note: 'text' } } }));
+    expect(readHashes(['entity:Cart'], changed)).not.toEqual(readHashes(['entity:Cart'], before));
+    expect(readHashes(['machine:CartStatus'], changed)).toEqual(readHashes(['machine:CartStatus'], before));
   });
 
   test('the logic key depends on the rules and trees, in any order', () => {
@@ -66,15 +66,15 @@ describe('cache keys', () => {
     if (op === undefined) {
       throw new Error('fixture');
     }
-    const hashes = shapeHashes(shape, hash);
+    const hashes = shapeHashes(shape);
     const pairs = rules.flatMap((rule) => {
       const tree = trees.get(rule.id);
-      return tree === undefined ? [] : [{ rule, tree }];
+      return tree === undefined ? [] : [{ id: rule.id, hash: fingerprint(rule), tree }];
     });
-    const key = logicKey(shape, op, pairs, hashes, 'model', hash);
-    expect(logicKey(shape, op, [...pairs].reverse(), hashes, 'model', hash)).toBe(key);
-    expect(logicKey(shape, op, pairs.slice(1), hashes, 'model', hash)).not.toBe(key);
-    expect(logicKey(shape, op, pairs, hashes, 'other', hash)).not.toBe(key);
+    const key = hashed(logicKeyInput(shape, op, pairs, hashes, 'model'));
+    expect(hashed(logicKeyInput(shape, op, [...pairs].reverse(), hashes, 'model'))).toBe(key);
+    expect(hashed(logicKeyInput(shape, op, pairs.slice(1), hashes, 'model'))).not.toBe(key);
+    expect(hashed(logicKeyInput(shape, op, pairs, hashes, 'other'))).not.toBe(key);
   });
 
   test('the steps key follows the feature text and the contract', () => {
@@ -82,15 +82,8 @@ describe('cache keys', () => {
     if (feature === undefined) {
       throw new Error('fixture');
     }
-    expect(stepsKey(feature, 'c1', 'm', hash)).not.toBe(stepsKey(feature, 'c2', 'm', hash));
-    expect(stepsKey(feature, 'c1', 'm', hash)).not.toBe(stepsKey({ ...feature, source: `${feature.source}\n` }, 'c1', 'm', hash));
-  });
-
-  test('template share and hash records', () => {
-    const stats = { rulesTotal: 0, rulesRegenerated: 0, operationsTotal: 0, operationsRegenerated: 0, featuresTotal: 0, featuresRegenerated: 0, modelCalls: 0 };
-    expect(templateShare({ ...stats, templateLines: 0, modelLines: 0 })).toBe(1);
-    expect(templateShare({ ...stats, templateLines: 90, modelLines: 10 })).toBe(0.9);
-    expect(Object.keys(hashRecord([['b', '2'], ['a', '1']]))).toEqual(['a', 'b']);
+    expect(hashed(stepsKeyInput(feature.source, 'c1', 'm'))).not.toBe(hashed(stepsKeyInput(feature.source, 'c2', 'm')));
+    expect(hashed(stepsKeyInput(feature.source, 'c1', 'm'))).not.toBe(hashed(stepsKeyInput(`${feature.source}\n`, 'c1', 'm')));
   });
 });
 

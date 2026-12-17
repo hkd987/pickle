@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { isRuleId, normalizeRuleText, parseAssumes, slugify } from '@leadline/core';
-import type { Hasher, Json, Result } from '@pickle/core';
+import type { Json, Result } from '@pickle/core';
 import { err, ok } from '@pickle/core';
-import type { DataParser, FileSystem, Reporter, RuleIdentity } from '@pickle/ports';
+import type { DataParser, FileSystem, Hasher, Reporter, RuleIdentity } from '@pickle/ports';
 
 /** SHA-256 as lowercase hex. */
 export const sha256: Hasher = (text) => createHash('sha256').update(text).digest('hex');
