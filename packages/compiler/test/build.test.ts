@@ -223,3 +223,47 @@ describe('a library build', () => {
     expect(report.units.filter((u) => u.kind === 'logic').map((u) => `${u.name} ${u.status}`)).toEqual(['words repaired', 'kebabCase generated']);
   });
 });
+
+describe('assumptions that leave no input', () => {
+  test('stop the build before any gate, naming the rules, and ask for no logic', async () => {
+    const program = passing();
+    program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "applyCoupon", "pattern": null, "assumes": [{"on": "input.percent", "min": 101}], "ambiguities": []}\n```']);
+    const f = fakes(projectFiles(), program);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.rounds).toBe(0);
+    expect(report.problems.map((p) => [p.code, p.message])).toEqual([
+      [
+        'assumptions-leave-no-input',
+        "Rules never-negative, percent-off assume the percent is at least 101 and at most 100, which no input can be, so applyCoupon would refuse every request. Read back each rule's assumptions, and fix its Assumes: lines.",
+      ],
+    ]);
+    expect(f.calls.map((c) => c.purpose)).toEqual(['rule-tree', 'rule-tree']);
+  });
+
+  test("a function's rule is held to its own assumptions alone", async () => {
+    const feature = {
+      file: 'features/scores.feature',
+      source: 'Feature: Scores\n',
+      name: 'Scores',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'A score is never negative', line: 3, tags: [{ name: '@id:low', line: 2 }], description: '', scenarios: [{ name: 'zero', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it is 0', line: 6 }] }] },
+        { name: 'A score is small', line: 8, tags: [{ name: '@id:high', line: 7 }], description: '', scenarios: [{ name: 'one', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it is 1', line: 11 }] }] },
+      ],
+      scenarios: [],
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'scores', kind: 'library' })],
+      [`${ROOT}/shape.yaml`, JSON.stringify({ functions: { score: { input: { hits: 'int' }, output: 'int' } } })],
+      [`${ROOT}/features/scores.feature`, feature.source],
+    ]);
+    const tree = (assumes: string): string => `\`\`\`json\n{"operation": "score", "pattern": null, "assumes": ${assumes}, "ambiguities": []}\n\`\`\``;
+    const program = { ...passing(), replies: new Map([['rule-tree:low', [tree('[{"on": "input.hits", "min": 5}]')]], ['rule-tree:high', [tree('[{"on": "input.hits", "max": 3}, {"on": "input.hits", "min": 4}]')]]]) };
+    const { report } = await build(fakes(files, program, [feature]).ports, ROOT, 'dev');
+    expect(report.problems.map((p) => p.message)).toEqual([
+      "Rule high assumes the hits is at least 4 and at most 3, which no input can be, so no check of the rule can draw an input. Read back each rule's assumptions, and fix its Assumes: lines.",
+    ]);
+  });
+});

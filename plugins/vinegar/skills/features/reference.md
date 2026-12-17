@@ -63,6 +63,10 @@ and a message. An error stops the build; a warning does not.
 A build can also report:
 - `function-without-rule` or `operation-without-rule`, an error: "Function ... has no rule, so
   nothing says what it should do." No rule went to it. Write one that opens with its subject.
+- `assumptions-leave-no-input`, an error: the assumptions of the rules about one operation, or of
+  one rule about a function, allow no value of some field, such as at least 1 and at most 0. A
+  service would refuse every request. The usual cause is a refusal written as an `Assumes:` line:
+  write the refused request as a scenario instead, and keep `Assumes:` for what every request meets.
 - **question about rule ...**: the model found the rule unclear. Make the rule exact. When the
   question says the rule's `@pattern:` cannot express it, such as a bound that is a sum or a
   quotient, remove the tag and keep the rule's scenarios: a pattern does no arithmetic.

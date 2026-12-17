@@ -95,6 +95,9 @@ one `Assumes:` line for each precondition.
   it, before its logic runs. So the property of every rule about that operation draws random
   inputs inside all of those assumptions, and its `read as:` line lists them all. A rule that says
   such a request is refused needs no `Assumes:` line of its own: its scenarios show the refusal.
+  Never write the refused range as an `Assumes:` line. The assumptions of all the rules about an
+  operation hold together, and a build stops with `assumptions-leave-no-input` when they leave no
+  request.
 - **In a library**, a function checks no assumptions when it is called. A rule's assumptions bound
   only that rule's random inputs.
 

@@ -7,6 +7,7 @@ import { attribute, runGates, writeApp } from './gates.ts';
 import { joinPath, loadProject } from './project.ts';
 import type { BuildMode, LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
 import { openSession } from './session.ts';
+import { emptyRanges } from './ranges.ts';
 import { logicUnit, ruleTreeUnit, saveLogic, saveRuleTree, saveSteps, stepsUnit, testedFeatures, writeLogic, writeSteps } from './units.ts';
 
 export type RuleVerdict = 'verified' | 'failed' | 'not-built';
@@ -292,6 +293,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     }
     logic.push(logicUnit(session, callable, rules));
   }
+  problems.push(...emptyRanges(project.shape, project.rules, trees));
   const steps = testedFeatures(project.features).map((f) => stepsUnit(session, f, trees));
   const examples = new Map<string, readonly Json[]>();
   for (const rule of project.rules) {
