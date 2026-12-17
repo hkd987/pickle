@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import type { RouteRequest, Route } from '../src/http.ts';
 import { buildApp, reply } from '../src/http.ts';
-import type { LogFields, Ports } from '../src/ports.ts';
+import type { Adapters, LogFields, Ports } from '../src/ports.ts';
+import { memoryStore } from './memory-store.ts';
 
 interface LogLine {
   readonly level: 'info' | 'warn' | 'error';
@@ -10,7 +11,7 @@ interface LogLine {
 }
 
 interface Harness {
-  readonly ports: Ports;
+  readonly ports: Adapters;
   readonly logs: LogLine[];
   readonly seen: RouteRequest[];
 }
@@ -24,9 +25,9 @@ function harness(): Harness {
   const logs: LogLine[] = [];
   let time = 1_000;
   let ids = 0;
-  const ports: Ports = {
-    store: { insert: notUsed, get: notUsed, list: notUsed, find: notUsed, update: notUsed, remove: notUsed, migrate: notUsed, transaction: notUsed, close: notUsed },
-    auth: { authenticate: (header) => (header === 'Bearer good' ? { subject: 'alice' } : undefined) },
+  const ports: Adapters = {
+    store: { migrate: notUsed, transaction: notUsed, close: notUsed },
+    auth: { authenticate: (header) => Promise.resolve(header === 'Bearer good' ? { subject: 'alice' } : undefined) },
     logger: {
       info: (event, fields) => logs.push({ level: 'info', event, fields }),
       warn: (event, fields) => logs.push({ level: 'warn', event, fields }),
@@ -72,7 +73,7 @@ function routes(seen: RouteRequest[]): readonly Route[] {
 async function call(h: Harness, method: string, path: string, init: { body?: string; authorization?: string } = {}) {
   const headers: Record<string, string> = init.authorization === undefined ? {} : { authorization: init.authorization };
   const request = new Request(`http://localhost${path}`, init.body === undefined ? { method, headers } : { method, headers, body: init.body });
-  const response = await buildApp(routes(h.seen), h.ports).handle(request);
+  const response = await buildApp(() => routes(h.seen), h.ports).handle(request);
   const body: unknown = await response.json();
   return { status: response.status, headers: response.headers, body };
 }
@@ -226,5 +227,49 @@ describe('response hygiene', () => {
       { level: 'info', event: 'request', fields: { requestId: 'req-1', method: 'GET', path: '/items/5', status: 200, ms: 7 } },
       { level: 'info', event: 'request', fields: { requestId: 'req-2', method: 'PUT', path: '/items/5', status: 405, ms: 7 } },
     ]);
+  });
+});
+
+describe('scope', () => {
+  /** A handler that writes a note and reads back every note its store can see. */
+  const noting = (ports: Ports): readonly Route[] => {
+    const handle = async (): Promise<ReturnType<typeof reply>> => {
+      await ports.store.insert('note', {}).catch(() => 0);
+      return reply(200, (await ports.store.list('note', 10)).map((r) => r['id'] ?? null));
+    };
+    return [
+      { method: 'POST', path: '/mine', policy: { access: 'authenticated' }, handle },
+      { method: 'POST', path: '/open', policy: { access: 'public', reason: 'test' }, handle },
+    ];
+  };
+
+  async function app() {
+    const store = memoryStore();
+    await store.migrate([{ name: 'note', owned: true, columns: [] }]);
+    const h = harness();
+    const tokens: Readonly<Record<string, string>> = { 'Bearer good': 'alice', 'Bearer other': 'bob' };
+    const adapters: Adapters = { ...h.ports, store, auth: { authenticate: (header) => Promise.resolve(header === undefined || tokens[header] === undefined ? undefined : { subject: tokens[header] }) } };
+    const built = buildApp(noting, adapters);
+    const post = async (path: string, authorization?: string): Promise<unknown> => {
+      const response = await built.handle(new Request(`http://localhost${path}`, { method: 'POST', headers: authorization === undefined ? {} : { authorization } }));
+      return response.json();
+    };
+    return { store, post };
+  }
+
+  test("each handler's store is in its caller's scope: a caller sees only their own records", async () => {
+    const { store, post } = await app();
+    expect(await post('/mine', 'Bearer good')).toEqual([1]);
+    expect(await post('/mine', 'Bearer other')).toEqual([2]);
+    expect(await post('/mine', 'Bearer good')).toEqual([1, 3]);
+    expect(store.rows('note').map((r) => r['owner'])).toEqual(['alice', 'bob', 'alice']);
+  });
+
+  test('on a public route, nobody signed in sees no owned record and creates none, while a signed-in caller is still themselves', async () => {
+    const { store, post } = await app();
+    await post('/mine', 'Bearer good');
+    expect(await post('/open')).toEqual([]);
+    expect(await post('/open', 'Bearer good')).toEqual([1, 2]);
+    expect(store.rows('note')).toHaveLength(2);
   });
 });

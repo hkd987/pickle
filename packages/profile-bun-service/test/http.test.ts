@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Route } from '@pickle/runtime';
+import type { Ports, Route } from '@pickle/runtime';
 import { buildApp, readId, readObject, readText, reply } from '@pickle/runtime';
 import { bindPorts, bunHttp } from '../src/index.ts';
 
@@ -41,13 +41,13 @@ describe('bindPorts', () => {
   test('wires settings into auth, secrets and a SQLite file, and serves a built app end to end', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pickle-bind-'));
     dirs.push(dir);
-    const ports = bindPorts({ PICKLE_DATABASE: join(dir, 'app.sqlite'), PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=s3cret', API_KEY: 'k' });
-    expect(ports.secrets.get('API_KEY')).toBe('k');
-    expect(ports.secrets.get('PICKLE_API_TOKENS')).toBe('alice=s3cret');
-    expect(ports.clock.now()).toBeGreaterThan(0);
-    expect(ports.random.id()).not.toBe(ports.random.id());
-    await ports.store.migrate([{ name: 'notes', columns: [{ name: 'text', kind: 'text', initial: '' }] }]);
-    const routes: readonly Route[] = [
+    const adapters = bindPorts({ PICKLE_DATABASE: join(dir, 'app.sqlite'), PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=s3cret', API_KEY: 'k' });
+    expect(adapters.secrets.get('API_KEY')).toBe('k');
+    expect(adapters.secrets.get('PICKLE_API_TOKENS')).toBe('alice=s3cret');
+    expect(adapters.clock.now()).toBeGreaterThan(0);
+    expect(adapters.random.id()).not.toBe(adapters.random.id());
+    await adapters.store.migrate([{ name: 'notes', columns: [{ name: 'text', kind: 'text', initial: '' }] }]);
+    const routes = (ports: Ports): readonly Route[] => [
       {
         method: 'POST',
         path: '/notes',
@@ -73,8 +73,8 @@ describe('bindPorts', () => {
         },
       },
     ];
-    const app = buildApp(routes, ports);
-    const listening = await ports.http.listen((request) => app.handle(request), 0);
+    const app = buildApp(routes, adapters);
+    const listening = await adapters.http.listen((request) => app.handle(request), 0);
     const base = `http://127.0.0.1:${listening.port}`;
     try {
       const anonymous = await fetch(`${base}/notes`, { method: 'POST', body: '{"text":"hi"}' });
@@ -94,7 +94,48 @@ describe('bindPorts', () => {
       expect((await fetch(`${base}/notes/1`, { method: 'POST' })).status).toBe(405);
     } finally {
       await listening.stop();
-      await ports.store.close();
+      await adapters.store.close();
+    }
+  });
+
+  test("serves each signed-in caller only their own records of an owned table, and another's as not found", async () => {
+    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=tok-a,bob=tok-b' });
+    await adapters.store.migrate([{ name: 'notes', owned: true, columns: [{ name: 'text', kind: 'text', initial: '' }] }]);
+    const routes = (ports: Ports): readonly Route[] => [
+      {
+        method: 'POST',
+        path: '/notes',
+        policy: { access: 'authenticated' },
+        handle: async (request) => reply(201, { id: await ports.store.insert('notes', { text: readText(readObject(request.body, []), 'text', []) ?? '' }) }),
+      },
+      { method: 'GET', path: '/notes', policy: { access: 'authenticated' }, handle: async () => reply(200, { items: await ports.store.list('notes', 100) }) },
+      {
+        method: 'GET',
+        path: '/notes/:id',
+        policy: { access: 'public', reason: 'shows that nobody signed in sees no owned record' },
+        handle: async (request) => {
+          const row = await ports.store.get('notes', readId(request.params, []) ?? 0);
+          return row === undefined ? reply(404, { error: 'not-found' }) : reply(200, row);
+        },
+      },
+    ];
+    const app = buildApp(routes, adapters);
+    const call = async (method: string, path: string, token?: string, body?: string): Promise<{ readonly status: number; readonly body: unknown }> => {
+      const response = await app.handle(new Request(`http://local${path}`, { method, ...(body === undefined ? {} : { body }), headers: token === undefined ? {} : { authorization: `Bearer ${token}` } }));
+      const parsed: unknown = await response.json();
+      return { status: response.status, body: parsed };
+    };
+    try {
+      expect(await call('POST', '/notes', 'tok-a', '{"text":"alice 1"}')).toEqual({ status: 201, body: { id: 1 } });
+      expect(await call('POST', '/notes', 'tok-b', '{"text":"bob 1"}')).toEqual({ status: 201, body: { id: 2 } });
+      expect(await call('POST', '/notes', 'tok-a', '{"text":"alice 2"}')).toEqual({ status: 201, body: { id: 3 } });
+      expect(await call('GET', '/notes', 'tok-a')).toEqual({ status: 200, body: { items: [{ id: 1, text: 'alice 1' }, { id: 3, text: 'alice 2' }] } });
+      expect(await call('GET', '/notes', 'tok-b')).toEqual({ status: 200, body: { items: [{ id: 2, text: 'bob 1' }] } });
+      expect(await call('GET', '/notes/2', 'tok-a')).toEqual({ status: 404, body: { error: 'not-found' } });
+      expect(await call('GET', '/notes/2', 'tok-b')).toEqual({ status: 200, body: { id: 2, text: 'bob 1' } });
+      expect(await call('GET', '/notes/1')).toEqual({ status: 404, body: { error: 'not-found' } });
+    } finally {
+      await adapters.store.close();
     }
   });
 });

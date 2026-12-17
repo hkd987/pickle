@@ -3,7 +3,8 @@ import type { Reply, Route } from './http.ts';
 import { buildApp, internalError, toJson } from './http.ts';
 import type { Job, JobOptions, Running, ScheduledJob } from './jobs.ts';
 import { JOB_DEFAULTS, JOB_TABLES, JobFailure, runScheduled, startJobs, watchStore } from './jobs.ts';
-import type { BindPorts, Ports, Settings, TableSpec } from './ports.ts';
+import type { Adapters, BindPorts, Ports, Settings, TableSpec } from './ports.ts';
+import { NONE, portsFor } from './scope.ts';
 
 /** A standalone operation run from the command line: `<binary> run <name> '<json>'`. */
 export interface Command {
@@ -46,10 +47,17 @@ function usage(options: MainOptions, ports: Ports | undefined): string {
   ].join('\n');
 }
 
-/** The ports, with a store that sends queue jobs their messages when there are any. */
-function bindPorts(options: MainOptions): Ports {
-  const ports = options.bind(options.settings);
-  return { ...ports, store: watchStore(ports.store, options.jobs) };
+/**
+ * The adapters, with a store that sends queue jobs their messages when there are any; or, when the
+ * settings are wrong (sign-in half configured, say), the message that says so.
+ */
+function bindAdapters(options: MainOptions): Adapters | { readonly refused: string } {
+  try {
+    const adapters = options.bind(options.settings);
+    return { ...adapters, store: watchStore(adapters.store, options.jobs) };
+  } catch (error) {
+    return { refused: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 /** The tables to migrate: the shape's, and the runtime's own when there are jobs. */
@@ -58,14 +66,14 @@ function tablesOf(options: MainOptions): readonly TableSpec[] {
 }
 
 /** Runs a scheduled job once, now, and prints what it did or why it failed. */
-async function runJob(job: ScheduledJob, ports: Ports, out: (text: string) => void): Promise<number> {
+async function runJob(job: ScheduledJob, adapters: Adapters, out: (text: string) => void): Promise<number> {
   try {
-    const result = await runScheduled(job, ports);
+    const result = await runScheduled(job, adapters.store);
     out(`${JSON.stringify(result ?? null)}\n`);
     return 0;
   } catch (error) {
     const fields = error instanceof JobFailure ? { reason: error.event, ...error.fields } : { reason: 'error', message: error instanceof Error ? error.message : String(error) };
-    ports.logger.error('job-failed', { job: job.name, ...fields });
+    adapters.logger.error('job-failed', { job: job.name, ...fields });
     out(`${JSON.stringify({ error: 'job-failed', message: `Job ${job.name} failed, and none of its changes were kept.` })}\n`);
     return 1;
   }
@@ -103,15 +111,19 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out('The port must be a whole number from 0 to 65535.\n');
       return 2;
     }
-    const ports = bindPorts(options);
-    await ports.store.migrate(tablesOf(options));
-    const app = buildApp(options.routes(ports), ports);
-    const listening = await ports.http.listen((request) => app.handle(request), port);
-    ports.logger.info('listening', { port: listening.port, service: options.name, version: options.version });
+    const adapters = bindAdapters(options);
+    if ('refused' in adapters) {
+      options.out(`${adapters.refused}\n`);
+      return 2;
+    }
+    await adapters.store.migrate(tablesOf(options));
+    const app = buildApp(options.routes, adapters);
+    const listening = await adapters.http.listen((request) => app.handle(request), port);
+    adapters.logger.info('listening', { port: listening.port, service: options.name, version: options.version });
     if (options.jobs.length > 0) {
-      const running = startJobs(options.jobs, ports, options.jobOptions ?? JOB_DEFAULTS);
+      const running = startJobs(options.jobs, adapters, options.jobOptions ?? JOB_DEFAULTS);
       options.started?.(running);
-      ports.logger.info('jobs-started', { jobs: options.jobs.map((j) => j.name) });
+      adapters.logger.info('jobs-started', { jobs: options.jobs.map((j) => j.name) });
     }
     return 0;
   }
@@ -125,7 +137,13 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out('The input must be valid JSON.\n');
       return 2;
     }
-    const ports = bindPorts(options);
+    const adapters = bindAdapters(options);
+    if ('refused' in adapters) {
+      options.out(`${adapters.refused}\n`);
+      return 2;
+    }
+    // A command run by hand has no caller, so it sees no owned record.
+    const ports = portsFor(adapters, NONE);
     try {
       const found = options.commands(ports).find((c) => c.name === name);
       const job = found === undefined ? options.jobs.find((j) => j.name === name) : undefined;
@@ -137,19 +155,19 @@ export async function runMain(options: MainOptions): Promise<number> {
         options.out(usage(options, ports));
         return 2;
       }
-      await ports.store.migrate(tablesOf(options));
+      await adapters.store.migrate(tablesOf(options));
       if (found === undefined) {
-        return job === undefined ? 2 : await runJob(job, ports, options.out);
+        return job === undefined ? 2 : await runJob(job, adapters, options.out);
       }
       const result = await found.run(input);
       options.out(`${JSON.stringify(result.body)}\n`);
       return result.status < 400 ? 0 : 1;
     } catch (error) {
-      ports.logger.error('command-failed', { command: name ?? '', message: error instanceof Error ? error.message : String(error) });
+      adapters.logger.error('command-failed', { command: name ?? '', message: error instanceof Error ? error.message : String(error) });
       options.out(`${JSON.stringify(internalError().body)}\n`);
       return 1;
     } finally {
-      await ports.store.close();
+      await adapters.store.close();
     }
   }
   options.out(usage(options, undefined));

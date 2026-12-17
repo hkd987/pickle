@@ -1,5 +1,6 @@
 import type { JsonValue } from './json.ts';
-import type { Ports, Principal } from './ports.ts';
+import type { Adapters, Ports, Principal } from './ports.ts';
+import { NONE, portsFor, scopeOf } from './scope.ts';
 
 export type HttpMethod = 'GET' | 'POST';
 
@@ -199,11 +200,11 @@ export function toJson(value: unknown): JsonValue {
   return null;
 }
 
-async function handled(match: Match, body: JsonValue | undefined, principal: Principal | undefined, requestId: string, ports: Ports): Promise<Reply> {
+async function handled(match: Match, body: JsonValue | undefined, principal: Principal | undefined, requestId: string, adapters: Adapters): Promise<Reply> {
   try {
     return await match.route.handle({ params: match.params, body, principal });
   } catch (error) {
-    ports.logger.error('handler-failed', {
+    adapters.logger.error('handler-failed', {
       requestId,
       route: `${match.route.method} ${match.route.path}`,
       message: error instanceof Error ? error.message : String(error),
@@ -217,36 +218,47 @@ export interface App {
 }
 
 /**
- * The request pipeline every generated service runs: route match, the route's auth policy, body
- * parsing and limits, the handler, and a generic error that never leaks internals. Hand-written and
- * reviewed; never generated.
+ * The handler for this caller: the matched route, made again over ports in the caller's scope, so
+ * its store sees only what the caller may see.
  */
-export function buildApp(routes: readonly Route[], ports: Ports): App {
+function forCaller(routes: (ports: Ports) => readonly Route[], adapters: Adapters, principal: Principal | undefined, method: string, path: string): Match | undefined {
+  const match = find(routes(portsFor(adapters, scopeOf(principal))), method, path);
+  return match === undefined || 'allowed' in match ? undefined : match;
+}
+
+/**
+ * The request pipeline every generated service runs: route match, the route's auth policy, body
+ * parsing and limits, the handler in the caller's scope, and a generic error that never leaks
+ * internals. Hand-written and reviewed; never generated.
+ */
+export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: Adapters): App {
+  const table = routes(portsFor(adapters, NONE));
   return {
     async handle(request: Request): Promise<Response> {
-      const requestId = ports.random.id();
-      const started = ports.clock.now();
+      const requestId = adapters.random.id();
+      const started = adapters.clock.now();
       const url = new URL(request.url);
       let result: Reply;
       let headers: Readonly<Record<string, string>> = {};
       try {
-        const match = find(routes, request.method, url.pathname);
+        const match = find(table, request.method, url.pathname);
         if (match === undefined) {
           result = notFound('No such route.');
         } else if ('allowed' in match) {
           result = reply(405, { error: 'method-not-allowed', message: `${request.method} is not allowed here.` });
           headers = { allow: match.allowed.join(', ') };
         } else {
-          const principal = ports.auth.authenticate(request.headers.get('authorization') ?? undefined);
+          const principal = await adapters.auth.authenticate(request.headers.get('authorization') ?? undefined);
           if (match.route.policy.access === 'authenticated' && principal === undefined) {
             result = reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
           } else {
             const read = await readBody(request);
-            result = 'status' in read ? read : await handled(match, read.body, principal, requestId, ports);
+            const scoped = forCaller(routes, adapters, principal, request.method, url.pathname);
+            result = 'status' in read ? read : scoped === undefined ? internalError() : await handled(scoped, read.body, principal, requestId, adapters);
           }
         }
       } catch (error) {
-        ports.logger.error('request-failed', {
+        adapters.logger.error('request-failed', {
           requestId,
           method: request.method,
           path: url.pathname,
@@ -254,12 +266,12 @@ export function buildApp(routes: readonly Route[], ports: Ports): App {
         });
         result = internalError();
       }
-      ports.logger.info('request', {
+      adapters.logger.info('request', {
         requestId,
         method: request.method,
         path: url.pathname,
         status: result.status,
-        ms: ports.clock.now() - started,
+        ms: adapters.clock.now() - started,
       });
       return respond(result, requestId, headers);
     },

@@ -6,7 +6,7 @@ import type { Job, Running } from '../src/jobs.ts';
 import { JOB_TABLES, jobFailed, MESSAGE_TABLE } from '../src/jobs.ts';
 import type { Command, MainOptions } from '../src/main.ts';
 import { runMain } from '../src/main.ts';
-import type { Handler, LogFields, Ports, Settings, TableSpec } from '../src/ports.ts';
+import type { Adapters, Handler, LogFields, Settings, TableSpec } from '../src/ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 interface Recorder {
@@ -27,15 +27,9 @@ function notUsed(): Promise<never> {
 }
 
 /** A fake binding: listen records the handler and reports port 4321 when asked for port 0. */
-function fakePorts(r: Recorder): Ports {
+function fakePorts(r: Recorder): Adapters {
   return {
     store: {
-      insert: notUsed,
-      get: notUsed,
-      list: notUsed,
-      find: notUsed,
-      update: notUsed,
-      remove: notUsed,
       transaction: notUsed,
       migrate: (specs) => {
         r.events.push('migrate');
@@ -47,7 +41,7 @@ function fakePorts(r: Recorder): Ports {
         return Promise.resolve();
       },
     },
-    auth: { authenticate: () => undefined },
+    auth: { authenticate: () => Promise.resolve(undefined) },
     logger: {
       info: (event, fields) => r.logs.push({ event, fields }),
       warn: (event, fields) => r.logs.push({ event, fields }),
@@ -354,5 +348,27 @@ describe('jobs', () => {
     const { code, text } = await main(['run', 'echo', '1'], {}, true, [shadow]);
     expect(code).toBe(0);
     expect(text).toBe('{"got":1}\n');
+  });
+});
+
+describe('settings the profile refuses', () => {
+  test.each([[['serve']], [['run', 'echo']]])('%p prints why and exits 2, opening nothing', async (argv) => {
+    const out: string[] = [];
+    const code = await runMain({
+      name: 'shop',
+      version: '1',
+      argv,
+      settings: {},
+      bind: () => {
+        throw new Error('PICKLE_AUTH_AUDIENCE must name this service when PICKLE_AUTH_ISSUER is set.');
+      },
+      routes: () => [],
+      commands: () => [],
+      tables: [],
+      jobs: [],
+      out: (text) => out.push(text),
+    });
+    expect(code).toBe(2);
+    expect(out.join('')).toBe('PICKLE_AUTH_AUDIENCE must name this service when PICKLE_AUTH_ISSUER is set.\n');
   });
 });

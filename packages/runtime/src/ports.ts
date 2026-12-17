@@ -3,9 +3,10 @@ import type { JsonValue } from './json.ts';
 /**
  * The ports generated code calls. Generated business logic imports none of them: it is pure. The
  * template-generated request handlers use them, and a profile binds each to an adapter.
- * Version 1 of the port contract; a change here is a major profile change.
+ * Version 2 of the port contract; a change here is a major profile change. Version 2 gave every
+ * store transaction a scope, and made `authenticate` return a promise.
  */
-export const PORT_CONTRACT_VERSION = 1;
+export const PORT_CONTRACT_VERSION = 2;
 
 /** A stored value: integers, text and null. Booleans are stored as 0 and 1. */
 export type RowValue = string | number | null;
@@ -21,9 +22,23 @@ export interface ColumnSpec {
 export interface TableSpec {
   readonly name: string;
   readonly columns: readonly ColumnSpec[];
+  /**
+   * Each record belongs to the subject who created it. The store keeps the owner in an `owner`
+   * column that rows never show, and a transaction sees only the records its scope allows.
+   */
+  readonly owned?: boolean;
 }
 
-/** Reads and writes inside one transaction. */
+/**
+ * Whose records of owned tables a transaction may see and write. Tables that are not owned are the
+ * same in every scope.
+ * - `owner`: only this subject's records; a record it inserts gets this owner.
+ * - `none`: no owned record at all, and none can be inserted.
+ * - `all`: every record. An insert into an owned table is refused, since it would have no owner.
+ */
+export type Scope = { readonly kind: 'owner'; readonly subject: string } | { readonly kind: 'none' } | { readonly kind: 'all' };
+
+/** Reads and writes inside one transaction, as generated code sees them. */
 export interface EntityStoreTx {
   insert(table: string, values: Row): Promise<number>;
   get(table: string, id: number): Promise<Row | undefined>;
@@ -36,20 +51,43 @@ export interface EntityStoreTx {
   remove(table: string, id: number): Promise<boolean>;
 }
 
+/** A transaction as the runtime sees it: it can also find owners and change its scope. */
+export interface ScopedTx extends EntityStoreTx {
+  /** The owners of an owned table's records, sorted, in scope `all`; undefined for a table that is not owned. */
+  owners(table: string): Promise<readonly string[] | undefined>;
+  /** Changes the scope for the rest of the transaction. */
+  actAs(scope: Scope): Promise<void>;
+}
+
 /**
- * Records of the shape file's entities, by numeric id. Deliberately narrow, so SQLite and Postgres
- * adapters can both pass its conformance suite: no SQL crosses the port.
+ * Records of the shape file's entities, by numeric id: the port a profile binds. Deliberately
+ * narrow, so SQLite and Postgres adapters can both pass its conformance suite: no SQL crosses the
+ * port. Every read and write happens in a transaction with a scope.
  */
-export interface EntityStore extends EntityStoreTx {
-  /** Creates missing tables and adds missing columns. Never drops or changes a column. */
+export interface EntityStore {
+  /**
+   * Creates missing tables and adds missing columns. Never drops or changes a column. Tables it is
+   * given as owned get their owner column and, where the database can, a policy that enforces it.
+   * Call it before any transaction: the store learns which tables are owned from it.
+   */
   migrate(tables: readonly TableSpec[]): Promise<void>;
   /**
-   * Runs `work` atomically: every write in it lands, or none does. Transactions do not interleave.
-   * Inside `work`, use only `tx`: a call on the store itself waits for this transaction to end, so it
-   * never returns.
+   * Runs `work` atomically in `scope`: every write in it lands, or none does. Transactions do not
+   * interleave. Inside `work`, use only `tx`: another call on the store waits for this transaction
+   * to end, so it never returns.
    */
-  transaction<T>(work: (tx: EntityStoreTx) => Promise<T>): Promise<T>;
+  transaction<T>(scope: Scope, work: (tx: ScopedTx) => Promise<T>): Promise<T>;
   close(): Promise<void>;
+}
+
+/**
+ * The store as generated code sees it. Each call runs in the scope of the request that makes it,
+ * which the runtime sets, so generated code never chooses whose records it sees. A call outside
+ * `transaction` is a transaction of its own.
+ */
+export interface Store extends EntityStoreTx {
+  /** Runs `work` atomically. Inside `work`, use only `tx`. */
+  transaction<T>(work: (tx: EntityStoreTx) => Promise<T>): Promise<T>;
 }
 
 export interface Principal {
@@ -57,8 +95,8 @@ export interface Principal {
 }
 
 export interface Auth {
-  /** The caller named by the Authorization header, or undefined when it names none. */
-  authenticate(authorization: string | undefined): Principal | undefined;
+  /** The caller named by the Authorization header, or undefined when it names none or is not valid. */
+  authenticate(authorization: string | undefined): Promise<Principal | undefined>;
 }
 
 export type LogFields = Readonly<Record<string, JsonValue>>;
@@ -94,7 +132,8 @@ export interface HttpServer {
   listen(handler: Handler, port: number): Promise<Listening>;
 }
 
-export interface Ports {
+/** The adapters a profile binds, one for each port. */
+export interface Adapters {
   readonly store: EntityStore;
   readonly auth: Auth;
   readonly logger: Logger;
@@ -104,7 +143,12 @@ export interface Ports {
   readonly http: HttpServer;
 }
 
+/** The ports as generated code sees them: the adapters, with the store scoped by the runtime. */
+export interface Ports extends Omit<Adapters, 'store'> {
+  readonly store: Store;
+}
+
 /** Process settings a profile reads when it binds ports: environment variables, already parsed. */
 export type Settings = Readonly<Record<string, string | undefined>>;
 
-export type BindPorts = (settings: Settings) => Ports;
+export type BindPorts = (settings: Settings) => Adapters;

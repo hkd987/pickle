@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import type { Route } from '../src/http.ts';
 import { buildApp, matchPath, reply, toJson } from '../src/http.ts';
 import { isFields } from '../src/json.ts';
-import type { LogFields, Ports } from '../src/ports.ts';
+import type { Adapters, LogFields } from '../src/ports.ts';
 import { readMoney, onlyKeys } from '../src/read.ts';
 import { runMain } from '../src/main.ts';
 import type { Command } from '../src/main.ts';
@@ -17,18 +17,12 @@ function notUsed(): Promise<never> {
   return Promise.reject(new Error('not used by these tests'));
 }
 
-function ports(logs: Logged[], events: string[] = [], authenticate: Ports['auth']['authenticate'] = () => undefined): Ports {
+function ports(logs: Logged[], events: string[] = [], authenticate: Adapters['auth']['authenticate'] = () => Promise.resolve(undefined)): Adapters {
   const log = (event: string, fields?: LogFields): void => {
     logs.push({ event, fields });
   };
   return {
     store: {
-      insert: notUsed,
-      get: notUsed,
-      list: notUsed,
-      find: notUsed,
-      update: notUsed,
-      remove: notUsed,
       transaction: notUsed,
       migrate: () => {
         events.push('migrate');
@@ -54,8 +48,8 @@ const ROUTES: readonly Route[] = [
   { method: 'POST', path: '/items/:id', policy: { access: 'public', reason: 'test' }, handle: () => Promise.resolve(reply(200, null)) },
 ];
 
-async function send(request: Request, p: Ports = ports([])): Promise<{ status: number; headers: Headers; body: unknown }> {
-  const response = await buildApp(ROUTES, p).handle(request);
+async function send(request: Request, p: Adapters = ports([])): Promise<{ status: number; headers: Headers; body: unknown }> {
+  const response = await buildApp(() => ROUTES, p).handle(request);
   const body: unknown = await response.json();
   return { status: response.status, headers: response.headers, body };
 }

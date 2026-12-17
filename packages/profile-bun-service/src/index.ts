@@ -1,14 +1,16 @@
-import type { Clock, EntityStore, HttpServer, LogFields, Logger, Ports, Random, Secrets, Settings } from '@pickle/runtime';
+import type { Adapters, Auth, Clock, EntityStore, HttpServer, LogFields, Logger, Random, Secrets, Settings } from '@pickle/runtime';
 import { tokenAuth } from './auth.ts';
+import { oidcAuth } from './oidc.ts';
 import { postgresStore } from './postgres.ts';
 import { sqliteStore } from './store.ts';
 
 export { tokenAuth } from './auth.ts';
+export { oidcAuth } from './oidc.ts';
 export { postgresStore } from './postgres.ts';
 export { sqliteStore } from './store.ts';
 
 /** The profile's identity and the port contract version it implements. */
-export const PROFILE = { name: 'bun-service', version: '0.1.0', portContract: 1 } as const;
+export const PROFILE = { name: 'bun-service', version: '0.1.0', portContract: 2 } as const;
 
 export function systemClock(): Clock {
   return { now: () => Date.now() };
@@ -54,17 +56,42 @@ export function storeFor(settings: Settings): EntityStore {
 }
 
 /**
+ * How callers sign in: with an identity provider when PICKLE_AUTH_ISSUER is set (its audience in
+ * PICKLE_AUTH_AUDIENCE, its keys at PICKLE_AUTH_JWKS_URL or found through its discovery document),
+ * else with the bearer tokens in PICKLE_API_TOKENS. Never both: a token's name could be a
+ * provider's subject, and then one caller could act as another.
+ */
+export function authFor(settings: Settings, clock: Clock, logger: Logger): Auth {
+  const issuer = settings['PICKLE_AUTH_ISSUER'] ?? '';
+  const tokens = settings['PICKLE_API_TOKENS'] ?? '';
+  if (issuer.length === 0) {
+    return tokenAuth(tokens);
+  }
+  if (tokens.length > 0) {
+    throw new Error('Set PICKLE_AUTH_ISSUER or PICKLE_API_TOKENS, not both: a token name could be the same as a subject from the identity provider, and one caller could act as another.');
+  }
+  const audience = settings['PICKLE_AUTH_AUDIENCE'] ?? '';
+  if (audience.length === 0) {
+    throw new Error('PICKLE_AUTH_AUDIENCE must name this service when PICKLE_AUTH_ISSUER is set.');
+  }
+  const jwksUrl = settings['PICKLE_AUTH_JWKS_URL'] ?? '';
+  return oidcAuth({ issuer, audience, ...(jwksUrl.length === 0 ? {} : { jwksUrl }) }, { clock, logger });
+}
+
+/**
  * Binds every port to its Bun adapter. PICKLE_DATABASE_URL is a Postgres database to keep records
  * in; without it, PICKLE_DATABASE is the SQLite file (default `data.sqlite`). PICKLE_API_TOKENS are
- * the accepted bearer tokens, and PICKLE_LOG=silent turns logging off.
+ * the accepted bearer tokens, or PICKLE_AUTH_ISSUER names an identity provider (see `authFor`), and
+ * PICKLE_LOG=silent turns logging off.
  */
-export function bindPorts(settings: Settings): Ports {
+export function bindPorts(settings: Settings): Adapters {
   const clock = systemClock();
   const silent = settings['PICKLE_LOG'] === 'silent';
+  const logger = jsonLogger(clock, silent ? () => undefined : (line) => process.stderr.write(line));
   return {
     store: storeFor(settings),
-    auth: tokenAuth(settings['PICKLE_API_TOKENS']),
-    logger: jsonLogger(clock, silent ? () => undefined : (line) => process.stderr.write(line)),
+    auth: authFor(settings, clock, logger),
+    logger,
     secrets: envSecrets(settings),
     clock,
     random: cryptoRandom(),

@@ -12,9 +12,9 @@ describe('profile identity', () => {
     expect(PROFILE).toEqual({ name: 'bun-service', version: '0.1.0', portContract: PORT_CONTRACT_VERSION });
   });
 
-  test('re-exports the store and auth adapters', () => {
+  test('re-exports the store and auth adapters', async () => {
     expect(typeof sqliteStore).toBe('function');
-    expect(tokenAuth('a=b').authenticate('Bearer b')).toEqual({ subject: 'a' });
+    expect(await tokenAuth('a=b').authenticate('Bearer b')).toEqual({ subject: 'a' });
   });
 });
 

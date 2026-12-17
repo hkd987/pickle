@@ -3,11 +3,12 @@ import { describe, expect, test } from 'bun:test';
 import { tokenAuth } from '../src/auth.ts';
 import { jsonLogger } from '../src/index.ts';
 import { sqliteStore } from '../src/store.ts';
+import { tested } from './store-contract.ts';
 
 describe('update', () => {
   // An update with no columns but the id returned true without looking, even for a missing record.
   test('with nothing to change, says whether the record exists', async () => {
-    const store = sqliteStore(':memory:');
+    const store = tested(sqliteStore(':memory:'));
     await store.migrate([{ name: 'carts', columns: [{ name: 'total', kind: 'integer', initial: 0 }] }]);
     const id = await store.insert('carts', { total: 5 });
     expect(await store.update('carts', id, {})).toBe(true);
@@ -19,11 +20,11 @@ describe('update', () => {
 
 describe('tokenAuth', () => {
   // The scheme was matched case-sensitively; RFC 9110 makes it case-insensitive.
-  test('accepts any case of the scheme but not of the token', () => {
+  test('accepts any case of the scheme but not of the token', async () => {
     const auth = tokenAuth('ops=s3cret');
-    expect(auth.authenticate('bearer s3cret')).toEqual({ subject: 'ops' });
-    expect(auth.authenticate('BEARER s3cret')).toEqual({ subject: 'ops' });
-    expect(auth.authenticate('Bearer S3CRET')).toBeUndefined();
+    expect(await auth.authenticate('bearer s3cret')).toEqual({ subject: 'ops' });
+    expect(await auth.authenticate('BEARER s3cret')).toEqual({ subject: 'ops' });
+    expect(await auth.authenticate('Bearer S3CRET')).toBeUndefined();
   });
 });
 

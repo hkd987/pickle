@@ -24,11 +24,11 @@ export function tokenAuth(setting: string | undefined): Auth {
     }
   }
   return {
-    authenticate(authorization: string | undefined): Principal | undefined {
+    authenticate(authorization: string | undefined): Promise<Principal | undefined> {
       // RFC 9110: the scheme name is case-insensitive; the token is not.
       const presented = /^bearer (\S+)$/iu.exec(authorization ?? '')?.[1];
       if (presented === undefined) {
-        return undefined;
+        return Promise.resolve(undefined);
       }
       const given = digest(presented);
       let found: Principal | undefined;
@@ -37,7 +37,7 @@ export function tokenAuth(setting: string | undefined): Auth {
           found = { subject: entry.subject };
         }
       }
-      return found;
+      return Promise.resolve(found);
     },
   };
 }

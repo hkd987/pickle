@@ -1,7 +1,8 @@
 // The entity store's contract, which every store adapter must pass: the SQLite store in
 // store.test.ts and the Postgres store in postgres.test.ts run it against their own storage.
 import { describe, expect, test } from 'bun:test';
-import type { EntityStore, TableSpec } from '@pickle/runtime';
+import type { EntityStore, Scope, Store, TableSpec } from '@pickle/runtime';
+import { ALL, scopedStore } from '@pickle/runtime';
 
 const carts: TableSpec = {
   name: 'carts',
@@ -15,6 +16,18 @@ const counters: TableSpec = { name: 'counters', columns: [{ name: 'value', kind:
 
 /** Opens a store on empty storage and migrates it with the tables given. */
 export type OpenStore = (tables: readonly TableSpec[]) => Promise<EntityStore>;
+
+/** A store as the tests use it: generated code's view in one scope, with the port's migrate and close. */
+export interface Tested extends Store {
+  readonly port: EntityStore;
+  migrate(tables: readonly TableSpec[]): Promise<void>;
+  close(): Promise<void>;
+}
+
+/** The store in `scope`, scope `all` unless another is given. */
+export function tested(port: EntityStore, scope: Scope = ALL): Tested {
+  return { ...scopedStore(port, scope), port, migrate: (tables) => port.migrate(tables), close: () => port.close() };
+}
 
 export async function failure(work: Promise<unknown>): Promise<Error> {
   try {
@@ -47,8 +60,8 @@ function ticks(): Promise<void> {
 }
 
 export function storeContract(open: OpenStore): void {
-  async function withStore(run: (store: EntityStore) => Promise<void>, tables: readonly TableSpec[] = [carts]): Promise<void> {
-    const store = await open(tables);
+  async function withStore(run: (store: Tested) => Promise<void>, tables: readonly TableSpec[] = [carts]): Promise<void> {
+    const store = tested(await open(tables));
     try {
       await run(store);
     } finally {
@@ -158,7 +171,7 @@ export function storeContract(open: OpenStore): void {
       }));
 
     test('refuses a bad column name', async () => {
-      const store = await open([carts]);
+      const store = tested(await open([carts]));
       try {
         expect((await failure(store.find('carts', { 'total; --': 1 }, 10))).message).toContain('Not a valid table or column name');
       } finally {
@@ -325,7 +338,7 @@ export function storeContract(open: OpenStore): void {
 
   describe('transaction', () => {
     test('commits every write and returns the work result', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const result = await store.transaction(async (tx) => {
         const id = await tx.insert('counters', { value: 1 });
         await tx.update('counters', id, { value: 2 });
@@ -337,7 +350,7 @@ export function storeContract(open: OpenStore): void {
     });
 
     test('rolls back every write when the work throws, and rethrows the same error', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const existing = await store.insert('counters', { value: 10 });
       const boom = new Error('rule broken');
       const thrown = await failure(
@@ -353,7 +366,7 @@ export function storeContract(open: OpenStore): void {
     });
 
     test('rolls back when a write inside it fails', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const thrown = await failure(
         store.transaction(async (tx) => {
           await tx.insert('counters', { value: 1 });
@@ -366,7 +379,7 @@ export function storeContract(open: OpenStore): void {
     });
 
     test('transactions do not interleave, and plain calls wait for the open transaction', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const order: string[] = [];
       const g = gate();
       const first = store.transaction(async (tx) => {
@@ -393,7 +406,7 @@ export function storeContract(open: OpenStore): void {
     });
 
     test('a concurrent read-modify-write in transactions loses no update', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const id = await store.insert('counters', { value: 0 });
       const bump = () =>
         store.transaction(async (tx) => {
@@ -407,7 +420,7 @@ export function storeContract(open: OpenStore): void {
     });
 
     test('a failed call does not block the calls queued after it', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const failed = store.transaction(() => Promise.reject(new Error('first fails')));
       const bad = store.get('not a name', 1);
       const next = store.insert('counters', { value: 5 });
@@ -421,7 +434,7 @@ export function storeContract(open: OpenStore): void {
 
   describe('close', () => {
     test('waits for an open transaction, then refuses further calls', async () => {
-      const store = await open([counters]);
+      const store = tested(await open([counters]));
       const g = gate();
       const work = store.transaction(async (tx) => {
         await g.opened;
@@ -433,6 +446,141 @@ export function storeContract(open: OpenStore): void {
       expect(await work).toBe(1);
       await closed;
       expect(await failure(store.get('counters', 1))).toBeInstanceOf(Error);
+    });
+  });
+
+  describe('owned tables', () => {
+    const todos: TableSpec = { name: 'todos', owned: true, columns: [{ name: 'title', kind: 'text', initial: '' }] };
+    const alice: Scope = { kind: 'owner', subject: 'alice' };
+    const bob: Scope = { kind: 'owner', subject: 'bob' };
+    const nobody: Scope = { kind: 'none' };
+
+    /** A store with alice's two todos and bob's one, and each of them as the store sees them. */
+    async function owners(): Promise<{ readonly port: EntityStore; readonly as: (scope: Scope) => Tested; readonly ids: { readonly a1: number; readonly a2: number; readonly b1: number } }> {
+      const port = await open([todos, counters]);
+      const as = (scope: Scope): Tested => tested(port, scope);
+      const a1 = await as(alice).insert('todos', { title: 'milk' });
+      const b1 = await as(bob).insert('todos', { title: 'eggs' });
+      const a2 = await as(alice).insert('todos', { title: 'bread' });
+      return { port, as, ids: { a1, a2, b1 } };
+    }
+
+    test('an owner sees only their own records, and rows never show the owner', async () => {
+      const { port, as, ids } = await owners();
+      expect(await as(alice).list('todos', 10)).toEqual([
+        { id: ids.a1, title: 'milk' },
+        { id: ids.a2, title: 'bread' },
+      ]);
+      expect(await as(bob).list('todos', 10)).toEqual([{ id: ids.b1, title: 'eggs' }]);
+      expect(await as(alice).get('todos', ids.a1)).toEqual({ id: ids.a1, title: 'milk' });
+      expect(await as(alice).find('todos', { title: 'eggs' }, 10)).toEqual([]);
+      expect(await as(bob).find('todos', {}, 10)).toEqual([{ id: ids.b1, title: 'eggs' }]);
+      expect(await as(alice).list('todos', 10, ids.a1)).toEqual([{ id: ids.a2, title: 'bread' }]);
+      await port.close();
+    });
+
+    test("another owner's record is as if it did not exist: get, update and remove find nothing", async () => {
+      const { port, as, ids } = await owners();
+      expect(await as(alice).get('todos', ids.b1)).toBeUndefined();
+      expect(await as(alice).update('todos', ids.b1, { title: 'taken' })).toBe(false);
+      expect(await as(alice).update('todos', ids.b1, {})).toBe(false);
+      expect(await as(alice).remove('todos', ids.b1)).toBe(false);
+      expect(await as(bob).get('todos', ids.b1)).toEqual({ id: ids.b1, title: 'eggs' });
+      await port.close();
+    });
+
+    test('nobody sees no owned record and cannot create one, while unowned tables are the same for everyone', async () => {
+      const { port, as, ids } = await owners();
+      expect(await as(nobody).list('todos', 10)).toEqual([]);
+      expect(await as(nobody).get('todos', ids.a1)).toBeUndefined();
+      expect(await as(nobody).find('todos', { title: 'milk' }, 10)).toEqual([]);
+      expect(await as(nobody).update('todos', ids.a1, { title: 'x' })).toBe(false);
+      expect(await as(nobody).remove('todos', ids.a1)).toBe(false);
+      expect((await failure(as(nobody).insert('todos', { title: 'x' }))).message).toContain('no single owner');
+      const id = await as(nobody).insert('counters', { value: 3 });
+      expect(await as(alice).get('counters', id)).toEqual({ id, value: 3 });
+      expect(await as(bob).list('counters', 10)).toEqual([{ id, value: 3 }]);
+      expect(await as(alice).get('todos', ids.a1)).toEqual({ id: ids.a1, title: 'milk' });
+      await port.close();
+    });
+
+    test('scope all sees every record, but cannot create an owned one, which would have no owner', async () => {
+      const { port, as, ids } = await owners();
+      expect((await as(ALL).list('todos', 10)).map((r) => r['id'])).toEqual([ids.a1, ids.b1, ids.a2]);
+      expect(await as(ALL).get('todos', ids.b1)).toEqual({ id: ids.b1, title: 'eggs' });
+      expect((await failure(as(ALL).insert('todos', {}))).message).toContain('no single owner');
+      await port.close();
+    });
+
+    test('owners lists who has records, sorted, and nothing for a table that is not owned', async () => {
+      const { port } = await owners();
+      expect(await port.transaction(ALL, (tx) => tx.owners('todos'))).toEqual(['alice', 'bob']);
+      expect(await port.transaction(ALL, (tx) => tx.owners('counters'))).toBeUndefined();
+      await port.close();
+    });
+
+    test('acting as each owner in turn in one transaction reads and writes as that owner, and a failure rolls back every part', async () => {
+      const { port, as, ids } = await owners();
+      const seen = await port.transaction(ALL, async (tx) => {
+        const each: unknown[] = [];
+        for (const subject of (await tx.owners('todos')) ?? []) {
+          await tx.actAs({ kind: 'owner', subject });
+          const mine = await tx.list('todos', 10);
+          await tx.insert('todos', { title: `${String(mine.length)} for ${subject}` });
+          each.push(mine.map((r) => r['id']));
+        }
+        return each;
+      });
+      expect(seen).toEqual([[ids.a1, ids.a2], [ids.b1]]);
+      expect((await as(alice).list('todos', 10)).map((r) => r['title'])).toEqual(['milk', 'bread', '2 for alice']);
+      expect((await as(bob).list('todos', 10)).map((r) => r['title'])).toEqual(['eggs', '1 for bob']);
+      const error = await failure(
+        port.transaction(alice, async (tx) => {
+          await tx.insert('todos', { title: 'lost' });
+          await tx.actAs(bob);
+          await tx.insert('todos', { title: 'lost too' });
+          throw new Error('stop');
+        }),
+      );
+      expect(error.message).toBe('stop');
+      expect(await as(ALL).find('todos', { title: 'lost' }, 10)).toEqual([]);
+      expect(await as(ALL).find('todos', { title: 'lost too' }, 10)).toEqual([]);
+      await port.close();
+    });
+
+    test('only the store sets the owner: values that name it are refused', async () => {
+      const { port, as, ids } = await owners();
+      expect((await failure(as(alice).insert('todos', { title: 'x', owner: 'bob' }))).message).toContain('set by the store');
+      expect((await failure(as(alice).update('todos', ids.a1, { owner: 'bob' }))).message).toContain('set by the store');
+      expect((await failure(as(ALL).find('todos', { owner: 'bob' }, 10))).message).toContain('set by the store');
+      expect(await as(bob).list('todos', 10)).toEqual([{ id: ids.b1, title: 'eggs' }]);
+      await port.close();
+    });
+
+    test('a table that is not owned may have a column named owner, and shows it', async () => {
+      const port = await open([{ name: 'pets', columns: [{ name: 'owner', kind: 'text', initial: '' }] }]);
+      const id = await tested(port, alice).insert('pets', { owner: 'carol' });
+      expect(await tested(port, bob).get('pets', id)).toEqual({ id, owner: 'carol' });
+      await port.close();
+    });
+
+    test('an owner scope needs a subject', async () => {
+      const port = await open([todos]);
+      expect((await failure(port.transaction({ kind: 'owner', subject: '' }, () => Promise.resolve()))).message).toBe('An owner scope needs a subject.');
+      expect((await failure(port.transaction(ALL, (tx) => tx.actAs({ kind: 'owner', subject: '' })))).message).toBe('An owner scope needs a subject.');
+      await port.close();
+    });
+
+    test('migrating again keeps every owner, and a record from before its table was owned belongs to nobody', async () => {
+      const port = await open([{ name: 'todos', columns: [{ name: 'title', kind: 'text', initial: '' }] }]);
+      const old = await tested(port).insert('todos', { title: 'before' });
+      await port.migrate([todos]);
+      const mine = await tested(port, alice).insert('todos', { title: 'after' });
+      await port.migrate([todos]);
+      expect(await tested(port, alice).list('todos', 10)).toEqual([{ id: mine, title: 'after' }]);
+      expect(await tested(port, ALL).get('todos', old)).toEqual({ id: old, title: 'before' });
+      expect(await port.transaction(ALL, (tx) => tx.owners('todos'))).toEqual(['alice']);
+      await port.close();
     });
   });
 }

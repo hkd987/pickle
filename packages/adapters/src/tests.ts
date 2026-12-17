@@ -50,10 +50,10 @@ function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly 
     ],
     newService: [
       '  newService: async () => {',
-      `    const ports = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
-      '    await ports.store.migrate(tables);',
-      '    const app = buildApp(routes(ports), ports);',
-      '    return { handle: (request) => app.handle(request), close: () => ports.store.close() };',
+      `    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
+      '    await adapters.store.migrate(tables);',
+      '    const app = buildApp(routes, adapters);',
+      '    return { handle: (request) => app.handle(request), close: () => adapters.store.close() };',
       '  },',
     ],
   };

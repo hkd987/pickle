@@ -3,8 +3,8 @@ import * as runtime from '../src/index.ts';
 import { isJsonValue } from '../src/index.ts';
 
 describe('package entry point', () => {
-  test('exports the port contract version 1', () => {
-    expect(runtime.PORT_CONTRACT_VERSION).toBe(1);
+  test('exports the port contract version 2', () => {
+    expect(runtime.PORT_CONTRACT_VERSION).toBe(2);
   });
 
   test('exports the pipeline, the entry point and the readers', () => {
