@@ -308,7 +308,7 @@ describe('templates for declared types', () => {
   });
 
   test('the logic prompt shows only the types the function works with, reached through T', () => {
-    const prompt = logicPrompt({ operation: fn('decode'), shape: reports, types: typesText(reports), rules: [{ rule: rule('decodes'), tree: tree('decodes', 'decode') }] });
+    const prompt = logicPrompt({ operation: fn('decode'), shape: reports, types: typesText(reports), rules: [{ rule: rule('decodes'), tree: tree('decodes', 'decode') }], helpers: [] });
     expect(prompt.user).toContain('export function decode(value: T.Json): T.Result<readonly T.Report[], string> {');
     // It used to say to write T.<name> for the module's "types and helpers", and bodies then called
     // the imported functions, which the prompt also calls helpers, as T.name.
@@ -320,13 +320,13 @@ describe('templates for declared types', () => {
     expect(prompt.user).toContain('- Return a value of type T.Result<readonly T.Report[], string>.');
     expect(prompt.user).toContain("- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof.");
     expect(prompt.user).toContain('- Build results with T.ok(value) and T.err(error).');
-    const plain = logicPrompt({ operation: fn('plain'), shape: reports, types: typesText(reports), rules: [{ rule: rule('plain'), tree: tree('plain', 'plain') }] });
+    const plain = logicPrompt({ operation: fn('plain'), shape: reports, types: typesText(reports), rules: [{ rule: rule('plain'), tree: tree('plain', 'plain') }], helpers: [] });
     expect(plain.user).not.toContain('types module');
     expect(plain.user).not.toContain('T.');
   });
 
   test('the rule-tree prompt names json, results and declared types in words', () => {
-    const prompt = ruleTreePrompt(rule('decodes'), reports);
+    const prompt = ruleTreePrompt({ rule: rule('decodes'), shape: reports });
     expect(prompt.user).toContain('    input.value (any JSON value): ');
     expect(prompt.user).toContain('    output (result<list of Report, text>): ');
     expect(prompt.user).toContain('    input.reports (list of Report): ');
@@ -473,7 +473,7 @@ describe('unions and types that contain themselves', () => {
     const hint = "- Tell a union's variants apart with a switch on its kind field, and handle every variant.";
     const prompt = (name: string): string => {
       const operation = shape.functions.find((f) => f.name === name);
-      return operation === undefined ? '' : logicPrompt({ operation, shape, types: typesText(shape), rules: [{ rule: rule(name), tree: tree(name, name) }] }).user;
+      return operation === undefined ? '' : logicPrompt({ operation, shape, types: typesText(shape), rules: [{ rule: rule(name), tree: tree(name, name) }], helpers: [] }).user;
     };
     expect(prompt('printType')).toContain(hint);
     expect(prompt('plain')).not.toContain(hint);

@@ -1,4 +1,4 @@
-import type { Callable, Feature, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
+import type { Callable, Feature, Helper, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
 import {
   bodyBlock,
   codeBlock,
@@ -33,6 +33,11 @@ function jsonReply(session: Session, reply: string): Result<Json, string> {
   return parsed.ok ? parsed : err(`The json block does not parse: ${parsed.error}`);
 }
 
+/** A prompt's task carries a repair only when there is one. */
+function repairOf(repair: Repair | undefined): { readonly repair?: Repair } {
+  return repair === undefined ? {} : { repair };
+}
+
 /** One rule's tree: from the cache when the rule is unchanged, otherwise from the model, checked against the shape. */
 export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<TreeUnit> {
   const { config, shape } = session.project;
@@ -49,7 +54,7 @@ export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<Tr
   }
   let repair: Repair | undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
-    const reply = await ask(session, 'rule-tree', rule.id, config.build.model, ruleTreePrompt(rule, shape, repair));
+    const reply = await ask(session, 'rule-tree', rule.id, config.build.model, ruleTreePrompt({ rule, shape, ...repairOf(repair) }));
     if (!reply.ok) {
       unit.problems.push(reply.error);
       return unit;
@@ -93,7 +98,7 @@ export function logicUnit(session: Session, callable: Callable, rules: readonly 
 }
 
 /** The functions a function may call, each with the rules that say what it does. */
-function helpersOf(session: Session, callable: Callable, trees: ReadonlyMap<string, RuleTree>): NonNullable<Parameters<typeof logicPrompt>[0]['helpers']> {
+function helpersOf(session: Session, callable: Callable, trees: ReadonlyMap<string, RuleTree>): readonly Helper[] {
   if (callable.kind !== 'function') {
     return [];
   }
@@ -119,7 +124,7 @@ export async function writeLogic(session: Session, unit: LogicUnit, trees: Reado
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.body ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesText(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees) }, repair);
+    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesText(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees), ...repairOf(repair) });
     const reply = await ask(session, 'logic', name, config.build.model, prompt);
     if (!reply.ok) {
       unit.generationError = reply.error;
@@ -170,7 +175,7 @@ export async function writeSteps(session: Session, unit: StepsUnit, api: string,
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.source ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ kind: config.kind, feature: unit.feature, contract: unit.contract, api }, repair));
+    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ kind: config.kind, feature: unit.feature, contract: unit.contract, api, ...repairOf(repair) }));
     if (!reply.ok) {
       unit.generationError = reply.error;
       return;

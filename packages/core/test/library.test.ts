@@ -357,7 +357,7 @@ describe('a library app', () => {
 
 describe('prompts for a library', () => {
   test('the rule-tree prompt lists functions and their result path', () => {
-    const prompt = ruleTreePrompt(rule('r'), library);
+    const prompt = ruleTreePrompt({ rule: rule('r'), shape: library });
     expect(prompt.system).toContain('which function of the library it constrains');
     expect(prompt.user).toContain("Functions and the field paths you may use (a function's result is the path output):");
     expect(prompt.user).toContain('- total (a function):\n    input.amounts (list of money): the amounts\n    input.light (Light: one of \'red\' | \'green\'): the light\n    output (money): the result');
@@ -405,6 +405,7 @@ describe('prompts for a library', () => {
       shape: library,
       types: '',
       rules: [{ rule: rule('words-split', { scenarios: [outline] }), tree: { rule: 'words-split', operation: 'words', assumes: [] } }],
+      helpers: [],
     });
     expect(prompt.user).toContain(
       ['     Scenario Outline: splitting', '       When "<name>" is split', '       Examples:', '         | name | words |', '         | a\\|b | a b |', '         |  |  |', '         | two\\nlines | x |'].join('\n'),
@@ -423,6 +424,7 @@ describe('prompts for a library', () => {
       shape: library,
       types: '',
       rules: [{ rule: rule('words-split', { scenarios: [scenario] }), tree: { rule: 'words-split', operation: 'words', assumes: [] } }],
+      helpers: [],
     });
     expect(prompt.user).toContain(['     Scenario: a long name', '       When this name is split', `         ${fence}`, '         first line', '', '           indented', `         ${fence}`].join('\n'));
   });
@@ -432,14 +434,14 @@ describe('prompts for a library', () => {
     expect(prompt.system).toContain('test a library only by calling its functions');
     expect(prompt.user).toContain("world.call('camelCase', [args.text(0)])");
     expect(prompt.user).toContain('never use world.request');
-    const service = stepsPrompt({ feature: NAMES_FEATURE, contract: '# x', api: '' });
+    const service = stepsPrompt({ kind: 'service', feature: NAMES_FEATURE, contract: '# x', api: '' });
     expect(service.system).toContain('public HTTP surface');
   });
 
   // Twice the model made a failing scenario pass by bending its steps: once by reshaping an
   // example's input, once by accepting a second reading of an expected value.
   test('the steps prompt asks for values used as written and one reading of each expectation', () => {
-    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ feature: NAMES_FEATURE, contract: '', api: '' })]) {
+    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ kind: 'service', feature: NAMES_FEATURE, contract: '', api: '' })]) {
       expect(prompt.user).toContain('never reshape an input, and never accept a second reading of an expected value');
       expect(prompt.user).toContain('Table cells and Scenario Outline values arrive already unescaped.');
     }
@@ -448,7 +450,7 @@ describe('prompts for a library', () => {
   // In two builds running, the first steps for a feature read item.name from a JSON object and
   // failed the type check, which spent a repair round each time.
   test("the steps prompt asks for a JSON object's keys to be read with brackets", () => {
-    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ feature: NAMES_FEATURE, contract: '', api: '' })]) {
+    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ kind: 'service', feature: NAMES_FEATURE, contract: '', api: '' })]) {
       expect(prompt.user).toContain("- Read a JSON object's keys with brackets, value['key']: the type checker rejects value.key on an index signature such as JsonFields.");
     }
   });

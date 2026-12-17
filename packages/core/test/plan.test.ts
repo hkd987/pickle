@@ -119,14 +119,14 @@ describe('gate reports', () => {
 
 describe('prompts', () => {
   test('the rule-tree prompt lists only real field paths and the tagged pattern', () => {
-    const prompt = ruleTreePrompt(proved, shape);
+    const prompt = ruleTreePrompt({ rule: proved, shape });
     expect(prompt.user).toContain('Pattern tag: bounds');
     expect(prompt.user).toContain("input.cart.total (money): the cart's total before");
     expect(prompt.user).toContain("input.cart.status (CartStatus: one of 'open' | 'paid' | 'cancelled')");
     expect(prompt.user).toContain('"pattern": {"kind": "bounds"');
     expect(prompt.user).not.toContain('Your previous answer');
-    expect(ruleTreePrompt(plain, shape).user).toContain('"pattern": null');
-    const repaired = ruleTreePrompt(proved, shape, { previous: '{"bad": true}', failures: ['pattern.on is wrong'] });
+    expect(ruleTreePrompt({ rule: plain, shape }).user).toContain('"pattern": null');
+    const repaired = ruleTreePrompt({ rule: proved, shape, repair: { previous: '{"bad": true}', failures: ['pattern.on is wrong'] } });
     expect(repaired.user).toContain('Your previous answer failed the checks');
     expect(repaired.user).toContain('- pattern.on is wrong');
   });
@@ -137,13 +137,13 @@ describe('prompts', () => {
     if (op === undefined || tree === undefined) {
       throw new Error('fixture');
     }
-    const prompt = logicPrompt({ operation: op, shape, types: typesText(shape), rules: [{ rule: proved, tree }] });
+    const prompt = logicPrompt({ operation: op, shape, types: typesText(shape), rules: [{ rule: proved, tree }], helpers: [] });
     expect(prompt.user).toContain('export function applyCoupon(input: ApplyCouponInput): ApplyCouponOutput {');
     expect(prompt.user).toContain('1. discount-never-negative: A discount never makes the cart total negative and never raises it');
     expect(prompt.user).toContain("Checked as: For any call to apply coupon where the cart's total before is at least 0.00");
     expect(prompt.user).toContain('exactly these fields: total');
     expect(prompt.user).toContain('export type ApplyCouponInput');
-    expect(logicPrompt({ operation: op, shape, types: '', rules: [] }, { previous: 'return 1;', failures: ['line 1: bad'] }).user).toContain('Your previous body failed');
+    expect(logicPrompt({ operation: op, shape, types: '', rules: [], helpers: [], repair: { previous: 'return 1;', failures: ['line 1: bad'] } }).user).toContain('Your previous body failed');
   });
 
   test('the steps prompt shows the feature and the surface, never the logic', () => {
@@ -151,11 +151,11 @@ describe('prompts', () => {
     if (feature === undefined) {
       throw new Error('fixture');
     }
-    const prompt = stepsPrompt({ feature, contract: '# surface', api: 'export interface World {}' });
+    const prompt = stepsPrompt({ kind: 'service', feature, contract: '# surface', api: 'export interface World {}' });
     expect(prompt.user).toContain('Feature: Cart discounts');
     expect(prompt.user).toContain('# surface');
     expect(prompt.user).toContain('export interface World {}');
     expect(prompt.user).not.toContain('applyCoupon(input');
-    expect(stepsPrompt({ feature, contract: '', api: '' }, { previous: 'x', failures: ['undefined step'] }).user).toContain('Your previous module failed');
+    expect(stepsPrompt({ kind: 'service', feature, contract: '', api: '', repair: { previous: 'x', failures: ['undefined step'] } }).user).toContain('Your previous module failed');
   });
 });
