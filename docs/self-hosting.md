@@ -360,8 +360,8 @@ Three features specify how pickle reads the whole shape file:
 
 Together they have 18 rules and 99 scenario runs. Pickle builds 4 functions from them: `readMachine`,
 `readOperation`, `readShape` and `shapeUnits`. `shape.ts` keeps only the finders over a read shape,
-such as `findEntity` and `callables`, until step 3e builds those too. `shape-types.ts` is deleted, because nothing hand-written
-reads the shape file any more.
+such as `findEntity` and `callables`, until step 3e builds those too. `shape-types.ts` is deleted,
+because nothing hand-written reads the shape file any more.
 
 Before the spec was written, the readers became pure:
 - `readMachine`, `readOperation` and `readShape` return what they read with their problems;

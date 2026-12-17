@@ -1,5 +1,11 @@
-import type { Entity, Feature, JsonObject, Machine, Operation, ParsedFeature, RuleTree, Shape, SpecReading, SpecRule, Wording } from '../src/index.ts';
-import { readShape, readSpec, technologyWords, wordingTexts } from '../src/index.ts';
+import type { Entity, Feature, Json, JsonObject, Machine, Operation, ParsedFeature, RuleTree, Shape, SpecReading, SpecRule, Wording } from '../src/index.ts';
+import { isJsonArray, libraryContractJson, readShape, readSpec, technologyWords, wordingTexts } from '../src/index.ts';
+
+/** The declared types a library's contract lists, if it lists any. */
+export function contractTypes(name: string, shape: Shape): Json | undefined {
+  const contract = libraryContractJson(name, shape);
+  return typeof contract === 'object' && contract !== null && !isJsonArray(contract) ? contract['types'] : undefined;
+}
 
 /** Leadline's wording of a text, for tests (core tests may not import Leadline). */
 export function wording(text: string): Wording {

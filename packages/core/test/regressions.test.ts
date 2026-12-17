@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
-import { specOf } from './fixtures.ts';
-import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, signatureFields, technologyWords } from '../src/index.ts';
+import { shapeOf, specOf } from './fixtures.ts';
+import { bodyBlock, canonicalJson, contractMarkdown, PATHS, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
   // outputFields used to give every field of the entity with a changed name, while signatureFields
@@ -88,5 +88,18 @@ describe('regressions', () => {
     const rule = { name: 'Totals  are kept ', line: 3, tags: [], description: '', scenarios: [] };
     const feature = { file: 'features/a.feature', source: '', name: 'A', tags: [], background: [], rules: [rule], scenarios: [] };
     expect(specOf([feature]).rules.map((r) => [r.id, r.text])).toEqual([['totals-are-kept', 'Totals are kept']]);
+  });
+
+  // The contract named an operation's record in its reply by lowering the entity's first letter,
+  // but the route names it in camel case, so for an entity such as HTTPServer the contract
+  // promised "hTTPServer" and the service replied with "httpServer".
+  test("the contract names an operation's record in its reply as the route does", () => {
+    const shape = shapeOf({
+      entities: { HTTPServer: { port: 'int' } },
+      operations: { restart: { on: 'HTTPServer', input: {}, changes: ['port'] } },
+    });
+    const route = routeFiles(shape).get(PATHS.entityRoutes('HTTPServer')) ?? '';
+    expect(route).toContain('return reply(200, { httpServer: updated });');
+    expect(contractMarkdown('servers', shape)).toContain('Reply: 200 with {"httpServer": the updated HTTPServer}');
   });
 });

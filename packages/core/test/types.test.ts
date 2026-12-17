@@ -11,7 +11,6 @@ import {
   generateApp,
   kebabCase,
   kindProblems,
-  libraryContractJson,
   libraryContractMarkdown,
   logicPrompt,
   operationReads,
@@ -24,7 +23,7 @@ import {
   typeText,
   valueTypesFile,
 } from '../src/index.ts';
-import { PILOT_SHAPE, shapeOf } from './fixtures.ts';
+import { contractTypes, PILOT_SHAPE, shapeOf } from './fixtures.ts';
 
 /** A library with every kind of declared type: enums, records with optional and nested fields, json and results. */
 const REPORTS = {
@@ -287,7 +286,7 @@ describe('templates for declared types', () => {
         '- `Step` is an object {"keyword": text, "line": int}.',
       ].join('\n'),
     );
-    expect(libraryContractJson('reports', reports)['types']).toEqual([
+    expect(contractTypes('reports', reports)).toEqual([
       {
         name: 'Report',
         fields: [
@@ -305,7 +304,7 @@ describe('templates for declared types', () => {
     ]);
     const plain = shapeOf({ functions: { f: { input: { x: 'text' }, output: 'text' } } });
     expect(libraryContractMarkdown('plain', plain)).not.toContain('## Types');
-    expect(libraryContractJson('plain', plain)['types']).toBeUndefined();
+    expect(contractTypes('plain', plain)).toBeUndefined();
   });
 
   test('the logic prompt shows only the types the function works with, reached through T', () => {
@@ -444,7 +443,7 @@ describe('unions and types that contain themselves', () => {
     expect(libraryContractMarkdown('types', shape)).toContain(
       '- `Type` is an object whose "kind" says which of these it is: {"kind": "scalar", "scalar": Scalar} or {"kind": "list", "of": Type} or {"kind": "result", "value": Type, "error": Type} or {"kind": "named", "name": text, "note"?: text} or {"kind": "json"} or {"kind": "round-trip", "fields": list of Field}. A field marked ? may be left out.',
     );
-    expect(libraryContractJson('types', shape)['types']).toContainEqual({
+    expect(contractTypes('types', shape)).toContainEqual({
       name: 'Type',
       variants: [
         { kind: 'scalar', fields: [{ name: 'scalar', type: 'Scalar', optional: false }] },
@@ -552,8 +551,8 @@ describe('a union whose variants are declared records', () => {
       "  Callable: { kind: 'union', variants: { 'operation': { kind: 'object', fields: { name: { kind: 'text' }, on: { kind: 'text' } }, optional: ['on'] }, 'function': { kind: 'object', fields: { name: { kind: 'text' }, uses: { kind: 'list', of: { kind: 'text' } } } } } },",
     );
     expect(libraryContractMarkdown('callables', shape)).toContain('- `Operation` is an object {"kind": "operation", "name": text, "on"?: text}. A field marked ? may be left out.');
-    expect(libraryContractJson('callables', shape)['types']).toContainEqual({ name: 'Fn', kind: 'function', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'list of text', optional: false }] });
-    expect(libraryContractJson('callables', shape)['types']).toContainEqual({
+    expect(contractTypes('callables', shape)).toContainEqual({ name: 'Fn', kind: 'function', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'list of text', optional: false }] });
+    expect(contractTypes('callables', shape)).toContainEqual({
       name: 'Callable',
       variants: [
         { kind: 'operation', record: 'Operation', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'on', type: 'text', optional: true }] },
