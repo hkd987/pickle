@@ -1,0 +1,8 @@
+{
+  "body": "return { message: \"Hello, \" + input.name + \"!\" };",
+  "key": "ff7a4a0c72528f3e72998b847d730fa5084e14d0d3170c5df92fad7014844fbb",
+  "operation": "greet",
+  "rules": [
+    "greeting-names-the-visitor"
+  ]
+}

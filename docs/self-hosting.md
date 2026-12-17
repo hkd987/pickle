@@ -1169,6 +1169,22 @@ How it was verified:
 5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 
+### After rung 3: a service with no entities
+
+`examples/hello`, a service with one operation and no entity, failed its first build: its codec
+imported `Row`, which only entities use, and the type check refused the unused import. The
+hand-written module had always written that import, and a scenario carried over from it, of a service
+with one operation and no entity, expected it, so the scenario pinned the bug. The `codec-file` rule
+now imports the runtime types its body uses, as it already did for every other import, and that
+scenario expects `JsonValue` alone. The dev build took 3 model calls, for $0.22. The rebuilt
+`codecFile` agreed with the old one on 20,000 random shapes, once the old one's import line was
+corrected.
+
+Two checks keep this class of bug out:
+- A core test builds an app for each of eleven kinds of shape, from a lone operation to a library with
+  a union, and fails if a generated file imports a name it never uses. It found only this one.
+- An e2e test builds `examples/hello` from its cache with no model, and calls the service.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

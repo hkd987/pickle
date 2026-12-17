@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Body, GeneratedFile, RuleTree } from '../src/index.ts';
+import type { AppKind, Body, GeneratedFile, JsonObject, RuleTree } from '../src/index.ts';
 import {
   architectureFile,
   contractJson,
@@ -15,7 +15,7 @@ import {
   seedOf,
   tsconfigFile,
 } from '../src/index.ts';
-import { findOperation, pilot, RICH_SHAPE, shapeOf } from './fixtures.ts';
+import { findOperation, pilot, PILOT_SHAPE, RICH_SHAPE, shapeOf } from './fixtures.ts';
 
 const { shape, features, trees: treeMap, rules } = pilot();
 const trees = [...treeMap.values()];
@@ -198,5 +198,38 @@ describe('the rich shape', () => {
     expect(featureSlug('features/cart/discounts.feature')).toBe('cart-discounts');
     expect(filePath({ kind: 'feature', file: 'features/cart/discounts.feature' })).toBe('features/cart/discounts.feature');
     expect(filePath({ kind: 'steps', feature: 'features/cart/discounts.feature' })).toBe('test/steps/cart-discounts.steps.ts');
+  });
+});
+
+/** Shapes of every kind a project can have, so that each template meets each of its branches. */
+const KINDS_OF_SHAPE: readonly (readonly [string, AppKind, JsonObject])[] = [
+  ['the pilot', 'service', PILOT_SHAPE],
+  ['the rich shape', 'service', RICH_SHAPE],
+  ['one operation on no entity, needing no sign-in', 'service', { operations: { greet: { input: { name: 'text' }, output: { message: 'text' } } }, public: ['greet'] }],
+  ['one operation with no input', 'service', { operations: { ping: { output: { ok: 'bool' } } } }],
+  ['one entity and nothing else', 'service', { entities: { Note: { title: 'text' } } }],
+  ['an entity needing no sign-in', 'service', { entities: { Note: { title: 'text' } }, public: ['Note'] }],
+  ['an entity with a machine and no operations', 'service', { machines: { S: { states: ['a', 'b'], transitions: ['a -> b'] } }, entities: { Task: { status: 'S', title: 'text' } } }],
+  ['an operation on an entity with only an output', 'service', { entities: { Note: { title: 'text' } }, operations: { peek: { on: 'Note', output: { size: 'int' } } } }],
+  ['a library of one function', 'library', { functions: { double: { input: { n: 'int' }, output: 'int' } } }],
+  ['a library with an enum, a record and a union', 'library', { functions: { area: { input: { s: 'Shape' }, output: 'int' }, name: { input: { c: 'Color' }, output: 'text', internal: true } }, types: { Color: ['red', 'green'], Square: { side: 'int' }, Shape: { union: { square: 'Square', dot: {} } } } }],
+  ['a library with json, lists and results', 'library', { functions: { parse: { input: { text: 'text' }, output: 'result<json, text>' }, keys: { input: { value: 'json' }, output: 'text[]' } } }],
+];
+
+/** The names a file imports by name, on lines of the form import { a, b } from '...'; and import type { ... }. */
+const NAMED_IMPORT = /^import (?:type )?\{ ([^}]*) \} from '[^']*';$/gmu;
+
+/** The names a file imports by name and never uses outside its import lines. */
+function unusedImports(text: string): string[] {
+  const rest = text.replace(NAMED_IMPORT, '');
+  const names = [...text.matchAll(NAMED_IMPORT)].flatMap((match) => (match[1] ?? '').split(',').map((name) => name.trim().split(/\s+as\s+/u).at(-1) ?? ''));
+  return names.filter((name) => name !== '' && !new RegExp(`\\b${name}\\b`, 'u').test(rest));
+}
+
+describe('every kind of shape', () => {
+  test.each(KINDS_OF_SHAPE)('%s: each generated file uses every name it imports', (_label, kind, shape) => {
+    const files = generateApp({ name: 'kinds', kind, version: '0', shape: shapeOf(shape), features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10 });
+    const unused = files.filter((file) => file.path.endsWith('.ts')).flatMap((file) => unusedImports(file.content).map((name) => `${file.path}: ${name}`));
+    expect(unused).toEqual([]);
   });
 });

@@ -4,6 +4,15 @@ import { shapeOf, specOf } from './fixtures.ts';
 import { bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
+  // The codec of a service with no entities used to import Row, which only entities use, so the
+  // build's type check failed on examples/hello with "'Row' is declared but never used".
+  test('the codec of a service with no entities imports no Row', () => {
+    const shape = shapeOf({ operations: { greet: { input: { name: 'text' }, output: { message: 'text' } } }, public: ['greet'] });
+    expect(codecFile(shape, []).split('\n').filter((line) => line.startsWith('import type') && line.includes('@pickle/runtime'))).toEqual([
+      "import type { JsonValue } from '@pickle/runtime';",
+    ]);
+  });
+
   // outputFields used to give every field of the entity with a changed name, while signatureFields
   // gave the first, so the two disagreed on an entity that repeats a field name.
   test('outputFields and signatureFields take the first entity field with a changed name', () => {

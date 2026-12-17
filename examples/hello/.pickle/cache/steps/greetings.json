@@ -1,0 +1,5 @@
+{
+  "feature": "features/greetings.feature",
+  "key": "418e48950f707a360436e8dec6caa20b514562261f4ba07e765387ac72d0929e",
+  "source": "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'a visitor named {string} asks for a greeting',\n    run: async (world, args) => {\n      await world.requestAnonymously('POST', '/operations/greet', { name: args.text(0) });\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the message is {string}',\n    run: async (world, args) => {\n      const reply = world.last();\n      world.expectStatus(reply, 200);\n      world.expectEqual(world.text(reply.body, 'message'), args.text(0), 'message');\n    },\n  },\n];\n"
+}

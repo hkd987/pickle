@@ -21,9 +21,13 @@ commit build the same app byte for byte.
 ```sh
 bun tools/fetch-deps.ts        # pinned source dependencies (Leadline) into .deps/
 bun install
-bun run pickle build --release --dir examples/pilot   # rebuild the pilot from its cache, no model
-bun examples/pilot/.pickle/build/app/src/main.ts serve --port 8080
+bun run pickle build --release --dir examples/hello   # rebuild hello from its cache, no model
+bun examples/hello/.pickle/build/app/src/main.ts serve --port 8080
+curl -X POST localhost:8080/operations/greet -H 'content-type: application/json' -d '{"name":"Ada"}'
 ```
+
+`examples/hello` is the smallest service: one operation that needs no sign-in, and one rule.
+`examples/pilot` adds an entity, a state machine, money and a proved rule.
 
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:

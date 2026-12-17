@@ -1,0 +1,11 @@
+{
+  "key": "44b200180ba3c2ce9c86e25f98b9387094330eca6e54431e12efb729bb32fc47",
+  "restated": "For any call to greet, the rule's scenarios must pass.",
+  "rule": "greeting-names-the-visitor",
+  "text": "A greeting is \"Hello, \", the visitor's name and \"!\"",
+  "tree": {
+    "assumes": [],
+    "operation": "greet",
+    "rule": "greeting-names-the-visitor"
+  }
+}

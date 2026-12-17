@@ -1,0 +1,9 @@
+# The smallest service pickle builds: one operation that needs no sign-in, and one rule.
+operations:
+  greet:
+    input:
+      name: text
+    output:
+      message: text
+
+public: [greet]
