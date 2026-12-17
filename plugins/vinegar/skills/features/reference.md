@@ -67,6 +67,8 @@ A build can also report:
   one rule about a function, allow no value of some field, such as at least 1 and at most 0. A
   service would refuse every request. The usual cause is a refusal written as an `Assumes:` line:
   write the refused request as a scenario instead, and keep `Assumes:` for what every request meets.
+- `rule-not-understood`, an error: the model's reading of the rule could not be checked, and the
+  message says why. Most often the rule does not name what it is about: open it with its subject.
 - **question about rule ...**: the model found the rule unclear. Make the rule exact. When the
   question says the rule's `@pattern:` cannot express it, such as a bound that is a sum or a
   quotient, remove the tag and keep the rule's scenarios: a pattern does no arithmetic.

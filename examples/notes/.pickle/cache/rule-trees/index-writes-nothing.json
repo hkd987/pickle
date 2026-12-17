@@ -1,0 +1,11 @@
+{
+  "key": "9794324b5b0797a86d7ccbaecb9b547436c15228c5ff06e4f784a6c90f236abd",
+  "restated": "For any call to index notes, the rule's scenarios must pass.",
+  "rule": "index-writes-nothing",
+  "text": "Indexing a folder writes no file",
+  "tree": {
+    "assumes": [],
+    "operation": "indexNotes",
+    "rule": "index-writes-nothing"
+  }
+}

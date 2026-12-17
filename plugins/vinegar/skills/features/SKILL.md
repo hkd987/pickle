@@ -207,6 +207,29 @@ In a library, each rule is about one function, and scenarios call functions dire
 steps see only the functions its rules are about. A feature with a scenario outside its rules sees
 every function, at the cost of that scenario's warning.
 
+A workflow's scenarios run it on fake ports. Say in Given steps what each port answers, run the
+workflow in a When step, and check in Then steps what it gave and what it asked of its ports:
+
+```gherkin
+Feature: Indexing a folder of notes
+
+  @id:index-lists-notes
+  Rule: The index of a folder holds a note for each name the folder lists that ends in ".md"
+
+    Scenario: indexing a folder
+      Given the folder "notes" lists "b.md", "photo.png"
+      And reading "notes/b.md" answers:
+        """
+        # Bananas
+        """
+      When the folder "notes" is indexed
+      Then the index holds "notes/b.md", titled "Bananas"
+      And the files read are "notes/b.md"
+```
+
+A method that may answer nothing answers nothing until a step says otherwise, so a scenario can show
+a file that is gone by not giving it an answer.
+
 ## What only a build can tell
 
 `pickle check` cannot tell which operation or function a rule is about: the model decides that in a

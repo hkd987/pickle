@@ -1,0 +1,40 @@
+# A notes library. Its pure functions read a note's title and tags from its text; its workflows
+# reach a folder of Markdown notes only through the files port, which the code that imports the
+# library provides: real files in an app, fakes in the scenarios.
+ports:
+  files:
+    # The names of the files in a folder, in any order.
+    list:
+      input: { dir: text }
+      output: text[]
+    # A file's text; nothing when there is no such file.
+    readText:
+      input: { path: text }
+      output?: text
+    # Writes a file's text, replacing what it held.
+    writeText:
+      input: { path: text, content: text }
+
+functions:
+  noteTitle:
+    input: { path: text, text: text }
+    output: text
+  noteTags:
+    input: { text: text }
+    output: text[]
+  indexNotes:
+    input: { dir: text }
+    output: Note[]
+    uses: [noteTitle, noteTags]
+    ports: [files]
+  writeIndex:
+    input: { dir: text }
+    output: int
+    uses: [indexNotes]
+    ports: [files]
+
+types:
+  Note:
+    path: text
+    title: text
+    tags: text[]

@@ -30,7 +30,9 @@ curl -X POST localhost:8080/operations/greet -H 'content-type: application/json'
 `examples/pilot` adds an entity, a state machine, money and a proved rule. `examples/todo` is a
 todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set, with two cron jobs
 and a queue job. Its four feature files share one shape file, and
-[its README](examples/todo/README.md) shows how they connect.
+[its README](examples/todo/README.md) shows how they connect. `examples/notes` is a library: pure
+functions read a note's title and tags, and workflows index a folder of notes through a `files`
+port that the importing app provides. [Its README](examples/notes/README.md) shows how.
 
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.

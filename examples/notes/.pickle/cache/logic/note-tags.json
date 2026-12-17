@@ -1,0 +1,8 @@
+{
+  "body": "const seen = new Set<string>();\nconst result: string[] = [];\nconst words = text.split(/\\s+/);\nfor (const word of words) {\n  const m = /^#([A-Za-z0-9-]+)/.exec(word);\n  if (m === null) {\n    continue;\n  }\n  const raw = m[1];\n  if (typeof raw !== \"string\") {\n    continue;\n  }\n  const tag = raw.toLowerCase();\n  if (!seen.has(tag)) {\n    seen.add(tag);\n    result.push(tag);\n  }\n}\nreturn result;",
+  "key": "8d001061b83a54cd629ecd72e9cb6370fda4fc52b5b39363bedf4333aed4b3c2",
+  "operation": "noteTags",
+  "rules": [
+    "tags-in-order"
+  ]
+}

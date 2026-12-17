@@ -119,7 +119,8 @@ Feature: Greetings
 
 ## 5. Check, build, commit
 
-1. `bun run pickle check --dir <project>` until it says `check passed`.
+1. `bun run pickle check --dir <project>` until it says `check passed`. A problem with pickle.json
+   or a missing file is in [reference.md](reference.md).
 2. `bun run pickle build --dir <project>` until it says `build verified`. Read each rule's
    `read as:` line. See the `build` skill.
 3. Commit the project with its `.pickle/cache`, but not `.pickle/build`.

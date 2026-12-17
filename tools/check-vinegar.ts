@@ -6,7 +6,7 @@
 //   <port> block is a project's own adapter module, type-checked against the runtime's ports;
 // - every route a skill names is one pickle writes for that skill's example shapes;
 // - the reserved and technology word lists, and every problem code in a reference table, are
-//   pickle's own;
+//   pickle's own, and every problem code pickle reports is in a reference;
 // - `claude plugin validate --strict`, when the claude command is installed.
 import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
@@ -227,8 +227,28 @@ async function checkLists(): Promise<void> {
   for (const word of reservedList.filter((w) => !isReservedName(w))) fail(reserved, `"${word}" is not reserved`);
 }
 
+/**
+ * Every problem code pickle reports: the codes of the problems in spec/pickle's scenarios, and the
+ * codes the hand-written compiler raises. The build summary's scenarios are left out: they print
+ * made-up problems, such as one with the code "e".
+ */
+async function reportedCodes(): Promise<Set<string>> {
+  const codes = new Set<string>();
+  for (const file of await files(join(REPO, 'spec', 'pickle', 'features'), '.feature')) {
+    if (file.endsWith('build-summary.feature')) continue;
+    for (const m of (await readFile(file, 'utf8')).matchAll(/"severity": "(?:error|warning)", "code": "([a-z][a-z-]*)"/gu)) codes.add(m[1] ?? '');
+  }
+  for (const dir of ['packages/compiler/src', 'packages/adapters/src', 'packages/cli/src']) {
+    for (const file of await files(join(REPO, dir), '.ts')) {
+      for (const m of (await readFile(file, 'utf8')).matchAll(/(?:fail\(|code: )'([a-z][a-z-]*)'/gu)) codes.add(m[1] ?? '');
+    }
+  }
+  return codes;
+}
+
 async function checkCodes(): Promise<void> {
   const source = (await Promise.all(SOURCES.map(async (dir) => Promise.all((await files(dir, '.ts')).map(async (f) => readFile(f, 'utf8')))))).flat().join('\n');
+  const documented = new Set<string>();
   for (const file of await files(PLUGIN, 'reference.md')) {
     const body = await readFile(file, 'utf8');
     for (const m of body.matchAll(/^\| `([a-z][a-z-]*)`/gmu)) {
@@ -236,7 +256,10 @@ async function checkCodes(): Promise<void> {
       counted.codes++;
       if (!['\'', '"', '`'].some((q) => source.includes(`${q}${code}${q}`))) fail(file, `problem code "${code}" is not one pickle has`);
     }
+    for (const m of body.matchAll(/`([a-z][a-z-]*)`/gu)) documented.add(m[1] ?? '');
   }
+  const missing = [...(await reportedCodes())].filter((code) => !documented.has(code)).sort();
+  if (missing.length > 0) fail(PLUGIN, `pickle reports problem codes no reference.md explains, so an agent meets them blind: ${missing.join(', ')}. Add each to the reference of the skill whose files it is about.`);
 }
 
 async function checkLinksAndExamples(): Promise<void> {

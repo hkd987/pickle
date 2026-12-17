@@ -284,9 +284,51 @@ types:
 - A type may contain itself, as long as it has a finite value: every cycle must pass through an
   optional field, a list, or a union with a variant that leaves it.
 
+## A library that reaches the outside world
+
+A library's functions are pure. To read or write anything outside it, a library declares **ports**,
+and a function that lists ports is a **workflow**. The code that imports the library provides each
+port: real files or a real service in an app, and fakes in the scenarios.
+
+```yaml shape library
+ports:
+  files:
+    list:
+      input: { dir: text }
+      output: text[]
+    readText:
+      input: { path: text }
+      output?: text
+    writeText:
+      input: { path: text, content: text }
+
+functions:
+  noteTitle:
+    input: { path: text, text: text }
+    output: text
+  indexNotes:
+    input: { dir: text }
+    output: Note[]
+    uses: [noteTitle]
+    ports: [files]
+
+types:
+  Note:
+    path: text
+    title: text
+```
+
+- **A port** maps method names to methods. A method has an `input` like a function's. It answers
+  with `output`, may answer nothing with `output?`, and answers nothing when it has neither.
+- **A workflow** is asynchronous and takes its ports first: `indexNotes(ports, dir)`. It may use
+  pure functions, and workflows whose ports it lists too. A pure function may not use a workflow.
+- **Rules about a workflow** are checked by their scenarios only, so they take no `@pattern:`.
+  Keep the logic in pure functions, which get property checks, and let workflows move data.
+- `examples/notes` in the pickle repository is this library, with its features and an app's use of it.
+
 ## Limits today
 
-- A service has no functions or declared types, and a library has no entities or operations.
+- A service has no functions, declared types or ports, and a library has no entities or operations.
 - Lists, records and unions appear only in a library's function signatures and declared types. An
   entity's or operation's fields are scalars and machines.
 - `externals`, declaring another system by contract, arrives in version 2.

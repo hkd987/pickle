@@ -1403,6 +1403,23 @@ The spec half:
      they are the functions that write workflows, contracts and prompts.
 3. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
 
+### 4b, part 1d: a library with workflows, proven
+
+`examples/notes` is the first library with ports. A `files` port lists a folder and reads and writes
+text. The pure functions `noteTitle` and `noteTags` read a note, and the workflows `indexNotes` and
+`writeIndex` use them through the port.
+
+- Its dev build passed in one gate round: 13 model calls, $0.24, no repairs. The steps set the fake
+  port's answers with `world.answer`, ran the workflows with `world.run` and checked their calls
+  with `world.calls`.
+- `packages/e2e/test/notes-acceptance.test.ts` imports the release build as an app would, with a
+  `files` port over real folders, and checks what the features mean (26 tests). See
+  [acceptance.md](acceptance.md).
+- Stage 2 builds it too, and its release build is identical to HEAD's.
+
+The vinegar check now also fails when pickle reports a problem code that no vinegar reference
+explains. The codes for jobs and ports had been added without one, twice.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

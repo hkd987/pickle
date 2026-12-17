@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "notes",
+  "kind": "library",
+  "features": ["features/**/*.feature"],
+  "shape": "shape.yaml",
+  "build": { "propertyRuns": 200 }
+}

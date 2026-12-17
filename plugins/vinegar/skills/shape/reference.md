@@ -78,3 +78,24 @@ build.
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |
 | `types-in-service`       | a service with declared types; set `"kind": "library"` in pickle.json           |
+| `ports-in-service`       | a service with ports; set `"kind": "library"` in pickle.json                    |
+| `bad-ports`              | a `ports` section that does not map port names to methods, or a function's `ports` that is not a list of port names |
+| `bad-port`               | a port that does not map method names to methods                                |
+| `empty-port`             | a port with no methods                                                          |
+| `bad-method`             | a method that is not a mapping of its `input` and its `output`                  |
+| `two-outputs`            | a method with both `output` and `output?`; keep one                             |
+| `unknown-port`           | a function's `ports` naming no declared port                                    |
+| `duplicate-port`         | a port listed twice in a function's `ports`                                     |
+| `uses-workflow`          | a function with no ports that uses a workflow; give it the ports the workflow needs |
+| `missing-port`           | a workflow that uses another workflow without listing every port that one lists |
+| `bad-jobs`               | a `jobs` section that does not map job names to jobs                            |
+| `bad-job`                | a job that is not a mapping of `each`, `schedule` or `enters`, and `run`        |
+| `missing-each`           | a job with no `each`, the entity whose records it reads                         |
+| `bad-trigger`            | a job with both `schedule` and `enters`, or neither                             |
+| `bad-schedule`           | a `schedule` that is not a cron expression, such as `"0 * * * *"`               |
+| `bad-enters`             | `enters` that does not map one machine field to one of its states, such as `{status: done}` |
+| `not-a-machine-field`    | `enters` naming a field that is not a machine field of the entity               |
+| `unknown-operation`      | a job's `run` naming no declared operation                                      |
+| `same-entity`            | a job whose `into` names the entity it reads; it makes a record of another      |
+| `job-mismatch`           | a job whose operation does not fit it; the message says how                     |
+| `file-clash`             | an entity named codec, jobs, operations or routes, whose files would clash with the service's own |

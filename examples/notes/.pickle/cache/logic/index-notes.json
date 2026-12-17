@@ -1,0 +1,9 @@
+{
+  "body": "const names = await ports.files.list(dir);\nconst wanted = names\n  .filter((name) => name.endsWith('.md') && name !== 'index.md')\n  .slice()\n  .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\nconst notes: T.Note[] = [];\nfor (const name of wanted) {\n  const path = dir + '/' + name;\n  const text = await ports.files.readText(path);\n  if (text === undefined) {\n    continue;\n  }\n  notes.push({\n    path,\n    title: noteTitle(path, text),\n    tags: noteTags(text),\n  });\n}\nreturn notes;",
+  "key": "bac0bdb8ce6aaaa457e2c1991ab4ee41ec7f7b2ffee3e94dce49f79d5decd1b5",
+  "operation": "indexNotes",
+  "rules": [
+    "index-lists-notes",
+    "index-writes-nothing"
+  ]
+}

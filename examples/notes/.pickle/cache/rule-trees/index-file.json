@@ -1,0 +1,11 @@
+{
+  "key": "ecc392334337d1c8609e0cd79c4bc29a474638ff35dba9f545d0538c1959cd9c",
+  "restated": "For any call to write index, the rule's scenarios must pass.",
+  "rule": "index-file",
+  "text": "Writing a folder's index writes the folder's index to the path of the folder, \"/\" and \"index.md\", as the line \"# Index\", an empty line, and for each note of the index, in order, a line of \"- [\", its title, \"](\", the part of its path after the last \"/\", \")\" and then, for each of its tags, \" #\" and the tag; each line followed by a line break; the result is the number of notes written",
+  "tree": {
+    "assumes": [],
+    "operation": "writeIndex",
+    "rule": "index-file"
+  }
+}

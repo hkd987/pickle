@@ -1,0 +1,11 @@
+{
+  "key": "4b42f67d0a7e55f1e5d53a12ea7a8a0d83dc54f5148cfb788ccc26983263c2d8",
+  "restated": "For any call to index notes, the rule's scenarios must pass.",
+  "rule": "index-lists-notes",
+  "text": "The index of a folder holds a note for each name the folder lists that ends in \".md\", except \"index.md\", in the order of the names' UTF-16 code units; a note's path is the folder, \"/\" and its name, and its title and tags are those of the text that reading its path answers; a name whose reading answers nothing is left out",
+  "tree": {
+    "assumes": [],
+    "operation": "indexNotes",
+    "rule": "index-lists-notes"
+  }
+}
