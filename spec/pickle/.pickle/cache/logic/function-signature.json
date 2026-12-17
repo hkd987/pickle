@@ -1,6 +1,6 @@
 {
-  "body": "const uses = usesTypesModule(fn);\nconst ns = uses ? 'T.' : '';\nconst params = fn.params\n  .map((p) => p.name + ': ' + tsType(p.type, ns))\n  .join(', ');\nreturn fn.name + '(' + params + '): ' + tsType(fn.output, ns);",
-  "key": "2c09acebcdb2c886e98837b6345568dbadc1bd6f33c069bbe03d9535ba43da84",
+  "body": "const ns = usesTypesModule(fn) ? 'T.' : '';\nconst params = fn.params\n  .map((p) => p.name + ': ' + tsType(p.type, ns))\n  .join(', ');\nreturn fn.name + '(' + params + '): ' + tsType(fn.output, ns);",
+  "key": "6e0dcf4200d7f4c9c0f2ef5a01bdd9057cc3a90cb340306ccfa4c6ea03aeddde",
   "operation": "functionSignature",
   "rules": [
     "function-signature"

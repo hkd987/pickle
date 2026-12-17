@@ -1,6 +1,6 @@
 {
-  "body": "return [...shape.operations, ...shape.functions];",
-  "key": "814c6ee107961dd4445ae676d93a5c6a3b77dbb9c4b0653bbe4ee76efce53817",
+  "body": "const ops: readonly T.Callable[] = Array.isArray(shape.operations) ? shape.operations : [];\nconst fns: readonly T.Callable[] = Array.isArray(shape.functions) ? shape.functions : [];\nreturn [...ops, ...fns];",
+  "key": "565ca17e3137cf4578629e4701fe5a7b2adcba7b2487c1b4f76d9cc36a75fc22",
   "operation": "callables",
   "rules": [
     "callables"

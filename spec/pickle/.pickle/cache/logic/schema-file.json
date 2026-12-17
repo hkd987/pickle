@@ -1,6 +1,6 @@
 {
   "body": "const lines: string[] = [];\nlines.push('');\nlines.push(\"import type { TableSpec } from '@pickle/runtime';\");\nlines.push('');\nlines.push('export const tables: readonly TableSpec[] = [');\nfor (const entity of shape.entities) {\n  lines.push('  {');\n  lines.push('    name: ' + quote(tableName(entity.name)) + ',');\n  lines.push('    columns: [');\n  for (const field of entity.fields) {\n    lines.push(\n      '      { name: ' +\n        quote(field.name) +\n        \", kind: '\" +\n        columnKind(field.type) +\n        \"', initial: \" +\n        initialValue(field.type, shape) +\n        ' },'\n    );\n  }\n  lines.push('    ],');\n  if (entity.owned === true) {\n    lines.push('    owned: true,');\n  }\n  lines.push('  },');\n}\nlines.push('];');\nreturn header('the shape file') + lines.map((line) => line + '\\n').join('');",
-  "key": "9188bc051d6867378ca0a708e88b24b802feeb33bcd061c163f6aeaa61734526",
+  "key": "033ce9c80b500a7233a44e45688147cd4149fc81d2ebf44aac692278dab0d09a",
   "operation": "schemaFile",
   "rules": [
     "schema-file"

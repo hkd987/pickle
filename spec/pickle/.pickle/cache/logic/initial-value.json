@@ -1,6 +1,6 @@
 {
-  "body": "switch (type.kind) {\n  case 'machine': {\n    for (const m of shape.machines) {\n      if (m.name === type.machine) {\n        return \"'\" + m.initial + \"'\";\n      }\n    }\n    return \"''\";\n  }\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return \"''\";\n      case 'money':\n      case 'int':\n      case 'bool':\n        return '0';\n    }\n    return '0';\n  }\n}\nreturn \"''\";",
-  "key": "e2e86652126ac3ef993cea47fff2bf17a6cdcd6e4497e0907a355e2030f86c7e",
+  "body": "switch (type.kind) {\n  case 'machine': {\n    const name = type.machine;\n    for (const m of shape.machines) {\n      if (m.name === name) {\n        return \"'\" + m.initial + \"'\";\n      }\n    }\n    return \"''\";\n  }\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return \"''\";\n      case 'money':\n      case 'int':\n      case 'bool':\n        return '0';\n    }\n    return '0';\n  }\n}\nreturn '0';",
+  "key": "9154d168e5ce3de5f387dc5438169db0fe12b361170d38a24617f12d35cefc2a",
   "operation": "initialValue",
   "rules": [
     "initial-value"

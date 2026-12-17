@@ -21,59 +21,57 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
         return false;
     }
   };
+
   const pascal = pascalCase(entity.name);
-  const fieldsT = fieldsType(entity.name);
   const param = entityParam(entity.name);
+  const fType = fieldsType(entity.name);
   const fields = entity.fields;
   const plain = fields.filter((f) => !isMachine(f));
-  const machines = fields.filter((f) => isMachine(f));
-
-  const rowConds = ['id', ...fields.map((f) => f.name)].map((n) => `${n} === undefined`);
-  const createConds = [...plain.map((f) => `${f.name} === undefined`), 'problems.length > 0'];
+  const machineFields = fields.filter((f) => isMachine(f));
 
   const lines: string[] = [];
-  lines.push(`/** A stored ${entity.name}, read back and checked. */`);
-  lines.push(`export function decode${pascal}Row(row: Row, problems: string[]): ${pascal} | undefined {`);
+  lines.push('/** A stored ' + entity.name + ', read back and checked. */');
+  lines.push('export function decode' + pascal + 'Row(row: Row, problems: string[]): ' + pascal + ' | undefined {');
   lines.push('  const id = rowId(row);');
   for (const f of fields) {
-    lines.push(`  const ${f.name} = ${readCall(f, 'row', true)};`);
+    lines.push('  const ' + f.name + ' = ' + readCall(f, 'row', true) + ';');
   }
-  lines.push(`  if (${rowConds.join(' || ')}) {`);
+  const rowConds = ['id'].concat(fields.map((f) => f.name)).map((n) => n + ' === undefined');
+  lines.push('  if (' + rowConds.join(' || ') + ') {');
   lines.push('    return undefined;');
   lines.push('  }');
-  lines.push(`  return { id, ${fields.map((f) => f.name).join(', ')} };`);
+  lines.push('  return { id, ' + fields.map((f) => f.name).join(', ') + ' };');
   lines.push('}');
   lines.push('');
-  lines.push(`export function ${param}Row(fields: ${fieldsT}): Row {`);
-  lines.push(
-    `  return { ${fields.map((f) => `${f.name}: ${storeExpr(f, 'fields.' + f.name)}`).join(', ')} };`,
-  );
+  lines.push('export function ' + param + 'Row(fields: ' + fType + '): Row {');
+  lines.push('  return { ' + fields.map((f) => f.name + ': ' + storeExpr(f, 'fields.' + f.name)).join(', ') + ' };');
   lines.push('}');
   lines.push('');
-  lines.push(`export function ${param}Fields(record: ${pascal}): ${fieldsT} {`);
-  lines.push(`  return { ${fields.map((f) => `${f.name}: record.${f.name}`).join(', ')} };`);
+  lines.push('export function ' + param + 'Fields(record: ' + pascal + '): ' + fType + ' {');
+  lines.push('  return { ' + fields.map((f) => f.name + ': record.' + f.name).join(', ') + ' };');
   lines.push('}');
   lines.push('');
   lines.push(
-    `/** The body of a request that creates a ${entity.name}. ${machines
-      .map((f) => `${f.name} starts as ${initialValue(f.type, shape)}`)
-      .join('; ')} */`,
+    '/** The body of a request that creates a ' +
+      entity.name +
+      '. ' +
+      machineFields.map((f) => f.name + ' starts as ' + initialValue(f.type, shape)).join('; ') +
+      ' */',
   );
-  lines.push(
-    `export function decode${pascal}Create(body: JsonValue | undefined, problems: string[]): ${fieldsT} | undefined {`,
-  );
+  lines.push('export function decode' + pascal + 'Create(body: JsonValue | undefined, problems: string[]): ' + fType + ' | undefined {');
   lines.push('  const source = readObject(body, problems);');
-  lines.push(`  onlyKeys(source, [${plain.map((f) => quote(f.name)).join(', ')}], problems);`);
+  lines.push('  onlyKeys(source, [' + plain.map((f) => quote(f.name)).join(', ') + '], problems);');
   for (const f of plain) {
-    lines.push(`  const ${f.name} = ${readCall(f, 'source', false)};`);
+    lines.push('  const ' + f.name + ' = ' + readCall(f, 'source', false) + ';');
   }
-  lines.push(`  if (${createConds.join(' || ')}) {`);
+  const createConds = plain.map((f) => f.name + ' === undefined').concat(['problems.length > 0']);
+  lines.push('  if (' + createConds.join(' || ') + ') {');
   lines.push('    return undefined;');
   lines.push('  }');
   lines.push(
-    `  return { ${fields
-      .map((f) => (isMachine(f) ? `${f.name}: ${initialValue(f.type, shape)}` : f.name))
-      .join(', ')} };`,
+    '  return { ' +
+      fields.map((f) => (isMachine(f) ? f.name + ': ' + initialValue(f.type, shape) : f.name)).join(', ') +
+      ' };',
   );
   lines.push('}');
   lines.push('');

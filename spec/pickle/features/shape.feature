@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, public, owned and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -80,7 +80,7 @@ Feature: The shape file
         | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
 
   @id:shape-names
-  Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked; then the jobs are read with the entities, the machines and the operations that could be read, and a job with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a job.', after the job's own problems; jobs left out or null are none, and jobs that are not a mapping are a bad-jobs problem with the message '"jobs" must map job names to jobs.'
+  Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types, ports and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked; then the ports of the functions are checked against the ports that were read, where ports left out or null are none; then the jobs are read with the entities, the machines and the operations that could be read, and a job with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a job.', after the job's own problems; jobs left out or null are none, and jobs that are not a mapping are a bad-jobs problem with the message '"jobs" must map job names to jobs.'
 
     Scenario Outline: checking the names a shape file uses
       When this shape file is read:
@@ -107,6 +107,8 @@ Feature: The shape file
         | {"machines": {"Phase": {"states": ["a", "b"], "transitions": ["a -> b"]}}, "entities": {"Todo": {"phase": "Phase"}}, "operations": {"tidy": {"on": "Todo", "changes": ["phase"]}}, "jobs": {"sweep": {"each": "Todo", "enters": {"phase": "c"}, "run": "tidy"}}} | [{"severity": "error", "code": "unknown-state", "message": "jobs.sweep.enters names \"c\", which is not a state of Phase."}] |
         | {"jobs": ["sweep"]} | [{"severity": "error", "code": "bad-jobs", "message": "\"jobs\" must map job names to jobs."}] |
         | {"jobs": "sweep"} | [{"severity": "error", "code": "bad-jobs", "message": "\"jobs\" must map job names to jobs."}] |
+        | {"ports": ["files"], "functions": {"f": {"output": "int"}}} | [{"severity": "error", "code": "bad-ports", "message": "\"ports\" must map port names to their methods."}] |
+        | {"ports": {"files": {"read": {"output": "Note"}}}, "types": {"Note": {"t": "text"}}, "functions": {"f": {"output": "int", "uses": ["g"]}, "g": {"output": "Note", "ports": ["files", "disk"]}}} | [{"severity": "error", "code": "uses-workflow", "message": "functions.f.uses names \"g\", a workflow, but only a workflow may use one: give f the ports it needs."}, {"severity": "error", "code": "unknown-port", "message": "functions.g.ports names \"disk\", which is not a declared port."}] |
 
   @id:shape-public
   Rule: The shape file's public lists, as text, the entities and operations that need no sign-in, and public left out or null lists none; public that is not a list of text is a bad-public problem with the message '"public" must list entities and operations that need no sign-in.'; a name that is neither an entity nor an operation that could be read is an unknown-public problem with the message '"public" names "', the name, '", which is not a declared entity or operation.'; the entities and operations public names have the access public, and all others the access authenticated
@@ -178,7 +180,7 @@ Feature: The shape file
         | {"entities": {"Todo": {"title": "text"}, "Digest": {"open": "int"}}, "operations": {"tally": {"on": "Digest", "changes": ["open"]}}, "jobs": {"summarize": {"each": "Todo", "schedule": "0 * * * *", "into": "Digest", "run": "tally"}}, "owned": ["Todo"]} | [{"severity": "error", "code": "job-ownership", "message": "jobs.summarize reads Todo and stores Digest; both must be owned, or neither."}] |
 
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', its public's, and its owned's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, and its owned's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:
@@ -219,6 +221,31 @@ Feature: The shape file
         [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "bad-schedule", "message": "jobs.j.schedule \"x\": must have five fields (minute hour day month weekday) or six (second minute hour day month weekday)."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}, {"severity": "error", "code": "bad-owned", "message": "\"owned\" must list the entities whose records belong to the user who created them."}]
         """
 
+    Scenario: reading a library's shape file with ports
+      When this shape file is read:
+        """
+        {"ports": {"files": {"read": {"input": {"path": "text"}, "output?": "Note"}, "write": {"input": {"path": "text", "note": "Note"}}}}, "functions": {"index": {"input": {"dir": "text"}, "output": "int", "uses": ["title"], "ports": ["files"]}, "title": {"input": {"note": "Note"}, "output": "text"}}, "types": {"Note": {"title": "text"}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [], "machines": [], "operations": [], "functions": [{"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": ["title"], "internal": false, "ports": ["files"]}, {"kind": "function", "name": "title", "params": [{"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false}], "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}], "ports": [{"name": "files", "methods": [{"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true}, {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "optional": false}]}]}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: a library's shape file with something wrong in every part
+      When this shape file is read:
+        """
+        {"ports": {"Files": {"read": {"output": "Nope"}}}, "functions": {"f": {"output": "int", "uses": ["f", "g"], "ports": ["disk"]}, "g": {"output": "int", "ports": ["Files"]}}, "types": {"T": []}}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "bad-name", "message": "Port Files \"Files\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-type", "message": "ports.Files.read.output has type \"Nope\", which is not money, int, text, bool, json, a machine or a declared type."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "unknown-port", "message": "functions.f.ports names \"disk\", which is not a declared port."}, {"severity": "error", "code": "missing-port", "message": "functions.f.uses names \"g\", which needs the port \"Files\"; list it under ports."}]
+        """
+
     Scenario: reading a service's shape file with jobs
       When this shape file is read:
         """
@@ -245,7 +272,7 @@ Feature: The shape file
         """
 
   @id:shape-units
-  Rule: A shape's units are one per entity, then machine, then operation, then function, then declared type, each in the order of the shape; an entity's id is "entity:" and its name, and its unit has its access and its fields; a machine's id is "machine:" and its name, and its unit has its states, its transitions each written as its from state, -> and its to state, and what its states require, each as the state and the states after which it comes; an operation's id is "operation:" and its name, and its unit has the entity it acts on or null, its access, its input, its changes and its output; a function's id is "function:" and its name, and its unit has its parameters, its output, its uses and whether it is internal; a declared type's id is "type:" and its name, and its unit has an enum's values, a record's fields and then its tag when it has one, or a union's variants, each with its name, its fields and the record it names when it names one; a field or parameter in a unit has its name and its type printed as the shape file writes it, and a declared type's field also says whether it is optional
+  Rule: A shape's units are one per entity, then machine, then operation, then function, then declared type, then port, each in the order of the shape; an entity's id is "entity:" and its name, and its unit has its access and its fields; a machine's id is "machine:" and its name, and its unit has its states, its transitions each written as its from state, -> and its to state, and what its states require, each as the state and the states after which it comes; an operation's id is "operation:" and its name, and its unit has the entity it acts on or null, its access, its input, its changes and its output; a function's id is "function:" and its name, and its unit has its parameters, its output, its uses and whether it is internal, and then, for a workflow, the ports it lists; a declared type's id is "type:" and its name, and its unit has an enum's values, a record's fields and then its tag when it has one, or a union's variants, each with its name, its fields and the record it names when it names one; a field or parameter in a unit has its name and its type printed as the shape file writes it, and a declared type's field also says whether it is optional; a port's id is "port:" and its name, and its unit has its methods, each with its name, its parameters, its output printed as the shape file writes it or null when it has none, and whether it is optional
 
     Scenario: the units of a service's shape
       When the units of this shape are listed:
@@ -265,6 +292,16 @@ Feature: The shape file
       Then the units are:
         """
         [{"id": "function:count", "unit": {"params": [{"name": "steps", "type": "Step[]"}, {"name": "r", "type": "result<json, text>"}], "output": "int", "uses": ["size"], "internal": true}}, {"id": "type:Color", "unit": {"values": ["red", "green"]}}, {"id": "type:Step", "unit": {"fields": [{"name": "line", "type": "int", "optional": false}, {"name": "note", "type": "text", "optional": true}]}}, {"id": "type:Add", "unit": {"fields": [{"name": "n", "type": "int", "optional": false}], "tag": "add"}}, {"id": "type:Expr", "unit": {"variants": [{"name": "add", "fields": [{"name": "n", "type": "int", "optional": false}], "record": "Add"}, {"name": "zero", "fields": []}]}}]
+        """
+
+    Scenario: the units of a library's shape with ports
+      When the units of this shape are listed:
+        """
+        {"entities": [], "machines": [], "operations": [], "functions": [{"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files", "clock"]}, {"kind": "function", "name": "title", "params": [], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": true}], "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}], "ports": [{"name": "files", "methods": [{"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "list", "of": {"kind": "named", "name": "Note"}}, "optional": true}, {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "result", "value": {"kind": "named", "name": "Note"}, "error": {"kind": "json"}}}], "optional": false}]}, {"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]}
+        """
+      Then the units are:
+        """
+        [{"id": "function:index", "unit": {"params": [{"name": "dir", "type": "text"}], "output": "int", "uses": [], "internal": false, "ports": ["files", "clock"]}}, {"id": "function:title", "unit": {"params": [], "output": "text", "uses": [], "internal": true}}, {"id": "type:Note", "unit": {"fields": [{"name": "title", "type": "text", "optional": false}]}}, {"id": "port:files", "unit": {"methods": [{"name": "read", "params": [{"name": "path", "type": "text"}], "output": "Note[]", "optional": true}, {"name": "write", "params": [{"name": "path", "type": "text"}, {"name": "note", "type": "result<Note, json>"}], "output": null, "optional": false}]}}, {"id": "port:clock", "unit": {"methods": [{"name": "now", "params": [], "output": "int", "optional": false}]}}]
         """
 
     Scenario: an empty shape has no units

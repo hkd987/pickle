@@ -1,0 +1,11 @@
+{
+  "key": "734af9ea1a86748389fd32e0a1ccc521fb747db554cf442c91d00f915a593fd8",
+  "restated": "For any call to read method, the rule's scenarios must pass.",
+  "rule": "method-output",
+  "text": "A method's output is a type read at where the method is, then \".output\", and it always gives that type; written output?, it is read at where the method is, then \".output?\", and the method may answer nothing; a method with neither has no output and is not optional; a refused output gives the type's problems, and the method declares nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readMethod",
+    "rule": "method-output"
+  }
+}

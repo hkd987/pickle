@@ -153,6 +153,17 @@ functions:
     input: { name: text, value: json, scope: TypeScope }
     output: FnRead
     uses: [checkName, checkForm, isKeyword, readValueType]
+  readMethod:
+    input: { port: text, name: text, value: json, scope: TypeScope }
+    output: MethodRead
+    uses: [checkName, checkForm, isKeyword, readValueType]
+  readPorts:
+    input: { value: json, scope: TypeScope }
+    output: PortsRead
+    uses: [checkName, readMethod, pascalCase]
+  checkPorts:
+    input: { functions: 'Fn[]', ports: 'Port[]' }
+    output: Problem[]
   checkUses:
     input: { functions: 'Fn[]' }
     output: Problem[]
@@ -191,7 +202,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses, readJob, readOwned, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -1211,13 +1222,28 @@ types:
     type: ValueType
   # A pure function that belongs to no entity and no route: the unit a library is built from. Its
   # parameters are positional, in the order the shape file lists them. It may call the functions it
-  # uses. An internal function is not exported from the library.
+  # uses. An internal function is not exported from the library. A function that lists ports is a
+  # workflow: asynchronous, given those ports before its parameters, and checked by scenarios
+  # alone (docs/adr/0009-workflows-over-ports.md); a function lists its ports only when it has some.
   Fn:
     name: text
     params: Param[]
     output: ValueType
     uses: text[]
     internal: bool
+    ports?: text[]
+  # A method of a port (features/ports.feature): its parameters, in order, and its output, none
+  # when it answers nothing; optional when, written output?, it may answer nothing.
+  PortMethod:
+    name: text
+    params: Param[]
+    output?: ValueType
+    optional: bool
+  # A way out of a library: asynchronous methods that its workflows call, and that the code
+  # importing the library provides.
+  Port:
+    name: text
+    methods: PortMethod[]
   # What a rule constrains and the model writes a body for.
   Callable:
     union:
@@ -1250,8 +1276,8 @@ types:
     trigger: Trigger
     into?: text
     run: text
-  # Records, enums and unions under types are a library's only, and jobs a service's; a shape lists
-  # its jobs only when it has some.
+  # Records, enums and unions under types are a library's only, as are ports, and jobs a service's;
+  # a shape lists its jobs and its ports only when it has some.
   Shape:
     entities: Entity[]
     machines: Machine[]
@@ -1259,6 +1285,7 @@ types:
     functions: Fn[]
     types: TypeDecl[]
     jobs?: Job[]
+    ports?: Port[]
 
   # How a name must be written: camel is camelCase, starting with a lowercase letter; pascal is
   # PascalCase.
@@ -1293,6 +1320,13 @@ types:
   # A function in the shape file (none when it has no readable output), with what was wrong.
   FnRead:
     fn?: Fn
+    problems: Problem[]
+  # A port's method (none when it is refused), and the ports section, with what was wrong.
+  MethodRead:
+    method?: PortMethod
+    problems: Problem[]
+  PortsRead:
+    ports: Port[]
     problems: Problem[]
   # A machine, an operation or a whole shape read from the shape file (none when it is refused),
   # with what was wrong.

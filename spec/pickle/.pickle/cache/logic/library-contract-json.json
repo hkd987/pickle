@@ -1,6 +1,6 @@
 {
-  "body": "const functions: T.Json[] = shape.functions.map((fn): T.Json => {\n  const params: T.Json[] = fn.params.map((p): T.Json => ({\n    name: p.name,\n    type: typeWords(p.type, shape),\n  }));\n  return {\n    name: fn.name,\n    params: params,\n    output: typeWords(fn.output, shape),\n    exported: !fn.internal,\n  };\n});\nconst base: T.JsonObject = {\n  library: name,\n  money: 'whole cents',\n  functions: functions,\n};\nif (shape.types.length === 0) {\n  return base;\n}\nconst types: T.Json[] = shape.types.map((t): T.Json => typeEntry(t, shape));\nreturn {\n  library: name,\n  money: 'whole cents',\n  functions: functions,\n  types: types,\n};",
-  "key": "92bfc717ec6ab2f704f6e4ff4e4972be1d06cb682e3ce9a429f5be4791953e41",
+  "body": "const functions: T.Json[] = shape.functions.map((fn): T.Json => {\n  const params: T.Json[] = fn.params.map((p): T.Json => ({\n    name: p.name,\n    type: typeWords(p.type, shape),\n  }));\n  return {\n    name: fn.name,\n    params,\n    output: typeWords(fn.output, shape),\n    exported: !fn.internal,\n  };\n});\nif (shape.types.length === 0) {\n  return {\n    library: name,\n    money: 'whole cents',\n    functions,\n  };\n}\nconst types: T.Json[] = shape.types.map((t): T.Json => typeEntry(t, shape));\nreturn {\n  library: name,\n  money: 'whole cents',\n  functions,\n  types,\n};",
+  "key": "980b0886dcad43719910b942bfb17b5d8970a4ca0407df88fd2ed2827b8c3925",
   "operation": "libraryContractJson",
   "rules": [
     "library-contract-data"

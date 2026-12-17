@@ -1,8 +1,8 @@
 {
-  "key": "b5e153caf1c5178853f59bc07727e467b5e17cc4570e4084cb73e563483aec4b",
+  "key": "cc47db7ca5e332ec3d018fb0d9bc07f99c70a85d9c7a892839c2ebd09c8b48a1",
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-output",
-  "text": "A function's output is a type read at where the function is, then \".output\"; a refused output gives the type's problems, and the function declares nothing, though its uses and internal are still checked",
+  "text": "A function's output is a type read at where the function is, then \".output\"; a refused output gives the type's problems, and the function declares nothing, though its uses, ports and internal are still checked",
   "tree": {
     "assumes": [],
     "operation": "readFunction",

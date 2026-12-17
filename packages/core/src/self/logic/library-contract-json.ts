@@ -15,25 +15,24 @@ export function libraryContractJson(name: string, shape: T.Shape): T.Json {
     }));
     return {
       name: fn.name,
-      params: params,
+      params,
       output: typeWords(fn.output, shape),
       exported: !fn.internal,
     };
   });
-  const base: T.JsonObject = {
-    library: name,
-    money: 'whole cents',
-    functions: functions,
-  };
   if (shape.types.length === 0) {
-    return base;
+    return {
+      library: name,
+      money: 'whole cents',
+      functions,
+    };
   }
   const types: T.Json[] = shape.types.map((t): T.Json => typeEntry(t, shape));
   return {
     library: name,
     money: 'whole cents',
-    functions: functions,
-    types: types,
+    functions,
+    types,
   };
   // --- end of body ---
 }

@@ -11,34 +11,33 @@ export function stepsContract(kind: T.AppKind, name: string, shape: T.Shape, fea
   if (kind === 'service') {
     return contractText(kind, name, shape);
   }
-  const treeFor = (id: string): T.RuleTree | undefined => {
-    for (const t of trees) {
-      if (t.rule === id) return t;
+  const seesAll =
+    feature.scenarios.length > 0 ||
+    feature.rules.some((rule) => !trees.some((tree) => tree.rule === rule.id));
+  let visible: readonly T.Fn[] = shape.functions;
+  if (!seesAll) {
+    const named = new Set<string>();
+    for (const rule of feature.rules) {
+      const tree = trees.find((t) => t.rule === rule.id);
+      if (tree !== undefined) {
+        named.add(tree.operation);
+      }
     }
-    return undefined;
-  };
-  let seesAll = feature.scenarios.length > 0;
-  const named = new Set<string>();
-  for (const rule of feature.rules) {
-    const tree = treeFor(rule.id);
-    if (tree === undefined) {
-      seesAll = true;
-    } else {
-      named.add(tree.operation);
-    }
+    visible = shape.functions.filter((fn) => named.has(fn.name));
   }
-  const functions = seesAll
-    ? shape.functions
-    : shape.functions.filter((f) => named.has(f.name));
   const from: T.ValueType[] = [];
-  for (const f of functions) {
-    for (const p of f.params) {
+  for (const fn of visible) {
+    for (const p of fn.params) {
       from.push(p.type);
     }
-    from.push(f.output);
+    from.push(fn.output);
   }
-  const types = reachableTypes(shape.types, from);
-  const narrowed: T.Shape = { ...shape, functions, types };
+  const reached = reachableTypes(shape.types, from);
+  const narrowed: T.Shape = {
+    ...shape,
+    functions: visible,
+    types: reached,
+  };
   return contractText(kind, name, narrowed);
   // --- end of body ---
 }

@@ -1,6 +1,6 @@
 {
   "body": "const machines = shape.machines ?? [];\nconst types = shape.types ?? [];\nif (machines.length > 0 || types.length > 0) {\n  return true;\n}\nconst names = typeImports(libraryTypes(shape));\nreturn names.length > 0;",
-  "key": "403751706dad5c14d6b1affb5d812a95ae7f6f35ff2472312975d79a7b340005",
+  "key": "9c1a998022c46005e97d9faeb2ebdfb33c101ad5ab87bc75791a4aeb9387527e",
   "operation": "needsTypes",
   "rules": [
     "needs-types"

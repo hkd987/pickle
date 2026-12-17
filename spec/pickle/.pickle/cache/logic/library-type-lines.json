@@ -1,6 +1,6 @@
 {
-  "body": "const names = typeImports(libraryTypes(shape));\nconst needsResult = names.includes('Result');\nconst needsJson = names.includes('Json');\nif (!needsResult && !needsJson && shape.types.length === 0) {\n  return [];\n}\nconst lines: string[] = ['', '## Types', ''];\nif (needsResult) {\n  lines.push('- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.');\n}\nif (needsJson) {\n  lines.push('- `json` is any JSON value.');\n}\nfor (const decl of shape.types) {\n  lines.push(typeLine(decl, shape));\n}\nreturn lines;",
-  "key": "69e4abf7d13ce07fefdd769fce484dc21f594ddbdc94f0a77e5ca40378c4080f",
+  "body": "const types = libraryTypes(shape);\nconst names = typeImports(types);\nconst needsResult = names.includes('Result');\nconst needsJson = names.includes('Json');\nif (!needsResult && !needsJson && shape.types.length === 0) {\n  return [];\n}\nconst lines: string[] = ['', '## Types', ''];\nif (needsResult) {\n  lines.push('- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.');\n}\nif (needsJson) {\n  lines.push('- `json` is any JSON value.');\n}\nfor (const decl of shape.types) {\n  lines.push(typeLine(decl, shape));\n}\nreturn lines;",
+  "key": "834505908eeff3f7ec6e1eb344411fd98c16298853a6c482b743719365a08b84",
   "operation": "libraryTypeLines",
   "rules": [
     "library-type-lines"

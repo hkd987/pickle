@@ -1321,6 +1321,41 @@ loop now calls ports, keeps count, and asks a generated function for each decisi
    as the runtime's files do, the two agreed.
 4. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
 
+### 4b, part 1a: ports and workflows in the shape file
+
+[ADR 0009](adr/0009-workflows-over-ports.md) is the design. This part teaches pickle to read it:
+- `ports.feature`: `readPorts`, `readMethod` and `checkPorts`. A port's methods take an input as a
+  function does. `output` always answers, `output?` may answer nothing, and a method with neither
+  answers nothing.
+- `functions.feature`: a function that lists `ports` is a workflow. Its signature's types include
+  its ports' methods, its view of the shape has the ports it lists, and a service may not declare
+  ports.
+- `shape.feature`: the shape reads `ports` before `functions`, and checks how workflows use ports
+  after `uses`. Each port is a unit of its own, so a workflow's cache key reads the ports it lists
+  (`cache-keys.feature`).
+
+The types `Port`, `PortMethod`, `PortsRead` and `MethodRead` are new, and `Fn` and `Shape` gained
+optional `ports`. Every function whose signature reaches `Fn` or `Shape` was written again: 99
+bodies, plus the three new ones.
+
+1. **Dev build.** Three builds: 190 model calls, for $10.61. Reading the bodies found four
+   liberties and one ambiguity, each now closed in the spec:
+   - `readPorts` left out a reserved-name problem whenever a port's name also clashed. The scenario
+     was wrong: "ports" is a reserved word, so that port has both problems.
+   - `functionView` gave every function's view an empty list of ports. A function without ports
+     now has no ports in its view at all, as a shape that declares none.
+   - `codecFile` imported a name twice when two entities had the same name. The names are now each
+     once, where each first comes.
+   - `emptyRanges` listed the rules in the order of their trees. They are now in the order the
+     rules are given.
+   - A command's summary said "no input" when its input's names joined to nothing. It now says so
+     when the operation has no input fields.
+2. **Differential.** On 5,000 random inputs without ports for each of the 241 functions, only
+   `kindProblems` differed in what the shape and rule-tree readers can produce: its message now
+   names ports. Seven functions also differed on inputs those readers refuse: an assumption with
+   no bound, or a field named "".
+3. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

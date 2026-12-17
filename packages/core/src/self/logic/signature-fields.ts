@@ -38,12 +38,14 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
           ? undefined
           : shape.entities.find((e) => e.name === callable.on);
       if (entity !== undefined) {
+        const entityWords = words(entity.name);
+        const prefix = camelCase(entityWords);
         for (const f of entity.fields) {
           result.push({
-            path: 'input.' + camelCase(entity.name) + '.' + f.name,
+            path: 'input.' + prefix + '.' + f.name,
             type: f.type,
             side: 'input',
-            words: 'the ' + words(entity.name) + "'s " + words(f.name) + ' before',
+            words: 'the ' + entityWords + "'s " + words(f.name) + ' before',
           });
         }
       }

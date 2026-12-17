@@ -17,7 +17,7 @@ export function helpersOf(callable: T.Callable, shape: T.Shape, rules: readonly 
           continue;
         }
         const matched = rules.filter((rule) =>
-          trees.some((tree) => tree.rule === rule.id && tree.operation === name),
+          trees.some((tree) => tree.rule === rule.id && tree.operation === name)
         );
         result.push({ fn, rules: matched });
       }

@@ -1,0 +1,11 @@
+{
+  "key": "bd54080f25bb43cad07aa698cefffe64fd6b79703de571d4c6bd812f1c37c69c",
+  "restated": "For any call to read function, the rule's scenarios must pass.",
+  "rule": "function-ports",
+  "text": "A function's ports list, as text, the ports it may call, which makes it a workflow; ports left out, null or empty are none, and a function with none lists no ports at all; ports that are not a list of text are a bad-ports problem with the message where the function is, then \".ports must list ports by name.\", and are none; ports are kept as listed",
+  "tree": {
+    "assumes": [],
+    "operation": "readFunction",
+    "rule": "function-ports"
+  }
+}

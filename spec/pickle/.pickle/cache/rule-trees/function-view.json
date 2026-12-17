@@ -1,8 +1,8 @@
 {
-  "key": "30ea02fce0a18eab6fdb8369b4e793f5b07a9e2d203f6ecff6a29a57fcbc1b71",
+  "key": "4ccff792807810a4d698ae13976342bbdc366abcc93a83f804725a08a66ef688",
   "restated": "For any call to function view, the rule's scenarios must pass.",
   "rule": "function-view",
-  "text": "The view of the shape a function's body works with has no entities and no operations; its machines are the shape's machines, in order, that the types in the function's signature name, or the fields of the declared types it works with; its functions are the shape's functions, in order, that are the function or that it uses; and its types are the declared types it works with",
+  "text": "The view of the shape a function's body works with has no entities and no operations; its machines are the shape's machines, in order, that the types in the function's signature name, or the fields of the declared types it works with; its functions are the shape's functions, in order, that are the function or that it uses; its types are the declared types it works with; and a workflow's view has the shape's ports, in order, that it lists, while the view of a function that lists no ports has no ports at all, as a shape that declares none",
   "tree": {
     "assumes": [],
     "operation": "functionView",

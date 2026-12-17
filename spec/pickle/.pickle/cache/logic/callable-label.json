@@ -1,6 +1,6 @@
 {
   "body": "switch (callable.kind) {\n  case 'function':\n    return callable.name + ' (a function)';\n  case 'operation':\n    if (callable.on !== undefined) {\n      return callable.name + ' (acts on one ' + callable.on + ')';\n    }\n    return callable.name;\n}",
-  "key": "ca4bd8fd6ea80e15a57c114c916b4664a65f825187af324c02e0135c7eef87d7",
+  "key": "bbae13d2bf026702b4cdaf95b6fac458e932fe80b87b30b9cec738b3f724aba9",
   "operation": "callableLabel",
   "rules": [
     "callable-label"

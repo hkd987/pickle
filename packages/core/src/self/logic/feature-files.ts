@@ -13,16 +13,16 @@ export function featureFiles(app: T.AppInput): readonly T.GeneratedFile[] {
   for (const feature of app.features) {
     const proved: T.ProvedRule[] = [];
     for (const rule of feature.rules) {
-      if (rule.level !== 'proved') {
-        continue;
+      if (rule.level !== 'proved') continue;
+      let tree: T.RuleTree | undefined = undefined;
+      for (const t of app.trees) {
+        if (t.rule === rule.id) {
+          tree = t;
+          break;
+        }
       }
-      const tree = app.trees.find((t) => t.rule === rule.id);
-      if (tree === undefined) {
-        continue;
-      }
-      if (callablesNamed(app.shape, tree.operation).length === 0) {
-        continue;
-      }
+      if (tree === undefined) continue;
+      if (callablesNamed(app.shape, tree.operation).length === 0) continue;
       proved.push({ line: rule.location.line, operation: tree.operation });
     }
     out.push({
@@ -30,13 +30,15 @@ export function featureFiles(app: T.AppInput): readonly T.GeneratedFile[] {
       content: leadlineFeature(feature.source, proved),
       origin: 'template',
     });
-    const steps = app.steps.find((s) => s.feature === feature.file);
-    if (steps !== undefined) {
-      out.push({
-        path: filePath({ kind: 'steps', feature: feature.file }),
-        content: steps.source,
-        origin: 'model',
-      });
+    for (const s of app.steps) {
+      if (s.feature === feature.file) {
+        out.push({
+          path: filePath({ kind: 'steps', feature: feature.file }),
+          content: s.source,
+          origin: 'model',
+        });
+        break;
+      }
     }
   }
   return out;

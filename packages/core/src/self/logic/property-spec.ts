@@ -18,10 +18,12 @@ export function propertySpec(tree: T.RuleTree, callable: T.Callable): string {
         return '{ ref: ' + pathRef(b.ref) + ' }';
     }
   };
+
   const pattern = tree.pattern;
   if (pattern === undefined) {
     return "{ kind: 'total' }";
   }
+
   switch (pattern.kind) {
     case 'bounds': {
       let out = "{ kind: 'bounds', on: " + pathRef(pattern.on);
@@ -46,14 +48,19 @@ export function propertySpec(tree: T.RuleTree, callable: T.Callable): string {
     case 'idempotent': {
       switch (callable.kind) {
         case 'function':
-          return "{ kind: 'idempotent-function', param: " + quote(idempotentParam(callable)) + ' }';
+          return (
+            "{ kind: 'idempotent-function', param: " +
+            quote(idempotentParam(callable)) +
+            ' }'
+          );
         case 'operation': {
           const entity = callable.on === undefined ? '' : entityParam(callable.on);
+          const changes = callable.changes.map((c) => quote(c)).join(', ');
           return (
             "{ kind: 'idempotent', entity: '" +
             entity +
             "', changes: [" +
-            callable.changes.map((c) => quote(c)).join(', ') +
+            changes +
             '] }'
           );
         }
@@ -71,5 +78,6 @@ export function propertySpec(tree: T.RuleTree, callable: T.Callable): string {
     case 'total':
       return "{ kind: 'total' }";
   }
+  return "{ kind: 'total' }";
   // --- end of body ---
 }

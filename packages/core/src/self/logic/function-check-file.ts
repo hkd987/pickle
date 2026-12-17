@@ -23,17 +23,12 @@ export function functionCheckFile(rule: T.SpecRule, tree: T.RuleTree, shape: T.S
   }
   lines.push("import type { RuleCheck } from '@pickle/runtime';");
   lines.push("import { " + fn.name + " } from '../../src/logic/" + kebabCase(fn.name) + ".ts';");
-  const types: T.ValueType[] = [];
-  for (const p of fn.params) {
-    types.push(p.type);
-  }
-  types.push(fn.output);
-  const names = typeImports(types);
+  const names = typeImports([...fn.params.map((p) => p.type), fn.output]);
   if (names.length > 0) {
     lines.push("import type { " + names.join(', ') + " } from '../../src/types/index.ts';");
   }
-  const declares = shape.types.length > 0;
-  if (declares) {
+  const hasTypes = shape.types.length > 0;
+  if (hasTypes) {
     lines.push("import { VALUE_TYPES } from '../value-types.ts';");
   }
   lines.push('');
@@ -47,7 +42,7 @@ export function functionCheckFile(rule: T.SpecRule, tree: T.RuleTree, shape: T.S
   lines.push('  output: ' + valueSpec(fn.output, shape, {}) + ',');
   lines.push('  property: ' + propertySpec(tree, fn) + ',');
   lines.push('  examples: ' + examplesText(examples) + ',');
-  if (declares) {
+  if (hasTypes) {
     lines.push('  types: VALUE_TYPES,');
   }
   lines.push('  call: ' + callArrow(fn) + ',');

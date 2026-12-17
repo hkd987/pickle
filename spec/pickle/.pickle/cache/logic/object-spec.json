@@ -1,6 +1,6 @@
 {
-  "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  return pad + '  ' + field.name + ': ' + valueSpec(field.type, shape, range) + ',';\n});\nreturn \"{ kind: 'object', fields: {\" + '\\n' + lines.join('\\n') + '\\n' + pad + '} }';",
-  "key": "cd1d1bd36b11c7be3c9197073fffc4442c3a4a3d51de43e28d84148d25e62a9c",
+  "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  const spec = valueSpec(field.type, shape, range);\n  return pad + '  ' + field.name + ': ' + spec + ',';\n});\nreturn \"{ kind: 'object', fields: {\" + '\\n' + lines.join('\\n') + '\\n' + pad + '} }';",
+  "key": "744ab4b108dee010d5200642204eab2a5dfad950d5e3c1b81ab996d00f911673",
   "operation": "objectSpec",
   "rules": [
     "object-spec"

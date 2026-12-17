@@ -21,7 +21,7 @@ export function functionFile(fn: T.Fn, rules: readonly T.SpecRule[], body: strin
     importCount += 1;
   }
   for (const used of fn.uses) {
-    lines.push('import { ' + used + " } from './" + kebabCase(used) + ".ts';");
+    lines.push("import { " + used + " } from './" + kebabCase(used) + ".ts';");
     importCount += 1;
   }
   if (importCount > 0) {

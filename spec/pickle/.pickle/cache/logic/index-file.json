@@ -1,6 +1,6 @@
 {
-  "body": "const lines: string[] = [header('the shape file')];\nfor (const fn of shape.functions) {\n  if (!fn.internal) {\n    lines.push(\"export { \" + fn.name + \" } from './logic/\" + kebabCase(fn.name) + \".ts';\");\n  }\n}\nif (withTypes) {\n  lines.push(\"export * from './types/index.ts';\");\n}\nlines.push('');\nreturn lines.join('\\n');",
-  "key": "54d43bb8acbb8febca692c5771005f9d8bbf2da805d13f1da3f69de7a14987d1",
+  "body": "const lines: string[] = [];\nlines.push(header('the shape file'));\nfor (const fn of shape.functions) {\n  if (!fn.internal) {\n    lines.push(\"export { \" + fn.name + \" } from './logic/\" + kebabCase(fn.name) + \".ts';\");\n  }\n}\nif (withTypes) {\n  lines.push(\"export * from './types/index.ts';\");\n}\nlines.push('');\nreturn lines.join('\\n');",
+  "key": "ab7388dc46443ae2208f62d1b288ecbcec79a8f0dde5a862cfe686ff06f9267a",
   "operation": "indexFile",
   "rules": [
     "index-file"

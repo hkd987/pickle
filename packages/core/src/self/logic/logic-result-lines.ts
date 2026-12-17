@@ -19,13 +19,13 @@ export function logicResultLines(task: T.LogicTask): readonly string[] {
   }
   const ns = usesTypesModule(op) ? 'T.' : '';
   const lines: string[] = ['- Return a value of type ' + tsType(op.output, ns) + '.'];
-  const names = typeImports(signatureTypes(task.shape, op));
-  if (names.includes('Json')) {
+  const needed = typeImports(signatureTypes(task.shape, op));
+  if (needed.includes('Json')) {
     lines.push(
       "- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof."
     );
   }
-  if (names.includes('Result')) {
+  if (needed.includes('Result')) {
     lines.push('- Build results with T.ok(value) and T.err(error).');
   }
   const view = functionView(task.shape, op);

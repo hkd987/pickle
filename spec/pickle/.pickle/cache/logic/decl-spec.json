@@ -1,6 +1,6 @@
 {
   "body": "switch (type.kind) {\n  case 'enum':\n    return \"{ kind: 'enum', values: [\" + type.values.map((v) => quote(v)).join(', ') + '] }';\n  case 'record':\n    return recordSpec(type.fields, shape, type.tag === undefined ? [] : [type.tag]);\n  case 'union':\n    return (\n      \"{ kind: 'union', variants: { \" +\n      type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, [])).join(', ') +\n      ' } }'\n    );\n}",
-  "key": "6681af7be16a39c58de5755d60d456cf1c9e6d2658037fc03d30ea9e021d0e16",
+  "key": "2331b529af209a3148ea3f5167f4b1f1e8806a00704dd641dd3a1d7c650c749f",
   "operation": "declSpec",
   "rules": [
     "decl-spec"

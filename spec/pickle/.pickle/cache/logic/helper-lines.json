@@ -1,6 +1,6 @@
 {
-  "body": "if (helpers.length === 0) {\n  return [];\n}\nconst first = helpers[0];\nif (first === undefined) {\n  return [];\n}\nconst name = first.fn.name;\nconst lines: string[] = [\n  \"These functions are already imported by name, and are not in the types module: call each by its bare name, as \" +\n    name +\n    \"(...), never as T.\" +\n    name +\n    \"(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:\",\n];\nfor (const helper of helpers) {\n  lines.push(\"- \" + functionSignature(helper.fn));\n  for (const rule of helper.rules) {\n    lines.push(\"    \" + rule.id + \": \" + rule.text);\n  }\n}\nlines.push(\"\");\nreturn lines;",
-  "key": "893a814d5b01b9bdab5eac4ea43f30f3c04566f67c5eca573c404aabe347592a",
+  "body": "if (helpers.length === 0) {\n  return [];\n}\nconst first = helpers[0];\nif (first === undefined) {\n  return [];\n}\nconst name = first.fn.name;\nconst lines: string[] = [\n  'These functions are already imported by name, and are not in the types module: call each by its bare name, as ' +\n    name +\n    '(...), never as T.' +\n    name +\n    '(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:',\n];\nfor (const helper of helpers) {\n  lines.push('- ' + functionSignature(helper.fn));\n  for (const rule of helper.rules) {\n    lines.push('    ' + rule.id + ': ' + rule.text);\n  }\n}\nlines.push('');\nreturn lines;",
+  "key": "cc1751e2fc61a6d165033fc7cbf3f684d3eb1e473a68a725d45652eef1e8f69d",
   "operation": "helperLines",
   "rules": [
     "helper-lines"

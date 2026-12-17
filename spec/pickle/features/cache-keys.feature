@@ -89,7 +89,7 @@ Feature: Cache keys
         """
 
   @id:callable-reads
-  Rule: The reads of an operation or a function are the entries of the shape its signature depends on, each written as its kind, a colon and its name, and sorted in order of their UTF-16 code units: for an operation, "operation:" and its name, "entity:" and the entity it acts on, if any, and "machine:" and the name of each of the shape's machines that the types of that entity's fields, the operation's input or its output name; for a function, "function:" and its name, "function:" and each name it uses, as often as it is listed, "type:" and each declared type it works with, and "machine:" and each machine of its view of the shape
+  Rule: The reads of an operation or a function are the entries of the shape its signature depends on, each written as its kind, a colon and its name, and sorted in order of their UTF-16 code units: for an operation, "operation:" and its name, "entity:" and the entity it acts on, if any, and "machine:" and the name of each of the shape's machines that the types of that entity's fields, the operation's input or its output name; for a function, "function:" and its name, "function:" and each name it uses, as often as it is listed, "type:" and each declared type it works with, and "machine:" and each machine of its view of the shape; and for a workflow, also "port:" and each port it lists
 
     Scenario Outline: listing what a signature reads
       When the reads of the <kind> "<name>" are listed
@@ -108,6 +108,17 @@ Feature: Cache keys
         | function  | summary     | ["function:count", "function:count", "function:paint", "function:summary", "machine:Door", "machine:Light", "type:Color", "type:Report", "type:Step"] |
         | function  | paint       | ["function:paint", "machine:Door", "type:Color"] |
         | function  | alone       | ["function:alone", "function:missing"] |
+
+    Scenario: what a workflow reads
+      Given this shape:
+        """
+        {"machines": [], "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}, {"kind": "enum", "name": "Stamp", "values": ["early", "late"]}, {"kind": "enum", "name": "Spare", "values": ["x"]}], "ports": [{"name": "files", "methods": [{"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true}, {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "optional": false}]}, {"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "named", "name": "Stamp"}, "optional": false}]}, {"name": "spare", "methods": [{"name": "get", "params": [], "output": {"kind": "named", "name": "Spare"}, "optional": false}]}], "functions": [{"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": ["title"], "internal": false, "ports": ["clock", "files"]}, {"kind": "function", "name": "title", "params": [{"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false}], "entities": [], "operations": []}
+        """
+      When the reads of the function "index" are listed
+      Then the reads are:
+        """
+        ["function:index", "function:title", "port:clock", "port:files", "type:Note", "type:Stamp"]
+        """
 
   @id:read-hashes
   Rule: The read hashes of a list of entries are an object that maps each entry to the hash of the first unit hash for that entry, or to "missing" when no unit hash is for it

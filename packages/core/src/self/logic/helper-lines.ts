@@ -16,19 +16,19 @@ export function helperLines(helpers: readonly T.Helper[]): readonly string[] {
   }
   const name = first.fn.name;
   const lines: string[] = [
-    "These functions are already imported by name, and are not in the types module: call each by its bare name, as " +
+    'These functions are already imported by name, and are not in the types module: call each by its bare name, as ' +
       name +
-      "(...), never as T." +
+      '(...), never as T.' +
       name +
-      "(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:",
+      '(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:',
   ];
   for (const helper of helpers) {
-    lines.push("- " + functionSignature(helper.fn));
+    lines.push('- ' + functionSignature(helper.fn));
     for (const rule of helper.rules) {
-      lines.push("    " + rule.id + ": " + rule.text);
+      lines.push('    ' + rule.id + ': ' + rule.text);
     }
   }
-  lines.push("");
+  lines.push('');
   return lines;
   // --- end of body ---
 }

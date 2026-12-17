@@ -1,0 +1,11 @@
+{
+  "key": "ced3943d5e6be5d4d730f16ed53a34810aeed4fc6f96c25def17af40758712aa",
+  "restated": "For any call to read method, the rule's scenarios must pass.",
+  "rule": "method-keys",
+  "text": "A method is a mapping; anything else is refused as bad-method, with the message where it is (\"ports.\", the port, a dot and the method's name), then \" must be a mapping of its input and its output.\", and declares nothing; keys other than input, output and output? are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; a method with both output and output? is a two-outputs problem with the message where it is, then ' gives both \"output\" and \"output?\"; keep one.', and declares nothing; a method's problems come in this order: its name's, its keys', its input's, its output's",
+  "tree": {
+    "assumes": [],
+    "operation": "readMethod",
+    "rule": "method-keys"
+  }
+}

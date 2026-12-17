@@ -1,6 +1,6 @@
 {
-  "body": "const names = new Set<string>();\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    names.add(m);\n  }\n}\nconst types = functionTypes(shape, fn);\nfor (const decl of types) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      names.add(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => names.has(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name)\n);\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types,\n};",
-  "key": "1c3c1fdabeb47b7b9b8dc7b36a3e98377363772b895fba770a2b19828de9372c",
+  "body": "const machineNames = new Set<string>();\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    machineNames.add(m);\n  }\n}\nconst decls = functionTypes(shape, fn);\nfor (const decl of decls) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      machineNames.add(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => machineNames.has(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name),\n);\nconst listed = fn.ports;\nif (listed === undefined || listed.length === 0) {\n  return {\n    entities: [],\n    machines,\n    operations: [],\n    functions,\n    types: decls,\n  };\n}\nconst ports = (shape.ports ?? []).filter((p) => listed.includes(p.name));\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types: decls,\n  ports,\n};",
+  "key": "a6657bca595ac616cd08a35faa03ea6f2bffd9b2cf4d50a0e37ff0e60d350300",
   "operation": "functionView",
   "rules": [
     "function-view"

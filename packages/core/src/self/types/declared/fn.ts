@@ -9,4 +9,5 @@ export type Fn = {
   readonly output: ValueType;
   readonly uses: readonly string[];
   readonly internal: boolean;
+  readonly ports?: readonly string[];
 };

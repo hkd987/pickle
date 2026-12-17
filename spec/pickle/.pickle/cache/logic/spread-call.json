@@ -1,6 +1,6 @@
 {
-  "body": "return fn.name + '(' + fn.params.map((p) => from + '.' + p.name).join(', ') + ')';",
-  "key": "9006514a3c63f5cfde01e5a0b202e69070efb596f56ce6fa328299ac3d228638",
+  "body": "const args = fn.params.map((p) => from + \".\" + p.name).join(\", \");\nreturn fn.name + \"(\" + args + \")\";",
+  "key": "4a42faf61cbc00e7f3f0c1ab7bec67efde58c69e216cd7d9f47849fc89de4624",
   "operation": "spreadCall",
   "rules": [
     "spread-call"

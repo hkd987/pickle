@@ -19,24 +19,24 @@ export function typeLine(type: T.TypeDecl, shape: T.Shape): string {
     return '{' + parts.join(', ') + '}';
   };
 
-  const head = '- `' + type.name + '` ';
-  const note = declFields(type).some((f) => f.optional)
-    ? ' A field marked ? may be left out.'
-    : '';
-
+  const head = '- `' + type.name + '` is ';
+  let body: string;
   switch (type.kind) {
     case 'enum':
-      return head + 'is one of ' + type.values.map((v) => JSON.stringify(v)).join(', ') + '.' + note;
+      body = head + 'one of ' + type.values.map((v) => JSON.stringify(v)).join(', ') + '.';
+      break;
     case 'record':
-      return head + 'is an object ' + objectInWords(type.tag, type.fields) + '.' + note;
+      body = head + 'an object ' + objectInWords(type.tag, type.fields) + '.';
+      break;
     case 'union':
-      return (
+      body =
         head +
-        'is an object whose "kind" says which of these it is: ' +
+        'an object whose "kind" says which of these it is: ' +
         type.variants.map((v) => objectInWords(v.name, v.fields)).join(' or ') +
-        '.' +
-        note
-      );
+        '.';
+      break;
   }
+  const anyOptional = declFields(type).some((f) => f.optional);
+  return anyOptional ? body + ' A field marked ? may be left out.' : body;
   // --- end of body ---
 }

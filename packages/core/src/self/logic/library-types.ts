@@ -15,8 +15,8 @@ export function libraryTypes(shape: T.Shape): readonly T.ValueType[] {
     }
   }
   for (const decl of shape.types) {
-    for (const field of declFields(decl)) {
-      result.push(field.type);
+    for (const f of declFields(decl)) {
+      result.push(f.type);
     }
   }
   return result;

@@ -1,6 +1,6 @@
 {
   "body": "return typeImports(ownSignatureTypes(fn)).length > 0;",
-  "key": "3505a0145866e4995247366c95742feb6ef20d3eaa2265971cfc1b69ecd2feb8",
+  "key": "c1aa05f2f87281ab6731dd1bfb23d4b659e5be710cfe5e5a82ff10e0914aa6f7",
   "operation": "usesTypesModule",
   "rules": [
     "uses-types-module"

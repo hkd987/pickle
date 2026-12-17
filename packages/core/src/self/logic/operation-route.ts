@@ -15,46 +15,39 @@ export function operationRoute(shape: T.Shape, operation: T.Operation): T.Contra
     name: f.name,
     type: typeWords(f.type, shape),
   }));
-  const outputs = operation.output.map((f) => ({
-    name: f.name,
-    words: typeWords(f.type, shape),
-  }));
-  const opKebab = kebabCase(operation.name);
-  const entity = operation.on;
-  if (entity !== undefined) {
-    const changes =
-      operation.changes.length > 0 ? '; it changes ' + operation.changes.join(', ') : '';
-    const summary = 'Operation ' + operation.name + ' on one ' + entity + changes + '.';
-    const extra = outputs.map((o) => ', "' + o.name + '": ' + o.words).join('');
-    const reply =
-      '200 with {"' +
-      entityParam(entity) +
-      '": the updated ' +
-      entity +
-      extra +
-      '}; 404 when there is none; ' +
-      unmet;
+  const slug = kebabCase(operation.name);
+  const on = operation.on;
+  if (on === undefined) {
+    const outs = operation.output
+      .map((f) => '"' + f.name + '": ' + typeWords(f.type, shape))
+      .join(', ');
+    const path = '/operations/' + slug;
+    // keep helper usage consistent; results unused for entity-less operations
+    void collectionPath;
+    void entityParam;
     return {
       method: 'POST',
-      path: '/' + collectionPath(entity) + '/:id/' + opKebab,
+      path,
       access: operation.access,
-      summary,
+      summary: 'Operation ' + operation.name + '.',
       body,
-      reply,
+      reply: '200 with {' + outs + '}; ' + unmet,
     };
   }
-  const reply =
-    '200 with {' +
-    outputs.map((o) => '"' + o.name + '": ' + o.words).join(', ') +
-    '}; ' +
-    unmet;
+  const changes =
+    operation.changes.length > 0 ? '; it changes ' + operation.changes.join(', ') : '';
+  const extra = operation.output
+    .map((f) => ', "' + f.name + '": ' + typeWords(f.type, shape))
+    .join('');
   return {
     method: 'POST',
-    path: '/operations/' + opKebab,
+    path: '/' + collectionPath(on) + '/:id/' + slug,
     access: operation.access,
-    summary: 'Operation ' + operation.name + '.',
+    summary: 'Operation ' + operation.name + ' on one ' + on + changes + '.',
     body,
-    reply,
+    reply:
+      '200 with {"' + entityParam(on) + '": the updated ' + on + extra +
+      '}; 404 when there is none; ' + unmet,
   };
   // --- end of body ---
 }

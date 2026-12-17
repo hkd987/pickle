@@ -1,0 +1,11 @@
+{
+  "key": "3e49a371e634e942b79131f7a253ce39fe1292351510ac091816e46071979fc0",
+  "restated": "For any call to read method, the rule's scenarios must pass.",
+  "rule": "method-name",
+  "text": "A method's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Method ports.\", the port, a dot and the name; a method whose name has problems is still read",
+  "tree": {
+    "assumes": [],
+    "operation": "readMethod",
+    "rule": "method-name"
+  }
+}

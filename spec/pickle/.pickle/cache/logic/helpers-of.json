@@ -1,6 +1,6 @@
 {
-  "body": "switch (callable.kind) {\n  case 'operation':\n    return [];\n  case 'function': {\n    const result: T.Helper[] = [];\n    for (const name of callable.uses) {\n      const fn = shape.functions.find((f) => f.name === name);\n      if (fn === undefined) {\n        continue;\n      }\n      const matched = rules.filter((rule) =>\n        trees.some((tree) => tree.rule === rule.id && tree.operation === name),\n      );\n      result.push({ fn, rules: matched });\n    }\n    return result;\n  }\n}",
-  "key": "7f0b8de8ff29f003708fa7d575e7a313e6894df52689f7a947b20881c3f2070a",
+  "body": "switch (callable.kind) {\n  case 'operation':\n    return [];\n  case 'function': {\n    const result: T.Helper[] = [];\n    for (const name of callable.uses) {\n      const fn = shape.functions.find((f) => f.name === name);\n      if (fn === undefined) {\n        continue;\n      }\n      const matched = rules.filter((rule) =>\n        trees.some((tree) => tree.rule === rule.id && tree.operation === name)\n      );\n      result.push({ fn, rules: matched });\n    }\n    return result;\n  }\n}",
+  "key": "c261e8b8efd05fc1147857ac3329fdfb8f1c53754ed76f6c65dad0df3ff8a39a",
   "operation": "helpersOf",
   "rules": [
     "helpers"
