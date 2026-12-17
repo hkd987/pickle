@@ -1,0 +1,11 @@
+{
+  "key": "950d2cf7a91987819f36ae92aaa161bb9f39886279ea3c2f6eb328ced2c26c14",
+  "restated": "For any call to tsconfig file, the rule's scenarios must pass.",
+  "rule": "compiler-settings",
+  "text": "An app's compiler settings file is an object with \"compilerOptions\", the settings shown below, and \"include\", the folders \"src\", \"lib\" and \"test\", written as pretty JSON",
+  "tree": {
+    "assumes": [],
+    "operation": "tsconfigFile",
+    "rule": "compiler-settings"
+  }
+}

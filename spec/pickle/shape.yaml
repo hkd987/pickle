@@ -443,6 +443,28 @@ functions:
     output: text
     uses: [typeWords, libraryTypeLines]
 
+  # The generated app's own files (features/app-files.feature).
+  schemaFile:
+    input: { shape: Shape }
+    output: text
+    uses: [header, quote, tableName, columnKind, initialValue]
+  mainFile:
+    input: { name: text, version: text }
+    output: text
+    uses: [header, quote]
+  tsconfigFile:
+    output: text
+    uses: [prettyJson]
+  architectureFile:
+    output: text
+    uses: [prettyJson]
+  libraryArchitectureFile:
+    output: text
+    uses: [prettyJson]
+  leadlineFeature:
+    input: { source: text, proved: 'ProvedRule[]' }
+    output: text
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -867,3 +889,9 @@ types:
     summary: text
     body: BodyField[]
     reply: text
+
+  # The generated app's own files. A rule marked for proof: the line of its Rule: keyword, and the
+  # operation its evidence is about.
+  ProvedRule:
+    line: int
+    operation: text

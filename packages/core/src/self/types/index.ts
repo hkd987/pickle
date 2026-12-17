@@ -102,3 +102,4 @@ export * from './declared/column-kind.ts';
 export * from './declared/http-method.ts';
 export * from './declared/body-field.ts';
 export * from './declared/contract-route.ts';
+export * from './declared/proved-rule.ts';

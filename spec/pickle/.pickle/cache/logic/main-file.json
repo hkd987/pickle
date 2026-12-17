@@ -1,0 +1,8 @@
+{
+  "body": "const lines = [\n  \"\",\n  \"import { runMain } from '@pickle/runtime';\",\n  \"import { bindPorts } from '@pickle/profile';\",\n  \"import { commands, routes } from './http/routes.ts';\",\n  \"import { tables } from './schema.ts';\",\n  \"\",\n  \"process.exitCode = await runMain({\",\n  \"  name: \" + quote(name) + \",\",\n  \"  version: \" + quote(version) + \",\",\n  \"  argv: process.argv.slice(2),\",\n  \"  settings: process.env,\",\n  \"  bind: bindPorts,\",\n  \"  routes,\",\n  \"  commands,\",\n  \"  tables,\",\n  \"  out: (text) => {\",\n  \"    process.stdout.write(text);\",\n  \"  },\",\n  \"});\",\n];\nreturn header(\"pickle.json\") + lines.join(\"\\n\") + \"\\n\";",
+  "key": "dd9ace55fcf883791e76105c18ae986fcad43f9f7514b506621af9d65e356703",
+  "operation": "mainFile",
+  "rules": [
+    "main-file"
+  ]
+}

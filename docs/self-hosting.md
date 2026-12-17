@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the third part of step 3e that is 2,695 lines of hand-written logic in 97 named functions,
+After the fourth part of step 3e that is 2,561 lines of hand-written logic in 91 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-5,804 lines of itself.
+6,071 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -747,6 +747,39 @@ How it was verified:
    194 files in `src/self`.
 6. **Stage 2.** The pickle on the generated contract builds the pilot byte for byte as the pickle
    before it did.
+
+### 3e, part 4: the app's own files
+
+Some files of a generated app come from templates alone: a service's schema and main files, the
+compiler settings and module boundaries every app is checked with, and the copy of each feature
+file that Leadline reads. `app-files.feature` specifies the six functions that write them, with 6
+rules and 14 scenario runs. Pickle builds all six, and `templates/app.ts` is deleted.
+
+Before the spec was written, two changes made the code fit the shape language:
+- **The Leadline copy reads only what it uses:** the feature's source and the proved rules, each
+  the line of its Rule: keyword and the operation its evidence is about. `generateApp` works the
+  list out from the rule trees. Before, it took a whole feature, whose value is large to write in
+  an example, and a map.
+- **The compiler settings fold into `tsconfigFile`,** their only user, as the shape language has
+  no constants.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written templates, with its inputs checked
+   against pickle's declared types, before any model ran. Two early examples were changed before
+   the build: one put a backslash in a table cell, which had confused the model in part 3, and one
+   gave a machine a starting state with a quote in it, which no shape the reader accepts has.
+2. The dev build passed in 2 rounds, with 15 model calls, for $0.46. Every rule went to the
+   function it was written for, and the step definitions were written once, with no repair, and
+   pass every value through as given.
+3. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of six checks: shapes with missing and repeated machines, entities with no
+   fields, and sources with every kind of white space, tag lines, carriage returns and lone
+   surrogates, with proved rules on any line, before the first and far past the last. Every line
+   ran except a guard against a line number that is not whole, which an int never is.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   201 files in `src/self`.
+5. **Stage 2.** The pickle on the generated files builds the pilot byte for byte as the pickle
+   before it did, its proved rule's Leadline copy included.
 
 ## Changing a self-hosted module
 

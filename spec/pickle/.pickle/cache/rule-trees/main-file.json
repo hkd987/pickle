@@ -1,0 +1,11 @@
+{
+  "key": "4486cb2277de6c00f27ded09424badbf5901edb0b638125b51ff13dab1822c20",
+  "restated": "For any call to main file, the rule's scenarios must pass.",
+  "rule": "main-file",
+  "text": "A service's main file is the header of a file generated from \"pickle.json\", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, each line followed by a line break",
+  "tree": {
+    "assumes": [],
+    "operation": "mainFile",
+    "rule": "main-file"
+  }
+}

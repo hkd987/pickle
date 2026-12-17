@@ -1,0 +1,11 @@
+{
+  "key": "71d08bb9e4d302378b3e432a3fbe4ca74102b94299496c15dc2672c2252e8ee7",
+  "restated": "For any call to leadline feature, the rule's scenarios must pass.",
+  "rule": "leadline-copy",
+  "text": "A feature file's copy for Leadline has every line of its source, the lines separated by line feeds; for each proved rule, in order, the nearest line above the rule's line that is not blank, if it starts with \"@\" once its leading white space is set aside, is marked with the rule's operation, a later mark of a line replacing an earlier one; a line past the end of the source counts as blank, and a rule on the first line has no line above it; a marked line loses its trailing white space and gains \" @proves:\" and its operation; white space is what JavaScript's trim removes",
+  "tree": {
+    "assumes": [],
+    "operation": "leadlineFeature",
+    "rule": "leadline-copy"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "35a60104f4548fb7fc8155a04db56ff7e6cfd1c9db4c6135cb80573a9bb83ade",
+  "restated": "For any call to architecture file, the rule's scenarios must pass.",
+  "rule": "service-boundaries",
+  "text": "A service's module boundaries file is version 1, the seven modules shown below with the path of each, the modules it may depend on, the files it makes public, the modules that alone may import it, and why, and no vendors, written as pretty JSON",
+  "tree": {
+    "assumes": [],
+    "operation": "architectureFile",
+    "rule": "service-boundaries"
+  }
+}
