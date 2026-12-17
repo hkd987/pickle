@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
 import { shapeOf, specOf } from './fixtures.ts';
-import { bodyBlock, canonicalJson, contractMarkdown, PATHS, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
+import { bodyBlock, canonicalJson, codecFile, contractMarkdown, PATHS, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
   // outputFields used to give every field of the entity with a changed name, while signatureFields
@@ -101,5 +101,18 @@ describe('regressions', () => {
     const route = routeFiles(shape).get(PATHS.entityRoutes('HTTPServer')) ?? '';
     expect(route).toContain('return reply(200, { httpServer: updated });');
     expect(contractMarkdown('servers', shape)).toContain('Reply: 200 with {"httpServer": the updated HTTPServer}');
+  });
+
+  // The codec imported a machine's values whenever its name was part of another's, so with the
+  // machines CartStatus and Status it imported STATUS_VALUES, unused, and the app failed its type
+  // check as a compiler fault.
+  test("the codec imports a machine's values only when it uses them", () => {
+    const shape = shapeOf({
+      entities: { Cart: { status: 'CartStatus' } },
+      machines: { CartStatus: { states: ['open', 'paid'], transitions: ['open -> paid'] }, Status: { states: ['on', 'off'], transitions: [] } },
+      operations: { pay: { on: 'Cart', input: {}, changes: ['status'] } },
+    });
+    const imports = codecFile(shape, []).split('\n').filter((line) => line.startsWith('import {'));
+    expect(imports).toContain("import { CART_STATUS_VALUES } from '../types/index.ts';");
   });
 });

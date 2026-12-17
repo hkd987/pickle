@@ -6,7 +6,7 @@ import { PATHS } from './common.ts';
 import { routeFiles } from './routes.ts';
 
 export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
-export { BODY_END, BODY_START, bodyOf, codecFile, functionFile, indexFile, logicFile } from './code.ts';
+export { codecFile, functionFile, indexFile, logicFile } from './code.ts';
 export { PATHS } from './common.ts';
 export { routeFiles } from './routes.ts';
 
@@ -102,11 +102,7 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
   if (library) {
     add(PATHS.index, indexFile(shape, needsTypes(shape)));
   } else {
-    const treesByOperation = new Map<string, RuleTree[]>();
-    for (const tree of trees.values()) {
-      treesByOperation.set(tree.operation, [...(treesByOperation.get(tree.operation) ?? []), tree]);
-    }
-    add(PATHS.codec, codecFile(shape, treesByOperation));
+    add(PATHS.codec, codecFile(shape, [...trees.values()]));
     for (const [path, content] of routeFiles(shape)) {
       add(path, content);
     }
