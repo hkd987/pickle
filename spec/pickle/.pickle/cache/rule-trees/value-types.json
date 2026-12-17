@@ -1,0 +1,11 @@
+{
+  "key": "d5eeabb6791e08e70b8a6e3be5d633075f46b68f263238f2ea3457166c588eb7",
+  "restated": "For any call to read value type, the rule's scenarios must pass.",
+  "rule": "value-types",
+  "text": "A type in a function's signature or a declared type's field is text naming a scalar, json, a machine of the scope, or a type the scope declares, in that order of preference, with white space around it ignored; text ending in [] is a list of the type written before the [], and text that is result, any white space, < and then anything up to a final > is a result of the two types between the angle brackets, split at their top-level commas",
+  "tree": {
+    "assumes": [],
+    "operation": "readValueType",
+    "rule": "value-types"
+  }
+}

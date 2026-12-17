@@ -1,9 +1,8 @@
 import type { AppKind } from './config.ts';
-import type { Fn, Json, Param, Problem, Shape } from './self/index.ts';
-import { isCamelName, isKeyword, isObject } from './self/index.ts';
+import type { Fn, Json, Param, Problem, Shape, TypeScope } from './self/index.ts';
+import { checkForm, checkName, isKeyword, isObject, readValueType } from './self/index.ts';
 import { isStringArray } from './lists.ts';
-import type { TypeScope } from './shape-types.ts';
-import { checkForm, checkName, entries, problem, readValueType } from './shape-types.ts';
+import { entries, problem } from './shape-types.ts';
 
 /** Functions in the shape file: pure units of a library, with positional parameters. */
 
@@ -15,7 +14,7 @@ const LIBRARY_NAMES = ['check', 'calls', 'ok', 'err', 'isObject', 'isJsonArray']
 
 export function readFunction(name: string, value: Json, scope: TypeScope, problems: Problem[]): Fn | undefined {
   const where = `functions.${name}`;
-  checkName(`Function ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+  problems.push(...checkName(`Function ${name}`, name, 'camel'));
   if (LIBRARY_NAMES.includes(name)) {
     problems.push(problem('reserved-name', `Function "${name}" has a name the generated library uses itself; choose another name.`));
   }
@@ -34,12 +33,16 @@ export function readFunction(name: string, value: Json, scope: TypeScope, proble
   const params: Param[] = [];
   for (const [param, typeValue] of entries(inputValue)) {
     // A parameter is only ever a parameter name, so only JavaScript's keywords are ruled out.
-    if (checkForm(`Parameter ${where}.${param}`, param, isCamelName, 'in camelCase, starting with a lowercase letter', problems) && isKeyword(param)) {
+    const formProblems = checkForm(`Parameter ${where}.${param}`, param, 'camel');
+    problems.push(...formProblems);
+    if (formProblems.length === 0 && isKeyword(param)) {
       problems.push(problem('reserved-name', `Parameter ${where}.${param} is a JavaScript keyword; choose another name.`));
     }
-    const type = readValueType(`${where}.input.${param}`, typeValue, scope, problems);
-    if (type !== undefined) {
-      params.push({ name: param, type });
+    const type = readValueType(`${where}.input.${param}`, typeValue, scope);
+    if (type.ok) {
+      params.push({ name: param, type: type.value });
+    } else {
+      problems.push(...type.error);
     }
   }
   const outputValue = value['output'];
@@ -47,7 +50,11 @@ export function readFunction(name: string, value: Json, scope: TypeScope, proble
     problems.push(problem('no-output', `${where} must declare its output type.`));
     return undefined;
   }
-  const output = readValueType(`${where}.output`, outputValue, scope, problems);
+  const outputRead = readValueType(`${where}.output`, outputValue, scope);
+  if (!outputRead.ok) {
+    problems.push(...outputRead.error);
+  }
+  const output = outputRead.ok ? outputRead.value : undefined;
   const usesValue = value['uses'] ?? [];
   if (!isStringArray(usesValue)) {
     problems.push(problem('bad-uses', `${where}.uses must list other functions by name.`));

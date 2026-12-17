@@ -33,8 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-At step 3b that is 4,853 lines of hand-written logic in 212 named functions, counted over `core`,
-`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 767 lines of itself.
+After the first part of step 3c that is 4,716 lines of hand-written logic in 204 named functions,
+counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
+1,054 lines of itself.
 
 ## The gap
 
@@ -169,7 +170,7 @@ committed on its own:
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
-| 3c   | `shape-types`, `config`, `declared`, `functions` and `shape`                    |        |
+| 3c   | `shape-types` ✓, `config`, `declared`, `functions` and `shape`                  |        |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
@@ -233,6 +234,38 @@ How it was verified:
 3. **Stage 1.** The e2e test `rung 3b` checks the release build's types module, and the fixed point
    holds for all 21 files in `src/self`.
 4. **Stage 2.** The pickle on the generated model builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3c, part 1: names and types
+
+`features/types.feature` specifies how pickle reads and prints the types the shape file writes, and
+checks names. It has 8 rules and 102 scenario runs. Pickle builds the 7 functions from it:
+- `typeText`, which prints a type;
+- `readValueType` and its helper `splitTopLevel`, which read a type in a signature or a declared type;
+- `readType` and `readFields`, which read the flat fields of entities and operations;
+- `checkForm` and `checkName`, which check how a name is written and that code can use it.
+
+Before the spec was written, the hand-written readers became pure functions with the same
+signatures the spec declares:
+- they return a result or their problems instead of pushing to a list;
+- a name's form is the enum `NameForm` instead of a predicate;
+- a scope lists its names instead of holding sets.
+
+Only `problem` and `entries` stay hand-written in `shape-types.ts`, for the readers that move next.
+
+How it was verified:
+1. Every one of the 102 scenario runs was checked against the hand-written readers before any model
+   ran.
+2. The dev build passed in three gate rounds, with `readFields` and one steps file repaired. It made
+   23 model calls and cost $0.69. The new functions use pickle's model types, so the steps contract
+   grew and every feature's steps were written again.
+3. **Differential.** On 50,000 random inputs per function, the generated readers agreed with the
+   hand-written ones. The inputs included printed types with white space around them, fragments of
+   the type grammar glued together, and any JSON value. Every branch was reached, including results
+   with problems on both sides.
+4. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
+   28 files in `src/self`.
+5. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
    before it did.
 
 ## Changing a self-hosted module

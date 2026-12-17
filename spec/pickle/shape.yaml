@@ -73,6 +73,32 @@ functions:
   decodeScenarioResults:
     input: { value: json }
     output: result<ScenarioResult[], text>
+  typeText:
+    input: { type: ValueType }
+    output: text
+  splitTopLevel:
+    input: { text: text }
+    output: text[]
+    internal: true
+  readValueType:
+    input: { where: text, value: json, scope: TypeScope }
+    output: result<ValueType, Problem[]>
+    uses: [splitTopLevel]
+  readType:
+    input: { where: text, value: json, machines: 'text[]' }
+    output: result<FieldType, Problem>
+  checkForm:
+    input: { kind: text, name: text, form: NameForm }
+    output: Problem[]
+    uses: [isCamelName, isPascalName]
+  checkName:
+    input: { kind: text, name: text, form: NameForm }
+    output: Problem[]
+    uses: [checkForm, isReservedName, isKeyword]
+  readFields:
+    input: { where: text, value: json, machines: 'text[]' }
+    output: FieldsRead
+    uses: [checkName, readType]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -235,6 +261,19 @@ types:
     operations: Operation[]
     functions: Fn[]
     types: TypeDecl[]
+
+  # How a name must be written: camel is camelCase, starting with a lowercase letter; pascal is
+  # PascalCase.
+  NameForm: [camel, pascal]
+  # The names a type in a signature or a declared type may refer to: the machines, and the types
+  # declared under types.
+  TypeScope:
+    machines: text[]
+    types: text[]
+  # The fields of an entity or an operation's input or output, with what was wrong with them.
+  FieldsRead:
+    fields: Field[]
+    problems: Problem[]
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
   Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]

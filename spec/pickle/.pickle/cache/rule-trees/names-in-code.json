@@ -1,0 +1,11 @@
+{
+  "key": "7247b9c9fc28c5a768b0db7e2062015d740d12cb7a5ed2a66e00828ef0958500",
+  "restated": "For any call to check name, the rule's scenarios must pass.",
+  "rule": "names-in-code",
+  "text": "A name that generated code uses as a variable, column or function name must be in its form, and then must be neither a reserved name nor a keyword; a name not in its form has only the form's problem, and a reserved name or keyword in its form is refused as reserved-name with the message: the kind of thing it names, a space, the name in double quotes, and \" uses a reserved word; choose another name.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "checkName",
+    "rule": "names-in-code"
+  }
+}

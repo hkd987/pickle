@@ -1,12 +1,11 @@
 import type { Access, Callable, Entity, Field, Fn, Json, JsonObject, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './self/index.ts';
-import { camelCase, isCamelName, isObject, isPascalName, isStateName } from './self/index.ts';
+import { camelCase, checkName, isObject, isStateName, readFields, typeText } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import { readTypes } from './declared.ts';
 import { checkUses, readFunction } from './functions.ts';
-import { checkName, entries, problem, readFields, typeText } from './shape-types.ts';
+import { entries, problem } from './shape-types.ts';
 
 export { kindProblems } from './functions.ts';
-export { typeText } from './shape-types.ts';
 
 export interface ShapeReading {
   readonly shape?: Shape;
@@ -19,7 +18,7 @@ const ARROW = /^\s*([a-z][a-z0-9_]*)\s*->\s*([a-z][a-z0-9_]*)\s*$/u;
 
 function readMachine(name: string, value: Json, problems: Problem[]): Machine | undefined {
   const where = `machines.${name}`;
-  checkName(`Machine ${name}`, name, isPascalName, 'in PascalCase', problems);
+  problems.push(...checkName(`Machine ${name}`, name, 'pascal'));
   if (!isObject(value)) {
     problems.push(problem('bad-machine', `${where} must have states and transitions.`));
     return undefined;
@@ -101,11 +100,11 @@ function readOperation(
   name: string,
   value: Json,
   entities: ReadonlyMap<string, Entity>,
-  machines: ReadonlySet<string>,
+  machines: readonly string[],
   problems: Problem[],
 ): Operation | undefined {
   const where = `operations.${name}`;
-  checkName(`Operation ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+  problems.push(...checkName(`Operation ${name}`, name, 'camel'));
   if (!isObject(value)) {
     problems.push(problem('bad-operation', `${where} must describe its input, changes or output.`));
     return undefined;
@@ -123,8 +122,11 @@ function readOperation(
       return undefined;
     }
   }
-  const input = readFields(`${where}.input`, value['input'], machines, problems);
-  const output = readFields(`${where}.output`, value['output'], machines, problems);
+  const inputRead = readFields(`${where}.input`, value['input'] ?? {}, machines);
+  const outputRead = readFields(`${where}.output`, value['output'] ?? {}, machines);
+  problems.push(...inputRead.problems, ...outputRead.problems);
+  const input = inputRead.fields;
+  const output = outputRead.fields;
   const changesValue = value['changes'] ?? [];
   const changes: string[] = [];
   if (!isStringArray(changesValue)) {
@@ -167,7 +169,7 @@ export function readShape(value: unknown): ShapeReading {
   if (entries(value['externals']).length > 0) {
     problems.push(problem('externals-unsupported', 'External systems declared by contract arrive in version 2; remove "externals" for now.'));
   }
-  const machineNames = new Set(entries(value['machines']).map(([n]) => n));
+  const machineNames = entries(value['machines']).map(([n]) => n);
   const machines: Machine[] = [];
   for (const [name, machineValue] of entries(value['machines'])) {
     const machine = readMachine(name, machineValue, problems);
@@ -177,11 +179,12 @@ export function readShape(value: unknown): ShapeReading {
   }
   const entities = new Map<string, Entity>();
   for (const [name, fieldsValue] of entries(value['entities'])) {
-    checkName(`Entity ${name}`, name, isPascalName, 'in PascalCase', problems);
-    if (machineNames.has(name)) {
+    problems.push(...checkName(`Entity ${name}`, name, 'pascal'));
+    if (machineNames.includes(name)) {
       problems.push(problem('name-clash', `"${name}" is both an entity and a machine.`));
     }
-    const fields = readFields(`entities.${name}`, fieldsValue, machineNames, problems);
+    const { fields, problems: fieldProblems } = readFields(`entities.${name}`, fieldsValue, machineNames);
+    problems.push(...fieldProblems);
     if (fields.length === 0) {
       problems.push(problem('empty-entity', `Entity ${name} needs at least one field.`));
     }
@@ -194,7 +197,7 @@ export function readShape(value: unknown): ShapeReading {
       operations.push(operation);
     }
   }
-  const scope = { machines: machineNames, types: new Set(entries(value['types']).map(([n]) => n)) };
+  const scope = { machines: machineNames, types: entries(value['types']).map(([n]) => n) };
   const types = readTypes(value['types'], scope, problems);
   const functions: Fn[] = [];
   for (const [name, fnValue] of entries(value['functions'])) {

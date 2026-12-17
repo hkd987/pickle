@@ -58,6 +58,17 @@ describe('rung 3b: pickle builds core/model, the types of shapes, features and r
   });
 });
 
+describe('rung 3c: pickle builds the readers of names and types in the shape file', () => {
+  test('the build has their modules, and core no longer defines them by hand', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['type-text', 'split-top-level', 'read-value-type', 'read-type', 'check-form', 'check-name', 'read-fields']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    const helpers = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape-types.ts')).text();
+    expect(helpers).not.toMatch(/export function (typeText|readValueType|readType|readFields|checkForm|checkName)\b/u);
+  });
+});
+
 test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });

@@ -1,0 +1,11 @@
+{
+  "key": "9a8bf761d59fff5bd82d89153ab281a62cb6543c7189557c3838d890d2ca2cc7",
+  "restated": "For any call to read value type, the rule's scenarios must pass.",
+  "rule": "value-type-problems",
+  "text": "A type that is not text is refused as bad-type, with the message where it is, then \" must name a type: one of money, int, text, bool, json, a machine or a declared type.\"; text that names none is refused as unknown-type, with the message where it is, then ' has type \"', the trimmed text, and '\", which is not money, int, text, bool, json, a machine or a declared type.'; a result without exactly two types, neither of them empty, is refused as bad-result with the message where it is, then \" must read result<value, error>, naming two types.\"; a result whose two types both have problems gives the value's problems before the error's",
+  "tree": {
+    "assumes": [],
+    "operation": "readValueType",
+    "rule": "value-type-problems"
+  }
+}

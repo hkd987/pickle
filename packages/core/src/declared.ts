@@ -1,8 +1,7 @@
-import type { Fn, Json, Problem, RecordField, Shape, TypeDecl, ValueType, Variant } from './self/index.ts';
-import { isCamelName, isJsonArray, isObject, isPascalName } from './self/index.ts';
+import type { Fn, Json, Problem, RecordField, Shape, TypeDecl, TypeScope, ValueType, Variant } from './self/index.ts';
+import { checkForm, isJsonArray, isObject, readValueType } from './self/index.ts';
 import { isStringArray } from './lists.ts';
-import type { TypeScope } from './shape-types.ts';
-import { checkForm, entries, problem, readValueType } from './shape-types.ts';
+import { entries, problem } from './shape-types.ts';
 
 /**
  * Types declared under `types` in the shape file. A list of text is an enum; a mapping of field
@@ -34,16 +33,18 @@ function readRecord(where: string, value: Json, scope: TypeScope, variant: boole
   for (const [key, typeValue] of pairs) {
     const optional = key.endsWith('?');
     const name = optional ? key.slice(0, -1) : key;
-    checkForm(`Field ${where}.${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+    problems.push(...checkForm(`Field ${where}.${name}`, name, 'camel'));
     if (variant && name === 'kind') {
       problems.push(problem('kind-field', `${where} has a field called "kind"; in a union, kind names the variant.`));
     }
     if (fields.some((f) => f.name === name)) {
       problems.push(problem('duplicate-field', `${where} has the field "${name}" twice.`));
     }
-    const type = readValueType(`${where}.${name}`, typeValue, scope, problems);
-    if (type !== undefined) {
-      fields.push({ name, type, optional });
+    const type = readValueType(`${where}.${name}`, typeValue, scope);
+    if (type.ok) {
+      fields.push({ name, type: type.value, optional });
+    } else {
+      problems.push(...type.error);
     }
   }
   return fields;
@@ -257,8 +258,8 @@ export function readTypes(value: Json | undefined, scope: TypeScope, problems: P
   }
   const types: TypeDecl[] = [];
   for (const [name, declValue] of entries(value)) {
-    checkForm(`Type ${name}`, name, isPascalName, 'in PascalCase', problems);
-    if (scope.machines.has(name)) {
+    problems.push(...checkForm(`Type ${name}`, name, 'pascal'));
+    if (scope.machines.includes(name)) {
       problems.push(problem('name-clash', `"${name}" is both a type and a machine.`));
     }
     if (BUILT_IN_TYPES.includes(name)) {

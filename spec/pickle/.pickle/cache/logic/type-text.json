@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'scalar':\n    return type.scalar;\n  case 'machine':\n    return type.machine;\n  case 'named':\n    return type.name;\n  case 'json':\n    return 'json';\n  case 'list':\n    return typeText(type.of) + '[]';\n  case 'result':\n    return 'result<' + typeText(type.value) + ', ' + typeText(type.error) + '>';\n}",
+  "key": "698bb625827ea795b92c3392d13a998b2a1fa6f8e717a0d12df3499df9792d4d",
+  "operation": "typeText",
+  "rules": [
+    "type-text"
+  ]
+}

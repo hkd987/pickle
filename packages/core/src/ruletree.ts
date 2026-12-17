@@ -1,7 +1,7 @@
 import type { Assumption, Bound, Callable, Field, Fn, Json, JsonObject, Operation, Param, PatternSpec, Result, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
-import { camelCase, err, isJsonArray, isObject, ok } from './self/index.ts';
+import { camelCase, err, isJsonArray, isObject, ok, typeText } from './self/index.ts';
 import { isStringArray } from './lists.ts';
-import { callables, findCallable, typeText } from './shape.ts';
+import { callables, findCallable } from './shape.ts';
 
 export interface SignatureField {
   readonly path: string;

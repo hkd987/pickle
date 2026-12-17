@@ -1,0 +1,11 @@
+{
+  "key": "5b6670a56cd0db2ba2274d1d6e48ee6e6cfc6f047ad8f413ea7b3e3e508a930e",
+  "restated": "For any call to split top level, the rule's scenarios must pass.",
+  "rule": "split-top-level",
+  "text": "Text is split at each comma that has as many < as > before it, and each part is trimmed of white space at both ends as JavaScript's trim does; text with no such comma is one part, and empty text is one empty part",
+  "tree": {
+    "assumes": [],
+    "operation": "splitTopLevel",
+    "rule": "split-top-level"
+  }
+}

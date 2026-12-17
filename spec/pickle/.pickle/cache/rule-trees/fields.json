@@ -1,0 +1,11 @@
+{
+  "key": "b0dc0b661078c82d66336c561f270e3ae2346f7b26129b70239601ba25ff5278",
+  "restated": "For any call to read fields, the rule's scenarios must pass.",
+  "rule": "fields",
+  "text": "The fields of an entity, or of an operation's input or output, are a mapping of field names to field types, read in order; a field's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Field \" followed by where the fields are, a dot and the name; a field whose type is refused is left out; the problems come field by field, the name's before the type's; fields that are not a mapping are refused as bad-fields with the message where they are, then \" must map field names to types.\", and there are none",
+  "tree": {
+    "assumes": [],
+    "operation": "readFields",
+    "rule": "fields"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "43084cb5aed8720990500033d10a5f096e146e66d0fc633ec876d9d8a59bbed2",
+  "restated": "For any call to check form, the rule's scenarios must pass.",
+  "rule": "name-forms",
+  "text": "A name written in camelCase is checked as a camel name, and one written in PascalCase as a pascal name; a name not in its form is refused as bad-name with the message: the kind of thing it names, a space, the name in double quotes, and \" must be written in camelCase, starting with a lowercase letter.\" for camelCase or \" must be written in PascalCase.\" for PascalCase; a name in its form has no problem, whatever words it uses",
+  "tree": {
+    "assumes": [],
+    "operation": "checkForm",
+    "rule": "name-forms"
+  }
+}

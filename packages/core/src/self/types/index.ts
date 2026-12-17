@@ -179,6 +179,19 @@ export type Shape = {
   readonly types: readonly TypeDecl[];
 };
 
+export const NAME_FORM_VALUES = ['camel', 'pascal'] as const;
+export type NameForm = (typeof NAME_FORM_VALUES)[number];
+
+export type TypeScope = {
+  readonly machines: readonly string[];
+  readonly types: readonly string[];
+};
+
+export type FieldsRead = {
+  readonly fields: readonly Field[];
+  readonly problems: readonly Problem[];
+};
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

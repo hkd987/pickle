@@ -1,0 +1,11 @@
+{
+  "key": "b292ec1021b42ae6dde3d9271a94da940ccac4c29b30380ee8a0c75446737c2f",
+  "restated": "For any call to type text, the rule's scenarios must pass.",
+  "rule": "type-text",
+  "text": "A type is printed as the shape file writes it: a scalar, a machine or a declared type as its name, json as json, a list as the text of its item followed by [], and a result as result< then the value's text, a comma and one space, the error's text, and >",
+  "tree": {
+    "assumes": [],
+    "operation": "typeText",
+    "rule": "type-text"
+  }
+}
