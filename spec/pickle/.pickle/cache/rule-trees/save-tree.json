@@ -1,0 +1,11 @@
+{
+  "key": "52ac23a74da02401c50507513223e2c429f214b2def5adc33768b32a7d563379",
+  "restated": "For any call to save rule tree, the rule's scenarios must pass.",
+  "rule": "save-tree",
+  "text": "Saving a rule's tree unit, for the shape, writes its entry only when the unit has a tree and its status is not reused, and answers whether it wrote; the entry goes to the rule-tree file for the rule's id, with these fields in this order: \"key\", the unit's key; \"rule\", the rule's id; \"text\", the rule's text; \"restated\", the tree restated for the shape; and \"tree\", the tree written as JSON",
+  "tree": {
+    "assumes": [],
+    "operation": "saveRuleTree",
+    "rule": "save-tree"
+  }
+}

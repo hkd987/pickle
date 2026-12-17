@@ -1,45 +1,10 @@
-import type { BuildMode, Callable, Feature, Json, Layout, Result, RuleTree, SpecRule, UnitHash, UnitStatus } from '@pickle/core';
-import { canonicalJson, err, layoutOf, ok, ruleFingerprint, shapeUnits } from '@pickle/core';
+import type { BuildMode, Layout, Ports, Prompt, Result, UnitHash } from '@pickle/core';
+import { canonicalJson, err, layoutOf, ok, shapeUnits } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
 import type { Project } from './project.ts';
-import type { Prompt } from '@pickle/core';
-
-export interface TreeUnit {
-  readonly rule: SpecRule;
-  readonly key: string;
-  tree?: RuleTree;
-  status: UnitStatus;
-  readonly problems: string[];
-  readonly questions: string[];
-}
-
-export interface LogicUnit {
-  /** The operation or function whose body this unit writes. */
-  readonly callable: Callable;
-  readonly rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[];
-  readonly key: string;
-  body?: string;
-  /** Why the latest attempt produced no body (the model was unreachable, or never answered in format). */
-  generationError?: string;
-  status: UnitStatus;
-  attempts: number;
-  failures: readonly string[];
-}
-
-export interface StepsUnit {
-  readonly feature: Feature;
-  /** What the feature's steps prompt shows of the app; the key covers it. */
-  readonly contract: string;
-  readonly key: string;
-  source?: string;
-  /** Why the latest attempt produced no step definitions. */
-  generationError?: string;
-  status: UnitStatus;
-  attempts: number;
-  failures: readonly string[];
-}
+import { loaderPorts } from './project.ts';
 
 /** One build's state: the project, its ports, and what the model was asked. */
 export interface Session {
@@ -53,16 +18,6 @@ export interface Session {
   modelCalls: number;
   /** In whole millionths of a dollar. */
   costMicroUsd: number;
-}
-
-/** The hash of a JSON value's canonical text, by the hash port: how every cache key is made. */
-export function hashOf(session: Session, value: Json): string {
-  return session.ports.hash(canonicalJson(value));
-}
-
-/** A rule's hash: the hash of its fingerprint. */
-export function ruleHash(session: Session, rule: SpecRule): string {
-  return hashOf(session, ruleFingerprint(rule));
 }
 
 export function openSession(ports: CompilerPorts, project: Project, mode: BuildMode): Session {
@@ -91,4 +46,16 @@ export async function ask(session: Session, purpose: ModelPurpose, unit: string,
   }
   session.costMicroUsd += reply.value.costMicroUsd;
   return ok(reply.value.text);
+}
+
+/** The ports the unit workflows reach (spec/pickle/features/build-units.feature), over the session's. */
+export type UnitPorts = Pick<Ports, 'cache' | 'model' | 'hash' | 'data'>;
+
+export function unitPorts(session: Session): UnitPorts {
+  return {
+    cache: session.cache,
+    model: { complete: (request) => ask(session, request.purpose, request.unit, request.model, request.prompt) },
+    hash: { of: (source) => Promise.resolve(session.ports.hash(source)) },
+    data: loaderPorts(session.ports).data,
+  };
 }

@@ -1,6 +1,6 @@
-import type { Diagnostic, GateRun, GeneratedFile } from '@pickle/core';
+import type { Diagnostic, GateRun, GeneratedFile, StepsUnit } from '@pickle/core';
 import { filePath, joinPath } from '@pickle/core';
-import type { Session, StepsUnit } from './session.ts';
+import type { Session } from './session.ts';
 
 /** The library files every build carries: the runtime, and the profile's adapters. */
 export interface LibraryFiles {

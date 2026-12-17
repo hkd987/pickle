@@ -35,6 +35,28 @@ ports:
     wording:
       input: { text: text }
       output: Wording
+  # The committed cache: every model output that passed the gates, by its file in the cache folder.
+  cache:
+    # The entry a file holds; nothing when there is no such file or it does not hold a JSON object.
+    read:
+      input: { file: text }
+      output?: json
+    # Writes an entry, replacing what the file held.
+    write:
+      input: { file: text, value: json }
+  # The model. The compiler counts each call and what it cost; a release build's model refuses
+  # every request.
+  model:
+    # The model's answer to a request, or why there is none.
+    complete:
+      input: { request: ModelRequest }
+      output: result<text, text>
+  # Content hashes.
+  hash:
+    # A text's hash, as lowercase hex.
+    of:
+      input: { source: text }
+      output: text
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -48,6 +70,53 @@ functions:
     output: Loaded
     uses: [projectAdapters, joinPath, decodeConfig, technologyWords, readShape, kindProblems, wordingTexts, readSpec, foldedSteps]
     ports: [fs, data, gherkin, identity]
+
+  # Building units (features/build-units.feature): workflows over the cache, the model and the hash.
+  ruleTreeKey:
+    input: { rule: SpecRule, model: text }
+    output: text
+    uses: [ruleFingerprint, canonicalJson, ruleTreeKeyInput]
+    ports: [hash]
+  logicUnit:
+    input: { shape: Shape, callable: Callable, rules: 'RuleCheck[]', hashes: 'UnitHash[]', model: text }
+    output: LogicUnit
+    uses: [ruleFingerprint, canonicalJson, logicKeyInput]
+    ports: [hash]
+  stepsUnit:
+    input: { kind: AppKind, name: text, shape: Shape, feature: Feature, trees: 'RuleTree[]', model: text }
+    output: StepsUnit
+    uses: [stepsContract, stepsKeyInput, canonicalJson]
+    ports: [hash]
+  ruleTreeUnit:
+    input: { rule: SpecRule, shape: Shape, key: text, model: text }
+    output: TreeUnit
+    uses: [cacheFile, decodeRuleTree, ruleTreePrompt, codeBlock]
+    ports: [cache, model, data]
+  writeLogic:
+    input: { unit: LogicUnit, shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]', failures: 'text[]', model: text }
+    output: LogicUnit
+    uses: [cacheFile, cachedText, logicPrompt, typesText, helpersOf, bodyBlock]
+    ports: [cache, model]
+  writeSteps:
+    input: { unit: StepsUnit, kind: AppKind, api: text, failures: 'text[]', model: text }
+    output: StepsUnit
+    uses: [cacheFile, cachedText, stepsPrompt, moduleBlock]
+    ports: [cache, model]
+  saveRuleTree:
+    input: { unit: TreeUnit, shape: Shape }
+    output: bool
+    uses: [cacheFile, restate, encodeRuleTree]
+    ports: [cache]
+  saveLogic:
+    input: { unit: LogicUnit }
+    output: bool
+    uses: [cacheFile]
+    ports: [cache]
+  saveSteps:
+    input: { unit: StepsUnit }
+    output: bool
+    uses: [cacheFile]
+    ports: [cache]
   words:
     input: { name: text }
     output: text[]
@@ -1749,6 +1818,45 @@ types:
     contract: text
     api: text
     repair?: Repair
+  # What the model is asked: what for, the unit the answer is for (a rule's id, a callable's name or
+  # a feature's file), which model, and the prompt.
+  ModelRequest:
+    purpose: UnitKind
+    unit: text
+    model: text
+    prompt: Prompt
+  # A rule's tree as a build got it: its key, the tree unless it failed, how it was got, and what
+  # went wrong or what the model asked instead.
+  TreeUnit:
+    rule: SpecRule
+    key: text
+    tree?: RuleTree
+    status: UnitStatus
+    problems: text[]
+    questions: text[]
+  # A callable's body as a build got it: the rules on it with their trees, its key, the body once
+  # there is one, why the latest attempt gave none, how it was got, how many times the model was
+  # asked, and the gates' failures from the last round.
+  LogicUnit:
+    callable: Callable
+    rules: RuleCheck[]
+    key: text
+    body?: text
+    generationError?: text
+    status: UnitStatus
+    attempts: int
+    failures: text[]
+  # A feature's step definitions as a build got them; contract is what the steps prompt shows of
+  # the app, which the key covers.
+  StepsUnit:
+    feature: Feature
+    contract: text
+    key: text
+    source?: text
+    generationError?: text
+    status: UnitStatus
+    attempts: int
+    failures: text[]
   # A file's path and its text.
   TextFile:
     path: text

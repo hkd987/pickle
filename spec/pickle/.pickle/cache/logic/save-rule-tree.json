@@ -1,0 +1,8 @@
+{
+  "body": "if (unit.tree === undefined || unit.status === 'reused') {\n  return false;\n}\nconst entry: T.Json = {\n  key: unit.key,\n  rule: unit.rule.id,\n  text: unit.rule.text,\n  restated: restate(unit.tree, shape),\n  tree: encodeRuleTree(unit.tree),\n};\nawait ports.cache.write(cacheFile('rule-tree', unit.rule.id), entry);\nreturn true;",
+  "key": "234284b7643bbdf61ec9556d3c24548fa2bcb820728b28d65c80d17287b43c78",
+  "operation": "saveRuleTree",
+  "rules": [
+    "save-tree"
+  ]
+}

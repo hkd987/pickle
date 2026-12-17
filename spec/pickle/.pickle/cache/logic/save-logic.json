@@ -1,0 +1,8 @@
+{
+  "body": "const body = unit.body;\nif (body === undefined || unit.status === 'reused') {\n  return false;\n}\nconst name = unit.callable.name;\nconst ids = unit.rules.map((check) => check.rule.id);\nawait ports.cache.write(cacheFile('logic', name), {\n  key: unit.key,\n  operation: name,\n  rules: ids,\n  body: body,\n});\nreturn true;",
+  "key": "cc78fc77540801d61e19c22b8041e0b65e6c65f864bb2fc636547211968d2b2e",
+  "operation": "saveLogic",
+  "rules": [
+    "save-logic"
+  ]
+}

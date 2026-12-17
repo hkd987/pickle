@@ -1,4 +1,4 @@
-import type { JsonObject } from '@pickle/core';
+import type { Json } from '@pickle/core';
 import { isObject, joinPath, prettyJson } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 
@@ -8,8 +8,9 @@ import type { CompilerPorts } from '@pickle/ports';
  * and what an entry gives back are decided in core (`cacheFile`, `cachedText`, `cachedExamples`).
  */
 export interface CacheStore {
-  read(file: string): Promise<JsonObject | undefined>;
-  write(file: string, value: JsonObject): Promise<void>;
+  /** The entry a file holds; undefined when there is no such file or it does not hold a JSON object. */
+  read(file: string): Promise<Json | undefined>;
+  write(file: string, value: Json): Promise<void>;
 }
 
 export function cacheStore(dir: string, ports: CompilerPorts): CacheStore {

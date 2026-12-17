@@ -1,0 +1,11 @@
+{
+  "key": "276acc648743af707b51b12b29930b956766407dade89d476d7945e96b81b3d8",
+  "restated": "For any call to save logic, the rule's scenarios must pass.",
+  "rule": "save-logic",
+  "text": "Saving a logic unit writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, with these fields in this order: \"key\", the unit's key; \"operation\", the callable's name; \"rules\", the ids of its rules in order; and \"body\", its body",
+  "tree": {
+    "assumes": [],
+    "operation": "saveLogic",
+    "rule": "save-logic"
+  }
+}

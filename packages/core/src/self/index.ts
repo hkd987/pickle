@@ -2,6 +2,15 @@
 
 export { projectAdapters } from './logic/project-adapters.ts';
 export { loadProject } from './logic/load-project.ts';
+export { ruleTreeKey } from './logic/rule-tree-key.ts';
+export { logicUnit } from './logic/logic-unit.ts';
+export { stepsUnit } from './logic/steps-unit.ts';
+export { ruleTreeUnit } from './logic/rule-tree-unit.ts';
+export { writeLogic } from './logic/write-logic.ts';
+export { writeSteps } from './logic/write-steps.ts';
+export { saveRuleTree } from './logic/save-rule-tree.ts';
+export { saveLogic } from './logic/save-logic.ts';
+export { saveSteps } from './logic/save-steps.ts';
 export { camelCase } from './logic/camel-case.ts';
 export { pascalCase } from './logic/pascal-case.ts';
 export { kebabCase } from './logic/kebab-case.ts';

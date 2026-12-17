@@ -1,0 +1,8 @@
+{
+  "body": "const contract = stepsContract(kind, name, shape, feature, trees);\nconst contractHash = await ports.hash.of(contract);\nconst input = stepsKeyInput(feature.source, contractHash, model);\nconst key = await ports.hash.of(canonicalJson(input));\nreturn {\n  feature,\n  contract,\n  key,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
+  "key": "370f6d84edcf2c736e9bd490fa0d873bfea7b2ad00603a63a4b4a88bb80bf3f4",
+  "operation": "stepsUnit",
+  "rules": [
+    "steps-unit"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "92d2d6d4a87c8edba9c6c4c5932afd81d8ac7f15ce9318d54deefc585ce2daf6",
+  "restated": "For any call to logic unit, the rule's scenarios must pass.",
+  "rule": "logic-unit",
+  "text": "A callable's logic unit, for the shape, the callable, the rules on it with their trees, the shape's entry hashes and a model, is the callable; the rules as given; its key; no body and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the logic key input made from the shape, the callable, each rule as the rule's id, its hash and its tree, in order, the entry hashes and the model; a rule's hash is the hash port's answer for the canonical JSON text of its fingerprint, asked for each rule in order before the key",
+  "tree": {
+    "assumes": [],
+    "operation": "logicUnit",
+    "rule": "logic-unit"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "c8efad0899592d2e15de62517d5fc9696c4eaa44199940d0372a4a6f9739687b",
+  "restated": "For any call to write logic, the rule's scenarios must pass.",
+  "rule": "write-logic",
+  "text": "Writing a callable's body, for its logic unit, the shape, the project's rules, the rule trees, the failures to fix and a model, gives the unit with what it got and its other fields as they were; when the unit has no attempts and there are no failures, and the entry the cache holds in the logic file for the callable's name gives the cached text \"body\" for the unit's key, the unit gets that body and the status reused, and the model is asked nothing; otherwise the model is asked at most twice, for logic, the callable's name and the model, with the logic prompt for the callable, the shape, the shape's types text, the unit's rules, the callable's helpers among the shape, the project's rules and the trees, and a repair when there are failures: its previous answer is the unit's body, or empty text when there is none, and its failures are those; each request adds one to the unit's attempts; when the model gives no answer, the unit's generation error is the model's reason and nothing else changes; when an answer has the callable's body block, the unit's body is that block, it has no generation error, and its status is repaired when there were failures and generated otherwise; when it has none, the unit's generation error is \"the model never answered in the requested format: \" and the block's reason, its body and status stay as they were, and the next request's repair has that answer as its previous answer and the block's reason as its one failure",
+  "tree": {
+    "assumes": [],
+    "operation": "writeLogic",
+    "rule": "write-logic"
+  }
+}

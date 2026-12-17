@@ -1448,6 +1448,39 @@ promise. A project's adapters are now a list of `{ path, content }` files, not a
   1. the template fix, built and swapped without the ports and the loader;
   2. the ports and the loader.
 
+### 4b, part 2b: the units
+
+The compiler gets three kinds of unit: a rule's tree, a callable's body, and a feature's step
+definitions. Getting and saving them is now built from `features/build-units.feature`.
+`spec/pickle/shape.yaml` has three more ports:
+- `cache`: the committed cache's entries, by file;
+- `model`: a request answered with text or a reason;
+- `hash`: content hashes.
+
+Nine workflows use them:
+- `ruleTreeKey`, `logicUnit` and `stepsUnit` make each unit's key;
+- `ruleTreeUnit`, `writeLogic` and `writeSteps` get a unit from the cache or the model, with one
+  format repair;
+- `saveRuleTree`, `saveLogic` and `saveSteps` write what passed.
+
+`packages/compiler/src/units.ts` is gone. `unitPorts` in `session.ts` adapts the session to the
+workflows' ports. The model port counts each call and its cost, and reports it, as before.
+`build.ts` now holds units as values: each round replaces the ones it repairs, where it used to
+change them in place.
+
+- **Differential.** The old and new units ran on 3,000 random sequences of model answers and cache
+  entries for each kind of unit. They agree on all 45,000 comparisons: each unit, its key, every
+  request sent to the model, and every cache entry written. The script printed the outcomes it
+  reached, and they covered reuse, generation, repair, answers in no format, questions and an
+  unreachable model.
+- **One intended change.** A tree the model gets right on its second answer no longer carries the
+  first answer's failures as problems. Nothing reads them, because a unit with a tree reports no
+  problem.
+- **Two lessons.** The first differential reached almost nothing: its random generator lost
+  precision and picked the first choice 99% of the time. A steps scenario expected a module block
+  without its final line break, and the model trimmed the block to fit. The skill now says to print
+  the outcomes a differential reached, and to take every expected value from the hand-written code.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

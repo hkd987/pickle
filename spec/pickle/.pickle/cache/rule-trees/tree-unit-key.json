@@ -1,0 +1,11 @@
+{
+  "key": "5a7afbcb5e94004aca102fdba24aa187c3b51a8f97f5a08a161b61a94454d9e0",
+  "restated": "For any call to rule tree key, the rule's scenarios must pass.",
+  "rule": "tree-unit-key",
+  "text": "A rule tree's key, for a rule and a model, is the hash port's answer for the canonical JSON text of the rule tree's key input made from the rule's hash and the model; the rule's hash is the hash port's answer for the canonical JSON text of the rule's fingerprint, asked first",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleTreeKey",
+    "rule": "tree-unit-key"
+  }
+}

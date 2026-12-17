@@ -1,0 +1,8 @@
+{
+  "body": "const hashed: T.HashedRule[] = [];\nfor (const check of rules) {\n  const hash = await ports.hash.of(canonicalJson(ruleFingerprint(check.rule)));\n  hashed.push({ id: check.rule.id, hash, tree: check.tree });\n}\nconst key = await ports.hash.of(canonicalJson(logicKeyInput(shape, callable, hashed, hashes, model)));\nreturn {\n  callable,\n  rules,\n  key,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
+  "key": "b58f2fa503c286ef7b0f4897c9376a3b8aaf6df045d6ed034b53c9360f58337b",
+  "operation": "logicUnit",
+  "rules": [
+    "logic-unit"
+  ]
+}
