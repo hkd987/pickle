@@ -15,14 +15,12 @@ import { noModel } from '../packages/adapters/src/index.ts';
 import { realPorts } from '../packages/cli/src/index.ts';
 import { loadProject } from '../packages/compiler/src/index.ts';
 import { generateApp, isReservedName, technologyWords } from '../packages/core/src/index.ts';
+import { checkSkillFolders } from './lib/skills.ts';
 
 const REPO = join(import.meta.dir, '..');
 const PLUGIN = join(REPO, 'plugins', 'vinegar');
 const MARKETPLACE = join(REPO, '.claude-plugin', 'marketplace.json');
 const SOURCES = ['packages/core/src/self', 'packages/adapters/src', 'packages/compiler/src'].map((dir) => join(REPO, dir));
-/** The listing truncates a skill's description beyond this many characters; the docs advise a body under 500 lines. */
-const DESCRIPTION_LIMIT = 1536;
-const BODY_LIMIT = 500;
 
 const failures: string[] = [];
 const counted = { examples: 0, routes: 0, codes: 0 };
@@ -74,41 +72,6 @@ async function checkManifests(): Promise<void> {
       if (text(manifest[key]) === undefined) fail(manifestPath, `${key} is required`);
     }
     if (!isRecord(manifest['author']) || text(manifest['author']['name']) === undefined) fail(manifestPath, 'author.name is required');
-  }
-}
-
-/** The frontmatter fields of a SKILL.md, as written, and the line its body starts on. */
-function frontmatter(source: string): { readonly fields: ReadonlyMap<string, string>; readonly bodyLines: number } | undefined {
-  const lines = source.split('\n');
-  const end = lines.indexOf('---', 1);
-  if (lines[0] !== '---' || end < 0) return undefined;
-  const fields = new Map(lines.slice(1, end).flatMap((line) => {
-    const at = line.indexOf(':');
-    return at > 0 ? [[line.slice(0, at).trim(), line.slice(at + 1).trim()] as const] : [];
-  }));
-  return { fields, bodyLines: lines.length - end - 1 };
-}
-
-async function checkSkills(): Promise<void> {
-  const skillsDir = join(PLUGIN, 'skills');
-  const dirs = (await readdir(skillsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
-  if (dirs.length === 0) fail(skillsDir, 'has no skills');
-  for (const dir of dirs) {
-    const path = join(skillsDir, dir, 'SKILL.md');
-    if (!existsSync(path)) {
-      fail(path, 'is missing');
-      continue;
-    }
-    const front = frontmatter(await readFile(path, 'utf8'));
-    if (front === undefined) {
-      fail(path, 'must open with frontmatter between --- lines');
-      continue;
-    }
-    if (front.fields.get('name') !== dir) fail(path, `name must be "${dir}", its folder's name`);
-    const description = `${front.fields.get('description') ?? ''}${front.fields.get('when_to_use') ?? ''}`;
-    if (description.trim() === '') fail(path, 'needs a description');
-    if (description.length > DESCRIPTION_LIMIT) fail(path, `description is ${String(description.length)} characters; the listing shows ${String(DESCRIPTION_LIMIT)}`);
-    if (front.bodyLines > BODY_LIMIT) fail(path, `body is ${String(front.bodyLines)} lines; keep it under ${String(BODY_LIMIT)}`);
   }
 }
 
@@ -279,7 +242,7 @@ function checkWithClaude(): void {
 }
 
 await checkManifests();
-await checkSkills();
+await checkSkillFolders(join(PLUGIN, 'skills'), fail);
 await checkLists();
 await checkCodes();
 await checkLinksAndExamples();

@@ -139,6 +139,8 @@ source of truth for which module may import what:
 - the architecture check;
 - the vinegar check (`tools/check-vinegar.ts`), and `claude plugin validate --strict` when the
   `claude` command is installed;
+- the skills check (`tools/check-skills.ts`): the skills for working on pickle, in `.claude/skills`,
+  and CLAUDE.md name only paths, `bun run` scripts and links that exist;
 - the TLA+ model check of the build loop (`tools/check-tla.ts`, when Java is installed): TLC checks
   `spec/tla` against its properties, as [docs/build-loop-model.md](docs/build-loop-model.md)
   describes;
@@ -156,6 +158,8 @@ The compiler is complete when pickle can build itself from its own spec. [docs/s
 defines that check, what may stay hand-written, and the ladder of rungs toward it. Each rung is
 registered in `packages/e2e/test/self-host.test.ts` and shows as a todo until it passes.
 
-Rung 1 passes: pickle builds `packages/core/src/self` from `spec/pickle`. Never edit that folder.
-Change `spec/pickle`, run a dev build there, then run `bun tools/self-host.ts` to rebuild the folder
-with no model. The e2e test fails whenever the folder differs from what pickle builds.
+Rungs 1 to 3 pass: pickle builds `packages/core/src/self`, which is all of `core` but a one-line
+index, from `spec/pickle`. Never edit that folder. Change `spec/pickle`, run a dev build there,
+then run `bun tools/self-host.ts` to rebuild the folder with no model. The e2e test fails whenever
+the folder differs from what pickle builds. The `change-self-hosted` skill in `.claude/skills` walks
+through the whole loop.

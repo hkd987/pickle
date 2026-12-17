@@ -25,8 +25,11 @@ Each of these was a repeated mistake, and each now has a check. Don't remove a c
 - **Never let a test pin a bug.** When a test-writer finds a source bug, fix it in `src`. Add a test
   to that package's `test/regressions.test.ts`, with a comment saying what used to happen.
 - **Keep the model to its three outputs:** logic bodies, rule trees and step definitions. Anything
-  else a build needs belongs in a template in `core/src/templates`, where it is reviewed once and
-  deterministic. If generated code keeps failing the same way, change the template or the prompt.
-  Don't add repair rounds.
+  else a build needs belongs in a template, written as a feature in `spec/pickle/features` and built
+  into `packages/core/src/self`, where it is reviewed once and deterministic. If generated code keeps
+  failing the same way, change the template or the prompt. Don't add repair rounds.
+
+Skills for working on pickle are in `.claude/skills`: `change-self-hosted`, `debug-build` and
+`evaluate-vinegar`.
 - **A release build must never reach a model.** Code that could ask a model takes the provider as a
   port, and a release binds `noModel`. The e2e gate fails a release with an empty cache to prove this.

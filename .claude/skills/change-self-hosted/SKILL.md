@@ -1,0 +1,60 @@
+---
+name: change-self-hosted
+description: Change one of pickle's self-hosted modules by editing spec/pickle, rebuilding packages/core/src/self, and proving the swap. Use when a change touches anything pickle builds from its own spec (types, rule trees, plans, prompts, templates, the codec, generated app files), when hand-written code needs a new function or type from src/self, or when `bun tools/self-host.ts --check` fails.
+---
+
+# Changing a self-hosted module
+
+`packages/core/src/self` is never edited by hand. pickle builds it from `spec/pickle`, and
+`bun tools/self-host.ts --check` fails when the committed files differ from what a release build
+writes. The background is in [docs/self-hosting.md](../../../docs/self-hosting.md); this is the loop.
+
+## The loop
+
+1. **Edit the spec.** A rule and its scenarios go in a feature under `spec/pickle/features`; a new
+   function's signature, with its `uses`, goes in `spec/pickle/shape.yaml`. Write the rule so a
+   reader with no code can apply it: the model gets the rule and its scenarios, nothing else.
+2. **Check it:** `bun run pickle check --dir spec/pickle`. Fix every problem it lists.
+3. **Dev build:** `bun run pickle build --dir spec/pickle`. It asks a model only for what
+   `spec/pickle/.pickle/cache` does not hold.
+4. **Read what came back.** Read each regenerated body under `spec/pickle/.pickle/build/app/src/logic`
+   and the `read as:` line of each rule you touched. A body that special-cases one scenario's
+   values, or catches a failure and returns a default, means the rule is loose: tighten the rule
+   and build again. Never edit generated code.
+5. **Differential test.** Write a throwaway script in `packages/testkit` that runs the old module
+   (`packages/core/src/self`) and the new one (`spec/pickle/.pickle/build/app/src`) on thousands of
+   random inputs against an oracle, and counts the outputs that changed. Every change must be one
+   the edit intends. Delete the script afterwards: unslop fails on leftover files.
+6. **Swap:** `rm -rf packages/core/src/self && cp -r spec/pickle/.pickle/build/app/src packages/core/src/self`.
+7. **Reproduce it without a model:** `bun tools/self-host.ts --check`. A release build must write
+   the same files byte for byte.
+8. **Stage 2:** `bun tools/stage2.ts`. It builds each example as a release with HEAD's pickle and
+   with the working tree's, and prints every difference in the apps they write and in their logs.
+   Each difference must follow from the edit.
+9. **`bun run check`**, then commit the spec, its `.pickle/cache` and `packages/core/src/self`
+   together.
+
+## Generate first, import after
+
+Both builds run the working tree's pickle, and that pickle cannot start while hand-written code
+imports something `src/self` does not define yet.
+- **A new type or enum:** declare it in `spec/pickle/shape.yaml`, run `bun tools/self-host.ts`
+  (types need no model), and only then use it in hand-written code.
+- **A new function:** write its feature, run the dev build, and do the swap. Then point the
+  hand-written code at it, and run `bun tools/self-host.ts --check`.
+
+## When the dev build struggles
+
+- **The same `repair:` twice.** Read the rejected files under the spec's `.pickle/build/rejected`
+  folder (one folder per round, with every failure) before you change anything else: the log line
+  shows only the first failure. Then fix the rule, or the template or prompt in the spec. Do not add
+  repair rounds.
+- **A body keeps failing the same way across functions.** The prompt or a template is at fault.
+  Prompts are built from the `prompt` features in `spec/pickle/features`; change them there and go
+  round the loop again.
+- **The cache key.** A logic body's key holds its stage, the prompt and port versions, the model,
+  the hashes of what it reads, and its rules' hashes and trees. It does not hold the prompt's text,
+  so rewording a prompt reuses every cached body. To regenerate, change the rule or bump the version
+  in `spec/pickle/features/cache-keys.feature`.
+
+For any other failure, use the `debug-build` skill.
