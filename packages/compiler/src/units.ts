@@ -15,7 +15,7 @@ import {
   stepsContract,
   stepsKey,
   stepsPrompt,
-  typesFile,
+  typesText,
 } from '@pickle/core';
 import { CACHE_FILES, cachedText } from './cache.ts';
 import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
@@ -119,7 +119,7 @@ export async function writeLogic(session: Session, unit: LogicUnit, trees: Reado
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.body ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesFile(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees) }, repair);
+    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesText(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees) }, repair);
     const reply = await ask(session, 'logic', name, config.build.model, prompt);
     if (!reply.ok) {
       unit.generationError = reply.error;

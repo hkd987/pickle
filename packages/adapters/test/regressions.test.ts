@@ -1,9 +1,12 @@
 // Each test here pins a bug that was found and fixed; the comment names what used to happen.
 import { afterAll, describe, expect, test } from 'bun:test';
-import { join } from 'node:path';
+import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { Feature } from '@pickle/core';
+import { generateApp, readShape } from '@pickle/core';
 import { bunTestRunner, typescriptChecker } from '../src/index.ts';
 import { plain } from '../src/basics.ts';
-import { TESTKIT, errorOf, tempDirs } from './helpers.ts';
+import { REPO, TESTKIT, errorOf, tempDirs } from './helpers.ts';
 
 const checker = typescriptChecker({ typeRoots: [] });
 const messages = (...lines: string[]): readonly string[] => checker.lintLogic('src/logic/x.ts', lines.join('\n')).map((d) => d.message);
@@ -58,4 +61,46 @@ describe('plain', () => {
     expect(plain(`${esc}[?25l${esc}[2Kdone${esc}[0m`)).toBe('done');
     expect(plain('  as is  ')).toBe('as is');
   });
+});
+
+describe('generated checks', () => {
+  const dirs = tempDirs();
+  afterAll(() => dirs.cleanup());
+
+  // A function with no parameters was called through `(input) => f()`, so its check and
+  // test/calls.ts declared a parameter they never read, and the type gate refused the template output.
+  test('a library function with no parameters type-checks', async () => {
+    const shape = readShape({ functions: { colours: { output: 'text[]' } } }).shape;
+    if (shape === undefined) {
+      throw new Error('the shape did not read');
+    }
+    const feature: Feature = {
+      file: 'features/colours.feature',
+      name: 'Colours',
+      source: '',
+      rules: [{ id: 'lists-colours', text: 'The colours are listed', assumes: [], level: 'standard', scenarios: [], feature: 'features/colours.feature', location: { file: 'features/colours.feature', line: 2 } }],
+      scenarios: [],
+      background: [],
+    };
+    const generated = generateApp({
+      name: 'colours',
+      kind: 'library',
+      version: '0.0.0',
+      shape,
+      features: [feature],
+      trees: new Map([['lists-colours', { rule: 'lists-colours', operation: 'colours', assumes: [] }]]),
+      bodies: new Map([['colours', "return ['red'];"]]),
+      steps: new Map([['features/colours.feature', "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [];\n"]]),
+      examples: new Map(),
+      propertyRuns: 5,
+    });
+    const appDir = join(await dirs.make(), 'app');
+    for (const file of generated) {
+      await mkdir(dirname(join(appDir, file.path)), { recursive: true });
+      await writeFile(join(appDir, file.path), file.content, 'utf8');
+    }
+    await cp(join(REPO, 'packages', 'runtime', 'src'), join(appDir, 'lib', 'runtime'), { recursive: true });
+    expect(generated.find((f) => f.path === 'test/calls.ts')?.content).toContain('call: () => colours(),');
+    expect(await typescriptChecker({ typeRoots: [join(REPO, 'node_modules', '@types')] }).typeCheck(appDir)).toEqual([]);
+  }, 30_000);
 });

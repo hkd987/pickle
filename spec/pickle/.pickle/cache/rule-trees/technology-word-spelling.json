@@ -1,0 +1,11 @@
+{
+  "key": "c250b94747e03f8afa3910380b5eb31cda8daf837f55dc459d73a08f8c141953",
+  "restated": "For any call to technology word, the rule's scenarios must pass.",
+  "rule": "technology-word-spelling",
+  "text": "A technology word is found where the text spells it with each letter in either case, using only the 26 letters a to z, so that the long s and the Kelvin sign match no letter; each digit as written; and each space between its groups as one or more white space characters, as JavaScript's regular expressions mean white space",
+  "tree": {
+    "assumes": [],
+    "operation": "technologyWord",
+    "rule": "technology-word-spelling"
+  }
+}

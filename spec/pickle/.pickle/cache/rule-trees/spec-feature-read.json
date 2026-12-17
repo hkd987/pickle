@@ -1,0 +1,11 @@
+{
+  "key": "bf708466c54d4380227a6bb4522dd975b2887c5c7f04a28de8ed53c46e194e9e",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-feature-read",
+  "text": "A feature file is read as its path; its name, as Leadline's normalized wording of it; its source, exactly; the rules kept from it; its scenarios outside a rule, each read; and its background steps, each read; the rules of the spec are the rules kept, feature file by feature file",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-feature-read"
+  }
+}

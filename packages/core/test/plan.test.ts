@@ -18,7 +18,7 @@ import {
   stepsKey,
   stepsPrompt,
   templateShare,
-  typesFile,
+  typesText,
 } from '../src/index.ts';
 import { pilot, PILOT_SHAPE, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
 
@@ -146,7 +146,7 @@ describe('prompts', () => {
     if (op === undefined || tree === undefined) {
       throw new Error('fixture');
     }
-    const prompt = logicPrompt({ operation: op, shape, types: typesFile(shape), rules: [{ rule: proved, tree }] });
+    const prompt = logicPrompt({ operation: op, shape, types: typesText(shape), rules: [{ rule: proved, tree }] });
     expect(prompt.user).toContain('export function applyCoupon(input: ApplyCouponInput): ApplyCouponOutput {');
     expect(prompt.user).toContain('1. discount-never-negative: A discount never makes the cart total negative and never raises it');
     expect(prompt.user).toContain("Checked as: For any call to apply coupon where the cart's total before is at least 0.00");

@@ -1,0 +1,11 @@
+{
+  "key": "d86de931bc558de63e47b0969ec19435056c32a1043289198e5d85d8039da650",
+  "restated": "For any call to technology word, the rule's scenarios must pass.",
+  "rule": "technology-word-search",
+  "text": "Searching a text for technology words starts at its start; at the first place where any technology word is found, the first of the words, in the order given, that is found there is taken, and the search goes on just after it",
+  "tree": {
+    "assumes": [],
+    "operation": "technologyWord",
+    "rule": "technology-word-search"
+  }
+}

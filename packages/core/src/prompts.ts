@@ -1,7 +1,7 @@
 import type { AppKind, Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
 import { functionView, outputFields, restate, signatureFields, signatureTypes } from './self/index.ts';
 import { callables } from './shape.ts';
-import { typesFile } from './templates/code.ts';
+import { typesText } from './templates/code.ts';
 import { functionSignature, inputType, outputType, tsType, typeImports, usesTypesModule } from './templates/common.ts';
 
 /** One request to the model: fixed instructions and the task. */
@@ -135,7 +135,7 @@ export function ruleTreePrompt(rule: SpecRule, shape: Shape, repair?: Repair): P
 export interface LogicTask {
   readonly operation: Callable;
   readonly shape: Shape;
-  /** The generated types module, which the function imports from. */
+  /** The generated types module, which the function imports from, as one text (see typesText). */
   readonly types: string;
   readonly rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[];
   /** The functions it may call, with the rules on each, so the model knows what they do. */
@@ -174,7 +174,7 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
       ? [
           "The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> for each of its types and helpers, and import nothing else. It holds:",
           '```ts',
-          typesFile(functionView(task.shape, o)).trim(),
+          typesText(functionView(task.shape, o)).trim(),
           '```',
           '',
         ]

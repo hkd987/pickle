@@ -1,0 +1,11 @@
+{
+  "key": "663176bb3b3873356a23553d4ea9e3729f1b0fe9bfe2f7d5891f8379c043a951",
+  "restated": "For any call to read step, the rule's scenarios must pass.",
+  "rule": "step-read",
+  "text": "A step is read as its keyword without the white space at either end, as JavaScript's trim removes it; its text, as Leadline's normalized wording of it; its line; and its doc string, exactly as given, when it has one",
+  "tree": {
+    "assumes": [],
+    "operation": "readStep",
+    "rule": "step-read"
+  }
+}

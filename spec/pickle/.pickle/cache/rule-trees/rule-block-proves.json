@@ -1,0 +1,11 @@
+{
+  "key": "359f3d73f9303366740ceccfded8b71c3bece19b723e2f3a64e2bb0c2990b0f9",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-proves",
+  "text": "A rule with a tag that starts with \"@proves:\", or in a feature file with such a tag, has the error proves-tag, with the message \"Rule \", the rule's text in double quotes, and \" has a @proves tag. Leave it out: the compiler binds each rule to its code.\", at the rule's location",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-proves"
+  }
+}

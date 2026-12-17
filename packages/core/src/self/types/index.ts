@@ -27,346 +27,72 @@ export function err<E>(error: E): { readonly ok: false; readonly error: E } {
   return { ok: false, error };
 }
 
-export type Diagnostic = {
-  readonly file: string;
-  readonly line: number;
-  readonly message: string;
-};
-
-export const CHECK_STATUS_VALUES = ['passed', 'failed', 'errored'] as const;
-export type CheckStatus = (typeof CHECK_STATUS_VALUES)[number];
-
-export type PropertyResult = {
-  readonly rule: string;
-  readonly operation: string;
-  readonly status: CheckStatus;
-  readonly runs: number;
-  readonly counterexample?: Json;
-  readonly message?: string;
-};
-
-export const SCENARIO_STATUS_VALUES = ['passed', 'failed', 'undefined', 'ambiguous', 'errored'] as const;
-export type ScenarioStatus = (typeof SCENARIO_STATUS_VALUES)[number];
-
-export type FailedStep = {
-  readonly keyword: string;
-  readonly text: string;
-  readonly line: number;
-};
-
-export type ScenarioResult = {
-  readonly feature: string;
-  readonly scenario: string;
-  readonly line: number;
-  readonly example?: number;
-  readonly status: ScenarioStatus;
-  readonly step?: FailedStep;
-  readonly message?: string;
-};
-
-export type Location = {
-  readonly file: string;
-  readonly line: number;
-};
-
-export const SEVERITY_VALUES = ['error', 'warning'] as const;
-export type Severity = (typeof SEVERITY_VALUES)[number];
-
-export type Problem = {
-  readonly severity: Severity;
-  readonly code: string;
-  readonly message: string;
-  readonly location?: Location;
-};
-
-export const SCALAR_TYPE_VALUES = ['money', 'int', 'text', 'bool'] as const;
-export type ScalarType = (typeof SCALAR_TYPE_VALUES)[number];
-
-export type FieldType =
-  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
-  | { readonly kind: 'machine'; readonly machine: string };
-
-export type ValueType =
-  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
-  | { readonly kind: 'machine'; readonly machine: string }
-  | { readonly kind: 'list'; readonly of: ValueType }
-  | { readonly kind: 'json' }
-  | { readonly kind: 'named'; readonly name: string }
-  | { readonly kind: 'result'; readonly value: ValueType; readonly error: ValueType };
-
-export type RecordField = {
-  readonly name: string;
-  readonly type: ValueType;
-  readonly optional: boolean;
-};
-
-export type Variant = {
-  readonly name: string;
-  readonly fields: readonly RecordField[];
-  readonly record?: string;
-};
-
-export type TypeDecl =
-  | { readonly kind: 'record'; readonly name: string; readonly fields: readonly RecordField[]; readonly tag?: string }
-  | { readonly kind: 'enum'; readonly name: string; readonly values: readonly string[] }
-  | { readonly kind: 'union'; readonly name: string; readonly variants: readonly Variant[] };
-
-export type Field = {
-  readonly name: string;
-  readonly type: FieldType;
-};
-
-export const ACCESS_VALUES = ['authenticated', 'public'] as const;
-export type Access = (typeof ACCESS_VALUES)[number];
-
-export type Entity = {
-  readonly name: string;
-  readonly fields: readonly Field[];
-  readonly access: Access;
-};
-
-export type Transition = {
-  readonly from: string;
-  readonly to: string;
-};
-
-export type Requirement = {
-  readonly state: string;
-  readonly after: readonly string[];
-};
-
-export type Machine = {
-  readonly name: string;
-  readonly states: readonly string[];
-  readonly initial: string;
-  readonly transitions: readonly Transition[];
-  readonly requires: readonly Requirement[];
-};
-
-export type Operation = {
-  readonly kind: 'operation';
-  readonly name: string;
-  readonly on?: string;
-  readonly input: readonly Field[];
-  readonly changes: readonly string[];
-  readonly output: readonly Field[];
-  readonly access: Access;
-};
-
-export type Param = {
-  readonly name: string;
-  readonly type: ValueType;
-};
-
-export type Fn = {
-  readonly kind: 'function';
-  readonly name: string;
-  readonly params: readonly Param[];
-  readonly output: ValueType;
-  readonly uses: readonly string[];
-  readonly internal: boolean;
-};
-
-export type Callable =
-  | Operation
-  | Fn;
-
-export type Shape = {
-  readonly entities: readonly Entity[];
-  readonly machines: readonly Machine[];
-  readonly operations: readonly Operation[];
-  readonly functions: readonly Fn[];
-  readonly types: readonly TypeDecl[];
-};
-
-export const NAME_FORM_VALUES = ['camel', 'pascal'] as const;
-export type NameForm = (typeof NAME_FORM_VALUES)[number];
-
-export type TypeScope = {
-  readonly machines: readonly string[];
-  readonly types: readonly string[];
-};
-
-export type FieldsRead = {
-  readonly fields: readonly Field[];
-  readonly problems: readonly Problem[];
-};
-
-export type ValuesRead = {
-  readonly values: readonly string[];
-  readonly problems: readonly Problem[];
-};
-
-export type RecordFieldsRead = {
-  readonly fields: readonly RecordField[];
-  readonly problems: readonly Problem[];
-};
-
-export type VariantsRead = {
-  readonly variants: readonly Variant[];
-  readonly problems: readonly Problem[];
-};
-
-export type DeclRead = {
-  readonly decl?: TypeDecl;
-  readonly problems: readonly Problem[];
-};
-
-export type TypesRead = {
-  readonly types: readonly TypeDecl[];
-  readonly problems: readonly Problem[];
-};
-
-export type FnRead = {
-  readonly fn?: Fn;
-  readonly problems: readonly Problem[];
-};
-
-export type MachineRead = {
-  readonly machine?: Machine;
-  readonly problems: readonly Problem[];
-};
-
-export type OperationRead = {
-  readonly operation?: Operation;
-  readonly problems: readonly Problem[];
-};
-
-export type ShapeRead = {
-  readonly shape?: Shape;
-  readonly problems: readonly Problem[];
-};
-
-export type ShapeUnit = {
-  readonly id: string;
-  readonly unit: Json;
-};
-
-export const APP_KIND_VALUES = ['service', 'library'] as const;
-export type AppKind = (typeof APP_KIND_VALUES)[number];
-
-export type Config = {
-  readonly schemaVersion: number;
-  readonly name: string;
-  readonly kind: AppKind;
-  readonly features: readonly string[];
-  readonly shape: string;
-  readonly profile: ProfileSource;
-  readonly settings: readonly Setting[];
-  readonly subjectWords: readonly string[];
-  readonly build: BuildSettings;
-};
-
-export type ProfileSource =
-  | { readonly kind: 'builtin'; readonly name: string }
-  | { readonly kind: 'path'; readonly path: string };
-
-export type Setting = {
-  readonly name: string;
-  readonly value: string;
-};
-
-export type BuildSettings = {
-  readonly repairRetries: number;
-  readonly model: string;
-  readonly testModel: string;
-  readonly propertyRuns: number;
-  readonly targets: readonly string[];
-};
-
-export type ProfileRead = {
-  readonly profile?: ProfileSource;
-  readonly problems: readonly string[];
-};
-
-export type BuildRead = {
-  readonly build?: BuildSettings;
-  readonly problems: readonly string[];
-};
-
-export const SIDE_VALUES = ['input', 'output'] as const;
-export type Side = (typeof SIDE_VALUES)[number];
-
-export type SignatureField = {
-  readonly path: string;
-  readonly type: ValueType;
-  readonly side: Side;
-  readonly words: string;
-};
-
-export type ExtractedTree = {
-  readonly tree: RuleTree;
-  readonly ambiguities: readonly string[];
-};
-
-export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
-export type Pattern = (typeof PATTERN_VALUES)[number];
-
-export const ASSURANCE_LEVEL_VALUES = ['standard', 'proved'] as const;
-export type AssuranceLevel = (typeof ASSURANCE_LEVEL_VALUES)[number];
-
-export type Step = {
-  readonly keyword: string;
-  readonly text: string;
-  readonly line: number;
-  readonly docString?: string;
-};
-
-export type ExamplesTable = {
-  readonly header: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-};
-
-export type Scenario = {
-  readonly name: string;
-  readonly line: number;
-  readonly steps: readonly Step[];
-  readonly examples: readonly ExamplesTable[];
-};
-
-export type SpecRule = {
-  readonly id: string;
-  readonly text: string;
-  readonly assumes: readonly string[];
-  readonly pattern?: Pattern;
-  readonly level: AssuranceLevel;
-  readonly scenarios: readonly Scenario[];
-  readonly feature: string;
-  readonly location: Location;
-};
-
-export type Feature = {
-  readonly file: string;
-  readonly name: string;
-  readonly source: string;
-  readonly rules: readonly SpecRule[];
-  readonly scenarios: readonly Scenario[];
-  readonly background: readonly Step[];
-};
-
-export type Bound =
-  | { readonly kind: 'value'; readonly value: number }
-  | { readonly kind: 'ref'; readonly ref: string };
-
-export const DIRECTION_VALUES = ['increasing', 'decreasing'] as const;
-export type Direction = (typeof DIRECTION_VALUES)[number];
-
-export type PatternSpec =
-  | { readonly kind: 'bounds'; readonly on: string; readonly min?: Bound; readonly max?: Bound }
-  | { readonly kind: 'monotonic'; readonly in: string; readonly on: string; readonly direction: Direction }
-  | { readonly kind: 'idempotent' }
-  | { readonly kind: 'conservation'; readonly from: readonly string[]; readonly to: readonly string[] }
-  | { readonly kind: 'total' };
-
-export type Assumption = {
-  readonly on: string;
-  readonly min?: number;
-  readonly max?: number;
-};
-
-export type RuleTree = {
-  readonly rule: string;
-  readonly operation: string;
-  readonly pattern?: PatternSpec;
-  readonly assumes: readonly Assumption[];
-};
+export * from './declared/diagnostic.ts';
+export * from './declared/check-status.ts';
+export * from './declared/property-result.ts';
+export * from './declared/scenario-status.ts';
+export * from './declared/failed-step.ts';
+export * from './declared/scenario-result.ts';
+export * from './declared/location.ts';
+export * from './declared/severity.ts';
+export * from './declared/problem.ts';
+export * from './declared/scalar-type.ts';
+export * from './declared/field-type.ts';
+export * from './declared/value-type.ts';
+export * from './declared/record-field.ts';
+export * from './declared/variant.ts';
+export * from './declared/type-decl.ts';
+export * from './declared/field.ts';
+export * from './declared/access.ts';
+export * from './declared/entity.ts';
+export * from './declared/transition.ts';
+export * from './declared/requirement.ts';
+export * from './declared/machine.ts';
+export * from './declared/operation.ts';
+export * from './declared/param.ts';
+export * from './declared/fn.ts';
+export * from './declared/callable.ts';
+export * from './declared/shape.ts';
+export * from './declared/name-form.ts';
+export * from './declared/type-scope.ts';
+export * from './declared/fields-read.ts';
+export * from './declared/values-read.ts';
+export * from './declared/record-fields-read.ts';
+export * from './declared/variants-read.ts';
+export * from './declared/decl-read.ts';
+export * from './declared/types-read.ts';
+export * from './declared/fn-read.ts';
+export * from './declared/machine-read.ts';
+export * from './declared/operation-read.ts';
+export * from './declared/shape-read.ts';
+export * from './declared/shape-unit.ts';
+export * from './declared/app-kind.ts';
+export * from './declared/config.ts';
+export * from './declared/profile-source.ts';
+export * from './declared/setting.ts';
+export * from './declared/build-settings.ts';
+export * from './declared/profile-read.ts';
+export * from './declared/build-read.ts';
+export * from './declared/side.ts';
+export * from './declared/signature-field.ts';
+export * from './declared/extracted-tree.ts';
+export * from './declared/pattern.ts';
+export * from './declared/assurance-level.ts';
+export * from './declared/step.ts';
+export * from './declared/examples-table.ts';
+export * from './declared/scenario.ts';
+export * from './declared/spec-rule.ts';
+export * from './declared/feature.ts';
+export * from './declared/parsed-tag.ts';
+export * from './declared/parsed-step.ts';
+export * from './declared/parsed-scenario.ts';
+export * from './declared/parsed-rule.ts';
+export * from './declared/parsed-feature.ts';
+export * from './declared/wording.ts';
+export * from './declared/rule-reading.ts';
+export * from './declared/spec-reading.ts';
+export * from './declared/bound.ts';
+export * from './declared/direction.ts';
+export * from './declared/pattern-spec.ts';
+export * from './declared/assumption.ts';
+export * from './declared/rule-tree.ts';

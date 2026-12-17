@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the second part of step 3d that is 3,469 lines of hand-written logic in 159 named functions,
+After the third part of step 3d that is 3,284 lines of hand-written logic in 153 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-3,819 lines of itself.
+4,552 lines of itself.
 
 ## The gap
 
@@ -171,7 +171,7 @@ committed on its own:
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
-| 3d   | `ruletree` ✓, `spec` and `plan`, with the ports as inputs                       |        |
+| 3d   | `ruletree` ✓, `spec` ✓ and `plan`, with the ports as inputs                     |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
 ### 3a: unions, recursion and names
@@ -503,6 +503,71 @@ How it was verified:
    before it did. That build reads every cached rule tree of the pilot with the new decoder, and
    keys the cache with the new encoder.
 
+### 3d, part 3: feature files
+
+Four feature files specify how pickle reads feature files, with 27 rules and 127 scenario runs:
+- `technology-words.feature`: the technology words, and how one is found in a text;
+- `wordings.feature`: the texts Leadline is asked about, and how its answers are looked up;
+- `rule-blocks.feature`: how a Rule: block is read, with its id, pattern, level and problems;
+- `feature-files.feature`: how steps, scenarios and whole files are read, in which order, with which
+  problems, and which rule a scenario run belongs to.
+
+Pickle builds `technologyWords`, `technologyWord`, `wordingTexts`, `wordingOf`, `readStep`,
+`readScenario`, `readRule`, `readSpec` and `ruleOfScenario` from them, and `spec.ts` is deleted.
+
+**The RuleIdentity port as data.** Rule ids must match Leadline's exactly, so they come from
+Leadline's library through a port. The shape language has no function-typed inputs, so `readSpec`
+cannot take the port's functions. The port is now one function from a text to Leadline's wording of
+it: the text normalized, the slug of the normalized text, whether the text is a rule id, and its
+Assumes: lines. `wordingTexts` lists the texts to ask about. The compiler asks the port about each,
+and passes the answers to `readSpec` as data. The adapter composes Leadline's four functions, as
+before. The hasher port of `plan` can take the same form.
+
+Before the spec was written, the hand-written reader was split into the nine functions and changed
+in these ways:
+- `technologyWord` takes the technology words as input, and `technologyWords()` replaces the
+  constant;
+- only the 26 letters a to z match in either case, so the long s and the Kelvin sign no longer
+  match s and k; a word in the list that is not lowercase letters and digits, in groups joined by
+  single spaces, is never found;
+- every text is checked for technology words as Leadline normalizes it;
+- `ruleOfScenario` returns a list holding the rule, or none, and compares paths without one leading
+  `features/`.
+
+How it was verified:
+1. **A bug found while writing the examples.** `readRule` looked up the slug by the rule's normalized
+   text, but the port is asked about the name as written. A name with extra white space found no
+   wording and took its own text as its id. The fix and a core regression test went in first.
+2. Every one of the 127 scenario runs was checked against the hand-written functions before any
+   model ran. All matched the first time.
+3. **A template bug.** The first dev build stopped after one round. `technologyWords` is pickle's
+   first function with no parameters, and its check called it through `(input) => technologyWords()`.
+   That declares a parameter it never reads, so the type gate refused the template's own output,
+   which the model cannot repair. Checks now call such a function through `() => f()`. An adapters
+   regression test type-checks a generated library with one.
+4. The second dev build passed in 2 rounds, with 13 model calls, for $0.17; both builds cost $1.28.
+   Every rule went to the function it was written for: each rule starts with the words of its
+   subject, as part 1 taught.
+5. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of ten checks. The inputs were:
+   - texts built from technology words in every case, the long s, the Kelvin sign, white space of
+     every kind and word characters around them;
+   - lists of words with malformed ones among them;
+   - feature files with tags of every kind, repeated paths, empty names and Assumes: lines;
+   - wordings from a Leadline-like port, partial ones, and random ones.
+
+   The model wrote its own matcher for technology words, not a regular expression. It agreed on
+   every input, and every line of the nine functions ran.
+6. **The types module outgrew the file-length limit.** With the new types it reached 430 lines, and
+   unslop's limit is 400. The template now gives each declared type a file of its own, under
+   `src/types/declared`, which `src/types/index.ts` exports. The prompts still show the module as
+   one text, byte for byte as before. pickle's index is now 98 lines, beside 69 files of one type
+   each.
+7. **Stage 1.** The e2e test `rung 3d` checks the release build, and the fixed point holds for all
+   140 files in `src/self`.
+8. **Stage 2.** The pickle on the generated reader builds the pilot byte for byte as the pickle
+   before it did.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.
@@ -525,3 +590,4 @@ imports something `src/self` does not define yet. So generate first, and import 
 `bun tools/self-host.ts --check` reports any difference without writing. Neither the repository's
 style lint nor core's line coverage applies to `src/self`: pickle's own gates check that code on
 every build, and the e2e test checks that the committed files are what the build produces.
+unslop's limit on file length does apply, which is why each declared type has a file of its own.

@@ -1,0 +1,11 @@
+{
+  "key": "810bcff44fafa44b263d24ce4a4f465f6b9436f7ff6514a9a6c43231fb41fe45",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-id",
+  "text": "A rule's id is the value of its first tag that starts with \"@id:\", without those four characters, exactly as written; a rule with no such tag takes as its id the slug of Leadline's wording of its name",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-id"
+  }
+}

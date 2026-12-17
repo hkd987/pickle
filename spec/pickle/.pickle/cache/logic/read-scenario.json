@@ -1,0 +1,8 @@
+{
+  "body": "return {\n  name: wordingOf(scenario.name, wordings).normalized,\n  line: scenario.line,\n  steps: scenario.steps.map((s) => readStep(s, wordings)),\n  examples: scenario.examples ?? [],\n};",
+  "key": "04e7d7858e89ab50380967d58a897c1f97d6153b7114b1adfdaca4aaa6e72c54",
+  "operation": "readScenario",
+  "rules": [
+    "scenario-read"
+  ]
+}

@@ -15,6 +15,8 @@ export function featureSlug(feature: string): string {
 /** Where generated files live inside the build's app folder. */
 export const PATHS = {
   types: 'src/types/index.ts',
+  /** A declared type's own file, which the types module exports. */
+  declaredType: (name: string): string => `src/types/declared/${kebabCase(name)}.ts`,
   logic: (operation: string): string => `src/logic/${kebabCase(operation)}.ts`,
   /** A library's one public module. */
   index: 'src/index.ts',
@@ -130,6 +132,15 @@ export function argsType(fn: Fn): string {
 /** The call of a function with its arguments read from one object: `camelCase(input.name)`. */
 export function spreadCall(fn: Fn, from: string): string {
   return `${fn.name}(${fn.params.map((p) => `${from}.${p.name}`).join(', ')})`;
+}
+
+/**
+ * The arrow a check calls a function through, its arguments read from one object:
+ * `(input) => camelCase(input.name)`. A function with no parameters takes no object, so the arrow
+ * declares none that it would not read.
+ */
+export function callArrow(fn: Fn): string {
+  return fn.params.length === 0 ? `() => ${fn.name}()` : `(input) => ${spreadCall(fn, 'input')}`;
 }
 
 /** Every type a library's signatures and declared types use. */

@@ -1,0 +1,11 @@
+{
+  "key": "6bda14cb455393c1a995e05c4c601ea57df52411154a240fbf8dec02955a3cbd",
+  "restated": "For any call to read scenario, the rule's scenarios must pass.",
+  "rule": "scenario-read",
+  "text": "A scenario is read as its name, as Leadline's normalized wording of it; its line; its steps, each read; and its examples, which are none when it has none; its tags are not kept",
+  "tree": {
+    "assumes": [],
+    "operation": "readScenario",
+    "rule": "scenario-read"
+  }
+}

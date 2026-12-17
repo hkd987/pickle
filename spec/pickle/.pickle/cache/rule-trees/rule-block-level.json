@@ -1,0 +1,11 @@
+{
+  "key": "4da18170381c37f08fc3280399f2bac3c4efb604ea9abf96f1e21a045f8d3f4e",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-level",
+  "text": "A rule with a tag that is exactly \"@prove\" is proved, and any other rule is standard; a proved rule with no tag that starts with \"@pattern:\" has the error prove-needs-pattern, with the message \"Rule \", the rule's text in double quotes, and \" is tagged @prove but has no @pattern tag; a proof needs one.\", at the rule's location",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-level"
+  }
+}

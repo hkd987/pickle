@@ -1,0 +1,8 @@
+{
+  "body": "const strip = (p: string): string => (p.startsWith('features/') ? p.slice('features/'.length) : p);\nconst target = strip(result.feature);\nconst feature = features.find((f) => strip(f.file) === target);\nif (feature === undefined) {\n  return [];\n}\nconst rule = feature.rules.find((r) => r.scenarios.some((s) => s.line === result.line));\nif (rule === undefined) {\n  return [];\n}\nreturn [rule];",
+  "key": "ff3158319150da8700879443ba6236f2c86b63079ebfbbb243b624409e12e4b6",
+  "operation": "ruleOfScenario",
+  "rules": [
+    "scenario-run-rule"
+  ]
+}

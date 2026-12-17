@@ -76,12 +76,44 @@ function declaredType(t: TypeDecl): readonly string[] {
   }
 }
 
+/** The names a declared type uses from the types module, other than its own. */
+function declaredTypeNames(t: TypeDecl): readonly string[] {
+  switch (t.kind) {
+    case 'enum':
+      return [];
+    case 'record':
+      return typeImports(t.fields.map((f) => f.type)).filter((n) => n !== t.name);
+    case 'union':
+      return [...new Set([...typeImports(t.variants.flatMap((v) => (v.record === undefined ? v.fields.map((f) => f.type) : []))), ...t.variants.flatMap((v) => (v.record === undefined ? [] : [v.record]))])]
+        .filter((n) => n !== t.name)
+        .sort();
+  }
+}
+
+/**
+ * `src/types/declared/<type>.ts`: one declared type, with the names it uses brought in from the types
+ * module. Each declared type has its own file, so the types module stays small however many there are.
+ */
+export function declaredTypeFile(t: TypeDecl): string {
+  const used = declaredTypeNames(t);
+  return `${[header('the shape file'), ...(used.length === 0 ? [] : [`import type { ${used.join(', ')} } from '../index.ts';`, '']), ...declaredType(t)].join('\n').trimEnd()}\n`;
+}
+
 /**
  * `src/types/index.ts`: the types of entities, machines, declared types and operation inputs and
  * outputs. A service always has `Money`; a library has it, the JSON guards and the result type only
- * when its signatures use them.
+ * when its signatures use them. Declared types are in files of their own, which it exports.
  */
 export function typesFile(shape: Shape): string {
+  return typesModule(shape, (t) => [`export * from './declared/${kebabCase(t.name)}.ts';`]);
+}
+
+/** The whole types module as one text, with its declared types written in place: what a prompt shows the model. */
+export function typesText(shape: Shape): string {
+  return typesModule(shape, declaredType);
+}
+
+function typesModule(shape: Shape, declared: (t: TypeDecl) => readonly string[]): string {
   const service = shape.entities.length > 0 || shape.operations.length > 0;
   const used = typeImports(libraryTypes(shape));
   const out: string[] = [
@@ -100,7 +132,8 @@ export function typesFile(shape: Shape): string {
       '',
     );
   }
-  out.push(...shape.types.flatMap(declaredType));
+  const declarations = shape.types.flatMap(declared);
+  out.push(...declarations, ...(declarations.length === 0 || declarations.at(-1) === '' ? [] : ['']));
   const fieldLines = (fields: readonly Field[]): string[] => fields.map((f) => `  readonly ${f.name}: ${tsType(f.type)};`);
   for (const e of shape.entities) {
     out.push(`export type ${fieldsType(e.name)} = {`, ...fieldLines(e.fields), '};', `export type ${pascalCase(e.name)} = ${fieldsType(e.name)} & { readonly id: number };`, '');

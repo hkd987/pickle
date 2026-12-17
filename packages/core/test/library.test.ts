@@ -20,7 +20,7 @@ import {
   signatureFields,
   stepsPrompt,
   typeText,
-  typesFile,
+  typesText,
   technologyWords,
 } from '../src/index.ts';
 import { PILOT_SHAPE, shapeOf } from './fixtures.ts';
@@ -373,7 +373,7 @@ describe('prompts for a library', () => {
     const prompt = logicPrompt({
       operation: kebab,
       shape: library,
-      types: typesFile(library),
+      types: typesText(library),
       rules: [{ rule: rule('kebab-is-stable'), tree: { rule: 'kebab-is-stable', operation: 'kebabCase', pattern: { kind: 'idempotent' }, assumes: [] } }],
       helpers: [{ fn: words, rules: [rule('words-split')] }],
     });

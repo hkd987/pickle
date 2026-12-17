@@ -1,0 +1,11 @@
+{
+  "key": "a29549ccd33c5d61e3a573ba5eb4376870941654b0d153c286af918dfeaab63a",
+  "restated": "For any call to technology words, the rule's scenarios must pass.",
+  "rule": "technology-word-list",
+  "text": "The technology words are a fixed list of thirty-one words and phrases, given in order by the scenario below",
+  "tree": {
+    "assumes": [],
+    "operation": "technologyWords",
+    "rule": "technology-word-list"
+  }
+}

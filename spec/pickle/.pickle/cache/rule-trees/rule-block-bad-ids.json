@@ -1,0 +1,11 @@
+{
+  "key": "492de71606c6b52bdf5758eff9935f217237a9aa1ae224cd466fcfa5ec2209fd",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-bad-ids",
+  "text": "A rule with more than one tag that starts with \"@id:\" has the error several-ids, with the message \"Rule \", the rule's text in double quotes, and \" has more than one @id tag.\"; a rule with exactly one, whose value Leadline's wording says is not a rule id, has the error bad-id, with the message \"@id:\", the value, and \" must be lowercase words joined by hyphens.\"; both are at the rule's location",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-bad-ids"
+  }
+}

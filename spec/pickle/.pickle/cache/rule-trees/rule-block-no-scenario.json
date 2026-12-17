@@ -1,0 +1,11 @@
+{
+  "key": "48ec4a6d427c8bd04a07fefa4c840380205f5ddbb344dbca8aa9721ffb888b03",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-no-scenario",
+  "text": "A rule with no scenario has the warning no-scenario, with the message \"Rule \", the rule's text in double quotes, and \" has no scenario, so no end-to-end test checks it.\", at the rule's location",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-no-scenario"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "23c2a6a8bdcc782c8f1c4576ad78224692769eba81af626d3ec344d752290a51",
+  "restated": "For any call to rule of scenario, the rule's scenarios must pass.",
+  "rule": "scenario-run-rule",
+  "text": "The rule a scenario run belongs to is looked for in the first feature whose path is the run's feature, when both are compared without one leading \"features/\"; it is the first rule of that feature with a scenario at the run's line, and a run with no such feature, or no such rule in it, belongs to no rule",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleOfScenario",
+    "rule": "scenario-run-rule"
+  }
+}

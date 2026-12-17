@@ -1,0 +1,11 @@
+{
+  "key": "ac3faeb2d65762f1142c3ea6014170163e235a9cb1eb64122fca1ae180ca927c",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-empty-rule",
+  "text": "Reading the spec, a Rule: line whose name Leadline normalizes to empty text is the error empty-rule, with the message \"A Rule: line needs a statement.\", at the rule's line; that rule is left out, and nothing else about it is checked",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-empty-rule"
+  }
+}

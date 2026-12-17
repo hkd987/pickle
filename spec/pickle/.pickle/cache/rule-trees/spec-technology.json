@@ -1,0 +1,11 @@
+{
+  "key": "2e1b34c886d9335f9f8003903af69dcc4e8764ee62eaead443d8f07c56ef7403",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-technology",
+  "text": "Reading the spec, a feature file's name, at line 1, its background step texts, and the names and step texts of its scenarios outside a rule, as read, must not name a technology: each that has a technology word that is not a subject word is the error names-technology at its line, with the message: the word as the text writes it, in double quotes, then \" names a technology. Describe what the business needs; the profile decides how.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-technology"
+  }
+}

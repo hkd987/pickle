@@ -1,0 +1,11 @@
+{
+  "key": "2f0b876e69a7812506934902d461c606040ba496bf35f7b3872bc713bce8341a",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-problem-order",
+  "text": "A rule's problems come in this order: proves-tag; several-patterns or unknown-pattern; prove-needs-pattern; several-ids or bad-id; no-scenario; then each names-technology error, in the order of the texts: the rule's text, its assumptions, then each scenario's name followed by its step texts",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-problem-order"
+  }
+}

@@ -222,6 +222,36 @@ functions:
   encodeRuleTree:
     input: { tree: RuleTree }
     output: json
+  technologyWords:
+    output: text[]
+  technologyWord:
+    input: { text: text, technologyWords: 'text[]', subjectWords: 'text[]' }
+    output: text
+  wordingTexts:
+    input: { features: 'ParsedFeature[]' }
+    output: text[]
+  wordingOf:
+    input: { text: text, wordings: 'Wording[]' }
+    output: Wording
+  readStep:
+    input: { step: ParsedStep, wordings: 'Wording[]' }
+    output: Step
+    uses: [wordingOf]
+  readScenario:
+    input: { scenario: ParsedScenario, wordings: 'Wording[]' }
+    output: Scenario
+    uses: [wordingOf, readStep]
+  readRule:
+    input: { feature: ParsedFeature, rule: ParsedRule, wordings: 'Wording[]', technologyWords: 'text[]', subjectWords: 'text[]' }
+    output: RuleReading
+    uses: [wordingOf, readScenario, technologyWord]
+  readSpec:
+    input: { features: 'ParsedFeature[]', wordings: 'Wording[]', technologyWords: 'text[]', subjectWords: 'text[]' }
+    output: SpecReading
+    uses: [wordingOf, readStep, readScenario, readRule, technologyWord]
+  ruleOfScenario:
+    input: { features: 'Feature[]', result: ScenarioResult }
+    output: SpecRule[]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -531,6 +561,54 @@ types:
     rules: SpecRule[]
     scenarios: Scenario[]
     background: Step[]
+  # A feature file as the Gherkin parser gives it, with every text as written: the parts pickle
+  # reads. A Scenario Outline's examples are its Examples tables.
+  ParsedTag:
+    name: text
+    line: int
+  ParsedStep:
+    keyword: text
+    text: text
+    line: int
+    docString?: text
+  ParsedScenario:
+    name: text
+    line: int
+    tags: ParsedTag[]
+    steps: ParsedStep[]
+    examples?: ExamplesTable[]
+  ParsedRule:
+    name: text
+    line: int
+    tags: ParsedTag[]
+    description: text
+    scenarios: ParsedScenario[]
+  ParsedFeature:
+    file: text
+    source: text
+    name: text
+    tags: ParsedTag[]
+    background: ParsedStep[]
+    rules: ParsedRule[]
+    scenarios: ParsedScenario[]
+  # What Leadline makes of one text of a feature file: the text normalized, the slug of the
+  # normalized text, whether the text is a rule id, and the Assumes: lines it holds. Rule ids must
+  # match Leadline's exactly, so these come from Leadline, through the RuleIdentity port.
+  Wording:
+    text: text
+    normalized: text
+    slug: text
+    isRuleId: bool
+    assumes: text[]
+  # One Rule: block, read, with the problems found in it.
+  RuleReading:
+    rule: SpecRule
+    problems: Problem[]
+  # The feature files, read: each file, every rule kept, and the problems found on the way.
+  SpecReading:
+    features: Feature[]
+    rules: SpecRule[]
+    problems: Problem[]
 
   # Rule trees. A field path points into a callable's input or output: input.cart.total, output.
   # A function's parameters are input.<name> and its result is output.

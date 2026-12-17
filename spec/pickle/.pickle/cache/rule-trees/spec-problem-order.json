@@ -1,0 +1,11 @@
+{
+  "key": "882dbac9e79bb1fa4381b189ef968200dea7f356231935924733b8e4d296b317",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-problem-order",
+  "text": "The problems of the spec come feature file by feature file, in the order read: first those of its name and its background steps; then, for each of its rules in order, the rule's own problems and then its empty-rule or duplicate-rule error; then, for each scenario outside a rule, its scenario-outside-rule warning followed by its names-technology errors",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-problem-order"
+  }
+}

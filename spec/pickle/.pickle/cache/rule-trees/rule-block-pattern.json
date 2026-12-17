@@ -1,0 +1,11 @@
+{
+  "key": "e45536cf7a3524a7fe84736d5b9cb581851810d91c57547274a1fd4ef0776a11",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-pattern",
+  "text": "A rule's pattern is the value of its tag that starts with \"@pattern:\", without those nine characters, when it has exactly one such tag and the value is one of bounds, conservation, round-trip, idempotent, monotonic and total; a rule with more than one such tag has no pattern and the error several-patterns, with the message \"Rule \", the rule's text in double quotes, and \" has more than one @pattern tag.\"; a rule whose one such tag has any other value has no pattern and the error unknown-pattern, with the message \"Unknown pattern \", the value in double quotes, and \"; use one of: bounds, conservation, round-trip, idempotent, monotonic, total.\"; both are at the rule's location",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-pattern"
+  }
+}

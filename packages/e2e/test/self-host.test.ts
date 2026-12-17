@@ -18,6 +18,11 @@ beforeAll(async () => {
 
 afterAll(() => work.cleanup());
 
+/** The types module as a whole: its index, then the declared types it exports from files of their own. */
+function typesModule(built: ReadonlyMap<string, string>): string {
+  return [...built].filter(([path]) => path === 'types/index.ts' || path.startsWith('types/declared/')).map(([, content]) => content).join('\n');
+}
+
 describe('rung 1: pickle builds core/names from spec/pickle', () => {
   test('a release build of spec/pickle, from a fresh checkout and with no model, passes every gate', () => {
     expect(release.code).toBe(0);
@@ -39,7 +44,7 @@ describe('rung 2: pickle builds core/json, result, reply and the gate-report dec
     for (const fn of ['canonical-json', 'pretty-json', 'code-block', 'body-block', 'module-block', 'decode-property-results', 'decode-scenario-results']) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
-    const types = built.get('types/index.ts') ?? '';
+    const types = typesModule(built);
     for (const name of ['type Json ', 'type Result<', 'type Diagnostic ', 'type PropertyResult ', 'type ScenarioResult ']) {
       expect(types).toContain(name);
     }
@@ -49,7 +54,7 @@ describe('rung 2: pickle builds core/json, result, reply and the gate-report dec
 describe('rung 3b: pickle builds core/model, the types of shapes, features and rule trees', () => {
   test("the types module declares pickle's model, with callables as a union of tagged records", async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
-    const types = built.get('types/index.ts') ?? '';
+    const types = typesModule(built);
     for (const name of ['type Shape ', 'type TypeDecl =', 'type ValueType =', 'type Feature ', 'type SpecRule ', 'type RuleTree ', 'type PatternSpec =', 'const PATTERN_VALUES ']) {
       expect(types).toContain(name);
     }
@@ -97,7 +102,7 @@ describe('rung 3c: pickle builds the readers of the shape file', () => {
   });
 });
 
-describe('rung 3d: pickle builds the readers of rule trees', () => {
+describe('rung 3d: pickle builds the readers of rule trees and feature files', () => {
   test('the build has the signature and restating functions, and core no longer defines them by hand', async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
     for (const fn of ['signature-fields', 'output-fields', 'idempotent-param', 'describe-assumption', 'restate']) {
@@ -111,6 +116,14 @@ describe('rung 3d: pickle builds the readers of rule trees', () => {
     for (const fn of ['decode-rule-tree', 'encode-rule-tree']) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
+  });
+
+  test("the build has the reader of feature files, with Leadline's wordings as data, and core no longer defines it by hand", async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['technology-words', 'technology-word', 'wording-texts', 'wording-of', 'read-step', 'read-scenario', 'read-rule', 'read-spec', 'rule-of-scenario']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/spec.ts');
   });
 });
 

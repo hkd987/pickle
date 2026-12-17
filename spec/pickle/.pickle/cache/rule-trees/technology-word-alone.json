@@ -1,0 +1,11 @@
+{
+  "key": "4236e1de601f345cd8e5b015125d6f42e74096b5b6828c8c9b8a07ab7f426660",
+  "restated": "For any call to technology word, the rule's scenarios must pass.",
+  "rule": "technology-word-alone",
+  "text": "A technology word is found only where it stands alone: the character just before it, if there is one, and the character just after it, if there is one, are neither a letter a to z in either case, nor a digit 0 to 9, nor an underscore",
+  "tree": {
+    "assumes": [],
+    "operation": "technologyWord",
+    "rule": "technology-word-alone"
+  }
+}

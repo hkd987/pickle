@@ -1,0 +1,11 @@
+{
+  "key": "39a44c869af98c08152d0bf8ac930e898d5911bdb200478b12e715a1f1843e12",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-file-order",
+  "text": "Feature files are read in the order of their paths, as JavaScript compares text, code unit by code unit; files with the same path keep the order they were given in",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-file-order"
+  }
+}

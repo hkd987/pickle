@@ -1,6 +1,6 @@
 import type { Assumption, Field, Fn, Json, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../self/index.ts';
 import { canonicalJson, idempotentParam, kebabCase, outputFields, restate } from '../self/index.ts';
-import { argsType, entityParam, header, inputType, outputType, quote, spreadCall, tsType, typeImports } from './common.ts';
+import { argsType, callArrow, entityParam, header, inputType, outputType, quote, tsType, typeImports } from './common.ts';
 
 /** Default ranges for generated numbers, so arithmetic stays far from the edge of safe integers. */
 export const MONEY_RANGE = { min: -1_000_000_000, max: 1_000_000_000 } as const;
@@ -205,7 +205,7 @@ export function functionCheckFile(
     `  property: ${propertySpec(tree, fn)},`,
     `  examples: [${examples.map((e) => `\n    ${canonicalJson(e)},`).join('')}${examples.length > 0 ? '\n  ' : ''}],`,
     ...(shape.types.length === 0 ? [] : ['  types: VALUE_TYPES,']),
-    `  call: (input) => ${spreadCall(fn, 'input')},`,
+    `  call: ${callArrow(fn)},`,
     '};',
     '',
   ].join('\n');
@@ -224,7 +224,7 @@ export function callsFile(shape: Shape): string {
     `  input: ${paramsSpec(f, shape, [], '  ')},`,
     `  output: ${valueSpec(f.output, shape, undefined)},`,
     ...(shape.types.length === 0 ? [] : ['  types: VALUE_TYPES,']),
-    `  call: (input) => ${spreadCall(f, 'input')},`,
+    `  call: ${callArrow(f)},`,
     '};',
     '',
   ]);

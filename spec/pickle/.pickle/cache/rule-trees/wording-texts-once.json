@@ -1,0 +1,11 @@
+{
+  "key": "a5ab072e40765db0f903bcba0966a0809b91390c916df22dbc137f8a74476cb3",
+  "restated": "For any call to wording texts, the rule's scenarios must pass.",
+  "rule": "wording-texts-once",
+  "text": "Each text to ask Leadline about is listed once, where it first comes; texts that differ only in white space or case are different texts",
+  "tree": {
+    "assumes": [],
+    "operation": "wordingTexts",
+    "rule": "wording-texts-once"
+  }
+}

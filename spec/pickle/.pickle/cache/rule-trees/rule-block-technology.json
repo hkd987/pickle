@@ -1,0 +1,11 @@
+{
+  "key": "305836bd2a766d2f2245e309cf330e1fc5ab683b378876b0de003e523b2d9c29",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-technology",
+  "text": "A rule's texts must not name a technology: its text and each of its assumptions, at the rule's line, and each of its scenarios' names and step texts, as read, at their own lines, are searched for a technology word that is not a subject word, and each text that has one is the error names-technology, with the message: the word as the text writes it, in double quotes, then \" names a technology. Describe what the business needs; the profile decides how.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-technology"
+  }
+}

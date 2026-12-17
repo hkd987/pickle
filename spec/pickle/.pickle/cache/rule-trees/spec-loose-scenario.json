@@ -1,0 +1,11 @@
+{
+  "key": "3d1e001800e42251f5317cfb1b3ff2d6c487dfa090098856b45341ac02352fc6",
+  "restated": "For any call to read spec, the rule's scenarios must pass.",
+  "rule": "spec-loose-scenario",
+  "text": "Reading the spec, each scenario outside a rule has the warning scenario-outside-rule, with the message \"Scenario \", its name as read in double quotes, and \" belongs to no Rule:, so it tests no rule.\", at its line",
+  "tree": {
+    "assumes": [],
+    "operation": "readSpec",
+    "rule": "spec-loose-scenario"
+  }
+}

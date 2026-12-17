@@ -1,0 +1,8 @@
+{
+  "body": "for (const w of wordings) {\n  if (w.text === text) {\n    return w;\n  }\n}\nreturn {\n  text: text,\n  normalized: text,\n  slug: text,\n  isRuleId: false,\n  assumes: [],\n};",
+  "key": "2aba8d77c6f0b247c461b002fe9dff7448e3a806f6fb5bdb6e2339cfc5c1c695",
+  "operation": "wordingOf",
+  "rules": [
+    "wording-of-text"
+  ]
+}

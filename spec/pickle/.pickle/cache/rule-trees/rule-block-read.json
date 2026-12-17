@@ -1,0 +1,11 @@
+{
+  "key": "15d65f921f0209cc76ea47d0a5e3d6726b06721947c2a40c9afeaf5466002298",
+  "restated": "For any call to read rule, the rule's scenarios must pass.",
+  "rule": "rule-block-read",
+  "text": "A Rule: block is read as its id, its text, its assumptions, its pattern when it has one, its level, its scenarios, each read, the path of its feature file, and its location, which is that path and the line of the Rule: line; its text is Leadline's normalized wording of its name, and its assumptions are those of Leadline's wording of its description",
+  "tree": {
+    "assumes": [],
+    "operation": "readRule",
+    "rule": "rule-block-read"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "body": "const seen = new Set<string>();\nconst out: string[] = [];\nconst add = (s: string): void => {\n  if (!seen.has(s)) {\n    seen.add(s);\n    out.push(s);\n  }\n};\nconst addScenario = (sc: T.ParsedScenario): void => {\n  add(sc.name);\n  for (const st of sc.steps) add(st.text);\n};\nfor (const f of features) {\n  add(f.name);\n  for (const st of f.background) add(st.text);\n  for (const r of f.rules) {\n    add(r.name);\n    add(r.description);\n    for (const t of r.tags) {\n      if (t.name.startsWith(\"@id:\")) add(t.name.slice(4));\n    }\n    for (const sc of r.scenarios) addScenario(sc);\n  }\n  for (const sc of f.scenarios) addScenario(sc);\n}\nreturn out;",
+  "key": "7cc70124824c976d944fde7856734fe5809a146813c2a76cf0b3622b31c5fa16",
+  "operation": "wordingTexts",
+  "rules": [
+    "wording-texts-order",
+    "wording-texts-once"
+  ]
+}
