@@ -61,7 +61,7 @@ Feature: Logic prompts
         """
 
   @id:logic-rule-lines
-  Rule: A body's rule lines are, for each of the task's rules and its tree, numbered from 1: the number, ". ", the rule's id, ": " and its text; a line for each of its assumptions, of three spaces, "Assumes: " and the assumption; three spaces, "Checked as: " and the tree restated against the task's shape; three spaces and "Examples, run by calling the function directly:" when the task is a function's, or three spaces and "Examples, run end to end through the service:" when it is an operation's; and the rule's scenario lines with a pad of five spaces
+  Rule: A body's rule lines are, for each of the task's rules and its tree, numbered from 1: the number, ". ", the rule's id, ": " and its text; a line for each of its assumptions, of three spaces, "Assumes: " and the assumption; three spaces, "Checked as: " and the tree as checked among the trees of the task's rules against the task's shape, restated against the task's shape; three spaces and "Examples, run by calling the function directly:" when the task is a function's, or three spaces and "Examples, run end to end through the service:" when it is an operation's; and the rule's scenario lines with a pad of five spaces
 
     Scenario: a function's two rules
       When the rule lines are written for this task:
@@ -146,6 +146,37 @@ Feature: Logic prompts
          "       Given a cart with a total of 50.00",
          "       When a coupon for 10 percent is applied",
          "       Then the total is 45.00"
+        ]
+        """
+
+    Scenario: a rule about an operation is checked on the assumptions of every rule about it
+      When the rule lines are written for this task:
+        """
+        {
+         "operation": {"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"access":"authenticated"},
+         "shape": {"machines":[{"name":"CartStatus","states":["open","paid"],"initial":"open","transitions":[{"from":"open","to":"paid"}],"requires":[]}],"entities":[{"name":"Cart","fields":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated"}],"operations":[{"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"access":"authenticated"},{"kind":"operation","name":"quote","input":[{"name":"amount","type":{"kind":"scalar","scalar":"money"}}],"changes":[],"output":[{"name":"fee","type":{"kind":"scalar","scalar":"money"}},{"name":"tax","type":{"kind":"scalar","scalar":"money"}}],"access":"public"}],"functions":[],"types":[]},
+         "types": "",
+         "rules": [{"rule":{"id":"coupon-bounds","text":"A coupon never makes the total negative and never raises it","assumes":["The percent is between 0 and 100"],"level":"proved","scenarios":[{"name":"ten percent off","line":7,"steps":[{"keyword":"Given","text":"a cart with a total of 50.00","line":8},{"keyword":"When","text":"a coupon for 10 percent is applied","line":9},{"keyword":"Then","text":"the total is 45.00","line":10}],"examples":[]}],"feature":"features/cart.feature","location":{"file":"features/cart.feature","line":4},"pattern":"bounds"},"tree":{"rule":"coupon-bounds","operation":"applyCoupon","pattern":{"kind":"bounds","on":"output.total","min":{"kind":"value","value":0},"max":{"kind":"ref","ref":"input.cart.total"}},"assumes":[{"on":"input.percent","min":0,"max":100}]}},{"rule":{"id":"coupon-refused","text":"A coupon for more than 100 percent is refused","assumes":[],"level":"standard","scenarios":[{"name":"too much off","line":14,"steps":[{"keyword":"When","text":"a coupon for 101 percent is applied","line":15},{"keyword":"Then","text":"the coupon is refused","line":16}],"examples":[]}],"feature":"features/cart.feature","location":{"file":"features/cart.feature","line":13}},"tree":{"rule":"coupon-refused","operation":"applyCoupon","assumes":[]}}],
+         "helpers": []
+        }
+        """
+      Then the lines are:
+        """
+        [
+         "1. coupon-bounds: A coupon never makes the total negative and never raises it",
+         "   Assumes: The percent is between 0 and 100",
+         "   Checked as: For any call to apply coupon where the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart's total before.",
+         "   Examples, run end to end through the service:",
+         "     Scenario: ten percent off",
+         "       Given a cart with a total of 50.00",
+         "       When a coupon for 10 percent is applied",
+         "       Then the total is 45.00",
+         "2. coupon-refused: A coupon for more than 100 percent is refused",
+         "   Checked as: For any call to apply coupon where the percent is at least 0 and at most 100, the rule's scenarios must pass.",
+         "   Examples, run end to end through the service:",
+         "     Scenario: too much off",
+         "       When a coupon for 101 percent is applied",
+         "       Then the coupon is refused"
         ]
         """
 

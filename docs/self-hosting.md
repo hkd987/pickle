@@ -33,8 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 3 that is 1,305 lines of hand-written logic in 47 named functions, counted over `core`,
-`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,367 lines of
+After rung 3 that is 1,306 lines of hand-written logic in 47 named functions, counted over `core`,
+`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,426 lines of
 itself: all of `core` but its index.
 
 ## The gap
@@ -1184,6 +1184,37 @@ Two checks keep this class of bug out:
 - A core test builds an app for each of eleven kinds of shape, from a lone operation to a library with
   a union, and fails if a generated file imports a name it never uses. It found only this one.
 - An e2e test builds `examples/hello` from its cache with no model, and calls the service.
+
+### After rung 3: the inputs a rule is checked on
+
+An agent writing a tip-splitting service put its refusals in a feature of their own: "A split
+among fewer than 1 person is refused", with no `Assumes:` line, since another rule already assumed
+at least one person. The service refused such a request before the logic ran, as it should. But
+that rule's property drew its random inputs from its own assumptions, which were none, so it called
+the logic with no people at all. The logic gave back no share, the gate failed, and a repair made
+the model invent one for a request the service never lets through.
+
+A service's guard is the assumptions of every rule about the operation, so now so is each of those
+rules' property. `features/checked-ranges.feature` specifies a rule tree as checked: for an
+operation, the assumptions of every tree about it, then the tree's own, each kept once; for a
+function, the tree as it is, since a library checks no assumptions when it is called. The check
+files, the logic prompt's "Checked as:" line, a repair's "The rule, as checked:" and the build's
+`read as:` line all use it. The cached trees are unchanged, and since the inputs only narrow, every
+body that passed before still passes.
+
+1. **Dev build.** 12 model calls, for $0.99, in one gate round: three rule trees, five bodies and
+   the step definitions of four features.
+2. **Differential.** On 4,500 random lists of rule trees over the pilot, hello and pickle's own
+   shapes, the new `checkFiles` and `logicRuleLines` agreed with the old ones given the trees as
+   checked, and `treeAsChecked` agreed with a separate implementation. The check files changed in
+   1,176 of them.
+3. **Stage 2.** The pilot's release build differs only in two check files and their `read as:`
+   lines: two rules about `applyCoupon`, with no assumptions of their own, are now checked on its
+   cart total and percent ranges.
+4. **The project that found it** builds in one gate round with no repair.
+
+A compiler regression test checks the report, the check file and the logic prompt for a rule with no
+assumptions beside one with them.
 
 ## Changing a self-hosted module
 

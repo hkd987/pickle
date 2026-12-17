@@ -1,5 +1,5 @@
 import type { Diagnostic, GeneratedFile, Json, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { canonicalJson, featureSlug, filePath, restate, ruleOfScenario } from '@pickle/core';
+import { canonicalJson, featureSlug, filePath, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
 import { joinPath } from './project.ts';
 import type { LogicUnit, Session, StepsUnit } from './session.ts';
 
@@ -108,7 +108,7 @@ export function attribute(
     }
     const tree = trees.get(p.rule);
     const operation = tree?.operation ?? p.operation;
-    const claim = tree === undefined ? '' : ` The rule, as checked: ${restate(tree, session.project.shape)}`;
+    const claim = tree === undefined ? '' : ` The rule, as checked: ${restate(treeAsChecked(tree, [...trees.values()], session.project.shape), session.project.shape)}`;
     if (p.status === 'errored' && p.counterexample === undefined) {
       push(logicFailures, operation, `The check of rule ${p.rule} could not run: ${p.message ?? 'unknown error'}.${claim}`);
       continue;

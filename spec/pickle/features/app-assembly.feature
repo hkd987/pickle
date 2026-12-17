@@ -73,7 +73,7 @@ Feature: App assembly
     Then no two files have the same path
 
   @id:check-files
-  Rule: An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each
+  Rule: An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree as checked among the app's rule trees against the shape, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each
 
     Scenario: the check files of an app with no stored examples
       When its check files are written
@@ -177,6 +177,24 @@ Feature: App assembly
         []
         """
       And the file "test/checks/untreed.check.ts" is the function check file of the rule "untreed" with its tree, the function "title", seed 2424140182, 50 runs and these examples:
+        """
+        []
+        """
+
+    Scenario: a rule about an operation is checked on the assumptions of every rule about it
+      Given these rule trees:
+        """
+        [
+         {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"total"},"assumes":[]},
+         {"rule":"untreed","operation":"applyCoupon","assumes":[{"on":"input.percent","min":0,"max":100}]}
+        ]
+        """
+      When its check files are written
+      Then the files are, by path and origin:
+        | path                                         | origin   |
+        | test/checks/discount-never-negative.check.ts | template |
+        | test/checks/untreed.check.ts                 | template |
+      And the file "test/checks/discount-never-negative.check.ts" is the check file of the rule "discount-never-negative" with the tree {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"total"},"assumes":[{"on":"input.percent","min":0,"max":100}]}, the operation "applyCoupon", seed 679987063, 50 runs and these examples:
         """
         []
         """

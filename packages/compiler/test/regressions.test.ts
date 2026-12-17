@@ -4,6 +4,22 @@ import { build } from '../src/index.ts';
 import { fakes, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
 
 describe('regressions', () => {
+  // A rule with no assumptions of its own was checked on any input, though a service refuses a
+  // request outside any rule's assumptions about its operation before the logic runs. A rule that
+  // says such a request is refused fed the logic requests it never sees, so the model had to invent
+  // a result for them, and the build read the rule back as holding "For any call".
+  test("a rule about an operation is checked and read back on every rule's assumptions about it", async () => {
+    const f = fakes();
+    const { report } = await build(f.ports, ROOT, 'dev');
+    const checked = "For any call to apply coupon where the percent is at least 0 and at most 100, the rule's scenarios must pass.";
+    expect(report.rules.find((r) => r.id === 'percent-off')?.restated).toBe(checked);
+    const check = f.files.get(`${ROOT}/.pickle/build/app/test/checks/percent-off.check.ts`) ?? '';
+    expect(check).toContain(`// Read back: ${checked}`);
+    expect(check).toContain('percent: { kind: \'int\', min: 0, max: 100 }');
+    const logic = f.calls.find((c) => c.purpose === 'logic')?.prompt.user ?? '';
+    expect(logic).toContain(`2. percent-off: A coupon takes its percent off\n   Checked as: ${checked}`);
+  });
+
   // A rule's report used to count every scenario run on the line of one of its scenarios, in any
   // feature file, so a run of another feature on the same line was counted, and could fail the rule.
   test("a rule's report counts only its own feature's scenario runs", async () => {

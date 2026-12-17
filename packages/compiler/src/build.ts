@@ -1,5 +1,5 @@
 import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario } from '@pickle/core';
+import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, LibraryFiles } from './gates.ts';
@@ -222,6 +222,7 @@ function repairLine(purpose: string, unit: string, failures: readonly string[]):
 }
 
 function ruleReports(session: Session, units: readonly TreeUnit[], loop: Loop | undefined): readonly RuleReport[] {
+  const trees = units.flatMap((u) => (u.tree === undefined ? [] : [u.tree]));
   return units.map((u) => {
     const property = loop?.properties.find((p) => p.rule === u.rule.id);
     const scenarios = (loop?.scenarios ?? []).filter((s) => ruleOfScenario(session.project.features, s).some((r) => r.id === u.rule.id));
@@ -232,7 +233,7 @@ function ruleReports(session: Session, units: readonly TreeUnit[], loop: Loop | 
       text: u.rule.text,
       level: u.rule.level,
       ...(operation === undefined ? {} : { operation }),
-      ...(u.tree === undefined ? {} : { restated: restate(u.tree, session.project.shape) }),
+      ...(u.tree === undefined ? {} : { restated: restate(treeAsChecked(u.tree, trees, session.project.shape), session.project.shape) }),
       ...(property === undefined ? {} : { property }),
       scenarios,
       verdict: loop === undefined || u.tree === undefined ? 'not-built' : failed ? 'failed' : 'verified',

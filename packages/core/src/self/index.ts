@@ -56,6 +56,7 @@ export { outputFields } from './logic/output-fields.ts';
 export { idempotentParam } from './logic/idempotent-param.ts';
 export { describeAssumption } from './logic/describe-assumption.ts';
 export { restate } from './logic/restate.ts';
+export { treeAsChecked } from './logic/tree-as-checked.ts';
 export { decodeRuleTree } from './logic/decode-rule-tree.ts';
 export { encodeRuleTree } from './logic/encode-rule-tree.ts';
 export { technologyWords } from './logic/technology-words.ts';

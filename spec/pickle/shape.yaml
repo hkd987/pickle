@@ -215,6 +215,10 @@ functions:
     input: { tree: RuleTree, shape: Shape }
     output: text
     uses: [signatureFields, describeAssumption]
+  treeAsChecked:
+    input: { tree: RuleTree, trees: 'RuleTree[]', shape: Shape }
+    output: RuleTree
+    uses: [callablesNamed]
   decodeRuleTree:
     input: { value: json, rule: SpecRule, shape: Shape }
     output: result<ExtractedTree, text[]>
@@ -721,7 +725,7 @@ functions:
   checkFiles:
     input: { app: AppInput }
     output: GeneratedFile[]
-    uses: [callablesNamed, seedOf, filePath, checkFile, functionCheckFile]
+    uses: [callablesNamed, seedOf, filePath, treeAsChecked, checkFile, functionCheckFile]
   featureFiles:
     input: { app: AppInput }
     output: GeneratedFile[]
@@ -780,7 +784,7 @@ functions:
   logicRuleLines:
     input: { task: LogicTask }
     output: text[]
-    uses: [restate, scenarioLines]
+    uses: [treeAsChecked, restate, scenarioLines]
     internal: true
   logicTypesLines:
     input: { task: LogicTask }

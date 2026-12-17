@@ -88,9 +88,15 @@ Feature: Cart discounts
       Then the cart total is 0.00
 ```
 
-An `Assumes:` line under a rule states a precondition, as a range of a number in the input. A
-service refuses a request outside it before the logic runs, and the random inputs of the rule's
-property stay inside it. Write one `Assumes:` line for each precondition.
+An `Assumes:` line under a rule states a precondition, as a range of a number in the input. Write
+one `Assumes:` line for each precondition.
+
+- **In a service**, an operation refuses a request outside any assumption that any rule makes about
+  it, before its logic runs. So the property of every rule about that operation draws random
+  inputs inside all of those assumptions, and its `read as:` line lists them all. A rule that says
+  such a request is refused needs no `Assumes:` line of its own: its scenarios show the refusal.
+- **In a library**, a function checks no assumptions when it is called. A rule's assumptions bound
+  only that rule's random inputs.
 
 ## Patterns: properties on random inputs
 
