@@ -1,0 +1,8 @@
+{
+  "body": "const needs = T_needs();\nfunction T_needs(): readonly string[] {\n  return typeImports(libraryTypes(shape));\n}\nconst isService = shape.entities.length > 0 || shape.operations.length > 0;\nconst lines: string[] = [];\nif (isService || needs.includes('Money')) {\n  lines.push(\n    '/** An amount of money in whole cents: 10 dollars is 1000. */',\n    'export type Money = number;',\n    '',\n  );\n}\nif (needs.includes('Json')) {\n  lines.push(...jsonPrelude());\n}\nif (needs.includes('Result')) {\n  lines.push(...resultPrelude());\n}\nfor (const machine of shape.machines) {\n  lines.push(...machineLines(machine));\n}\nconst declarations: string[] = [];\nfor (const type of shape.types) {\n  if (inline) {\n    declarations.push(...declaredTypeLines(type));\n  } else {\n    declarations.push(`export * from './declared/${kebabCase(type.name)}.ts';`);\n  }\n}\nif (declarations.length > 0 && declarations[declarations.length - 1] !== '') {\n  declarations.push('');\n}\nlines.push(...declarations);\nfor (const entity of shape.entities) {\n  lines.push(...entityTypeLines(entity));\n}\nfor (const operation of shape.operations) {\n  lines.push(...operationTypeLines(shape, operation));\n}\nconst text = [header('the shape file'), ...lines].join('\\n');\nreturn text.replace(/\\s+$/, '') + '\\n';",
+  "key": "fdcfebf88a82cbaed20a5f5f33286c883928f3d142f756ca69337951c38d3730",
+  "operation": "typesModule",
+  "rules": [
+    "types-module"
+  ]
+}

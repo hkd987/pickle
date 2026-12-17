@@ -1,0 +1,11 @@
+{
+  "key": "bbb6a7741ad69b481ace096064b4d0816d6a35892f195ddef1811e1b2802011b",
+  "restated": "For any call to machine lines, the rule's scenarios must pass.",
+  "rule": "machine-lines",
+  "text": "A machine's lines are \"export const \", its values constant, \" = [\", its states quoted and separated by \", \", and \"] as const;\"; \"export type \", its type name, \" = (typeof \", its values constant and \")[number];\"; \"export const \", its transitions constant, \": readonly (readonly [\", its type name, \", \", its type name again and \"])[] = [\"; for each transition, \" [\", its from state quoted, \", \", its to state quoted and \"],\"; \"];\"; and an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "machineLines",
+    "rule": "machine-lines"
+  }
+}

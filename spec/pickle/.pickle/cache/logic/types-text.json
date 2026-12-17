@@ -1,0 +1,8 @@
+{
+  "body": "return typesModule(shape, true);",
+  "key": "3c037bf5481afd277059ff75450aa435165495164e6c7f8bcce7a720dab8dd9a",
+  "operation": "typesText",
+  "rules": [
+    "types-text"
+  ]
+}

@@ -465,6 +465,52 @@ functions:
     input: { source: text, proved: 'ProvedRule[]' }
     output: text
 
+  # The types module (features/types-module.feature).
+  jsonPrelude:
+    output: text[]
+  resultPrelude:
+    output: text[]
+  recordFieldText:
+    input: { field: RecordField }
+    output: text
+    uses: [tsType]
+  declaredTypeLines:
+    input: { type: TypeDecl }
+    output: text[]
+    uses: [valuesConst, quote, recordFieldText]
+  declaredTypeNames:
+    input: { type: TypeDecl }
+    output: text[]
+    uses: [typeImports]
+  declaredTypeFile:
+    input: { type: TypeDecl }
+    output: text
+    uses: [header, declaredTypeNames, declaredTypeLines]
+  machineLines:
+    input: { machine: Machine }
+    output: text[]
+    uses: [valuesConst, machineType, transitionsConst, quote]
+  entityTypeLines:
+    input: { entity: Entity }
+    output: text[]
+    uses: [fieldsType, pascalCase, tsType]
+  operationTypeLines:
+    input: { shape: Shape, operation: Operation }
+    output: text[]
+    uses: [entityParam, fieldsType, inputType, requestType, outputType, outputFields, tsType]
+  typesModule:
+    input: { shape: Shape, inline: bool }
+    output: text
+    uses: [header, typeImports, libraryTypes, jsonPrelude, resultPrelude, machineLines, declaredTypeLines, kebabCase, entityTypeLines, operationTypeLines]
+  typesFile:
+    input: { shape: Shape }
+    output: text
+    uses: [typesModule]
+  typesText:
+    input: { shape: Shape }
+    output: text
+    uses: [typesModule]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:

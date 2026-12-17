@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the fourth part of step 3e that is 2,561 lines of hand-written logic in 91 named functions,
+After the fifth part of step 3e that is 2,433 lines of hand-written logic in 85 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-6,071 lines of itself.
+6,443 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -780,6 +780,45 @@ How it was verified:
    201 files in `src/self`.
 5. **Stage 2.** The pickle on the generated files builds the pilot byte for byte as the pickle
    before it did, its proved rule's Leadline copy included.
+
+### 3e, part 5: the types module
+
+Every generated app has a types module: the types of its machines, entities, operations and
+declared types, and the JSON and result types when its signatures use them. A library's module
+exports each declared type from a file of its own, and a prompt shows the model the whole module
+with the declared types written in place. `types-module.feature` specifies the twelve functions
+that write it, with 12 rules and 34 scenario runs. Pickle builds all twelve, and
+`templates/types.ts` is deleted.
+
+Before the spec was written, the module was split out of `templates/code.ts`, with a function for
+each part: the two preludes, a declared field, a declared type's lines, the names it imports and
+its file, a machine, an entity, an operation, and the module, written either way.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module, with its inputs checked against
+   pickle's declared types, before any model ran, and mutated copies of the examples were caught.
+2. The first dev build passed in 2 rounds, with 32 model calls, for $0.92. Every rule went to the
+   function it was written for. In round 1 the property checks caught three functions failing on
+   empty input, an enum with no values, a union with no variants and an empty shape, and those
+   inputs are now stored examples.
+3. **Differential.** One rule was unclear. It said to add an empty line when the declarations do
+   not end with one, which is true of no declarations at all; the hand-written module adds it only
+   when there are some. The rule now says so, with a scenario for a service with no machines and
+   no declared types. After the rebuild, which cost $0.29, the generated functions agreed with the
+   hand-written ones on 50,000 random inputs in each of twelve checks: services and libraries,
+   declared types with and without tags, unions whose variants name records, and machines with no
+   transitions. Every line of the twelve functions ran.
+4. **A failure seen twice.** The build log did not say why a unit went back to the model, so the
+   compiler now writes one line for each repair, with the first line of its first failure. Written
+   again from nothing, the steps for this feature read `item.name` from a JSON object, which the
+   type checker rejects on an index signature; the steps had needed a repair round in each build
+   before that, too. The steps prompt now says to read a JSON object's keys with brackets, as the
+   logic prompt already did, and a core test pins it. Written again, the steps passed in one round, at $0.11, and pass every
+   value through as written.
+5. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   213 files in `src/self`.
+6. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
 
 ## Changing a self-hosted module
 

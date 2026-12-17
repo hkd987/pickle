@@ -1,0 +1,11 @@
+{
+  "key": "f2bfaeea8cd4ce7d7331973c1fd4cbe1a04a891136733d0b9c3cb68ed7c08232",
+  "restated": "For any call to record field text, the rule's scenarios must pass.",
+  "rule": "record-field-text",
+  "text": "A declared field's text is \"readonly \", its name, \"?\" when it may be left out, \": \" and its type in TypeScript with no prefix",
+  "tree": {
+    "assumes": [],
+    "operation": "recordFieldText",
+    "rule": "record-field-text"
+  }
+}

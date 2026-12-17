@@ -1,0 +1,11 @@
+{
+  "key": "6c1d506b757e3a4b69d66e9ddd34f07d07327961cdb4fe7a8633e46f6cd1419a",
+  "restated": "For any call to json prelude, the rule's scenarios must pass.",
+  "rule": "json-prelude",
+  "text": "The JSON prelude is the lines shown below: the Json type, the JsonObject interface, and the guards isObject and isJsonArray, each with its comment, each part followed by an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "jsonPrelude",
+    "rule": "json-prelude"
+  }
+}

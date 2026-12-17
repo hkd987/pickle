@@ -1,0 +1,8 @@
+{
+  "body": "const names = declaredTypeNames(type);\nconst lines = declaredTypeLines(type);\nconst importPart =\n  names.length > 0\n    ? \"import type { \" + names.join(\", \") + \" } from '../index.ts';\\n\\n\"\n    : \"\";\nconst text = header(\"the shape file\") + \"\\n\" + importPart + lines.join(\"\\n\");\nreturn text.trimEnd() + \"\\n\";",
+  "key": "34279027a0a58074aaa73f5a9c84d7c4f1a4f95a30ce7ed5af1ddb2564e9ecf3",
+  "operation": "declaredTypeFile",
+  "rules": [
+    "declared-type-file"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "17e63dfb60d5789662d364a720afb9e160f1a2ad43417151be545e8295fdff73",
+  "restated": "For any call to declared type file, the rule's scenarios must pass.",
+  "rule": "declared-type-file",
+  "text": "A declared type's file is the header of a file generated from \"the shape file\", then, when the type uses any names from the types module, \"import type { \", those names separated by \", \", \" } from '../index.ts';\" and an empty line, and then its lines, all joined by line breaks, with the white space at the end replaced by one line break",
+  "tree": {
+    "assumes": [],
+    "operation": "declaredTypeFile",
+    "rule": "declared-type-file"
+  }
+}

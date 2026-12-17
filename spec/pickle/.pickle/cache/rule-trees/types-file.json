@@ -1,0 +1,11 @@
+{
+  "key": "f1bec9272b02e699d3ffcf38d7323d802061a1c3b15db0088f9670ec2f9c609a",
+  "restated": "For any call to types file, the rule's scenarios must pass.",
+  "rule": "types-file",
+  "text": "A shape's types file is its types module with its declared types in their own files",
+  "tree": {
+    "assumes": [],
+    "operation": "typesFile",
+    "rule": "types-file"
+  }
+}

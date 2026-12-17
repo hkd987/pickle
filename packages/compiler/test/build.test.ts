@@ -91,6 +91,7 @@ describe('repair', () => {
     expect(repair?.prompt.user).toContain('return { total: -1 };');
     expect(report.units.find((u) => u.kind === 'logic')?.status).toBe('repaired');
     expect(f.files.get(cachePath(CACHE_FILES.examples('never-negative')))).toContain('"percent": 5');
+    expect(f.progress).toContain('  repair: logic for applyCoupon: Rule never-negative fails for input {"cart":{"status":"open","total":0},"percent":5}: output.total is -1, below the minimum 0. The rule, as checked: For any call to apply coupon where the percent is a...');
   });
 
   test('a failing scenario blames the logic first, then the steps', async () => {

@@ -1,6 +1,5 @@
 import type { AppKind, Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
-import { callables, functionSignature, functionView, inputType, outputFields, outputType, restate, signatureFields, signatureTypes, tsType, typeImports, usesTypesModule } from './self/index.ts';
-import { typesText } from './templates/types.ts';
+import { callables, functionSignature, functionView, inputType, outputFields, outputType, restate, signatureFields, signatureTypes, tsType, typeImports, typesText, usesTypesModule } from './self/index.ts';
 
 /** One request to the model: fixed instructions and the task. */
 export interface Prompt {
@@ -269,6 +268,7 @@ export function stepsPrompt(task: StepsTask, repair?: Repair): Prompt {
       '- Expressions are Cucumber expressions: {int}, {float}, {string} (a quoted string) and {word}. Read arguments with args.int(i), args.number(i) and args.text(i), counting from 0.',
       '- Use the values a scenario gives as they are written, and compare with exactly the outcome it expects: never reshape an input, and never accept a second reading of an expected value. Table cells and Scenario Outline values arrive already unescaped.',
       ...surface.requirements,
+      "- Read a JSON object's keys with brackets, value['key']: the type checker rejects value.key on an index signature such as JsonFields.",
       '- No `any`, no type assertions, no non-null assertions, no @ts- comments.',
       ...repairSection(repair, 'module'),
     ].join('\n'),

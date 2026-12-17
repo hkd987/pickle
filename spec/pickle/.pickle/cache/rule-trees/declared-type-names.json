@@ -1,0 +1,11 @@
+{
+  "key": "18a9f03ac58adbcb15f059f82dc39b774917af574b21b8f143d8711a6816d227",
+  "restated": "For any call to declared type names, the rule's scenarios must pass.",
+  "rule": "declared-type-names",
+  "text": "The names a declared type uses from the types module are none for an enum; for a record, the names its fields' types need from the types module; for a union, the names that the types of the fields of its variants that name no record need, and the records its variants name, each once and sorted in order of their UTF-16 code units; a declared type never uses its own name",
+  "tree": {
+    "assumes": [],
+    "operation": "declaredTypeNames",
+    "rule": "declared-type-names"
+  }
+}

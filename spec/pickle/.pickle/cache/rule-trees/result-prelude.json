@@ -1,0 +1,11 @@
+{
+  "key": "b870a9a19398ad1c769be57ee60aaa8086d85d8e55cf89badf9a6030df00735d",
+  "restated": "For any call to result prelude, the rule's scenarios must pass.",
+  "rule": "result-prelude",
+  "text": "The result prelude is the lines shown below: the Result type, and the constructors ok and err, each part followed by an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "resultPrelude",
+    "rule": "result-prelude"
+  }
+}

@@ -155,15 +155,24 @@ async function gateLoop(
     }
     for (const u of logic) {
       if (u.failures.length > 0) {
+        session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
         await writeLogic(session, u, trees, u.failures);
       }
     }
     for (const u of steps) {
       if (u.failures.length > 0) {
+        session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
         await writeSteps(session, u, api, u.failures);
       }
     }
   }
+}
+
+/** Why a unit goes back to the model: the first line of its first failure, so the log shows what each repair was for. */
+function repairLine(purpose: string, unit: string, failures: readonly string[]): string {
+  const first = (failures[0] ?? '').split('\n')[0] ?? '';
+  const more = failures.length > 1 ? ` (and ${String(failures.length - 1)} more)` : '';
+  return `  repair: ${purpose} for ${unit}: ${first.length > 200 ? `${first.slice(0, 200)}...` : first}${more}`;
 }
 
 function ruleReports(session: Session, units: readonly TreeUnit[], loop: Loop | undefined): readonly RuleReport[] {

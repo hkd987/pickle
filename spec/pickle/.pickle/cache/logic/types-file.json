@@ -1,0 +1,8 @@
+{
+  "body": "return typesModule(shape, false);",
+  "key": "51507505ac66bf9ec2f073be87169b97fb9d0e92a60b09361b0c352d601e8e5f",
+  "operation": "typesFile",
+  "rules": [
+    "types-file"
+  ]
+}

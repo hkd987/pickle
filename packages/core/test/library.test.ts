@@ -439,4 +439,12 @@ describe('prompts for a library', () => {
       expect(prompt.user).toContain('Table cells and Scenario Outline values arrive already unescaped.');
     }
   });
+
+  // In two builds running, the first steps for a feature read item.name from a JSON object and
+  // failed the type check, which spent a repair round each time.
+  test("the steps prompt asks for a JSON object's keys to be read with brackets", () => {
+    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ feature: NAMES_FEATURE, contract: '', api: '' })]) {
+      expect(prompt.user).toContain("- Read a JSON object's keys with brackets, value['key']: the type checker rejects value.key on an index signature such as JsonFields.");
+    }
+  });
 });

@@ -1,0 +1,8 @@
+{
+  "body": "return \"readonly \" + field.name + (field.optional ? \"?\" : \"\") + \": \" + tsType(field.type, \"\");",
+  "key": "ab198c0056660db456850330e4727b91f073e96df3254f02c16e17763bcd6b75",
+  "operation": "recordFieldText",
+  "rules": [
+    "record-field-text"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "3cb7f0cf600cbead3968b47a566793cd6f64a792c343530b4f19d0789e7c3e21",
+  "restated": "For any call to entity type lines, the rule's scenarios must pass.",
+  "rule": "entity-type-lines",
+  "text": "An entity's type lines are \"export type \", its fields type and \" = {\", then each field as \" readonly \", its name, \": \", its type in TypeScript with no prefix and \";\", then \"};\", then \"export type \", its name in Pascal case, \" = \", its fields type and \" & { readonly id: number };\", and an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "entityTypeLines",
+    "rule": "entity-type-lines"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "body": "const fieldLine = (f: T.Field): string =>\n  \"  readonly \" + f.name + \": \" + tsType(f.type, \"\") + \";\";\n\nconst on = operation.on;\nconst receivesTail =\n  on === undefined\n    ? \"\"\n    : \": the \" + entityParam(on) + \" as it is, and the request's fields\";\nconst entityLines: readonly string[] =\n  on === undefined\n    ? []\n    : [\"  readonly \" + entityParam(on) + \": \" + fieldsType(on) + \";\"];\nconst returnsTail =\n  operation.changes.length > 0\n    ? \": the new \" + operation.changes.join(\", \")\n    : \"\";\nconst inputLines = operation.input.map(fieldLine);\nconst outLines = outputFields(shape, operation).map(fieldLine);\n\nreturn [\n  \"/** What \" + operation.name + \" receives\" + receivesTail + \". */\",\n  \"export type \" + inputType(operation.name) + \" = {\",\n  ...entityLines,\n  ...inputLines,\n  \"};\",\n  \"export type \" + requestType(operation.name) + \" = {\",\n  ...inputLines,\n  \"};\",\n  \"/** What \" + operation.name + \" returns\" + returnsTail + \". */\",\n  \"export type \" + outputType(operation.name) + \" = {\",\n  ...outLines,\n  \"};\",\n  \"\",\n];",
+  "key": "994d8e167ce9d95a979723e9239765e778d4d75a6496d87f59d7950564cfb14a",
+  "operation": "operationTypeLines",
+  "rules": [
+    "operation-type-lines"
+  ]
+}

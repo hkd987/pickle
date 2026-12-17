@@ -1,0 +1,13 @@
+{
+  "examples": [
+    {
+      "type": {
+        "kind": "enum",
+        "name": "",
+        "values": []
+      }
+    }
+  ],
+  "rule": "declared-type-file",
+  "signature": "{\"function:declaredTypeFile\":\"ef5ba667cadebc919a9407c55068fcf38866f03d3b4ba2e538b4faeeb044ab61\",\"function:declaredTypeLines\":\"e105784c13fa4fbf26c9ba47d33c94a41918b210e043aa99c2cfbc6e9ed2047b\",\"function:declaredTypeNames\":\"7a7db92d8e96090a46069bf615bfab14378472118ac2524a12bda450dc034f96\",\"function:header\":\"6a98f8cd9bba110d75b10669cc62c9258b07ec83319b273d9af27e5840c2a3b6\",\"type:RecordField\":\"cdf68824dae9b820d583ec708f0f7083ff9f9255b4137dfa05cd01953d75091c\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:TypeDecl\":\"70f7fdbb8fecd4f8a2020c9ebec586870de464043173c37b5b2dffe249d6911a\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\",\"type:Variant\":\"fa170f5cbf6e769687370a31902bd476d6029d877fa03c7a8c577d9ea9140cc2\"}"
+}
