@@ -1,4 +1,4 @@
-import type { Assumption, Field, Fn, Operation, RuleTree, Shape, SpecRule, ValueType } from '../model.ts';
+import type { Assumption, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../model.ts';
 import type { Json } from '../self/index.ts';
 import { canonicalJson, kebabCase } from '../self/index.ts';
 import { idempotentParam, outputFields, restate } from '../ruletree.ts';
@@ -8,17 +8,44 @@ import { argsType, entityParam, header, inputType, outputType, quote, spreadCall
 export const MONEY_RANGE = { min: -1_000_000_000, max: 1_000_000_000 } as const;
 export const INT_RANGE = { min: -1_000_000, max: 1_000_000 } as const;
 
+/** A declared type is named, not spelled out: types may contain themselves. See `valueTypesFile`. */
 function namedSpec(name: string, shape: Shape): string {
-  const decl = shape.types.find((t) => t.name === name);
-  if (decl === undefined) {
-    return "{ kind: 'json' }";
+  return shape.types.some((t) => t.name === name) ? `{ kind: 'ref', name: ${quote(name)} }` : "{ kind: 'json' }";
+}
+
+function recordSpec(fields: readonly RecordField[], shape: Shape): string {
+  const optional = fields.filter((f) => f.optional).map((f) => quote(f.name));
+  const entries = fields.map((f) => `${f.name}: ${valueSpec(f.type, shape, undefined)}`).join(', ');
+  return `{ kind: 'object', fields: {${entries.length === 0 ? '' : ` ${entries} `}}${optional.length === 0 ? '' : `, optional: [${optional.join(', ')}]`} }`;
+}
+
+function declSpec(t: TypeDecl, shape: Shape): string {
+  switch (t.kind) {
+    case 'enum':
+      return `{ kind: 'enum', values: [${t.values.map(quote).join(', ')}] }`;
+    case 'record':
+      return recordSpec(t.fields, shape);
+    case 'union':
+      return `{ kind: 'union', variants: { ${t.variants.map((v) => `${quote(v.name)}: ${recordSpec(v.fields, shape)}`).join(', ')} } }`;
   }
-  if (decl.kind === 'enum') {
-    return `{ kind: 'enum', values: [${decl.values.map(quote).join(', ')}] }`;
-  }
-  const optional = decl.fields.filter((f) => f.optional).map((f) => quote(f.name));
-  const fields = decl.fields.map((f) => `${f.name}: ${valueSpec(f.type, shape, undefined)}`).join(', ');
-  return `{ kind: 'object', fields: { ${fields} }${optional.length === 0 ? '' : `, optional: [${optional.join(', ')}]`} }`;
+}
+
+/**
+ * `test/value-types.ts`: a library's declared types as value specs. Specs elsewhere refer to them by
+ * name, so the testkit can follow a type that contains itself. The name VALUE_TYPES cannot collide
+ * with a function's, which is in camelCase.
+ */
+export function valueTypesFile(shape: Shape): string {
+  return [
+    header('the shape file'),
+    "import type { ValueTypes } from '@pickle/runtime';",
+    '',
+    '/** Every declared type, as property checks and scenario calls see it. */',
+    'export const VALUE_TYPES: ValueTypes = {',
+    ...shape.types.map((t) => `  ${t.name}: ${declSpec(t, shape)},`),
+    '};',
+    '',
+  ].join('\n');
 }
 
 function valueSpec(type: ValueType, shape: Shape, bounds: { readonly min?: number; readonly max?: number } | undefined): string {
@@ -166,6 +193,7 @@ export function functionCheckFile(
     "import type { RuleCheck } from '@pickle/runtime';",
     `import { ${fn.name} } from '../../src/logic/${kebabCase(fn.name)}.ts';`,
     ...(types.length === 0 ? [] : [`import type { ${types.join(', ')} } from '../../src/types/index.ts';`]),
+    ...(shape.types.length === 0 ? [] : ["import { VALUE_TYPES } from '../value-types.ts';"]),
     '',
     `export const check: RuleCheck<${argsType(fn)}, ${tsType(fn.output)}> = {`,
     `  rule: ${quote(rule.id)},`,
@@ -177,6 +205,7 @@ export function functionCheckFile(
     `  output: ${valueSpec(fn.output, shape, undefined)},`,
     `  property: ${propertySpec(tree, fn)},`,
     `  examples: [${examples.map((e) => `\n    ${canonicalJson(e)},`).join('')}${examples.length > 0 ? '\n  ' : ''}],`,
+    ...(shape.types.length === 0 ? [] : ['  types: VALUE_TYPES,']),
     `  call: (input) => ${spreadCall(fn, 'input')},`,
     '};',
     '',
@@ -195,6 +224,7 @@ export function callsFile(shape: Shape): string {
     `  params: [${f.params.map((p) => quote(p.name)).join(', ')}],`,
     `  input: ${paramsSpec(f, shape, [], '  ')},`,
     `  output: ${valueSpec(f.output, shape, undefined)},`,
+    ...(shape.types.length === 0 ? [] : ['  types: VALUE_TYPES,']),
     `  call: (input) => ${spreadCall(f, 'input')},`,
     '};',
     '',
@@ -204,6 +234,7 @@ export function callsFile(shape: Shape): string {
     "import type { FunctionCall } from '@pickle/runtime';",
     ...(types.length === 0 ? [] : [`import type { ${types.join(', ')} } from '../src/types/index.ts';`]),
     ...shape.functions.map((f) => `import { ${f.name} } from '../src/logic/${kebabCase(f.name)}.ts';`),
+    ...(shape.types.length === 0 ? [] : ["import { VALUE_TYPES } from './value-types.ts';"]),
     '',
     ...entries.flat(),
     '/** Every function of the library, as scenarios call them. */',

@@ -1,5 +1,6 @@
 import type { Field, FieldType, Fn, Machine, Operation, Shape, ValueType } from '../model.ts';
 import { camelCase, kebabCase, pascalCase, snakeCase } from '../self/index.ts';
+import { declFields } from '../declared.ts';
 
 /** A feature file's path as one kebab-case word, for file names: `features/cart/discounts.feature` to `cart-discounts`. */
 export function featureSlug(feature: string): string {
@@ -20,6 +21,8 @@ export const PATHS = {
   index: 'src/index.ts',
   /** A library's functions as scenarios call them. */
   calls: 'test/calls.ts',
+  /** A library's declared types as value specs, which its checks and calls refer to by name. */
+  valueTypes: 'test/value-types.ts',
   codec: 'src/http/codec.ts',
   entityRoutes: (entity: string): string => `src/http/${kebabCase(entity)}.ts`,
   operationRoutes: 'src/http/operations.ts',
@@ -132,7 +135,7 @@ export function spreadCall(fn: Fn, from: string): string {
 
 /** Every type a library's signatures and declared types use. */
 export function libraryTypes(shape: Shape): readonly ValueType[] {
-  return [...shape.functions.flatMap(signatureOf), ...shape.types.flatMap((t) => (t.kind === 'record' ? t.fields.map((f) => f.type) : []))];
+  return [...shape.functions.flatMap(signatureOf), ...shape.types.flatMap((t) => declFields(t).map((f) => f.type))];
 }
 
 /** Whether a library needs a types module: it has machines or declared types, or a signature uses money, json or results. */

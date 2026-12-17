@@ -50,10 +50,28 @@ A library declares functions in its shape file. Each function lists its paramete
 result type, which may be:
 - `text`, `int`, `money` or `bool`;
 - `json`, any JSON value;
-- a machine, or a record or enum declared under `types:`, where a record field written `name?` is
-  optional;
+- a machine, or a record, enum or union declared under `types:`, where a record field written
+  `name?` is optional;
 - `result<value, error>`, a value or the reason there is none;
 - a list of any of these, such as `text[]`.
+
+A union is an object whose `kind` names its variant, and each variant lists its own fields:
+
+```yaml
+types:
+  Expr:
+    union:
+      num: { value: int }
+      add: { left: Expr, right: Expr }
+      sum: { terms: Expr[] }
+      zero: {}
+```
+
+A type may contain itself, as `Expr` does, if it has a finite value: every cycle passes through an
+optional field, a list, or a union with a variant that leaves it. Fields, parameters and functions
+may not be JavaScript keywords. A function may not be named `check`, `calls`, `ok`, `err`,
+`isObject` or `isJsonArray`, which the generated library uses, and a parameter may not share a name
+with its function or a function it uses.
 
 A function can also list the other functions it may call (`uses`) and be marked `internal`, which
 keeps it out of the library's exports. Scenarios call functions through `world.call`. A Scenario Outline's Examples

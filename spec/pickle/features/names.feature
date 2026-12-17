@@ -266,3 +266,78 @@ Feature: Names
         | item      | no     |
         | in put    | no     |
         |           | no     |
+
+  @id:keywords
+  Rule: A name is a keyword when it is a word that JavaScript in strict mode does not allow as the name of a variable or parameter, exactly as written, letter case included; the keywords are exactly those in the examples below
+
+    Scenario Outline: checking whether a name is a keyword
+      When the name "<name>" is checked for being a keyword
+      Then the answer is <answer>
+
+      Examples: the keywords
+        | name       | answer |
+        | arguments  | yes    |
+        | await      | yes    |
+        | break      | yes    |
+        | case       | yes    |
+        | catch      | yes    |
+        | class      | yes    |
+        | const      | yes    |
+        | continue   | yes    |
+        | debugger   | yes    |
+        | default    | yes    |
+        | delete     | yes    |
+        | do         | yes    |
+        | else       | yes    |
+        | enum       | yes    |
+        | eval       | yes    |
+        | export     | yes    |
+        | extends    | yes    |
+        | false      | yes    |
+        | finally    | yes    |
+        | for        | yes    |
+        | function   | yes    |
+        | if         | yes    |
+        | implements | yes    |
+        | import     | yes    |
+        | in         | yes    |
+        | instanceof | yes    |
+        | interface  | yes    |
+        | let        | yes    |
+        | new        | yes    |
+        | null       | yes    |
+        | package    | yes    |
+        | private    | yes    |
+        | protected  | yes    |
+        | public     | yes    |
+        | return     | yes    |
+        | static     | yes    |
+        | super      | yes    |
+        | switch     | yes    |
+        | this       | yes    |
+        | throw      | yes    |
+        | true       | yes    |
+        | try        | yes    |
+        | typeof     | yes    |
+        | var        | yes    |
+        | void       | yes    |
+        | while      | yes    |
+        | with       | yes    |
+        | yield      | yes    |
+
+      Examples: words that may name a variable
+        | name       | answer |
+        | type       | no     |
+        | async      | no     |
+        | of         | no     |
+        | get        | no     |
+        | set        | no     |
+        | from       | no     |
+        | undefined  | no     |
+        | value      | no     |
+        | Class      | no     |
+        | IF         | no     |
+        | classes    | no     |
+        | in_        | no     |
+        | constructor | no     |
+        |            | no     |

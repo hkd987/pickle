@@ -1,6 +1,7 @@
-import type { Access, Field, Shape, TypeDecl, ValueType } from '../model.ts';
+import type { Access, Field, RecordField, Shape, TypeDecl, ValueType } from '../model.ts';
 import type { JsonObject } from '../self/index.ts';
 import { collectionPath, kebabCase } from '../self/index.ts';
+import { declFields } from '../declared.ts';
 import { outputFields } from '../ruletree.ts';
 import { libraryTypes, typeImports } from './common.ts';
 
@@ -118,10 +119,37 @@ export function contractMarkdown(name: string, shape: Shape): string {
   return `${lines.join('\n')}\n`;
 }
 
+function fieldEntries(fields: readonly RecordField[], shape: Shape): JsonObject[] {
+  return fields.map((f) => ({ name: f.name, type: typeWords(f.type, shape), optional: f.optional }));
+}
+
 function typeEntry(t: TypeDecl, shape: Shape): JsonObject {
-  return t.kind === 'enum'
-    ? { name: t.name, values: t.values }
-    : { name: t.name, fields: t.fields.map((f) => ({ name: f.name, type: typeWords(f.type, shape), optional: f.optional })) };
+  switch (t.kind) {
+    case 'enum':
+      return { name: t.name, values: t.values };
+    case 'record':
+      return { name: t.name, fields: fieldEntries(t.fields, shape) };
+    case 'union':
+      return { name: t.name, variants: t.variants.map((v) => ({ kind: v.name, fields: fieldEntries(v.fields, shape) })) };
+  }
+}
+
+/** An object as scenarios write it: `{"kind": "x", "a": int, "b"?: text}`. */
+function objectWords(fields: readonly RecordField[], shape: Shape, kind: string | undefined): string {
+  const parts = [...(kind === undefined ? [] : [`"kind": ${JSON.stringify(kind)}`]), ...fields.map((f) => `"${f.name}"${f.optional ? '?' : ''}: ${typeWords(f.type, shape)}`)];
+  return `{${parts.join(', ')}}`;
+}
+
+function typeLine(t: TypeDecl, shape: Shape): string {
+  const note = declFields(t).some((f) => f.optional) ? ' A field marked ? may be left out.' : '';
+  switch (t.kind) {
+    case 'enum':
+      return `- \`${t.name}\` is one of ${t.values.map((v) => JSON.stringify(v)).join(', ')}.`;
+    case 'record':
+      return `- \`${t.name}\` is an object ${objectWords(t.fields, shape, undefined)}.${note}`;
+    case 'union':
+      return `- \`${t.name}\` is an object whose "kind" says which of these it is: ${t.variants.map((v) => objectWords(v.fields, shape, v.name)).join(' or ')}.${note}`;
+  }
 }
 
 /** A library's functions as data: what scenarios may call, with their types in words. */
@@ -145,11 +173,7 @@ function typeLines(shape: Shape): readonly string[] {
   const lines = [
     ...(used.includes('Result') ? ['- A `result<value, error>` is either {"ok": true, "value": <value>} or {"ok": false, "error": <error>}.'] : []),
     ...(used.includes('Json') ? ['- `json` is any JSON value.'] : []),
-    ...shape.types.map((t) =>
-      t.kind === 'enum'
-        ? `- \`${t.name}\` is one of ${t.values.map((v) => JSON.stringify(v)).join(', ')}.`
-        : `- \`${t.name}\` is an object {${t.fields.map((f) => `"${f.name}"${f.optional ? '?' : ''}: ${typeWords(f.type, shape)}`).join(', ')}}.${t.fields.some((f) => f.optional) ? ' A field marked ? may be left out.' : ''}`,
-    ),
+    ...shape.types.map((t) => typeLine(t, shape)),
   ];
   return lines.length === 0 ? [] : ['', '## Types', '', ...lines];
 }

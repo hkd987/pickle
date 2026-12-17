@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
 import type { StepDefinition } from '@pickle/runtime';
-import { arbitrary, integerRange } from '../src/properties.ts';
+import { arbitrary, integerRange } from '../src/values.ts';
 import { runScenarios } from '../src/scenarios.ts';
 import { TOKEN, lab } from './fake-service.ts';
 
@@ -11,7 +11,7 @@ describe('integerRange', () => {
   test('a lone bound beyond the default span still gives a range', () => {
     expect(integerRange(2_000_000, undefined)).toEqual({ min: 2_000_000, max: 4_000_000 });
     expect(integerRange(undefined, -2_000_000)).toEqual({ min: -4_000_000, max: -2_000_000 });
-    const drawn = fc.sample(arbitrary({ kind: 'money', min: 2_000_000 }), { numRuns: 50, seed: 1 });
+    const drawn = fc.sample(arbitrary({ kind: 'money', min: 2_000_000 }, {}), { numRuns: 50, seed: 1 });
     expect(drawn.every((v) => typeof v === 'number' && v >= 2_000_000)).toBe(true);
   });
 

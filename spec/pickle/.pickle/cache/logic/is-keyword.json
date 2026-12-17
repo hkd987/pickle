@@ -1,0 +1,8 @@
+{
+  "body": "const keywords: readonly string[] = [\n  \"arguments\", \"await\", \"break\", \"case\", \"catch\", \"class\", \"const\", \"continue\",\n  \"debugger\", \"default\", \"delete\", \"do\", \"else\", \"enum\", \"eval\", \"export\",\n  \"extends\", \"false\", \"finally\", \"for\", \"function\", \"if\", \"implements\",\n  \"import\", \"in\", \"instanceof\", \"interface\", \"let\", \"new\", \"null\", \"package\",\n  \"private\", \"protected\", \"public\", \"return\", \"static\", \"super\", \"switch\",\n  \"this\", \"throw\", \"true\", \"try\", \"typeof\", \"var\", \"void\", \"while\", \"with\",\n  \"yield\",\n];\nreturn keywords.indexOf(name) !== -1;",
+  "key": "c17bfca53043c396301279010c06733cbda0eb4fb678d3c2c96212f1e90ef705",
+  "operation": "isKeyword",
+  "rules": [
+    "keywords"
+  ]
+}

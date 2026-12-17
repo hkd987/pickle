@@ -1,13 +1,14 @@
-import type { Fn, Problem, RecordField, Shape, TypeDecl, ValueType } from './model.ts';
+import type { Fn, Problem, RecordField, Shape, TypeDecl, ValueType, Variant } from './model.ts';
 import type { Json } from './self/index.ts';
 import { isCamelName, isJsonArray, isObject, isPascalName } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import type { TypeScope } from './shape-types.ts';
-import { checkName, entries, problem, readValueType } from './shape-types.ts';
+import { checkForm, entries, problem, readValueType } from './shape-types.ts';
 
 /**
  * Types declared under `types` in the shape file. A list of text is an enum; a mapping of field
- * names to types is a record, where a field written `name?` may be left out.
+ * names to types is a record, where a field written `name?` may be left out; and a mapping with the
+ * one key `union` is a union, whose variants are records told apart by their `kind` field.
  */
 
 function readEnum(where: string, value: readonly Json[], problems: Problem[]): readonly string[] | undefined {
@@ -23,16 +24,20 @@ function readEnum(where: string, value: readonly Json[], problems: Problem[]): r
   return value;
 }
 
-function readRecord(where: string, value: Json, scope: TypeScope, problems: Problem[]): readonly RecordField[] {
+/** A record's fields. A union's variant may have none, and none of its fields may be called `kind`. */
+function readRecord(where: string, value: Json, scope: TypeScope, variant: boolean, problems: Problem[]): readonly RecordField[] {
   const fields: RecordField[] = [];
   const pairs = entries(value);
-  if (pairs.length === 0) {
+  if (pairs.length === 0 && !variant) {
     problems.push(problem('empty-type', `${where} needs at least one field.`));
   }
   for (const [key, typeValue] of pairs) {
     const optional = key.endsWith('?');
     const name = optional ? key.slice(0, -1) : key;
-    checkName(`Field ${where}.${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+    checkForm(`Field ${where}.${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+    if (variant && name === 'kind') {
+      problems.push(problem('kind-field', `${where} has a field called "kind"; in a union, kind names the variant.`));
+    }
     if (fields.some((f) => f.name === name)) {
       problems.push(problem('duplicate-field', `${where} has the field "${name}" twice.`));
     }
@@ -47,6 +52,26 @@ function readRecord(where: string, value: Json, scope: TypeScope, problems: Prob
 /** Names the types module defines itself, which a declared type may not take. */
 const BUILT_IN_TYPES = ['Json', 'JsonObject', 'Money', 'Result'];
 
+/** A variant's name is its `kind` value: lowercase words joined by hyphens, such as `round-trip`. */
+const VARIANT_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+
+function readUnion(where: string, value: Json | undefined, scope: TypeScope, problems: Problem[]): readonly Variant[] {
+  const pairs = isObject(value) ? entries(value) : [];
+  if (pairs.length === 0) {
+    problems.push(problem('bad-union', `${where}.union must map each variant's name to its fields ({} for none), with at least one variant.`));
+    return [];
+  }
+  return pairs.map(([name, fields]) => {
+    if (!VARIANT_NAME.test(name)) {
+      problems.push(problem('bad-name', `Variant ${where}.${name} must be lowercase words joined by hyphens.`));
+    }
+    if (!isObject(fields)) {
+      problems.push(problem('bad-union', `Variant ${where}.${name} must map its field names to types ({} for none).`));
+    }
+    return { name, fields: readRecord(`${where}.${name}`, fields, scope, true, problems) };
+  });
+}
+
 function readDecl(name: string, value: Json, scope: TypeScope, problems: Problem[]): TypeDecl | undefined {
   const where = `types.${name}`;
   if (isJsonArray(value)) {
@@ -54,10 +79,14 @@ function readDecl(name: string, value: Json, scope: TypeScope, problems: Problem
     return values === undefined ? undefined : { kind: 'enum', name, values };
   }
   if (!isObject(value)) {
-    problems.push(problem('bad-type-decl', `${where} must be a list of values (an enum) or a mapping of field names to types (a record).`));
+    problems.push(problem('bad-type-decl', `${where} must be a list of values (an enum), a mapping of field names to types (a record), or { union: ... }.`));
     return undefined;
   }
-  return { kind: 'record', name, fields: readRecord(where, value, scope, problems) };
+  const keys = Object.keys(value);
+  if (keys.length === 1 && keys[0] === 'union') {
+    return { kind: 'union', name, variants: readUnion(where, value['union'], scope, problems) };
+  }
+  return { kind: 'record', name, fields: readRecord(where, value, scope, false, problems) };
 }
 
 /** The declared types a type refers to, directly or inside lists and results. */
@@ -76,9 +105,21 @@ export function namedIn(type: ValueType): readonly string[] {
   }
 }
 
+/** The fields of a declaration: a record's, or every variant's of a union. */
+export function declFields(decl: TypeDecl): readonly RecordField[] {
+  switch (decl.kind) {
+    case 'record':
+      return decl.fields;
+    case 'union':
+      return decl.variants.flatMap((v) => v.fields);
+    case 'enum':
+      return [];
+  }
+}
+
 /** The declared types a declaration's fields refer to. */
 function uses(decl: TypeDecl): readonly string[] {
-  return decl.kind === 'record' ? decl.fields.flatMap((f) => namedIn(f.type)) : [];
+  return declFields(decl).flatMap((f) => namedIn(f.type));
 }
 
 /** The chain of fields by which a declared type contains itself, if it does. */
@@ -103,18 +144,59 @@ function cycleFrom(start: string, byName: ReadonlyMap<string, TypeDecl>): readon
   return walk(start, [start]);
 }
 
-/** Reports each declared type that contains itself. */
-function checkCycles(types: readonly TypeDecl[], problems: Problem[]): void {
-  const byName = new Map(types.map((t) => [t.name, t]));
-  for (const t of types) {
-    const cycle = cycleFrom(t.name, byName);
-    if (cycle !== undefined) {
-      problems.push(problem('recursive-type', `Type ${t.name} contains itself (${cycle.join(' → ')}); recursive types are not supported yet.`));
+/**
+ * The declared types that have a finite value. Lists may be empty and optional fields left out, so
+ * only required fields count; a union needs one variant whose required fields all have one.
+ */
+export function finiteTypes(types: readonly TypeDecl[]): ReadonlySet<string> {
+  const declared = new Set(types.map((t) => t.name));
+  const finite = new Set<string>();
+  const has = (type: ValueType): boolean => {
+    switch (type.kind) {
+      case 'named':
+        // An undeclared name is reported where it is used, so it does not count against the type here.
+        return finite.has(type.name) || !declared.has(type.name);
+      case 'result':
+        return has(type.value) || has(type.error);
+      case 'scalar':
+      case 'machine':
+      case 'json':
+      case 'list':
+        return true;
     }
+  };
+  const required = (fields: readonly RecordField[]): boolean => fields.every((f) => f.optional || has(f.type));
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const t of types) {
+      // A union without variants is reported where it is read, so it does not count here either.
+      const ok = t.kind === 'enum' || (t.kind === 'record' ? required(t.fields) : t.variants.length === 0 || t.variants.some((v) => required(v.fields)));
+      if (ok && !finite.has(t.name)) {
+        finite.add(t.name);
+        grew = true;
+      }
+    }
+  }
+  return finite;
+}
+
+/** Reports each declared type that contains itself with no way to stop, so no value of it is finite. */
+function checkFinite(types: readonly TypeDecl[], problems: Problem[]): void {
+  const finite = finiteTypes(types);
+  const byName = new Map(types.map((t) => [t.name, t]));
+  for (const t of types.filter((d) => !finite.has(d.name))) {
+    const cycle = cycleFrom(t.name, byName) ?? [t.name];
+    problems.push(
+      problem(
+        'no-finite-value',
+        `Type ${t.name} has no finite value: it always contains another (${cycle.join(' → ')}). Make one of those fields optional or a list, or give a union a variant without it.`,
+      ),
+    );
   }
 }
 
-/** Reads the `types` section. Types may refer to each other in any order, but not in a cycle. */
+/** Reads the `types` section. Types may refer to each other, and to themselves, in any order. */
 export function readTypes(value: Json | undefined, scope: TypeScope, problems: Problem[]): readonly TypeDecl[] {
   if (value !== undefined && !isObject(value)) {
     problems.push(problem('bad-types', '"types" must map type names to records or enums.'));
@@ -122,7 +204,7 @@ export function readTypes(value: Json | undefined, scope: TypeScope, problems: P
   }
   const types: TypeDecl[] = [];
   for (const [name, declValue] of entries(value)) {
-    checkName(`Type ${name}`, name, isPascalName, 'in PascalCase', problems);
+    checkForm(`Type ${name}`, name, isPascalName, 'in PascalCase', problems);
     if (scope.machines.has(name)) {
       problems.push(problem('name-clash', `"${name}" is both a type and a machine.`));
     }
@@ -134,7 +216,7 @@ export function readTypes(value: Json | undefined, scope: TypeScope, problems: P
       types.push(decl);
     }
   }
-  checkCycles(types, problems);
+  checkFinite(types, problems);
   return types;
 }
 
@@ -191,7 +273,7 @@ export function machinesIn(type: ValueType): readonly string[] {
  */
 export function functionView(shape: Shape, fn: Fn): Shape {
   const types = functionTypes(shape, fn);
-  const reached = [...signatureTypes(shape, fn), ...types.flatMap((t) => (t.kind === 'record' ? t.fields.map((f) => f.type) : []))];
+  const reached = [...signatureTypes(shape, fn), ...types.flatMap((t) => declFields(t).map((f) => f.type))];
   const machines = new Set(reached.flatMap(machinesIn));
   return {
     entities: [],

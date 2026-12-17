@@ -1,7 +1,7 @@
 import type { Field, FieldType, Problem, ValueType } from './model.ts';
 import { SCALAR_TYPES } from './model.ts';
 import type { Json } from './self/index.ts';
-import { isCamelName, isObject, isReservedName } from './self/index.ts';
+import { isCamelName, isKeyword, isObject, isReservedName } from './self/index.ts';
 
 /** Readers for the names and types the shape file uses: shared by records, operations and functions. */
 
@@ -13,12 +13,26 @@ export function entries(value: Json | undefined): readonly (readonly [string, Js
   return isObject(value) ? Object.entries(value) : [];
 }
 
+/**
+ * Checks a name that generated code uses as a variable, column or function name: its form, and that
+ * it is neither a word the generated code uses itself nor a JavaScript keyword.
+ */
 export function checkName(kind: string, name: string, wellFormed: (name: string) => boolean, form: string, problems: Problem[]): void {
-  if (!wellFormed(name)) {
-    problems.push(problem('bad-name', `${kind} "${name}" must be written ${form}.`));
-  } else if (isReservedName(name)) {
+  if (checkForm(kind, name, wellFormed, form, problems) && (isReservedName(name) || isKeyword(name))) {
     problems.push(problem('reserved-name', `${kind} "${name}" uses a reserved word; choose another name.`));
   }
+}
+
+/**
+ * Checks only a name's form, for names generated code uses only as a property or a type: a library's
+ * record fields and declared types. Returns whether the form is right.
+ */
+export function checkForm(kind: string, name: string, wellFormed: (name: string) => boolean, form: string, problems: Problem[]): boolean {
+  if (!wellFormed(name)) {
+    problems.push(problem('bad-name', `${kind} "${name}" must be written ${form}.`));
+    return false;
+  }
+  return true;
 }
 
 export function readType(where: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): FieldType | undefined {

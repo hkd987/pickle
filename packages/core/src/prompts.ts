@@ -189,6 +189,9 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
       ? ["- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof."]
       : []),
     ...(used.includes('Result') ? ['- Build results with T.ok(value) and T.err(error).'] : []),
+    ...(isFunction && functionView(task.shape, o).types.some((t) => t.kind === 'union')
+      ? ["- Tell a union's variants apart with a switch on its kind field, and handle every variant."]
+      : []),
   ];
   return {
     system: [

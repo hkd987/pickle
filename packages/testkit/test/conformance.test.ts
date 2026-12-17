@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
-import type { JsonValue, PropertySpec, ValueSpec } from '@pickle/runtime';
+import type { JsonValue, PropertySpec, ValueSpec, ValueTypes } from '@pickle/runtime';
 import { isJsonValue } from '@pickle/runtime';
-import { arbitrary, describeError, nonconformance, runCheck } from '../src/properties.ts';
+import { describeError, runCheck } from '../src/properties.ts';
+import { arbitrary, nonconformance, smallest } from '../src/values.ts';
 import { fieldsOf, numberAt, ruleCheck } from './helpers.ts';
 
 const status: ValueSpec = { kind: 'enum', values: ['open', 'closed'] };
@@ -25,10 +26,10 @@ describe('arbitrary', () => {
   };
 
   test('generates values that conform to the spec and respect ranges', () => {
-    const samples = fc.sample(arbitrary(everything), { seed: 99, numRuns: 300 });
+    const samples = fc.sample(arbitrary(everything, {}), { seed: 99, numRuns: 300 });
     expect(samples).toHaveLength(300);
     for (const sample of samples) {
-      expect(nonconformance(everything, sample, 'input')).toBeUndefined();
+      expect(nonconformance(everything, sample, 'input', {})).toBeUndefined();
       const value = fieldsOf(sample);
       expect(numberAt(value, 'price')).toBeWithin(0, 501);
       expect(numberAt(value, 'count')).toBeWithin(-3, 4);
@@ -42,11 +43,11 @@ describe('arbitrary', () => {
   });
 
   test('the same seed generates the same values', () => {
-    expect(fc.sample(arbitrary(everything), { seed: 5, numRuns: 20 })).toEqual(fc.sample(arbitrary(everything), { seed: 5, numRuns: 20 }));
+    expect(fc.sample(arbitrary(everything, {}), { seed: 5, numRuns: 20 })).toEqual(fc.sample(arbitrary(everything, {}), { seed: 5, numRuns: 20 }));
   });
 
   test('json values are plain JSON of every kind, unchanged by a round trip through text', () => {
-    const samples = fc.sample(arbitrary({ kind: 'json' }), { seed: 7, numRuns: 500 });
+    const samples = fc.sample(arbitrary({ kind: 'json' }, {}), { seed: 7, numRuns: 500 });
     for (const sample of samples) {
       expect(isJsonValue(sample)).toBe(true);
       expect(JSON.parse(JSON.stringify(sample))).toEqual(sample);
@@ -59,17 +60,17 @@ describe('arbitrary', () => {
 
   test('optional fields are sometimes left out, and required fields never are', () => {
     const spec: ValueSpec = { kind: 'object', fields: { name: { kind: 'text' }, note: { kind: 'text' } }, optional: ['note'] };
-    const samples = fc.sample(arbitrary(spec), { seed: 3, numRuns: 200 }).map(fieldsOf);
+    const samples = fc.sample(arbitrary(spec, {}), { seed: 3, numRuns: 200 }).map(fieldsOf);
     expect(samples.every((s) => typeof s['name'] === 'string')).toBe(true);
     expect(new Set(samples.map((s) => 'note' in s))).toEqual(new Set([true, false]));
-    expect(samples.every((s) => nonconformance(spec, s, 'x') === undefined)).toBe(true);
+    expect(samples.every((s) => nonconformance(spec, s, 'x', {}) === undefined)).toBe(true);
   });
 
   test('results are values and errors, each of its own type', () => {
     const spec: ValueSpec = { kind: 'result', value: { kind: 'int', min: 0, max: 9 }, error: { kind: 'text' } };
-    const samples = fc.sample(arbitrary(spec), { seed: 11, numRuns: 100 }).map(fieldsOf);
+    const samples = fc.sample(arbitrary(spec, {}), { seed: 11, numRuns: 100 }).map(fieldsOf);
     expect(new Set(samples.map((s) => s['ok']))).toEqual(new Set([true, false]));
-    expect(samples.every((s) => nonconformance(spec, s, 'x') === undefined)).toBe(true);
+    expect(samples.every((s) => nonconformance(spec, s, 'x', {}) === undefined)).toBe(true);
   });
 });
 
@@ -109,7 +110,7 @@ describe('nonconformance', () => {
   ];
   for (const [name, spec, value, expected] of cases) {
     test(name, () => {
-      expect(nonconformance(spec, value, 'x')).toBe(expected);
+      expect(nonconformance(spec, value, 'x', {})).toBe(expected);
     });
   }
 });
@@ -228,4 +229,89 @@ describe('describeError', () => {
     expect(describeError('plain')).toBe('plain');
     expect(describeError(42)).toBe('42');
   });
+});
+
+describe('declared types: unions and types that contain themselves', () => {
+  // A tree of numbers, a forest of trees, and a type like pickle's own ValueType.
+  const types: ValueTypes = {
+    Tree: {
+      kind: 'union',
+      variants: {
+        leaf: { kind: 'object', fields: { value: { kind: 'int', min: 1, max: 9 } } },
+        node: { kind: 'object', fields: { left: { kind: 'ref', name: 'Tree' }, right: { kind: 'ref', name: 'Tree' } } },
+      },
+    },
+    Forest: { kind: 'object', fields: { trees: { kind: 'list', of: { kind: 'ref', name: 'Tree' } }, name: { kind: 'text' } }, optional: ['name'] },
+    Type: {
+      kind: 'union',
+      variants: {
+        list: { kind: 'object', fields: { of: { kind: 'ref', name: 'Type' } } },
+        result: { kind: 'object', fields: { value: { kind: 'ref', name: 'Type' }, error: { kind: 'ref', name: 'Type' } } },
+        json: { kind: 'object', fields: {} },
+      },
+    },
+  };
+  const tree: ValueSpec = { kind: 'ref', name: 'Tree' };
+  const depth = (value: JsonValue): number => {
+    const fields = fieldsOf(value);
+    return fields['kind'] === 'node' ? 1 + Math.max(depth(fields['left'] ?? null), depth(fields['right'] ?? null)) : 0;
+  };
+
+  test('generated values conform, use every variant, and stay a few levels deep', () => {
+    for (const name of ['Tree', 'Forest', 'Type']) {
+      const spec: ValueSpec = { kind: 'ref', name };
+      const samples = fc.sample(arbitrary(spec, types), { seed: 21, numRuns: 300 });
+      expect(samples.filter((s) => nonconformance(spec, s, 'x', types) !== undefined)).toEqual([]);
+    }
+    const trees = fc.sample(arbitrary(tree, types), { seed: 4, numRuns: 300 });
+    expect(new Set(trees.map((t) => fieldsOf(t)['kind']))).toEqual(new Set(['leaf', 'node']));
+    expect(Math.max(...trees.map(depth))).toBeGreaterThan(1);
+    expect(Math.max(...trees.map(depth))).toBeLessThanOrEqual(5);
+    // Lists inside declared types get shorter with depth, so a forest stays small.
+    const forests = fc.sample(arbitrary({ kind: 'list', of: { kind: 'ref', name: 'Forest' } }, types), { seed: 8, numRuns: 100 });
+    expect(Math.max(...forests.map((f) => JSON.stringify(f).length))).toBeLessThan(20_000);
+  });
+
+  test('the same seed gives the same values', () => {
+    expect(fc.sample(arbitrary(tree, types), { seed: 2, numRuns: 30 })).toEqual(fc.sample(arbitrary(tree, types), { seed: 2, numRuns: 30 }));
+  });
+
+  test('the smallest value of each type', () => {
+    expect(smallest(tree, types)).toEqual({ kind: 'leaf', value: 1 });
+    expect(smallest({ kind: 'ref', name: 'Forest' }, types)).toEqual({ trees: [] });
+    expect(smallest({ kind: 'ref', name: 'Type' }, types)).toEqual({ kind: 'json' });
+    expect(smallest({ kind: 'result', value: { kind: 'ref', name: 'Loop' }, error: { kind: 'text' } }, { Loop: { kind: 'object', fields: { next: { kind: 'ref', name: 'Loop' } } } })).toEqual({ ok: false, error: '' });
+    expect(smallest({ kind: 'int', min: -9, max: -2 }, {})).toBe(-2);
+    const scalars: ValueSpec = {
+      kind: 'object',
+      fields: { t: { kind: 'text' }, b: { kind: 'bool' }, e: status, l: { kind: 'list', of: tree }, j: { kind: 'json' }, r: { kind: 'result', value: { kind: 'money' }, error: { kind: 'text' } }, o: { kind: 'text' } },
+      optional: ['o'],
+    };
+    expect(smallest(scalars, types)).toEqual({ t: '', b: false, e: 'open', l: [], j: null, r: { ok: true, value: 0 } });
+    expect(smallest({ kind: 'union', variants: { only: { kind: 'object', fields: { next: { kind: 'ref', name: 'Loop' } } } } }, { Loop: { kind: 'ref', name: 'Loop' } })).toBeUndefined();
+  });
+
+  test('a type with no finite value, or an unknown one, is reported instead of looping', () => {
+    const loop: ValueTypes = { Loop: { kind: 'object', fields: { next: { kind: 'ref', name: 'Loop' } } } };
+    expect(smallest({ kind: 'ref', name: 'Loop' }, loop)).toBeUndefined();
+    expect(() => fc.sample(arbitrary({ kind: 'ref', name: 'Loop' }, loop), { seed: 1, numRuns: 5 })).toThrow('The declared type "Loop" has no finite value.');
+    expect(() => arbitrary({ kind: 'ref', name: 'Missing' }, types)).toThrow('There is no declared type named "Missing".');
+    expect(() => nonconformance({ kind: 'ref', name: 'Missing' }, 1, 'x', types)).toThrow('There is no declared type named "Missing".');
+  });
+
+  const cases: readonly (readonly [string, JsonValue, string | undefined])[] = [
+    ['a leaf', { kind: 'leaf', value: 3 }, undefined],
+    ['a node of leaves', { kind: 'node', left: { kind: 'leaf', value: 1 }, right: { kind: 'leaf', value: 2 } }, undefined],
+    ['a wrong value deep inside', { kind: 'node', left: { kind: 'leaf', value: 1 }, right: { kind: 'leaf', value: 'two' } }, 'x.right.value must be a whole number, got "two"'],
+    ['an unknown kind', { kind: 'branch' }, 'x must be an object whose "kind" is one of leaf, node, got {"kind":"branch"}'],
+    ['no kind', { value: 1 }, 'x must be an object whose "kind" is one of leaf, node, got {"value":1}'],
+    ['an inherited kind', { kind: 'toString' }, 'x must be an object whose "kind" is one of leaf, node, got {"kind":"toString"}'],
+    ['a field of another variant', { kind: 'leaf', value: 1, left: { kind: 'leaf', value: 1 } }, 'x has unexpected fields: left'],
+    ['a bare value', 4, 'x must be an object whose "kind" is one of leaf, node, got 4'],
+  ];
+  for (const [name, value, expected] of cases) {
+    test(`conformance: ${name}`, () => {
+      expect(nonconformance(tree, value, 'x', types)).toBe(expected);
+    });
+  }
 });

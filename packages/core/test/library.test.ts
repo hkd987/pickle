@@ -94,7 +94,14 @@ describe('functions in the shape file', () => {
     expect(codes({ functions: { f: { output: 'text', uses: ['f'] } } })).toContain('uses-itself');
     expect(codes({ functions: { f: { output: 'text', uses: ['g', 'g'] }, g: { output: 'int' } } })).toContain('duplicate-use');
     expect(codes({ functions: { F: { output: 'text' } } })).toContain('bad-name');
-    expect(codes({ functions: { f: { input: { type: 'text' }, output: 'text' } } })).toContain('reserved-name');
+    // A parameter is only a parameter name: words service code reserves are fine, JavaScript's keywords are not.
+    expect(codes({ functions: { f: { input: { type: 'text', problems: 'int' }, output: 'text' } } })).toEqual([]);
+    expect(codes({ functions: { f: { input: { class: 'text' }, output: 'text' } } })).toEqual(['reserved-name']);
+    expect(codes({ functions: { f: { input: { g: 'text', f: 'int' }, output: 'text', uses: ['g'] }, g: { output: 'int' } } })).toEqual(['name-clash', 'name-clash']);
+    // A function may not take a name the generated library uses itself, nor a keyword.
+    for (const name of ['check', 'calls', 'ok', 'err', 'isObject', 'isJsonArray', 'input', 'if']) {
+      expect(codes({ functions: { [name]: { output: 'text' } } })).toEqual(['reserved-name']);
+    }
   });
 
   test('lists are for function signatures only', () => {

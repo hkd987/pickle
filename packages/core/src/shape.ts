@@ -1,4 +1,4 @@
-import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, Shape, Transition, TypeDecl } from './model.ts';
+import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './model.ts';
 import type { Json, JsonObject } from './self/index.ts';
 import { camelCase, isCamelName, isObject, isPascalName, isStateName } from './self/index.ts';
 import { isStringArray } from './lists.ts';
@@ -235,7 +235,15 @@ export function readShape(value: unknown): ShapeReading {
 }
 
 function typeUnit(t: TypeDecl): JsonObject {
-  return t.kind === 'enum' ? { values: t.values } : { fields: t.fields.map((f) => ({ name: f.name, type: typeText(f.type), optional: f.optional })) };
+  const fields = (list: readonly RecordField[]): JsonObject[] => list.map((f) => ({ name: f.name, type: typeText(f.type), optional: f.optional }));
+  switch (t.kind) {
+    case 'enum':
+      return { values: t.values };
+    case 'record':
+      return { fields: fields(t.fields) };
+    case 'union':
+      return { variants: t.variants.map((v) => ({ name: v.name, fields: fields(v.fields) })) };
+  }
 }
 
 /** The shape entries a hash is computed over, one per entity, machine, operation, function and declared type. */

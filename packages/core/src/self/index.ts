@@ -10,6 +10,7 @@ export { isCamelName } from './logic/is-camel-name.ts';
 export { isPascalName } from './logic/is-pascal-name.ts';
 export { isStateName } from './logic/is-state-name.ts';
 export { isReservedName } from './logic/is-reserved-name.ts';
+export { isKeyword } from './logic/is-keyword.ts';
 export { canonicalJson } from './logic/canonical-json.ts';
 export { prettyJson } from './logic/pretty-json.ts';
 export { codeBlock } from './logic/code-block.ts';

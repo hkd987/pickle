@@ -1,6 +1,7 @@
 import type { FunctionCall, HttpReply, JsonValue, World } from '@pickle/runtime';
 import { isFields, isJsonList, toJson } from '@pickle/runtime';
-import { canonical, describeError, nonconformance } from './properties.ts';
+import { describeError } from './properties.ts';
+import { canonical, nonconformance } from './values.ts';
 
 /** A failed expectation: the behavior is wrong, as opposed to the test code being broken. */
 export class AssertionFailure extends Error {
@@ -27,7 +28,7 @@ function callFunction(calls: readonly FunctionCall<JsonValue, JsonValue>[], fn: 
     throw new Error(`${fn} takes ${target.params.length} argument(s) (${target.params.join(', ')}); the step passed ${args.length}.`);
   }
   const input: JsonValue = Object.fromEntries(target.params.map((name, i) => [name, args[i] ?? null]));
-  const wrong = nonconformance(target.input, input, 'the arguments');
+  const wrong = nonconformance(target.input, input, 'the arguments', target.types ?? {});
   if (wrong !== undefined) {
     throw new Error(`${fn} was called with the wrong arguments: ${wrong}`);
   }
@@ -37,7 +38,7 @@ function callFunction(calls: readonly FunctionCall<JsonValue, JsonValue>[], fn: 
   } catch (error) {
     throw new AssertionFailure(`${fn} threw: ${describeError(error)}`);
   }
-  const bad = nonconformance(target.output, output, 'the result');
+  const bad = nonconformance(target.output, output, 'the result', target.types ?? {});
   if (bad !== undefined) {
     throw new AssertionFailure(`${fn} returned a value of the wrong type: ${bad}`);
   }

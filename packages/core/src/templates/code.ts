@@ -1,4 +1,4 @@
-import type { Entity, Field, Fn, Operation, RuleTree, Shape, SpecRule, TypeDecl } from '../model.ts';
+import type { Entity, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl } from '../model.ts';
 import { kebabCase, pascalCase } from '../self/index.ts';
 import { describeAssumption, outputFields, restate } from '../ruletree.ts';
 import {
@@ -58,11 +58,23 @@ const RESULT_PRELUDE = [
   '',
 ];
 
+function fieldText(f: RecordField): string {
+  return `readonly ${f.name}${f.optional ? '?' : ''}: ${tsType(f.type)}`;
+}
+
 function declaredType(t: TypeDecl): readonly string[] {
-  if (t.kind === 'enum') {
-    return [`export const ${valuesConst(t.name)} = [${t.values.map(quote).join(', ')}] as const;`, `export type ${t.name} = (typeof ${valuesConst(t.name)})[number];`, ''];
+  switch (t.kind) {
+    case 'enum':
+      return [`export const ${valuesConst(t.name)} = [${t.values.map(quote).join(', ')}] as const;`, `export type ${t.name} = (typeof ${valuesConst(t.name)})[number];`, ''];
+    case 'record':
+      return [`export type ${t.name} = {`, ...t.fields.map((f) => `  ${fieldText(f)};`), '};', ''];
+    case 'union':
+      return [
+        `export type ${t.name} =`,
+        ...t.variants.map((v, i) => `  | { ${[`readonly kind: ${quote(v.name)}`, ...v.fields.map(fieldText)].join('; ')} }${i === t.variants.length - 1 ? ';' : ''}`),
+        '',
+      ];
   }
-  return [`export type ${t.name} = {`, ...t.fields.map((f) => `  readonly ${f.name}${f.optional ? '?' : ''}: ${tsType(f.type)};`), '};', ''];
 }
 
 /**

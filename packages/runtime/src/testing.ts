@@ -18,7 +18,16 @@ export type ValueSpec =
   | { readonly kind: 'list'; readonly of: ValueSpec }
   | { readonly kind: 'object'; readonly fields: Readonly<Record<string, ValueSpec>>; readonly optional?: readonly string[] }
   | { readonly kind: 'json' }
-  | { readonly kind: 'result'; readonly value: ValueSpec; readonly error: ValueSpec };
+  | { readonly kind: 'result'; readonly value: ValueSpec; readonly error: ValueSpec }
+  /** An object whose `kind` names one of the variants; the variant gives its other fields. */
+  | { readonly kind: 'union'; readonly variants: Readonly<Record<string, ObjectSpec>> }
+  /** A declared type, by name: see `ValueTypes`. */
+  | { readonly kind: 'ref'; readonly name: string };
+
+export type ObjectSpec = Extract<ValueSpec, { readonly kind: 'object' }>;
+
+/** A library's declared types by name, which `ref` specs point into. Types may contain themselves. */
+export type ValueTypes = Readonly<Record<string, ValueSpec>>;
 
 /** A path into `{ input, output }`: `['output', 'total']`. */
 export type PathRef = readonly string[];
@@ -48,6 +57,8 @@ export interface RuleCheck<I, O> {
   readonly property: PropertySpec;
   /** Counterexamples found before: each is checked first, on every run (regression tests). */
   readonly examples: readonly JsonValue[];
+  /** The declared types that `ref` specs in `input` and `output` name. */
+  readonly types?: ValueTypes;
   call(input: I): O;
 }
 
@@ -59,6 +70,8 @@ export interface FunctionCall<I = never, O = unknown> {
   /** The arguments as one object, by parameter name. */
   readonly input: ValueSpec;
   readonly output: ValueSpec;
+  /** The declared types that `ref` specs in `input` and `output` name. */
+  readonly types?: ValueTypes;
   call(input: I): O;
 }
 

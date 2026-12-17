@@ -70,8 +70,8 @@ pass yet is a `test.todo`, so every test run shows how far self-hosting has come
 | rung | pickle builds                                                                 | needs |
 | ---- | ----------------------------------------------------------------------------- | ----- |
 | 1 ✓  | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
-| 2 ✓  | `core/json`, `result`, `reply` and the gate-report decoders                    | recursive types, tagged unions |
-| 3    | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | golden examples at scale |
+| 2 ✓  | `core/json`, `result`, `reply` and the gate-report decoders                    | json, results, records, enums |
+| 3    | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | tagged unions, recursive types, golden examples at scale |
 | 4    | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
 | 5    | the fixed point: all four parts of the check above                             | 7       |
 
@@ -133,7 +133,7 @@ hand-written, in `lists.ts`, built on the generated `isJsonArray`.
 
 The capabilities that rung 2 added to pickle:
 - **Value types.** `json`, `result<value, error>`, and records and enums declared under `types:` in
-  the shape. Record fields may be optional (`name?`). Recursive types are refused.
+  the shape. Record fields may be optional (`name?`). Recursive types were refused until step 3a.
 - **The types module as `T`.** A function whose signature uses the types module imports it as
   `import * as T`, so no import is ever unused.
 - **Doc strings.** A step's doc string reaches the prompts and the rule hash, and outlines may put
@@ -159,6 +159,48 @@ How it was verified:
    and that it reproduces `src/self` byte for byte.
 5. **Stage 2.** The pickle that runs on the generated modules builds the pilot byte for byte as the
    hand-written pickle did.
+
+## Rung 3: in progress
+
+Rung 3 moves the model and the modules that read the shape and the features. It goes in steps, each
+committed on its own:
+
+| step | what moves                                                                     | status |
+| ---- | ------------------------------------------------------------------------------ | ------ |
+| 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
+| 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    |        |
+| 3c   | `shape-types`, `config`, `declared`, `functions` and `shape`                    |        |
+| 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
+| 3e   | `prompts` and the templates                                                    |        |
+
+### 3a: unions, recursion and names
+
+The capabilities that step 3a added to pickle:
+- **Tagged unions.** A type declared as `{ union: { variant: { field: type } } }` is an object
+  whose `kind` names its variant. A variant may have no fields. Variant names are lower case words
+  joined by hyphens, and no variant may declare a field named `kind`. The types module writes a
+  union as a TypeScript union of object types, and the logic prompt tells the model to switch on
+  `kind`.
+- **Recursive types.** A type may contain itself, through other types too, as long as it has a
+  finite value: a cycle must pass through an optional field, a list, or a union with a variant that
+  leaves it. Otherwise the shape is refused with `no-finite-value`, naming the cycle.
+- **Named value specs.** The checks name declared types (`{ kind: 'ref', name }`) and share one
+  `test/value-types.ts`, so a recursive type is written once. The testkit generates recursive
+  values to a fixed depth, then falls back to each type's smallest value.
+- **Names.** A field, parameter or function may not be a JavaScript keyword, as `isKeyword` in
+  `features/names.feature` defines it. Words such as `type`, `error` and `fields` are allowed, since
+  pickle's own model uses them. A function may not take a name the generated library uses (`check`,
+  `calls`, `ok`, `err`, `isObject`, `isJsonArray`), and a parameter may not share a name with its
+  function or a function it uses.
+
+How it was verified:
+1. Every keyword example was checked against JavaScript itself, in strict mode: 62 rows, no
+   difference. The dev build passed in one gate round, with 6 model calls for $0.23.
+2. The testkit conformance tests generate unions and recursive types, and check that every
+   generated value conforms and that wrong values are named precisely.
+3. `adapters/test/generated-recursive-library.test.ts` builds a library over a recursive expression
+   type and runs it through the real gates: type check, lint, properties and scenarios. A body that
+   returns an unknown variant fails with a message naming it.
 
 ## Changing a self-hosted module
 

@@ -1,16 +1,25 @@
 import type { AppKind } from './config.ts';
 import type { Fn, Param, Problem, Shape } from './model.ts';
 import type { Json } from './self/index.ts';
-import { isCamelName, isObject } from './self/index.ts';
+import { isCamelName, isKeyword, isObject } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import type { TypeScope } from './shape-types.ts';
-import { checkName, entries, problem, readValueType } from './shape-types.ts';
+import { checkForm, checkName, entries, problem, readValueType } from './shape-types.ts';
 
 /** Functions in the shape file: pure units of a library, with positional parameters. */
+
+/**
+ * Names a library's generated files define next to its functions: the exports of each check file, of
+ * the calls file and of the types module. A function with one of these names would collide with them.
+ */
+const LIBRARY_NAMES = ['check', 'calls', 'ok', 'err', 'isObject', 'isJsonArray'];
 
 export function readFunction(name: string, value: Json, scope: TypeScope, problems: Problem[]): Fn | undefined {
   const where = `functions.${name}`;
   checkName(`Function ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+  if (LIBRARY_NAMES.includes(name)) {
+    problems.push(problem('reserved-name', `Function "${name}" has a name the generated library uses itself; choose another name.`));
+  }
   if (!isObject(value)) {
     problems.push(problem('bad-function', `${where} must give its input and output.`));
     return undefined;
@@ -25,7 +34,10 @@ export function readFunction(name: string, value: Json, scope: TypeScope, proble
   }
   const params: Param[] = [];
   for (const [param, typeValue] of entries(inputValue)) {
-    checkName(`Parameter ${where}.${param}`, param, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+    // A parameter is only ever a parameter name, so only JavaScript's keywords are ruled out.
+    if (checkForm(`Parameter ${where}.${param}`, param, isCamelName, 'in camelCase, starting with a lowercase letter', problems) && isKeyword(param)) {
+      problems.push(problem('reserved-name', `Parameter ${where}.${param} is a JavaScript keyword; choose another name.`));
+    }
     const type = readValueType(`${where}.input.${param}`, typeValue, scope, problems);
     if (type !== undefined) {
       params.push({ name: param, type });
@@ -63,6 +75,10 @@ export function checkUses(functions: readonly Fn[], problems: Problem[]): void {
       } else if (f.uses.indexOf(used) !== i) {
         problems.push(problem('duplicate-use', `functions.${f.name}.uses lists "${used}" twice.`));
       }
+    }
+    // A parameter with the name of a function the body calls would hide that function.
+    for (const p of f.params.filter((x) => x.name === f.name || f.uses.includes(x.name))) {
+      problems.push(problem('name-clash', `Parameter functions.${f.name}.${p.name} has the name of a function it calls; choose another name.`));
     }
   }
 }

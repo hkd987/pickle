@@ -1,0 +1,11 @@
+{
+  "key": "7e9aecec7b05f7023a880bce9558b5ac1d14d9a31631e407bd46ea8c0df0dd15",
+  "restated": "For any call to is keyword, the rule's scenarios must pass.",
+  "rule": "keywords",
+  "text": "A name is a keyword when it is a word that JavaScript in strict mode does not allow as the name of a variable or parameter, exactly as written, letter case included; the keywords are exactly those in the examples below",
+  "tree": {
+    "assumes": [],
+    "operation": "isKeyword",
+    "rule": "keywords"
+  }
+}

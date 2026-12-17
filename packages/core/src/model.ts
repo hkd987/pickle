@@ -48,13 +48,21 @@ export interface RecordField {
   readonly optional: boolean;
 }
 
+/** One case of a union: the value of its `kind` field, and the fields that come with it. */
+export interface Variant {
+  readonly name: string;
+  readonly fields: readonly RecordField[];
+}
+
 /**
- * A type declared under `types` in the shape file: a record of named fields, or an enum of text
- * values. A declared type may use other declared types, but never itself.
+ * A type declared under `types` in the shape file: a record of named fields, an enum of text values,
+ * or a union of variants told apart by their `kind` field. Declared types may use each other and
+ * themselves, as long as every one has a finite value.
  */
 export type TypeDecl =
   | { readonly kind: 'record'; readonly name: string; readonly fields: readonly RecordField[] }
-  | { readonly kind: 'enum'; readonly name: string; readonly values: readonly string[] };
+  | { readonly kind: 'enum'; readonly name: string; readonly values: readonly string[] }
+  | { readonly kind: 'union'; readonly name: string; readonly variants: readonly Variant[] };
 
 export interface Field {
   readonly name: string;

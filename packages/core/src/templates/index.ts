@@ -4,14 +4,14 @@ import { canonicalJson, prettyJson } from '../self/index.ts';
 import type { Callable, Feature, RuleTree, Shape, SpecRule } from '../model.ts';
 import { callables, findCallable } from '../shape.ts';
 import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
-import { callsFile, checkFile, functionCheckFile } from './checks.ts';
+import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 import { codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
 import { needsTypes, PATHS } from './common.ts';
 import { contractJson, contractMarkdown, libraryContractJson, libraryContractMarkdown } from './contract.ts';
 import { routeFiles } from './routes.ts';
 
 export { APP_COMPILER_OPTIONS, architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
-export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE } from './checks.ts';
+export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
 export { BODY_END, BODY_START, bodyOf, codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
 export { featureSlug, functionSignature, PATHS } from './common.ts';
 export { contractJson, contractMarkdown, contractRoutes, libraryContractJson, libraryContractMarkdown } from './contract.ts';
@@ -99,6 +99,9 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
   }
   if (shape.functions.length > 0) {
     add(PATHS.calls, callsFile(shape));
+  }
+  if (shape.types.length > 0) {
+    add(PATHS.valueTypes, valueTypesFile(shape));
   }
   const operationOfRule = new Map<string, string>();
   for (const rule of features.flatMap((f) => f.rules)) {
