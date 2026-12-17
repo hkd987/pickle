@@ -1,6 +1,6 @@
 import type { AppKind, Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
 import { callables, functionSignature, functionView, inputType, outputFields, outputType, restate, signatureFields, signatureTypes, tsType, typeImports, usesTypesModule } from './self/index.ts';
-import { typesText } from './templates/code.ts';
+import { typesText } from './templates/types.ts';
 
 /** One request to the model: fixed instructions and the task. */
 export interface Prompt {

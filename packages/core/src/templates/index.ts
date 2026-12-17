@@ -1,14 +1,16 @@
 import type { AppKind, Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
 import { architectureFile, callables, callablesNamed, canonicalJson, contractJson, contractMarkdown, leadlineFeature, libraryArchitectureFile, libraryContractJson, libraryContractMarkdown, mainFile, needsTypes, prettyJson, reachableTypes, schemaFile, tsconfigFile } from '../self/index.ts';
 import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
-import { codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
+import { codecFile, functionFile, indexFile, logicFile } from './code.ts';
 import { PATHS } from './common.ts';
 import { routeFiles } from './routes.ts';
+import { declaredTypeFile, typesFile } from './types.ts';
 
 export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
-export { BODY_END, BODY_START, bodyOf, codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile, typesText } from './code.ts';
+export { BODY_END, BODY_START, bodyOf, codecFile, functionFile, indexFile, logicFile } from './code.ts';
 export { PATHS } from './common.ts';
 export { routeFiles } from './routes.ts';
+export { declaredTypeFile, typesFile, typesText } from './types.ts';
 
 /** Who wrote a generated file: a template (deterministic), or the model (checked by the gates). */
 export type Origin = 'template' | 'model';
