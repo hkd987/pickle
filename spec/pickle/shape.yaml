@@ -810,6 +810,31 @@ functions:
     output: Prompt
     uses: [stepsSurface, repairLines]
 
+  # The build report and the check in words (features/build-summary.feature).
+  problemLine:
+    input: { problem: Problem }
+    output: text
+  costText:
+    input: { microUsd: int }
+    output: text
+  shareText:
+    input: { templateLines: int, modelLines: int }
+    output: text
+  unitCounts:
+    input: { units: 'UnitReport[]' }
+    output: text
+  ruleLines:
+    input: { rule: RuleReport }
+    output: text[]
+  buildSummary:
+    input: { report: BuildReport }
+    output: text
+    uses: [problemLine, ruleLines, unitCounts, costText, shareText]
+  checkSummary:
+    input: { outcome: CheckOutcome }
+    output: text
+    uses: [problemLine]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -857,6 +882,55 @@ types:
     code: text
     message: text
     location?: Location
+
+  # A build, as pickle build reports it. A cost is a whole number of millionths of a dollar, and
+  # the template share is two counts of lines, so the report holds no fractions.
+  BuildMode: [dev, release]
+  UnitKind: [rule-tree, logic, steps]
+  UnitStatus: [reused, generated, repaired, failed]
+  UnitReport:
+    kind: UnitKind
+    name: text
+    status: UnitStatus
+    attempts: int
+  RuleVerdict: [verified, failed, not-built]
+  RuleReport:
+    id: text
+    text: text
+    level: AssuranceLevel
+    operation?: text
+    restated?: text
+    property?: PropertyResult
+    scenarios: ScenarioResult[]
+    verdict: RuleVerdict
+  Question:
+    rule: text
+    question: text
+  BuildReport:
+    service: text
+    version: text
+    mode: BuildMode
+    ok: bool
+    rounds: int
+    rules: RuleReport[]
+    units: UnitReport[]
+    failures: text[]
+    questions: Question[]
+    problems: Problem[]
+    modelCalls: int
+    costMicroUsd: int
+    templateLines: int
+    modelLines: int
+  # What pickle check found: every problem, and when the project could be read, what it holds.
+  ProjectCounts:
+    name: text
+    kind: AppKind
+    features: int
+    rules: int
+    callables: int
+  CheckOutcome:
+    problems: Problem[]
+    project?: ProjectCounts
 
   # The shape file.
   ScalarType: [money, int, text, bool]

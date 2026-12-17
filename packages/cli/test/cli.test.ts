@@ -2,11 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { BuildReport } from '@pickle/compiler';
+import type { BuildReport } from '@pickle/core';
+import { buildSummary } from '@pickle/core';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
 import type { CliIo } from '../src/index.ts';
-import { modelProvider, realPorts, runCli, summary } from '../src/index.ts';
+import { modelProvider, realPorts, runCli } from '../src/index.ts';
 
 const HELLO = join(import.meta.dir, '..', '..', '..', 'examples', 'hello');
 
@@ -69,13 +70,14 @@ const REPORT: BuildReport = {
     { severity: 'error', code: 'e', message: 'an error with a place', location: { file: 'features/discounts.feature', line: 3 } },
   ],
   modelCalls: 5,
-  costUsd: 0.0651,
-  templateShare: 0.953,
+  costMicroUsd: 65_100,
+  templateLines: 953,
+  modelLines: 47,
 };
 
-describe('summary', () => {
+describe('buildSummary, which the CLI prints after a build', () => {
   test('says what was checked, what failed and what to answer', () => {
-    const text = summary(REPORT);
+    const text = buildSummary(REPORT);
     expect(text).toContain('warning: a warning without a place');
     expect(text).toContain('error: features/discounts.feature:3: an error with a place');
     expect(text).toContain('question about rule percent-off: Is the total rounded down or to the nearest cent?');
@@ -91,7 +93,7 @@ describe('summary', () => {
   });
 
   test('a report with nothing built is one line', () => {
-    expect(summary({ ...REPORT, ok: true, rules: [], units: [], failures: [], questions: [], problems: [] })).toBe('build verified\n');
+    expect(buildSummary({ ...REPORT, ok: true, rules: [], units: [], failures: [], questions: [], problems: [] })).toBe('build verified\n');
   });
 });
 

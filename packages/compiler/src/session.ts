@@ -1,4 +1,4 @@
-import type { Callable, Feature, Json, Result, RuleTree, SpecRule, UnitHash } from '@pickle/core';
+import type { BuildMode, Callable, Feature, Json, Result, RuleTree, SpecRule, UnitHash, UnitStatus } from '@pickle/core';
 import { canonicalJson, err, ok, ruleFingerprint, shapeUnits } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
@@ -6,10 +6,6 @@ import { cacheStore } from './cache.ts';
 import type { Layout, Project } from './project.ts';
 import { layoutOf } from './project.ts';
 import type { Prompt } from '@pickle/core';
-
-export type BuildMode = 'dev' | 'release';
-
-export type UnitStatus = 'reused' | 'generated' | 'repaired' | 'failed';
 
 export interface TreeUnit {
   readonly rule: SpecRule;
@@ -56,7 +52,8 @@ export interface Session {
   readonly shapeHashes: readonly UnitHash[];
   readonly version: string;
   modelCalls: number;
-  costUsd: number;
+  /** In whole millionths of a dollar. */
+  costMicroUsd: number;
 }
 
 /** The hash of a JSON value's canonical text, by the hash port: how every cache key is made. */
@@ -81,7 +78,7 @@ export function openSession(ports: CompilerPorts, project: Project, mode: BuildM
     shapeHashes: shapeUnits(project.shape).map(({ id, unit }) => ({ unit: id, hash: ports.hash(canonicalJson(unit)) })),
     version: `0.0.0+${specHash.slice(0, 12)}`,
     modelCalls: 0,
-    costUsd: 0,
+    costMicroUsd: 0,
   };
 }
 
@@ -93,6 +90,6 @@ export async function ask(session: Session, purpose: ModelPurpose, unit: string,
   if (!reply.ok) {
     return err(reply.error);
   }
-  session.costUsd += reply.value.costUsd;
+  session.costMicroUsd += reply.value.costMicroUsd;
   return ok(reply.value.text);
 }

@@ -80,11 +80,11 @@ describe('anthropicApi', () => {
 
   test('joins the text blocks of the reply and ignores other blocks', async () => {
     const reply = valueOf(await anthropicApi({ apiKey: 'k', baseUrl: base('ok') }).complete(modelRequest()));
-    expect(reply).toEqual({ text: 'Hello, world', costUsd: 0 });
+    expect(reply).toEqual({ text: 'Hello, world', costMicroUsd: 0 });
   });
 
   test('reads a reply without content as empty text', async () => {
-    expect(valueOf(await anthropicApi({ apiKey: 'k', baseUrl: base('no-content') }).complete(modelRequest()))).toEqual({ text: '', costUsd: 0 });
+    expect(valueOf(await anthropicApi({ apiKey: 'k', baseUrl: base('no-content') }).complete(modelRequest()))).toEqual({ text: '', costMicroUsd: 0 });
   });
 
   test('reports an error status with the body', async () => {

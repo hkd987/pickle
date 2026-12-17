@@ -12,7 +12,7 @@ describe('a dev build', () => {
     expect(report.ok).toBe(true);
     expect(report.rounds).toBe(1);
     expect(report.modelCalls).toBe(4);
-    expect(report.costUsd).toBeCloseTo(0.04);
+    expect(report.costMicroUsd).toBe(40_000);
     expect(f.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['rule-tree:never-negative', 'rule-tree:percent-off', 'logic:applyCoupon', 'steps:features/discounts.feature']);
     expect(report.rules.map((r) => [r.id, r.verdict, r.scenarios.length])).toEqual([
       ['never-negative', 'verified', 1],
@@ -27,7 +27,7 @@ describe('a dev build', () => {
     expect(f.files.get(`${ROOT}/.pickle/build/app/src/logic/apply-coupon.ts`)).toContain('return { total: input.cart.total };');
     expect(f.files.get(`${ROOT}/.pickle/build/report.json`)).toContain('"ok": true');
     expect(report.version).toMatch(/^0\.0\.0\+[0-9a-f]+$/u);
-    expect(report.templateShare).toBeGreaterThan(0.5);
+    expect(report.templateLines).toBeGreaterThan(report.modelLines);
   });
 
   test('a second build reuses the cache and asks no model', async () => {

@@ -180,7 +180,7 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
           const index = used.get(key) ?? 0;
           used.set(key, index + 1);
           const reply = nth(program.replies.get(key) ?? [], index, '');
-          return Promise.resolve(reply === '' ? err(`no reply for ${key}`) : ok({ text: reply, costUsd: 0.01 }));
+          return Promise.resolve(reply === '' ? err(`no reply for ${key}`) : ok({ text: reply, costMicroUsd: 10_000 }));
         },
       },
       code: {

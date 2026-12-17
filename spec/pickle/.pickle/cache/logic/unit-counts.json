@@ -1,0 +1,8 @@
+{
+  "body": "const kinds: readonly { readonly kind: T.UnitKind; readonly label: string }[] = [\n  { kind: 'rule-tree', label: 'rule trees' },\n  { kind: 'logic', label: 'logic' },\n  { kind: 'steps', label: 'steps' },\n];\nconst parts: string[] = [];\nfor (const k of kinds) {\n  let total = 0;\n  let reused = 0;\n  let generated = 0;\n  let repaired = 0;\n  let failed = 0;\n  for (const u of units) {\n    if (u.kind !== k.kind) continue;\n    total += 1;\n    if (u.status === 'reused') reused += 1;\n    else if (u.status === 'generated') generated += 1;\n    else if (u.status === 'repaired') repaired += 1;\n    else if (u.status === 'failed') failed += 1;\n  }\n  parts.push(\n    `${k.label} ${total} (${reused} reused, ${generated} generated, ${repaired} repaired, ${failed} failed)`,\n  );\n}\nreturn parts.join('; ');",
+  "key": "9f673bfa26009076115ec2873fbb1304539a37e59b9c680ae2753b167448c963",
+  "operation": "unitCounts",
+  "rules": [
+    "unit-counts"
+  ]
+}

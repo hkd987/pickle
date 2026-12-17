@@ -1,0 +1,8 @@
+{
+  "body": "const t = Number.isFinite(templateLines) && templateLines > 0 ? templateLines : 0;\nconst m = Number.isFinite(modelLines) && modelLines > 0 ? modelLines : 0;\nconst total = t + m;\nif (!(total > 0) || !Number.isFinite(total)) {\n  return \"100.0%\";\n}\nconst tenths = Math.floor((2 * t * 1000 + total) / (2 * total));\nconst whole = Math.floor(tenths / 10);\nconst digit = tenths - whole * 10;\nreturn String(whole) + \".\" + String(digit) + \"%\";",
+  "key": "4b4d34da7bbb5aa1a9a6d0acb3cade05c718a9fa5ff83c52a3c4a39445478c10",
+  "operation": "shareText",
+  "rules": [
+    "share-text"
+  ]
+}

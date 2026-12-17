@@ -1,0 +1,9 @@
+{
+  "body": "const mark =\n  rule.verdict === 'verified' ? 'ok  ' : rule.verdict === 'failed' ? 'FAIL' : '--  ';\nlet line = '  ' + mark + ' ' + rule.id;\nif (rule.level === 'proved') {\n  line += ' [@prove]';\n}\nif (rule.property !== undefined) {\n  line += ', property ' + rule.property.status + ' (' + String(rule.property.runs) + ' runs)';\n}\nif (rule.scenarios.length > 0) {\n  const passed = rule.scenarios.filter((s) => s.status === 'passed').length;\n  line += ', scenarios ' + String(passed) + '/' + String(rule.scenarios.length);\n}\nconst lines: string[] = [line];\nif (rule.restated !== undefined) {\n  lines.push('       read as: ' + rule.restated);\n}\nreturn lines;",
+  "key": "188d0297f713ad9ff3b0b57988e3403a83be979370fb9f67720f9ebda0df8b6c",
+  "operation": "ruleLines",
+  "rules": [
+    "rule-verdict-line",
+    "rule-read-as-line"
+  ]
+}

@@ -51,7 +51,7 @@ export function claudeCli(options: { readonly command?: string; readonly timeout
         if (value['is_error'] === true || typeof result !== 'string') {
           return err(`The model returned an error: ${typeof result === 'string' ? result : JSON.stringify(value).slice(0, 500)}`);
         }
-        return ok({ text: result, costUsd: typeof cost === 'number' ? cost : 0 });
+        return ok({ text: result, costMicroUsd: typeof cost === 'number' && cost > 0 ? Math.round(cost * 1_000_000) : 0 });
       } catch (error) {
         return err(`The model command could not run: ${text(error)}`);
       }
@@ -90,7 +90,7 @@ export function anthropicApi(options: { readonly apiKey: string; readonly baseUr
         }
         const content = value['content'];
         const textParts = isJsonArray(content) ? content.flatMap((part) => (isObject(part) && typeof part['text'] === 'string' ? [part['text']] : [])) : [];
-        return ok({ text: textParts.join(''), costUsd: 0 });
+        return ok({ text: textParts.join(''), costMicroUsd: 0 });
       } catch (error) {
         return err(`The model API could not be reached: ${text(error)}`);
       }
@@ -120,7 +120,7 @@ export function scriptedModel(script: ReadonlyMap<string, readonly string[]>): M
       const index = used.get(key) ?? 0;
       used.set(key, index + 1);
       const reply = replies[Math.min(index, replies.length - 1)];
-      return Promise.resolve(reply === undefined ? err(`No scripted reply for ${key}.`) : ok({ text: reply, costUsd: 0 }));
+      return Promise.resolve(reply === undefined ? err(`No scripted reply for ${key}.`) : ok({ text: reply, costMicroUsd: 0 }));
     },
   };
 }

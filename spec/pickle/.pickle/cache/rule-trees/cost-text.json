@@ -1,0 +1,11 @@
+{
+  "key": "5c347a11f48184ff4ead806f3067eb8babb5a0502b1ea0ee4ec69bd00d0ef97a",
+  "restated": "For any call to cost text, the rule's scenarios must pass.",
+  "rule": "cost-text",
+  "text": "A cost text, of an amount in whole millionths of a dollar, is a dollar sign and the amount rounded to the nearest ten-thousandth of a dollar, a half rounding up, written as the whole dollars, a point and exactly four digits",
+  "tree": {
+    "assumes": [],
+    "operation": "costText",
+    "rule": "cost-text"
+  }
+}

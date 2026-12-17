@@ -1,0 +1,11 @@
+{
+  "key": "32fc20289b740a61fe7671e51638467d472e1afa1335eb6cde88e124f20c0315",
+  "restated": "For any call to share text, the rule's scenarios must pass.",
+  "rule": "share-text",
+  "text": "A share text, of a count of template lines and a count of model lines, is the template lines' share of all the lines in tenths of a percent, rounded to the nearest tenth, a half rounding up, written as the whole percent, a point, one digit and a percent sign; with no lines at all, the share text is \"100.0%\"",
+  "tree": {
+    "assumes": [],
+    "operation": "shareText",
+    "rule": "share-text"
+  }
+}

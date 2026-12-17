@@ -1,0 +1,11 @@
+{
+  "key": "33b2372c6ae4537139243a62ca13bf97927959c4d05180e0f0d195c84404a5fb",
+  "restated": "For any call to check summary, the rule's scenarios must pass.",
+  "rule": "check-summary",
+  "text": "A check summary is lines, each ending in a line feed: a problem line for each problem; when the check read the project, its name, a colon and a space, then the counts of its feature files, its rules, and its functions for a library or its operations for a service, separated by a comma and a space, each count a number, a space and the noun (\"feature file\", \"rule\", \"function\" or \"operation\"), with an \"s\" added unless the number is 1; and last \"check passed\" when the check read the project, otherwise \"check failed\"",
+  "tree": {
+    "assumes": [],
+    "operation": "checkSummary",
+    "rule": "check-summary"
+  }
+}

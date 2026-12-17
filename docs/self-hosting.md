@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 3 that is 1,306 lines of hand-written logic in 47 named functions, counted over `core`,
-`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,426 lines of
-itself: all of `core` but its index.
+After rung 4a part 1 that is 1,303 lines of hand-written logic in 46 named functions, counted over
+`core`, `ports`, `compiler` and `cli`. Pickle builds 9,706 lines of itself: all of `core` but its
+index.
 
 ## The gap
 
@@ -1215,6 +1215,54 @@ body that passed before still passes.
 
 A compiler regression test checks the report, the check file and the logic prompt for a rule with no
 assumptions beside one with them.
+
+## Rung 4: the plan
+
+Rung 4 is `compiler` and `cli`. Read closely, most of their code is decisions: where a project's
+files go, what a cache entry holds, which party a failure goes back to, which function waits for
+which, and the report in words. Only a thin layer calls ports and keeps count. So the rung is
+three steps, and only the last two need pickle to learn something new:
+
+- **4a: the decisions.** Every pure function of `compiler` and `cli` moves into `spec/pickle` as
+  a library function, with the types it needs: the build report, the layout, cache entries,
+  attribution and the waits. This uses only what pickle can already do, and it leaves the
+  hand-written code as orchestration alone.
+- **4b: workflows over ports.** The shape language gains `ports`, interfaces whose methods are
+  asynchronous, and `workflows`, asynchronous functions that may call declared ports and functions
+  and nothing else. The model writes a workflow's body, as it writes any logic. Templates write the
+  interfaces. A lint keeps each body to the ports it declares, and scenarios run it against
+  recording fakes that step definitions set up. Then the project loader, the units and the gate
+  loop move over.
+- **4c: command-line apps and profiles.** `"kind": "cli"` declares commands, with their arguments,
+  options, output and exit codes. Templates write the argument parsing, the help text and the
+  dispatch; scenarios run the command as a process. A project's profile binds its ports to adapter
+  modules. Then `runCli` and the wiring move over, and the build gives both a module, whose
+  workflows other code can import, and a command over it.
+
+The model's outputs stay the three it has: a workflow body is logic.
+
+### 4a, part 1: the report in words
+
+`features/build-summary.feature` specifies what `pickle build` and `pickle check` print: a line
+for each problem and question, a line or two for each rule, the units by kind, and what the build
+cost. Seven functions, from `problemLine` to `buildSummary`, replace the CLI's `summary` and
+`checkSummary`, and the build report is a declared type, `BuildReport`, that the compiler fills.
+
+The report had two fractions: the cost in dollars and the template share. The shape language has
+no fractions, and pickle keeps money in whole cents for the same reason, so the report now holds
+`costMicroUsd`, whole millionths of a dollar, and `templateLines` and `modelLines`. The model port
+reports millionths too. The text rounds a half up; the old text rounded the float, so a cost of
+150 millionths printed as `$0.0001` and now prints as `$0.0002`.
+
+1. **Before any model ran**, 29 of the feature's 30 examples matched the hand-written CLI; the
+   30th is the half above.
+2. **Dev build.** 21 model calls, for $1.17, in two gate rounds. Both summaries left off the last
+   line feed the first time: the feature's description said every line ends in one, and the rules
+   did not. With the rules saying so, the two bodies were written again and passed in one round,
+   for 5 calls and $0.21.
+3. **Differential.** On 80,000 random reports, check outcomes, costs and line counts, the new
+   functions agreed with the hand-written ones, given the exact cost and share.
+4. **Stage 2.** The hello and pilot release builds, apps and logs, are identical to HEAD's.
 
 ## Changing a self-hosted module
 

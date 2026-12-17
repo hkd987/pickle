@@ -26,7 +26,7 @@ describe('claudeCli', () => {
       ].join('\n'),
     );
     const reply = valueOf(await claudeCli({ command }).complete(modelRequest()));
-    expect(reply.costUsd).toBe(0.25);
+    expect(reply.costMicroUsd).toBe(250_000);
     const echoed: unknown = JSON.parse(reply.text);
     expect(echoed).toEqual({
       argv: [
@@ -55,9 +55,9 @@ describe('claudeCli', () => {
 
   test('counts a missing or non-numeric cost as zero', async () => {
     const plain = await fakeCommand(dir, 'no-cost', printing({ result: 'plain' }));
-    expect(valueOf(await claudeCli({ command: plain }).complete(modelRequest()))).toEqual({ text: 'plain', costUsd: 0 });
+    expect(valueOf(await claudeCli({ command: plain }).complete(modelRequest()))).toEqual({ text: 'plain', costMicroUsd: 0 });
     const odd = await fakeCommand(dir, 'odd-cost', printing({ result: 'odd', total_cost_usd: 'a lot' }));
-    expect(valueOf(await claudeCli({ command: odd }).complete(modelRequest()))).toEqual({ text: 'odd', costUsd: 0 });
+    expect(valueOf(await claudeCli({ command: odd }).complete(modelRequest()))).toEqual({ text: 'odd', costMicroUsd: 0 });
   });
 
   test('turns is_error into an error carrying the result text', async () => {
@@ -123,7 +123,7 @@ describe('scriptedModel', () => {
       texts.push(valueOf(await model.complete(modelRequest('logic', 'checkout'))).text);
     }
     expect(texts).toEqual(['first', 'second', 'second']);
-    expect(valueOf(await model.complete(modelRequest('logic', 'checkout'))).costUsd).toBe(0);
+    expect(valueOf(await model.complete(modelRequest('logic', 'checkout'))).costMicroUsd).toBe(0);
   });
 
   test('records every request, answered or not', async () => {

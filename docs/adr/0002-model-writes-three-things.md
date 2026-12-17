@@ -35,6 +35,6 @@ A failure in template output is a compiler fault. It is never sent to the model.
 
 ## Consequences
 
-About 95% of a generated app comes from templates and the library (`templateShare` in the report).
+About 95% of a generated app comes from templates and the library (the template share on a build's last lines, from `templateLines` and `modelLines` in the report).
 Counterexamples are stored in the cache and replayed first on every later build. If a unit keeps
 failing in the same way, change its template or prompt. Don't add repair rounds.

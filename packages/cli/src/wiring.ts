@@ -14,7 +14,7 @@ import {
   sha256,
   typescriptChecker,
 } from '@pickle/adapters';
-import type { BuildMode } from '@pickle/compiler';
+import type { BuildMode } from '@pickle/core';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 
 /** The pickle checkout this CLI runs from: packages/cli/src is two levels below packages/. */

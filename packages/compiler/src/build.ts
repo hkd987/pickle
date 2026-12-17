@@ -1,43 +1,14 @@
-import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
+import type { BuildMode, BuildReport, GeneratedFile, Json, Problem, PropertyResult, RuleReport, RuleTree, ScenarioResult } from '@pickle/core';
 import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, Blame, LibraryFiles } from './gates.ts';
 import { attribute, runGates, writeApp } from './gates.ts';
 import { joinPath, loadProject } from './project.ts';
-import type { BuildMode, LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
+import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
 import { openSession } from './session.ts';
 import { emptyRanges } from './ranges.ts';
 import { logicUnit, ruleTreeUnit, saveLogic, saveRuleTree, saveSteps, stepsUnit, testedFeatures, writeLogic, writeSteps } from './units.ts';
-
-export type RuleVerdict = 'verified' | 'failed' | 'not-built';
-
-export interface RuleReport {
-  readonly id: string;
-  readonly text: string;
-  readonly level: 'standard' | 'proved';
-  readonly operation?: string;
-  readonly restated?: string;
-  readonly property?: PropertyResult;
-  readonly scenarios: readonly ScenarioResult[];
-  readonly verdict: RuleVerdict;
-}
-
-export interface BuildReport {
-  readonly service: string;
-  readonly version: string;
-  readonly mode: BuildMode;
-  readonly ok: boolean;
-  readonly rounds: number;
-  readonly rules: readonly RuleReport[];
-  readonly units: readonly { readonly kind: 'rule-tree' | 'logic' | 'steps'; readonly name: string; readonly status: string; readonly attempts: number }[];
-  readonly failures: readonly string[];
-  readonly questions: readonly { readonly rule: string; readonly question: string }[];
-  readonly problems: readonly Problem[];
-  readonly modelCalls: number;
-  readonly costUsd: number;
-  readonly templateShare: number;
-}
 
 export interface BuildResult {
   readonly report: BuildReport;
@@ -80,7 +51,7 @@ function testingApi(library: LibraryFiles): string {
 }
 
 function emptyReport(service: string, mode: BuildMode, problems: readonly Problem[]): BuildReport {
-  return { service, version: '', mode, ok: false, rounds: 0, rules: [], units: [], failures: [], questions: [], problems, modelCalls: 0, costUsd: 0, templateShare: 1 };
+  return { service, version: '', mode, ok: false, rounds: 0, rules: [], units: [], failures: [], questions: [], problems, modelCalls: 0, costMicroUsd: 0, templateLines: 0, modelLines: 0 };
 }
 
 /** A unit the model wrote nothing for fails, whatever the gates said about the placeholder in its place. */
@@ -356,8 +327,9 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     questions,
     problems,
     modelCalls: session.modelCalls,
-    costUsd: session.costUsd,
-    templateShare: templateLines + modelLines === 0 ? 1 : templateLines / (templateLines + modelLines),
+    costMicroUsd: session.costMicroUsd,
+    templateLines,
+    modelLines,
   };
   await ports.fs.writeText(session.layout.report, `${JSON.stringify(report, null, 2)}\n`);
   return { report, files: loop?.files ?? [] };

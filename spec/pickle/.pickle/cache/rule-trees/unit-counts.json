@@ -1,0 +1,11 @@
+{
+  "key": "30120ff15227818ec07616940c914b9d32561c55d53ce655c9c0a4ef2892e031",
+  "restated": "For any call to unit counts, the rule's scenarios must pass.",
+  "rule": "unit-counts",
+  "text": "The unit counts of a list of unit reports are three parts, for the kinds rule-tree, logic and steps in that order, joined by a semicolon and a space; each part is \"rule trees\", \"logic\" or \"steps\", a space, the number of units of that kind, a space and, in parentheses, the numbers of those units that were reused, generated, repaired and failed, written as \"R reused, G generated, P repaired, F failed\"",
+  "tree": {
+    "assumes": [],
+    "operation": "unitCounts",
+    "rule": "unit-counts"
+  }
+}

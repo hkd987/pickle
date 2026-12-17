@@ -1,0 +1,11 @@
+{
+  "key": "745d43463c3df38fc27b838ff5f86c71f89591b8d10a1024b826babd87778ce5",
+  "restated": "For any call to problem line, the rule's scenarios must pass.",
+  "rule": "problem-line",
+  "text": "A problem line is the problem's severity, a colon and a space; then, when the problem has a location, the location's file, a colon, its line, a colon and a space; and then the problem's message",
+  "tree": {
+    "assumes": [],
+    "operation": "problemLine",
+    "rule": "problem-line"
+  }
+}

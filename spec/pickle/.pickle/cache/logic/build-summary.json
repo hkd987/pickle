@@ -1,0 +1,8 @@
+{
+  "body": "let out = '';\nfor (const p of report.problems) {\n  out += problemLine(p) + '\\n';\n}\nfor (const q of report.questions) {\n  out += 'question about rule ' + q.rule + ': ' + q.question + '\\n';\n}\nif (report.rules.length > 0) {\n  out += '\\n';\n  out += report.service + ' ' + report.version + '\\n';\n  for (const r of report.rules) {\n    for (const l of ruleLines(r)) {\n      out += l + '\\n';\n    }\n  }\n}\nfor (const f of report.failures) {\n  out += '  failure: ' + f + '\\n';\n}\nif (report.units.length > 0) {\n  out += '\\n';\n  out += unitCounts(report.units) + '\\n';\n  out += 'gate rounds ' + report.rounds + '; model calls ' + report.modelCalls + ' (' + costText(report.costMicroUsd) + '); template share ' + shareText(report.templateLines, report.modelLines) + '\\n';\n}\nout += report.ok ? 'build verified\\n' : 'build failed\\n';\nreturn out;",
+  "key": "80481ddd0112e9b2299aee322ca71d3cd65377356c8756a315c6550195b8dd16",
+  "operation": "buildSummary",
+  "rules": [
+    "build-summary"
+  ]
+}

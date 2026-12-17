@@ -42,7 +42,8 @@ export interface ModelRequest {
 
 export interface ModelReply {
   readonly text: string;
-  readonly costUsd: number;
+  /** What the call cost, in whole millionths of a dollar. */
+  readonly costMicroUsd: number;
 }
 
 /**

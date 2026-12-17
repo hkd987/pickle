@@ -1,0 +1,11 @@
+{
+  "key": "81e79a6df5a9f2cf78e6bc23dda558df919fc567046c2f78414a019e1d4c99e0",
+  "restated": "For any call to build summary, the rule's scenarios must pass.",
+  "rule": "build-summary",
+  "text": "A build summary is lines, each ending in a line feed: a problem line for each problem; for each question, \"question about rule \", its rule, a colon, a space and the question; when the report has rules, an empty line, then the service, a space and the version, then the lines of each rule; for each failure, two spaces, \"failure: \" and the failure; when the report has units, an empty line, then their unit counts, then \"gate rounds \", the rounds, \"; model calls \", the model calls, a space, the cost text of the cost in parentheses, \"; template share \" and the share text of the template lines and the model lines; and last \"build verified\" when the build is ok, otherwise \"build failed\"",
+  "tree": {
+    "assumes": [],
+    "operation": "buildSummary",
+    "rule": "build-summary"
+  }
+}
