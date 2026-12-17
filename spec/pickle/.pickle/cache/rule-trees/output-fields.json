@@ -1,0 +1,11 @@
+{
+  "key": "f1838a480820590d3c2a26c87c39ed202b4e0fc846683a6d584640c3ec65730b",
+  "restated": "For any call to output fields, the rule's scenarios must pass.",
+  "rule": "output-fields",
+  "text": "An operation's output fields are, for each of its changes in order, the first field of its entity with that name, and then the fields of its output; a change its entity does not have, and every change of an operation whose entity the shape does not declare, gives no field",
+  "tree": {
+    "assumes": [],
+    "operation": "outputFields",
+    "rule": "output-fields"
+  }
+}

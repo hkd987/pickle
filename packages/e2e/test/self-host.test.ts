@@ -97,6 +97,17 @@ describe('rung 3c: pickle builds the readers of the shape file', () => {
   });
 });
 
+describe('rung 3d: pickle builds the readers of rule trees', () => {
+  test('the build has the signature and restating functions, and core no longer defines them by hand', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['signature-fields', 'output-fields', 'idempotent-param', 'describe-assumption', 'restate']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    const ruletree = await Bun.file(join(REPO, 'packages', 'core', 'src', 'ruletree.ts')).text();
+    expect(ruletree).not.toMatch(/export function (signatureFields|outputFields|idempotentParam|describeAssumption|restate)\b/u);
+  });
+});
+
 test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });

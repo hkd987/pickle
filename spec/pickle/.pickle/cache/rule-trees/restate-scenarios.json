@@ -1,0 +1,11 @@
+{
+  "key": "d045f92060701053ee2d163bd35abbd5c31966daa24ae21ea446fc354b92feda",
+  "restated": "For any call to restate, the rule's scenarios must pass.",
+  "rule": "restate-scenarios",
+  "text": "A rule tree with no pattern reads back as the call, then \", the rule's scenarios must pass.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "restate",
+    "rule": "restate-scenarios"
+  }
+}

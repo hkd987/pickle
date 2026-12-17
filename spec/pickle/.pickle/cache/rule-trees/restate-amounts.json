@@ -1,0 +1,11 @@
+{
+  "key": "9efc716fcb6d5e8bcb5573e8dd475de5503af3ff4eea1881f6fb8072b34ff1ca",
+  "restated": "For any call to describe assumption, the rule's scenarios must pass.",
+  "rule": "restate-amounts",
+  "text": "An amount for a field of type money is written in dollars: a minus sign when it is below zero, then its whole dollars, a point, and its cents as two digits; an amount for any other field is written as JavaScript's String writes the number",
+  "tree": {
+    "assumes": [],
+    "operation": "describeAssumption",
+    "rule": "restate-amounts"
+  }
+}

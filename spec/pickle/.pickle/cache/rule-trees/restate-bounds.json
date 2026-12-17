@@ -1,0 +1,11 @@
+{
+  "key": "2db5c4d440d85823b6470838b85de9fbf4e4e03ec62771709719eeab469bbd45",
+  "restated": "For any call to restate, the rule's scenarios must pass.",
+  "rule": "restate-bounds",
+  "text": "A bounds pattern reads back as the call, \", \", the words of the field it is on, \" is \", then \"at least \" and its min, when it has one, and \"at most \" and its max, when it has one, joined by \" and \", and \".\"; a bound that is a value is written as an amount for the field the pattern is on, and a bound that is a reference as the words of the field it names, or its path when the signature has no field with that path",
+  "tree": {
+    "assumes": [],
+    "operation": "restate",
+    "rule": "restate-bounds"
+  }
+}

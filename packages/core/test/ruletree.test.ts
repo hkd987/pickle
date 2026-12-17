@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Json, RuleTree, SpecRule } from '../src/index.ts';
-import { decodeRuleTree, describeAssumption, encodeRuleTree, findOperation, outputFields, restate, signatureFields } from '../src/index.ts';
+import { decodeRuleTree, describeAssumption, encodeRuleTree, findOperation, isObject, outputFields, restate, signatureFields } from '../src/index.ts';
 import { pilot, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
 
 const { shape, rules } = pilot();
@@ -110,7 +110,7 @@ describe('decodeRuleTree', () => {
       assumes: [],
     };
     const encoded = encodeRuleTree(tree);
-    expect(encoded['pattern']).toEqual({ kind: 'bounds', on: 'output.total', min: { value: 0 }, max: { ref: 'input.cart.total' } });
+    expect(isObject(encoded) ? encoded['pattern'] : undefined).toEqual({ kind: 'bounds', on: 'output.total', min: { value: 0 }, max: { ref: 'input.cart.total' } });
     const decoded = decodeRuleTree(encoded, proved, shape);
     expect(decoded.ok && decoded.value.tree).toEqual(tree);
     expect(encodeRuleTree({ rule: 'r', operation: 'applyCoupon', assumes: [] })).toEqual({ rule: 'r', operation: 'applyCoupon', assumes: [] });

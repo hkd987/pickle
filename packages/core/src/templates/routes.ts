@@ -1,6 +1,5 @@
 import type { Entity, Operation, Shape } from '../self/index.ts';
-import { camelCase, collectionPath, kebabCase, pascalCase } from '../self/index.ts';
-import { outputFields } from '../ruletree.ts';
+import { camelCase, collectionPath, kebabCase, outputFields, pascalCase } from '../self/index.ts';
 import {
   entityParam,
   header,

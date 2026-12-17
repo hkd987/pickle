@@ -284,6 +284,16 @@ export type BuildRead = {
   readonly problems: readonly string[];
 };
 
+export const SIDE_VALUES = ['input', 'output'] as const;
+export type Side = (typeof SIDE_VALUES)[number];
+
+export type SignatureField = {
+  readonly path: string;
+  readonly type: ValueType;
+  readonly side: Side;
+  readonly words: string;
+};
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

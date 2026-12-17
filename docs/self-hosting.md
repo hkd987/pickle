@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After step 3c that is 3,776 lines of hand-written logic in 172 named functions, counted over
-`core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 3,112 lines
-of itself.
+After the first part of step 3d that is 3,655 lines of hand-written logic in 165 named functions,
+counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
+3,446 lines of itself.
 
 ## The gap
 
@@ -171,7 +171,7 @@ committed on its own:
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
-| 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
+| 3d   | `ruletree` (signatures and restating ✓), `spec` and `plan`, with the ports as inputs |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
 ### 3a: unions, recursion and names
@@ -424,6 +424,47 @@ How it was verified:
    55 files in `src/self`.
 5. **Stage 2.** The pickle on the generated reader builds the pilot byte for byte as the pickle
    before it did.
+
+### 3d, part 1: signatures and restating
+
+`features/signatures.feature` specifies the paths of a signature that rule trees name, with their
+types, sides and words; an operation's output fields; and the parameter an idempotent function's
+result is fed back into. `features/restating.feature` specifies how a rule tree and its assumptions
+read back in plain words. Together they have 14 rules and 65 scenario runs. Pickle builds
+`signatureFields`, `outputFields`, `idempotentParam`, `describeAssumption` and `restate` from them,
+and `ruletree.ts` keeps only the decoder and encoder of rule trees, which move next.
+
+Before the spec was written, two functions changed to fit the shape language:
+- `idempotentParam` returns the parameter's name, or empty text when there is not exactly one,
+  because a function's output cannot be optional;
+- `encodeRuleTree` returns JSON.
+
+How it was verified:
+1. Every one of the 65 scenario runs was checked against the hand-written functions before any
+   model ran. All matched the first time.
+2. **A rule went to the wrong function.** The first dev build failed after four gate rounds. The rule
+   about how a signature spaces a name never said "signature", so the extractor gave it to `words`,
+   an older function about splitting names. Two things followed. The prompt for `signatureFields`
+   lacked the rule, so the model guessed, and wrote "ABc" as "a bc". And `words` was rebuilt with
+   the extra rule, which overwrote its cache entry. The rule now starts "The words of a signature".
+   Restoring the committed cache entry for `words` gave back the committed `words`, byte for byte.
+   The lesson, for writing rules: name what the rule is about in its first words.
+3. **Differential.** `outputFields` disagreed with the hand-written one on an entity that repeats a
+   field name. It took every field with a changed name, while `signatureFields` took the first.
+   No shape pickle reads repeats a field name, but the two functions should agree. The hand-written
+   one now takes the first, and the rule says so; a core regression test covers it. After that the
+   generated functions agreed on 50,000 random inputs per function. The inputs were:
+   - raw shapes with any names, repeats included;
+   - shapes `readShape` read from random service and library files;
+   - assumptions and rule trees of every pattern, with amounts up to the largest safe integers, and
+     paths the signature has and does not have.
+
+   Every line ran.
+4. The dev builds cost $1.37 in all, $0.93 of it in the failed first build.
+5. **Stage 1.** The e2e test `rung 3d` checks the release build, and the fixed point holds for all
+   60 files in `src/self`.
+6. **Stage 2.** The pickle on the generated functions builds the pilot byte for byte as the pickle
+   before it did. The pilot's generated checks and its rule reports use these functions.
 
 ## Changing a self-hosted module
 

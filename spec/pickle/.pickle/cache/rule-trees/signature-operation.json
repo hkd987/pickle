@@ -1,0 +1,11 @@
+{
+  "key": "97b52307a08f072323288d9542610e35d61f55faee54b3473df21eee5d56a8e2",
+  "restated": "For any call to signature fields, the rule's scenarios must pass.",
+  "rule": "signature-operation",
+  "text": "An operation's signature lists, when it acts on an entity the shape declares, each of that entity's fields in order, with the path \"input.\", the entity's name in camelCase, \".\", and the field's name, the field's type, the side input, and the words \"the \", the entity's name as words, \"'s \", the field's name as words, and \" before\"; then each field of its input, with the path \"input.\" and the field's name, its type, the side input, and the words \"the \" and its name as words; then, for each of its changes in order, the first field of its entity with that name, when it has one, with the path \"output.\" and its name, the entity field's type, the side output, and the words \"the \", its name as words, and \" after\"; then each field of its output, with the path \"output.\" and the field's name, its type, the side output, and the words \"the resulting \" and its name as words",
+  "tree": {
+    "assumes": [],
+    "operation": "signatureFields",
+    "rule": "signature-operation"
+  }
+}

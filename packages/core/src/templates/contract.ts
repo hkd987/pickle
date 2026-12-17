@@ -1,6 +1,5 @@
 import type { Access, Field, JsonObject, RecordField, Shape, TypeDecl, ValueType } from '../self/index.ts';
-import { collectionPath, declFields, kebabCase } from '../self/index.ts';
-import { outputFields } from '../ruletree.ts';
+import { collectionPath, declFields, kebabCase, outputFields } from '../self/index.ts';
 import { libraryTypes, typeImports } from './common.ts';
 
 /** One route of the service's public surface, as tests and hygiene suites see it. */

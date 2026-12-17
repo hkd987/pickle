@@ -1,0 +1,8 @@
+{
+  "body": "const out = typeText(fn.output);\nlet found = '';\nlet count = 0;\nfor (const p of fn.params) {\n  if (typeText(p.type) === out) {\n    count += 1;\n    found = p.name;\n  }\n}\nreturn count === 1 ? found : '';",
+  "key": "6944ff4a8df896bee134ddaf6a3c2440f492ac948e1000c0dc6d7c6437e452af",
+  "operation": "idempotentParam",
+  "rules": [
+    "idempotent-param"
+  ]
+}

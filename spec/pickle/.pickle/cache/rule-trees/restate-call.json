@@ -1,0 +1,11 @@
+{
+  "key": "fbc128126895de1881209b94d696c70c1b7ae69d05650b7ea2fba5f0d24e2e3f",
+  "restated": "For any call to restate, the rule's scenarios must pass.",
+  "rule": "restate-call",
+  "text": "A rule tree is read back for the operation or function it names, looked for among the shape's operations and then among its functions; a tree that names neither reads 'The rule names an unknown operation \"', the name, and '\".'; otherwise the reading starts \"For any call to \" and the name as words, then, when the tree has assumptions, \" where \" and each assumption read back, joined by \", and \"",
+  "tree": {
+    "assumes": [],
+    "operation": "restate",
+    "rule": "restate-call"
+  }
+}

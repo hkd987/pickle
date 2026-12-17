@@ -196,6 +196,25 @@ functions:
     input: { value: json, technologyWords: 'text[]' }
     output: result<Config, text[]>
     uses: [readProfile, readBuild]
+  signatureFields:
+    input: { shape: Shape, callable: Callable }
+    output: SignatureField[]
+    uses: [camelCase]
+  outputFields:
+    input: { shape: Shape, operation: Operation }
+    output: Field[]
+  idempotentParam:
+    input: { fn: Fn }
+    output: text
+    uses: [typeText]
+  describeAssumption:
+    input: { assumption: Assumption, shape: Shape, callable: Callable }
+    output: text
+    uses: [signatureFields]
+  restate:
+    input: { tree: RuleTree, shape: Shape }
+    output: text
+    uses: [signatureFields, describeAssumption]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -452,6 +471,16 @@ types:
   BuildRead:
     build?: BuildSettings
     problems: text[]
+  # Which side of a signature a path is on: what the operation or function takes in, or what it
+  # gives back.
+  Side: [input, output]
+  # A path of a signature that a rule tree may name, with its type, its side, and how it reads in a
+  # sentence: "the cart's total before", "the coupon".
+  SignatureField:
+    path: text
+    type: ValueType
+    side: Side
+    words: text
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
   Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]

@@ -175,7 +175,7 @@ describe('rule trees on functions', () => {
 
   test('an idempotent function feeds its result back into its one parameter of that type', () => {
     const kebab = library.functions.find((f) => f.name === 'kebabCase');
-    expect(kebab === undefined ? undefined : idempotentParam(kebab)?.name).toBe('name');
+    expect(kebab === undefined ? undefined : idempotentParam(kebab)).toBe('name');
     const ok = decodeRuleTree({ operation: 'kebabCase', pattern: { kind: 'idempotent' } }, rule('stable', { pattern: 'idempotent' }), library);
     expect(ok.ok).toBe(true);
     const noParam = decodeRuleTree({ operation: 'isCamelName', pattern: { kind: 'idempotent' } }, rule('stable', { pattern: 'idempotent' }), library);

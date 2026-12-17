@@ -1,0 +1,11 @@
+{
+  "key": "f21b9288773b91b46b2a19ffed3f1793411f5315cbf20611a0cb26b44bfd0f8f",
+  "restated": "For any call to restate, the rule's scenarios must pass.",
+  "rule": "restate-total",
+  "text": "A total pattern reads back as the call, then \", it returns a valid result and never fails.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "restate",
+    "rule": "restate-total"
+  }
+}

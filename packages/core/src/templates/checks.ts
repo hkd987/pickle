@@ -1,6 +1,5 @@
 import type { Assumption, Field, Fn, Json, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../self/index.ts';
-import { canonicalJson, kebabCase } from '../self/index.ts';
-import { idempotentParam, outputFields, restate } from '../ruletree.ts';
+import { canonicalJson, idempotentParam, kebabCase, outputFields, restate } from '../self/index.ts';
 import { argsType, entityParam, header, inputType, outputType, quote, spreadCall, tsType, typeImports } from './common.ts';
 
 /** Default ranges for generated numbers, so arithmetic stays far from the edge of safe integers. */
@@ -132,7 +131,7 @@ function propertySpec(tree: RuleTree, o: Operation | Fn): string {
       return `{ kind: 'monotonic', in: ${pathRef(p.in)}, on: ${pathRef(p.on)}, direction: '${p.direction}' }`;
     case 'idempotent':
       return o.kind === 'function'
-        ? `{ kind: 'idempotent-function', param: ${quote(idempotentParam(o)?.name ?? '')} }`
+        ? `{ kind: 'idempotent-function', param: ${quote(idempotentParam(o))} }`
         : `{ kind: 'idempotent', entity: '${entityParam(o.on ?? '')}', changes: [${o.changes.map(quote).join(', ')}] }`;
     case 'conservation':
       return `{ kind: 'conservation', from: [${p.from.map(pathRef).join(', ')}], to: [${p.to.map(pathRef).join(', ')}] }`;

@@ -1,7 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, prettyJson, readTypes, TECHNOLOGY_WORDS } from '../src/index.ts';
+import type { Shape } from '../src/index.ts';
+import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, signatureFields, TECHNOLOGY_WORDS } from '../src/index.ts';
 
 describe('regressions', () => {
+  // outputFields used to give every field of the entity with a changed name, while signatureFields
+  // gave the first, so the two disagreed on an entity that repeats a field name.
+  test('outputFields and signatureFields take the first entity field with a changed name', () => {
+    const money = { kind: 'scalar', scalar: 'money' } as const;
+    const int = { kind: 'scalar', scalar: 'int' } as const;
+    const shape: Shape = {
+      entities: [{ name: 'Cart', fields: [{ name: 'total', type: money }, { name: 'total', type: int }], access: 'public' }],
+      machines: [],
+      operations: [{ kind: 'operation', name: 'reset', on: 'Cart', input: [], changes: ['total'], output: [], access: 'public' }],
+      functions: [],
+      types: [],
+    };
+    const [reset] = shape.operations;
+    expect(reset === undefined ? [] : outputFields(shape, reset)).toEqual([{ name: 'total', type: money }]);
+    expect(reset === undefined ? [] : signatureFields(shape, reset).filter((f) => f.side === 'output').map((f) => f.type)).toEqual([money]);
+  });
+
   // decodeConfig used to give features, shape, kind and settings their defaults when pickle.json set
   // them to null, but refused null for profile, build and subjectWords.
   test('pickle.json refuses null for every key; only a key left out takes its default', () => {

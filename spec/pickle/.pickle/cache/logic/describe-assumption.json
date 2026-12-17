@@ -1,0 +1,9 @@
+{
+  "body": "const fields = signatureFields(shape, callable);\nlet words = assumption.on;\nlet isMoney = false;\nfor (const f of fields) {\n  if (f.path === assumption.on) {\n    words = f.words;\n    isMoney = f.type.kind === 'scalar' && f.type.scalar === 'money';\n    break;\n  }\n}\nconst fmt = (n: number): string => {\n  if (!isMoney) {\n    return String(n);\n  }\n  const rounded = Math.round(n);\n  const abs = Math.abs(rounded);\n  const whole = Math.floor(abs / 100);\n  const cents = abs - whole * 100;\n  const centsText = cents < 10 ? '0' + String(cents) : String(cents);\n  return (rounded < 0 ? '-' : '') + String(whole) + '.' + centsText;\n};\nconst parts: string[] = [];\nif (assumption.min !== undefined) {\n  parts.push('at least ' + fmt(assumption.min));\n}\nif (assumption.max !== undefined) {\n  parts.push('at most ' + fmt(assumption.max));\n}\nreturn words + ' is ' + parts.join(' and ');",
+  "key": "ecd14272f8032aca01f1d5f9bf806bb645659aa01047c98ea75b5e8c3d414da9",
+  "operation": "describeAssumption",
+  "rules": [
+    "restate-amounts",
+    "restate-assumption"
+  ]
+}

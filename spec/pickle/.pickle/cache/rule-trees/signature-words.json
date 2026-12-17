@@ -1,0 +1,11 @@
+{
+  "key": "fb47a9cd1d808ba8400de3b82ea862a9077db0078521ff3d9eb79e990a095bbe",
+  "restated": "For any call to signature fields, the rule's scenarios must pass.",
+  "rule": "signature-words",
+  "text": "The words of a signature read each name with a space put between each lowercase letter from a to z, or digit, and a capital letter from A to Z right after it, and then with every letter in lower case",
+  "tree": {
+    "assumes": [],
+    "operation": "signatureFields",
+    "rule": "signature-words"
+  }
+}

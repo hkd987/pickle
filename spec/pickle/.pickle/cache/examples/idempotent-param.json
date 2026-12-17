@@ -1,0 +1,19 @@
+{
+  "examples": [
+    {
+      "fn": {
+        "internal": false,
+        "kind": "function",
+        "name": "",
+        "output": {
+          "kind": "named",
+          "name": ""
+        },
+        "params": [],
+        "uses": []
+      }
+    }
+  ],
+  "rule": "idempotent-param",
+  "signature": "{\"function:idempotentParam\":\"7c49ff2aa428a42ebfd275a03573a6996390df8bfd73048a797a6f6ac73bdcf5\",\"function:typeText\":\"105325929e0838995713d3aa7503d71b7608f920a793be68f0fc4a47f57e0ef9\",\"type:Fn\":\"521af3fd2f32ee828085416d5592704283d30a859d11211e6e823d4d06b99b25\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\"}"
+}
