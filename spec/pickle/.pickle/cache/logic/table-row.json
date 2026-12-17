@@ -1,0 +1,8 @@
+{
+  "body": "const escaped = cells.map((c) =>\n  c\n    .replace(/\\\\/g, \"\\\\\\\\\")\n    .replace(/\\|/g, \"\\\\|\")\n    .replace(/\\n/g, \"\\\\n\")\n);\nreturn \"| \" + escaped.join(\" | \") + \" |\";",
+  "key": "9ec3e3dca2f1eb84c1d3b31e27a6abc74f23c15b424c498b2123a95075338d72",
+  "operation": "tableRow",
+  "rules": [
+    "prompt-table-row"
+  ]
+}

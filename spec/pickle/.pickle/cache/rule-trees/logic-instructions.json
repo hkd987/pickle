@@ -1,0 +1,11 @@
+{
+  "key": "9b449e0de8705dc36cc7130cf8fded75d0da930a32d6a356e4ca9a774798c805",
+  "restated": "For any call to logic prompt, the rule's scenarios must pass.",
+  "rule": "logic-instructions",
+  "text": "A logic prompt's instructions are always the same three sentences, shown below, joined by spaces",
+  "tree": {
+    "assumes": [],
+    "operation": "logicPrompt",
+    "rule": "logic-instructions"
+  }
+}

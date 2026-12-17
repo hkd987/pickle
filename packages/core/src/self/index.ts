@@ -188,4 +188,7 @@ export { checkFiles } from './logic/check-files.ts';
 export { featureFiles } from './logic/feature-files.ts';
 export { projectFiles } from './logic/project-files.ts';
 export { generateApp } from './logic/generate-app.ts';
+export { ruleTreePrompt } from './logic/rule-tree-prompt.ts';
+export { logicPrompt } from './logic/logic-prompt.ts';
+export { stepsPrompt } from './logic/steps-prompt.ts';
 export * from './types/index.ts';

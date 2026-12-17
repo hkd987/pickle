@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the ninth part of step 3e that is 1,549 lines of hand-written logic in 52 named functions,
-counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-8,740 lines of itself.
+After rung 3 that is 1,283 lines of hand-written logic in 46 named functions, counted over `core`,
+`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,356 lines of
+itself: all of `core` but its index.
 
 ## The gap
 
@@ -72,7 +72,7 @@ pass yet is a `test.todo`, so every test run shows how far self-hosting has come
 | ---- | ----------------------------------------------------------------------------- | ----- |
 | 1 ✓  | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
 | 2 ✓  | `core/json`, `result`, `reply` and the gate-report decoders                    | json, results, records, enums |
-| 3    | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | tagged unions, recursive types, golden examples at scale |
+| 3 ✓  | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | tagged unions, recursive types, golden examples at scale |
 | 4    | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
 | 5    | the fixed point: all four parts of the check above                             | 7       |
 
@@ -161,7 +161,7 @@ How it was verified:
 5. **Stage 2.** The pickle that runs on the generated modules builds the pilot byte for byte as the
    hand-written pickle did.
 
-## Rung 3: in progress
+## Rung 3: done
 
 Rung 3 moves the model and the modules that read the shape and the features. It goes in steps, each
 committed on its own:
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, routes ✓, the whole app ✓, `prompts` |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, routes ✓, the whole app ✓, `prompts` ✓ | ✓      |
 
 ### 3a: unions, recursion and names
 
@@ -1077,6 +1077,95 @@ How it was verified:
    3,000 apps with repeated feature files covered that too.
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    277 files in `src/self`.
+5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 10: the prompts
+
+The prompts were the last hand-written module of `core`. Four features specify their fifteen
+functions:
+- `prompt-parts.feature`, 7 rules: a type and a callable in a prompt's words, a row of a table, a
+  step's doc string, a rule's scenarios as a feature file writes them, what went wrong with a
+  previous answer, and the form of each pattern;
+- `rule-tree-prompt.feature`, 2 rules: the instructions and the task that ask for a rule's tree;
+- `logic-prompt.feature`, 6 rules: the lines about the functions a body may call, its rules, its
+  types and its result, and the instructions and task that ask for a body;
+- `steps-prompt.feature`, 3 rules: how the tests reach a library or a service, and the instructions
+  and task that ask for a feature's step definitions.
+
+Together they have 18 rules and 78 scenario runs. Pickle builds all fifteen, and `prompts.ts` is
+deleted. All of `core` but its index is now built by pickle, which finishes rung 3. An e2e test
+checks that `packages/core/src` holds only `index.ts` and `self/`.
+
+Prompts are not part of any cache key, so a change to one never invalidates the cache. A release
+build never asks a model, so the prompts it builds are only used by the next dev build.
+
+Before the spec was written, the module was changed to fit the shape language. A differential of
+the old module against the new agreed on 20,000 tasks for each prompt, made from the pilot and from
+`spec/pickle` with random rules, scenarios, shapes and repairs.
+- Each prompt takes one task, a record, with an optional repair. A library function's parameters
+  are positional and none is optional, so `repair?` became a field of the task.
+- The logic task's helpers and the steps task's kind are required. The compiler always gave both.
+- `PATTERN_FORMS`, a table, became `patternForm`. The two steps surfaces became `stepsSurface`.
+- The logic prompt's types, rules and result lines became functions of their own, so that no body
+  holds more than one decision.
+
+**A name that reads like another function's subject.** The function that writes a type in a
+prompt's words was first called `typePhrase`, beside `typeWords`, which writes a type in the
+contract's words, and `typeText`, which reads one from the shape file. Its rule began "A type in a
+prompt's words is", and the model gave it to `typeText`. The build refused, because `typePhrase`
+then had no rule. It is now `promptTypeWords`, and its rule begins "A type's words in a prompt are".
+
+**Words the model read another way.** Two rules said "each of its assumptions", meaning a line for
+each. One body joined them into one line with ", and ", and no scenario had two assumptions. Two
+rules said "line break", meaning a line feed. Two bodies also split at a carriage return. A third
+body put each of the steps surface's requirements through a function that added "- " when it was
+missing, which it never is. Every scenario passed, and reading the bodies found all three. The rules
+now say "a line for each of its assumptions", "line feed, with any carriage return kept", and "the
+surface's requirement lines, as they are", with a scenario for each, and each reading is now one of
+the one-line changes below that the scenarios catch.
+
+**Steps the model saw with their white space folded.** The first body of `tableRow` failed its
+"no cells" scenario in two builds in a row: it wrote `"| |"` where the scenario wants `"|  |"`. The
+scenario and the rule were right. A rule's steps reach the logic prompt in Leadline's normalized
+wording, which folds each run of white space into one space, so the model read
+`Then the row is "| |"`. Fifteen steps of `spec/pickle` had a value whose white space mattered: the
+rows in `prompt-parts.feature`, and pads there and in `field-code.feature` and `value-specs.feature`.
+The rows are now JSON doc strings, which are not folded, and the pads are words, such as "padded by
+four spaces". The build now warns, as `folded-step`, about any step of a rule that the model would
+see with its white space folded, and the e2e tests check that neither `spec/pickle`'s release build
+nor the pilot's prints that warning.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module before any model ran, with its
+   inputs checked against pickle's declared types. Each of 53 one-line changes to the module was
+   caught: the last machine of a name in place of the first, the order of a table cell's escapes,
+   a pad, a trimmed text left untrimmed, a function's wording given to an operation, assumptions
+   joined into one line, a carriage return taken for a line break, and others.
+2. **Dev builds.** Four, for $4.76 in all.
+   - The first failed for $1.00, as above, before any body was written. A failed build keeps none
+     of its rule trees.
+   - The second passed in 2 rounds, with 40 model calls, for $2.24. Every rule went to the function
+     it was written for. Its bodies showed the three readings above. It also wrote the steps of
+     `app-parts.feature` and `app-assembly.feature` again: each has a scenario outside its rules, so
+     its steps see every function, and fifteen more changed what they see.
+   - The third, with those rules reworded, passed in 2 rounds, with 15 calls, for $0.90. It repaired
+     `tableRow` again.
+   - The fourth, with the steps rewritten, passed in 1 round, with 15 calls, for $0.62, and repaired
+     nothing. Its new steps gave three rules of `field-code.feature` and `value-specs.feature` new
+     trees and bodies. The bodies of `indent` and `paramsSpec` came back as they were, and
+     `objectSpec` inlined one helper. Each agreed with the committed body on 20,000 random inputs.
+3. **Differential.** The built functions and the hand-written module agreed on 50,000 tasks for
+   the three prompts and seven of their parts, on 200,000 for `tableRow`, `docStringLines` and
+   `repairLines`, and on every pattern and both kinds of app for `patternForm` and `stepsSurface`.
+   Their text held carriage returns, quotes, backslashes, triple quotes and lone surrogates. A
+   coverage probe of 3,000 tasks reached every line of the 15 built functions except three:
+   - two guards that no input reaches: `helperLines` checking for a first helper after checking
+     the list's length, and the `default` of `patternForm` after every pattern;
+   - an operation that acts on no entity, which neither the pilot nor `spec/pickle` has.
+   A further 20,000 operations, with and without an entity, covered that line.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   300 files in `src/self`.
 5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 

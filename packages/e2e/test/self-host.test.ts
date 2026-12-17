@@ -2,6 +2,7 @@
 // Each rung is a todo until it passes, so every test run shows how far self-hosting has come.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Run } from '../src/index.ts';
 import { checkout, pickle, REPLACED_BY_SELF_HOSTING, REPO, scratch, SELF_HOSTED, tree, treeDifferences } from '../src/index.ts';
@@ -29,6 +30,10 @@ describe('rung 1: pickle builds core/names from spec/pickle', () => {
     expect(release.out).toContain('model calls 0 ($0.0000)');
     expect(release.out).toContain('build verified');
     expect(release.out).not.toContain('FAIL');
+  });
+
+  test("every step of spec/pickle's rules is shown to the model as it runs, with no white space folded", () => {
+    expect(release.out).not.toContain('with its white space folded');
   });
 
   test('the modules it builds are byte for byte the ones committed in packages/core/src/self', async () => {
@@ -211,12 +216,24 @@ describe('rung 3e: pickle builds the prompts and the templates', () => {
     }
     expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/templates/index.ts');
   });
+
+  test('the build writes the prompts, whose hand-written module stays deleted', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const fns = ['prompt-type-words', 'callable-label', 'table-row', 'doc-string-lines', 'scenario-lines', 'repair-lines', 'pattern-form', 'rule-tree-prompt'];
+    for (const fn of [...fns, 'helper-lines', 'logic-rule-lines', 'logic-types-lines', 'logic-result-lines', 'logic-prompt', 'steps-surface', 'steps-prompt']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/prompts.ts');
+  });
+});
+
+test('rung 3: all of core but its index is built by pickle', async () => {
+  expect((await readdir(join(REPO, 'packages', 'core', 'src'))).sort()).toEqual(['index.ts', 'self']);
 });
 
 test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });
 
-test.todo('rung 3: pickle builds core/shape, spec, config, ruletree, plan, prompts and the templates');
 test.todo('rung 4: pickle builds compiler and cli, over its adapters as a profile');
 test.todo('rung 5: fixed point — rebuilt pickle reproduces the committed modules byte for byte and builds the pilot identically');

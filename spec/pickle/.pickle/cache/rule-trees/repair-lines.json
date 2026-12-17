@@ -1,0 +1,11 @@
+{
+  "key": "98b4292cd1626674b20f7ab83ccc6ba1e9d39393818df4eb661ea2c195b31272",
+  "restated": "For any call to repair lines, the rule's scenarios must pass.",
+  "rule": "repair-lines",
+  "text": "A repair's lines, for what was answered, are: an empty line; \"Your previous \", what was answered, and \" failed the checks:\"; three backticks; the previous answer with the white space at both of its ends removed; three backticks; an empty line; \"The failures, each found by a deterministic check:\"; \"- \" and each failure, in order; an empty line; and \"Fix every failure. Change only what the failures require.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "repairLines",
+    "rule": "repair-lines"
+  }
+}

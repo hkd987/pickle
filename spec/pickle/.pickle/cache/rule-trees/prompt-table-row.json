@@ -1,0 +1,11 @@
+{
+  "key": "4c1f615a2e603853db43c29778218fb85f9e42c256ec27c243d5a68412f4fe65",
+  "restated": "For any call to table row, the rule's scenarios must pass.",
+  "rule": "prompt-table-row",
+  "text": "A row of a table in a prompt is \"| \", its cells separated by \" | \", and \" |\", where in each cell every backslash is written twice, then every pipe is written after a backslash, and then every line feed is written as a backslash and the letter n, while a carriage return is kept as it is",
+  "tree": {
+    "assumes": [],
+    "operation": "tableRow",
+    "rule": "prompt-table-row"
+  }
+}

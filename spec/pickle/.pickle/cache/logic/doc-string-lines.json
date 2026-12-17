@@ -1,0 +1,8 @@
+{
+  "body": "if (step.docString === undefined) {\n  return [];\n}\nconst quotes = pad + '\"\"\"';\nconst body = step.docString\n  .split('\\n')\n  .map((line) => (line === '' ? '' : pad + line));\nreturn [quotes, ...body, quotes];",
+  "key": "81d04b28b7319a6f0cb4afa6b51786703eb3e9458ec0efd959907fb076622965",
+  "operation": "docStringLines",
+  "rules": [
+    "doc-string-lines"
+  ]
+}

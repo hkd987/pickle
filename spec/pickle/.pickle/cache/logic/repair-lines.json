@@ -1,0 +1,8 @@
+{
+  "body": "return [\n  \"\",\n  \"Your previous \" + what + \" failed the checks:\",\n  \"```\",\n  repair.previous.trim(),\n  \"```\",\n  \"\",\n  \"The failures, each found by a deterministic check:\",\n  ...repair.failures.map((f) => \"- \" + f),\n  \"\",\n  \"Fix every failure. Change only what the failures require.\",\n];",
+  "key": "7b889ec62fa2d9a034dbd6431195b164e7aec756a04eb95e6e03bb9196db48ac",
+  "operation": "repairLines",
+  "rules": [
+    "repair-lines"
+  ]
+}

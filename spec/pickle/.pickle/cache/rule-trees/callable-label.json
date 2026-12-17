@@ -1,0 +1,11 @@
+{
+  "key": "9292a37e3d7796e0bc9843e853b711b975da17fade9c6b9d872f7a300368a40f",
+  "restated": "For any call to callable label, the rule's scenarios must pass.",
+  "rule": "callable-label",
+  "text": "A callable's label is, for a function, its name and \" (a function)\"; for an operation that acts on an entity, its name, \" (acts on one \", the entity's name and \")\"; and for any other operation, its name",
+  "tree": {
+    "assumes": [],
+    "operation": "callableLabel",
+    "rule": "callable-label"
+  }
+}

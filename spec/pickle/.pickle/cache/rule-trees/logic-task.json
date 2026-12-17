@@ -1,0 +1,11 @@
+{
+  "key": "c832d9cd4d2a81954f3ae80f26de3e7b67f1f169ee6b255139ee562783af0d02",
+  "restated": "For any call to logic prompt, the rule's scenarios must pass.",
+  "rule": "logic-task",
+  "text": "A logic prompt's task is these lines, joined by line breaks: \"Write the body of:\"; an empty line; three backticks and \"ts\"; \"export function \", the signature and \" {\"; two spaces and \"// your statements\"; \"}\"; three backticks; an empty line; the task's types lines; its helper lines; \"The rules the function must satisfy, every one:\"; its rule lines; an empty line; \"Requirements:\"; the requirement about money shown below; its result lines; the four requirements shown below that follow them; and, when the task has a repair, the repair's lines for \"body\"; the signature is, for a function, its signature, and for an operation, its name, \"(input: \", its input type, \"): \" and its output type",
+  "tree": {
+    "assumes": [],
+    "operation": "logicPrompt",
+    "rule": "logic-task"
+  }
+}

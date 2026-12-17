@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'scalar':\n    return type.scalar;\n  case 'json':\n    return 'any JSON value';\n  case 'named':\n    return type.name;\n  case 'list':\n    return 'list of ' + promptTypeWords(shape, type.of);\n  case 'result':\n    return 'result<' + promptTypeWords(shape, type.value) + ', ' + promptTypeWords(shape, type.error) + '>';\n  case 'machine': {\n    const name = type.machine;\n    const found = shape.machines.find((m) => m.name === name);\n    const states = found === undefined ? [] : found.states;\n    return name + ': one of ' + states.map((s) => \"'\" + s + \"'\").join(' | ');\n  }\n}",
+  "key": "313e5736ac3381b728040cef1f5eea479a9b772356add5f6c7ee2d3b2c1da1b5",
+  "operation": "promptTypeWords",
+  "rules": [
+    "prompt-type-words"
+  ]
+}

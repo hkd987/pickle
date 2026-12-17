@@ -1,0 +1,11 @@
+{
+  "key": "eaea30589277741429582734a58c1c85b5e58f31ce5970672f6375bd1f709312",
+  "restated": "For any call to steps prompt, the rule's scenarios must pass.",
+  "rule": "steps-instructions",
+  "text": "A steps prompt's instructions are three sentences, joined by spaces: the instructions of the surface of the task's kind of app; \"You never see the implementation: test what the feature file says.\"; and \"Answer with exactly one ```ts block that holds the whole module.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "stepsPrompt",
+    "rule": "steps-instructions"
+  }
+}

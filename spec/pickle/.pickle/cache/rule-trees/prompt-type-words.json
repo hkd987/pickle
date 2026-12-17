@@ -1,0 +1,11 @@
+{
+  "key": "223ab81c49e669b107b8ba2e008cb5a0d4a233d1d639e7757423cf4be2bea68a",
+  "restated": "For any call to prompt type words, the rule's scenarios must pass.",
+  "rule": "prompt-type-words",
+  "text": "A type's words in a prompt are, for a scalar, the scalar's name; for any JSON value, \"any JSON value\"; for a named type, its name; for a list, \"list of \" and the words in a prompt of its items' type; for a result, \"result<\", the words in a prompt of its value's type, \", \", those of its error's type, and \">\"; and for a machine, the machine's name, \": one of \" and the states of the shape's first machine with that name, each between single quotes, separated by \" | \", with nothing after \": one of \" when the shape has no machine with that name",
+  "tree": {
+    "assumes": [],
+    "operation": "promptTypeWords",
+    "rule": "prompt-type-words"
+  }
+}

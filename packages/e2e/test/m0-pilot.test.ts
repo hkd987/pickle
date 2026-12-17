@@ -45,6 +45,7 @@ describe('a release build of the pilot', () => {
     expect(built.out).toContain('ok   discount-takes-percent-off, property passed (200 runs), scenarios 2/2');
     expect(built.out).toContain('ok   paid-cart-keeps-total, property passed (200 runs), scenarios 1/1');
     expect(built.out).toMatch(/model calls 0 \(\$0\.0000\)/u);
+    expect(built.out).not.toContain('with its white space folded');
   });
 
   test('writes no line that ends in white space', async () => {

@@ -1,0 +1,8 @@
+{
+  "body": "const lines: string[] = [];\nlet examplesLine = '   Examples, run end to end through the service:';\nswitch (task.operation.kind) {\n  case 'function':\n    examplesLine = '   Examples, run by calling the function directly:';\n    break;\n  case 'operation':\n    examplesLine = '   Examples, run end to end through the service:';\n    break;\n}\nlet n = 0;\nfor (const check of task.rules) {\n  n += 1;\n  lines.push(`${n}. ${check.rule.id}: ${check.rule.text}`);\n  for (const assumption of check.rule.assumes) {\n    lines.push(`   Assumes: ${assumption}`);\n  }\n  lines.push(`   Checked as: ${restate(check.tree, task.shape)}`);\n  lines.push(examplesLine);\n  for (const line of scenarioLines(check.rule, '     ')) {\n    lines.push(line);\n  }\n}\nreturn lines;",
+  "key": "7f47391f716a32c94ed21c7b147a142213b1a1743e548c39aa6d55e1ff2d0fd2",
+  "operation": "logicRuleLines",
+  "rules": [
+    "logic-rule-lines"
+  ]
+}

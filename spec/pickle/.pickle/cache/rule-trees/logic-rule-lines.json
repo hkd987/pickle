@@ -1,0 +1,11 @@
+{
+  "key": "4add80b741cd0147b6be5704b269df012d1969118f9e76457dec7a0fe16cc788",
+  "restated": "For any call to logic rule lines, the rule's scenarios must pass.",
+  "rule": "logic-rule-lines",
+  "text": "A body's rule lines are, for each of the task's rules and its tree, numbered from 1: the number, \". \", the rule's id, \": \" and its text; a line for each of its assumptions, of three spaces, \"Assumes: \" and the assumption; three spaces, \"Checked as: \" and the tree restated against the task's shape; three spaces and \"Examples, run by calling the function directly:\" when the task is a function's, or three spaces and \"Examples, run end to end through the service:\" when it is an operation's; and the rule's scenario lines with a pad of five spaces",
+  "tree": {
+    "assumes": [],
+    "operation": "logicRuleLines",
+    "rule": "logic-rule-lines"
+  }
+}

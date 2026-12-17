@@ -33,6 +33,28 @@ describe('loading a project', () => {
     expect(await problemCodes(files((m) => m.set(`${ROOT}/features/discounts.feature`, 'SYNTAX ERROR')))).toContain('gherkin-syntax');
   });
 
+  test("a rule's step whose white space the model would not see is a warning", async () => {
+    const rule = FEATURE.rules[0];
+    if (rule === undefined) {
+      throw new Error('fixture');
+    }
+    const steps = [
+      { keyword: 'When ', text: 'the cells [] are written as a row', line: 8 },
+      { keyword: 'Then ', text: 'the row is "|  |"', line: 9 },
+    ];
+    const loose = { name: 'outside the rules', line: 20, tags: [], steps: [{ keyword: 'Then ', text: 'a  loose step', line: 21 }] };
+    const feature = { ...FEATURE, rules: [{ ...rule, scenarios: [{ name: 'no cells', line: 7, tags: [], steps }] }], scenarios: [loose] };
+    const loaded = await loadProject(ROOT, fakes(projectFiles(), passing(), [feature]).ports);
+    expect(loaded.problems.filter((p) => p.code === 'folded-step')).toEqual([
+      {
+        severity: 'warning',
+        code: 'folded-step',
+        message: 'Step "the row is "|  |"" is shown to the model as "the row is "| |"", with its white space folded. Write a value whose white space matters in a doc string.',
+        location: { file: 'features/discounts.feature', line: 9 },
+      },
+    ]);
+  });
+
   test('a build that cannot load reports why and builds nothing', async () => {
     const { report, files } = await build(fakes(new Map()).ports, ROOT, 'dev');
     expect(report.ok).toBe(false);

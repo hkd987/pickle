@@ -219,7 +219,7 @@ Feature: Value specs
   Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, and ","
 
     Scenario: the spec of an entity's fields with assumptions on them
-      When the spec of the fields of the entity "Cart" is written under "input.cart", padded by "    ", with these assumptions:
+      When the spec of the fields of the entity "Cart" is written under "input.cart", padded by four spaces, with these assumptions:
         """
         [{"on":"input.cart.total","min":0},{"on":"input.total","max":5}]
         """
@@ -281,7 +281,7 @@ Feature: Value specs
   Rule: A function's parameters spec, with a padding, is "{ kind: 'object', fields: {} }" when it has no parameters, and otherwise "{ kind: 'object', fields: {", a line break, a line for each parameter, separated by line breaks, a line break, the padding and "} }"; a parameter's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give "input." and its name, and ","
 
     Scenario: a function with parameters
-      When the parameters spec of the function "keep" is written, padded by "  ", with these assumptions:
+      When the parameters spec of the function "keep" is written, padded by two spaces, with these assumptions:
         """
         [{"on":"input.times","min":1},{"on":"input.value","max":3}]
         """
@@ -294,7 +294,7 @@ Feature: Value specs
         """
 
     Scenario: a padding of its own
-      When the parameters spec of the function "parse" is written, padded by "      ", with these assumptions:
+      When the parameters spec of the function "parse" is written, padded by six spaces, with these assumptions:
         """
         []
         """
@@ -306,7 +306,7 @@ Feature: Value specs
         """
 
     Scenario: a function with no parameters
-      When the parameters spec of the function "ready" is written, padded by "  ", with these assumptions:
+      When the parameters spec of the function "ready" is written, padded by two spaces, with these assumptions:
         """
         []
         """

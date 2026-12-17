@@ -735,6 +735,77 @@ functions:
     output: GeneratedFile[]
     uses: [typeFiles, logicFiles, surfaceFiles, testDataFiles, checkFiles, featureFiles, projectFiles]
 
+  # The prompts: what pickle asks the model for each of its three outputs, a rule's tree, a body and
+  # a feature's step definitions. The parts the prompts share.
+  promptTypeWords:
+    input: { shape: Shape, type: ValueType }
+    output: text
+    internal: true
+  callableLabel:
+    input: { callable: Callable }
+    output: text
+    internal: true
+  tableRow:
+    input: { cells: 'text[]' }
+    output: text
+    internal: true
+  docStringLines:
+    input: { step: Step, pad: text }
+    output: text[]
+    internal: true
+  scenarioLines:
+    input: { rule: SpecRule, pad: text }
+    output: text[]
+    uses: [tableRow, docStringLines]
+    internal: true
+  repairLines:
+    input: { repair: Repair, what: text }
+    output: text[]
+    internal: true
+  patternForm:
+    input: { pattern: Pattern }
+    output: text
+    internal: true
+  # The prompt for a rule's tree.
+  ruleTreePrompt:
+    input: { task: RuleTreeTask }
+    output: Prompt
+    uses: [callables, callableLabel, signatureFields, promptTypeWords, scenarioLines, patternForm, repairLines]
+  # The prompt for a body.
+  helperLines:
+    input: { helpers: 'Helper[]' }
+    output: text[]
+    uses: [functionSignature]
+    internal: true
+  logicRuleLines:
+    input: { task: LogicTask }
+    output: text[]
+    uses: [restate, scenarioLines]
+    internal: true
+  logicTypesLines:
+    input: { task: LogicTask }
+    output: text[]
+    uses: [usesTypesModule, typesText, functionView]
+    internal: true
+  logicResultLines:
+    input: { task: LogicTask }
+    output: text[]
+    uses: [outputFields, typeImports, signatureTypes, tsType, usesTypesModule, functionView]
+    internal: true
+  logicPrompt:
+    input: { task: LogicTask }
+    output: Prompt
+    uses: [functionSignature, inputType, outputType, logicTypesLines, helperLines, logicRuleLines, logicResultLines, repairLines]
+  # The prompt for a feature's step definitions.
+  stepsSurface:
+    input: { kind: AppKind }
+    output: StepsSurface
+    internal: true
+  stepsPrompt:
+    input: { task: StepsTask }
+    output: Prompt
+    uses: [stepsSurface, repairLines]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -1233,3 +1304,48 @@ types:
     steps: StepsSource[]
     examples: RuleExamples[]
     propertyRuns: int
+
+  # The prompts. One request to the model: fixed instructions, and the task.
+  Prompt:
+    system: text
+    user: text
+  # What went wrong with a previous answer, so the next attempt can fix exactly that.
+  Repair:
+    previous: text
+    failures: text[]
+  # Asking for a rule's tree; with a repair when the last answer failed the checks.
+  RuleTreeTask:
+    rule: SpecRule
+    shape: Shape
+    repair?: Repair
+  # A rule and the tree the checks read it as.
+  RuleCheck:
+    rule: SpecRule
+    tree: RuleTree
+  # A function a body may call, with the rules on it, so the model knows what it does.
+  Helper:
+    fn: Fn
+    rules: SpecRule[]
+  # Asking for an operation's or a function's body. types is the generated types module as one
+  # text; helpers are the functions it may call.
+  LogicTask:
+    operation: Callable
+    shape: Shape
+    types: text
+    rules: RuleCheck[]
+    helpers: Helper[]
+    repair?: Repair
+  # Asking for a feature's step definitions. contract is the app's surface in words; api is the
+  # testing types the step definitions are written against.
+  StepsTask:
+    kind: AppKind
+    feature: Feature
+    contract: text
+    api: text
+    repair?: Repair
+  # What differs between testing a service and testing a library: how the tests reach it.
+  StepsSurface:
+    system: text
+    contract: text
+    example: text[]
+    requirements: text[]

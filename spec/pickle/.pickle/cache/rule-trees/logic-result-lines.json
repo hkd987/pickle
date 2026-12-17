@@ -1,0 +1,11 @@
+{
+  "key": "b856e8f33bcd108947004fdcec800f21ce731034a61fa4de06ca8a74469cc539",
+  "restated": "For any call to logic result lines, the rule's scenarios must pass.",
+  "rule": "logic-result-lines",
+  "text": "A body's result lines are, for an operation, \"- Return an object literal with exactly these fields: \", the names of its output fields separated by \", \", and \".\"; and for a function, \"- Return a value of type \", the TypeScript type of its output, written with the namespace \"T.\" when the function uses the types module and with no namespace when it does not, and \".\"; then \"- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof.\" when the names its signature's types need from the types module include \"Json\"; \"- Build results with T.ok(value) and T.err(error).\" when they include \"Result\"; and \"- Tell a union's variants apart with a switch on its kind field, and handle every variant.\" when a declared type of the shape as the function views it is a union",
+  "tree": {
+    "assumes": [],
+    "operation": "logicResultLines",
+    "rule": "logic-result-lines"
+  }
+}

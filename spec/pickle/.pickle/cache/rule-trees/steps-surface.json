@@ -1,0 +1,11 @@
+{
+  "key": "bd479c0589ccc745c9dd50a997ff32eb9f53b0eef7de52677efa8047dc5315f7",
+  "restated": "For any call to steps surface, the rule's scenarios must pass.",
+  "rule": "steps-surface",
+  "text": "How a steps prompt says the tests reach the app is the surface of its kind of app: for a library, the instructions, the heading of the contract, the example lines and the requirement lines shown below for a library; and for a service, those shown below for a service",
+  "tree": {
+    "assumes": [],
+    "operation": "stepsSurface",
+    "rule": "steps-surface"
+  }
+}

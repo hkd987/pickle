@@ -1,0 +1,11 @@
+{
+  "key": "9cea69642834a9f6bb2c5e21b7f2c03ec8798ca286457eacca59cf6340b5f7c9",
+  "restated": "For any call to doc string lines, the rule's scenarios must pass.",
+  "rule": "doc-string-lines",
+  "text": "A step's doc string lines, with a pad, are none when the step has no doc string; otherwise they are three double quotes after the pad, then each line of the doc string, split at each line feed, with any carriage return kept in its line, after the pad unless the line is empty, which stays empty, and then three double quotes after the pad",
+  "tree": {
+    "assumes": [],
+    "operation": "docStringLines",
+    "rule": "doc-string-lines"
+  }
+}

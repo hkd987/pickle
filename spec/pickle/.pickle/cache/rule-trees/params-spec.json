@@ -1,5 +1,5 @@
 {
-  "key": "a4c4245cb735cb5951d5400cafd5ed5266f0c1561e7095280f61892db3ecf531",
+  "key": "2cbfea8bf578847590de29c48f39c636a278b24bc60808746bafb98ac6004f04",
   "restated": "For any call to params spec, the rule's scenarios must pass.",
   "rule": "params-spec",
   "text": "A function's parameters spec, with a padding, is \"{ kind: 'object', fields: {} }\" when it has no parameters, and otherwise \"{ kind: 'object', fields: {\", a line break, a line for each parameter, separated by line breaks, a line break, the padding and \"} }\"; a parameter's line is the padding, two spaces, its name, \": \", the spec of its type within the range the assumptions give \"input.\" and its name, and \",\"",

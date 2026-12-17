@@ -117,7 +117,7 @@ Feature: Fields in generated code
   Rule: Indenting a text puts the prefix before each of its lines that is not empty; lines are separated by line feeds alone, so a carriage return is part of its line, and an empty line stays empty
 
     Scenario: indenting a block of lines
-      When this text is indented by "    ":
+      When this text is indented by four spaces:
         """
         if (x) {
           return 1;
@@ -133,7 +133,7 @@ Feature: Fields in generated code
         """
 
     Scenario: indenting lines that hold carriage returns
-      When this text, written as JSON, is indented by "  ":
+      When this text, written as JSON, is indented by two spaces:
         """
         "a\rb\r\nc\n\r\n\nd\r"
         """

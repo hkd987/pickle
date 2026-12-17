@@ -1,5 +1,5 @@
-import type { Config, Feature, ParsedFeature, Problem, Shape, SpecRule } from '@pickle/core';
-import { decodeConfig, kindProblems, readShape, readSpec, technologyWords, wordingTexts } from '@pickle/core';
+import type { Config, Feature, ParsedFeature, Problem, Shape, SpecRule, Wording } from '@pickle/core';
+import { decodeConfig, kindProblems, readShape, readSpec, technologyWords, wordingOf, wordingTexts } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 
 /** The project's settings file, in the project's folder. */
@@ -11,6 +11,26 @@ export function joinPath(...parts: readonly string[]): string {
     .filter((p) => p.length > 0)
     .join('/')
     .replace(/\/{2,}/gu, '/');
+}
+
+/**
+ * The logic prompt shows a rule's scenarios as pickle reads them, with each step's text as Leadline
+ * words it, which folds runs of white space. A step whose text that changes, such as one that
+ * quotes two spaces, is shown to the model as a step that is not the one that runs.
+ */
+function foldedSteps(parsed: readonly ParsedFeature[], wordings: readonly Wording[]): Problem[] {
+  return parsed.flatMap((feature) =>
+    feature.rules
+      .flatMap((rule) => rule.scenarios.flatMap((scenario) => scenario.steps))
+      .flatMap((step): Problem[] => {
+        const shown = wordingOf(step.text, wordings).normalized;
+        if (shown === step.text) {
+          return [];
+        }
+        const message = `Step "${step.text}" is shown to the model as "${shown}", with its white space folded. Write a value whose white space matters in a doc string.`;
+        return [{ severity: 'warning', code: 'folded-step', message, location: { file: feature.file, line: step.line } }];
+      }),
+  );
 }
 
 /** Where the compiler keeps its state inside a project. */
@@ -106,7 +126,7 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
   }
   const wordings = wordingTexts(parsed).map((text) => ports.identity(text));
   const spec = readSpec(parsed, wordings, technologyWords(), config.value.subjectWords);
-  problems.push(...spec.problems);
+  problems.push(...spec.problems, ...foldedSteps(parsed, wordings));
   if (shape === undefined || problems.some((p) => p.severity === 'error')) {
     return { problems };
   }
