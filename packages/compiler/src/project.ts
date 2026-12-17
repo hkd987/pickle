@@ -1,5 +1,5 @@
 import type { Config, Feature, ParsedFeature, Problem, Shape, SpecRule } from '@pickle/core';
-import { decodeConfig, kindProblems, readShape, readSpec, TECHNOLOGY_WORDS } from '@pickle/core';
+import { decodeConfig, kindProblems, readShape, readSpec, technologyWords, wordingTexts } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 
 /** The project's settings file, in the project's folder. */
@@ -64,7 +64,7 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
   if (!configJson.ok) {
     return { problems: [fail('bad-config', `${CONFIG_FILE} is not valid JSON: ${configJson.error}`, CONFIG_FILE)] };
   }
-  const config = decodeConfig(configJson.value, TECHNOLOGY_WORDS);
+  const config = decodeConfig(configJson.value, technologyWords());
   if (!config.ok) {
     return { problems: config.error.map((e) => fail('bad-config', `${CONFIG_FILE}: ${e}`, CONFIG_FILE)) };
   }
@@ -101,7 +101,8 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
       problems.push(result.error);
     }
   }
-  const spec = readSpec(parsed, ports.identity, config.value.subjectWords);
+  const wordings = wordingTexts(parsed).map((text) => ports.identity(text));
+  const spec = readSpec(parsed, wordings, technologyWords(), config.value.subjectWords);
   problems.push(...spec.problems);
   if (shape === undefined || problems.some((p) => p.severity === 'error')) {
     return { problems };

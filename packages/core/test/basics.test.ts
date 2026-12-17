@@ -15,7 +15,7 @@ import {
   prettyJson,
   snakeCase,
   bodyBlock,
-  TECHNOLOGY_WORDS,
+  technologyWords,
 } from '../src/index.ts';
 
 describe('names', () => {
@@ -57,7 +57,7 @@ describe('json', () => {
 
 describe('config', () => {
   test('defaults fill in a minimal config', () => {
-    const result = decodeConfig({ schemaVersion: 1, name: 'shop' }, TECHNOLOGY_WORDS);
+    const result = decodeConfig({ schemaVersion: 1, name: 'shop' }, technologyWords());
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.features).toEqual(['features/**/*.feature']);
@@ -76,7 +76,7 @@ describe('config', () => {
       settings: { region: 'eu' },
       subjectWords: ['json', 'status code'],
       build: { repairRetries: 1, model: 'a', testModel: 'b', propertyRuns: 50, targets: ['bun-linux-arm64'] },
-    }, TECHNOLOGY_WORDS);
+    }, technologyWords());
     expect(result).toEqual({
       ok: true,
       value: {
@@ -103,7 +103,7 @@ describe('config', () => {
       settings: { a: 1 },
       subjectWords: ['money'],
       build: { repairRetries: 99, model: '', targets: ['amiga'], unknown: 1 },
-    }, TECHNOLOGY_WORDS);
+    }, technologyWords());
     expect(result.ok).toBe(false);
     if (!result.ok) {
       const text = result.error.join('\n');
@@ -114,15 +114,15 @@ describe('config', () => {
   });
   test('rejects profiles outside the repository and malformed sections', () => {
     for (const profile of [{ source: 'path:../x' }, { source: 'path:/abs' }, { source: 'other' }, { nope: 1 }, 'x']) {
-      expect(decodeConfig({ schemaVersion: 1, name: 'a', profile }, TECHNOLOGY_WORDS).ok).toBe(false);
+      expect(decodeConfig({ schemaVersion: 1, name: 'a', profile }, technologyWords()).ok).toBe(false);
     }
-    expect(decodeConfig({ schemaVersion: 1, name: 'a', build: 'fast' }, TECHNOLOGY_WORDS).ok).toBe(false);
-    expect(decodeConfig({ schemaVersion: 1, name: 'a', settings: [] }, TECHNOLOGY_WORDS).ok).toBe(false);
+    expect(decodeConfig({ schemaVersion: 1, name: 'a', build: 'fast' }, technologyWords()).ok).toBe(false);
+    expect(decodeConfig({ schemaVersion: 1, name: 'a', settings: [] }, technologyWords()).ok).toBe(false);
     // Subject words must be technology words, in lower case as the list has them.
     for (const subjectWords of ['json', ['JSON'], [1]]) {
-      expect(decodeConfig({ schemaVersion: 1, name: 'a', subjectWords }, TECHNOLOGY_WORDS).ok).toBe(false);
+      expect(decodeConfig({ schemaVersion: 1, name: 'a', subjectWords }, technologyWords()).ok).toBe(false);
     }
-    expect(decodeConfig([], TECHNOLOGY_WORDS).ok).toBe(false);
+    expect(decodeConfig([], technologyWords()).ok).toBe(false);
   });
 });
 

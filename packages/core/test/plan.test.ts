@@ -115,11 +115,11 @@ describe('gate reports', () => {
       const [first, second] = decoded.value;
       expect(first?.step).toEqual({ keyword: 'Then', text: 't', line: 19 });
       expect(second?.step).toBeUndefined();
-      expect(first === undefined ? undefined : ruleOfScenario(features, first)).toBe(plain);
-      expect(second === undefined ? undefined : ruleOfScenario(features, second)).toBeUndefined();
+      expect(first === undefined ? [] : ruleOfScenario(features, first)).toEqual([plain]);
+      expect(second === undefined ? [] : ruleOfScenario(features, second)).toEqual([]);
     }
     const unknownFeature: ScenarioResult = { feature: 'nope', scenario: 's', line: 16, status: 'passed' };
-    expect(ruleOfScenario(features, unknownFeature)).toBeUndefined();
+    expect(ruleOfScenario(features, unknownFeature)).toEqual([]);
     expect(decodeScenarioResults('x').ok).toBe(false);
     expect(decodeScenarioResults([null]).ok).toBe(false);
     expect(decodeScenarioResults([{ feature: 'f', scenario: 's', line: 1, status: 'maybe' }]).ok).toBe(false);

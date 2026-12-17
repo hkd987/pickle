@@ -2,19 +2,17 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { isRuleId, normalizeRuleText, parseAssumes, slugify } from '@leadline/core';
-import type { Hasher, Json, Result, RuleIdentity } from '@pickle/core';
+import type { Hasher, Json, Result } from '@pickle/core';
 import { err, ok } from '@pickle/core';
-import type { DataParser, FileSystem, Reporter } from '@pickle/ports';
+import type { DataParser, FileSystem, Reporter, RuleIdentity } from '@pickle/ports';
 
 /** SHA-256 as lowercase hex. */
 export const sha256: Hasher = (text) => createHash('sha256').update(text).digest('hex');
 
 /** Rule identity is Leadline's: the same text gives the same id in both tools. */
-export const leadlineIdentity: RuleIdentity = {
-  normalize: normalizeRuleText,
-  slugify,
-  isRuleId,
-  parseAssumes,
+export const leadlineIdentity: RuleIdentity = (text) => {
+  const normalized = normalizeRuleText(text);
+  return { text, normalized, slug: slugify(normalized), isRuleId: isRuleId(text), assumes: parseAssumes(text) };
 };
 
 /** Terminal colour and cursor codes: a command run with FORCE_COLOR (as under Nx or CI) writes them. */

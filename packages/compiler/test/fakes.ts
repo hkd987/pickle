@@ -1,23 +1,25 @@
-import type { Diagnostic, Json, ParsedFeature, Problem, PropertyResult, Result, RuleIdentity, ScenarioResult } from '@pickle/core';
+import type { Diagnostic, Json, ParsedFeature, Problem, PropertyResult, Result, ScenarioResult } from '@pickle/core';
 import { err, ok } from '@pickle/core';
-import type { CompilerPorts, ModelRequest } from '@pickle/ports';
+import type { CompilerPorts, ModelRequest, RuleIdentity } from '@pickle/ports';
 
 export const ROOT = '/project';
 
-export const identity: RuleIdentity = {
-  normalize: (text) => text.replace(/\s+/gu, ' ').trim(),
-  slugify: (text) =>
-    text
+export const identity: RuleIdentity = (text) => {
+  const normalized = text.replace(/\s+/gu, ' ').trim();
+  return {
+    text,
+    normalized,
+    slug: normalized
       .toLowerCase()
       .replace(/[^a-z0-9]+/gu, '-')
       .replace(/^-+|-+$/gu, ''),
-  isRuleId: (id) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id),
-  parseAssumes: (description) =>
-    description
+    isRuleId: /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(text),
+    assumes: text
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.startsWith('Assumes:'))
       .map((l) => l.slice('Assumes:'.length).trim()),
+  };
 };
 
 export const SHAPE = JSON.stringify({

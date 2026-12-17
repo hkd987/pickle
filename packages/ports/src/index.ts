@@ -1,6 +1,12 @@
-import type { AppKind, Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, RuleIdentity, ScenarioResult } from '@pickle/core';
+import type { AppKind, Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, ScenarioResult, Wording } from '@pickle/core';
 
-export type { Hasher, RuleIdentity } from '@pickle/core';
+export type { Hasher } from '@pickle/core';
+
+/**
+ * Leadline's wording of one text of a feature file. Leadline owns these functions; the compiler
+ * receives them from its public library through an adapter, so rule ids match Leadline's exactly.
+ */
+export type RuleIdentity = (text: string) => Wording;
 
 /** Files, by absolute path. Writes create missing folders. */
 export interface FileSystem {

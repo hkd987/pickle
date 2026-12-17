@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
-import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, signatureFields, TECHNOLOGY_WORDS } from '../src/index.ts';
+import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
   // outputFields used to give every field of the entity with a changed name, while signatureFields
@@ -29,14 +29,14 @@ describe('regressions', () => {
       ['kind', 'kind: must be one of service, library'],
       ['settings', 'settings: must map names to strings'],
     ] as const) {
-      expect(decodeConfig({ schemaVersion: 1, name: 'shop', [key]: null }, TECHNOLOGY_WORDS)).toEqual({ ok: false, error: [message] });
+      expect(decodeConfig({ schemaVersion: 1, name: 'shop', [key]: null }, technologyWords())).toEqual({ ok: false, error: [message] });
     }
   });
 
   // decodeConfig used to report a bad build.targets before the other build settings, though it is
   // the last of them.
   test('build problems come in the order of the build settings', () => {
-    expect(decodeConfig({ schemaVersion: 1, name: 'shop', build: { targets: [], repairRetries: -1 } }, TECHNOLOGY_WORDS)).toEqual({
+    expect(decodeConfig({ schemaVersion: 1, name: 'shop', build: { targets: [], repairRetries: -1 } }, technologyWords())).toEqual({
       ok: false,
       error: ['build.repairRetries: must be an integer from 0 to 10', 'build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64'],
     });

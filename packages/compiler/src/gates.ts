@@ -125,7 +125,7 @@ export function attribute(
     const step = s.step === undefined ? '' : ` at step "${s.step.keyword} ${s.step.text}" (line ${s.step.line})`;
     const message = `Scenario "${s.scenario}"${step}: ${s.status}. ${s.message ?? ''}`.trim();
     const featureFile = steps.find((u) => PATHS.feature(u.feature.file) === s.feature)?.feature.file ?? s.feature;
-    const rule = ruleOfScenario(session.project.features, s);
+    const [rule] = ruleOfScenario(session.project.features, s);
     const operation = rule === undefined ? undefined : trees.get(rule.id)?.operation;
     if (s.status !== 'failed' || operation === undefined) {
       push(stepsFailures, featureFile, message);

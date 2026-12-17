@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { ParsedFeature, ParsedRule } from '../src/index.ts';
-import { readSpec, technologyWord } from '../src/index.ts';
-import { identity, PILOT_PARSED } from './fixtures.ts';
+import { ruleOfScenario, technologyWord, technologyWords, wordingOf, wordingTexts } from '../src/index.ts';
+import { PILOT_PARSED, specOf } from './fixtures.ts';
 
 const baseRule: ParsedRule = {
   name: 'Totals never go below zero',
@@ -22,11 +22,11 @@ const featureWith = (rules: readonly ParsedRule[], extra: Partial<ParsedFeature>
   ...extra,
 });
 
-const codes = (features: readonly ParsedFeature[]): readonly string[] => readSpec(features, identity, []).problems.map((p) => p.code);
+const codes = (features: readonly ParsedFeature[]): readonly string[] => specOf(features).problems.map((p) => p.code);
 
 describe('readSpec', () => {
   test('reads the pilot rules, ids, levels and assumptions', () => {
-    const spec = readSpec([PILOT_PARSED], identity, []);
+    const spec = specOf([PILOT_PARSED]);
     expect(spec.problems).toEqual([]);
     expect(spec.rules.map((r) => r.id)).toEqual(['discount-never-negative', 'a-coupon-takes-its-percent-off-the-cart-total']);
     const [proved, standard] = spec.rules;
@@ -41,7 +41,7 @@ describe('readSpec', () => {
   });
 
   test('sorts features by file', () => {
-    const spec = readSpec([featureWith([baseRule], { file: 'features/z.feature' }), featureWith([{ ...baseRule, name: 'Other rule' }], { file: 'features/b.feature' })], identity, []);
+    const spec = specOf([featureWith([baseRule], { file: 'features/z.feature' }), featureWith([{ ...baseRule, name: 'Other rule' }], { file: 'features/b.feature' })]);
     expect(spec.features.map((f) => f.file)).toEqual(['features/b.feature', 'features/z.feature']);
   });
 
@@ -65,18 +65,47 @@ describe('readSpec', () => {
   });
 
   test('technology words are refused everywhere a spec owner writes', () => {
-    expect(technologyWord('Stored in Postgres forever')).toBe('Postgres');
-    expect(technologyWord('The cart total is kept')).toBeUndefined();
+    expect(technologyWord('Stored in Postgres forever', technologyWords(), [])).toBe('Postgres');
+    expect(technologyWord('The cart total is kept', technologyWords(), [])).toBe('');
     expect(codes([featureWith([{ ...baseRule, name: 'Carts are saved in SQLite' }])])).toContain('names-technology');
     expect(codes([featureWith([baseRule], { background: [{ keyword: 'Given ', text: 'a JSON body', line: 2 }] })])).toContain('names-technology');
   });
 
   test('a project may use the technology words it is about, and no others', () => {
-    expect(technologyWord('Write the JSON as TypeScript would', ['json'])).toBe('TypeScript');
-    expect(technologyWord('Write the JSON as TypeScript would', ['json', 'typescript'])).toBeUndefined();
-    expect(technologyWord('The Status  Code is kept', ['status code'])).toBeUndefined();
+    expect(technologyWord('Write the JSON as TypeScript would', technologyWords(), ['json'])).toBe('TypeScript');
+    expect(technologyWord('Write the JSON as TypeScript would', technologyWords(), ['json', 'typescript'])).toBe('');
+    expect(technologyWord('The Status  Code is kept', technologyWords(), ['status code'])).toBe('');
     const json = featureWith([{ ...baseRule, name: 'Canonical JSON sorts keys' }]);
-    expect(readSpec([json], identity, ['json']).problems.map((p) => p.code)).not.toContain('names-technology');
-    expect(readSpec([json], identity, ['typescript']).problems.map((p) => p.code)).toContain('names-technology');
+    expect(specOf([json], ['json']).problems.map((p) => p.code)).not.toContain('names-technology');
+    expect(specOf([json], ['typescript']).problems.map((p) => p.code)).toContain('names-technology');
+  });
+
+  test('only the 26 letters a to z match in either case, and words stand alone', () => {
+    expect(technologyWord('Kept in jſon', ['json'], [])).toBe('');
+    expect(technologyWord('Kept in \u212Aafka', ['kafka'], [])).toBe('');
+    expect(technologyWord('my_json and jsonish', ['json'], [])).toBe('');
+    expect(technologyWord('a status\tcode', ['status code'], [])).toBe('status\tcode');
+    expect(technologyWord('c++ and a b', ['c++', 'a  b', ' a', ''], [])).toBe('');
+  });
+});
+
+describe('the RuleIdentity port as data', () => {
+  test('asks about each text once, feature by feature', () => {
+    const feature = featureWith([{ ...baseRule, tags: [{ name: '@id:fee', line: 2 }], description: 'Assumes: x' }], {
+      name: 'A',
+      background: [{ keyword: 'Given ', text: 'the total is 0', line: 2 }],
+    });
+    expect(wordingTexts([feature, feature])).toEqual(['A', 'the total is 0', 'Totals never go below zero', 'Assumes: x', 'fee', 'empty']);
+  });
+
+  test('a text with no wording reads as itself', () => {
+    expect(wordingOf(' x ', [])).toEqual({ text: ' x ', normalized: ' x ', slug: ' x ', isRuleId: false, assumes: [] });
+  });
+
+  test('finds the rule of a scenario run by file and line', () => {
+    const spec = specOf([PILOT_PARSED]);
+    const run = { feature: 'discounts.feature', scenario: '', line: 9, status: 'passed' as const };
+    expect(ruleOfScenario(spec.features, run).map((r) => r.id)).toEqual(['discount-never-negative']);
+    expect(ruleOfScenario(spec.features, { ...run, line: 1 })).toEqual([]);
   });
 });

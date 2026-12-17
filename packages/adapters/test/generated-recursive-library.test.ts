@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { Feature, Json, RuleTree, Shape } from '@pickle/core';
-import { generateApp, readShape, readSpec } from '@pickle/core';
+import { generateApp, readShape, readSpec, technologyWords, wordingTexts } from '@pickle/core';
 import { bunTestRunner, cucumberGherkin, leadlineIdentity, typescriptChecker } from '../src/index.ts';
 import { REPO, TESTKIT, tempDirs, valueOf } from './helpers.ts';
 
@@ -134,7 +134,8 @@ function shapeOf(value: Json): Shape {
 }
 
 function featureOf(file: string, source: string): Feature {
-  const spec = readSpec([valueOf(cucumberGherkin().parse(file, source))], leadlineIdentity, []);
+  const parsed = [valueOf(cucumberGherkin().parse(file, source))];
+  const spec = readSpec(parsed, wordingTexts(parsed).map((text) => leadlineIdentity(text)), technologyWords(), []);
   const [feature] = spec.features;
   if (feature === undefined || spec.problems.some((p) => p.severity === 'error')) {
     throw new Error(spec.problems.map((p) => p.message).join('\n'));

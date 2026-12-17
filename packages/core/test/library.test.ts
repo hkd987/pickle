@@ -21,7 +21,7 @@ import {
   stepsPrompt,
   typeText,
   typesFile,
-  TECHNOLOGY_WORDS,
+  technologyWords,
 } from '../src/index.ts';
 import { PILOT_SHAPE, shapeOf } from './fixtures.ts';
 
@@ -124,15 +124,15 @@ describe('functions in the shape file', () => {
 
 describe('the app kind in pickle.json', () => {
   test('defaults to a service; a library takes no profile', () => {
-    const service = decodeConfig({ schemaVersion: 1, name: 'shop' }, TECHNOLOGY_WORDS);
+    const service = decodeConfig({ schemaVersion: 1, name: 'shop' }, technologyWords());
     expect(service.ok && service.value.kind).toBe('service');
-    const lib = decodeConfig({ schemaVersion: 1, name: 'names', kind: 'library' }, TECHNOLOGY_WORDS);
+    const lib = decodeConfig({ schemaVersion: 1, name: 'names', kind: 'library' }, technologyWords());
     expect(lib.ok && lib.value.kind).toBe('library');
-    expect(decodeConfig({ schemaVersion: 1, name: 'names', kind: 'library', profile: { source: 'builtin:bun-service' } }, TECHNOLOGY_WORDS)).toEqual({
+    expect(decodeConfig({ schemaVersion: 1, name: 'names', kind: 'library', profile: { source: 'builtin:bun-service' } }, technologyWords())).toEqual({
       ok: false,
       error: ['profile: a library has no profile, because it does no I/O; leave "profile" out'],
     });
-    expect(decodeConfig({ schemaVersion: 1, name: 'x', kind: 'cli' }, TECHNOLOGY_WORDS)).toEqual({ ok: false, error: ['kind: must be one of service, library'] });
+    expect(decodeConfig({ schemaVersion: 1, name: 'x', kind: 'cli' }, technologyWords())).toEqual({ ok: false, error: ['kind: must be one of service, library'] });
   });
 });
 

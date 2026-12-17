@@ -1,22 +1,29 @@
-import type { Feature, JsonObject, ParsedFeature, RuleIdentity, RuleTree, Shape, SpecRule } from '../src/index.ts';
-import { readShape, readSpec } from '../src/index.ts';
+import type { Feature, JsonObject, ParsedFeature, RuleTree, Shape, SpecReading, SpecRule, Wording } from '../src/index.ts';
+import { readShape, readSpec, technologyWords, wordingTexts } from '../src/index.ts';
 
-/** Rule identity with Leadline's behavior, for tests (core tests may not import Leadline). */
-export const identity: RuleIdentity = {
-  normalize: (text) => text.replace(/\s+/gu, ' ').trim(),
-  slugify: (text) =>
-    text
+/** Leadline's wording of a text, for tests (core tests may not import Leadline). */
+export function wording(text: string): Wording {
+  const normalized = text.replace(/\s+/gu, ' ').trim();
+  return {
+    text,
+    normalized,
+    slug: normalized
       .toLowerCase()
       .replace(/[^a-z0-9]+/gu, '-')
       .replace(/^-+|-+$/gu, ''),
-  isRuleId: (id) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id),
-  parseAssumes: (description) =>
-    description
+    isRuleId: /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(text),
+    assumes: text
       .split('\n')
       .map((l) => l.trim())
       .filter((l) => l.startsWith('Assumes:'))
       .map((l) => l.slice('Assumes:'.length).trim()),
-};
+  };
+}
+
+/** Reads parsed features as the compiler does, with the test wording and pickle's technology words. */
+export function specOf(features: readonly ParsedFeature[], subjectWords: readonly string[] = []): SpecReading {
+  return readSpec(features, wordingTexts(features).map(wording), technologyWords(), subjectWords);
+}
 
 export const PILOT_SHAPE: JsonObject = {
   entities: { Cart: { total: 'money', status: 'CartStatus' } },
@@ -129,7 +136,7 @@ export interface Pilot {
 
 export function pilot(): Pilot {
   const shape = shapeOf(PILOT_SHAPE);
-  const spec = readSpec([PILOT_PARSED], identity, []);
+  const spec = specOf([PILOT_PARSED]);
   const trees = new Map<string, RuleTree>([
     [
       'discount-never-negative',

@@ -17,26 +17,30 @@ describe('sha256', () => {
 
 describe('leadlineIdentity', () => {
   test('normalizes whitespace and trims', () => {
-    expect(leadlineIdentity.normalize('  Fee   is\tnever\nnegative  ')).toBe('Fee is never negative');
+    expect(leadlineIdentity('  Fee   is\tnever\nnegative  ').normalized).toBe('Fee is never negative');
   });
 
-  test('slugifies rule text the way Leadline does', () => {
-    expect(leadlineIdentity.slugify('Fee is never negative and never exceeds the cap')).toBe('fee-never-negative-never-exceeds-cap');
-    expect(leadlineIdentity.slugify('Café prices are rounded')).toBe('cafe-prices-rounded');
-    expect(leadlineIdentity.slugify('!!!')).toBe('rule');
+  test('slugifies the normalized text the way Leadline does', () => {
+    expect(leadlineIdentity('Fee is never negative and never exceeds the cap').slug).toBe('fee-never-negative-never-exceeds-cap');
+    expect(leadlineIdentity('Café prices are rounded').slug).toBe('cafe-prices-rounded');
+    expect(leadlineIdentity('!!!').slug).toBe('rule');
   });
 
   test('recognizes rule ids', () => {
-    expect(leadlineIdentity.isRuleId('fee-cap')).toBe(true);
-    expect(leadlineIdentity.isRuleId('Fee-Cap')).toBe(false);
-    expect(leadlineIdentity.isRuleId('fee--cap')).toBe(false);
-    expect(leadlineIdentity.isRuleId('a'.repeat(65))).toBe(false);
+    expect(leadlineIdentity('fee-cap').isRuleId).toBe(true);
+    expect(leadlineIdentity('Fee-Cap').isRuleId).toBe(false);
+    expect(leadlineIdentity('fee--cap').isRuleId).toBe(false);
+    expect(leadlineIdentity('a'.repeat(65)).isRuleId).toBe(false);
   });
 
   test('reads the Assumes lines of a rule description', () => {
     const description = '    Assumes: the cap is   positive\n    More text\n    assumes:  totals are whole cents\n    Assumes:   ';
-    expect(leadlineIdentity.parseAssumes(description)).toEqual(['the cap is positive', 'totals are whole cents']);
-    expect(leadlineIdentity.parseAssumes('')).toEqual([]);
+    expect(leadlineIdentity(description).assumes).toEqual(['the cap is positive', 'totals are whole cents']);
+    expect(leadlineIdentity('').assumes).toEqual([]);
+  });
+
+  test('keeps the text it was asked about', () => {
+    expect(leadlineIdentity(' a ').text).toBe(' a ');
   });
 });
 
