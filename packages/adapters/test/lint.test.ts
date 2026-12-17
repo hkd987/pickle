@@ -11,7 +11,8 @@ const steps = (...lines: string[]): readonly Diagnostic[] => checker.lintSteps(S
 const found = (diagnostics: readonly Diagnostic[]): readonly (readonly [number, string])[] => diagnostics.map((d) => [d.line, d.message] as const);
 
 const IMPORT_TYPES = "import type { TotalInput, TotalOutput } from '../types/index.ts';";
-const only = (from: string): string => `Only \`import type\` from '../types/index.ts' and imports of sibling functions are allowed here; found an import from '${from}'.`;
+const only = (from: string): string =>
+  `Only \`import type\` from '../types/index.ts', \`import * as T\` from '../types/index.ts' and imports of sibling functions are allowed here; found an import from '${from}'.`;
 const outside = (name: string): string => `Uses ${name}, which is outside what this code may touch.`;
 
 describe('lintLogic', () => {
@@ -64,6 +65,21 @@ describe('lintLogic', () => {
       [10, only('./a/deep.ts')],
       [11, only('./Shout.ts')],
     ]);
+  });
+
+  test("allows the types module whole only as T, the way a library's function file imports it", () => {
+    const diagnostics = logic(
+      "import * as T from '../types/index.ts';",
+      "import * as Types from '../types/index.ts';",
+      "import Default, * as T from '../types/index.ts';",
+      "import * as T from 'node:fs';",
+    );
+    expect(found(diagnostics)).toEqual([
+      [2, only('../types/index.ts')],
+      [3, only('../types/index.ts')],
+      [4, only('node:fs')],
+    ]);
+    expect(found(steps("import * as T from '@pickle/runtime';"))).toEqual([[1, "Only `import type` from '@pickle/runtime' is allowed here; found an import from '@pickle/runtime'."]]);
   });
 
   test('flags dynamic import, any, type assertions and non-null assertions', () => {

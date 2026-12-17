@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { JsonFields, JsonValue, PathRef, PropertySpec, RuleCheck, ValueSpec } from '@pickle/runtime';
-import { isFields, isJsonList } from '@pickle/runtime';
+import { isFields, isJsonList, isJsonValue } from '@pickle/runtime';
 
 /** One property check's verdict, in the shape the compiler decodes. */
 export interface PropertyVerdict {
@@ -48,6 +48,23 @@ export function integerRange(min: number | undefined, max: number | undefined): 
   return { min: lo, max: hi };
 }
 
+/**
+ * Any JSON value, a few levels deep: scalars (whole and fractional numbers), lists and objects. Every
+ * value survives JSON.stringify and JSON.parse unchanged, so -0 is never drawn.
+ */
+const JSON_VALUE: Arbitrary<JsonValue> = fc.letrec<{ json: JsonValue }>((tie) => ({
+  json: fc.oneof(
+    { depthSize: 'small', withCrossShrink: true },
+    fc.constant(null),
+    fc.boolean(),
+    fc.integer({ min: -1_000_000, max: 1_000_000 }),
+    fc.double({ noNaN: true, noDefaultInfinity: true }).map((d) => (Object.is(d, -0) ? 0 : d)),
+    fc.string({ maxLength: 20 }),
+    fc.array(tie('json'), { maxLength: 4 }),
+    fc.dictionary(fc.string({ maxLength: 8 }), tie('json'), { maxKeys: 4 }),
+  ),
+})).json;
+
 export function arbitrary(spec: ValueSpec): Arbitrary<JsonValue> {
   switch (spec.kind) {
     case 'money':
@@ -61,8 +78,19 @@ export function arbitrary(spec: ValueSpec): Arbitrary<JsonValue> {
       return fc.constantFrom(...spec.values);
     case 'list':
       return fc.array(arbitrary(spec.of), { maxLength: LIST_LENGTH });
-    case 'object':
-      return fc.record(Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => [name, arbitrary(field)])));
+    case 'object': {
+      const optional = spec.optional ?? [];
+      return fc.record(Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => [name, arbitrary(field)])), {
+        requiredKeys: Object.keys(spec.fields).filter((name) => !optional.includes(name)),
+      });
+    }
+    case 'json':
+      return JSON_VALUE;
+    case 'result':
+      return fc.oneof(
+        arbitrary(spec.value).map((value): JsonValue => ({ ok: true, value })),
+        arbitrary(spec.error).map((error): JsonValue => ({ ok: false, error })),
+      );
   }
 }
 
@@ -94,17 +122,41 @@ export function nonconformance(spec: ValueSpec, value: JsonValue | undefined, at
       if (!isFields(value)) {
         return `${at} must be an object, got ${JSON.stringify(value ?? null)}`;
       }
-      const extra = Object.keys(value).filter((k) => !(k in spec.fields));
+      const extra = Object.keys(value).filter((k) => !Object.hasOwn(spec.fields, k));
       if (extra.length > 0) {
         return `${at} has unexpected fields: ${extra.join(', ')}`;
       }
+      const optional = spec.optional ?? [];
       for (const [name, field] of Object.entries(spec.fields)) {
+        if (value[name] === undefined && optional.includes(name)) {
+          continue;
+        }
         const problem = nonconformance(field, value[name], `${at}.${name}`);
         if (problem !== undefined) {
           return problem;
         }
       }
       return undefined;
+    }
+    case 'json': {
+      // The static type says JSON, but a function may return anything: look at what it really is.
+      const raw: unknown = value;
+      if (isJsonValue(raw)) {
+        return undefined;
+      }
+      return `${at} must be a JSON value, got ${raw === undefined ? 'nothing' : typeof raw === 'object' ? 'an object that is not plain JSON' : typeof raw}`;
+    }
+    case 'result': {
+      const ok = isFields(value) ? value['ok'] : undefined;
+      if (!isFields(value) || typeof ok !== 'boolean') {
+        return `${at} must be a result, {"ok": true, "value": ...} or {"ok": false, "error": ...}; got ${JSON.stringify(value ?? null)}`;
+      }
+      const key = ok ? 'value' : 'error';
+      const extra = Object.keys(value).filter((k) => k !== 'ok' && k !== key);
+      if (extra.length > 0) {
+        return `${at} has unexpected fields: ${extra.join(', ')}`;
+      }
+      return nonconformance(ok ? spec.value : spec.error, value[key], `${at}.${key}`);
     }
   }
 }

@@ -58,16 +58,81 @@ export function readFields(where: string, value: Json | undefined, machines: Rea
   return fields;
 }
 
-/** A function's parameter or result type: a field type, or a list of one written with `[]`, such as `text[]`. */
-export function readValueType(where: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): ValueType | undefined {
-  if (typeof value === 'string' && value.trim().endsWith('[]')) {
-    const of = readValueType(where, value.trim().slice(0, -2), machines, problems);
-    return of === undefined ? undefined : { kind: 'list', of };
-  }
-  return readType(where, value, machines, problems);
+/** The names a type in a signature or a declared type may refer to. */
+export interface TypeScope {
+  readonly machines: ReadonlySet<string>;
+  /** The names declared under `types`. */
+  readonly types: ReadonlySet<string>;
 }
 
-/** A type as the shape file writes it: `money`, `CartStatus`, `text[]`. */
+const RESULT = /^result\s*<([\s\S]*)>$/u;
+
+/** Splits `a, result<b, c>` at the commas that are not inside angle brackets. */
+function splitTopLevel(text: string): readonly string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '<') {
+      depth += 1;
+    } else if (ch === '>') {
+      depth -= 1;
+    } else if (ch === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  return [...parts, text.slice(start)].map((part) => part.trim());
+}
+
+function parseValueType(where: string, text: string, scope: TypeScope, problems: Problem[]): ValueType | undefined {
+  if (text.endsWith('[]')) {
+    const of = parseValueType(where, text.slice(0, -2).trim(), scope, problems);
+    return of === undefined ? undefined : { kind: 'list', of };
+  }
+  const result = RESULT.exec(text);
+  if (result !== null) {
+    const parts = splitTopLevel(result[1] ?? '');
+    const [valueText, errorText] = parts;
+    if (parts.length !== 2 || valueText === undefined || errorText === undefined || valueText === '' || errorText === '') {
+      problems.push(problem('bad-result', `${where} must read result<value, error>, naming two types.`));
+      return undefined;
+    }
+    const value = parseValueType(where, valueText, scope, problems);
+    const error = parseValueType(where, errorText, scope, problems);
+    return value === undefined || error === undefined ? undefined : { kind: 'result', value, error };
+  }
+  if (text === 'json') {
+    return { kind: 'json' };
+  }
+  const scalar = SCALAR_TYPES.find((t) => t === text);
+  if (scalar !== undefined) {
+    return { kind: 'scalar', scalar };
+  }
+  if (scope.machines.has(text)) {
+    return { kind: 'machine', machine: text };
+  }
+  if (scope.types.has(text)) {
+    return { kind: 'named', name: text };
+  }
+  problems.push(problem('unknown-type', `${where} has type "${text}", which is not ${SCALAR_TYPES.join(', ')}, json, a machine or a declared type.`));
+  return undefined;
+}
+
+/**
+ * The type of a function's parameter or result, or of a field of a declared type: a scalar, `json`,
+ * a machine, a declared type, a list written with `[]` such as `text[]`, or `result<value, error>`.
+ */
+export function readValueType(where: string, value: Json, scope: TypeScope, problems: Problem[]): ValueType | undefined {
+  if (typeof value !== 'string') {
+    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPES.join(', ')}, json, a machine or a declared type.`));
+    return undefined;
+  }
+  return parseValueType(where, value.trim(), scope, problems);
+}
+
+/** A type as the shape file writes it: `money`, `CartStatus`, `text[]`, `result<json, text>`. */
 export function typeText(type: ValueType): string {
   switch (type.kind) {
     case 'scalar':
@@ -76,5 +141,11 @@ export function typeText(type: ValueType): string {
       return type.machine;
     case 'list':
       return `${typeText(type.of)}[]`;
+    case 'json':
+      return 'json';
+    case 'named':
+      return type.name;
+    case 'result':
+      return `result<${typeText(type.value)}, ${typeText(type.error)}>`;
   }
 }

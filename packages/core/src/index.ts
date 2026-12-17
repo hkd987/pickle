@@ -1,4 +1,5 @@
 export * from './config.ts';
+export * from './declared.ts';
 export * from './gates.ts';
 export * from './json.ts';
 export * from './model.ts';

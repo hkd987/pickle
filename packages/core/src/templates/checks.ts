@@ -9,26 +9,47 @@ import { argsType, entityParam, header, inputType, outputType, quote, spreadCall
 export const MONEY_RANGE = { min: -1_000_000_000, max: 1_000_000_000 } as const;
 export const INT_RANGE = { min: -1_000_000, max: 1_000_000 } as const;
 
+function namedSpec(name: string, shape: Shape): string {
+  const decl = shape.types.find((t) => t.name === name);
+  if (decl === undefined) {
+    return "{ kind: 'json' }";
+  }
+  if (decl.kind === 'enum') {
+    return `{ kind: 'enum', values: [${decl.values.map(quote).join(', ')}] }`;
+  }
+  const optional = decl.fields.filter((f) => f.optional).map((f) => quote(f.name));
+  const fields = decl.fields.map((f) => `${f.name}: ${valueSpec(f.type, shape, undefined)}`).join(', ');
+  return `{ kind: 'object', fields: { ${fields} }${optional.length === 0 ? '' : `, optional: [${optional.join(', ')}]`} }`;
+}
+
 function valueSpec(type: ValueType, shape: Shape, bounds: { readonly min?: number; readonly max?: number } | undefined): string {
-  if (type.kind === 'machine') {
-    const m = shape.machines.find((x) => x.name === type.machine);
-    return `{ kind: 'enum', values: [${(m?.states ?? []).map(quote).join(', ')}] }`;
-  }
-  if (type.kind === 'list') {
-    return `{ kind: 'list', of: ${valueSpec(type.of, shape, undefined)} }`;
-  }
-  switch (type.scalar) {
-    case 'money':
-    case 'int': {
-      const range = type.scalar === 'money' ? MONEY_RANGE : INT_RANGE;
-      const min = Math.max(bounds?.min ?? range.min, range.min);
-      const max = Math.min(bounds?.max ?? range.max, range.max);
-      return `{ kind: '${type.scalar}', min: ${min}, max: ${max} }`;
+  switch (type.kind) {
+    case 'machine': {
+      const m = shape.machines.find((x) => x.name === type.machine);
+      return `{ kind: 'enum', values: [${(m?.states ?? []).map(quote).join(', ')}] }`;
     }
-    case 'text':
-      return "{ kind: 'text' }";
-    case 'bool':
-      return "{ kind: 'bool' }";
+    case 'list':
+      return `{ kind: 'list', of: ${valueSpec(type.of, shape, undefined)} }`;
+    case 'json':
+      return "{ kind: 'json' }";
+    case 'named':
+      return namedSpec(type.name, shape);
+    case 'result':
+      return `{ kind: 'result', value: ${valueSpec(type.value, shape, undefined)}, error: ${valueSpec(type.error, shape, undefined)} }`;
+    case 'scalar':
+      switch (type.scalar) {
+        case 'money':
+        case 'int': {
+          const range = type.scalar === 'money' ? MONEY_RANGE : INT_RANGE;
+          const min = Math.max(bounds?.min ?? range.min, range.min);
+          const max = Math.min(bounds?.max ?? range.max, range.max);
+          return `{ kind: '${type.scalar}', min: ${min}, max: ${max} }`;
+        }
+        case 'text':
+          return "{ kind: 'text' }";
+        case 'bool':
+          return "{ kind: 'bool' }";
+      }
   }
 }
 

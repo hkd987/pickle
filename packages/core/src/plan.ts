@@ -1,6 +1,7 @@
-import type { Callable, Feature, Machine, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
+import type { Callable, Feature, Machine, RuleTree, Shape, SpecRule } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { canonicalJson } from './json.ts';
+import { functionTypes, functionView, machinesIn } from './declared.ts';
 import { encodeRuleTree } from './ruletree.ts';
 import { shapeUnits } from './shape.ts';
 
@@ -49,25 +50,24 @@ export function shapeHashes(shape: Shape, hash: Hasher): ReadonlyMap<string, str
   return out;
 }
 
-function machineOf(type: ValueType): readonly string[] {
-  return type.kind === 'machine' ? [type.machine] : type.kind === 'list' ? machineOf(type.of) : [];
-}
-
 function machinesOf(shape: Shape, callable: Callable): readonly Machine[] {
-  const types =
-    callable.kind === 'function'
-      ? [...callable.params.map((p) => p.type), callable.output]
-      : [...(shape.entities.find((e) => e.name === callable.on)?.fields ?? []), ...callable.input, ...callable.output].map((f) => f.type);
-  const names = new Set(types.flatMap(machineOf));
+  if (callable.kind === 'function') {
+    return functionView(shape, callable).machines;
+  }
+  const types = [...(shape.entities.find((e) => e.name === callable.on)?.fields ?? []), ...callable.input, ...callable.output].map((f) => f.type);
+  const names = new Set(types.flatMap(machinesIn));
   return shape.machines.filter((m) => names.has(m.name));
 }
 
 /**
  * The shape entries a callable's signature reads: the callable, its entity or the functions it uses,
- * and the machines its types name.
+ * the declared types and machines its types reach.
  */
 export function operationReads(shape: Shape, callable: Callable): readonly string[] {
-  const own = callable.kind === 'function' ? [`function:${callable.name}`, ...callable.uses.map((u) => `function:${u}`)] : [`operation:${callable.name}`, ...(callable.on === undefined ? [] : [`entity:${callable.on}`])];
+  const own =
+    callable.kind === 'function'
+      ? [`function:${callable.name}`, ...callable.uses.map((u) => `function:${u}`), ...functionTypes(shape, callable).map((t) => `type:${t.name}`)]
+      : [`operation:${callable.name}`, ...(callable.on === undefined ? [] : [`entity:${callable.on}`])];
   return [...own, ...machinesOf(shape, callable).map((m) => `machine:${m.name}`)].sort();
 }
 

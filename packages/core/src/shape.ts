@@ -1,7 +1,8 @@
-import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, Shape, Transition } from './model.ts';
+import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, Shape, Transition, TypeDecl } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { isObject, isStringArray } from './json.ts';
 import { camelCase, isCamelName, isPascalName, isStateName } from './self/index.ts';
+import { readTypes } from './declared.ts';
 import { checkUses, readFunction } from './functions.ts';
 import { checkName, entries, problem, readFields, typeText } from './shape-types.ts';
 
@@ -13,7 +14,7 @@ export interface ShapeReading {
   readonly problems: readonly Problem[];
 }
 
-const TOP_KEYS = ['entities', 'machines', 'operations', 'functions', 'public', 'externals'] as const;
+const TOP_KEYS = ['entities', 'machines', 'operations', 'functions', 'types', 'public', 'externals'] as const;
 
 const ARROW = /^\s*([a-z][a-z0-9_]*)\s*->\s*([a-z][a-z0-9_]*)\s*$/u;
 
@@ -194,9 +195,11 @@ export function readShape(value: unknown): ShapeReading {
       operations.push(operation);
     }
   }
+  const scope = { machines: machineNames, types: new Set(entries(value['types']).map(([n]) => n)) };
+  const types = readTypes(value['types'], scope, problems);
   const functions: Fn[] = [];
   for (const [name, fnValue] of entries(value['functions'])) {
-    const fn = readFunction(name, fnValue, machineNames, problems);
+    const fn = readFunction(name, fnValue, scope, problems);
     if (fn !== undefined) {
       functions.push(fn);
     }
@@ -226,11 +229,16 @@ export function readShape(value: unknown): ShapeReading {
     machines,
     operations: operations.map((o) => ({ ...o, access: access(o.name) })),
     functions,
+    types,
   };
   return { shape, problems };
 }
 
-/** The shape entries a hash is computed over, one per entity, machine, operation and function. */
+function typeUnit(t: TypeDecl): JsonObject {
+  return t.kind === 'enum' ? { values: t.values } : { fields: t.fields.map((f) => ({ name: f.name, type: typeText(f.type), optional: f.optional })) };
+}
+
+/** The shape entries a hash is computed over, one per entity, machine, operation, function and declared type. */
 export function shapeUnits(shape: Shape): ReadonlyMap<string, JsonObject> {
   const units = new Map<string, JsonObject>();
   const fieldJson = (f: Field | Param): JsonObject => ({ name: f.name, type: typeText(f.type) });
@@ -255,6 +263,9 @@ export function shapeUnits(shape: Shape): ReadonlyMap<string, JsonObject> {
   }
   for (const f of shape.functions) {
     units.set(`function:${f.name}`, { params: f.params.map(fieldJson), output: typeText(f.output), uses: f.uses, internal: f.internal });
+  }
+  for (const t of shape.types) {
+    units.set(`type:${t.name}`, typeUnit(t));
   }
   return units;
 }

@@ -1,7 +1,8 @@
-import type { Access, Field, Shape, ValueType } from '../model.ts';
+import type { Access, Field, Shape, TypeDecl, ValueType } from '../model.ts';
 import type { JsonObject } from '../json.ts';
 import { collectionPath, kebabCase } from '../self/index.ts';
 import { outputFields } from '../ruletree.ts';
+import { libraryTypes, typeImports } from './common.ts';
 
 /** One route of the service's public surface, as tests and hygiene suites see it. */
 export interface ContractRoute {
@@ -14,14 +15,22 @@ export interface ContractRoute {
 }
 
 function typeWords(type: ValueType, shape: Shape): string {
-  if (type.kind === 'machine') {
-    const m = shape.machines.find((x) => x.name === type.machine);
-    return `one of ${(m?.states ?? []).join(' | ')}`;
+  switch (type.kind) {
+    case 'machine': {
+      const m = shape.machines.find((x) => x.name === type.machine);
+      return `one of ${(m?.states ?? []).join(' | ')}`;
+    }
+    case 'list':
+      return `list of ${typeWords(type.of, shape)}`;
+    case 'json':
+      return 'json';
+    case 'named':
+      return type.name;
+    case 'result':
+      return `result<${typeWords(type.value, shape)}, ${typeWords(type.error, shape)}>`;
+    case 'scalar':
+      return type.scalar;
   }
-  if (type.kind === 'list') {
-    return `list of ${typeWords(type.of, shape)}`;
-  }
-  return type.scalar;
 }
 
 function bodyOf(fields: readonly Field[], shape: Shape): readonly { readonly name: string; readonly type: string }[] {
@@ -109,6 +118,12 @@ export function contractMarkdown(name: string, shape: Shape): string {
   return `${lines.join('\n')}\n`;
 }
 
+function typeEntry(t: TypeDecl, shape: Shape): JsonObject {
+  return t.kind === 'enum'
+    ? { name: t.name, values: t.values }
+    : { name: t.name, fields: t.fields.map((f) => ({ name: f.name, type: typeWords(f.type, shape), optional: f.optional })) };
+}
+
 /** A library's functions as data: what scenarios may call, with their types in words. */
 export function libraryContractJson(name: string, shape: Shape): JsonObject {
   return {
@@ -120,7 +135,23 @@ export function libraryContractJson(name: string, shape: Shape): JsonObject {
       output: typeWords(f.output, shape),
       exported: !f.internal,
     })),
+    ...(shape.types.length === 0 ? {} : { types: shape.types.map((t) => typeEntry(t, shape)) }),
   };
+}
+
+/** How the values of declared types, json and results look as scenarios see them; empty when a library uses none. */
+function typeLines(shape: Shape): readonly string[] {
+  const used = typeImports(libraryTypes(shape));
+  const lines = [
+    ...(used.includes('Result') ? ['- A `result<value, error>` is either {"ok": true, "value": <value>} or {"ok": false, "error": <error>}.'] : []),
+    ...(used.includes('Json') ? ['- `json` is any JSON value.'] : []),
+    ...shape.types.map((t) =>
+      t.kind === 'enum'
+        ? `- \`${t.name}\` is one of ${t.values.map((v) => JSON.stringify(v)).join(', ')}.`
+        : `- \`${t.name}\` is an object {${t.fields.map((f) => `"${f.name}"${f.optional ? '?' : ''}: ${typeWords(f.type, shape)}`).join(', ')}}.${t.fields.some((f) => f.optional) ? ' A field marked ? may be left out.' : ''}`,
+    ),
+  ];
+  return lines.length === 0 ? [] : ['', '## Types', '', ...lines];
 }
 
 /** A library's functions in words: what the test generator reads instead of the implementation. */
@@ -139,6 +170,7 @@ export function libraryContractMarkdown(name: string, shape: Shape): string {
       (f) =>
         `- \`${f.name}(${f.params.map((p) => `${p.name}: ${typeWords(p.type, shape)}`).join(', ')})\` returns ${typeWords(f.output, shape)}.${f.internal ? ' Internal: the library does not export it, but scenarios may call it.' : ''}`,
     ),
+    ...typeLines(shape),
   ];
   return `${lines.join('\n')}\n`;
 }

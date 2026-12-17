@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
 import type { JsonValue, PropertySpec, ValueSpec } from '@pickle/runtime';
+import { isJsonValue } from '@pickle/runtime';
 import { arbitrary, describeError, nonconformance, runCheck } from '../src/properties.ts';
 import { fieldsOf, numberAt, ruleCheck } from './helpers.ts';
 
@@ -43,9 +44,37 @@ describe('arbitrary', () => {
   test('the same seed generates the same values', () => {
     expect(fc.sample(arbitrary(everything), { seed: 5, numRuns: 20 })).toEqual(fc.sample(arbitrary(everything), { seed: 5, numRuns: 20 }));
   });
+
+  test('json values are plain JSON of every kind, unchanged by a round trip through text', () => {
+    const samples = fc.sample(arbitrary({ kind: 'json' }), { seed: 7, numRuns: 500 });
+    for (const sample of samples) {
+      expect(isJsonValue(sample)).toBe(true);
+      expect(JSON.parse(JSON.stringify(sample))).toEqual(sample);
+      expect(Object.is(sample, -0)).toBe(false);
+    }
+    const kinds = new Set(samples.map((s) => (s === null ? 'null' : Array.isArray(s) ? 'list' : typeof s)));
+    expect(kinds).toEqual(new Set(['null', 'boolean', 'number', 'string', 'list', 'object']));
+    expect(samples.some((s) => typeof s === 'number' && !Number.isInteger(s))).toBe(true);
+  });
+
+  test('optional fields are sometimes left out, and required fields never are', () => {
+    const spec: ValueSpec = { kind: 'object', fields: { name: { kind: 'text' }, note: { kind: 'text' } }, optional: ['note'] };
+    const samples = fc.sample(arbitrary(spec), { seed: 3, numRuns: 200 }).map(fieldsOf);
+    expect(samples.every((s) => typeof s['name'] === 'string')).toBe(true);
+    expect(new Set(samples.map((s) => 'note' in s))).toEqual(new Set([true, false]));
+    expect(samples.every((s) => nonconformance(spec, s, 'x') === undefined)).toBe(true);
+  });
+
+  test('results are values and errors, each of its own type', () => {
+    const spec: ValueSpec = { kind: 'result', value: { kind: 'int', min: 0, max: 9 }, error: { kind: 'text' } };
+    const samples = fc.sample(arbitrary(spec), { seed: 11, numRuns: 100 }).map(fieldsOf);
+    expect(new Set(samples.map((s) => s['ok']))).toEqual(new Set([true, false]));
+    expect(samples.every((s) => nonconformance(spec, s, 'x') === undefined)).toBe(true);
+  });
 });
 
 describe('nonconformance', () => {
+  const result: ValueSpec = { kind: 'result', value: { kind: 'int' }, error: { kind: 'text' } };
   const nested: ValueSpec = { kind: 'object', fields: { inner: { kind: 'object', fields: { flag: { kind: 'bool' } } } } };
   const cases: readonly (readonly [string, ValueSpec, JsonValue | undefined, string | undefined])[] = [
     ['whole money', { kind: 'money' }, 250, undefined],
@@ -64,6 +93,19 @@ describe('nonconformance', () => {
     ['extra fields', nested, { inner: { flag: true }, debug: 1, trace: 2 }, 'x has unexpected fields: debug, trace'],
     ['a nested field', nested, { inner: { flag: 'yes' } }, 'x.inner.flag must be true or false, got "yes"'],
     ['a conforming object', nested, { inner: { flag: true } }, undefined],
+    ['a field named like a prototype property is still unexpected', nested, { inner: { flag: true }, constructor: 1 }, 'x has unexpected fields: constructor'],
+    ['a missing optional field', { kind: 'object', fields: { note: { kind: 'text' } }, optional: ['note'] }, {}, undefined],
+    ['a present optional field of the wrong type', { kind: 'object', fields: { note: { kind: 'text' } }, optional: ['note'] }, { note: 1 }, 'x.note must be text, got 1'],
+    ['a missing required field', { kind: 'object', fields: { note: { kind: 'text' } } }, {}, 'x.note must be text, got null'],
+    ['any json', { kind: 'json' }, { a: [1, null] }, undefined],
+    ['nothing as json', { kind: 'json' }, undefined, 'x must be a JSON value, got nothing'],
+    ['a value', result, { ok: true, value: 3 }, undefined],
+    ['an error', result, { ok: false, error: 'no' }, undefined],
+    ['a value of the wrong type', result, { ok: true, value: 'three' }, 'x.value must be a whole number, got "three"'],
+    ['an error of the wrong type', result, { ok: false, error: 3 }, 'x.error must be text, got 3'],
+    ['a result with both', result, { ok: true, value: 3, error: 'no' }, 'x has unexpected fields: error'],
+    ['a result without ok', result, { value: 3 }, 'x must be a result, {"ok": true, "value": ...} or {"ok": false, "error": ...}; got {"value":3}'],
+    ['a bare value as a result', result, 3, 'x must be a result, {"ok": true, "value": ...} or {"ok": false, "error": ...}; got 3'],
   ];
   for (const [name, spec, value, expected] of cases) {
     test(name, () => {
@@ -82,6 +124,20 @@ describe('output type checks in runCheck', () => {
     ['a list item of the wrong type', { kind: 'list', of: { kind: 'text' } }, ['a', 1], 'output[1] must be text, got 1'],
     ['an object where a list belongs', { kind: 'list', of: { kind: 'text' } }, { a: 1 }, 'output must be a list, got {"a":1}'],
   ];
+  test('fails for a function that returns something that is not JSON where json belongs', () => {
+    // A function may return anything at run time, whatever its declared type.
+    const returns = (value: unknown) => (): JsonValue => value as JsonValue;
+    const cases: readonly (readonly [unknown, string])[] = [
+      [{ at: new Date(0) }, 'output must be a JSON value, got an object that is not plain JSON'],
+      [Number.NaN, 'output must be a JSON value, got number'],
+      [undefined, 'output must be a JSON value, got nothing'],
+    ];
+    for (const [value, message] of cases) {
+      const verdict = runCheck(ruleCheck({ input: anyInput, output: { kind: 'json' }, property: total, call: returns(value), runs: 5 }));
+      expect([verdict.status, verdict.message]).toEqual(['failed', message]);
+    }
+  });
+
   for (const [name, output, returned, message] of outputs) {
     test(`fails for ${name}`, () => {
       const verdict = runCheck(ruleCheck({ input: anyInput, output, property: total, call: () => returned, runs: 10 }));

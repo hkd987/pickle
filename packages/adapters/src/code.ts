@@ -30,6 +30,8 @@ interface LintRules {
   readonly importFrom: string;
   /** Whether value imports from sibling modules are allowed (functions using other functions). */
   readonly allowSiblings: boolean;
+  /** Whether `import * as T` from `importFrom` is allowed: how a library's function reaches its types module. */
+  readonly allowTypesNamespace: boolean;
   readonly allowThrow: boolean;
   readonly allowAsync: boolean;
   readonly allowClasses: boolean;
@@ -106,8 +108,18 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
       const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
       const typeOnly = from === rules.importFrom && node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword;
       const sibling = rules.allowSiblings && SIBLING.test(from) && node.importClause !== undefined;
-      if (!typeOnly && !sibling) {
-        report(node, `Only \`import type\` from '${rules.importFrom}'${rules.allowSiblings ? ' and imports of sibling functions' : ''} ${rules.allowSiblings ? 'are' : 'is'} allowed here; found an import from '${from}'.`);
+      const bindings = node.importClause?.namedBindings;
+      const namespace =
+        rules.allowTypesNamespace &&
+        from === rules.importFrom &&
+        node.importClause?.name === undefined &&
+        bindings !== undefined &&
+        ts.isNamespaceImport(bindings) &&
+        bindings.name.text === 'T';
+      if (!typeOnly && !sibling && !namespace) {
+        const allowed = [`\`import type\` from '${rules.importFrom}'`, ...(rules.allowTypesNamespace ? [`\`import * as T\` from '${rules.importFrom}'`] : []), ...(rules.allowSiblings ? ['imports of sibling functions'] : [])];
+        const listed = allowed.length > 1 ? `${allowed.slice(0, -1).join(', ')} and ${allowed.at(-1) ?? ''}` : allowed.join('');
+        report(node, `Only ${listed} ${allowed.length > 1 ? 'are' : 'is'} allowed here; found an import from '${from}'.`);
       }
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
       const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
@@ -171,10 +183,10 @@ export function typescriptChecker(options: { readonly typeRoots: readonly string
       );
     },
     lintLogic(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowThrow: false, allowAsync: false, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowAsync: false, allowClasses: false });
     },
     lintSteps(file, source) {
-      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowThrow: true, allowAsync: true, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowAsync: true, allowClasses: false });
     },
   };
 }

@@ -5,14 +5,20 @@ import type { JsonValue } from './json.ts';
  * these types are copied into every build so generated tests type-check without it.
  */
 
-/** How to generate values of one field. Money and int are whole numbers; money is in cents. */
+/**
+ * How to generate values of one field, and what a value must look like. Money and int are whole
+ * numbers; money is in cents. An object's `optional` fields may be left out. A result is
+ * `{ ok: true, value }` or `{ ok: false, error }`.
+ */
 export type ValueSpec =
   | { readonly kind: 'money' | 'int'; readonly min?: number; readonly max?: number }
   | { readonly kind: 'text' }
   | { readonly kind: 'bool' }
   | { readonly kind: 'enum'; readonly values: readonly string[] }
   | { readonly kind: 'list'; readonly of: ValueSpec }
-  | { readonly kind: 'object'; readonly fields: Readonly<Record<string, ValueSpec>> };
+  | { readonly kind: 'object'; readonly fields: Readonly<Record<string, ValueSpec>>; readonly optional?: readonly string[] }
+  | { readonly kind: 'json' }
+  | { readonly kind: 'result'; readonly value: ValueSpec; readonly error: ValueSpec };
 
 /** A path into `{ input, output }`: `['output', 'total']`. */
 export type PathRef = readonly string[];

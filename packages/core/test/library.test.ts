@@ -273,7 +273,8 @@ describe('a library app', () => {
         '',
       ].join('\n'),
     );
-    expect(fileOf(files, 'src/logic/total.ts')).toContain("import type { Light, Money } from '../types/index.ts';\n\nexport function total(amounts: readonly Money[], light: Light): Money {");
+    // A signature that names something from the types module reaches it as T, so no import is ever unused.
+    expect(fileOf(files, 'src/logic/total.ts')).toContain("import * as T from '../types/index.ts';\n\nexport function total(amounts: readonly T.Money[], light: T.Light): T.Money {");
     expect(fileOf(files, 'src/logic/words.ts')).toContain('export function words(name: string): readonly string[] {\n  // --- body');
     expect(fileOf(files, 'src/logic/grid.ts')).toContain('export function grid(cells: readonly (readonly number[])[]): number {');
   });

@@ -3,11 +3,12 @@ import type { Fn, Param, Problem, Shape } from './model.ts';
 import type { Json } from './json.ts';
 import { isObject, isStringArray } from './json.ts';
 import { isCamelName } from './self/index.ts';
+import type { TypeScope } from './shape-types.ts';
 import { checkName, entries, problem, readValueType } from './shape-types.ts';
 
 /** Functions in the shape file: pure units of a library, with positional parameters. */
 
-export function readFunction(name: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): Fn | undefined {
+export function readFunction(name: string, value: Json, scope: TypeScope, problems: Problem[]): Fn | undefined {
   const where = `functions.${name}`;
   checkName(`Function ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
   if (!isObject(value)) {
@@ -25,7 +26,7 @@ export function readFunction(name: string, value: Json, machines: ReadonlySet<st
   const params: Param[] = [];
   for (const [param, typeValue] of entries(inputValue)) {
     checkName(`Parameter ${where}.${param}`, param, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
-    const type = readValueType(`${where}.input.${param}`, typeValue, machines, problems);
+    const type = readValueType(`${where}.input.${param}`, typeValue, scope, problems);
     if (type !== undefined) {
       params.push({ name: param, type });
     }
@@ -35,7 +36,7 @@ export function readFunction(name: string, value: Json, machines: ReadonlySet<st
     problems.push(problem('no-output', `${where} must declare its output type.`));
     return undefined;
   }
-  const output = readValueType(`${where}.output`, outputValue, machines, problems);
+  const output = readValueType(`${where}.output`, outputValue, scope, problems);
   const usesValue = value['uses'] ?? [];
   if (!isStringArray(usesValue)) {
     problems.push(problem('bad-uses', `${where}.uses must list other functions by name.`));
@@ -71,12 +72,15 @@ export function kindProblems(shape: Shape, kind: AppKind): readonly Problem[] {
   if (kind === 'library') {
     return [
       ...(shape.entities.length > 0 || shape.operations.length > 0
-        ? [problem('not-a-library', 'A library has functions and machines only; entities and operations belong to a service. Set "kind": "service" in pickle.json, or remove them.')]
+        ? [problem('not-a-library', 'A library has functions, types and machines only; entities and operations belong to a service. Set "kind": "service" in pickle.json, or remove them.')]
         : []),
       ...(shape.functions.length === 0 ? [problem('empty-library', 'A library needs at least one function under "functions".')] : []),
     ];
   }
-  return shape.functions.length > 0
-    ? [problem('functions-in-service', 'Functions are built into libraries for now. Set "kind": "library" in pickle.json, or remove "functions".')]
-    : [];
+  return [
+    ...(shape.functions.length > 0
+      ? [problem('functions-in-service', 'Functions are built into libraries for now. Set "kind": "library" in pickle.json, or remove "functions".')]
+      : []),
+    ...(shape.types.length > 0 ? [problem('types-in-service', 'Declared types are used by functions, which are built into libraries for now. Set "kind": "library" in pickle.json, or remove "types".')] : []),
+  ];
 }

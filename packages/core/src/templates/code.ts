@@ -1,4 +1,4 @@
-import type { Entity, Field, Fn, Operation, RuleTree, Shape, SpecRule } from '../model.ts';
+import type { Entity, Field, Fn, Operation, RuleTree, Shape, SpecRule, TypeDecl } from '../model.ts';
 import { kebabCase, pascalCase } from '../self/index.ts';
 import { describeAssumption, outputFields, restate } from '../ruletree.ts';
 import {
@@ -9,6 +9,7 @@ import {
   indent,
   initialValue,
   inputType,
+  libraryTypes,
   machineType,
   outputType,
   quote,
@@ -18,12 +19,66 @@ import {
   transitionsConst,
   tsType,
   typeImports,
+  usesTypesModule,
   valuesConst,
 } from './common.ts';
 
-/** `src/types/index.ts`: the types of entities, machines and operation inputs and outputs. */
+/** The JSON type and its guards, in a types module whose signatures use `json`. */
+const JSON_PRELUDE = [
+  '/** Any JSON value. */',
+  'export type Json = string | number | boolean | null | readonly Json[] | JsonObject;',
+  'export interface JsonObject {',
+  '  readonly [key: string]: Json;',
+  '}',
+  '',
+  '/** Whether a value is a JSON object: not null and not a list. */',
+  'export function isObject(value: unknown): value is JsonObject {',
+  "  return typeof value === 'object' && value !== null && !Array.isArray(value);",
+  '}',
+  '',
+  '/** Whether a JSON value is a list. Unlike `Array.isArray`, it keeps the items typed as JSON. */',
+  'export function isJsonArray(value: Json | undefined): value is readonly Json[] {',
+  '  return Array.isArray(value);',
+  '}',
+  '',
+];
+
+/** The result type and its constructors, in a types module whose signatures use `result<value, error>`. */
+const RESULT_PRELUDE = [
+  '/** A value, or the reason it could not be produced. */',
+  'export type Result<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };',
+  '',
+  'export function ok<T>(value: T): { readonly ok: true; readonly value: T } {',
+  '  return { ok: true, value };',
+  '}',
+  '',
+  'export function err<E>(error: E): { readonly ok: false; readonly error: E } {',
+  '  return { ok: false, error };',
+  '}',
+  '',
+];
+
+function declaredType(t: TypeDecl): readonly string[] {
+  if (t.kind === 'enum') {
+    return [`export const ${valuesConst(t.name)} = [${t.values.map(quote).join(', ')}] as const;`, `export type ${t.name} = (typeof ${valuesConst(t.name)})[number];`, ''];
+  }
+  return [`export type ${t.name} = {`, ...t.fields.map((f) => `  readonly ${f.name}${f.optional ? '?' : ''}: ${tsType(f.type)};`), '};', ''];
+}
+
+/**
+ * `src/types/index.ts`: the types of entities, machines, declared types and operation inputs and
+ * outputs. A service always has `Money`; a library has it, the JSON guards and the result type only
+ * when its signatures use them.
+ */
 export function typesFile(shape: Shape): string {
-  const out: string[] = [header('the shape file'), '/** An amount of money in whole cents: 10 dollars is 1000. */', 'export type Money = number;', ''];
+  const service = shape.entities.length > 0 || shape.operations.length > 0;
+  const used = typeImports(libraryTypes(shape));
+  const out: string[] = [
+    header('the shape file'),
+    ...(service || used.includes('Money') ? ['/** An amount of money in whole cents: 10 dollars is 1000. */', 'export type Money = number;', ''] : []),
+    ...(used.includes('Json') ? JSON_PRELUDE : []),
+    ...(used.includes('Result') ? RESULT_PRELUDE : []),
+  ];
   for (const m of shape.machines) {
     out.push(
       `export const ${valuesConst(m.name)} = [${m.states.map(quote).join(', ')}] as const;`,
@@ -34,6 +89,7 @@ export function typesFile(shape: Shape): string {
       '',
     );
   }
+  out.push(...shape.types.flatMap(declaredType));
   const fieldLines = (fields: readonly Field[]): string[] => fields.map((f) => `  readonly ${f.name}: ${tsType(f.type)};`);
   for (const e of shape.entities) {
     out.push(`export type ${fieldsType(e.name)} = {`, ...fieldLines(e.fields), '};', `export type ${pascalCase(e.name)} = ${fieldsType(e.name)} & { readonly id: number };`, '');
@@ -84,12 +140,13 @@ export function logicFile(operation: Operation, rules: readonly SpecRule[], body
 
 /**
  * `src/logic/<function>.ts`: a fixed signature around the model's function body. The functions it
- * uses are imported from their own modules, so the body calls them by name.
+ * uses are imported from their own modules, so the body calls them by name. When the signature names
+ * anything from the types module, the file imports that module whole, as `T`: the body may then use
+ * any of its types and helpers, and no import is ever unused.
  */
 export function functionFile(fn: Fn, rules: readonly SpecRule[], body: string): string {
-  const types = typeImports([...fn.params.map((p) => p.type), fn.output]);
   const imports = [
-    ...(types.length === 0 ? [] : [`import type { ${types.join(', ')} } from '../types/index.ts';`]),
+    ...(usesTypesModule(fn) ? [`import * as T from '../types/index.ts';`] : []),
     ...fn.uses.map((used) => `import { ${used} } from './${kebabCase(used)}.ts';`),
   ];
   return [

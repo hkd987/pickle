@@ -2,7 +2,9 @@ import type { AppKind } from './config.ts';
 import type { Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
 import { outputFields, restate, signatureFields } from './ruletree.ts';
 import { callables } from './shape.ts';
-import { functionSignature, inputType, outputType, tsType, typeImports } from './templates/common.ts';
+import { functionView, signatureTypes } from './declared.ts';
+import { typesFile } from './templates/code.ts';
+import { functionSignature, inputType, outputType, tsType, typeImports, usesTypesModule } from './templates/common.ts';
 
 /** One request to the model: fixed instructions and the task. */
 export interface Prompt {
@@ -17,14 +19,22 @@ export interface Repair {
 }
 
 function typeWords(shape: Shape, type: ValueType): string {
-  if (type.kind === 'machine') {
-    const m = shape.machines.find((x) => x.name === type.machine);
-    return `${type.machine}: one of ${(m?.states ?? []).map((s) => `'${s}'`).join(' | ')}`;
+  switch (type.kind) {
+    case 'machine': {
+      const m = shape.machines.find((x) => x.name === type.machine);
+      return `${type.machine}: one of ${(m?.states ?? []).map((s) => `'${s}'`).join(' | ')}`;
+    }
+    case 'list':
+      return `list of ${typeWords(shape, type.of)}`;
+    case 'json':
+      return 'any JSON value';
+    case 'named':
+      return type.name;
+    case 'result':
+      return `result<${typeWords(shape, type.value)}, ${typeWords(shape, type.error)}>`;
+    case 'scalar':
+      return type.scalar;
   }
-  if (type.kind === 'list') {
-    return `list of ${typeWords(shape, type.of)}`;
-  }
-  return type.scalar;
 }
 
 function callableLabel(c: Callable): string {
@@ -148,10 +158,28 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
     ...scenarioLines(rule, '     '),
   ]);
   const signature = isFunction ? functionSignature(o) : `${o.name}(input: ${inputType(o)}): ${outputType(o)}`;
-  const types = isFunction ? typeImports([...o.params.map((p) => p.type), o.output]) : ['(all)'];
+  const withModule = isFunction && usesTypesModule(o);
+  const used = isFunction ? typeImports(signatureTypes(task.shape, o)) : [];
+  const typesSection = !isFunction
+    ? ['These types are already defined in the types module (do not redeclare or import anything):', '```ts', task.types.trim(), '```', '']
+    : withModule
+      ? [
+          "The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> for each of its types and helpers, and import nothing else. It holds:",
+          '```ts',
+          typesFile(functionView(task.shape, o)).trim(),
+          '```',
+          '',
+        ]
+      : [];
   const result = isFunction
-    ? `- Return a value of type ${tsType(o.output)}.`
+    ? `- Return a value of type ${tsType(o.output, withModule ? 'T.' : '')}.`
     : `- Return an object literal with exactly these fields: ${outputFields(task.shape, o).map((f) => f.name).join(', ')}.`;
+  const helpersFor = [
+    ...(used.includes('Json')
+      ? ["- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof."]
+      : []),
+    ...(used.includes('Result') ? ['- Build results with T.ok(value) and T.err(error).'] : []),
+  ];
   return {
     system: [
       'You write the body of one TypeScript function that implements business rules exactly.',
@@ -167,9 +195,7 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
       '}',
       '```',
       '',
-      ...(types.length === 0
-        ? []
-        : ['These types are already defined in the types module (do not redeclare or import anything):', '```ts', task.types.trim(), '```', '']),
+      ...typesSection,
       ...helperLines(task),
       'The rules the function must satisfy, every one:',
       ...rules,
@@ -177,6 +203,7 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
       'Requirements:',
       '- Money is a whole number of cents (50.00 is 5000). Money and int results must be whole numbers: round exactly as the rules say, with Math.floor, Math.ceil or Math.round.',
       result,
+      ...helpersFor,
       '- Handle every input the types allow, and never throw.',
       '- No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.',
       '- No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.',

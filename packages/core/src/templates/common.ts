@@ -51,27 +51,39 @@ export function transitionsConst(machine: string): string {
   return `${snakeCase(machine).toUpperCase()}_TRANSITIONS`;
 }
 
-export function tsType(type: ValueType): string {
-  if (type.kind === 'machine') {
-    return machineType(type.machine);
-  }
-  if (type.kind === 'list') {
-    const of = tsType(type.of);
-    return `readonly ${of.startsWith('readonly ') ? `(${of})` : of}[]`;
-  }
-  switch (type.scalar) {
-    case 'money':
-      return 'Money';
-    case 'int':
-      return 'number';
-    case 'text':
-      return 'string';
-    case 'bool':
-      return 'boolean';
+/**
+ * A type in TypeScript. Names from the types module get the prefix `ns`: a library's function files
+ * reach the types module as one namespace, `T.`, so they never import a name they do not use.
+ */
+export function tsType(type: ValueType, ns = ''): string {
+  switch (type.kind) {
+    case 'machine':
+      return `${ns}${machineType(type.machine)}`;
+    case 'list': {
+      const of = tsType(type.of, ns);
+      return `readonly ${of.startsWith('readonly ') ? `(${of})` : of}[]`;
+    }
+    case 'json':
+      return `${ns}Json`;
+    case 'named':
+      return `${ns}${type.name}`;
+    case 'result':
+      return `${ns}Result<${tsType(type.value, ns)}, ${tsType(type.error, ns)}>`;
+    case 'scalar':
+      switch (type.scalar) {
+        case 'money':
+          return `${ns}Money`;
+        case 'int':
+          return 'number';
+        case 'text':
+          return 'string';
+        case 'bool':
+          return 'boolean';
+      }
   }
 }
 
-/** The names a type needs from the types module: `Money` and machine types. */
+/** The names a type needs from the types module: `Money`, machine and declared types, `Json` and `Result`. */
 export function typeImports(types: readonly ValueType[]): readonly string[] {
   const names = (type: ValueType): readonly string[] => {
     switch (type.kind) {
@@ -79,6 +91,12 @@ export function typeImports(types: readonly ValueType[]): readonly string[] {
         return [machineType(type.machine)];
       case 'list':
         return names(type.of);
+      case 'json':
+        return ['Json'];
+      case 'named':
+        return [type.name];
+      case 'result':
+        return ['Result', ...names(type.value), ...names(type.error)];
       case 'scalar':
         return type.scalar === 'money' ? ['Money'] : [];
     }
@@ -86,9 +104,20 @@ export function typeImports(types: readonly ValueType[]): readonly string[] {
   return [...new Set(types.flatMap(names))].sort();
 }
 
-/** A function's signature without `export function`: `camelCase(name: string): string`. */
+/** The types in a function's signature. */
+export function signatureOf(fn: Fn): readonly ValueType[] {
+  return [...fn.params.map((p) => p.type), fn.output];
+}
+
+/** Whether a library function's file reaches the types module, as `T`: its signature names something from it. */
+export function usesTypesModule(fn: Fn): boolean {
+  return typeImports(signatureOf(fn)).length > 0;
+}
+
+/** A function's signature without `export function`: `camelCase(name: string): string`, with `T.` names where the file uses them. */
 export function functionSignature(fn: Fn): string {
-  return `${fn.name}(${fn.params.map((p) => `${p.name}: ${tsType(p.type)}`).join(', ')}): ${tsType(fn.output)}`;
+  const ns = usesTypesModule(fn) ? 'T.' : '';
+  return `${fn.name}(${fn.params.map((p) => `${p.name}: ${tsType(p.type, ns)}`).join(', ')}): ${tsType(fn.output, ns)}`;
 }
 
 /** The type of a function's arguments as one object, for checks: `{ readonly name: string }`. */
@@ -101,9 +130,14 @@ export function spreadCall(fn: Fn, from: string): string {
   return `${fn.name}(${fn.params.map((p) => `${from}.${p.name}`).join(', ')})`;
 }
 
-/** Whether a library needs a types module: it has machines, or a signature uses money. */
+/** Every type a library's signatures and declared types use. */
+export function libraryTypes(shape: Shape): readonly ValueType[] {
+  return [...shape.functions.flatMap(signatureOf), ...shape.types.flatMap((t) => (t.kind === 'record' ? t.fields.map((f) => f.type) : []))];
+}
+
+/** Whether a library needs a types module: it has machines or declared types, or a signature uses money, json or results. */
 export function needsTypes(shape: Shape): boolean {
-  return shape.machines.length > 0 || typeImports(shape.functions.flatMap((f) => [...f.params.map((p) => p.type), f.output])).length > 0;
+  return shape.machines.length > 0 || shape.types.length > 0 || typeImports(libraryTypes(shape)).length > 0;
 }
 
 export function fieldsType(entity: string): string {

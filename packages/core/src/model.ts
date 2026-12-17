@@ -27,10 +27,34 @@ export type FieldType =
   | { readonly kind: 'machine'; readonly machine: string };
 
 /**
- * The type of a function's parameter or result: a field type, or a list of values. Entities and
+ * The type of a function's parameter or result, or of a field of a declared type. Entities and
  * operations use field types only, because they are stored and sent as flat records.
+ * - `list`: a list of values, written `text[]`.
+ * - `json`: any JSON value.
+ * - `named`: a record or enum declared under `types`.
+ * - `result`: a value or the reason there is none, written `result<value, error>`.
  */
-export type ValueType = FieldType | { readonly kind: 'list'; readonly of: ValueType };
+export type ValueType =
+  | FieldType
+  | { readonly kind: 'list'; readonly of: ValueType }
+  | { readonly kind: 'json' }
+  | { readonly kind: 'named'; readonly name: string }
+  | { readonly kind: 'result'; readonly value: ValueType; readonly error: ValueType };
+
+export interface RecordField {
+  readonly name: string;
+  readonly type: ValueType;
+  /** Written `name?` in the shape file: the field may be left out. */
+  readonly optional: boolean;
+}
+
+/**
+ * A type declared under `types` in the shape file: a record of named fields, or an enum of text
+ * values. A declared type may use other declared types, but never itself.
+ */
+export type TypeDecl =
+  | { readonly kind: 'record'; readonly name: string; readonly fields: readonly RecordField[] }
+  | { readonly kind: 'enum'; readonly name: string; readonly values: readonly string[] };
 
 export interface Field {
   readonly name: string;
@@ -106,6 +130,8 @@ export interface Shape {
   readonly machines: readonly Machine[];
   readonly operations: readonly Operation[];
   readonly functions: readonly Fn[];
+  /** Records and enums that functions use; a library's only. */
+  readonly types: readonly TypeDecl[];
 }
 
 // ---------------------------------------------------------------------------------------------
