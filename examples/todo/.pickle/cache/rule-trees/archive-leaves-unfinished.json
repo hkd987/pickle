@@ -1,0 +1,11 @@
+{
+  "key": "8eefea881ada4a342d4929aa65d5c53967137939981f02b31f305b4aa9c87653",
+  "restated": "For any call to archive, the rule's scenarios must pass.",
+  "rule": "archive-leaves-unfinished",
+  "text": "Archiving an open todo or an archived todo leaves it as it was",
+  "tree": {
+    "assumes": [],
+    "operation": "archive",
+    "rule": "archive-leaves-unfinished"
+  }
+}

@@ -12,19 +12,19 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
   const words = (name: string): string =>
     name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
 
-  const result: T.SignatureField[] = [];
+  const out: T.SignatureField[] = [];
 
   switch (callable.kind) {
     case 'function': {
       for (const p of callable.params) {
-        result.push({
+        out.push({
           path: 'input.' + p.name,
           type: p.type,
           side: 'input',
           words: 'the ' + words(p.name),
         });
       }
-      result.push({
+      out.push({
         path: 'output',
         type: callable.output,
         side: 'output',
@@ -33,22 +33,16 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
       break;
     }
     case 'operation': {
-      let entity: T.Entity | undefined = undefined;
-      if (callable.on !== undefined) {
-        const target = callable.on;
-        for (const e of shape.entities) {
-          if (e.name === target) {
-            entity = e;
-            break;
-          }
-        }
-      }
+      const entity =
+        callable.on === undefined
+          ? undefined
+          : shape.entities.find((e) => e.name === callable.on);
       if (entity !== undefined) {
         const entityWords = words(entity.name);
-        const prefix = camelCase(entityWords);
+        const key = camelCase(entityWords);
         for (const f of entity.fields) {
-          result.push({
-            path: 'input.' + prefix + '.' + f.name,
+          out.push({
+            path: 'input.' + key + '.' + f.name,
             type: f.type,
             side: 'input',
             words: 'the ' + entityWords + "'s " + words(f.name) + ' before',
@@ -56,7 +50,7 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
         }
       }
       for (const f of callable.input) {
-        result.push({
+        out.push({
           path: 'input.' + f.name,
           type: f.type,
           side: 'input',
@@ -64,26 +58,20 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
         });
       }
       if (entity !== undefined) {
-        for (const change of callable.changes) {
-          let found: T.Field | undefined = undefined;
-          for (const f of entity.fields) {
-            if (f.name === change) {
-              found = f;
-              break;
-            }
-          }
-          if (found !== undefined) {
-            result.push({
-              path: 'output.' + found.name,
-              type: found.type,
+        for (const c of callable.changes) {
+          const f = entity.fields.find((x) => x.name === c);
+          if (f !== undefined) {
+            out.push({
+              path: 'output.' + f.name,
+              type: f.type,
               side: 'output',
-              words: 'the ' + words(found.name) + ' after',
+              words: 'the ' + words(f.name) + ' after',
             });
           }
         }
       }
       for (const f of callable.output) {
-        result.push({
+        out.push({
           path: 'output.' + f.name,
           type: f.type,
           side: 'output',
@@ -94,6 +82,6 @@ export function signatureFields(shape: T.Shape, callable: T.Callable): readonly 
     }
   }
 
-  return result;
+  return out;
   // --- end of body ---
 }

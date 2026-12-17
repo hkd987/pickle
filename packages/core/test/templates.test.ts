@@ -52,6 +52,7 @@ describe('generateApp', () => {
       'features/discounts.feature',
       'src/http/cart.ts',
       'src/http/codec.ts',
+      'src/http/jobs.ts',
       'src/http/operations.ts',
       'src/http/routes.ts',
       'src/logic/apply-coupon.ts',

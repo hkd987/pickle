@@ -1,6 +1,6 @@
 {
-  "body": "for (const t of shape.types) {\n  if (t.name === name) {\n    return \"{ kind: 'ref', name: \" + quote(name) + \" }\";\n  }\n}\nreturn \"{ kind: 'json' }\";",
-  "key": "e5e936becbfcdc15b67ca505861a3f934db37ee533bcd1d3d9e456e7ab7ac35c",
+  "body": "const declared = shape.types.some((t) => t.name === name);\nif (declared) {\n  return \"{ kind: 'ref', name: \" + quote(name) + \" }\";\n}\nreturn \"{ kind: 'json' }\";",
+  "key": "5ac8dad67b85c9816de06a363205255a4bc9aff6bac35d5a7a5abe6e7799e8cb",
   "operation": "namedSpec",
   "rules": [
     "named-spec"

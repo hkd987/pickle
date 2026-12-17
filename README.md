@@ -28,7 +28,9 @@ curl -X POST localhost:8080/operations/greet -H 'content-type: application/json'
 
 `examples/hello` is the smallest service: one operation that needs no sign-in, and one rule.
 `examples/pilot` adds an entity, a state machine, money and a proved rule. `examples/todo` is a
-todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set.
+todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set, with two cron jobs
+and a queue job. Its four feature files share one shape file, and
+[its README](examples/todo/README.md) shows how they connect.
 
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.
@@ -63,10 +65,23 @@ codes are pickle's own.
 
 ```
 pickle.json        name, kind (service or library), features, shape file, subject words, build settings
-shape.yaml         a service's entities, state machines and operations, or a library's functions
+shape.yaml         a service's entities, state machines, operations and jobs, or a library's functions
 features/*.feature rules and scenarios: what must be true
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
+```
+
+A service's jobs run an operation without a caller: on a cron schedule in UTC, or each time a
+record's machine field enters a state. `serve` runs them, keeping their state in the database, so
+several copies of a service share the work. [ADR 0007](docs/adr/0007-jobs-and-queues.md) says how.
+
+```yaml
+jobs:
+  countTodos:
+    each: Todo            # the records it reads
+    schedule: "* * * * *" # or enters: { status: done }
+    into: Digest          # optional: the record it makes; without it, it changes the records read
+    run: tally            # the operation it runs
 ```
 
 A library declares functions in its shape file. Each function lists its parameters in order and its
@@ -156,8 +171,8 @@ Passing the gates doesn't prove an app does what was meant, so each example also
 hand-written acceptance test that drives its release build as a client would:
 [docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
 
-Design decisions are recorded in [docs/adr](docs/adr). Two are proposals, not yet built:
-[who may call what](docs/adr/0005-authorization.md) and
+Design decisions are recorded in [docs/adr](docs/adr). [Jobs and queues](docs/adr/0007-jobs-and-queues.md)
+is built. Two are proposals, not yet built: [who may call what](docs/adr/0005-authorization.md) and
 [SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).
 
 ## Done means pickle builds pickle

@@ -346,6 +346,7 @@ Feature: App assembly
         | features/reports.feature                     | template |
         | src/http/cart.ts                             | template |
         | src/http/codec.ts                            | template |
+        | src/http/jobs.ts                             | template |
         | src/http/line-item.ts                        | template |
         | src/http/operations.ts                       | template |
         | src/http/routes.ts                           | template |

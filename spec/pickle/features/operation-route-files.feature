@@ -202,7 +202,7 @@ Feature: Operation route files
         """
 
   @id:routes-file
-  Rule: The routes module is the header of a file generated from "the shape file"; "import type { Command, Ports, Route } from '@pickle/runtime';"; for each entity, "import { ", its parameter name, "Routes } from './", its name in kebab case, ".ts';"; "import { operationCommands, operationRoutes } from './operations.ts';"; an empty line; "export function routes(ports: Ports): readonly Route[] {"; "  return [", for each entity "...", its parameter name and "Routes(ports)", then "...operationRoutes(ports)", all separated by ", ", and "];"; "}"; an empty line; "export function commands(ports: Ports): readonly Command[] {"; "  return operationCommands(ports);"; "}"; and an empty line; all joined by line breaks
+  Rule: The routes module is the header of a file generated from "the shape file"; "import type { Command, Ports, Route } from '@pickle/runtime';"; for each entity, "import { ", its parameter name, "Routes } from './", its name in kebab case, ".ts';"; "import { operationCommands, operationRoutes } from './operations.ts';"; "export { jobs } from './jobs.ts';"; an empty line; "export function routes(ports: Ports): readonly Route[] {"; "  return [", for each entity "...", its parameter name and "Routes(ports)", then "...operationRoutes(ports)", all separated by ", ", and "];"; "}"; an empty line; "export function commands(ports: Ports): readonly Command[] {"; "  return operationCommands(ports);"; "}"; and an empty line; all joined by line breaks
 
     Scenario: the routes module of a shape with entities
       When the routes module is written
@@ -215,6 +215,7 @@ Feature: Operation route files
         import { boxRoutes } from './box.ts';
         import { lineItemRoutes } from './line-item.ts';
         import { operationCommands, operationRoutes } from './operations.ts';
+        export { jobs } from './jobs.ts';
 
         export function routes(ports: Ports): readonly Route[] {
           return [...cartRoutes(ports), ...boxRoutes(ports), ...lineItemRoutes(ports), ...operationRoutes(ports)];
@@ -247,6 +248,7 @@ Feature: Operation route files
 
         import type { Command, Ports, Route } from '@pickle/runtime';
         import { operationCommands, operationRoutes } from './operations.ts';
+        export { jobs } from './jobs.ts';
 
         export function routes(ports: Ports): readonly Route[] {
           return [...operationRoutes(ports)];

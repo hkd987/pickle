@@ -1,0 +1,11 @@
+{
+  "key": "3ef3128416a0a6c441785fd276357777b7f5363167987864aa06cb5bf1596c68",
+  "restated": "For any call to read schedule, the rule's scenarios must pass.",
+  "rule": "schedule-read",
+  "text": "A schedule's problems come in this order: that of its number of fields, then each field's, in the order second, minute, hour, day, month and weekday, then that no date matches, which is checked only when its fields have no problems; a schedule with a problem gives none; otherwise the schedule has its text as given and the values of each of its fields",
+  "tree": {
+    "assumes": [],
+    "operation": "readSchedule",
+    "rule": "schedule-read"
+  }
+}

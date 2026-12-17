@@ -1,0 +1,11 @@
+{
+  "key": "dffaace07cdcdd4474514d16987b9e9e8c9bc18a446d9d2779fc9e963879e214",
+  "restated": "For any call to announce, the rule's scenarios must pass.",
+  "rule": "notice-shortens-titles",
+  "text": "A notice announcing a title uses at most the title's first 100 characters, counting each Unicode code point as one character",
+  "tree": {
+    "assumes": [],
+    "operation": "announce",
+    "rule": "notice-shortens-titles"
+  }
+}

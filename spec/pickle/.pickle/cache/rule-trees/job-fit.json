@@ -1,0 +1,11 @@
+{
+  "key": "742911157d4c2aa7e33adcfc4268e62ca8334e2269cc606f98728d469f34ee5b",
+  "restated": "For any call to read job, the rule's scenarios must pass.",
+  "rule": "job-fit",
+  "text": "When a job is not refused for its each, its trigger, its run or its into, the operation it runs must fit it, and each way it does not is a job-mismatch problem, in this order; without into, the operation must act on the entity each names, or the message is where the job is, \" runs \", the operation's name, \", which does not act on \", that entity, '; without \"into\", a job runs an operation on the records it reads.', and it must take no input, or the message is where the job is, \" runs \", the operation's name, \", which takes input; an operation run on the records a job reads takes none.\"; with into, the operation must act on the entity into names, or the message is where the job is, \" runs \", the operation's name, \", which does not act on \", that entity, '; with \"into\", a job runs an operation on the record it makes.', and each of its input fields, in order, must have the name and the type of a field of the entity each names, or the message is where the job is, \" runs \", the operation's name, ', whose input \"', the input field's name, '\" is not a field of ', the entity each names, \" with the same type.\"; a job whose operation does not fit is still declared",
+  "tree": {
+    "assumes": [],
+    "operation": "readJob",
+    "rule": "job-fit"
+  }
+}

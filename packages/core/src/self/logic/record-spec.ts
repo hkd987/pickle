@@ -15,21 +15,21 @@ export function recordSpec(fields: readonly T.RecordField[], shape: T.Shape, tag
   for (const field of fields) {
     entries.push(field.name + ": " + valueSpec(field.type, shape, {}));
   }
+  let out = "{ kind: 'object', fields: {";
+  if (entries.length > 0) {
+    out += " " + entries.join(", ") + " ";
+  }
+  out += "}";
   const optionalNames: string[] = [];
   for (const field of fields) {
     if (field.optional) {
       optionalNames.push(quote(field.name));
     }
   }
-  let result = "{ kind: 'object', fields: {";
-  if (entries.length > 0) {
-    result += " " + entries.join(", ") + " ";
-  }
-  result += "}";
   if (optionalNames.length > 0) {
-    result += ", optional: [" + optionalNames.join(", ") + "]";
+    out += ", optional: [" + optionalNames.join(", ") + "]";
   }
-  result += " }";
-  return result;
+  out += " }";
+  return out;
   // --- end of body ---
 }

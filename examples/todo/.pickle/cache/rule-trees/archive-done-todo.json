@@ -1,0 +1,11 @@
+{
+  "key": "ce997036cba7e4c92611f6de717b244378a87b1702379afd284f8b1a9e7c1f24",
+  "restated": "For any call to archive, the rule's scenarios must pass.",
+  "rule": "archive-done-todo",
+  "text": "Archiving a done todo makes it archived, and keeps its title",
+  "tree": {
+    "assumes": [],
+    "operation": "archive",
+    "rule": "archive-done-todo"
+  }
+}

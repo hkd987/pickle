@@ -1,0 +1,11 @@
+{
+  "key": "819bc0aff7ca40b650e43d197e05ac501c7b956f914437ae8e8d8e17c43226ed",
+  "restated": "For any call to announce, the rule's scenarios must pass.",
+  "rule": "notice-says-done",
+  "text": "A notice announcing a todo's title says \"Done: \" followed by the title",
+  "tree": {
+    "assumes": [],
+    "operation": "announce",
+    "rule": "notice-says-done"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "ee5af850da4519f3bb928692ece386ac796b009e0cf35254da93bc916111fa8c",
+  "restated": "For any call to job code, the rule's scenarios must pass.",
+  "rule": "job-work-on-records",
+  "text": "The work of a job without into is these lines: \"const problems: string[] = [];\"; \"const result = { records: 0, changed: 0 };\"; \"for await (const row of rows) {\"; \" result.records += 1;\"; then, each after two spaces, the lines that read its record, its checked call, and the transition checks of its operation against P; then \" if (\", for each of its operation's changes, \"output.\", the change, \" === \", P, \".\", the change, separated by \" && \", or true when it changes none, \") {\"; \" continue;\"; \" }\"; \" const updated: \", the entity's name in Pascal case, \" = { ...\", P, then, for each change, \", \", the change, \": output.\" and the change, and \" };\"; \" await tx.update(\", the entity's table name quoted, \", \", P, \".id, \", P, \"Row(updated));\"; \" result.changed += 1;\"; \"}\"; and \"return result;\"; where P is the parameter name of the entity the job reads",
+  "tree": {
+    "assumes": [],
+    "operation": "jobCode",
+    "rule": "job-work-on-records"
+  }
+}

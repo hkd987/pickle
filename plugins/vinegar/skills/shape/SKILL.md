@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Write or fix the shape file (shape.yaml) of a pickle project, which declares a service's entities, state machines and operations, or a library's functions and types. Use when a pickle project needs new data, a new operation or function, a state machine, or declared types, or when pickle check reports a problem in the shape file.
+description: Write or fix the shape file (shape.yaml) of a pickle project, which declares a service's entities, state machines, operations and jobs, or a library's functions and types. Use when a pickle project needs new data, a new operation or function, a state machine, a scheduled or triggered job, or declared types, or when pickle check reports a problem in the shape file.
 ---
 
 # Writing a pickle shape file
@@ -71,6 +71,85 @@ From this shape, pickle writes these routes: `POST /carts`, `GET /carts`, `GET /
 `POST /carts/:id/status` to move a machine field, `POST /carts/:id/apply-coupon`, and
 `POST /operations/split-bill`. After a build, `.pickle/build/app/contract.md` describes every route,
 body and reply.
+
+## Jobs
+
+A job runs an operation without a caller: on a schedule, or each time a record enters a state.
+
+```yaml shape
+entities:
+  Todo:
+    title: text
+    status: TodoStatus
+  Digest:
+    open: int
+    done: int
+  Notice:
+    message: text
+
+machines:
+  TodoStatus:
+    states: [open, done, archived]
+    transitions:
+      - open -> done
+      - done -> archived
+
+operations:
+  archive:
+    on: Todo
+    changes: [status]
+  tally:
+    on: Digest
+    input:
+      status: TodoStatus
+    changes: [open, done]
+  announce:
+    on: Notice
+    input:
+      title: text
+    changes: [message]
+
+jobs:
+  archiveFinished:
+    each: Todo
+    schedule: "0 3 * * *"
+    run: archive
+  countTodos:
+    each: Todo
+    schedule: "*/5 * * * *"
+    into: Digest
+    run: tally
+  announceDone:
+    each: Todo
+    enters:
+      status: done
+    into: Notice
+    run: announce
+```
+
+- **Jobs** are named in camelCase, and a job may not share a name with an operation.
+- `each` names the entity whose records the job reads.
+- **When it runs** is either `schedule` or `enters`:
+  - `schedule` is a cron line in UTC. It has five fields (minute, hour, day, month, weekday) or
+    six, with seconds first. A field is `*`, numbers, ranges `a-b` and steps `*/n` or `a-b/n`,
+    separated by commas, with no names. When both day and weekday are restricted, a date that
+    matches either one runs.
+  - `enters` maps a machine field to a state. The job runs once for each record whose field moves
+    into that state, wherever the move is made. A record made in that state does not count.
+- `run` names the operation the job runs.
+  - **Without `into`**, the operation acts on the `each` entity and takes no input. The job runs it
+    on every record it reads, and saves each record it changes. Each change of a machine field must
+    be a transition the machine allows.
+  - **With `into`**, the operation acts on the `into` entity. Each of its input fields must have
+    the name and type of a field of the `each` entity, and is read from the record. A new record
+    of the `into` entity starts with its first values, and the operation runs on it once for each
+    record read. That record is stored if the operation ran at least once.
+- A record outside an operation's `Assumes:` lines is skipped. A run that breaks a check, makes a
+  move the machine refuses, or reads a stored record it can't decode fails whole, and none of its
+  changes are kept.
+- `serve` runs the jobs, and `run <job>` runs a scheduled job once, now. Two copies of a service on
+  one database run each scheduled time once between them. A job on `enters` retries a record that
+  fails up to five times, then keeps it as failed.
 
 ## A library
 

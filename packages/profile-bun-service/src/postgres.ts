@@ -1,6 +1,6 @@
 import { SQL } from 'bun';
 import type { EntityStore, EntityStoreTx, Row, RowValue, TableSpec } from '@pickle/runtime';
-import { columnDefault, name, serialQueue, toRow } from './sql.ts';
+import { columnDefault, name, serialQueue, serialized, toRow } from './sql.ts';
 
 /** What one statement gives back: its rows, and how many rows it touched. */
 interface Outcome {
@@ -37,9 +37,19 @@ function operations(query: Query): EntityStoreTx {
       const [row] = rows.map(toRow);
       return row;
     },
-    async list(table: string, limit: number): Promise<readonly Row[]> {
-      const { rows } = await query(`SELECT * FROM ${name(table)} ORDER BY id LIMIT $1`, [limit]);
+    async list(table: string, limit: number, after = 0): Promise<readonly Row[]> {
+      const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id > $1 ORDER BY id LIMIT $2`, [after, limit]);
       return rows.map(toRow);
+    },
+    async find(table: string, where: Row, limit: number): Promise<readonly Row[]> {
+      const keys = Object.keys(where);
+      const filter = keys.length === 0 ? '' : ` WHERE ${keys.map((k, i) => `${name(k)} IS NOT DISTINCT FROM $${String(i + 1)}`).join(' AND ')}`;
+      const { rows } = await query(`SELECT * FROM ${name(table)}${filter} ORDER BY id LIMIT $${String(keys.length + 1)}`, [...keys.map((k) => where[k] ?? null), limit]);
+      return rows.map(toRow);
+    },
+    async remove(table: string, id: number): Promise<boolean> {
+      const { count } = await query(`DELETE FROM ${name(table)} WHERE id = $1`, [id]);
+      return count > 0;
     },
     async update(table: string, id: number, values: Row): Promise<boolean> {
       const keys = Object.keys(values).filter((k) => k !== 'id');
@@ -69,10 +79,7 @@ export function postgresStore(url: string): EntityStore {
   const direct = operations(queryOn(sql));
   const serial = serialQueue();
   return {
-    insert: (table, values) => serial(() => direct.insert(table, values)),
-    get: (table, id) => serial(() => direct.get(table, id)),
-    list: (table, limit) => serial(() => direct.list(table, limit)),
-    update: (table, id, values) => serial(() => direct.update(table, id, values)),
+    ...serialized(direct, serial),
     migrate(tables: readonly TableSpec[]): Promise<void> {
       return serial(() =>
         sql.begin(async (tx) => {

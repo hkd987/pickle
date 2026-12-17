@@ -1,9 +1,30 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
 import { shapeOf, specOf } from './fixtures.ts';
-import { bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
+import { bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, jobsFile, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords, wordsIn } from '../src/index.ts';
 
 describe('regressions', () => {
+  // Names were found as whole words anywhere in generated code, messages included. An operation
+  // that changes a machine field has the check message 'status is not a TodoStatus state', so the
+  // codec imported TodoStatus, which nothing used, and examples/todo failed its type check.
+  test('a name only in a message or a comment is not imported', () => {
+    const shape = shapeOf({
+      entities: { Todo: { title: 'text', status: 'TodoStatus' }, Digest: { count: 'int' } },
+      machines: { TodoStatus: { states: ['open', 'done', 'archived'], transitions: ['open -> done', 'done -> archived'] } },
+      operations: { archive: { on: 'Todo', changes: ['status'] }, tally: { on: 'Digest', input: { title: 'text' }, changes: ['count'] } },
+      jobs: { countTodos: { each: 'Todo', schedule: '* * * * *', into: 'Digest', run: 'tally' } },
+    });
+    const codec = codecFile(shape, []);
+    expect(codec).toContain("'status is not a TodoStatus state'");
+    expect(codec.split('\n').filter((line) => line.startsWith('import type') && line.includes('../types/index.ts'))).toEqual([
+      "import type { Todo, TodoFields, Digest, DigestFields, ArchiveInput, ArchiveOutput, ArchiveRequest, TallyInput, TallyOutput, TallyRequest } from '../types/index.ts';",
+    ]);
+    const jobs = jobsFile(shape);
+    expect(jobs).toContain("summary: 'Makes a Digest by running tally for every Todo.',");
+    expect(jobs).toContain("import type { DigestFields, TallyInput } from '../types/index.ts';");
+    expect(wordsIn(['Todo', 'Money', 'rowId'], "/* a Todo's row */ const id = rowId(row); const m = 'Money';")).toEqual(['rowId']);
+  });
+
   // The codec of a service with no entities used to import Row, which only entities use, so the
   // build's type check failed on examples/hello with "'Row' is declared but never used".
   test('the codec of a service with no entities imports no Row', () => {

@@ -1,0 +1,11 @@
+{
+  "key": "f8517a91ab7728870701eacd01068423f68ab8effff364c8bb063878d7e847c1",
+  "restated": "For any call to read job, the rule's scenarios must pass.",
+  "rule": "job-problems",
+  "text": "A job's problems come in this order: its name's, its keys', its each's, its trigger's, its run's, its into's, and its fit's; when its each has a problem, nothing else about it is checked; the job is declared, whatever its problems, unless it is refused; it has its name, its each, its trigger, its into when it has one, and its run",
+  "tree": {
+    "assumes": [],
+    "operation": "readJob",
+    "rule": "job-problems"
+  }
+}

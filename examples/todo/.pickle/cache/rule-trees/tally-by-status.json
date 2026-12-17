@@ -1,0 +1,27 @@
+{
+  "key": "2de96cccf00d5c4b8d3a547451541c2246407d69af7b43ce23121e01b5c7c011",
+  "restated": "For any call to tally where the digest's open before is at least 0 and at most 999999999999998, and the digest's done before is at least 0 and at most 999999999999998, and the digest's archived before is at least 0 and at most 999999999999998, the rule's scenarios must pass.",
+  "rule": "tally-by-status",
+  "text": "A digest tallies a todo by adding one to its count for the todo's status, and leaves its other two counts as they were",
+  "tree": {
+    "assumes": [
+      {
+        "max": 999999999999998,
+        "min": 0,
+        "on": "input.digest.open"
+      },
+      {
+        "max": 999999999999998,
+        "min": 0,
+        "on": "input.digest.done"
+      },
+      {
+        "max": 999999999999998,
+        "min": 0,
+        "on": "input.digest.archived"
+      }
+    ],
+    "operation": "tally",
+    "rule": "tally-by-status"
+  }
+}

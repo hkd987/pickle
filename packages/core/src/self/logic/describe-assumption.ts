@@ -14,21 +14,34 @@ export function describeAssumption(assumption: T.Assumption, shape: T.Shape, cal
   for (const f of fields) {
     if (f.path === assumption.on) {
       words = f.words;
-      isMoney = f.type.kind === 'scalar' && f.type.scalar === 'money';
+      switch (f.type.kind) {
+        case 'scalar':
+          isMoney = f.type.scalar === 'money';
+          break;
+        case 'machine':
+        case 'list':
+        case 'json':
+        case 'named':
+        case 'result':
+          isMoney = false;
+          break;
+      }
       break;
     }
   }
+
   const fmt = (n: number): string => {
     if (!isMoney) {
       return String(n);
     }
-    const rounded = Math.round(n);
-    const abs = Math.abs(rounded);
-    const whole = Math.floor(abs / 100);
-    const cents = abs - whole * 100;
+    const r = Math.round(n);
+    const abs = Math.abs(r);
+    const dollars = Math.floor(abs / 100);
+    const cents = abs - dollars * 100;
     const centsText = cents < 10 ? '0' + String(cents) : String(cents);
-    return (rounded < 0 ? '-' : '') + String(whole) + '.' + centsText;
+    return (r < 0 ? '-' : '') + String(dollars) + '.' + centsText;
   };
+
   const parts: string[] = [];
   if (assumption.min !== undefined) {
     parts.push('at least ' + fmt(assumption.min));

@@ -1,6 +1,6 @@
 {
   "body": "const result: T.ValueType[] = [];\nfor (const p of fn.params) {\n  result.push(p.type);\n}\nresult.push(fn.output);\nfor (const other of shape.functions) {\n  if (fn.uses.includes(other.name)) {\n    for (const p of other.params) {\n      result.push(p.type);\n    }\n    result.push(other.output);\n  }\n}\nreturn result;",
-  "key": "9de342ef9c1e3baa20a87c329af5e6240aff3a601945604a4fd4adc2c9206790",
+  "key": "9a6a95e77a2433e87e6f399afe2601cd4d6d89d657c0388c39fd39a6fac1fef8",
   "operation": "signatureTypes",
   "rules": [
     "signature-types"

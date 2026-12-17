@@ -1,0 +1,11 @@
+{
+  "key": "da401fd63cfd39a3cf5d588706e2879d7596e52ebcff30ff130ac79bf049c1f1",
+  "restated": "For any call to read job, the rule's scenarios must pass.",
+  "rule": "job-each",
+  "text": "A job's each must be the name of an entity the shape declares, written as text; each left out is a missing-each problem with the message where the job is, ' must name the entity whose records it reads in \"each\".'; anything else is an unknown-entity problem with the message where the job is, \".each names \", the value written as JSON with no white space and its keys in the order written, and \", which is not a declared entity.\"; either way the job declares nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readJob",
+    "rule": "job-each"
+  }
+}

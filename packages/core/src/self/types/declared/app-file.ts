@@ -10,6 +10,7 @@ export type AppFile =
   | { readonly kind: 'codec' }
   | { readonly kind: 'entity-routes'; readonly entity: string }
   | { readonly kind: 'operation-routes' }
+  | { readonly kind: 'jobs' }
   | { readonly kind: 'routes' }
   | { readonly kind: 'schema' }
   | { readonly kind: 'main' }

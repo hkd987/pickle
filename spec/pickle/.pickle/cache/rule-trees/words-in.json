@@ -1,8 +1,8 @@
 {
-  "key": "d865ecefbaba8d9d908f2e1d11b57e35ae505308b21774e4e9690698eae9d0fd",
+  "key": "4218354d7d143393dace0fbc86e24bb65cecab7f3902c75fbfef46faa114428d",
   "restated": "For any call to words in, the rule's scenarios must pass.",
   "rule": "words-in",
-  "text": "The names found in a text are those of the names given that occur in it as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the text has it somewhere with no ASCII letter, digit or underscore just before or just after it",
+  "text": "The names found in a text are those of the names given that occur in its code as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the code has it somewhere with no ASCII letter, digit or underscore just before or just after it; the text's code is the text with its comments and quoted texts passed over, reading from the start: a comment runs from // to the end of its line, or from /* to the next */; a quoted text runs from a single or double quote to the next quote of the same kind, and inside it a backslash and the character after it are passed over together; a quote inside a comment, and // or /* inside a quoted text, starts nothing; anything passed over separates words, so it counts as neither a letter, nor a digit, nor an underscore",
   "tree": {
     "assumes": [],
     "operation": "wordsIn",

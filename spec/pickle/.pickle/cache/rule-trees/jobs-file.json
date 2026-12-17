@@ -1,0 +1,11 @@
+{
+  "key": "fc7f5ba1ee91d97e121a1fdde8ceace8df8a8e38057380022689b0ab30e1ea03",
+  "restated": "For any call to jobs file, the rule's scenarios must pass.",
+  "rule": "jobs-file",
+  "text": "The jobs file is the header of a file generated from \"the shape file\"; an empty line; \"import type { Job } from '@pickle/runtime';\"; \"import { \", its runtime names separated by \", \", \" } from '@pickle/runtime';\" when it uses any; for each operation that one of its jobs runs, each once, in order of their names' UTF-16 code units, \"import { \", the operation's name, \" } from '../logic/\", the name in kebab case, \".ts';\"; \"import type { \", its type names separated by \", \", \" } from '../types/index.ts';\" when it uses any; \"import { \", its machine constants separated by \", \", \" } from '../types/index.ts';\" when it uses any; \"import { \", its codec names separated by \", \", \" } from './codec.ts';\" when it uses any; an empty line; with no jobs, \"export const jobs: readonly Job[] = [];\"; otherwise \"export const jobs: readonly Job[] = [\", the code of each job, with two spaces before each of its lines, each job's last line followed by \",\", and \"];\"; and an empty line; all joined by line breaks. Its jobs are those of the shape, none when it lists none, whose code is not empty, in order. Each list of names it uses holds the candidates that are whole words of its jobs' code, a word being a run of letters, digits and underscores, each once, in order of their UTF-16 code units: its runtime names from canTransition and jobFailed; its type names from, for each job, its operation's input type, the name in Pascal case of the entity it reads, and its into entity's name in Pascal case followed by \"Fields\"; its machine constants from the transitions constant of each of the shape's machines; and its codec names from, for each job, \"decode\", the name in Pascal case of the entity it reads and \"Row\", that entity's parameter name and \"Fields\", that entity's parameter name and \"Row\", its into entity's parameter name and \"Row\", \"unmet\", its operation's name in Pascal case and \"Assumptions\", and \"broken\", its operation's name in Pascal case and \"Invariants\"",
+  "tree": {
+    "assumes": [],
+    "operation": "jobsFile",
+    "rule": "jobs-file"
+  }
+}

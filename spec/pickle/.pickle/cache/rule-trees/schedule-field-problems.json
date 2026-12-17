@@ -1,0 +1,11 @@
+{
+  "key": "21ddce615109dac9cab45689bf343662ad0cbba1193405b824031a2a04d86a8d",
+  "restated": "For any call to read schedule, the rule's scenarios must pass.",
+  "rule": "schedule-field-problems",
+  "text": "Each field has at most one problem, the first of these that applies: a part of any other form, which is the problem \"the \", the field's name, ' field \"', the field as written, '\" must be \"*\", or numbers, ranges a-b and steps */n or a-b/n, separated by commas'; a number N or an end of a range outside the field's least and most, the first such in the order written, which is the problem \"the \", the field's name, \" field allows \", its least, \" to \", its most, \", not \", N; a range whose start is greater than its end, the first such, which is the problem \"the \", the field's name, \" field has the range \", the range as written, \", which runs backwards\"; and a step S of 0, which is the problem \"the \", the field's name, \" field has a step of 0\"; a field's name is second, minute, hour, day, month or weekday",
+  "tree": {
+    "assumes": [],
+    "operation": "readSchedule",
+    "rule": "schedule-field-problems"
+  }
+}

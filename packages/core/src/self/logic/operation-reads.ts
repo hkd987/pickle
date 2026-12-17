@@ -13,30 +13,29 @@ export function operationReads(shape: T.Shape, callable: T.Callable): readonly s
   switch (callable.kind) {
     case 'operation': {
       out.push('operation:' + callable.name);
-      const named = new Set<string>();
-      const addFields = (fields: readonly T.Field[]): void => {
-        for (const f of fields) {
-          for (const m of machinesIn(f.type)) {
-            named.add(m);
-          }
-        }
-      };
+      const names: string[] = [];
       if (callable.on !== undefined) {
         out.push('entity:' + callable.on);
         const on = callable.on;
-        for (const e of shape.entities) {
-          if (e.name === on) {
-            addFields(e.fields);
+        const entity = shape.entities.find((e) => e.name === on);
+        if (entity !== undefined) {
+          for (const f of entity.fields) {
+            names.push(...machinesIn(f.type));
           }
         }
       }
-      addFields(callable.input);
-      addFields(callable.output);
+      for (const f of callable.input) {
+        names.push(...machinesIn(f.type));
+      }
+      for (const f of callable.output) {
+        names.push(...machinesIn(f.type));
+      }
+      const known = new Set(shape.machines.map((m) => m.name));
       const seen = new Set<string>();
-      for (const m of shape.machines) {
-        if (named.has(m.name) && !seen.has(m.name)) {
-          seen.add(m.name);
-          out.push('machine:' + m.name);
+      for (const n of names) {
+        if (known.has(n) && !seen.has(n)) {
+          seen.add(n);
+          out.push('machine:' + n);
         }
       }
       break;

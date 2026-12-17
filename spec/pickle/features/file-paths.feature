@@ -4,7 +4,7 @@ Feature: App file paths
   writes one.
 
   @id:file-path
-  Rule: A file's path in the app folder is, by its kind: types, "src/types/index.ts"; declared-type, "src/types/declared/", its name in kebab case and ".ts"; logic, "src/logic/", its name in kebab case and ".ts"; index, "src/index.ts"; calls, "test/calls.ts"; value-types, "test/value-types.ts"; codec, "src/http/codec.ts"; entity-routes, "src/http/", its entity in kebab case and ".ts"; operation-routes, "src/http/operations.ts"; routes, "src/http/routes.ts"; schema, "src/schema.ts"; main, "src/main.ts"; check, "test/checks/", its rule and ".check.ts"; steps, "test/steps/", its feature's slug and ".steps.ts"; feature, "features/" and its file, less one leading "features/"; contract-json, "contract.json"; contract-md, "contract.md"; tsconfig, "tsconfig.json"; and architecture, "architecture.json"
+  Rule: A file's path in the app folder is, by its kind: types, "src/types/index.ts"; declared-type, "src/types/declared/", its name in kebab case and ".ts"; logic, "src/logic/", its name in kebab case and ".ts"; index, "src/index.ts"; calls, "test/calls.ts"; value-types, "test/value-types.ts"; codec, "src/http/codec.ts"; entity-routes, "src/http/", its entity in kebab case and ".ts"; operation-routes, "src/http/operations.ts"; jobs, "src/http/jobs.ts"; routes, "src/http/routes.ts"; schema, "src/schema.ts"; main, "src/main.ts"; check, "test/checks/", its rule and ".check.ts"; steps, "test/steps/", its feature's slug and ".steps.ts"; feature, "features/" and its file, less one leading "features/"; contract-json, "contract.json"; contract-md, "contract.md"; tsconfig, "tsconfig.json"; and architecture, "architecture.json"
 
     Scenario Outline: the path of a file of a kind with nothing more to it
       When the path of the "<kind>" file is written
@@ -18,6 +18,7 @@ Feature: App file paths
         | value-types      | test/value-types.ts    |
         | codec            | src/http/codec.ts      |
         | operation-routes | src/http/operations.ts |
+        | jobs             | src/http/jobs.ts       |
         | routes           | src/http/routes.ts     |
         | schema           | src/schema.ts          |
         | main             | src/main.ts            |

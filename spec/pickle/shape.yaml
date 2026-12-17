@@ -178,10 +178,17 @@ functions:
     input: { name: text, value: json, entities: 'Entity[]', machines: 'text[]' }
     output: OperationRead
     uses: [checkName, readFields, camelCase]
+  readSchedule:
+    input: { text: text }
+    output: ScheduleRead
+  readJob:
+    input: { name: text, value: json, entities: 'Entity[]', machines: 'Machine[]', operations: 'Operation[]' }
+    output: JobRead
+    uses: [checkName, readSchedule]
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses, readJob, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -681,6 +688,20 @@ functions:
     output: text
     uses: [header, entityParam, kebabCase]
 
+  # A service's jobs (features/job-files.feature).
+  scheduleCode:
+    input: { schedule: Schedule }
+    output: text
+    uses: [quote]
+  jobCode:
+    input: { shape: Shape, job: Job }
+    output: text
+    uses: [quote, scheduleCode, tableName, entityParam, pascalCase, kebabCase, inputType, initialValue, transitionsConst]
+  jobsFile:
+    input: { shape: Shape }
+    output: text
+    uses: [header, jobCode, kebabCase, inputType, pascalCase, entityParam, transitionsConst, wordsIn]
+
   # The generated app, assembled. Where a file of the app lives.
   filePath:
     input: { file: AppFile }
@@ -705,7 +726,7 @@ functions:
   routeFiles:
     input: { shape: Shape }
     output: GeneratedFile[]
-    uses: [filePath, entityRoutesFile, operationsFile, routesFile]
+    uses: [filePath, entityRoutesFile, operationsFile, jobsFile, routesFile]
   typeFiles:
     input: { kind: AppKind, shape: Shape }
     output: GeneratedFile[]
@@ -1078,13 +1099,42 @@ types:
     union:
       operation: Operation
       function: Fn
-  # Records, enums and unions under types are a library's only.
+  # A cron schedule in UTC, read (features/schedules.feature): its text as written, and the values
+  # each field allows, in increasing order, each once; an empty list allows any value. Weekdays run
+  # from 0, Sunday, to 6.
+  Schedule:
+    text: text
+    seconds: int[]
+    minutes: int[]
+    hours: int[]
+    days: int[]
+    months: int[]
+    weekdays: int[]
+  # What starts a job: its schedule, or a record it reads moving into a state of a machine field.
+  Trigger:
+    union:
+      schedule:
+        schedule: Schedule
+      enters:
+        field: text
+        state: text
+  # Work that no request starts (features/jobs.feature): it reads the records of the entity each
+  # names and runs an operation, on each record or, with into, on a new record of another entity.
+  Job:
+    name: text
+    each: text
+    trigger: Trigger
+    into?: text
+    run: text
+  # Records, enums and unions under types are a library's only, and jobs a service's; a shape lists
+  # its jobs only when it has some.
   Shape:
     entities: Entity[]
     machines: Machine[]
     operations: Operation[]
     functions: Fn[]
     types: TypeDecl[]
+    jobs?: Job[]
 
   # How a name must be written: camel is camelCase, starting with a lowercase letter; pascal is
   # PascalCase.
@@ -1127,6 +1177,15 @@ types:
     problems: Problem[]
   OperationRead:
     operation?: Operation
+    problems: Problem[]
+  # A schedule read from its text (none when it has problems), with what was wrong, each a phrase
+  # that goes after where the schedule is; and a job read from the shape file (none when it is
+  # refused), with what was wrong.
+  ScheduleRead:
+    schedule?: Schedule
+    problems: text[]
+  JobRead:
+    job?: Job
     problems: Problem[]
   ShapeRead:
     shape?: Shape
@@ -1385,6 +1444,7 @@ types:
       entity-routes:
         entity: text
       operation-routes: {}
+      jobs: {}
       routes: {}
       schema: {}
       main: {}

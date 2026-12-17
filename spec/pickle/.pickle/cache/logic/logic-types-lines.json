@@ -1,6 +1,6 @@
 {
-  "body": "const op = task.operation;\nif (op.kind === 'operation') {\n  return [\n    'These types are already defined in the types module (do not redeclare or import anything):',\n    '```ts',\n    task.types.trim(),\n    '```',\n    '',\n  ];\n}\nif (!usesTypesModule(op)) {\n  return [];\n}\nconst view = typesText(functionView(task.shape, op)).trim();\nreturn [\n  \"The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:\",\n  '```ts',\n  view,\n  '```',\n  '',\n];",
-  "key": "46b82d0661850bc9b75019ffd4be0ac88c45dc97b0a3423794dcdd3068e2daf4",
+  "body": "const fence = '```';\nconst callable = task.operation;\nswitch (callable.kind) {\n  case 'operation':\n    return [\n      'These types are already defined in the types module (do not redeclare or import anything):',\n      fence + 'ts',\n      task.types.trim(),\n      fence,\n      '',\n    ];\n  case 'function': {\n    if (!usesTypesModule(callable)) {\n      return [];\n    }\n    const view = functionView(task.shape, callable);\n    return [\n      \"The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:\",\n      fence + 'ts',\n      typesText(view).trim(),\n      fence,\n      '',\n    ];\n  }\n}",
+  "key": "a6cd98b9feaf172140f282e06d7751d37db4a5b31d824503a4214272cefaa3b5",
   "operation": "logicTypesLines",
   "rules": [
     "logic-types-lines"

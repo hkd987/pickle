@@ -17,31 +17,43 @@ export function operationTypeLines(shape: T.Shape, operation: T.Operation): read
     "  readonly " + f.name + ": " + tsType(f.type, "") + ";";
 
   const on = operation.on;
-  const receivesTail =
-    on === undefined
-      ? ""
-      : ": the " + entityParam(on) + " as it is, and the request's fields";
-  const entityLines: readonly string[] =
-    on === undefined
-      ? []
-      : ["  readonly " + entityParam(on) + ": " + fieldsType(on) + ";"];
-  const returnsTail =
-    operation.changes.length > 0
-      ? ": the new " + operation.changes.join(", ")
-      : "";
   const inputLines = operation.input.map(fieldLine);
+
+  const receives =
+    "/** What " +
+    operation.name +
+    " receives" +
+    (on !== undefined
+      ? ": the " + entityParam(on) + " as it is, and the request's fields"
+      : "") +
+    ". */";
+
+  const entityLine: readonly string[] =
+    on !== undefined
+      ? ["  readonly " + entityParam(on) + ": " + fieldsType(on) + ";"]
+      : [];
+
+  const returns =
+    "/** What " +
+    operation.name +
+    " returns" +
+    (operation.changes.length > 0
+      ? ": the new " + operation.changes.join(", ")
+      : "") +
+    ". */";
+
   const outLines = outputFields(shape, operation).map(fieldLine);
 
   return [
-    "/** What " + operation.name + " receives" + receivesTail + ". */",
+    receives,
     "export type " + inputType(operation.name) + " = {",
-    ...entityLines,
+    ...entityLine,
     ...inputLines,
     "};",
     "export type " + requestType(operation.name) + " = {",
     ...inputLines,
     "};",
-    "/** What " + operation.name + " returns" + returnsTail + ". */",
+    returns,
     "export type " + outputType(operation.name) + " = {",
     ...outLines,
     "};",

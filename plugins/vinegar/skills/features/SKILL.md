@@ -178,6 +178,29 @@ Feature: Table rows
         """
 ```
 
+## Several feature files
+
+A project's features are every file `pickle.json` lists under `features`, read together. Nothing in
+one feature points at another: the shape file is what ties them.
+
+- **Names live in the shape.** Entities, machines, operations, functions and jobs are declared
+  there and nowhere else. A feature describes how they behave, in plain words.
+- **A rule goes to the operation or function its words name, wherever the rule is.** The file it is
+  in plays no part. Give each operation, or each concern, a file of its own so its rules sit
+  together, and open every rule with its subject. A build fails when an operation or function has
+  no rule.
+- **Each feature's steps are its own.** Two features may use the same step words, such as
+  `Given a done todo titled "File taxes"`; each gets its own step definitions. Renaming a feature
+  file writes its steps again.
+- **A job has no rules of its own.** When it runs and which records it reads are in the shape. The
+  rules of the operation it runs say what happens to one record. Say in the feature's description
+  which job runs the operation, so a reader can follow the link.
+- **Rule ids are one list for the whole project.** Two rules with one `@id:` are an error, even in
+  different files.
+
+`examples/todo` in the pickle repository has four features tied by one shape file, and its
+README shows how they connect.
+
 ## Libraries
 
 In a library, each rule is about one function, and scenarios call functions directly. A feature's

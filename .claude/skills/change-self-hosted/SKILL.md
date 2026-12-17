@@ -23,6 +23,10 @@ writes. The background is in [docs/self-hosting.md](../../../docs/self-hosting.m
    and the `read as:` line of each rule you touched. A body that special-cases one scenario's
    values, or catches a failure and returns a default, means the rule is loose: tighten the rule
    and build again. Never edit generated code.
+   A change of behaviour must reach every scenario that pins the old output, in every feature. A
+   scenario left stale makes the model work around the change: a body that filters out a file you
+   added, or strips quotes you meant it to respect. Before the build, grep `spec/pickle/features`
+   for the old output; after it, read every body that was repaired.
 5. **Differential test.** Write a throwaway script in `packages/testkit` that runs the old module
    (`packages/core/src/self`) and the new one (`spec/pickle/.pickle/build/app/src`) on thousands of
    random inputs against an oracle, and counts the outputs that changed. Every change must be one

@@ -1,6 +1,6 @@
 {
-  "body": "const all: T.GeneratedFile[] = [\n  ...typeFiles(app.kind, app.shape),\n  ...logicFiles(app),\n  ...surfaceFiles(app),\n  ...testDataFiles(app.shape),\n  ...checkFiles(app),\n  ...featureFiles(app),\n  ...projectFiles(app.kind, app.name, app.shape),\n];\nconst indexed = all.map((file, index) => ({ file, index }));\nindexed.sort((a, b) => {\n  if (a.file.path < b.file.path) return -1;\n  if (a.file.path > b.file.path) return 1;\n  return a.index - b.index;\n});\nreturn indexed.map((entry) => entry.file);",
-  "key": "5d258de48e6859ce3ddc3f0ababd8c5015a8e20d09a662286807a8cb5d7f5a90",
+  "body": "const groups: readonly (readonly T.GeneratedFile[])[] = [\n  typeFiles(app.kind, app.shape),\n  logicFiles(app),\n  surfaceFiles(app),\n  testDataFiles(app.shape),\n  checkFiles(app),\n  featureFiles(app),\n  projectFiles(app.kind, app.name, app.shape),\n];\nconst indexed: { file: T.GeneratedFile; index: number }[] = [];\nfor (const group of groups) {\n  for (const file of group) {\n    indexed.push({ file, index: indexed.length });\n  }\n}\nconst compareUnits = (a: string, b: string): number => {\n  const n = Math.min(a.length, b.length);\n  for (let i = 0; i < n; i++) {\n    const d = a.charCodeAt(i) - b.charCodeAt(i);\n    if (d !== 0) return d < 0 ? -1 : 1;\n  }\n  if (a.length === b.length) return 0;\n  return a.length < b.length ? -1 : 1;\n};\nindexed.sort((a, b) => {\n  const c = compareUnits(a.file.path, b.file.path);\n  if (c !== 0) return c;\n  return a.index - b.index;\n});\nreturn indexed.map((entry) => entry.file);",
+  "key": "72937fab8034b6e3cf3e79d5ca329658dd30475fd13482f1f427260e2b4f35d6",
   "operation": "generateApp",
   "rules": [
     "generate-app"

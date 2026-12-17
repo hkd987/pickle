@@ -25,25 +25,22 @@ export function surfaceFiles(app: T.AppInput): readonly T.GeneratedFile[] {
       ];
     }
     case 'service': {
-      const files: readonly T.GeneratedFile[] = [
-        {
-          path: filePath({ kind: 'codec' }),
-          content: codecFile(app.shape, app.trees),
-          origin: 'template',
-        },
-        ...routeFiles(app.shape),
-        {
-          path: filePath({ kind: 'schema' }),
-          content: schemaFile(app.shape),
-          origin: 'template',
-        },
-        {
-          path: filePath({ kind: 'main' }),
-          content: mainFile(app.name, app.version),
-          origin: 'template',
-        },
-      ];
-      return files;
+      const codec: T.GeneratedFile = {
+        path: filePath({ kind: 'codec' }),
+        content: codecFile(app.shape, app.trees),
+        origin: 'template',
+      };
+      const schema: T.GeneratedFile = {
+        path: filePath({ kind: 'schema' }),
+        content: schemaFile(app.shape),
+        origin: 'template',
+      };
+      const main: T.GeneratedFile = {
+        path: filePath({ kind: 'main' }),
+        content: mainFile(app.name, app.version),
+        origin: 'template',
+      };
+      return [codec, ...routeFiles(app.shape), schema, main];
     }
   }
   // --- end of body ---

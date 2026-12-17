@@ -58,7 +58,7 @@ Feature: App parts
     And no bodies, step definitions or stored examples
 
   @id:route-files
-  Rule: A service's route files are, for each entity in order, the routes file of the entity at the entity-routes path of its name; then the operations file at the operation-routes path; then the routes file at the routes path; a template writes each
+  Rule: A service's route files are, for each entity in order, the routes file of the entity at the entity-routes path of its name; then the operations file at the operation-routes path; then the jobs file at the jobs path; then the routes file at the routes path; a template writes each
 
     Scenario: the route files of a service with two entities
       Given the app is the service "shop" at version "2.1.0", with 50 property runs
@@ -68,10 +68,12 @@ Feature: App parts
         | src/http/cart.ts       | template |
         | src/http/line-item.ts  | template |
         | src/http/operations.ts | template |
+        | src/http/jobs.ts       | template |
         | src/http/routes.ts     | template |
       And the file "src/http/cart.ts" is the routes file of the entity "Cart"
       And the file "src/http/line-item.ts" is the routes file of the entity "LineItem"
       And the file "src/http/operations.ts" is the operations file
+      And the file "src/http/jobs.ts" is the jobs file
       And the file "src/http/routes.ts" is the routes file
 
     Scenario: a service with no entities still has its operations and routes files
@@ -81,8 +83,10 @@ Feature: App parts
       Then the files are, by path and origin:
         | path                   | origin   |
         | src/http/operations.ts | template |
+        | src/http/jobs.ts       | template |
         | src/http/routes.ts     | template |
       And the file "src/http/operations.ts" is the operations file
+      And the file "src/http/jobs.ts" is the jobs file
       And the file "src/http/routes.ts" is the routes file
 
   @id:type-files
@@ -177,6 +181,7 @@ Feature: App parts
         | src/http/cart.ts       | template |
         | src/http/line-item.ts  | template |
         | src/http/operations.ts | template |
+        | src/http/jobs.ts       | template |
         | src/http/routes.ts     | template |
         | src/schema.ts          | template |
         | src/main.ts            | template |
@@ -184,6 +189,7 @@ Feature: App parts
       And the file "src/http/cart.ts" is the routes file of the entity "Cart"
       And the file "src/http/line-item.ts" is the routes file of the entity "LineItem"
       And the file "src/http/operations.ts" is the operations file
+      And the file "src/http/jobs.ts" is the jobs file
       And the file "src/http/routes.ts" is the routes file
       And the file "src/schema.ts" is the schema file
       And the file "src/main.ts" is the main file of "shop" at version "2.1.0"

@@ -1,0 +1,11 @@
+{
+  "key": "e895d4ee74eecb5f2c94c583a48ba5943576213babdc7888e5e457bc58b4e194",
+  "restated": "For any call to read job, the rule's scenarios must pass.",
+  "rule": "job-run",
+  "text": "A job's run must be the name of an operation the shape declares, written as text, or it is an unknown-operation problem with the message where the job is, \".run names \", the value written as JSON with no white space and its keys in the order written, or null when run is left out, and \", which is not a declared operation.\"; its into, when it is there, must be the name of an entity the shape declares, written as text, or it is an unknown-entity problem with the message where the job is, \".into names \", the value written the same way, and \", which is not a declared entity.\"; an into that names the entity each names is a same-entity problem with the message where the job is, ' makes a record of the entity it reads; \"into\" must name another entity.'; a job with any of these problems declares nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readJob",
+    "rule": "job-run"
+  }
+}

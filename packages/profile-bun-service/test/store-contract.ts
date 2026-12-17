@@ -106,6 +106,99 @@ export function storeContract(open: OpenStore): void {
       withStore(async (store) => {
         expect(await store.list('carts', 5)).toEqual([]);
       }));
+
+    test('list after an id gives the rows whose id is greater, so pages cover every row once', () =>
+      withStore(async (store) => {
+        for (const total of [1, 2, 3, 4, 5]) {
+          await store.insert('carts', { total });
+        }
+        expect((await store.list('carts', 2, 0)).map((r) => r['id'])).toEqual([1, 2]);
+        expect((await store.list('carts', 2, 2)).map((r) => r['id'])).toEqual([3, 4]);
+        expect((await store.list('carts', 2, 4)).map((r) => r['id'])).toEqual([5]);
+        expect(await store.list('carts', 2, 5)).toEqual([]);
+        expect((await store.list('carts', 10, 3)).map((r) => r['total'])).toEqual([4, 5]);
+      }));
+  });
+
+  describe('find', () => {
+    test('gives the rows whose columns equal every value given, in id order, up to the limit', () =>
+      withStore(async (store) => {
+        await store.insert('carts', { total: 1, status: 'open' });
+        await store.insert('carts', { total: 2, status: 'paid' });
+        await store.insert('carts', { total: 1, status: 'paid' });
+        await store.insert('carts', { total: 1, status: 'paid' });
+        expect((await store.find('carts', { status: 'paid' }, 10)).map((r) => r['id'])).toEqual([2, 3, 4]);
+        expect((await store.find('carts', { status: 'paid', total: 1 }, 10)).map((r) => r['id'])).toEqual([3, 4]);
+        expect((await store.find('carts', { status: 'paid', total: 1 }, 1)).map((r) => r['id'])).toEqual([3]);
+        expect(await store.find('carts', { status: 'gone' }, 10)).toEqual([]);
+        expect(await store.find('carts', { total: 1, status: 'open' }, 10)).toEqual([{ id: 1, total: 1, status: 'open' }]);
+      }));
+
+    test('with no values gives every row, as list does', () =>
+      withStore(async (store) => {
+        await store.insert('carts', { total: 8 });
+        await store.insert('carts', { total: 9 });
+        expect(await store.find('carts', {}, 10)).toEqual(await store.list('carts', 10));
+      }));
+
+    test('can match on the id', () =>
+      withStore(async (store) => {
+        await store.insert('carts', { total: 8 });
+        const id = await store.insert('carts', { total: 9 });
+        expect(await store.find('carts', { id }, 10)).toEqual([{ id, total: 9, status: 'open' }]);
+      }));
+
+    test('matches text exactly, even text that looks like SQL', () =>
+      withStore(async (store) => {
+        const text = "x' OR '1'='1";
+        await store.insert('carts', { status: 'open' });
+        const id = await store.insert('carts', { status: text });
+        expect((await store.find('carts', { status: text }, 10)).map((r) => r['id'])).toEqual([id]);
+        expect(await store.find('carts', { status: 'Open' }, 10)).toEqual([]);
+      }));
+
+    test('refuses a bad column name', async () => {
+      const store = await open([carts]);
+      try {
+        expect((await failure(store.find('carts', { 'total; --': 1 }, 10))).message).toContain('Not a valid table or column name');
+      } finally {
+        await store.close();
+      }
+    });
+  });
+
+  describe('remove', () => {
+    test('deletes one row and reports whether there was one', () =>
+      withStore(async (store) => {
+        const first = await store.insert('carts', { total: 1 });
+        const second = await store.insert('carts', { total: 2 });
+        expect(await store.remove('carts', first)).toBe(true);
+        expect(await store.get('carts', first)).toBeUndefined();
+        expect(await store.list('carts', 10)).toEqual([{ id: second, total: 2, status: 'open' }]);
+        expect(await store.remove('carts', first)).toBe(false);
+        expect(await store.remove('carts', 99)).toBe(false);
+      }));
+
+    test('never reuses the id of a deleted row', () =>
+      withStore(async (store) => {
+        await store.insert('carts', { total: 1 });
+        const last = await store.insert('carts', { total: 2 });
+        await store.remove('carts', last);
+        expect(await store.insert('carts', { total: 3 })).toBe(last + 1);
+      }));
+
+    test('inside a transaction that fails, the row stays', () =>
+      withStore(async (store) => {
+        const id = await store.insert('carts', { total: 1 });
+        const error = await failure(
+          store.transaction(async (tx) => {
+            await tx.remove('carts', id);
+            throw new Error('stop');
+          }),
+        );
+        expect(error.message).toBe('stop');
+        expect(await store.get('carts', id)).toEqual({ id, total: 1, status: 'open' });
+      }));
   });
 
   describe('update', () => {

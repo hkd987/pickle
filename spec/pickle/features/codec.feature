@@ -470,7 +470,7 @@ Feature: The codec
         """
 
   @id:words-in
-  Rule: The names found in a text are those of the names given that occur in it as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the text has it somewhere with no ASCII letter, digit or underscore just before or just after it
+  Rule: The names found in a text are those of the names given that occur in its code as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the code has it somewhere with no ASCII letter, digit or underscore just before or just after it; the text's code is the text with its comments and quoted texts passed over, reading from the start: a comment runs from // to the end of its line, or from /* to the next */; a quoted text runs from a single or double quote to the next quote of the same kind, and inside it a backslash and the character after it are passed over together; a quote inside a comment, and // or /* inside a quoted text, starts nothing; anything passed over separates words, so it counts as neither a letter, nor a digit, nor an underscore
 
     Scenario Outline: finding names in a text: <case>
       When the names <names> are looked for in "<text>"
@@ -487,6 +487,27 @@ Feature: The codec
         | a letter outside A to Z does not either                         | ["Cart"]                               | éCartß                                             | ["Cart"]               |
         | an empty name is never found                                    | ["","x"]                               | x                                                  | ["x"]                  |
         | nothing is found in an empty text                               | ["Row"]                                |                                                    | []                     |
+        | a name only inside quoted text is not found                     | ["broken","TodoStatus"]                | broken.push('status is not a TodoStatus state');   | ["broken"]             |
+        | a name only inside a comment is not found                       | ["Todo","rowId"]                       | /** A stored Todo's row */ const id = rowId(row);  | ["rowId"]              |
+        | a comment or a quote ends where it ends                         | ["Cart","Money"]                       | 'Cart'Money/* x */Cart                             | ["Cart","Money"]       |
+
+    Scenario: comments and quoted texts over several lines
+      When the names ["Todo", "Money", "rowId", "TodoStatus", "Notice"] are looked for in:
+        """
+        // A Todo's id, read from its 'row'
+        const id = rowId(row);
+        const note = 'it\'s a Todo, not Money';
+        broken.push("a \"TodoStatus\" state");
+        const m: Money = 1; // Notice
+        """
+      Then the names found are ["Money", "rowId"]
+
+    Scenario: a quote that is never closed hides the rest of the text
+      When the names ["Todo", "Money"] are looked for in:
+        """
+        const m: Money = 'unclosed Todo
+        """
+      Then the names found are ["Money"]
 
   @id:codec-file
   Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { ", the runtime types its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those found in it, of: for the runtime types, JsonValue and Row; for the runtime, MAX_TEXT, flag, isInt, isMoney, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
@@ -499,7 +520,7 @@ Feature: The codec
 
         import type { JsonValue, Row } from '@pickle/runtime';
         import { flag, isMoney, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText, rowId } from '@pickle/runtime';
-        import type { CartStatus, Cart, CartFields, LineItem, LineItemFields, ApplyCouponInput, ApplyCouponOutput, ApplyCouponRequest, PayInput, PayOutput, PayRequest, SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
+        import type { Cart, CartFields, LineItem, LineItemFields, ApplyCouponInput, ApplyCouponOutput, ApplyCouponRequest, PayInput, PayOutput, PayRequest, SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
         import { CART_STATUS_VALUES } from '../types/index.ts';
 
         /** A stored Cart, read back and checked. */

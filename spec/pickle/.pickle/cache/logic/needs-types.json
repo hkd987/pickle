@@ -1,6 +1,6 @@
 {
-  "body": "if (shape.machines.length > 0 || shape.types.length > 0) {\n  return true;\n}\nreturn typeImports(libraryTypes(shape)).length > 0;",
-  "key": "2d15655fb76863550233ccee9748e91a074851eb95a2cd61a58fbd631df25d65",
+  "body": "const machines = shape.machines ?? [];\nconst types = shape.types ?? [];\nconst names = typeImports(libraryTypes(shape));\nreturn machines.length > 0 || types.length > 0 || names.length > 0;",
+  "key": "65fd9dab52bf813467652e0e41d39b2a20df1d041c550ca9dccd1eeac9897079",
   "operation": "needsTypes",
   "rules": [
     "needs-types"

@@ -25,7 +25,7 @@ function harness(): Harness {
   let time = 1_000;
   let ids = 0;
   const ports: Ports = {
-    store: { insert: notUsed, get: notUsed, list: notUsed, update: notUsed, migrate: notUsed, transaction: notUsed, close: notUsed },
+    store: { insert: notUsed, get: notUsed, list: notUsed, find: notUsed, update: notUsed, remove: notUsed, migrate: notUsed, transaction: notUsed, close: notUsed },
     auth: { authenticate: (header) => (header === 'Bearer good' ? { subject: 'alice' } : undefined) },
     logger: {
       info: (event, fields) => logs.push({ level: 'info', event, fields }),

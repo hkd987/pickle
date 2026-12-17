@@ -11,13 +11,13 @@ export function assumptionChecks(shape: T.Shape, operation: T.Operation, trees: 
   const lines: string[] = [];
   const seen = new Set<string>();
   for (const tree of trees) {
-    for (const a of tree.assumes) {
+    for (const assumption of tree.assumes) {
       const parts: string[] = [];
-      if (a.min !== undefined) {
-        parts.push(a.on + ' >= ' + String(a.min));
+      if (assumption.min !== undefined) {
+        parts.push(assumption.on + ' >= ' + String(assumption.min));
       }
-      if (a.max !== undefined) {
-        parts.push(a.on + ' <= ' + String(a.max));
+      if (assumption.max !== undefined) {
+        parts.push(assumption.on + ' <= ' + String(assumption.max));
       }
       const condition = parts.join(' && ');
       if (seen.has(condition)) {
@@ -25,7 +25,7 @@ export function assumptionChecks(shape: T.Shape, operation: T.Operation, trees: 
       }
       seen.add(condition);
       lines.push('  if (!(' + condition + ')) {');
-      lines.push('    unmet.push(' + quote(describeAssumption(a, shape, operation)) + ');');
+      lines.push('    unmet.push(' + quote(describeAssumption(assumption, shape, operation)) + ');');
       lines.push('  }');
     }
   }

@@ -69,6 +69,9 @@
     "packages/runtime": {
       "name": "@pickle/runtime",
       "version": "0.1.0",
+      "devDependencies": {
+        "fast-check": "4.11.0",
+      },
     },
     "packages/testkit": {
       "name": "@pickle/testkit",

@@ -1,0 +1,11 @@
+{
+  "key": "c80c0a906651d251ca1dc1d12832f9602dbb3add7798d3f616c63b27bb1bdc43",
+  "restated": "For any call to job code, the rule's scenarios must pass.",
+  "rule": "job-code-head",
+  "text": "A job's code is these lines, joined by line breaks: \"{\"; \" kind: 'schedule',\" for a job on a schedule, or \" kind: 'queue',\" for one that runs when a record enters a state; \" name: \", its name in kebab case, quoted, \",\"; \" summary: \", its summary quoted, \",\"; \" table: \", the table name of the entity it reads, quoted, \",\"; for a job on a schedule, \" schedule: \", its schedule's code, \",\"; for one that runs when a record enters a state, \" field: \", the field quoted, \",\" and \" state: \", the state quoted, \",\"; \" run: async (tx, rows) => {\"; the lines of its work, each after four spaces; \" },\"; and \"}\"; its summary is, without into, \"Runs \", its operation's name, \" on every \", the entity it reads, \".\" for a schedule, or \"Runs \", its operation's name, \" on each \", the entity, \" whose \", the field, \" becomes \", the state, \".\"; and with into, \"Makes a \", its into entity, \" by running \", its operation's name, \" for every \", the entity it reads, \".\" for a schedule, or \"Makes a \", its into entity, \" by running \", its operation's name, \" for each \", the entity, \" whose \", the field, \" becomes \", the state, \".\"; a job whose entity, into entity or operation the shape does not have has no code: the empty text",
+  "tree": {
+    "assumes": [],
+    "operation": "jobCode",
+    "rule": "job-code-head"
+  }
+}

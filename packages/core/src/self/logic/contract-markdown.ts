@@ -14,19 +14,19 @@ export function contractMarkdown(name: string, shape: T.Shape): string {
     '409 {"error": "transition-not-allowed", "field", "from", "to"}, 422 {"error": "precondition-failed", "unmet": [...]}.',
     'Record ids are positive whole numbers assigned by the service; read them from the reply that created the record.',
   ];
-  let out = '# ' + name + ': public surface\n\n' + preamble.join('\n') + '\n\n## Routes\n\n';
   const routes = contractRoutes(shape);
-  for (const route of routes) {
-    let line = '- `' + route.method + ' ' + route.path + '`';
-    if (route.access === 'public') {
+  let out = '# ' + name + ': public surface\n\n' + preamble.join('\n') + '\n\n## Routes\n\n';
+  for (const r of routes) {
+    let line = '- `' + r.method + ' ' + r.path + '`';
+    if (r.access === 'public') {
       line += ' (public)';
     }
-    line += ': ' + route.summary;
-    if (route.method !== 'GET') {
-      const fields = route.body.map((f) => '"' + f.name + '": ' + f.type);
+    line += ': ' + r.summary;
+    if (r.method !== 'GET') {
+      const fields = r.body.map((f) => '"' + f.name + '": ' + f.type);
       line += ' Body: {' + fields.join(', ') + '}.';
     }
-    line += ' Reply: ' + route.reply + '.';
+    line += ' Reply: ' + r.reply + '.';
     out += line + '\n';
   }
   return out;

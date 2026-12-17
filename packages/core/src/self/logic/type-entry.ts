@@ -16,7 +16,7 @@ export function typeEntry(type: T.TypeDecl, shape: T.Shape): T.Json {
     case 'enum':
       return { name: type.name, values: [...type.values] };
     case 'record': {
-      const fields: T.Json = type.fields.map(fieldEntry);
+      const fields: T.Json[] = type.fields.map(fieldEntry);
       if (type.tag !== undefined) {
         return { name: type.name, kind: type.tag, fields };
       }
@@ -24,7 +24,7 @@ export function typeEntry(type: T.TypeDecl, shape: T.Shape): T.Json {
     }
     case 'union': {
       const variants: T.Json[] = type.variants.map((v): T.Json => {
-        const fields: T.Json = v.fields.map(fieldEntry);
+        const fields: T.Json[] = v.fields.map(fieldEntry);
         if (v.record !== undefined) {
           return { kind: v.name, record: v.record, fields };
         }

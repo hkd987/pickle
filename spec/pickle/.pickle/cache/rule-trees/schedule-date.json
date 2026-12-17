@@ -1,0 +1,11 @@
+{
+  "key": "40064e01e9e9e6a7fdb12fedb7542c866315b2f31bb43b2f321f4f2b4c2ae9d9",
+  "restated": "For any call to read schedule, the rule's scenarios must pass.",
+  "rule": "schedule-date",
+  "text": "When the day field gives some days and the weekday field gives the empty list, at least one of those days must fall in a month the month field allows, or in any month when it gives the empty list, or the schedule has the problem \"no date matches its day and month fields\"; a month has days up to 31, except April, June, September and November, which have 30, and February, which has 29; when the weekday field gives some weekdays, a day that matches either field is allowed, so some date always matches",
+  "tree": {
+    "assumes": [],
+    "operation": "readSchedule",
+    "rule": "schedule-date"
+  }
+}

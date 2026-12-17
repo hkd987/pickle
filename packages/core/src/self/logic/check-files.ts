@@ -25,8 +25,8 @@ export function checkFiles(app: T.AppInput): readonly T.GeneratedFile[] {
       if (tree === undefined) {
         continue;
       }
-      const first = callablesNamed(app.shape, tree.operation)[0];
-      if (first === undefined) {
+      const callable = callablesNamed(app.shape, tree.operation)[0];
+      if (callable === undefined) {
         continue;
       }
       let examples: readonly T.Json[] = [];
@@ -36,25 +36,51 @@ export function checkFiles(app: T.AppInput): readonly T.GeneratedFile[] {
           break;
         }
       }
-      const settings: T.CheckSettings = {
-        seed: seedOf(rule.id),
-        runs: app.propertyRuns,
-      };
-      const checked = treeAsChecked(tree, app.trees, app.shape);
-      let content: string;
-      switch (first.kind) {
-        case 'operation':
-          content = checkFile(rule, checked, app.shape, first, settings, examples);
-          break;
+      const settings: T.CheckSettings = { seed: seedOf(rule.id), runs: app.propertyRuns };
+      const base = treeAsChecked(tree, app.trees, app.shape);
+      const path = filePath({ kind: 'check', rule: rule.id });
+      switch (callable.kind) {
         case 'function':
-          content = functionCheckFile(rule, checked, app.shape, first, settings, examples);
+          files.push({
+            path,
+            content: functionCheckFile(rule, base, app.shape, callable, settings, examples),
+            origin: 'template',
+          });
           break;
+        case 'operation': {
+          const all: T.Assumption[] = [];
+          for (const other of app.trees) {
+            if (other.operation === tree.operation) {
+              for (const a of other.assumes) {
+                all.push(a);
+              }
+            }
+          }
+          for (const a of tree.assumes) {
+            all.push(a);
+          }
+          const merged: T.Assumption[] = [];
+          for (const a of all) {
+            let seen = false;
+            for (const m of merged) {
+              if (m.on === a.on && m.min === a.min && m.max === a.max) {
+                seen = true;
+                break;
+              }
+            }
+            if (!seen) {
+              merged.push(a);
+            }
+          }
+          const checked: T.RuleTree = { ...base, assumes: merged };
+          files.push({
+            path,
+            content: checkFile(rule, checked, app.shape, callable, settings, examples),
+            origin: 'template',
+          });
+          break;
+        }
       }
-      files.push({
-        path: filePath({ kind: 'check', rule: rule.id }),
-        content,
-        origin: 'template',
-      });
     }
   }
   return files;

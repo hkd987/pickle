@@ -1,6 +1,6 @@
 import { Database } from 'bun:sqlite';
 import type { EntityStore, EntityStoreTx, Row, TableSpec } from '@pickle/runtime';
-import { columnDefault, name, serialQueue, toRow } from './sql.ts';
+import { columnDefault, name, serialQueue, serialized, toRow } from './sql.ts';
 
 type Binding = Readonly<Record<string, string | number | null>>;
 
@@ -28,9 +28,19 @@ function operations(db: Database): EntityStoreTx {
       const found: unknown = db.query(`SELECT * FROM ${name(table)} WHERE id = $id`).get({ $id: id });
       return Promise.resolve(found === null || found === undefined ? undefined : toRow(found));
     },
-    list(table: string, limit: number): Promise<readonly Row[]> {
-      const rows: unknown[] = db.query(`SELECT * FROM ${name(table)} ORDER BY id LIMIT $limit`).all({ $limit: limit });
+    list(table: string, limit: number, after = 0): Promise<readonly Row[]> {
+      const rows: unknown[] = db.query(`SELECT * FROM ${name(table)} WHERE id > $after ORDER BY id LIMIT $limit`).all({ $after: after, $limit: limit });
       return Promise.resolve(rows.map(toRow));
+    },
+    find(table: string, where: Row, limit: number): Promise<readonly Row[]> {
+      const keys = Object.keys(where);
+      const filter = keys.length === 0 ? '' : ` WHERE ${keys.map((k) => `${name(k)} IS ?`).join(' AND ')}`;
+      const rows: unknown[] = db.query(`SELECT * FROM ${name(table)}${filter} ORDER BY id LIMIT ?`).all(...keys.map((k) => where[k] ?? null), limit);
+      return Promise.resolve(rows.map(toRow));
+    },
+    remove(table: string, id: number): Promise<boolean> {
+      const result = db.query(`DELETE FROM ${name(table)} WHERE id = $id`).run({ $id: id });
+      return Promise.resolve(result.changes > 0);
     },
     update(table: string, id: number, values: Row): Promise<boolean> {
       const keys = Object.keys(values).filter((k) => k !== 'id');
@@ -64,10 +74,7 @@ export function sqliteStore(path: string): EntityStore {
   const direct = operations(db);
   const serial = serialQueue();
   return {
-    insert: (table, values) => serial(() => direct.insert(table, values)),
-    get: (table, id) => serial(() => direct.get(table, id)),
-    list: (table, limit) => serial(() => direct.list(table, limit)),
-    update: (table, id, values) => serial(() => direct.update(table, id, values)),
+    ...serialized(direct, serial),
     migrate(tables: readonly TableSpec[]): Promise<void> {
       return serial(() => {
         for (const table of tables) {

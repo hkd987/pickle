@@ -27,8 +27,13 @@ export interface TableSpec {
 export interface EntityStoreTx {
   insert(table: string, values: Row): Promise<number>;
   get(table: string, id: number): Promise<Row | undefined>;
-  list(table: string, limit: number): Promise<readonly Row[]>;
+  /** Rows in id order, at most `limit` of them; with `after`, only rows whose id is greater. */
+  list(table: string, limit: number, after?: number): Promise<readonly Row[]>;
+  /** Rows whose columns equal every value in `where`, in id order, at most `limit` of them. */
+  find(table: string, where: Row, limit: number): Promise<readonly Row[]>;
   update(table: string, id: number, values: Row): Promise<boolean>;
+  /** Deletes the row with this id; false when there is none. */
+  remove(table: string, id: number): Promise<boolean>;
 }
 
 /**

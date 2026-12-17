@@ -1,4 +1,4 @@
-import type { Row, RowValue } from '@pickle/runtime';
+import type { EntityStoreTx, Row, RowValue } from '@pickle/runtime';
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/u;
 
@@ -52,5 +52,17 @@ export function serialQueue(): <T>(work: () => Promise<T>) => Promise<T> {
     const next = queue.then(work, work);
     queue = next.catch(() => undefined);
     return next;
+  };
+}
+
+/** Each of a transaction's reads and writes, run one call at a time through `serial`. */
+export function serialized(direct: EntityStoreTx, serial: <T>(work: () => Promise<T>) => Promise<T>): EntityStoreTx {
+  return {
+    insert: (table, values) => serial(() => direct.insert(table, values)),
+    get: (table, id) => serial(() => direct.get(table, id)),
+    list: (table, limit, after) => serial(() => direct.list(table, limit, after)),
+    find: (table, where, limit) => serial(() => direct.find(table, where, limit)),
+    update: (table, id, values) => serial(() => direct.update(table, id, values)),
+    remove: (table, id) => serial(() => direct.remove(table, id)),
   };
 }

@@ -14,67 +14,53 @@ export function outputChecks(shape: T.Shape, operation: T.Operation, trees: read
   const lines: string[] = [];
   const fields = outputFields(shape, operation);
   for (const field of fields) {
-    const t = field.type;
-    switch (t.kind) {
+    const type = field.type;
+    switch (type.kind) {
       case 'machine': {
-        lines.push('  if (!' + valuesConst(t.machine) + '.includes(output.' + field.name + ')) {');
-        lines.push("    broken.push('" + field.name + ' is not a ' + t.machine + " state');");
+        lines.push('  if (!' + valuesConst(type.machine) + '.includes(output.' + field.name + ')) {');
+        lines.push("    broken.push('" + field.name + ' is not a ' + type.machine + " state');");
         lines.push('  }');
         break;
       }
       case 'scalar': {
-        switch (t.scalar) {
-          case 'money': {
+        switch (type.scalar) {
+          case 'money':
             lines.push('  if (!isMoney(output.' + field.name + ')) {');
             lines.push("    broken.push('" + field.name + " is not money');");
             lines.push('  }');
             break;
-          }
-          case 'int': {
+          case 'int':
             lines.push('  if (!isInt(output.' + field.name + ')) {');
             lines.push("    broken.push('" + field.name + " is not an int');");
             lines.push('  }');
             break;
-          }
-          case 'text': {
+          case 'text':
             if (operation.changes.includes(field.name)) {
               lines.push('  if (output.' + field.name + '.length > MAX_TEXT) {');
               lines.push("    broken.push('" + field.name + " is too long');");
               lines.push('  }');
             }
             break;
-          }
-          case 'bool': {
+          case 'bool':
             break;
-          }
         }
         break;
       }
     }
   }
   for (const tree of trees) {
-    const p = tree.pattern;
-    if (p === undefined) continue;
-    switch (p.kind) {
-      case 'bounds': {
-        const conditions: string[] = [];
-        if (p.min !== undefined) {
-          conditions.push(p.on + ' >= ' + boundText(p.min));
-        }
-        if (p.max !== undefined) {
-          conditions.push(p.on + ' <= ' + boundText(p.max));
-        }
-        lines.push('  if (!(' + conditions.join(' && ') + ')) {');
-        lines.push('    broken.push(' + quote('rule ' + tree.rule + ': ' + restate(tree, shape)) + ');');
-        lines.push('  }');
-        break;
+    const pattern = tree.pattern;
+    if (pattern !== undefined && pattern.kind === 'bounds') {
+      const conditions: string[] = [];
+      if (pattern.min !== undefined) {
+        conditions.push(pattern.on + ' >= ' + boundText(pattern.min));
       }
-      case 'monotonic':
-      case 'idempotent':
-      case 'conservation':
-      case 'total': {
-        break;
+      if (pattern.max !== undefined) {
+        conditions.push(pattern.on + ' <= ' + boundText(pattern.max));
       }
+      lines.push('  if (!(' + conditions.join(' && ') + ')) {');
+      lines.push('    broken.push(' + quote('rule ' + tree.rule + ': ' + restate(tree, shape)) + ');');
+      lines.push('  }');
     }
   }
   return lines;

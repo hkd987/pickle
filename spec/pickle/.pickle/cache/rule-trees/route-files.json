@@ -1,8 +1,8 @@
 {
-  "key": "8853fb4f7f6666805b3b423ad0e78edbf9766b527c7ca016c5ebcd853fc4d8a3",
+  "key": "f253b232d4fe477dbf842b8f00d2232d78f6fb3dcea5e6461e451023ccf9164e",
   "restated": "For any call to route files, the rule's scenarios must pass.",
   "rule": "route-files",
-  "text": "A service's route files are, for each entity in order, the routes file of the entity at the entity-routes path of its name; then the operations file at the operation-routes path; then the routes file at the routes path; a template writes each",
+  "text": "A service's route files are, for each entity in order, the routes file of the entity at the entity-routes path of its name; then the operations file at the operation-routes path; then the jobs file at the jobs path; then the routes file at the routes path; a template writes each",
   "tree": {
     "assumes": [],
     "operation": "routeFiles",

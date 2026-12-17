@@ -1,6 +1,6 @@
 {
-  "body": "const entries: string[] = [];\nfor (const tag of tags) {\n  entries.push(\"kind: { kind: 'enum', values: [\" + quote(tag) + \"] }\");\n}\nfor (const field of fields) {\n  entries.push(field.name + \": \" + valueSpec(field.type, shape, {}));\n}\nconst optionalNames: string[] = [];\nfor (const field of fields) {\n  if (field.optional) {\n    optionalNames.push(quote(field.name));\n  }\n}\nlet result = \"{ kind: 'object', fields: {\";\nif (entries.length > 0) {\n  result += \" \" + entries.join(\", \") + \" \";\n}\nresult += \"}\";\nif (optionalNames.length > 0) {\n  result += \", optional: [\" + optionalNames.join(\", \") + \"]\";\n}\nresult += \" }\";\nreturn result;",
-  "key": "bd0d2b6cb2bff0d83d991c5665e1328983fe16c911f756db48b5eb48ebc7bef1",
+  "body": "const entries: string[] = [];\nfor (const tag of tags) {\n  entries.push(\"kind: { kind: 'enum', values: [\" + quote(tag) + \"] }\");\n}\nfor (const field of fields) {\n  entries.push(field.name + \": \" + valueSpec(field.type, shape, {}));\n}\nlet out = \"{ kind: 'object', fields: {\";\nif (entries.length > 0) {\n  out += \" \" + entries.join(\", \") + \" \";\n}\nout += \"}\";\nconst optionalNames: string[] = [];\nfor (const field of fields) {\n  if (field.optional) {\n    optionalNames.push(quote(field.name));\n  }\n}\nif (optionalNames.length > 0) {\n  out += \", optional: [\" + optionalNames.join(\", \") + \"]\";\n}\nout += \" }\";\nreturn out;",
+  "key": "2e6963c481782e5d0e2eccdde6a9baf0d6d62bd290ef5b2ae25525fb60576137",
   "operation": "recordSpec",
   "rules": [
     "record-spec"

@@ -26,7 +26,9 @@ function ports(logs: Logged[], events: string[] = [], authenticate: Ports['auth'
       insert: notUsed,
       get: notUsed,
       list: notUsed,
+      find: notUsed,
       update: notUsed,
+      remove: notUsed,
       transaction: notUsed,
       migrate: () => {
         events.push('migrate');
@@ -174,6 +176,7 @@ describe('runMain', () => {
       routes: () => [],
       commands: () => (run === undefined ? [] : [{ name: 'go', summary: 'Go', run }]),
       tables: [],
+      jobs: [],
       out: (text) => out.push(text),
     });
     return { code, out: out.join(''), events, logs, port };

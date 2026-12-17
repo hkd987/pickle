@@ -2,9 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import type { JsonValue } from '../src/json.ts';
 import type { Reply } from '../src/http.ts';
 import { reply } from '../src/http.ts';
+import type { Job, Running } from '../src/jobs.ts';
+import { JOB_TABLES, jobFailed, MESSAGE_TABLE } from '../src/jobs.ts';
 import type { Command, MainOptions } from '../src/main.ts';
 import { runMain } from '../src/main.ts';
 import type { Handler, LogFields, Ports, Settings, TableSpec } from '../src/ports.ts';
+import { memoryStore } from './memory-store.ts';
 
 interface Recorder {
   readonly events: string[];
@@ -30,7 +33,9 @@ function fakePorts(r: Recorder): Ports {
       insert: notUsed,
       get: notUsed,
       list: notUsed,
+      find: notUsed,
       update: notUsed,
+      remove: notUsed,
       transaction: notUsed,
       migrate: (specs) => {
         r.events.push('migrate');
@@ -77,7 +82,7 @@ function commands(r: Recorder): readonly Command[] {
   ];
 }
 
-async function main(argv: readonly string[], settings: Settings = {}, withCommands = true) {
+async function main(argv: readonly string[], settings: Settings = {}, withCommands = true, jobs: readonly Job[] = []) {
   const r: Recorder = { events: [], out: [], logs: [], inputs: [], migrated: [], binds: [], handler: undefined, port: undefined };
   const options: MainOptions = {
     name: 'shop',
@@ -91,6 +96,7 @@ async function main(argv: readonly string[], settings: Settings = {}, withComman
     routes: () => [{ method: 'GET', path: '/ping', policy: { access: 'public', reason: 'health' }, handle: () => Promise.resolve(reply(200, 'pong')) }],
     commands: () => (withCommands ? commands(r) : []),
     tables,
+    jobs,
     out: (text) => r.out.push(text),
   };
   const code = await runMain(options);
@@ -239,5 +245,114 @@ describe('run', () => {
     const { code, text } = await main(['run', 'echo'], {}, false);
     expect(code).toBe(2);
     expect(text).toContain('Commands: none');
+  });
+});
+
+describe('jobs', () => {
+  const everyMinute = { text: '* * * * *', seconds: [0], minutes: [], hours: [], days: [], months: [], weekdays: [] };
+  const counts: Job = {
+    kind: 'schedule',
+    table: 'carts',
+    name: 'countCarts',
+    summary: 'Count the carts',
+    schedule: everyMinute,
+    run: async (tx) => ({ carts: (await tx.list('carts', 100)).length }),
+  };
+  const breaks: Job = {
+    kind: 'schedule',
+    table: 'carts',
+    name: 'breaks',
+    summary: 'Always fails',
+    schedule: everyMinute,
+    run: async (tx) => {
+      await tx.insert('carts', { total: 1 });
+      return jobFailed('invariant-broken', { operation: 'tally' });
+    },
+  };
+  const consumes: Job = { kind: 'queue', name: 'announce', summary: 'Announce a cart', table: 'carts', field: 'status', state: 'paid', run: () => Promise.resolve(null) };
+
+  async function withStore(argv: readonly string[], jobs: readonly Job[]) {
+    const store = memoryStore();
+    const out: string[] = [];
+    const logs: { readonly event: string; readonly fields: LogFields | undefined }[] = [];
+    const migrated: (readonly TableSpec[])[] = [];
+    let running: Running | undefined;
+    const code = await runMain({
+      name: 'shop',
+      version: '1.2.3',
+      argv,
+      settings: {},
+      bind: () => ({
+        ...fakePorts({ events: [], out: [], logs, inputs: [], migrated: [], binds: [], handler: undefined, port: undefined }),
+        store: {
+          ...store,
+          migrate: (specs) => {
+            migrated.push(specs);
+            return store.migrate(specs);
+          },
+        },
+      }),
+      routes: () => [],
+      commands: () => [],
+      tables,
+      jobs,
+      out: (text) => out.push(text),
+      jobOptions: { pollMs: 250, napMs: 1000, sleep: () => new Promise((resolve) => setTimeout(resolve, 1)) },
+      started: (r) => {
+        running = r;
+      },
+    });
+    await running?.stop();
+    return { code, text: out.join(''), logs, migrated, store };
+  }
+
+  test('usage lists the jobs, with the schedule of each scheduled one', async () => {
+    const { text } = await main(['help'], {}, true, [counts, consumes]);
+    expect(text).toContain(`Jobs:\n  ${'countCarts'.padEnd(24)} at "* * * * *": Count the carts\n  ${'announce'.padEnd(24)} from its queue: Announce a cart\n`);
+  });
+
+  test('usage of a service with no jobs has no jobs section', async () => {
+    expect((await main(['help'])).text).not.toContain('Jobs:');
+  });
+
+  test('serve migrates the runtime tables too, starts the jobs and logs it', async () => {
+    const { code, logs, migrated } = await withStore(['serve'], [counts, consumes]);
+    expect(code).toBe(0);
+    expect(migrated).toEqual([[...tables, ...JOB_TABLES]]);
+    expect(logs.find((l) => l.event === 'jobs-started')?.fields).toEqual({ jobs: ['countCarts', 'announce'] });
+  });
+
+  test('serve with no jobs starts none', async () => {
+    const { logs, migrated } = await withStore(['serve'], []);
+    expect(migrated).toEqual([tables]);
+    expect(logs.find((l) => l.event === 'jobs-started')).toBeUndefined();
+  });
+
+  test('run <job> runs a scheduled job now and prints what it did', async () => {
+    const { code, text, store } = await withStore(['run', 'countCarts'], [counts]);
+    expect(code).toBe(0);
+    expect(text).toBe('{"carts":0}\n');
+    expect(store.rows(MESSAGE_TABLE)).toEqual([]);
+  });
+
+  test('run <job> of a job that fails exits 1, keeps none of its writes and logs why', async () => {
+    const { code, text, logs, store } = await withStore(['run', 'breaks'], [breaks]);
+    expect(code).toBe(1);
+    expect(text).toBe('{"error":"job-failed","message":"Job breaks failed, and none of its changes were kept."}\n');
+    expect(store.rows('carts')).toEqual([]);
+    expect(logs.at(-1)).toEqual({ event: 'job-failed', fields: { job: 'breaks', reason: 'invariant-broken', operation: 'tally' } });
+  });
+
+  test('run <queue job> says it runs from its queue and exits 2', async () => {
+    const { code, text } = await withStore(['run', 'announce'], [consumes]);
+    expect(code).toBe(2);
+    expect(text).toBe('announce runs from its queue while the service serves; it cannot be run by hand.\n');
+  });
+
+  test('a command wins over a job of the same name', async () => {
+    const shadow: Job = { ...counts, name: 'echo' };
+    const { code, text } = await main(['run', 'echo', '1'], {}, true, [shadow]);
+    expect(code).toBe(0);
+    expect(text).toBe('{"got":1}\n');
   });
 });

@@ -1,0 +1,9 @@
+{
+  "body": "if (input.todo.status === 'done') {\n  return { status: 'archived' };\n}\nreturn { status: input.todo.status };",
+  "key": "27159ded3a28de065639180827a7e44d611e3503972a0253d87f127406052649",
+  "operation": "archive",
+  "rules": [
+    "archive-done-todo",
+    "archive-leaves-unfinished"
+  ]
+}

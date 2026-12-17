@@ -10,5 +10,6 @@
     "test": "bun test --coverage"
   },
   "dependencies": {},
+  "devDependencies": { "fast-check": "4.11.0" },
   "nx": { "tags": ["layer:runtime"] }
 }

@@ -1,0 +1,11 @@
+{
+  "key": "83171c55616a93ae952e8f5363237adca5716fd3ea66cabebbd52b6f385ef014",
+  "restated": "For any call to read schedule, the rule's scenarios must pass.",
+  "rule": "schedule-field-values",
+  "text": "A field allows values from its least to its most: the second and minute fields 0 to 59, the hour field 0 to 23, the day field 1 to 31, the month field 1 to 12, and the weekday field 0 to 7, where 7 is read as 0, Sunday; a field that is exactly \"*\" gives the empty list; any other field is parts separated by commas, each part a number N, which allows N; a range A-B, which allows A to B; a step */S, which allows the least, then every S-th value after it up to the most; or a stepped range A-B/S, which allows A, then every S-th value after it up to B; a number is one or more of the digits 0 to 9, read in base ten; the field gives every value its parts allow, each once, in increasing order",
+  "tree": {
+    "assumes": [],
+    "operation": "readSchedule",
+    "rule": "schedule-field-values"
+  }
+}

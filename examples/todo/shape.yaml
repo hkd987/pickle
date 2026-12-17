@@ -1,9 +1,24 @@
 # A todo list kept in a database: todos with a title, which move from open to done and back, and
-# from done to archived.
+# from done to archived. Three jobs work on the todos without anyone asking: one archives the done
+# todos every night, one counts the todos into a digest every minute, and one makes a notice each
+# time a todo becomes done.
+#
+# This file is what ties the feature files together. Each feature is about one operation below,
+# and each job names the operation it runs:
+#   features/renaming.feature   rename     (called by a person)
+#   features/archiving.feature  archive    (run by the job archiveFinished)
+#   features/digests.feature    tally      (run by the job countTodos)
+#   features/notices.feature    announce   (run by the job announceDone)
 entities:
   Todo:
     title: text
     status: TodoStatus
+  Digest:
+    open: int
+    done: int
+    archived: int
+  Notice:
+    message: text
 
 machines:
   TodoStatus:
@@ -19,3 +34,39 @@ operations:
     input:
       title: text
     changes: [title]
+  archive:
+    on: Todo
+    changes: [status]
+  tally:
+    on: Digest
+    input:
+      status: TodoStatus
+    changes: [open, done, archived]
+  announce:
+    on: Notice
+    input:
+      title: text
+    changes: [message]
+
+jobs:
+  # Every night at 03:00 UTC, archive runs on every todo. It takes no input; a todo it changes is
+  # saved, and the change must be one TodoStatus allows.
+  archiveFinished:
+    each: Todo
+    schedule: "0 3 * * *"
+    run: archive
+  # Every minute, a new digest starts with every count at 0, tally runs on it once for every todo,
+  # with that todo's status as its input, and the digest is stored.
+  countTodos:
+    each: Todo
+    schedule: "* * * * *"
+    into: Digest
+    run: tally
+  # Each time a todo's status becomes done, announce runs on a new notice, with that todo's title
+  # as its input, and the notice is stored.
+  announceDone:
+    each: Todo
+    enters:
+      status: done
+    into: Notice
+    run: announce

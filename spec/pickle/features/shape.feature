@@ -1,17 +1,18 @@
 Feature: The shape file
-  The shape file declares what a project is made of: its machines, entities and operations for a
-  service, and its functions and types for a library, and which entities and operations need no
-  sign-in. Pickle reads the whole file, part by part, and declares the shape only when nothing in
+  The shape file declares what a project is made of: its machines, entities, operations and jobs
+  for a service, and its functions and types for a library, and which entities and operations need
+  no sign-in. Pickle reads the whole file, part by part, and declares the shape only when nothing in
   it is wrong. Each part of the shape is then hashed on its own, so a change to one part rebuilds
   only what reads it.
 
   A problem is an object with a severity, a code and a message; every problem here has the severity
   "error". The shape file is given as JSON, as it reads once parsed from YAML. Shapes, units,
   problems and other values are written as JSON; a shape lists its entities, machines, operations,
-  functions and types, and a list a scenario leaves out is empty.
+  functions and types, and a list a scenario leaves out is empty; a shape lists its jobs only when
+  it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, functions, types, public and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, public and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -29,7 +30,7 @@ Feature: The shape file
         | "entities"                              | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
         | null                                    | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
         | ["entities"]                            | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
-        | {"extra": 1, "entity": {}, "types": {}} | [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra, entity."}] |
+        | {"extra": 1, "entity": {}, "types": {}, "jobs": {}} | [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra, entity."}] |
         | {"externals": {"payments": {}}}         | [{"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}] |
 
     Scenario Outline: a shape file that declares nothing
@@ -53,9 +54,11 @@ Feature: The shape file
         | {"externals": ["payments"]}                                                    |
         | {"machines": ["A"], "entities": "x", "operations": 3, "functions": null}       |
         | {"types": null, "public": null}                                                |
+        | {"jobs": {}}                                                                   |
+        | {"jobs": null}                                                                 |
 
   @id:shape-entities
-  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; its fields are read at "entities." and its name, with the machines; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
+  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
 
     Scenario Outline: checking a shape file's entities
       When this shape file is read:
@@ -71,11 +74,13 @@ Feature: The shape file
         | value | problems |
         | {"entities": {"Cart": {"total": "money"}, "Line": {"qty": "int"}}} | [] |
         | {"machines": {"Cart": {"states": ["open"]}}, "entities": {"Cart": {"total": "money"}}} | [{"severity": "error", "code": "name-clash", "message": "\"Cart\" is both an entity and a machine."}] |
+        | {"entities": {"Jobs": {"total": "money"}, "Routes": {"n": "int"}, "Codec": {"n": "int"}, "Operations": {"n": "int"}}} | [{"severity": "error", "code": "file-clash", "message": "Entity Jobs would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Routes would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Codec would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Operations would have a routes file named like one pickle writes for the whole service; choose another name."}] |
+        | {"entities": {"Job": {"n": "int"}, "JobRoutes": {"n": "int"}, "CodecFile": {"n": "int"}}} | [] |
         | {"entities": {"line": {}, "Order": "total"}} | [{"severity": "error", "code": "bad-name", "message": "Entity line \"line\" must be written in PascalCase."}, {"severity": "error", "code": "empty-entity", "message": "Entity line needs at least one field."}, {"severity": "error", "code": "bad-fields", "message": "entities.Order must map field names to types."}, {"severity": "error", "code": "empty-entity", "message": "Entity Order needs at least one field."}] |
         | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
 
   @id:shape-names
-  Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked
+  Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked; then the jobs are read with the entities, the machines and the operations that could be read, and a job with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a job.', after the job's own problems; jobs left out or null are none, and jobs that are not a mapping are a bad-jobs problem with the message '"jobs" must map job names to jobs.'
 
     Scenario Outline: checking the names a shape file uses
       When this shape file is read:
@@ -96,6 +101,12 @@ Feature: The shape file
         | {"operations": {"ping": {"output": {"ok": "bool"}}}, "functions": {"ping": {"input": 3}}} | [{"severity": "error", "code": "bad-fields", "message": "functions.ping.input must map parameter names to types, in order."}, {"severity": "error", "code": "no-output", "message": "functions.ping must declare its output type."}, {"severity": "error", "code": "name-clash", "message": "\"ping\" is both an operation and a function."}] |
         | {"operations": {"ping": "x"}, "functions": {"ping": {"output": "int"}}} | [{"severity": "error", "code": "bad-operation", "message": "operations.ping must describe its input, changes or output."}] |
         | {"functions": {"f": {"output": "int", "uses": ["g", "h"]}, "g": {"output": "int"}}} | [{"severity": "error", "code": "unknown-function", "message": "functions.f.uses names \"h\", which is not a declared function."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "operations": {"tidy": {"on": "Todo", "changes": ["title"]}}, "jobs": {"tidy": {"each": "Todo", "schedule": "0 * * * *", "run": "tidy"}}} | [{"severity": "error", "code": "name-clash", "message": "\"tidy\" is both an operation and a job."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "operations": {"tidy": {"on": "Todo", "changes": ["title"]}}, "jobs": {"Tidy": {"each": "Todo", "schedule": "0 * * * *", "run": "tidy"}}} | [{"severity": "error", "code": "bad-name", "message": "Job Tidy \"Tidy\" must be written in camelCase, starting with a lowercase letter."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "operations": {"tidy": {"on": "Todo", "changes": ["title"]}, "bad": 1}, "jobs": {"sweep": {"each": "Todo", "schedule": "0 * * * *", "run": "bad"}}} | [{"severity": "error", "code": "bad-operation", "message": "operations.bad must describe its input, changes or output."}, {"severity": "error", "code": "unknown-operation", "message": "jobs.sweep.run names \"bad\", which is not a declared operation."}] |
+        | {"machines": {"Phase": {"states": ["a", "b"], "transitions": ["a -> b"]}}, "entities": {"Todo": {"phase": "Phase"}}, "operations": {"tidy": {"on": "Todo", "changes": ["phase"]}}, "jobs": {"sweep": {"each": "Todo", "enters": {"phase": "c"}, "run": "tidy"}}} | [{"severity": "error", "code": "unknown-state", "message": "jobs.sweep.enters names \"c\", which is not a state of Phase."}] |
+        | {"jobs": ["sweep"]} | [{"severity": "error", "code": "bad-jobs", "message": "\"jobs\" must map job names to jobs."}] |
+        | {"jobs": "sweep"} | [{"severity": "error", "code": "bad-jobs", "message": "\"jobs\" must map job names to jobs."}] |
 
   @id:shape-public
   Rule: The shape file's public lists, as text, the entities and operations that need no sign-in, and public left out or null lists none; public that is not a list of text is a bad-public problem with the message '"public" must list entities and operations that need no sign-in.'; a name that is neither an entity nor an operation that could be read is an unknown-public problem with the message '"public" names "', the name, '", which is not a declared entity or operation.'; the entities and operations public names have the access public, and all others the access authenticated
@@ -133,7 +144,7 @@ Feature: The shape file
         | null                       | {"Cart": "authenticated", "Line": "authenticated", "ping": "authenticated", "pay": "authenticated"} |
 
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, and its public's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, its jobs', and its public's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, and its jobs when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:
@@ -166,12 +177,26 @@ Feature: The shape file
     Scenario: a shape file with something wrong in every part
       When this shape file is read:
         """
-        {"public": ["Nope"], "functions": {"f": {"output": "int", "uses": ["f"]}}, "types": {"T": []}, "operations": {"op": {}}, "entities": {"E": {}}, "machines": {"M": {"states": []}}, "externals": {"x": 1}, "extra": 1}
+        {"public": ["Nope"], "jobs": {"j": {"each": "E", "schedule": "x", "run": "op"}}, "functions": {"f": {"output": "int", "uses": ["f"]}}, "types": {"T": []}, "operations": {"op": {}}, "entities": {"E": {}}, "machines": {"M": {"states": []}}, "externals": {"x": 1}, "extra": 1}
         """
       Then no shape is declared
       And the problems are:
         """
-        [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}]
+        [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "bad-schedule", "message": "jobs.j.schedule \"x\": must have five fields (minute hour day month weekday) or six (second minute hour day month weekday)."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}]
+        """
+
+    Scenario: reading a service's shape file with jobs
+      When this shape file is read:
+        """
+        {"machines": {"TodoStatus": {"states": ["open", "done"], "transitions": ["open -> done"]}}, "entities": {"Todo": {"title": "text", "status": "TodoStatus"}, "Notice": {"message": "text"}}, "operations": {"finish": {"on": "Todo", "changes": ["status"]}, "announce": {"on": "Notice", "input": {"title": "text"}, "changes": ["message"]}}, "jobs": {"finishAll": {"each": "Todo", "schedule": "0 0 * * *", "run": "finish"}, "announceDone": {"each": "Todo", "enters": {"status": "done"}, "into": "Notice", "run": "announce"}}}
+        """
+      Then the shape's jobs are:
+        """
+        [{"name": "finishAll", "each": "Todo", "trigger": {"kind": "schedule", "schedule": {"text": "0 0 * * *", "seconds": [0], "minutes": [0], "hours": [0], "days": [], "months": [], "weekdays": []}}, "run": "finish"}, {"name": "announceDone", "each": "Todo", "trigger": {"kind": "enters", "field": "status", "state": "done"}, "into": "Notice", "run": "announce"}]
+        """
+      And the problems are:
+        """
+        []
         """
 
     Scenario: a types section that is not a mapping

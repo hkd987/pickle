@@ -1,0 +1,11 @@
+{
+  "key": "ac69f4364817506138c58e0f02d77cc8abf621772e04a2b0e3e8ef9a878018f8",
+  "restated": "For any call to read schedule, the rule's scenarios must pass.",
+  "rule": "schedule-fields",
+  "text": "A schedule's fields are the runs of characters in its text that are neither spaces nor tabs, in order; five fields are, in order, the minute, hour, day, month and weekday fields, and a five-field schedule's seconds are [0], so it runs at the start of each minute it allows; six fields are the second field and then those five; any other number of fields is the one problem \"must have five fields (minute hour day month weekday) or six (second minute hour day month weekday)\", and gives no schedule",
+  "tree": {
+    "assumes": [],
+    "operation": "readSchedule",
+    "rule": "schedule-fields"
+  }
+}

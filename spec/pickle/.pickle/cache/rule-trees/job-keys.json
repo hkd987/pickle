@@ -1,0 +1,11 @@
+{
+  "key": "b612efb4d9e94b19ed347fc6c361b18577d118c6f262f33a6868d2dfb97a098d",
+  "restated": "For any call to read job, the rule's scenarios must pass.",
+  "rule": "job-keys",
+  "text": "A job is a mapping; anything else is refused as bad-job, with the message where it is (\"jobs.\" and its name), then ' must say what it reads (\"each\"), when it runs (\"schedule\" or \"enters\") and what it runs (\"run\").', and declares nothing; keys other than each, schedule, enters, into and run are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readJob",
+    "rule": "job-keys"
+  }
+}

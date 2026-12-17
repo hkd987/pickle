@@ -73,7 +73,7 @@ Feature: The generated app's own files
         """
 
   @id:main-file
-  Rule: A service's main file is the header of a file generated from "pickle.json", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, each line followed by a line break
+  Rule: A service's main file is the header of a file generated from "pickle.json", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break
 
     Scenario Outline: a service's main file
       When the main file of the service "<name>" at version "<version>" is written
@@ -83,7 +83,7 @@ Feature: The generated app's own files
 
         import { runMain } from '@pickle/runtime';
         import { bindPorts } from '@pickle/profile';
-        import { commands, routes } from './http/routes.ts';
+        import { commands, jobs, routes } from './http/routes.ts';
         import { tables } from './schema.ts';
 
         process.exitCode = await runMain({
@@ -95,6 +95,7 @@ Feature: The generated app's own files
           routes,
           commands,
           tables,
+          jobs,
           out: (text) => {
             process.stdout.write(text);
           },
