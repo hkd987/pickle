@@ -1,8 +1,53 @@
 # Pickle's own shape: the functions pickle is built from, as far as pickle can build them yet.
 # See docs/self-hosting.md for the ladder.
 
+# What pickle's workflows reach outside themselves. The compiler's adapters provide each one.
+ports:
+  # Files, by absolute path.
+  fs:
+    # A file's text; nothing when there is no such file.
+    readText:
+      input: { path: text }
+      output?: text
+    # Whether a file is there.
+    exists:
+      input: { path: text }
+      output: bool
+    # The files under a folder that match a pattern such as features/**/*.feature, relative to it.
+    glob:
+      input: { dir: text, pattern: text }
+      output: text[]
+  # YAML and JSON text, read as JSON values.
+  data:
+    yaml:
+      input: { source: text }
+      output: result<json, text>
+    json:
+      input: { source: text }
+      output: result<json, text>
+  # Feature files, parsed.
+  gherkin:
+    parse:
+      input: { file: text, source: text }
+      output: result<ParsedFeature, Problem>
+  # Leadline's wording of a text of a feature file, so rule ids match Leadline's exactly.
+  identity:
+    wording:
+      input: { text: text }
+      output: Wording
+
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
+  projectAdapters:
+    input: { root: text, config: Config }
+    output: AdaptersRead
+    uses: [joinPath]
+    ports: [fs]
+  loadProject:
+    input: { root: text }
+    output: Loaded
+    uses: [projectAdapters, joinPath, decodeConfig, technologyWords, readShape, kindProblems, wordingTexts, readSpec, foldedSteps]
+    ports: [fs, data, gherkin, identity]
   words:
     input: { name: text }
     output: text[]

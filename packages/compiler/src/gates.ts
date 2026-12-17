@@ -18,7 +18,7 @@ export async function writeApp(session: Session, files: readonly GeneratedFile[]
   for (const file of files) {
     await fs.writeText(joinPath([session.layout.app, file.path]), file.content);
   }
-  for (const [path, content] of session.project.adapters) {
+  for (const { path, content } of session.project.adapters) {
     await fs.writeText(joinPath([session.layout.app, 'src/adapters', path]), content);
   }
   for (const [path, content] of library.runtime) {

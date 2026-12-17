@@ -144,9 +144,9 @@ describe("a project's own adapters (docs/adr/0008-adapters-a-project-plugs-in.md
   test('pickle.json naming a port loads every file of the adapters folder, by its path in it', async () => {
     const loaded = await loadProject(ROOT, fakes(withAdapters(['logger'], { 'logger.ts': LOGGER, 'lib/fields.ts': 'export const service = "shop";\n' })).ports);
     expect(loaded.problems).toEqual([]);
-    expect([...(loaded.project?.adapters ?? [])]).toEqual([
-      ['lib/fields.ts', 'export const service = "shop";\n'],
-      ['logger.ts', LOGGER],
+    expect(loaded.project?.adapters).toEqual([
+      { path: 'lib/fields.ts', content: 'export const service = "shop";\n' },
+      { path: 'logger.ts', content: LOGGER },
     ]);
   });
 
@@ -163,7 +163,7 @@ describe("a project's own adapters (docs/adr/0008-adapters-a-project-plugs-in.md
     for (const adapters of [undefined, []]) {
       const loaded = await loadProject(ROOT, fakes(withAdapters(adapters, { 'logger.ts': LOGGER })).ports);
       expect(loaded.problems).toEqual([]);
-      expect(loaded.project?.adapters.size).toBe(0);
+      expect(loaded.project?.adapters).toEqual([]);
     }
   });
 

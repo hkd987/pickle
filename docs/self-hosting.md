@@ -1420,6 +1420,34 @@ text. The pure functions `noteTitle` and `noteTags` read a note, and the workflo
 The vinegar check now also fails when pickle reports a problem code that no vinegar reference
 explains. The codes for jobs and ports had been added without one, twice.
 
+### 4b, part 2a: the project loader
+
+`loadProject` is the first part of the compiler that pickle builds as a workflow. `spec/pickle/shape.yaml`
+now has a `ports:` section with the four ports the loader reaches: `fs`, `data`, `gherkin` and
+`identity`. Two workflows use them:
+- `projectAdapters` lists and reads the project's own adapters folder;
+- `loadProject` reads pickle.json, the shape file and every feature file.
+
+Their rules are in `features/load-project.feature`. Every problem a scenario expects was first taken
+from the hand-written loader, run on fake ports.
+
+`packages/compiler/src/project.ts` is now a thin wrapper. `loaderPorts` adapts the compiler's ports
+to the workflow's: the compiler's parsers answer at once, and a workflow's ports answer with a
+promise. A project's adapters are now a list of `{ path, content }` files, not a map.
+
+- **Differential.** The old and new loaders gave the same problems and the same project on 18
+  projects: the four examples, spec/pickle, and 13 broken copies. The copies cover no pickle.json,
+  text that is not JSON, bad settings, missing adapter modules, a missing or unreadable shape, a
+  shape for the wrong kind, no matching features, overlapping patterns and a feature file Gherkin
+  rejects.
+- **Template bug.** The types module named declared types in the port interfaces without importing
+  them, whenever declared types are written in their own files. A part 1b scenario had pinned the
+  missing import. The types module now imports each declared type its ports need.
+- **Bootstrap.** spec/pickle could not build itself with that bug, because a dev build writes the
+  spec's own types module with the template in `src/self`. So the change went in two commits:
+  1. the template fix, built and swapped without the ports and the loader;
+  2. the ports and the loader.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.
@@ -1436,6 +1464,10 @@ imports something `src/self` does not define yet. So generate first, and import 
   `packages/core/src/self`. Then point the hand-written code at it, and run
   `bun tools/self-host.ts --check`: it proves that a release build reproduces the copy byte for
   byte.
+- **A template fix the spec itself needs.** A dev build writes spec/pickle's own app with the
+  templates in `src/self`, not with the ones it is building. When the spec's new shape needs a
+  template fix, as the loader's ports did (4b, part 2a), first build and swap the fix with that part
+  of the shape held back, then add the part back.
 
 `self-host.ts` says so when its build fails this way.
 

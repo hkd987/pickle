@@ -48,6 +48,9 @@ imports something `src/self` does not define yet.
   (types need no model), and only then use it in hand-written code.
 - **A new function:** write its feature, run the dev build, and do the swap. Then point the
   hand-written code at it, and run `bun tools/self-host.ts --check`.
+- **A template fix the spec itself needs:** the dev build writes spec/pickle's own app with the
+  templates in `src/self`, so it fails until the fix is swapped in. Hold back the part of
+  `spec/pickle/shape.yaml` that needs the fix, build and swap the fix, then put the part back.
 
 ## When the dev build struggles
 
