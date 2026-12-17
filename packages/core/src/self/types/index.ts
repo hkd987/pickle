@@ -63,3 +63,190 @@ export type ScenarioResult = {
   readonly step?: FailedStep;
   readonly message?: string;
 };
+
+export type Location = {
+  readonly file: string;
+  readonly line: number;
+};
+
+export const SEVERITY_VALUES = ['error', 'warning'] as const;
+export type Severity = (typeof SEVERITY_VALUES)[number];
+
+export type Problem = {
+  readonly severity: Severity;
+  readonly code: string;
+  readonly message: string;
+  readonly location?: Location;
+};
+
+export const SCALAR_TYPE_VALUES = ['money', 'int', 'text', 'bool'] as const;
+export type ScalarType = (typeof SCALAR_TYPE_VALUES)[number];
+
+export type FieldType =
+  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
+  | { readonly kind: 'machine'; readonly machine: string };
+
+export type ValueType =
+  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
+  | { readonly kind: 'machine'; readonly machine: string }
+  | { readonly kind: 'list'; readonly of: ValueType }
+  | { readonly kind: 'json' }
+  | { readonly kind: 'named'; readonly name: string }
+  | { readonly kind: 'result'; readonly value: ValueType; readonly error: ValueType };
+
+export type RecordField = {
+  readonly name: string;
+  readonly type: ValueType;
+  readonly optional: boolean;
+};
+
+export type Variant = {
+  readonly name: string;
+  readonly fields: readonly RecordField[];
+  readonly record?: string;
+};
+
+export type TypeDecl =
+  | { readonly kind: 'record'; readonly name: string; readonly fields: readonly RecordField[]; readonly tag?: string }
+  | { readonly kind: 'enum'; readonly name: string; readonly values: readonly string[] }
+  | { readonly kind: 'union'; readonly name: string; readonly variants: readonly Variant[] };
+
+export type Field = {
+  readonly name: string;
+  readonly type: FieldType;
+};
+
+export const ACCESS_VALUES = ['authenticated', 'public'] as const;
+export type Access = (typeof ACCESS_VALUES)[number];
+
+export type Entity = {
+  readonly name: string;
+  readonly fields: readonly Field[];
+  readonly access: Access;
+};
+
+export type Transition = {
+  readonly from: string;
+  readonly to: string;
+};
+
+export type Requirement = {
+  readonly state: string;
+  readonly after: readonly string[];
+};
+
+export type Machine = {
+  readonly name: string;
+  readonly states: readonly string[];
+  readonly initial: string;
+  readonly transitions: readonly Transition[];
+  readonly requires: readonly Requirement[];
+};
+
+export type Operation = {
+  readonly kind: 'operation';
+  readonly name: string;
+  readonly on?: string;
+  readonly input: readonly Field[];
+  readonly changes: readonly string[];
+  readonly output: readonly Field[];
+  readonly access: Access;
+};
+
+export type Param = {
+  readonly name: string;
+  readonly type: ValueType;
+};
+
+export type Fn = {
+  readonly kind: 'function';
+  readonly name: string;
+  readonly params: readonly Param[];
+  readonly output: ValueType;
+  readonly uses: readonly string[];
+  readonly internal: boolean;
+};
+
+export type Callable =
+  | Operation
+  | Fn;
+
+export type Shape = {
+  readonly entities: readonly Entity[];
+  readonly machines: readonly Machine[];
+  readonly operations: readonly Operation[];
+  readonly functions: readonly Fn[];
+  readonly types: readonly TypeDecl[];
+};
+
+export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
+export type Pattern = (typeof PATTERN_VALUES)[number];
+
+export const ASSURANCE_LEVEL_VALUES = ['standard', 'proved'] as const;
+export type AssuranceLevel = (typeof ASSURANCE_LEVEL_VALUES)[number];
+
+export type Step = {
+  readonly keyword: string;
+  readonly text: string;
+  readonly line: number;
+  readonly docString?: string;
+};
+
+export type ExamplesTable = {
+  readonly header: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+};
+
+export type Scenario = {
+  readonly name: string;
+  readonly line: number;
+  readonly steps: readonly Step[];
+  readonly examples: readonly ExamplesTable[];
+};
+
+export type SpecRule = {
+  readonly id: string;
+  readonly text: string;
+  readonly assumes: readonly string[];
+  readonly pattern?: Pattern;
+  readonly level: AssuranceLevel;
+  readonly scenarios: readonly Scenario[];
+  readonly feature: string;
+  readonly location: Location;
+};
+
+export type Feature = {
+  readonly file: string;
+  readonly name: string;
+  readonly source: string;
+  readonly rules: readonly SpecRule[];
+  readonly scenarios: readonly Scenario[];
+  readonly background: readonly Step[];
+};
+
+export type Bound =
+  | { readonly kind: 'value'; readonly value: number }
+  | { readonly kind: 'ref'; readonly ref: string };
+
+export const DIRECTION_VALUES = ['increasing', 'decreasing'] as const;
+export type Direction = (typeof DIRECTION_VALUES)[number];
+
+export type PatternSpec =
+  | { readonly kind: 'bounds'; readonly on: string; readonly min?: Bound; readonly max?: Bound }
+  | { readonly kind: 'monotonic'; readonly in: string; readonly on: string; readonly direction: Direction }
+  | { readonly kind: 'idempotent' }
+  | { readonly kind: 'conservation'; readonly from: readonly string[]; readonly to: readonly string[] }
+  | { readonly kind: 'total' };
+
+export type Assumption = {
+  readonly on: string;
+  readonly min?: number;
+  readonly max?: number;
+};
+
+export type RuleTree = {
+  readonly rule: string;
+  readonly operation: string;
+  readonly pattern?: PatternSpec;
+  readonly assumes: readonly Assumption[];
+};

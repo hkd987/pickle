@@ -76,6 +76,8 @@ export const REPLACED_BY_SELF_HOSTING: readonly string[] = [
   'packages/core/src/result.ts',
   'packages/core/src/reply.ts',
   'packages/core/src/gates.ts',
+  // Rung 3.
+  'packages/core/src/model.ts',
 ];
 
 export interface Service {

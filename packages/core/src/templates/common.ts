@@ -1,4 +1,4 @@
-import type { Field, FieldType, Fn, Machine, Operation, Shape, ValueType } from '../model.ts';
+import type { Field, FieldType, Fn, Machine, Operation, Shape, ValueType } from '../self/index.ts';
 import { camelCase, kebabCase, pascalCase, snakeCase } from '../self/index.ts';
 import { declFields } from '../declared.ts';
 

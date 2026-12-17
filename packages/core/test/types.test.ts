@@ -15,6 +15,7 @@ import {
   readShape,
   ruleTreePrompt,
   shapeUnits,
+  stepsContract,
   typesFile,
   typeText,
   valueTypesFile,
@@ -112,6 +113,12 @@ describe('declared types in the shape file', () => {
       [withTypes({ A: { union: {} } }), ['bad-union']],
       [withTypes({ A: { union: 'x' } }), ['bad-union']],
       [withTypes({ A: { union: { x: 'text' } } }), ['bad-union']],
+      [withTypes({ A: { union: { x: 'B' } }, B: ['b'] }), ['bad-union']],
+      [withTypes({ A: { union: { x: 7 } } }), ['bad-union']],
+      [withTypes({ A: { union: { x: 'R' } }, B: { union: { y: 'R' } }, R: { n: 'int' } }), ['kind-clash']],
+      [withTypes({ A: { union: { x: 'R', y: 'R' } }, R: { n: 'int' } }), ['kind-clash']],
+      [withTypes({ A: { union: { x: 'R' } }, R: { kind: 'text' } }), ['kind-field']],
+      [withTypes({ A: { union: { x: 'R' } }, R: { next: 'A' } }), ['no-finite-value', 'no-finite-value']],
       [withTypes({ A: { union: { Bad: {} } } }), ['bad-name']],
       [withTypes({ A: { union: { 'a-': {} } } }), ['bad-name']],
       [withTypes({ A: { union: { x: { kind: 'text' } } } }), ['kind-field']],
@@ -320,6 +327,15 @@ describe('templates for declared types', () => {
     expect(prompt.user).toContain('    input.reports (list of Report): ');
   });
 
+  test('the steps contract shows only the types functions reach, so an unused type changes no steps', () => {
+    const steps = stepsContract('library', 'reports', reports);
+    expect(steps).toContain('`Report`');
+    expect(steps).not.toContain('Unused');
+    expect(libraryContractMarkdown('reports', reports)).toContain('Unused');
+    const withoutUnused = { ...reports, types: reports.types.filter((t) => t.name !== 'Unused') };
+    expect(stepsContract('library', 'reports', withoutUnused)).toBe(steps);
+  });
+
   test('a library with declared types writes its types module, and the index exports it', () => {
     const files: readonly GeneratedFile[] = generateApp({
       name: 'reports',
@@ -438,5 +454,76 @@ describe('unions and types that contain themselves', () => {
     };
     expect(prompt('printType')).toContain(hint);
     expect(prompt('plain')).not.toContain(hint);
+  });
+});
+
+/** Pickle's own callables: a union whose variants are records declared on their own. */
+const CALLABLES = {
+  types: {
+    Callable: { union: { operation: 'Operation', function: 'Fn' } },
+    Operation: { name: 'text', 'on?': 'text' },
+    Fn: { name: 'text', uses: 'text[]' },
+    Program: { operations: 'Operation[]', functions: 'Fn[]', also: 'Other' },
+    Other: { union: { function: 'Fn', none: {} } },
+  },
+  functions: {
+    names: { input: { program: 'Program' }, output: 'text[]' },
+    describe: { input: { callable: 'Callable' }, output: 'text' },
+  },
+};
+
+describe('a union whose variants are declared records', () => {
+  const shape = shapeOf(CALLABLES);
+  const byName = (name: string): Fn | undefined => shape.functions.find((f) => f.name === name);
+
+  test('each named record takes its variant as its kind, and the variant takes its fields', () => {
+    expect(readShape(CALLABLES).problems).toEqual([]);
+    const [callable, operation, function_] = shape.types;
+    expect(operation).toMatchObject({ kind: 'record', name: 'Operation', tag: 'operation' });
+    expect(function_).toMatchObject({ kind: 'record', name: 'Fn', tag: 'function' });
+    expect(shape.types.find((t) => t.name === 'Program')).not.toHaveProperty('tag');
+    expect(callable?.kind === 'union' ? callable.variants.map((v) => [v.name, v.record, v.fields.map((f) => f.name)]) : []).toEqual([
+      ['operation', 'Operation', ['name', 'on']],
+      ['function', 'Fn', ['name', 'uses']],
+    ]);
+  });
+
+  test('the types module names the records in the union, and each record carries its kind', () => {
+    const types = typesFile(shape);
+    expect(types).toContain(['export type Callable =', '  | Operation', '  | Fn;', ''].join('\n'));
+    expect(types).toContain(['export type Operation = {', "  readonly kind: 'operation';", '  readonly name: string;', '  readonly on?: string;', '};'].join('\n'));
+    expect(types).toContain(['export type Program = {', '  readonly operations: readonly Operation[];'].join('\n'));
+    expect(types).toContain(['export type Other =', '  | Fn', "  | { readonly kind: 'none' };"].join('\n'));
+  });
+
+  test('value specs, the contract and the shape units show the kind and the record', () => {
+    const specs = valueTypesFile(shape);
+    expect(specs).toContain("  Operation: { kind: 'object', fields: { kind: { kind: 'enum', values: ['operation'] }, name: { kind: 'text' }, on: { kind: 'text' } }, optional: ['on'] },");
+    expect(specs).toContain(
+      "  Callable: { kind: 'union', variants: { 'operation': { kind: 'object', fields: { name: { kind: 'text' }, on: { kind: 'text' } }, optional: ['on'] }, 'function': { kind: 'object', fields: { name: { kind: 'text' }, uses: { kind: 'list', of: { kind: 'text' } } } } } },",
+    );
+    expect(libraryContractMarkdown('callables', shape)).toContain('- `Operation` is an object {"kind": "operation", "name": text, "on"?: text}. A field marked ? may be left out.');
+    expect(libraryContractJson('callables', shape)['types']).toContainEqual({ name: 'Fn', kind: 'function', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'list of text', optional: false }] });
+    expect(libraryContractJson('callables', shape)['types']).toContainEqual({
+      name: 'Callable',
+      variants: [
+        { kind: 'operation', record: 'Operation', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'on', type: 'text', optional: true }] },
+        { kind: 'function', record: 'Fn', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'list of text', optional: false }] },
+      ],
+    });
+    expect(shapeUnits(shape).get('type:Fn')).toEqual({ fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'text[]', optional: false }], tag: 'function' });
+    expect(shapeUnits(shape).get('type:Other')).toEqual({
+      variants: [
+        { name: 'function', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'text[]', optional: false }], record: 'Fn' },
+        { name: 'none', fields: [] },
+      ],
+    });
+  });
+
+  test("a function's view reaches the records its unions name", () => {
+    const describeFn = byName('describe');
+    const names = byName('names');
+    expect(describeFn === undefined ? [] : operationReads(shape, describeFn)).toEqual(['function:describe', 'type:Callable', 'type:Fn', 'type:Operation']);
+    expect(names === undefined ? [] : functionView(shape, names).types.map((t) => t.name)).toEqual(['Operation', 'Fn', 'Program', 'Other']);
   });
 });

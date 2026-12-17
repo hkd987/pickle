@@ -1,5 +1,4 @@
-import type { Access, Field, RecordField, Shape, TypeDecl, ValueType } from '../model.ts';
-import type { JsonObject } from '../self/index.ts';
+import type { Access, Field, JsonObject, RecordField, Shape, TypeDecl, ValueType } from '../self/index.ts';
 import { collectionPath, kebabCase } from '../self/index.ts';
 import { declFields } from '../declared.ts';
 import { outputFields } from '../ruletree.ts';
@@ -128,9 +127,9 @@ function typeEntry(t: TypeDecl, shape: Shape): JsonObject {
     case 'enum':
       return { name: t.name, values: t.values };
     case 'record':
-      return { name: t.name, fields: fieldEntries(t.fields, shape) };
+      return { name: t.name, ...(t.tag === undefined ? {} : { kind: t.tag }), fields: fieldEntries(t.fields, shape) };
     case 'union':
-      return { name: t.name, variants: t.variants.map((v) => ({ kind: v.name, fields: fieldEntries(v.fields, shape) })) };
+      return { name: t.name, variants: t.variants.map((v) => ({ kind: v.name, ...(v.record === undefined ? {} : { record: v.record }), fields: fieldEntries(v.fields, shape) })) };
   }
 }
 
@@ -146,7 +145,7 @@ function typeLine(t: TypeDecl, shape: Shape): string {
     case 'enum':
       return `- \`${t.name}\` is one of ${t.values.map((v) => JSON.stringify(v)).join(', ')}.`;
     case 'record':
-      return `- \`${t.name}\` is an object ${objectWords(t.fields, shape, undefined)}.${note}`;
+      return `- \`${t.name}\` is an object ${objectWords(t.fields, shape, t.tag)}.${note}`;
     case 'union':
       return `- \`${t.name}\` is an object whose "kind" says which of these it is: ${t.variants.map((v) => objectWords(v.fields, shape, v.name)).join(' or ')}.${note}`;
   }

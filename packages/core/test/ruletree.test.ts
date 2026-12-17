@@ -53,7 +53,7 @@ describe('decodeRuleTree', () => {
         tree: {
           rule: 'discount-never-negative',
           operation: 'applyCoupon',
-          pattern: { kind: 'bounds', on: 'output.total', min: { value: 0 }, max: { ref: 'input.cart.total' } },
+          pattern: { kind: 'bounds', on: 'output.total', min: { kind: 'value', value: 0 }, max: { kind: 'ref', ref: 'input.cart.total' } },
           assumes: [{ on: 'input.cart.total', min: 0 }, { on: 'input.percent', min: 0, max: 100 }],
         },
         ambiguities: [],
@@ -97,16 +97,30 @@ describe('decodeRuleTree', () => {
   });
 
   test('encodes to plain JSON that decodes back to the same tree', () => {
-    const tree: RuleTree = { rule: proved.id, operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', min: { value: 0 } }, assumes: [{ on: 'input.percent', max: 100 }] };
+    const tree: RuleTree = { rule: proved.id, operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', min: { kind: 'value', value: 0 } }, assumes: [{ on: 'input.percent', max: 100 }] };
     const decoded = decodeRuleTree(encodeRuleTree(tree), proved, shape);
     expect(decoded.ok && decoded.value.tree).toEqual(tree);
+  });
+
+  test('bounds keep the form the model writes, so cached trees and their hashes do not change', () => {
+    const tree: RuleTree = {
+      rule: proved.id,
+      operation: 'applyCoupon',
+      pattern: { kind: 'bounds', on: 'output.total', min: { kind: 'value', value: 0 }, max: { kind: 'ref', ref: 'input.cart.total' } },
+      assumes: [],
+    };
+    const encoded = encodeRuleTree(tree);
+    expect(encoded['pattern']).toEqual({ kind: 'bounds', on: 'output.total', min: { value: 0 }, max: { ref: 'input.cart.total' } });
+    const decoded = decodeRuleTree(encoded, proved, shape);
+    expect(decoded.ok && decoded.value.tree).toEqual(tree);
+    expect(encodeRuleTree({ rule: 'r', operation: 'applyCoupon', assumes: [] })).toEqual({ rule: 'r', operation: 'applyCoupon', assumes: [] });
   });
 });
 
 describe('restate', () => {
   const op = findOperation(shape, 'applyCoupon');
   test('reads a tree back in plain words, with money in dollars', () => {
-    const tree: RuleTree = { rule: 'r', operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', min: { value: -150 }, max: { ref: 'input.cart.total' } }, assumes: [{ on: 'input.cart.total', min: 5 }] };
+    const tree: RuleTree = { rule: 'r', operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', min: { kind: 'value', value: -150 }, max: { kind: 'ref', ref: 'input.cart.total' } }, assumes: [{ on: 'input.cart.total', min: 5 }] };
     expect(restate(tree, shape)).toBe("For any call to apply coupon where the cart's total before is at least 0.05, the total after is at least -1.50 and at most the cart's total before.");
     expect(restate({ rule: 'r', operation: 'applyCoupon', assumes: [] }, shape)).toBe("For any call to apply coupon, the rule's scenarios must pass.");
     expect(restate({ rule: 'r', operation: 'nope', assumes: [] }, shape)).toContain('unknown operation');

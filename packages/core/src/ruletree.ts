@@ -1,11 +1,10 @@
-import type { Assumption, Bound, Callable, Field, FieldPath, Fn, Operation, Param, PatternSpec, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
-import type { Json, JsonObject, Result } from './self/index.ts';
+import type { Assumption, Bound, Callable, Field, Fn, Json, JsonObject, Operation, Param, PatternSpec, Result, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
 import { camelCase, err, isJsonArray, isObject, ok } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import { callables, findCallable, typeText } from './shape.ts';
 
 export interface SignatureField {
-  readonly path: FieldPath;
+  readonly path: string;
   readonly type: ValueType;
   readonly side: 'input' | 'output';
   /** How the field reads in a sentence: "the cart's total before", "the coupon". */
@@ -94,7 +93,7 @@ export function decodeRuleTree(value: unknown, rule: SpecRule, shape: Shape): Re
     return err([...errors, `"operation" must name one of the shape file's ${what}: ${names}; got ${JSON.stringify(opName ?? null)}.`]);
   }
   const fields = new Map(signatureFields(shape, operation).map((f) => [f.path, f]));
-  const numeric = (path: Json | undefined, side: 'input' | 'output' | 'any', what: string): FieldPath | undefined => {
+  const numeric = (path: Json | undefined, side: 'input' | 'output' | 'any', what: string): string | undefined => {
     const field = typeof path === 'string' ? fields.get(path) : undefined;
     if (field === undefined || !isNumeric(field.type) || (side !== 'any' && field.side !== side)) {
       const choices = [...fields.values()].filter((f) => isNumeric(f.type) && (side === 'any' || f.side === side)).map((f) => f.path);
@@ -108,11 +107,11 @@ export function decodeRuleTree(value: unknown, rule: SpecRule, shape: Shape): Re
       return undefined;
     }
     if (isObject(b) && typeof b['value'] === 'number' && Number.isSafeInteger(b['value'])) {
-      return { value: b['value'] };
+      return { kind: 'value', value: b['value'] };
     }
     if (isObject(b) && typeof b['ref'] === 'string') {
       const ref = numeric(b['ref'], 'any', `${what}.ref`);
-      return ref === undefined ? undefined : { ref };
+      return ref === undefined ? undefined : { kind: 'ref', ref };
     }
     errors.push(`${what} must be {"value": <integer>} or {"ref": <field path>}.`);
     return undefined;
@@ -164,7 +163,7 @@ function readPattern(
   kind: SpecRule['pattern'] & string,
   p: JsonObject,
   operation: Callable,
-  numeric: (path: Json | undefined, side: 'input' | 'output' | 'any', what: string) => FieldPath | undefined,
+  numeric: (path: Json | undefined, side: 'input' | 'output' | 'any', what: string) => string | undefined,
   bound: (b: Json | undefined, what: string) => Bound | undefined,
   errors: string[],
 ): PatternSpec | undefined {
@@ -221,9 +220,17 @@ function readPattern(
   }
 }
 
-/** The rule tree as JSON, for the cache and for prompts. */
+/** A bound as the model writes it and the cache keeps it: `{"value": 3}` or `{"ref": "input.x"}`. */
+function encodeBound(b: Bound): JsonObject {
+  return b.kind === 'value' ? { value: b.value } : { ref: b.ref };
+}
+
+/** The rule tree as JSON, for the cache and for prompts: the form `decodeRuleTree` reads back. */
 export function encodeRuleTree(tree: RuleTree): JsonObject {
-  return JSON.parse(JSON.stringify(tree)) as JsonObject;
+  const p = tree.pattern;
+  const pattern: JsonObject | undefined =
+    p?.kind === 'bounds' ? { kind: p.kind, on: p.on, ...(p.min === undefined ? {} : { min: encodeBound(p.min) }), ...(p.max === undefined ? {} : { max: encodeBound(p.max) }) } : p;
+  return JSON.parse(JSON.stringify({ ...tree, ...(pattern === undefined ? {} : { pattern }) })) as JsonObject;
 }
 
 function money(type: ValueType, value: number): string {
@@ -254,9 +261,9 @@ export function restate(tree: RuleTree, shape: Shape): string {
     return `The rule names an unknown operation "${tree.operation}".`;
   }
   const fields = new Map(signatureFields(shape, operation).map((f) => [f.path, f]));
-  const words = (path: FieldPath): string => fields.get(path)?.words ?? path;
-  const typeOf = (path: FieldPath): ValueType => fields.get(path)?.type ?? { kind: 'scalar', scalar: 'int' };
-  const boundWords = (b: Bound, on: FieldPath): string => ('value' in b ? money(typeOf(on), b.value) : words(b.ref));
+  const words = (path: string): string => fields.get(path)?.words ?? path;
+  const typeOf = (path: string): ValueType => fields.get(path)?.type ?? { kind: 'scalar', scalar: 'int' };
+  const boundWords = (b: Bound, on: string): string => (b.kind === 'value' ? money(typeOf(on), b.value) : words(b.ref));
   const where = tree.assumes.map((a) => describeAssumption(a, shape, operation));
   const call = `For any call to ${spaced(operation.name)}${where.length > 0 ? ` where ${where.join(', and ')}` : ''}`;
   const p = tree.pattern;

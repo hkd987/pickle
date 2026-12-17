@@ -1,4 +1,4 @@
-import type { Entity, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl } from '../model.ts';
+import type { Entity, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl } from '../self/index.ts';
 import { kebabCase, pascalCase } from '../self/index.ts';
 import { describeAssumption, outputFields, restate } from '../ruletree.ts';
 import {
@@ -67,11 +67,11 @@ function declaredType(t: TypeDecl): readonly string[] {
     case 'enum':
       return [`export const ${valuesConst(t.name)} = [${t.values.map(quote).join(', ')}] as const;`, `export type ${t.name} = (typeof ${valuesConst(t.name)})[number];`, ''];
     case 'record':
-      return [`export type ${t.name} = {`, ...t.fields.map((f) => `  ${fieldText(f)};`), '};', ''];
+      return [`export type ${t.name} = {`, ...(t.tag === undefined ? [] : [`  readonly kind: ${quote(t.tag)};`]), ...t.fields.map((f) => `  ${fieldText(f)};`), '};', ''];
     case 'union':
       return [
         `export type ${t.name} =`,
-        ...t.variants.map((v, i) => `  | { ${[`readonly kind: ${quote(v.name)}`, ...v.fields.map(fieldText)].join('; ')} }${i === t.variants.length - 1 ? ';' : ''}`),
+        ...t.variants.map((v, i) => `  | ${v.record ?? `{ ${[`readonly kind: ${quote(v.name)}`, ...v.fields.map(fieldText)].join('; ')} }`}${i === t.variants.length - 1 ? ';' : ''}`),
         '',
       ];
   }
@@ -259,7 +259,7 @@ function outputChecks(shape: Shape, operation: Operation, trees: readonly RuleTr
     if (p?.kind !== 'bounds') {
       continue;
     }
-    const bound = (b: NonNullable<typeof p.min>): string => ('value' in b ? String(b.value) : b.ref);
+    const bound = (b: NonNullable<typeof p.min>): string => (b.kind === 'value' ? String(b.value) : b.ref);
     const conds = [...(p.min === undefined ? [] : [`${p.on} >= ${bound(p.min)}`]), ...(p.max === undefined ? [] : [`${p.on} <= ${bound(p.max)}`])];
     lines.push(`  if (!(${conds.join(' && ')})) {`, `    broken.push(${quote(`rule ${tree.rule}: ${restate(tree, shape)}`)});`, '  }');
   }

@@ -1,5 +1,5 @@
 import type { AppKind } from './config.ts';
-import type { Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
+import type { Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
 import { outputFields, restate, signatureFields } from './ruletree.ts';
 import { callables } from './shape.ts';
 import { functionView, signatureTypes } from './declared.ts';

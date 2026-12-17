@@ -1,5 +1,4 @@
-import type { Feature, Shape } from '../model.ts';
-import type { JsonObject } from '../self/index.ts';
+import type { Feature, JsonObject, Shape } from '../self/index.ts';
 import { prettyJson } from '../self/index.ts';
 import { columnKind, header, initialValue, quote, tableName } from './common.ts';
 

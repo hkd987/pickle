@@ -1,5 +1,5 @@
 import type { Callable, Feature, Result, RuleTree, SpecRule } from '@pickle/core';
-import { canonicalJson, contractText, err, ok, shapeHashes } from '@pickle/core';
+import { canonicalJson, err, ok, shapeHashes, stepsContract } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
@@ -68,7 +68,7 @@ export function openSession(ports: CompilerPorts, project: Project, mode: BuildM
     cache: cacheStore(layout.cache, ports),
     mode,
     shapeHashes: shapeHashes(project.shape, ports.hash),
-    contract: contractText(project.config.kind, project.config.name, project.shape),
+    contract: stepsContract(project.config.kind, project.config.name, project.shape),
     version: `0.0.0+${specHash.slice(0, 12)}`,
     modelCalls: 0,
     costUsd: 0,

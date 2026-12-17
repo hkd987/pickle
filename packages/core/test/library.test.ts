@@ -165,7 +165,7 @@ describe('rule trees on functions', () => {
 
   test('a rule names a function, and numeric paths are checked', () => {
     const decoded = decodeRuleTree({ operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { value: 0 } }, assumes: [] }, rule('r', { pattern: 'bounds' }), library);
-    expect(decoded).toEqual({ ok: true, value: { tree: { rule: 'r', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { value: 0 } }, assumes: [] }, ambiguities: [] } });
+    expect(decoded).toEqual({ ok: true, value: { tree: { rule: 'r', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { kind: 'value', value: 0 } }, assumes: [] }, ambiguities: [] } });
     const bad = decodeRuleTree({ operation: 'total', pattern: { kind: 'bounds', on: 'input.light', min: { value: 0 } } }, rule('r', { pattern: 'bounds' }), library);
     expect(bad.ok).toBe(false);
     const unknown = decodeRuleTree({ operation: 'nope' }, rule('r'), library);
@@ -185,7 +185,7 @@ describe('rule trees on functions', () => {
     expect(restate({ rule: 'r', operation: 'kebabCase', pattern: { kind: 'idempotent' }, assumes: [] }, library)).toBe(
       'For any call to kebab case, calling it again on its result gives the same result.',
     );
-    expect(restate({ rule: 'r', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { value: 0 } }, assumes: [] }, library)).toBe(
+    expect(restate({ rule: 'r', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { kind: 'value', value: 0 } }, assumes: [] }, library)).toBe(
       'For any call to total, the result is at least 0.00.',
     );
   });
@@ -210,7 +210,7 @@ const NAMES_FEATURE: Feature = {
 const trees = new Map<string, RuleTree>([
   ['kebab-is-stable', { rule: 'kebab-is-stable', operation: 'kebabCase', pattern: { kind: 'idempotent' }, assumes: [] }],
   ['words-split', { rule: 'words-split', operation: 'words', assumes: [] }],
-  ['totals', { rule: 'totals', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { value: 0 } }, assumes: [{ on: 'input.light', min: 0 }] }],
+  ['totals', { rule: 'totals', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { kind: 'value', value: 0 } }, assumes: [{ on: 'input.light', min: 0 }] }],
 ]);
 
 function libraryApp(shape: Shape, bodies: ReadonlyMap<string, string> = new Map()): readonly GeneratedFile[] {

@@ -33,8 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-At rung 2 that is 4,822 lines of hand-written logic in 198 named functions, and it grows with each
-milestone. Pickle builds 561 lines of itself.
+At step 3b that is 4,853 lines of hand-written logic in 212 named functions, counted over `core`,
+`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 767 lines of itself.
 
 ## The gap
 
@@ -168,7 +168,7 @@ committed on its own:
 | step | what moves                                                                     | status |
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
-| 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    |        |
+| 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `config`, `declared`, `functions` and `shape`                    |        |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
@@ -187,8 +187,9 @@ The capabilities that step 3a added to pickle:
 - **Named value specs.** The checks name declared types (`{ kind: 'ref', name }`) and share one
   `test/value-types.ts`, so a recursive type is written once. The testkit generates recursive
   values to a fixed depth, then falls back to each type's smallest value.
-- **Names.** A field, parameter or function may not be a JavaScript keyword, as `isKeyword` in
-  `features/names.feature` defines it. Words such as `type`, `error` and `fields` are allowed, since
+- **Names.** A parameter, a function, or a field of an entity or operation may not be a JavaScript
+  keyword, as `isKeyword` in `features/names.feature` defines it. A declared type's fields may be,
+  since they are only read as properties. Words such as `type`, `error` and `fields` are allowed, since
   pickle's own model uses them. A function may not take a name the generated library uses (`check`,
   `calls`, `ok`, `err`, `isObject`, `isJsonArray`), and a parameter may not share a name with its
   function or a function it uses.
@@ -201,6 +202,38 @@ How it was verified:
 3. `adapters/test/generated-recursive-library.test.ts` builds a library over a recursive expression
    type and runs it through the real gates: type check, lint, properties and scenarios. A body that
    returns an unknown variant fails with a message naming it.
+
+### 3b: the model
+
+`spec/pickle/shape.yaml` declares pickle's model: the shape, the features and the rule trees, in
+32 types. The generated types module replaces `core/src/model.ts`, which is deleted, and core imports
+the model from `src/self`. Comments in the shape file now carry what the model's doc comments said.
+
+The capabilities that step 3b added to pickle:
+- **A union's variant may name a declared record.** `Callable: { union: { operation: Operation,
+  function: Fn } }` makes `Operation` and `Fn` records that always carry their `kind`, wherever they
+  are used, so `Shape` can list operations and functions on their own. A record has one kind: two
+  unions that name it must give it the same variant name.
+- **Bounds are tagged.** A bound in memory is `{ kind: 'value', value }` or `{ kind: 'ref', ref }`.
+  The model still writes `{"value": 3}` and the cache keeps that form, so no cached tree or hash
+  changed.
+- **The steps contract shows only the types functions reach.** Declaring a type that no function
+  uses changes no steps. Pickle's model is such a type today, so declaring it cost one dev build of
+  the four steps files and nothing else.
+
+What changed in the code:
+- the enum constants follow the generated names: `SCALAR_TYPE_VALUES`, `PATTERN_VALUES` and
+  `ASSURANCE_LEVEL_VALUES`;
+- `FieldPath` is now plain `string`, because the shape language has no aliases.
+
+How it was verified:
+1. The dev build passed in one gate round: 4 model calls for $0.21, all of them steps.
+2. Core type-checks against the generated model, and every test passes. A new test checks that a
+   tree's bounds encode to the form the cache keeps and decode back to the same tree.
+3. **Stage 1.** The e2e test `rung 3b` checks the release build's types module, and the fixed point
+   holds for all 21 files in `src/self`.
+4. **Stage 2.** The pickle on the generated model builds the pilot byte for byte as the pickle
+   before it did.
 
 ## Changing a self-hosted module
 

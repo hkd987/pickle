@@ -136,7 +136,7 @@ export function pilot(): Pilot {
       {
         rule: 'discount-never-negative',
         operation: 'applyCoupon',
-        pattern: { kind: 'bounds', on: 'output.total', min: { value: 0 }, max: { ref: 'input.cart.total' } },
+        pattern: { kind: 'bounds', on: 'output.total', min: { kind: 'value', value: 0 }, max: { kind: 'ref', ref: 'input.cart.total' } },
         assumes: [
           { on: 'input.cart.total', min: 0 },
           { on: 'input.percent', min: 0, max: 100 },

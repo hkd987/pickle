@@ -1,8 +1,8 @@
 import type { AppKind } from '../config.ts';
-import type { Json } from '../self/index.ts';
+import type { Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
 import { canonicalJson, prettyJson } from '../self/index.ts';
-import type { Callable, Feature, RuleTree, Shape, SpecRule } from '../model.ts';
 import { callables, findCallable } from '../shape.ts';
+import { reachableTypes } from '../declared.ts';
 import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 import { codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
@@ -65,6 +65,18 @@ export const MISSING_BODY = "throw new Error('not generated yet');";
 /** The public surface in words, which the test generator reads: routes for a service, functions for a library. */
 export function contractText(kind: AppKind, name: string, shape: Shape): string {
   return kind === 'library' ? libraryContractMarkdown(name, shape) : contractMarkdown(name, shape);
+}
+
+/**
+ * The contract the steps prompt shows, and the steps cache key reads. A library's shows only the
+ * declared types its functions reach, so declaring a type that no function uses changes no steps.
+ */
+export function stepsContract(kind: AppKind, name: string, shape: Shape): string {
+  const types = reachableTypes(
+    shape.types,
+    shape.functions.flatMap((f) => [...f.params.map((p) => p.type), f.output]),
+  );
+  return contractText(kind, name, { ...shape, types });
 }
 
 /** Every file of the generated app except the copied runtime and profile, in a stable order. */

@@ -46,6 +46,18 @@ describe('rung 2: pickle builds core/json, result, reply and the gate-report dec
   });
 });
 
+describe('rung 3b: pickle builds core/model, the types of shapes, features and rule trees', () => {
+  test("the types module declares pickle's model, with callables as a union of tagged records", async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const types = built.get('types/index.ts') ?? '';
+    for (const name of ['type Shape ', 'type TypeDecl =', 'type ValueType =', 'type Feature ', 'type SpecRule ', 'type RuleTree ', 'type PatternSpec =', 'const PATTERN_VALUES ']) {
+      expect(types).toContain(name);
+    }
+    expect(types).toContain(['export type Callable =', '  | Operation', '  | Fn;'].join('\n'));
+    expect(types).toContain(['export type Fn = {', "  readonly kind: 'function';"].join('\n'));
+  });
+});
+
 test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });

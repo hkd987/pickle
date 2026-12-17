@@ -1,5 +1,4 @@
-import type { Assumption, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../model.ts';
-import type { Json } from '../self/index.ts';
+import type { Assumption, Field, Fn, Json, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../self/index.ts';
 import { canonicalJson, kebabCase } from '../self/index.ts';
 import { idempotentParam, outputFields, restate } from '../ruletree.ts';
 import { argsType, entityParam, header, inputType, outputType, quote, spreadCall, tsType, typeImports } from './common.ts';
@@ -13,9 +12,10 @@ function namedSpec(name: string, shape: Shape): string {
   return shape.types.some((t) => t.name === name) ? `{ kind: 'ref', name: ${quote(name)} }` : "{ kind: 'json' }";
 }
 
-function recordSpec(fields: readonly RecordField[], shape: Shape): string {
+/** An object's spec; a record that a union names as a variant also carries its `kind`. */
+function recordSpec(fields: readonly RecordField[], shape: Shape, tag?: string): string {
   const optional = fields.filter((f) => f.optional).map((f) => quote(f.name));
-  const entries = fields.map((f) => `${f.name}: ${valueSpec(f.type, shape, undefined)}`).join(', ');
+  const entries = [...(tag === undefined ? [] : [`kind: { kind: 'enum', values: [${quote(tag)}] }`]), ...fields.map((f) => `${f.name}: ${valueSpec(f.type, shape, undefined)}`)].join(', ');
   return `{ kind: 'object', fields: {${entries.length === 0 ? '' : ` ${entries} `}}${optional.length === 0 ? '' : `, optional: [${optional.join(', ')}]`} }`;
 }
 
@@ -24,7 +24,7 @@ function declSpec(t: TypeDecl, shape: Shape): string {
     case 'enum':
       return `{ kind: 'enum', values: [${t.values.map(quote).join(', ')}] }`;
     case 'record':
-      return recordSpec(t.fields, shape);
+      return recordSpec(t.fields, shape, t.tag);
     case 'union':
       return `{ kind: 'union', variants: { ${t.variants.map((v) => `${quote(v.name)}: ${recordSpec(v.fields, shape)}`).join(', ')} } }`;
   }
@@ -125,7 +125,7 @@ function propertySpec(tree: RuleTree, o: Operation | Fn): string {
   }
   switch (p.kind) {
     case 'bounds': {
-      const b = (x: NonNullable<typeof p.min>): string => ('value' in x ? `{ value: ${x.value} }` : `{ ref: ${pathRef(x.ref)} }`);
+      const b = (x: NonNullable<typeof p.min>): string => (x.kind === 'value' ? `{ value: ${x.value} }` : `{ ref: ${pathRef(x.ref)} }`);
       return `{ kind: 'bounds', on: ${pathRef(p.on)}${p.min === undefined ? '' : `, min: ${b(p.min)}`}${p.max === undefined ? '' : `, max: ${b(p.max)}`} }`;
     }
     case 'monotonic':

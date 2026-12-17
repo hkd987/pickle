@@ -1,5 +1,4 @@
-import type { Callable, Feature, Machine, RuleTree, Shape, SpecRule } from './model.ts';
-import type { Json, JsonObject } from './self/index.ts';
+import type { Callable, Feature, Json, JsonObject, Machine, RuleTree, Shape, SpecRule } from './self/index.ts';
 import { canonicalJson } from './self/index.ts';
 import { functionTypes, functionView, machinesIn } from './declared.ts';
 import { encodeRuleTree } from './ruletree.ts';

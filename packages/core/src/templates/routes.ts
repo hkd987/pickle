@@ -1,4 +1,4 @@
-import type { Entity, Operation, Shape } from '../model.ts';
+import type { Entity, Operation, Shape } from '../self/index.ts';
 import { camelCase, collectionPath, kebabCase, pascalCase } from '../self/index.ts';
 import { outputFields } from '../ruletree.ts';
 import {

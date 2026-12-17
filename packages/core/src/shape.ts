@@ -1,5 +1,4 @@
-import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './model.ts';
-import type { Json, JsonObject } from './self/index.ts';
+import type { Access, Callable, Entity, Field, Fn, Json, JsonObject, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './self/index.ts';
 import { camelCase, isCamelName, isObject, isPascalName, isStateName } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import { readTypes } from './declared.ts';
@@ -240,9 +239,9 @@ function typeUnit(t: TypeDecl): JsonObject {
     case 'enum':
       return { values: t.values };
     case 'record':
-      return { fields: fields(t.fields) };
+      return { fields: fields(t.fields), ...(t.tag === undefined ? {} : { tag: t.tag }) };
     case 'union':
-      return { variants: t.variants.map((v) => ({ name: v.name, fields: fields(v.fields) })) };
+      return { variants: t.variants.map((v) => ({ name: v.name, fields: fields(v.fields), ...(v.record === undefined ? {} : { record: v.record }) })) };
   }
 }
 

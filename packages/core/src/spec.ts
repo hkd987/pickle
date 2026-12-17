@@ -1,6 +1,5 @@
-import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, SpecRule, Step } from './model.ts';
-import { PATTERNS } from './model.ts';
-import type { ScenarioResult } from './self/index.ts';
+import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, ScenarioResult, SpecRule, Step } from './self/index.ts';
+import { PATTERN_VALUES } from './self/index.ts';
 
 /** The parts of a Gherkin document the compiler reads, as the GherkinParser port delivers them. */
 export interface ParsedTag {
@@ -98,7 +97,7 @@ function tagValues(tags: readonly ParsedTag[], prefix: string): readonly string[
 }
 
 function isPattern(name: string): name is Pattern {
-  return (PATTERNS as readonly string[]).includes(name);
+  return (PATTERN_VALUES as readonly string[]).includes(name);
 }
 
 function readSteps(steps: readonly ParsedStep[], identity: RuleIdentity): readonly Step[] {
@@ -145,7 +144,7 @@ function readRule(
     if (isPattern(patternName)) {
       pattern = patternName;
     } else {
-      problems.push(error('unknown-pattern', `Unknown pattern "${patternName}"; use one of: ${PATTERNS.join(', ')}.`, location));
+      problems.push(error('unknown-pattern', `Unknown pattern "${patternName}"; use one of: ${PATTERN_VALUES.join(', ')}.`, location));
     }
   }
   const level: AssuranceLevel = parsed.tags.some((t) => t.name === PROVE) ? 'proved' : 'standard';

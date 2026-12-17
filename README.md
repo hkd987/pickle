@@ -67,9 +67,13 @@ types:
       zero: {}
 ```
 
+A variant may also name a declared record instead of listing fields: `add: Add`. The record `Add`
+then always carries `"kind": "add"`, wherever it is used.
+
 A type may contain itself, as `Expr` does, if it has a finite value: every cycle passes through an
-optional field, a list, or a union with a variant that leaves it. Fields, parameters and functions
-may not be JavaScript keywords. A function may not be named `check`, `calls`, `ok`, `err`,
+optional field, a list, or a union with a variant that leaves it. Parameters, functions, and the
+fields of entities and operations may not be JavaScript keywords; a declared type's fields may, since
+they are only read as properties. A function may not be named `check`, `calls`, `ok`, `err`,
 `isObject` or `isJsonArray`, which the generated library uses, and a parameter may not share a name
 with its function or a function it uses.
 

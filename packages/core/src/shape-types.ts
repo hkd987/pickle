@@ -1,6 +1,5 @@
-import type { Field, FieldType, Problem, ValueType } from './model.ts';
-import { SCALAR_TYPES } from './model.ts';
-import type { Json } from './self/index.ts';
+import type { Field, FieldType, Json, Problem, ValueType } from './self/index.ts';
+import { SCALAR_TYPE_VALUES } from './self/index.ts';
 import { isCamelName, isKeyword, isObject, isReservedName } from './self/index.ts';
 
 /** Readers for the names and types the shape file uses: shared by records, operations and functions. */
@@ -37,10 +36,10 @@ export function checkForm(kind: string, name: string, wellFormed: (name: string)
 
 export function readType(where: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): FieldType | undefined {
   if (typeof value !== 'string') {
-    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPES.join(', ')} or a machine.`));
+    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPE_VALUES.join(', ')} or a machine.`));
     return undefined;
   }
-  const scalar = SCALAR_TYPES.find((t) => t === value);
+  const scalar = SCALAR_TYPE_VALUES.find((t) => t === value);
   if (scalar !== undefined) {
     return { kind: 'scalar', scalar };
   }
@@ -51,7 +50,7 @@ export function readType(where: string, value: Json, machines: ReadonlySet<strin
     problems.push(problem('list-in-record', `${where} is a list; lists are allowed only in function signatures.`));
     return undefined;
   }
-  problems.push(problem('unknown-type', `${where} has type "${value}", which is neither ${SCALAR_TYPES.join(', ')} nor a declared machine.`));
+  problems.push(problem('unknown-type', `${where} has type "${value}", which is neither ${SCALAR_TYPE_VALUES.join(', ')} nor a declared machine.`));
   return undefined;
 }
 
@@ -119,7 +118,7 @@ function parseValueType(where: string, text: string, scope: TypeScope, problems:
   if (text === 'json') {
     return { kind: 'json' };
   }
-  const scalar = SCALAR_TYPES.find((t) => t === text);
+  const scalar = SCALAR_TYPE_VALUES.find((t) => t === text);
   if (scalar !== undefined) {
     return { kind: 'scalar', scalar };
   }
@@ -129,7 +128,7 @@ function parseValueType(where: string, text: string, scope: TypeScope, problems:
   if (scope.types.has(text)) {
     return { kind: 'named', name: text };
   }
-  problems.push(problem('unknown-type', `${where} has type "${text}", which is not ${SCALAR_TYPES.join(', ')}, json, a machine or a declared type.`));
+  problems.push(problem('unknown-type', `${where} has type "${text}", which is not ${SCALAR_TYPE_VALUES.join(', ')}, json, a machine or a declared type.`));
   return undefined;
 }
 
@@ -139,7 +138,7 @@ function parseValueType(where: string, text: string, scope: TypeScope, problems:
  */
 export function readValueType(where: string, value: Json, scope: TypeScope, problems: Problem[]): ValueType | undefined {
   if (typeof value !== 'string') {
-    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPES.join(', ')}, json, a machine or a declared type.`));
+    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPE_VALUES.join(', ')}, json, a machine or a declared type.`));
     return undefined;
   }
   return parseValueType(where, value.trim(), scope, problems);

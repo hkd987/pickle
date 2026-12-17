@@ -105,3 +105,211 @@ types:
     status: ScenarioStatus
     step?: FailedStep
     message?: text
+
+  # ---------------------------------------------------------------------------------------------
+  # Pickle's model: what feature files and the shape file say, and what the compiler derives.
+  # ---------------------------------------------------------------------------------------------
+
+  # A line of a project file.
+  Location:
+    file: text
+    line: int
+  Severity: [error, warning]
+  # A finding about the project, reported to the spec owner in plain words.
+  Problem:
+    severity: Severity
+    code: text
+    message: text
+    location?: Location
+
+  # The shape file.
+  ScalarType: [money, int, text, bool]
+  # The type of an entity's or operation's field. Entities and operations use field types only,
+  # because they are stored and sent as flat records.
+  FieldType:
+    union:
+      scalar:
+        scalar: ScalarType
+      machine:
+        machine: text
+  # The type of a function's parameter or result, or of a declared type's field: a field type, or
+  # - list: a list of values, written text[];
+  # - json: any JSON value;
+  # - named: a record, enum or union declared under types;
+  # - result: a value or the reason there is none, written result<value, error>.
+  ValueType:
+    union:
+      scalar:
+        scalar: ScalarType
+      machine:
+        machine: text
+      list:
+        of: ValueType
+      json: {}
+      named:
+        name: text
+      result:
+        value: ValueType
+        error: ValueType
+  # A field of a declared record or variant. Written name? in the shape file when it may be left out.
+  RecordField:
+    name: text
+    type: ValueType
+    optional: bool
+  # One case of a union: the value of its kind field, and the fields that come with it. A variant
+  # that names a declared record takes that record's fields, and record names it.
+  Variant:
+    name: text
+    fields: RecordField[]
+    record?: text
+  # A type declared under types: a record of named fields, an enum of text values, or a union of
+  # variants told apart by their kind field. A record that a union names as a variant carries that
+  # variant's kind wherever it is used: its tag.
+  TypeDecl:
+    union:
+      record:
+        name: text
+        fields: RecordField[]
+        tag?: text
+      enum:
+        name: text
+        values: text[]
+      union:
+        name: text
+        variants: Variant[]
+  Field:
+    name: text
+    type: FieldType
+  Access: [authenticated, public]
+  Entity:
+    name: text
+    fields: Field[]
+    access: Access
+  Transition:
+    from: text
+    to: text
+  # A state that may only be reached after passing through all of the listed states, checked by TLC.
+  Requirement:
+    state: text
+    after: text[]
+  # A state machine. Its initial state is the first one listed: new records start there.
+  Machine:
+    name: text
+    states: text[]
+    initial: text
+    transitions: Transition[]
+    requires: Requirement[]
+  # A business operation the service exposes. Its signature comes from the shape file, so the model
+  # writes a body and never chooses inputs or outputs.
+  # - on: the entity it acts on, if any; the logic receives the entity's current fields;
+  # - changes: the entity fields it may change, which are its output and are saved after the call;
+  # - output: further results returned to the caller and not stored.
+  Operation:
+    name: text
+    on?: text
+    input: Field[]
+    changes: text[]
+    output: Field[]
+    access: Access
+  Param:
+    name: text
+    type: ValueType
+  # A pure function that belongs to no entity and no route: the unit a library is built from. Its
+  # parameters are positional, in the order the shape file lists them. It may call the functions it
+  # uses. An internal function is not exported from the library.
+  Fn:
+    name: text
+    params: Param[]
+    output: ValueType
+    uses: text[]
+    internal: bool
+  # What a rule constrains and the model writes a body for.
+  Callable:
+    union:
+      operation: Operation
+      function: Fn
+  # Records, enums and unions under types are a library's only.
+  Shape:
+    entities: Entity[]
+    machines: Machine[]
+    operations: Operation[]
+    functions: Fn[]
+    types: TypeDecl[]
+
+  # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
+  Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]
+  AssuranceLevel: [standard, proved]
+  # A step, with the doc string under it if any: text exactly as written between its delimiters.
+  Step:
+    keyword: text
+    text: text
+    line: int
+    docString?: text
+  # A Scenario Outline's Examples: each row runs the scenario once, with its values in the steps.
+  ExamplesTable:
+    header: text[]
+    rows: text[][]
+  # For a Scenario Outline, examples holds its Examples tables; for a plain scenario, none.
+  Scenario:
+    name: text
+    line: int
+    steps: Step[]
+    examples: ExamplesTable[]
+  # A Rule: block, the unit of behaviour. Its text is the rule line, normalized.
+  SpecRule:
+    id: text
+    text: text
+    assumes: text[]
+    pattern?: Pattern
+    level: AssuranceLevel
+    scenarios: Scenario[]
+    feature: text
+    location: Location
+  # A feature file. Its source is the file's text exactly as committed; its scenarios are those
+  # outside any rule; its background steps run before every scenario.
+  Feature:
+    file: text
+    name: text
+    source: text
+    rules: SpecRule[]
+    scenarios: Scenario[]
+    background: Step[]
+
+  # Rule trees. A field path points into a callable's input or output: input.cart.total, output.
+  # A function's parameters are input.<name> and its result is output.
+  # A bound is a literal number or another numeric field. The model writes it as {"value": 3} or
+  # {"ref": "input.x"}, and the cache keeps that form.
+  Bound:
+    union:
+      value:
+        value: int
+      ref:
+        ref: text
+  Direction: [increasing, decreasing]
+  PatternSpec:
+    union:
+      bounds:
+        on: text
+        min?: Bound
+        max?: Bound
+      monotonic:
+        in: text
+        on: text
+        direction: Direction
+      idempotent: {}
+      conservation:
+        from: text[]
+        to: text[]
+      total: {}
+  # A precondition from an Assumes: line, over one numeric input.
+  Assumption:
+    on: text
+    min?: int
+    max?: int
+  # The structured record of one rule. The model chooses only the operation, the pattern's
+  # parameters and the assumptions; everything else comes from the shape file.
+  RuleTree:
+    rule: text
+    operation: text
+    pattern?: PatternSpec
+    assumes: Assumption[]

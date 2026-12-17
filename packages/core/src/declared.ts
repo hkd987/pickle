@@ -1,5 +1,4 @@
-import type { Fn, Problem, RecordField, Shape, TypeDecl, ValueType, Variant } from './model.ts';
-import type { Json } from './self/index.ts';
+import type { Fn, Json, Problem, RecordField, Shape, TypeDecl, ValueType, Variant } from './self/index.ts';
 import { isCamelName, isJsonArray, isObject, isPascalName } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import type { TypeScope } from './shape-types.ts';
@@ -8,7 +7,8 @@ import { checkForm, entries, problem, readValueType } from './shape-types.ts';
 /**
  * Types declared under `types` in the shape file. A list of text is an enum; a mapping of field
  * names to types is a record, where a field written `name?` may be left out; and a mapping with the
- * one key `union` is a union, whose variants are records told apart by their `kind` field.
+ * one key `union` is a union, whose variants are records told apart by their `kind` field. A variant
+ * lists its fields, or names a declared record, which then always carries that variant's `kind`.
  */
 
 function readEnum(where: string, value: readonly Json[], problems: Problem[]): readonly string[] | undefined {
@@ -65,10 +65,62 @@ function readUnion(where: string, value: Json | undefined, scope: TypeScope, pro
     if (!VARIANT_NAME.test(name)) {
       problems.push(problem('bad-name', `Variant ${where}.${name} must be lowercase words joined by hyphens.`));
     }
+    if (typeof fields === 'string') {
+      // Resolved once every type is read: see tagRecords.
+      return { name, fields: [], record: fields };
+    }
     if (!isObject(fields)) {
-      problems.push(problem('bad-union', `Variant ${where}.${name} must map its field names to types ({} for none).`));
+      problems.push(problem('bad-union', `Variant ${where}.${name} must map its field names to types ({} for none), or name a declared record.`));
     }
     return { name, fields: readRecord(`${where}.${name}`, fields, scope, true, problems) };
+  });
+}
+
+/**
+ * Resolves the variants that name a declared record: each takes the record's fields, and the record
+ * takes the variant's name as its `kind`. A record has one kind, so every union that names it must
+ * give it the same variant name.
+ */
+function tagRecords(types: readonly TypeDecl[], problems: Problem[]): readonly TypeDecl[] {
+  const byName = new Map(types.map((t) => [t.name, t]));
+  const tags = new Map<string, { readonly tag: string; readonly where: string }>();
+  for (const t of types) {
+    for (const v of t.kind === 'union' ? t.variants : []) {
+      if (v.record === undefined) {
+        continue;
+      }
+      const target = byName.get(v.record);
+      const where = `${t.name}.${v.name}`;
+      if (target?.kind !== 'record') {
+        problems.push(problem('bad-union', `Variant types.${where} names ${v.record}, which must be a record declared under types.`));
+        continue;
+      }
+      const earlier = tags.get(v.record);
+      if (earlier !== undefined && earlier.tag !== v.name) {
+        problems.push(problem('kind-clash', `${v.record} is variant "${earlier.tag}" of ${earlier.where} and variant "${v.name}" of ${where}; a record has one kind.`));
+        continue;
+      }
+      if (target.fields.some((f) => f.name === 'kind')) {
+        problems.push(problem('kind-field', `${v.record} has a field called "kind"; as a variant of ${t.name}, its kind is "${v.name}".`));
+      }
+      tags.set(v.record, { tag: v.name, where });
+    }
+  }
+  const resolve = (v: Variant): Variant => {
+    const target = v.record === undefined ? undefined : byName.get(v.record);
+    return target?.kind === 'record' ? { ...v, fields: target.fields } : v;
+  };
+  return types.map((t): TypeDecl => {
+    switch (t.kind) {
+      case 'record': {
+        const tag = tags.get(t.name)?.tag;
+        return tag === undefined ? t : { ...t, tag };
+      }
+      case 'union':
+        return { ...t, variants: t.variants.map(resolve) };
+      case 'enum':
+        return t;
+    }
   });
 }
 
@@ -117,9 +169,10 @@ export function declFields(decl: TypeDecl): readonly RecordField[] {
   }
 }
 
-/** The declared types a declaration's fields refer to. */
+/** The declared types a declaration refers to: those its fields name, and the records its variants name. */
 function uses(decl: TypeDecl): readonly string[] {
-  return declFields(decl).flatMap((f) => namedIn(f.type));
+  const records = decl.kind === 'union' ? decl.variants.flatMap((v) => (v.record === undefined ? [] : [v.record])) : [];
+  return [...records, ...declFields(decl).flatMap((f) => namedIn(f.type))];
 }
 
 /** The chain of fields by which a declared type contains itself, if it does. */
@@ -216,8 +269,9 @@ export function readTypes(value: Json | undefined, scope: TypeScope, problems: P
       types.push(decl);
     }
   }
-  checkFinite(types, problems);
-  return types;
+  const tagged = tagRecords(types, problems);
+  checkFinite(tagged, problems);
+  return tagged;
 }
 
 /**
