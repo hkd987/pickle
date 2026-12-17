@@ -155,4 +155,8 @@ export * from './declared/rule-check.ts';
 export * from './declared/helper.ts';
 export * from './declared/logic-task.ts';
 export * from './declared/steps-task.ts';
+export * from './declared/text-file.ts';
+export * from './declared/adapters-read.ts';
+export * from './declared/project.ts';
+export * from './declared/loaded.ts';
 export * from './declared/steps-surface.ts';

@@ -1,0 +1,11 @@
+{
+  "key": "034ba62bbe6a212f3f4e8360982e7e39535c1b64ba21b87b0c76c2abcf063eed",
+  "restated": "For any call to load project, the rule's scenarios must pass.",
+  "rule": "project-config",
+  "text": "Loading a project reads pickle.json first, at the project's folder joined with \"pickle.json\"; when reading it answers nothing, loading stops with the one problem no-config, \"There is no pickle.json here. Run pickle in the project's folder.\"; when the data port refuses its text as JSON, loading stops with the one problem bad-config, \"pickle.json is not valid JSON: \" and the data port's reason; when the JSON value is not a valid pickle.json, decoded with pickle's technology words, loading stops with a bad-config problem for each of the decoder's reasons, in order, \"pickle.json: \" and the reason; each of these problems is an error at line 1 of \"pickle.json\", and when loading stops it gives no project and has read nothing else",
+  "tree": {
+    "assumes": [],
+    "operation": "loadProject",
+    "rule": "project-config"
+  }
+}

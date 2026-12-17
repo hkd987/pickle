@@ -2,6 +2,7 @@
 # See docs/self-hosting.md for the ladder.
 
 functions:
+  # Loading a project (features/load-project.feature): workflows over the ports above.
   words:
     input: { name: text }
     output: text[]
@@ -1703,6 +1704,29 @@ types:
     contract: text
     api: text
     repair?: Repair
+  # A file's path and its text.
+  TextFile:
+    path: text
+    content: text
+  # A project's own adapter modules: their files, and a problem for each one pickle.json names that
+  # is missing.
+  AdaptersRead:
+    files: TextFile[]
+    problems: Problem[]
+  # A project, read from its folder: pickle.json, the shape file and its text, the feature files and
+  # their rules, and the files of its own adapters, by their paths in the adapters folder.
+  Project:
+    root: text
+    config: Config
+    shape: Shape
+    shapeSource: text
+    features: Feature[]
+    rules: SpecRule[]
+    adapters: TextFile[]
+  # What loading a project gives: the project, when nothing stops a build, and every problem found.
+  Loaded:
+    project?: Project
+    problems: Problem[]
   # What differs between testing a service and testing a library: how the tests reach it.
   StepsSurface:
     system: text

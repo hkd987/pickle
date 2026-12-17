@@ -1,0 +1,11 @@
+{
+  "key": "fa1a3749fd7bd75a7bdd3c6ea6bd270a1ae9731f72115ed67f24d0cfbed5e0e8",
+  "restated": "For any call to project adapters, the rule's scenarios must pass.",
+  "rule": "project-adapters",
+  "text": "A project's own adapters are read from its pickle.json, decoded; when it names no port the project binds itself there are no files and no problems, and the file system is asked nothing; otherwise each port it names, in order, whose module does not exist, the project's folder joined with \"adapters\" and the port's name followed by \".ts\", is a no-adapter problem, an error at line 1 of \"pickle.json\" with the message \"pickle.json says the project binds \", the port, \" itself, but adapters/\", the port, \".ts is missing.\"; then the files are those the fs port lists in the project's folder joined with \"adapters\" for the pattern \"**/*\", in the order listed, each with its path as listed and the text that reading the project's folder joined with \"adapters\" and that path answers, leaving out a file whose reading answers nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "projectAdapters",
+    "rule": "project-adapters"
+  }
+}

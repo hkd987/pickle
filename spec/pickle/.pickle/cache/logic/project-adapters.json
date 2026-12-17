@@ -1,0 +1,8 @@
+{
+  "body": "const problems: T.Problem[] = [];\nconst files: T.TextFile[] = [];\nif (config.adapters.length === 0) {\n  return { files, problems };\n}\nconst dir = joinPath([root, 'adapters']);\nfor (const port of config.adapters) {\n  const present = await ports.fs.exists(joinPath([root, 'adapters', port + '.ts']));\n  if (!present) {\n    problems.push({\n      severity: 'error',\n      code: 'no-adapter',\n      message: 'pickle.json says the project binds ' + port + ' itself, but adapters/' + port + '.ts is missing.',\n      location: { file: 'pickle.json', line: 1 },\n    });\n  }\n}\nconst listed = await ports.fs.glob(dir, '**/*');\nfor (const path of listed) {\n  const content = await ports.fs.readText(joinPath([root, 'adapters', path]));\n  if (content !== undefined) {\n    files.push({ path, content });\n  }\n}\nreturn { files, problems };",
+  "key": "0cedcda9e8e5e04d68c65597eee20b04a005386714ec2a8aed05c9a2c793bf9d",
+  "operation": "projectAdapters",
+  "rules": [
+    "project-adapters"
+  ]
+}

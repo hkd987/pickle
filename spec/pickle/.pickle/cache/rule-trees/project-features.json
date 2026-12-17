@@ -1,0 +1,11 @@
+{
+  "key": "f80a5bd11458e1bbb4a8ef67ca9ae0e7ff4c75a577f75294e9b31f736748f2d1",
+  "restated": "For any call to load project, the rule's scenarios must pass.",
+  "rule": "project-features",
+  "text": "After the shape file, the feature files are those the fs port lists in the project's folder for each of pickle.json's feature patterns, asked in order, with each file once, sorted in the order of their UTF-16 code units; when there are none, that is a no-features problem, an error at line 1 of \"pickle.json\" with the message \"No feature files match \", the patterns separated by \", \", and \".\"; each file, in order, is read at the project's folder joined with it, a file whose reading answers nothing is left out, and the gherkin port parses each of the others with its path and its text; a file it refuses adds the gherkin port's problem; these problems come after the shape's, no-features first",
+  "tree": {
+    "assumes": [],
+    "operation": "loadProject",
+    "rule": "project-features"
+  }
+}
