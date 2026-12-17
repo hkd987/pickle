@@ -1,6 +1,5 @@
 import type { Json } from './json.ts';
 import { isJsonArray, isObject } from './json.ts';
-import type { Feature, SpecRule } from './model.ts';
 import type { Result } from './result.ts';
 import { err, ok } from './result.ts';
 
@@ -67,7 +66,7 @@ export function decodePropertyResults(value: Json): Result<readonly PropertyResu
       return err('Each property result must be an object.');
     }
     const { rule, operation, status, runs, counterexample, message } = item;
-    if (typeof rule !== 'string' || typeof operation !== 'string' || !isCheckStatus(status) || typeof runs !== 'number') {
+    if (typeof rule !== 'string' || typeof operation !== 'string' || !isCheckStatus(status) || typeof runs !== 'number' || !Number.isSafeInteger(runs)) {
       return err(`A property result is malformed: ${JSON.stringify(item)}`);
     }
     out.push({
@@ -93,28 +92,22 @@ export function decodeScenarioResults(value: Json): Result<readonly ScenarioResu
       return err('Each scenario result must be an object.');
     }
     const { feature, scenario, line, example, status, step, message } = item;
-    if (typeof feature !== 'string' || typeof scenario !== 'string' || typeof line !== 'number' || !isScenarioStatus(status)) {
+    if (typeof feature !== 'string' || typeof scenario !== 'string' || typeof line !== 'number' || !Number.isSafeInteger(line) || !isScenarioStatus(status)) {
       return err(`A scenario result is malformed: ${JSON.stringify(item)}`);
     }
     let failed: FailedStep | undefined;
-    if (isObject(step) && typeof step['keyword'] === 'string' && typeof step['text'] === 'string' && typeof step['line'] === 'number') {
+    if (isObject(step) && typeof step['keyword'] === 'string' && typeof step['text'] === 'string' && typeof step['line'] === 'number' && Number.isSafeInteger(step['line'])) {
       failed = { keyword: step['keyword'], text: step['text'], line: step['line'] };
     }
     out.push({
       feature,
       scenario,
       line,
-      ...(typeof example === 'number' ? { example } : {}),
+      ...(typeof example === 'number' && Number.isSafeInteger(example) ? { example } : {}),
       status,
       ...(failed === undefined ? {} : { step: failed }),
       ...(typeof message === 'string' ? { message } : {}),
     });
   }
   return ok(out);
-}
-
-/** The rule a scenario run belongs to, found by the scenario's line in its feature file. */
-export function ruleOfScenario(features: readonly Feature[], result: ScenarioResult): SpecRule | undefined {
-  const feature = features.find((f) => f.file === result.feature);
-  return feature?.rules.find((r) => r.scenarios.some((s) => s.line === result.line));
 }

@@ -1,10 +1,11 @@
-import type { Callable, Feature, Repair, RuleTree, SpecRule } from '@pickle/core';
+import type { Callable, Feature, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
 import {
   bodyBlock,
+  codeBlock,
+  err,
   findFunction,
   decodeRuleTree,
   encodeRuleTree,
-  jsonBlock,
   logicKey,
   logicPrompt,
   moduleBlock,
@@ -21,6 +22,16 @@ import { ask } from './session.ts';
 
 /** Attempts the model gets to answer in the requested format before a unit fails. */
 const FORMAT_ATTEMPTS = 2;
+
+/** The JSON value in the model's ```json block, parsed by the data port. */
+function jsonReply(session: Session, reply: string): Result<Json, string> {
+  const block = codeBlock(reply, ['json']);
+  if (!block.ok) {
+    return block;
+  }
+  const parsed = session.ports.data.json(block.value);
+  return parsed.ok ? parsed : err(`The json block does not parse: ${parsed.error}`);
+}
 
 /** One rule's tree: from the cache when the rule is unchanged, otherwise from the model, checked against the shape. */
 export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<TreeUnit> {
@@ -43,7 +54,7 @@ export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<Tr
       unit.problems.push(reply.error);
       return unit;
     }
-    const json = jsonBlock(reply.value, (text) => session.ports.data.json(text));
+    const json = jsonReply(session, reply.value);
     const decoded = json.ok ? decodeRuleTree(json.value, rule, shape) : json;
     if (decoded.ok) {
       if (decoded.value.ambiguities.length > 0) {

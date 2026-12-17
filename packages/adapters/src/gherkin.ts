@@ -6,7 +6,8 @@ import { err, ok } from '@pickle/core';
 import type { GherkinParser } from '@pickle/ports';
 
 const tags = (list: readonly Tag[]): readonly ParsedTag[] => list.map((t) => ({ name: t.name, line: t.location.line }));
-const steps = (list: readonly Step[]): readonly ParsedStep[] => list.map((s) => ({ keyword: s.keyword, text: s.text, line: s.location.line }));
+const steps = (list: readonly Step[]): readonly ParsedStep[] =>
+  list.map((s) => ({ keyword: s.keyword, text: s.text, line: s.location.line, ...(s.docString === undefined ? {} : { docString: s.docString.content }) }));
 
 function scenario(s: Scenario): ParsedScenario {
   const examples = s.examples.map((e) => ({ header: e.tableHeader?.cells.map((c) => c.value) ?? [], rows: e.tableBody.map((r) => r.cells.map((c) => c.value)) }));

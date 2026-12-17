@@ -1,5 +1,6 @@
 import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, SpecRule, Step } from './model.ts';
 import { PATTERNS } from './model.ts';
+import type { ScenarioResult } from './gates.ts';
 
 /** The parts of a Gherkin document the compiler reads, as the GherkinParser port delivers them. */
 export interface ParsedTag {
@@ -11,6 +12,8 @@ export interface ParsedStep {
   readonly keyword: string;
   readonly text: string;
   readonly line: number;
+  /** The text of the step's doc string, if it has one. */
+  readonly docString?: string;
 }
 
 export interface ParsedScenario {
@@ -96,7 +99,7 @@ function isPattern(name: string): name is Pattern {
 }
 
 function readSteps(steps: readonly ParsedStep[], identity: RuleIdentity): readonly Step[] {
-  return steps.map((s) => ({ keyword: s.keyword.trim(), text: identity.normalize(s.text), line: s.line }));
+  return steps.map((s) => ({ keyword: s.keyword.trim(), text: identity.normalize(s.text), line: s.line, ...(s.docString === undefined ? {} : { docString: s.docString }) }));
 }
 
 function readScenario(s: ParsedScenario, identity: RuleIdentity): Scenario {
@@ -215,4 +218,10 @@ export function readSpec(parsed: readonly ParsedFeature[], identity: RuleIdentit
     });
   }
   return { features, rules, problems };
+}
+
+/** The rule a scenario run belongs to, found by the scenario's line in its feature file. */
+export function ruleOfScenario(features: readonly Feature[], result: ScenarioResult): SpecRule | undefined {
+  const feature = features.find((f) => f.file === result.feature);
+  return feature?.rules.find((r) => r.scenarios.some((s) => s.line === result.line));
 }

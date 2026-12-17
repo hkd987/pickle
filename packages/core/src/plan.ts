@@ -32,10 +32,11 @@ export function ruleHash(rule: SpecRule, hash: Hasher): string {
     assumes: rule.assumes,
     pattern: rule.pattern ?? null,
     level: rule.level,
-    // Examples join a scenario's hash only when it has some, so plain scenarios keep the hashes they had.
+    // Examples and doc strings join a scenario's hash only when there are some, so plain scenarios keep
+    // the hashes they had.
     scenarios: rule.scenarios.map((s) => ({
       name: s.name,
-      steps: s.steps.map((st) => `${st.keyword} ${st.text}`),
+      steps: s.steps.map((st) => (st.docString === undefined ? `${st.keyword} ${st.text}` : `${st.keyword} ${st.text}\n${JSON.stringify(st.docString)}`)),
       ...(s.examples.length === 0 ? {} : { examples: s.examples.map((e) => [e.header, ...e.rows]) }),
     })),
   });

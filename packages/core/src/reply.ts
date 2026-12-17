@@ -1,4 +1,3 @@
-import type { Json } from './json.ts';
 import type { Result } from './result.ts';
 import { err, ok } from './result.ts';
 
@@ -20,19 +19,6 @@ export function codeBlock(reply: string, languages: readonly string[]): Result<s
   return ok(first[2] ?? '');
 }
 
-/** Parses JSON text into a JSON value, as a result rather than an exception. */
-export type JsonParse = (text: string) => Result<Json, string>;
-
-/** The JSON object in the model's ```json block. */
-export function jsonBlock(reply: string, parse: JsonParse): Result<Json, string> {
-  const block = codeBlock(reply, ['json']);
-  if (!block.ok) {
-    return block;
-  }
-  const parsed = parse(block.value);
-  return parsed.ok ? parsed : err(`The json block does not parse: ${parsed.error}`);
-}
-
 /**
  * The function body from a ```ts block. A reply that repeats the whole function is accepted: the
  * signature line and the closing brace are taken off, so only the body reaches the template.
@@ -43,7 +29,9 @@ export function bodyBlock(reply: string, functionName: string): Result<string, s
     return block;
   }
   const text = block.value.trim();
-  const header = new RegExp(`^(?:export\\s+)?function\\s+${functionName}\\s*\\([\\s\\S]*?\\)\\s*:\\s*[^{=;]+?\\s*\\{`, 'u');
+  // The name is matched literally: it is escaped, so no name can change the pattern or make it invalid.
+  const name = functionName.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&');
+  const header = new RegExp(`^(?:export\\s+)?function\\s+${name}\\s*\\([\\s\\S]*?\\)\\s*:\\s*[^{=;]+?\\s*\\{`, 'u');
   const match = header.exec(text);
   if (match === null) {
     return text.length === 0 ? err('The ts block is empty.') : ok(text);

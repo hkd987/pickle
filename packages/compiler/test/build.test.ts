@@ -159,9 +159,13 @@ describe('repair', () => {
     program.replies.set('logic:applyCoupon', ['I would write it like this.', LOGIC_REPLY]);
     program.replies.set('steps:features/discounts.feature', ['nothing', STEPS_REPLY]);
     program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "nope"}\n```', '```json\n{"operation": "applyCoupon", "assumes": []}\n```']);
+    program.replies.set('rule-tree:never-negative', ['```json\n{oops\n```', ...(program.replies.get('rule-tree:never-negative') ?? [])]);
     const f = fakes(projectFiles(), program);
     const { report } = await build(f.ports, ROOT, 'dev');
     expect(report.ok).toBe(true);
-    expect(f.calls).toHaveLength(7);
+    expect(f.calls).toHaveLength(8);
+    // The JSON that does not parse is named in the second request, so the model can fix exactly that.
+    const retried = f.calls.filter((c) => c.unit === 'never-negative')[1];
+    expect(retried?.prompt.user).toContain('The json block does not parse: ');
   });
 });

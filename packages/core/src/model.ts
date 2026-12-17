@@ -149,6 +149,8 @@ export interface Step {
   readonly keyword: string;
   readonly text: string;
   readonly line: number;
+  /** A doc string under the step: multi-line text, exactly as written between its delimiters. */
+  readonly docString?: string;
 }
 
 /** A Scenario Outline's Examples: each row runs the scenario once, with its values in the steps. */

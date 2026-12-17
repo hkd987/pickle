@@ -385,7 +385,7 @@ describe('prompts for a library', () => {
       name: 'splitting',
       line: 4,
       steps: [{ keyword: 'When', text: '"<name>" is split', line: 5 }],
-      examples: [{ header: ['name', 'words'], rows: [['a|b', 'a b'], ['', '']] }],
+      examples: [{ header: ['name', 'words'], rows: [['a|b', 'a b'], ['', ''], ['two\nlines', 'x']] }],
     };
     const prompt = logicPrompt({
       operation: words,
@@ -394,8 +394,24 @@ describe('prompts for a library', () => {
       rules: [{ rule: rule('words-split', { scenarios: [outline] }), tree: { rule: 'words-split', operation: 'words', assumes: [] } }],
     });
     expect(prompt.user).toContain(
-      ['     Scenario Outline: splitting', '       When "<name>" is split', '       Examples:', '         | name | words |', '         | a\\|b | a b |', '         |  |  |'].join('\n'),
+      ['     Scenario Outline: splitting', '       When "<name>" is split', '       Examples:', '         | name | words |', '         | a\\|b | a b |', '         |  |  |', '         | two\\nlines | x |'].join('\n'),
     );
+  });
+
+  test("the logic prompt shows a step's doc string, so the model sees multi-line examples", () => {
+    const words = library.functions.find((f) => f.name === 'words');
+    if (words === undefined) {
+      throw new Error('fixture');
+    }
+    const fence = '"'.repeat(3);
+    const scenario = { name: 'a long name', line: 4, examples: [], steps: [{ keyword: 'When', text: 'this name is split', line: 5, docString: 'first line\n\n  indented' }] };
+    const prompt = logicPrompt({
+      operation: words,
+      shape: library,
+      types: '',
+      rules: [{ rule: rule('words-split', { scenarios: [scenario] }), tree: { rule: 'words-split', operation: 'words', assumes: [] } }],
+    });
+    expect(prompt.user).toContain(['     Scenario: a long name', '       When this name is split', `         ${fence}`, '         first line', '', '           indented', `         ${fence}`].join('\n'));
   });
 
   test('the steps prompt tests through world.call', () => {

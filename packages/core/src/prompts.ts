@@ -44,14 +44,24 @@ function callableLabel(c: Callable): string {
   return `${c.name}${c.on === undefined ? '' : ` (acts on one ${c.on})`}`;
 }
 
+/** One row of an Examples table, escaped as Gherkin writes it: a backslash, a pipe and a line break. */
 function tableRow(cells: readonly string[]): string {
-  return `| ${cells.map((c) => c.replace(/\\/gu, '\\\\').replace(/\|/gu, '\\|')).join(' | ')} |`;
+  return `| ${cells.map((c) => c.replace(/\\/gu, '\\\\').replace(/\|/gu, '\\|').replace(/\n/gu, '\\n')).join(' | ')} |`;
+}
+
+/** A step's doc string as the feature file writes it, between triple quotes. */
+function docStringLines(text: string | undefined, pad: string): readonly string[] {
+  if (text === undefined) {
+    return [];
+  }
+  const fence = '"'.repeat(3);
+  return [`${pad}${fence}`, ...text.split('\n').map((line) => (line === '' ? '' : `${pad}${line}`)), `${pad}${fence}`];
 }
 
 function scenarioLines(rule: SpecRule, pad: string): readonly string[] {
   return rule.scenarios.flatMap((s) => [
     `${pad}${s.examples.length === 0 ? 'Scenario' : 'Scenario Outline'}: ${s.name}`,
-    ...s.steps.map((st) => `${pad}  ${st.keyword} ${st.text}`),
+    ...s.steps.flatMap((st) => [`${pad}  ${st.keyword} ${st.text}`, ...docStringLines(st.docString, `${pad}    `)]),
     ...s.examples.flatMap((e) => [`${pad}  Examples:`, ...[e.header, ...e.rows].map((row) => `${pad}    ${tableRow(row)}`)]),
   ]);
 }

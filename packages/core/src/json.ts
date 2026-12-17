@@ -32,17 +32,23 @@ export function canonicalJson(value: Json): string {
   return JSON.stringify(value);
 }
 
-/** Pretty JSON with sorted keys and a trailing newline, for files people review and diff. */
+/**
+ * Pretty JSON for files people review and diff: two spaces of indentation per level, object keys in
+ * the same sorted order as canonicalJson (JSON.stringify would put integer-like keys first), and a
+ * trailing newline.
+ */
 export function prettyJson(value: Json): string {
-  return `${JSON.stringify(sortKeys(value), null, 2)}\n`;
+  return `${pretty(value, '')}\n`;
 }
 
-function sortKeys(value: Json): Json {
+function pretty(value: Json, indent: string): string {
+  const inner = `${indent}  `;
   if (isJsonArray(value)) {
-    return value.map((v) => sortKeys(v));
+    return value.length === 0 ? '[]' : `[\n${value.map((v) => `${inner}${pretty(v, inner)}`).join(',\n')}\n${indent}]`;
   }
   if (isObject(value)) {
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sortKeys(value[key] ?? null)]));
+    const keys = Object.keys(value).sort();
+    return keys.length === 0 ? '{}' : `{\n${keys.map((k) => `${inner}${JSON.stringify(k)}: ${pretty(value[k] ?? null, inner)}`).join(',\n')}\n${indent}}`;
   }
-  return value;
+  return JSON.stringify(value);
 }

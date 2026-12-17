@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Hasher, ScenarioResult } from '../src/index.ts';
+import type { Hasher, ScenarioResult, SpecRule } from '../src/index.ts';
 import {
   decodePropertyResults,
   decodeScenarioResults,
@@ -32,6 +32,15 @@ describe('cache keys', () => {
   test('a rule hash changes with what the rule says, not with where it is', () => {
     expect(ruleHash(proved, hash)).toBe(ruleHash({ ...proved, location: { file: 'x', line: 99 } }, hash));
     expect(ruleHash(proved, hash)).not.toBe(ruleHash({ ...proved, text: 'Something else' }, hash));
+    // A doc string joins the hash of its step only when there is one, so other rules keep their hashes.
+    const scenario = (docString: string | null): SpecRule => ({
+      ...proved,
+      scenarios: [{ name: 's', line: 4, examples: [], steps: [{ keyword: 'Given', text: 'a reply', line: 5, ...(docString === null ? {} : { docString }) }] }],
+    });
+    const withSteps = scenario(null);
+    const withDoc = (docString: string): SpecRule => scenario(docString);
+    expect(ruleHash(withDoc('one'), hash)).not.toBe(ruleHash(withSteps, hash));
+    expect(ruleHash(withDoc('one'), hash)).not.toBe(ruleHash(withDoc('three'), hash));
     expect(ruleTreeKey(proved, 'm1', hash)).not.toBe(ruleTreeKey(proved, 'm2', hash));
   });
 

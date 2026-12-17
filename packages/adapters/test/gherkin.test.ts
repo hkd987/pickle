@@ -162,3 +162,33 @@ describe('Scenario Outlines', () => {
     expect(plain?.examples).toBeUndefined();
   });
 });
+
+describe('doc strings', () => {
+  test("carry their text exactly, without the delimiters or the step's indentation", () => {
+    const fence = '"'.repeat(3);
+    const feature = valueOf(
+      gherkin.parse(
+        'features/replies.feature',
+        [
+          'Feature: Replies',
+          '  Rule: The block is read',
+          '    Scenario: a fenced block',
+          '      Given the reply',
+          `        ${fence}`,
+          '        Here it is:',
+          '        ```ts',
+          '          return 1;',
+          '        ```',
+          '',
+          `        ${fence}`,
+          '      Then the body is "return 1;"',
+          '',
+        ].join('\n'),
+      ),
+    );
+    const [given, then] = feature.rules[0]?.scenarios[0]?.steps ?? [];
+    expect(given?.docString).toBe('Here it is:\n```ts\n  return 1;\n```\n');
+    expect(then?.docString).toBeUndefined();
+    expect(then !== undefined && 'docString' in then).toBe(false);
+  });
+});

@@ -6,11 +6,9 @@ import {
   collectionPath,
   decodeConfig,
   DEFAULT_BUILD,
-  err,
   isJsonArray,
   isObject,
   isStringArray,
-  jsonBlock,
   kebabCase,
   moduleBlock,
   ok,
@@ -20,16 +18,6 @@ import {
   snakeCase,
   bodyBlock,
 } from '../src/index.ts';
-import type { Json, Result } from '../src/index.ts';
-
-const parse = (text: string): Result<Json, string> => {
-  try {
-    const value: unknown = JSON.parse(text);
-    return typeof value === 'object' && value !== null && !Array.isArray(value) ? ok({ parsed: true, text }) : ok(text);
-  } catch (error) {
-    return err(error instanceof Error ? error.message : 'bad');
-  }
-};
 
 describe('names', () => {
   test('case conversions', () => {
@@ -140,11 +128,6 @@ describe('model replies', () => {
     expect(codeBlock('no block', ['ts']).ok).toBe(false);
     expect(codeBlock('```ts\na\n```\n```ts\nb\n```', ['ts']).ok).toBe(false);
     expect(codeBlock('```json\n{}\n```', ['ts']).ok).toBe(false);
-  });
-  test('json blocks are parsed', () => {
-    expect(jsonBlock('```json\n{"a":1}\n```', parse).ok).toBe(true);
-    expect(jsonBlock('```json\n{oops\n```', parse).ok).toBe(false);
-    expect(jsonBlock('nothing', parse).ok).toBe(false);
   });
   test('a body block accepts a bare body or the whole function', () => {
     expect(bodyBlock('```ts\nreturn { total: 0 };\n```', 'applyCoupon')).toEqual(ok('return { total: 0 };'));
