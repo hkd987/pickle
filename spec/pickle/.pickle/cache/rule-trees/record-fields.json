@@ -1,0 +1,11 @@
+{
+  "key": "9f8008585c7dac52863d544b27628edce43f2469267f70ecba0b1c1f82234873",
+  "restated": "For any call to read record fields, the rule's scenarios must pass.",
+  "rule": "record-fields",
+  "text": "A record's fields are read in order from a mapping of names to types; a name ending in ? is the field without the ?, and that field may be left out; a mapping with no names is refused as empty-type, with the message where the record is, then \" needs at least one field.\", coming before any other problem, but a union's variant may have no fields; each field's problems come in this order: its name must be in camelCase, checked as \"Field \", where the record is, a dot and the name; in a union's variant, a field called kind is a kind-field problem with the message where the variant is, then ' has a field called \"kind\"; in a union, kind names the variant.'; a name already given to a field kept earlier is a duplicate-field problem with the message where the record is, ' has the field \"', the name, '\" twice.', and both fields are kept; then its type is read at where the record is, a dot and the name, and a field whose type is refused has the type's problems and is left out; a value that is not a mapping has no fields, and is refused as empty-type unless it is a variant's",
+  "tree": {
+    "assumes": [],
+    "operation": "readRecordFields",
+    "rule": "record-fields"
+  }
+}

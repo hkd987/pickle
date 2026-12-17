@@ -1,0 +1,17 @@
+{
+  "examples": [
+    {
+      "scope": {
+        "machines": [],
+        "types": []
+      },
+      "value": {
+        "": null
+      },
+      "variant": false,
+      "where": ""
+    }
+  ],
+  "rule": "record-fields",
+  "signature": "{\"function:checkForm\":\"63792bebc5112142b0b3b4ed821e283db909fb0ffe0909c75eb9e3c647f93f1b\",\"function:readRecordFields\":\"af07425efa4fda905befd6b14dacc95275154517425ed1f853583b81d6b02165\",\"function:readValueType\":\"fcc6d98d3e3812725341ab433d74c44cdd87775ba01ef68c8445f32d52444abf\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:RecordField\":\"cdf68824dae9b820d583ec708f0f7083ff9f9255b4137dfa05cd01953d75091c\",\"type:RecordFieldsRead\":\"a280bcd86e1eeb5c13f47fb60a8fe28134daa4bb046b57832747135b10f1cda0\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:TypeScope\":\"046ea73be35c32e646c97e7a6ef535f9bc02c8386bff0089a7f7086a68c9befc\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\"}"
+}

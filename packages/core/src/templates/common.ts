@@ -1,6 +1,5 @@
 import type { Field, FieldType, Fn, Machine, Operation, Shape, ValueType } from '../self/index.ts';
-import { camelCase, kebabCase, pascalCase, snakeCase } from '../self/index.ts';
-import { declFields } from '../declared.ts';
+import { camelCase, declFields, kebabCase, pascalCase, snakeCase } from '../self/index.ts';
 
 /** A feature file's path as one kebab-case word, for file names: `features/cart/discounts.feature` to `cart-discounts`. */
 export function featureSlug(feature: string): string {

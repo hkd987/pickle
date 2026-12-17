@@ -1,8 +1,7 @@
 import type { AppKind } from '../config.ts';
 import type { Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
-import { canonicalJson, prettyJson } from '../self/index.ts';
+import { canonicalJson, prettyJson, reachableTypes } from '../self/index.ts';
 import { callables, findCallable } from '../shape.ts';
-import { reachableTypes } from '../declared.ts';
 import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 import { codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';

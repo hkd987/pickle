@@ -1,0 +1,11 @@
+{
+  "key": "c7b37081b83dab7b41d0d4381fb2957dc318f4cdca3d2232e69907b3683b7b77",
+  "restated": "For any call to machines in, the rule's scenarios must pass.",
+  "rule": "machines-in",
+  "text": "The machines a type names are: a machine type's own machine; a list's item's; a result's value's and then its error's; and none for a scalar, a declared type or json; a machine is listed each time it appears",
+  "tree": {
+    "assumes": [],
+    "operation": "machinesIn",
+    "rule": "machines-in"
+  }
+}

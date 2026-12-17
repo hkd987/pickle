@@ -1,7 +1,6 @@
 import type { Access, Callable, Entity, Field, Fn, Json, JsonObject, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './self/index.ts';
-import { camelCase, checkName, isObject, isStateName, readFields, typeText } from './self/index.ts';
+import { camelCase, checkName, isObject, isStateName, readFields, readTypes, typeText } from './self/index.ts';
 import { isStringArray } from './lists.ts';
-import { readTypes } from './declared.ts';
 import { checkUses, readFunction } from './functions.ts';
 import { entries, problem } from './shape-types.ts';
 
@@ -198,7 +197,9 @@ export function readShape(value: unknown): ShapeReading {
     }
   }
   const scope = { machines: machineNames, types: entries(value['types']).map(([n]) => n) };
-  const types = readTypes(value['types'], scope, problems);
+  const typesRead = readTypes(value['types'] ?? {}, scope);
+  problems.push(...typesRead.problems);
+  const types = typesRead.types;
   const functions: Fn[] = [];
   for (const [name, fnValue] of entries(value['functions'])) {
     const fn = readFunction(name, fnValue, scope, problems);

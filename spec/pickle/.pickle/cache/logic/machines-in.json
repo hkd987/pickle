@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'machine':\n    return [type.machine];\n  case 'list':\n    return machinesIn(type.of);\n  case 'result':\n    return [...machinesIn(type.value), ...machinesIn(type.error)];\n  case 'scalar':\n    return [];\n  case 'json':\n    return [];\n  case 'named':\n    return [];\n}",
+  "key": "f58841eb15e2eeec87a8cba8a199f504766abbc1d0ea93b283203e4ba0674758",
+  "operation": "machinesIn",
+  "rules": [
+    "machines-in"
+  ]
+}

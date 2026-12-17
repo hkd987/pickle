@@ -1,0 +1,11 @@
+{
+  "key": "5e7b5824489410ab2d34767191404dd5ba3cc20574831964921b97f11917dd7a",
+  "restated": "For any call to read decl, the rule's scenarios must pass.",
+  "rule": "declarations",
+  "text": "A declaration under types is read at \"types.\" and the type's name: a list is an enum; a mapping whose one key is union is a union; any other mapping is a record; anything else is refused as bad-type-decl, with the message where it is, then \" must be a list of values (an enum), a mapping of field names to types (a record), or { union: ... }.\"; a refused declaration, or an enum whose values are refused, declares nothing; a record or union is declared with the fields or variants that could be read, whatever their problems",
+  "tree": {
+    "assumes": [],
+    "operation": "readDecl",
+    "rule": "declarations"
+  }
+}

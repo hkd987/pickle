@@ -1,0 +1,8 @@
+{
+  "body": "const unionMsg = where + \".union must map each variant's name to its fields ({} for none), with at least one variant.\";\nif (!T.isObject(value) || Object.keys(value).length === 0) {\n  return {\n    variants: [],\n    problems: [{ severity: 'error', code: 'bad-union', message: unionMsg }],\n  };\n}\nconst variants: T.Variant[] = [];\nconst problems: T.Problem[] = [];\nconst namePattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;\n\nfor (const name of Object.keys(value)) {\n  const item = value[name];\n  const at = where + '.' + name;\n  if (!namePattern.test(name)) {\n    problems.push({\n      severity: 'error',\n      code: 'bad-name',\n      message: 'Variant ' + at + ' must be lowercase words joined by hyphens.',\n    });\n  }\n  if (typeof item === 'string') {\n    variants.push({ name, fields: [], record: item });\n  } else if (T.isObject(item)) {\n    const read = readRecordFields(at, item, scope, true);\n    variants.push({ name, fields: read.fields });\n    for (const p of read.problems) {\n      problems.push(p);\n    }\n  } else {\n    problems.push({\n      severity: 'error',\n      code: 'bad-union',\n      message: 'Variant ' + at + ' must map its field names to types ({} for none), or name a declared record.',\n    });\n    variants.push({ name, fields: [] });\n  }\n}\nreturn { variants, problems };",
+  "key": "d13c1d0fa490b4a0cfa941b3c7d503700533077bac4ebf61a5474250c98db8ea",
+  "operation": "readVariants",
+  "rules": [
+    "variants"
+  ]
+}

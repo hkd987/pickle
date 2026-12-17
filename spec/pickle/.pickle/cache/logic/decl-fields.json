@@ -1,0 +1,8 @@
+{
+  "body": "switch (decl.kind) {\n  case 'record':\n    return decl.fields;\n  case 'enum':\n    return [];\n  case 'union': {\n    const out: T.RecordField[] = [];\n    for (const variant of decl.variants) {\n      for (const field of variant.fields) {\n        out.push(field);\n      }\n    }\n    return out;\n  }\n}",
+  "key": "c77c6a9b452854d0c21d3410cf1e3949ba6a59f1facb6ca1648211617c90f5bd",
+  "operation": "declFields",
+  "rules": [
+    "decl-fields"
+  ]
+}

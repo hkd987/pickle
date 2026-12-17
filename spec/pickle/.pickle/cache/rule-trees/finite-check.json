@@ -1,0 +1,11 @@
+{
+  "key": "3deb17e70736a903a3db60d5b4a7ad139538f534c5570abb1777c089062146c0",
+  "restated": "For any call to check finite, the rule's scenarios must pass.",
+  "rule": "finite-check",
+  "text": "Each type with no finite value, in the order the types are declared, is a no-finite-value problem with the message \"Type \", the type, \" has no finite value: it always contains another (\", the chain by which it contains itself with its types joined by \" → \", or the type alone when there is no chain, and \"). Make one of those fields optional or a list, or give a union a variant without it.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "checkFinite",
+    "rule": "finite-check"
+  }
+}

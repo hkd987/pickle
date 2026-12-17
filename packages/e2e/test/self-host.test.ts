@@ -67,6 +67,17 @@ describe('rung 3c: pickle builds the readers of names and types in the shape fil
     const helpers = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape-types.ts')).text();
     expect(helpers).not.toMatch(/export function (typeText|readValueType|readType|readFields|checkForm|checkName)\b/u);
   });
+
+  test('the build has the readers of declared types, and core no longer defines them by hand', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const readers = ['read-enum-values', 'read-record-fields', 'read-variants', 'tag-records', 'read-decl', 'named-in', 'machines-in', 'decl-fields', 'type-uses', 'cycle-from', 'finite-types', 'check-finite', 'read-types', 'reachable-types'];
+    for (const fn of readers) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    const declared = await Bun.file(join(REPO, 'packages', 'core', 'src', 'declared.ts')).text();
+    const names = readers.map((fn) => fn.replace(/-(\w)/gu, (_, c: string) => c.toUpperCase()));
+    expect(declared).not.toMatch(new RegExp(`export function (${names.join('|')})\\b`, 'u'));
+  });
 });
 
 test('the hand-written modules that pickle now builds stay deleted', () => {

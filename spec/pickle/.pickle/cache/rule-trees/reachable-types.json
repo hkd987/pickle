@@ -1,0 +1,11 @@
+{
+  "key": "37eb9168d15a470f71c07cbd006c082891136a0c19dcd533df87044482541873",
+  "restated": "For any call to reachable types, the rule's scenarios must pass.",
+  "rule": "reachable-types",
+  "text": "The types reached from some types are the declared types they name, then the declared types those refer to, and so on; each is listed once, in the order the types are declared; a name that is not declared reaches nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "reachableTypes",
+    "rule": "reachable-types"
+  }
+}

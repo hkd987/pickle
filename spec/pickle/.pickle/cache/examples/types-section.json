@@ -1,0 +1,13 @@
+{
+  "examples": [
+    {
+      "scope": {
+        "machines": [],
+        "types": []
+      },
+      "value": {}
+    }
+  ],
+  "rule": "types-section",
+  "signature": "{\"function:checkFinite\":\"9fe1801d3112ef8b2d4b64177f6b51508cd0424728c12fb903c02953d77b9a9c\",\"function:checkForm\":\"63792bebc5112142b0b3b4ed821e283db909fb0ffe0909c75eb9e3c647f93f1b\",\"function:readDecl\":\"f19cf200a5dd1f1a51e6ad43ea84ff613740d8b1fba6dc0cb0ce7a5b21648c85\",\"function:readTypes\":\"184fb7d637e4f5f054c7e5614e4e16acea28d5736703395fa4785276c38c5da9\",\"function:tagRecords\":\"190c5606456b4a0d8b5439068b57b08bfc50b218e2f93e2d54133a3ac4e55112\",\"type:DeclRead\":\"a6eaf8950d8dbb785fff8bce5e95984289de7187303371e8ede8d265440b0c3d\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:RecordField\":\"cdf68824dae9b820d583ec708f0f7083ff9f9255b4137dfa05cd01953d75091c\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:TypeDecl\":\"70f7fdbb8fecd4f8a2020c9ebec586870de464043173c37b5b2dffe249d6911a\",\"type:TypeScope\":\"046ea73be35c32e646c97e7a6ef535f9bc02c8386bff0089a7f7086a68c9befc\",\"type:TypesRead\":\"358287468c81443e9c669da9968fdf47cec2aa97939ff9a0c8c7bd37a4765747\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\",\"type:Variant\":\"fa170f5cbf6e769687370a31902bd476d6029d877fa03c7a8c577d9ea9140cc2\"}"
+}

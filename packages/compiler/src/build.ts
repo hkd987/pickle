@@ -169,7 +169,7 @@ async function gateLoop(
 function ruleReports(session: Session, units: readonly TreeUnit[], loop: Loop | undefined): readonly RuleReport[] {
   return units.map((u) => {
     const property = loop?.properties.find((p) => p.rule === u.rule.id);
-    const scenarios = (loop?.scenarios ?? []).filter((s) => ruleOfScenario(session.project.features, { ...s, feature: u.rule.feature }) === u.rule);
+    const scenarios = (loop?.scenarios ?? []).filter((s) => ruleOfScenario(session.project.features, s) === u.rule);
     const operation = u.tree?.operation;
     const failed = (property !== undefined && property.status !== 'passed') || scenarios.some((s) => s.status !== 'passed') || (operation !== undefined && (loop?.last.logic.has(operation) ?? true));
     return {

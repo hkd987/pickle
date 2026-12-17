@@ -1,5 +1,6 @@
 import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, ScenarioResult, SpecRule, Step } from './self/index.ts';
 import { PATTERN_VALUES } from './self/index.ts';
+import { PATHS } from './templates/common.ts';
 
 /** The parts of a Gherkin document the compiler reads, as the GherkinParser port delivers them. */
 export interface ParsedTag {
@@ -227,8 +228,11 @@ export function readSpec(parsed: readonly ParsedFeature[], identity: RuleIdentit
   return { features, rules, problems };
 }
 
-/** The rule a scenario run belongs to, found by the scenario's line in its feature file. */
+/**
+ * The rule a scenario run belongs to, found by the scenario's line in its feature file. The harness
+ * names the file as the generated app lays it out, so both paths are compared in that form.
+ */
 export function ruleOfScenario(features: readonly Feature[], result: ScenarioResult): SpecRule | undefined {
-  const feature = features.find((f) => f.file === result.feature);
+  const feature = features.find((f) => PATHS.feature(f.file) === PATHS.feature(result.feature));
   return feature?.rules.find((r) => r.scenarios.some((s) => s.line === result.line));
 }

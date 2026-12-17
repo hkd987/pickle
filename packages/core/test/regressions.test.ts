@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { bodyBlock, canonicalJson, decodePropertyResults, decodeScenarioResults, prettyJson } from '../src/index.ts';
+import { bodyBlock, canonicalJson, decodePropertyResults, decodeScenarioResults, prettyJson, readTypes } from '../src/index.ts';
 
 describe('regressions', () => {
   // prettyJson used to print with JSON.stringify, which puts integer-like keys first in numeric order,
@@ -29,5 +29,15 @@ describe('regressions', () => {
     expect(bodyBlock('```ts\nreturn 1;\n```', '(')).toEqual({ ok: true, value: 'return 1;' });
     expect(bodyBlock('```ts\nfunction aXb(): number {\n  return 1;\n}\n```', 'a.b')).toEqual({ ok: true, value: 'function aXb(): number {\n  return 1;\n}' });
     expect(bodyBlock('```ts\nfunction a.b(): number {\n  return 1;\n}\n```', 'a.b')).toEqual({ ok: true, value: 'return 1;' });
+  });
+
+  // When a record was named as a variant by two unions under the same name, and then by a third
+  // variant under another name, the kind-clash message named the second union, not the first
+  // variant that gave the record its kind.
+  test('a kind clash names the first variant that gave the record its kind', () => {
+    const types = { A: { union: { x: 'R' } }, B: { union: { x: 'R', y: 'R' } }, R: { n: 'int' } };
+    expect(readTypes(types, { machines: [], types: Object.keys(types) }).problems).toEqual([
+      { severity: 'error', code: 'kind-clash', message: 'R is variant "x" of A.x and variant "y" of B.y; a record has one kind.' },
+    ]);
   });
 });

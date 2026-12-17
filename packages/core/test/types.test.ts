@@ -416,7 +416,7 @@ describe('unions and types that contain themselves', () => {
       ['json', []],
       ['round-trip', ['fields']],
     ]);
-    expect([...finiteTypes(shape.types)].sort()).toEqual(['Field', 'Scalar', 'Type']);
+    expect(finiteTypes(shape.types)).toEqual(['Type', 'Scalar', 'Field']);
   });
 
   test('the types module writes a union as one object type per variant, told apart by kind', () => {

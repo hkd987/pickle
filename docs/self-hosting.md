@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the first part of step 3c that is 4,716 lines of hand-written logic in 204 named functions,
+After the second part of step 3c that is 4,427 lines of hand-written logic in 190 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-1,054 lines of itself.
+1,768 lines of itself.
 
 ## The gap
 
@@ -170,7 +170,7 @@ committed on its own:
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
-| 3c   | `shape-types` ✓, `config`, `declared`, `functions` and `shape`                  |        |
+| 3c   | `shape-types` ✓, `declared` ✓, `config`, `functions` and `shape`               |        |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
@@ -276,12 +276,63 @@ functions its rules' trees name, and the declared types those reach. A feature w
 outside any rule, or a rule with no tree yet, sees every function. A service's steps still see its
 whole contract. A new function now costs the steps of its own feature, and nothing else.
 
+### 3c, part 2: declared types
+
+`features/declared.feature` specifies how pickle reads the `types` section of the shape file and
+what it then asks of the types. It has 14 rules and 119 scenario runs. Pickle builds 14 functions
+from it:
+- `readEnumValues`, `readRecordFields`, `readVariants` and `readDecl`, which read one declaration;
+- `tagRecords`, which gives each record a union names its variant's kind;
+- `readTypes`, which reads the whole section and checks its names;
+- `namedIn`, `machinesIn`, `declFields` and `typeUses`, which list what a type refers to;
+- `cycleFrom`, `finiteTypes` and `checkFinite`, which find the types no finite value can have;
+- `reachableTypes`, which finds the types some types reach.
+
+`signatureTypes`, `functionTypes` and `functionView` stay in `declared.ts` and move with the
+functions in part 3.
+
+Before the spec was written, `declared.ts` became pure functions with the signatures the spec
+declares. Each reader returns what it read with its problems, `cycleFrom` returns an empty chain
+for a type that does not contain itself, and `finiteTypes` returns a list in declaration order.
+
+Three things were wrong, and each was fixed where it was:
+- **Writing the spec** showed that a kind clash named the last variant that agreed on a record's
+  kind, not the first. It now names the first. Core's regression test covers it.
+- **The differential** showed the finite-types rule left out how a union's variant counts. The
+  generated code followed the record a variant names, so a union whose variant names itself had no
+  finite value: a second report of a mistake already reported as `bad-union`. The rule now says a
+  variant is judged by the fields it holds, with examples before and after tagging.
+- **The build report** counted 28 scenarios for a rule with 7. A rule's report took every scenario
+  run on one of its lines, in any feature. `ruleOfScenario` now compares feature paths in the form
+  the harness writes them, and the compiler's regression test covers it.
+
+How it was verified:
+1. Every one of the 119 scenario runs was checked against the hand-written readers before any model
+   ran.
+2. The first dev build passed in three gate rounds, with 45 model calls for $1.41. The two rule
+   changes above took two more builds, with 11 calls for $0.80.
+3. **Differential.** On 50,000 random inputs per check, the generated functions agreed with the
+   hand-written ones in all 17 checks. The inputs were random `types` sections: enums with repeats
+   and empty values; records with optional, repeated and `kind` fields; unions whose variants name
+   records, themselves, other unions or nothing declared; and any JSON value. The queries ran on
+   both tagged and untagged declarations. Every line of the 14 functions ran, except one guard that
+   cannot be reached.
+4. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
+   42 files in `src/self`.
+5. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
+   before it did.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.
 2. Run a dev build there: `bun run pickle build --dir spec/pickle`.
 3. Commit its `.pickle/cache`.
 4. Run `bun tools/self-host.ts`.
+
+`self-host.ts` builds with the pickle in the working tree. If core already imports a function that
+only the new build defines, that pickle cannot start. Copy the dev build's `src` to
+`packages/core/src/self` first, then run `bun tools/self-host.ts --check`: it proves that a release
+build reproduces the copy byte for byte.
 
 `bun tools/self-host.ts --check` reports any difference without writing. Neither the repository's
 style lint nor core's line coverage applies to `src/self`: pickle's own gates check that code on

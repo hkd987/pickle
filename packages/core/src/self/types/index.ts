@@ -192,6 +192,31 @@ export type FieldsRead = {
   readonly problems: readonly Problem[];
 };
 
+export type ValuesRead = {
+  readonly values: readonly string[];
+  readonly problems: readonly Problem[];
+};
+
+export type RecordFieldsRead = {
+  readonly fields: readonly RecordField[];
+  readonly problems: readonly Problem[];
+};
+
+export type VariantsRead = {
+  readonly variants: readonly Variant[];
+  readonly problems: readonly Problem[];
+};
+
+export type DeclRead = {
+  readonly decl?: TypeDecl;
+  readonly problems: readonly Problem[];
+};
+
+export type TypesRead = {
+  readonly types: readonly TypeDecl[];
+  readonly problems: readonly Problem[];
+};
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

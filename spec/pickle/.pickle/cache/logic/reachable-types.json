@@ -1,0 +1,8 @@
+{
+  "body": "const byName = new Map<string, T.TypeDecl>();\nfor (const d of types) {\n  if (!byName.has(d.name)) byName.set(d.name, d);\n}\nconst seen = new Set<string>();\nconst queue: string[] = [];\nfor (const v of from) {\n  for (const n of namedIn(v)) queue.push(n);\n}\nwhile (queue.length > 0) {\n  const n = queue.pop();\n  if (n === undefined || seen.has(n)) continue;\n  const d = byName.get(n);\n  if (d === undefined) continue;\n  seen.add(n);\n  for (const u of typeUses(d)) {\n    if (!seen.has(u)) queue.push(u);\n  }\n}\nconst result: T.TypeDecl[] = [];\nconst emitted = new Set<string>();\nfor (const d of types) {\n  if (seen.has(d.name) && !emitted.has(d.name)) {\n    emitted.add(d.name);\n    result.push(d);\n  }\n}\nreturn result;",
+  "key": "cedf15209bc01eb7a7efe5371b31e05de2602981a5e69e30a4c8285e9625830b",
+  "operation": "reachableTypes",
+  "rules": [
+    "reachable-types"
+  ]
+}

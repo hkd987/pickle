@@ -1,0 +1,11 @@
+{
+  "key": "872c85fef210f24c482d708e3791dbbbec9a0360e4b12a132f9267d78492532b",
+  "restated": "For any call to named in, the rule's scenarios must pass.",
+  "rule": "named-in",
+  "text": "The declared types a type names are: a named type's own name; a list's item's; a result's value's and then its error's; and none for a scalar, a machine or json; a name is listed each time it appears",
+  "tree": {
+    "assumes": [],
+    "operation": "namedIn",
+    "rule": "named-in"
+  }
+}

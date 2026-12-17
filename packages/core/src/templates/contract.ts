@@ -1,6 +1,5 @@
 import type { Access, Field, JsonObject, RecordField, Shape, TypeDecl, ValueType } from '../self/index.ts';
-import { collectionPath, kebabCase } from '../self/index.ts';
-import { declFields } from '../declared.ts';
+import { collectionPath, declFields, kebabCase } from '../self/index.ts';
 import { outputFields } from '../ruletree.ts';
 import { libraryTypes, typeImports } from './common.ts';
 

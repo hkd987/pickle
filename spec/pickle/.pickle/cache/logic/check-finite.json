@@ -1,0 +1,8 @@
+{
+  "body": "const finite = new Set(finiteTypes(types));\nconst problems: T.Problem[] = [];\nfor (const t of types) {\n  if (finite.has(t.name)) continue;\n  const chain = cycleFrom(t.name, types);\n  const path = chain.length > 0 ? chain.join(' → ') : t.name;\n  problems.push({\n    severity: 'error',\n    code: 'no-finite-value',\n    message:\n      'Type ' +\n      t.name +\n      ' has no finite value: it always contains another (' +\n      path +\n      '). Make one of those fields optional or a list, or give a union a variant without it.',\n  });\n}\nreturn problems;",
+  "key": "4830a71fd474565ad20918983e6b34ed0585537b30b0ae71c2b1abfb2e10a88f",
+  "operation": "checkFinite",
+  "rules": [
+    "finite-check"
+  ]
+}

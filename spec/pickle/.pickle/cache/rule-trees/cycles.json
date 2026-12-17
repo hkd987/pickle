@@ -1,0 +1,11 @@
+{
+  "key": "eb404c72d50b36bbc0f6e62d349233647118bad5cfb375cf88608da47d7bc690",
+  "restated": "For any call to cycle from, the rule's scenarios must pass.",
+  "rule": "cycles",
+  "text": "A type contains itself when following the types it refers to, depth first, in order, and never visiting a type twice, leads back to it; the chain is the type, each type passed through, and the type again; when it does not contain itself, or is not declared, there is no chain",
+  "tree": {
+    "assumes": [],
+    "operation": "cycleFrom",
+    "rule": "cycles"
+  }
+}

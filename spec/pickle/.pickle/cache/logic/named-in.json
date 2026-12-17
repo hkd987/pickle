@@ -1,0 +1,8 @@
+{
+  "body": "const walk = (t: T.ValueType, out: string[]): void => {\n  switch (t.kind) {\n    case 'named':\n      out.push(t.name);\n      return;\n    case 'list':\n      walk(t.of, out);\n      return;\n    case 'result':\n      walk(t.value, out);\n      walk(t.error, out);\n      return;\n    case 'scalar':\n    case 'machine':\n    case 'json':\n      return;\n  }\n};\nconst result: string[] = [];\nwalk(type, result);\nreturn result;",
+  "key": "cbbec7b40456d9e87e26cc95cf4485e4f9f0ff948e021138981e08d0f2806999",
+  "operation": "namedIn",
+  "rules": [
+    "named-in"
+  ]
+}

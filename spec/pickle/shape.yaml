@@ -99,6 +99,56 @@ functions:
     input: { where: text, value: json, machines: 'text[]' }
     output: FieldsRead
     uses: [checkName, readType]
+  readEnumValues:
+    input: { where: text, value: json }
+    output: ValuesRead
+  readRecordFields:
+    input: { where: text, value: json, scope: TypeScope, variant: bool }
+    output: RecordFieldsRead
+    uses: [checkForm, readValueType]
+  readVariants:
+    input: { where: text, value: json, scope: TypeScope }
+    output: VariantsRead
+    uses: [readRecordFields]
+  tagRecords:
+    input: { types: 'TypeDecl[]' }
+    output: TypesRead
+  readDecl:
+    input: { name: text, value: json, scope: TypeScope }
+    output: DeclRead
+    uses: [readEnumValues, readRecordFields, readVariants]
+  namedIn:
+    input: { type: ValueType }
+    output: text[]
+  machinesIn:
+    input: { type: ValueType }
+    output: text[]
+  declFields:
+    input: { decl: TypeDecl }
+    output: RecordField[]
+  typeUses:
+    input: { decl: TypeDecl }
+    output: text[]
+    uses: [declFields, namedIn]
+  cycleFrom:
+    input: { start: text, types: 'TypeDecl[]' }
+    output: text[]
+    uses: [typeUses]
+  finiteTypes:
+    input: { types: 'TypeDecl[]' }
+    output: text[]
+  checkFinite:
+    input: { types: 'TypeDecl[]' }
+    output: Problem[]
+    uses: [finiteTypes, cycleFrom]
+  readTypes:
+    input: { value: json, scope: TypeScope }
+    output: TypesRead
+    uses: [checkForm, readDecl, tagRecords, checkFinite]
+  reachableTypes:
+    input: { types: 'TypeDecl[]', from: 'ValueType[]' }
+    output: TypeDecl[]
+    uses: [namedIn, typeUses]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -273,6 +323,24 @@ types:
   # The fields of an entity or an operation's input or output, with what was wrong with them.
   FieldsRead:
     fields: Field[]
+    problems: Problem[]
+  # What reading part of the types section found: the values of an enum (none when it is refused),
+  # the fields of a record or variant, the variants of a union, a declaration (none when it is
+  # refused), or every declared type; each with what was wrong.
+  ValuesRead:
+    values: text[]
+    problems: Problem[]
+  RecordFieldsRead:
+    fields: RecordField[]
+    problems: Problem[]
+  VariantsRead:
+    variants: Variant[]
+    problems: Problem[]
+  DeclRead:
+    decl?: TypeDecl
+    problems: Problem[]
+  TypesRead:
+    types: TypeDecl[]
     problems: Problem[]
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.

@@ -1,0 +1,11 @@
+{
+  "key": "82181f326ad590dc3e821ad4a3f80a1df148b4cd4f6b1c9f7e4ec3ba853b9bf0",
+  "restated": "For any call to type uses, the rule's scenarios must pass.",
+  "rule": "type-uses",
+  "text": "The types a declaration refers to are, for a union, the records its variants name, in order, followed by the declared types its fields name, field by field; a record refers to the declared types its fields name; an enum refers to none; a name is listed each time it appears, whether or not it is declared",
+  "tree": {
+    "assumes": [],
+    "operation": "typeUses",
+    "rule": "type-uses"
+  }
+}
