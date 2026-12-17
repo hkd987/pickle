@@ -1,0 +1,14 @@
+{
+  "name": "@pickle/testkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test --coverage"
+  },
+  "dependencies": {"@pickle/runtime": "workspace:*", "@cucumber/gherkin": "43.1.1", "@cucumber/messages": "35.0.0", "@cucumber/cucumber-expressions": "20.2.0", "fast-check": "4.11.0"},
+  "nx": { "tags": ["layer:testkit"] }
+}

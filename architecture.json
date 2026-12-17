@@ -1,0 +1,109 @@
+{
+  "$comment": "Single source of truth for module layering, in Unslop's architecture.json schema (version, modules, vendors), so `unslop check` enforces it. pickle adds three keys per module that Unslop ignores: thirdParty (may import npm packages), builtins (may import node:/bun: modules) and pure (deterministic, synchronous, total; no throw, no classes, no clock or randomness). tools/check-architecture.ts checks the Nx project graph and package manifests against this file, and eslint.config.js generates its import rules from it.",
+  "version": 1,
+  "modules": [
+    {
+      "name": "core",
+      "path": "packages/core/src",
+      "dependsOn": [],
+      "thirdParty": false,
+      "builtins": false,
+      "pure": true,
+      "reason": "The compiler's decisions: spec and shape models, rule trees, planning, templates, prompts, triage. Pure functions only, so every decision is reproducible and testable without I/O."
+    },
+    {
+      "name": "ports",
+      "path": "packages/ports/src",
+      "dependsOn": ["core"],
+      "thirdParty": false,
+      "builtins": false,
+      "pure": false,
+      "reason": "Interfaces for every side effect the compiler has: files, processes, models, parsers, Leadline, Unslop."
+    },
+    {
+      "name": "compiler",
+      "path": "packages/compiler/src",
+      "dependsOn": ["core", "ports"],
+      "thirdParty": false,
+      "builtins": false,
+      "pure": false,
+      "reason": "The nine-stage pipeline, written against ports only, so it runs the same with real adapters and with test doubles."
+    },
+    {
+      "name": "adapters",
+      "path": "packages/adapters/src",
+      "dependsOn": ["core", "ports"],
+      "thirdParty": true,
+      "builtins": true,
+      "pure": false,
+      "reason": "The only place the compiler touches the file system, processes, the network, Gherkin, TypeScript, Leadline and Unslop."
+    },
+    {
+      "name": "cli",
+      "path": "packages/cli/src",
+      "dependsOn": ["core", "ports", "compiler", "adapters"],
+      "thirdParty": false,
+      "builtins": true,
+      "pure": false,
+      "reason": "Argument parsing, wiring adapters to ports, and reports."
+    },
+    {
+      "name": "runtime",
+      "path": "packages/runtime/src",
+      "dependsOn": [],
+      "thirdParty": false,
+      "builtins": false,
+      "pure": false,
+      "reason": "The standard library generated apps call: port interfaces, value types and safeguards. Copied into every build, so it has no dependencies."
+    },
+    {
+      "name": "profile-bun-service",
+      "path": "packages/profile-bun-service/src",
+      "dependsOn": ["runtime"],
+      "thirdParty": false,
+      "builtins": true,
+      "pure": false,
+      "reason": "The default profile: hand-written adapters for the runtime ports on Bun, its policies and hygiene suites. Copied into every build that uses it."
+    },
+    {
+      "name": "testkit",
+      "path": "packages/testkit/src",
+      "dependsOn": ["runtime"],
+      "thirdParty": true,
+      "builtins": true,
+      "pure": false,
+      "reason": "What generated tests run on: property checks over fast-check, the scenario runner over Gherkin. Never part of a binary."
+    },
+    {
+      "name": "e2e",
+      "path": "packages/e2e/src",
+      "dependsOn": [],
+      "thirdParty": false,
+      "builtins": true,
+      "pure": false,
+      "reason": "Milestone exit gates, run against the pickle CLI as a separate process."
+    }
+  ],
+  "vendors": [
+    {
+      "packages": ["@cucumber/*"],
+      "allowedIn": ["packages/adapters/src/**", "packages/testkit/src/**"],
+      "reason": "Gherkin parsing sits behind the GherkinParser port in the compiler, and inside the testkit for scenario runs."
+    },
+    {
+      "packages": ["fast-check"],
+      "allowedIn": ["packages/testkit/src/**", "packages/*/src/**/*.test.ts", "packages/*/test/**"],
+      "reason": "Property testing is the testkit's job; generated code never imports it directly."
+    },
+    {
+      "packages": ["@leadline/*"],
+      "allowedIn": ["packages/adapters/src/**"],
+      "reason": "Leadline's rule identity and proof lane sit behind ports; core receives its functions through the RuleIdentity interface."
+    },
+    {
+      "packages": ["typescript"],
+      "allowedIn": ["packages/adapters/src/**"],
+      "reason": "The type gate and the logic lint use the TypeScript compiler behind the CodeChecker port."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "pickle-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "check": "nx run-many -t lint typecheck test && bun run check:root",
+    "check:root": "bun tools/check-architecture.ts && tsc -p tsconfig.json && eslint tools eslint.config.js && bun run unslop",
+    "unslop": "unslop check .",
+    "e2e": "nx run @pickle/e2e:test",
+    "affected": "nx affected -t lint typecheck test",
+    "arch": "bun tools/check-architecture.ts",
+    "deps": "bun tools/fetch-deps.ts",
+    "pickle": "bun packages/cli/src/bin.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/bun": "1.4.5",
+    "@unsloplabs/cli": "0.7.1",
+    "eslint": "10.17.0",
+    "nx": "24.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

@@ -1,0 +1,19 @@
+# The data and operations the service has. Feature files say how operations behave.
+entities:
+  Cart:
+    total: money
+    status: CartStatus
+
+machines:
+  CartStatus:
+    states: [open, paid, cancelled]
+    transitions:
+      - open -> paid
+      - open -> cancelled
+
+operations:
+  applyCoupon:
+    on: Cart
+    input:
+      percent: int
+    changes: [total]

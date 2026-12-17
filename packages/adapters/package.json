@@ -1,0 +1,14 @@
+{
+  "name": "@pickle/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test --coverage"
+  },
+  "dependencies": {"@pickle/core": "workspace:*", "@pickle/ports": "workspace:*", "@leadline/core": "file:../../.deps/leadline/packages/core", "@cucumber/gherkin": "43.1.1", "@cucumber/messages": "35.0.0", "typescript": "6.0.3"},
+  "nx": { "tags": ["layer:adapters"] }
+}

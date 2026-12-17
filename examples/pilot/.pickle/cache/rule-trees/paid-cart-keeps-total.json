@@ -1,0 +1,11 @@
+{
+  "key": "3cd93b9c25b0e8e29d22c2593047396991a2f1619a308a3160f9c0d7e0579120",
+  "restated": "For any call to apply coupon, the rule's scenarios must pass.",
+  "rule": "paid-cart-keeps-total",
+  "text": "A coupon does not change a paid cart",
+  "tree": {
+    "assumes": [],
+    "operation": "applyCoupon",
+    "rule": "paid-cart-keeps-total"
+  }
+}

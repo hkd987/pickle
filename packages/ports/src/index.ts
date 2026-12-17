@@ -1,0 +1,91 @@
+import type { Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, RuleIdentity, ScenarioResult } from '@pickle/core';
+
+export type { Hasher, RuleIdentity } from '@pickle/core';
+
+/** Files, by absolute path. Writes create missing folders. */
+export interface FileSystem {
+  readText(path: string): Promise<string | undefined>;
+  writeText(path: string, content: string): Promise<void>;
+  /** Files under `dir` matching a glob such as `features/**\/*.feature`, relative to `dir`, sorted. */
+  glob(dir: string, pattern: string): Promise<readonly string[]>;
+  exists(path: string): Promise<boolean>;
+  /** Removes a folder the compiler owns: only paths inside a `.pickle` folder are accepted. */
+  removeOwned(path: string): Promise<void>;
+}
+
+export interface GherkinParser {
+  parse(file: string, source: string): Result<ParsedFeature, Problem>;
+}
+
+/** YAML and JSON text to JSON values. */
+export interface DataParser {
+  yaml(source: string): Result<Json, string>;
+  json(source: string): Result<Json, string>;
+}
+
+export type ModelPurpose = 'rule-tree' | 'logic' | 'steps';
+
+export interface ModelRequest {
+  readonly purpose: ModelPurpose;
+  /** The unit the answer is for: a rule id, an operation or a feature file. */
+  readonly unit: string;
+  readonly model: string;
+  readonly prompt: Prompt;
+}
+
+export interface ModelReply {
+  readonly text: string;
+  readonly costUsd: number;
+}
+
+/**
+ * Where generated text comes from. A release build binds the `none` provider: any request is a
+ * failure, so a release can never depend on a model.
+ */
+export interface ModelProvider {
+  readonly name: string;
+  complete(request: ModelRequest): Promise<Result<ModelReply, string>>;
+}
+
+/** The type gate and the lints over generated TypeScript. */
+export interface CodeChecker {
+  /** Type-checks the whole app with its own tsconfig. */
+  typeCheck(appDir: string): Promise<readonly Diagnostic[]>;
+  /** Purity and safety lint of one logic file: no imports but the types module, no I/O, no escapes. */
+  lintLogic(file: string, source: string): readonly Diagnostic[];
+  /** Lint of one step definitions module: type-only runtime imports, no I/O, no escapes. */
+  lintSteps(file: string, source: string): readonly Diagnostic[];
+}
+
+/** Runs generated checks in a separate process, so generated code can never touch the compiler. */
+export interface TestRunner {
+  properties(appDir: string, checks: readonly string[]): Promise<Result<readonly PropertyResult[], string>>;
+  scenarios(appDir: string, features: readonly { readonly feature: string; readonly steps: string }[]): Promise<Result<readonly ScenarioResult[], string>>;
+}
+
+/** The hand-written library copied into every build. */
+export interface Library {
+  /** Every file of the runtime library, by path relative to its folder. */
+  runtime(): Promise<ReadonlyMap<string, string>>;
+  /** Every file of a built-in profile, or undefined when there is no such profile. */
+  profile(name: string): Promise<ReadonlyMap<string, string> | undefined>;
+}
+
+export interface Reporter {
+  /** A line of progress for the person running the build. */
+  progress(text: string): void;
+}
+
+/** Everything the compiler touches outside itself. */
+export interface CompilerPorts {
+  readonly fs: FileSystem;
+  readonly gherkin: GherkinParser;
+  readonly data: DataParser;
+  readonly hash: Hasher;
+  readonly identity: RuleIdentity;
+  readonly model: ModelProvider;
+  readonly code: CodeChecker;
+  readonly tests: TestRunner;
+  readonly library: Library;
+  readonly reporter: Reporter;
+}

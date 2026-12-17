@@ -1,0 +1,31 @@
+{
+  "key": "3b519efdfcf24f40eb04ae82d646ebc58c6645a7b5c010fcf3fc81ea4d388ed8",
+  "restated": "For any call to apply coupon where the cart's total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart's total before.",
+  "rule": "discount-never-negative",
+  "text": "A discount never makes the cart total negative and never raises it",
+  "tree": {
+    "assumes": [
+      {
+        "min": 0,
+        "on": "input.cart.total"
+      },
+      {
+        "max": 100,
+        "min": 0,
+        "on": "input.percent"
+      }
+    ],
+    "operation": "applyCoupon",
+    "pattern": {
+      "kind": "bounds",
+      "max": {
+        "ref": "input.cart.total"
+      },
+      "min": {
+        "value": 0
+      },
+      "on": "output.total"
+    },
+    "rule": "discount-never-negative"
+  }
+}

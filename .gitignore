@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+dist/
+.nx/
+.deps/
+*.log
+.DS_Store
+# pickle build output (generated, never edited); the cache under .pickle/cache is committed
+**/.pickle/build/
+**/.pickle/releases/
+**/.pickle/tmp/
+.code-proof/

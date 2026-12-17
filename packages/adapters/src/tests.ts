@@ -1,0 +1,135 @@
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { Json, PropertyResult, Result, ScenarioResult } from '@pickle/core';
+import { decodePropertyResults, decodeScenarioResults, err } from '@pickle/core';
+import type { Library, TestRunner } from '@pickle/ports';
+import { bunData } from './basics.ts';
+
+export interface TestRunnerOptions {
+  /** The testkit's entry file, imported by the harness. */
+  readonly testkit: string;
+  /** The bun executable that runs the harness. */
+  readonly bun?: string;
+  readonly timeoutMs?: number;
+}
+
+const lit = (text: string): string => JSON.stringify(text);
+
+function propertiesHarness(testkit: string, appDir: string, checks: readonly string[]): string {
+  return [
+    `import { runCheck } from ${lit(testkit)};`,
+    `const checks = ${JSON.stringify(checks.map((c) => ({ path: join(appDir, c), rule: c.replace(/^.*\//u, '').replace(/\.check\.ts$/u, '') })))};`,
+    'const out = [];',
+    'for (const c of checks) {',
+    '  try {',
+    '    const m = await import(c.path);',
+    '    out.push(runCheck(m.check));',
+    '  } catch (error) {',
+    "    out.push({ rule: c.rule, operation: '', status: 'errored', runs: 0, message: error instanceof Error ? error.message : String(error) });",
+    '  }',
+    '}',
+    'await Bun.write(process.argv[2], JSON.stringify(out));',
+    '',
+  ].join('\n');
+}
+
+function scenariosHarness(testkit: string, appDir: string, features: readonly { readonly feature: string; readonly steps: string }[]): string {
+  const token = 'scenario-runner-token';
+  return [
+    `import { runScenarios } from ${lit(testkit)};`,
+    `import { bindPorts } from ${lit(join(appDir, 'lib/profile/index.ts'))};`,
+    `import { buildApp } from ${lit(join(appDir, 'lib/runtime/index.ts'))};`,
+    `import { routes } from ${lit(join(appDir, 'src/http/routes.ts'))};`,
+    `import { tables } from ${lit(join(appDir, 'src/schema.ts'))};`,
+    `const list = ${JSON.stringify(features.map((f) => ({ file: f.feature, source: join(appDir, f.feature), steps: join(appDir, f.steps) })))};`,
+    'const features = [];',
+    'const broken = [];',
+    'for (const f of list) {',
+    '  const source = await Bun.file(f.source).text();',
+    '  try {',
+    '    const m = await import(f.steps);',
+    "    if (!Array.isArray(m.steps)) throw new Error('The module does not export `steps` as a list.');",
+    '    features.push({ file: f.file, source, steps: m.steps });',
+    '  } catch (error) {',
+    "    broken.push({ feature: f.file, scenario: '(step definitions)', line: 0, status: 'errored', message: error instanceof Error ? error.message : String(error) });",
+    '  }',
+    '}',
+    'const verdicts = await runScenarios({',
+    '  features,',
+    `  token: ${lit(token)},`,
+    '  newService: async () => {',
+    `    const ports = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
+    '    await ports.store.migrate(tables);',
+    '    const app = buildApp(routes(ports), ports);',
+    '    return { handle: (request) => app.handle(request), close: () => ports.store.close() };',
+    '  },',
+    '});',
+    'await Bun.write(process.argv[2], JSON.stringify([...broken, ...verdicts]));',
+    '',
+  ].join('\n');
+}
+
+async function runHarness(options: TestRunnerOptions, appDir: string, name: string, source: string): Promise<Result<Json, string>> {
+  const dir = join(dirname(appDir), 'harness');
+  await mkdir(dir, { recursive: true });
+  const script = join(dir, `${name}.ts`);
+  const output = join(dir, `${name}.json`);
+  await writeFile(script, source, 'utf8');
+  await rm(output, { force: true });
+  const child = Bun.spawn([options.bun ?? process.execPath, script, output], {
+    cwd: dir,
+    stdout: 'pipe',
+    stderr: 'pipe',
+    timeout: options.timeoutMs ?? 300_000,
+    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '' },
+  });
+  const [, errText, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  let text: string;
+  try {
+    text = await readFile(output, 'utf8');
+  } catch {
+    return err(`The ${name} run stopped before reporting (exit ${code}${child.signalCode === null ? '' : `, ${child.signalCode}`}): ${errText.trim().slice(-2000)}`);
+  }
+  return bunData.json(text);
+}
+
+/** Runs property checks and scenarios in a child Bun process, through the testkit. */
+export function bunTestRunner(options: TestRunnerOptions): TestRunner {
+  return {
+    async properties(appDir, checks): Promise<Result<readonly PropertyResult[], string>> {
+      const report = await runHarness(options, appDir, 'properties', propertiesHarness(options.testkit, appDir, checks));
+      return report.ok ? decodePropertyResults(report.value) : report;
+    },
+    async scenarios(appDir, features): Promise<Result<readonly ScenarioResult[], string>> {
+      const report = await runHarness(options, appDir, 'scenarios', scenariosHarness(options.testkit, appDir, features));
+      return report.ok ? decodeScenarioResults(report.value) : report;
+    },
+  };
+}
+
+async function readTree(dir: string): Promise<ReadonlyMap<string, string> | undefined> {
+  let names: string[];
+  try {
+    names = (await readdir(dir, { recursive: true })).map((n) => n.split('\\').join('/'));
+  } catch {
+    return undefined;
+  }
+  const files = new Map<string, string>();
+  for (const name of names.filter((n) => n.endsWith('.ts') && !n.endsWith('.test.ts')).sort()) {
+    files.set(name, await readFile(join(dir, name), 'utf8'));
+  }
+  return files;
+}
+
+/** The runtime and built-in profiles, read from their source folders. */
+export function folderLibrary(options: { readonly runtimeDir: string; readonly profiles: Readonly<Record<string, string>> }): Library {
+  return {
+    async runtime() {
+      return (await readTree(options.runtimeDir)) ?? new Map<string, string>();
+    },
+    async profile(name) {
+      const dir = options.profiles[name];
+      return dir === undefined ? undefined : readTree(dir);
+    },
+  };
+}

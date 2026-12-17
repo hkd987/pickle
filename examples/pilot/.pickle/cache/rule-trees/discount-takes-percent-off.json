@@ -1,0 +1,11 @@
+{
+  "key": "e1fed68771db07062b20a2311d459c2f8853b0c7a0999bff3a6676af8717bf45",
+  "restated": "For any call to apply coupon, the rule's scenarios must pass.",
+  "rule": "discount-takes-percent-off",
+  "text": "A coupon takes its percent off the cart total, and the new total is rounded down to the cent",
+  "tree": {
+    "assumes": [],
+    "operation": "applyCoupon",
+    "rule": "discount-takes-percent-off"
+  }
+}
