@@ -1,0 +1,11 @@
+{
+  "key": "40dcf016f73258cf7e9e883d4eb8aea30645c97fe4bb8eb2ad2d682a71a9b03f",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-operation",
+  "text": "A rule tree's operation must be the name of one of the shape's operations or functions, looked for among its operations and then its functions; anything else is refused with the problems found before it and then a problem: \"operation\" in double quotes, then \" must name one of the shape file's \", then \"operations\" when the shape has no functions, \"functions\" when it has functions and no operations, and \"operations and functions\" otherwise, then \": \", the names of its operations and then of its functions joined by a comma and a space, then \"; got \", the operation written as JSON, null when it is left out, and \".\"; nothing after the operation is read",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-operation"
+  }
+}

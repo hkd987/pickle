@@ -1,0 +1,11 @@
+{
+  "key": "1ca303a92d6c90c48a1ddaf28a057102899f9282085d453197a6894016a8899b",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-bound",
+  "text": "A bound is a mapping whose value is a safe integer, read as that value, or else whose ref is text, read as a reference to a numeric field on either side, named where the bound is and \".ref\"; anything else is the problem where the bound is, then ' must be {\"value\": <integer>} or {\"ref\": <field path>}.'",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-bound"
+  }
+}

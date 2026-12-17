@@ -1,0 +1,11 @@
+{
+  "key": "6fdf2b7f773b4d8bafe35524703d85f46c12a71147f220b791d161ccdbbff935",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-monotonic",
+  "text": "A monotonic pattern reads in an input field, named \"pattern.in\", and is on an output field, named \"pattern.on\"; its direction must be increasing or decreasing, or it is the problem 'pattern.direction must be \"increasing\" or \"decreasing\".'; the problems come in that order; the pattern is read as its kind, the field it reads in, the field it is on, and its direction",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-monotonic"
+  }
+}

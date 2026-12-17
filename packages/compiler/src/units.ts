@@ -41,7 +41,7 @@ export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<Tr
   const unit: TreeUnit = { rule, key, status: 'failed', problems: [], questions: [] };
   const cached = await session.cache.read(CACHE_FILES.ruleTree(rule.id));
   if (cached?.['key'] === key) {
-    const decoded = decodeRuleTree(cached['tree'], rule, shape);
+    const decoded = decodeRuleTree(cached['tree'] ?? null, rule, shape);
     if (decoded.ok && decoded.value.ambiguities.length === 0) {
       unit.tree = decoded.value.tree;
       unit.status = 'reused';

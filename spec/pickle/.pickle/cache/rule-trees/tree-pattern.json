@@ -1,0 +1,11 @@
+{
+  "key": "db2b7c2e4b3ac26fa7dffe3118a4bf0d9ec013a9f1ce17065d6d753c49d0cd39",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-pattern",
+  "text": "A rule tree's pattern is read only for a rule with a @pattern tag; for such a rule, the pattern must be a mapping whose kind is the rule's pattern, or it is a problem: \"pattern.kind\" in double quotes, then \" must be \", the rule's pattern in double quotes, and \", the rule's @pattern tag.\"; for a rule with no @pattern tag, a tree's pattern is ignored",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-pattern"
+  }
+}

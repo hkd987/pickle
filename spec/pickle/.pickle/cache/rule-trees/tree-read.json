@@ -1,0 +1,11 @@
+{
+  "key": "a3f1bb4576539179705ae044073ee7c02053077693543d16ddbfd52575c024c6",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-read",
+  "text": "A rule tree with no problems is read as the rule's id, the name of the operation or function it names, its pattern when the rule has a @pattern tag, and its assumptions, with the questions kept from its ambiguities; anything else the tree holds is ignored",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-read"
+  }
+}

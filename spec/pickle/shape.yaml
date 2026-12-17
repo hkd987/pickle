@@ -215,6 +215,13 @@ functions:
     input: { tree: RuleTree, shape: Shape }
     output: text
     uses: [signatureFields, describeAssumption]
+  decodeRuleTree:
+    input: { value: json, rule: SpecRule, shape: Shape }
+    output: result<ExtractedTree, text[]>
+    uses: [signatureFields, idempotentParam, typeText]
+  encodeRuleTree:
+    input: { tree: RuleTree }
+    output: json
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -481,6 +488,10 @@ types:
     type: ValueType
     side: Side
     words: text
+  # A rule tree the model wrote, read, with the questions it left open for the spec owner.
+  ExtractedTree:
+    tree: RuleTree
+    ambiguities: text[]
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
   Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]

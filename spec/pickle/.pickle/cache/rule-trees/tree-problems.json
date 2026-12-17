@@ -1,0 +1,11 @@
+{
+  "key": "055dae8a92e033ba4552ac53726faaf7a686d08abaeeae8b5514876a29e5c717",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-problems",
+  "text": "A rule tree's problems come in this order: its ambiguities', its operation's, its pattern's, then its assumptions'; a rule tree with any problem is refused with all of them",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-problems"
+  }
+}

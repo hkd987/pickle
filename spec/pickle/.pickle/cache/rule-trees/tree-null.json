@@ -1,0 +1,11 @@
+{
+  "key": "8817d9340e2195ee67fb19811620de323828448887cbbf50ccccb00e04eb2c31",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-null",
+  "text": "In a rule tree, a key whose value is null is read as if it were left out",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-null"
+  }
+}

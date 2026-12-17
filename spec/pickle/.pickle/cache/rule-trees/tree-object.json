@@ -1,0 +1,11 @@
+{
+  "key": "bc2c2b9bd11f6a85a24f68d1ec24cdbe7e8a3547228fa37135533ea9428ecc8d",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-object",
+  "text": "A rule tree must be a mapping; anything else is refused with the one problem \"The record must be a JSON object.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-object"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "81551c36dbfb236d7db2e4fbb43645024a05cfc7158da322e75032babb83da8b",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-idempotent",
+  "text": "An idempotent pattern needs, for a function, exactly one parameter whose type is written the same as its result's type, or it is the problem \"An idempotent rule needs a function with exactly one parameter of its result's type (\", the result's type as the shape file writes it, \"), to feed the result back into.\"; and for an operation, an entity it acts on, no output, and at least one change, or it is the problem \"An idempotent rule needs an operation that only changes fields of its entity.\"; the pattern is read as its kind alone",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-idempotent"
+  }
+}

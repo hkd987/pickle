@@ -294,6 +294,11 @@ export type SignatureField = {
   readonly words: string;
 };
 
+export type ExtractedTree = {
+  readonly tree: RuleTree;
+  readonly ambiguities: readonly string[];
+};
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

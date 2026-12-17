@@ -7,7 +7,6 @@ import {
   decodeConfig,
   isJsonArray,
   isObject,
-  isStringArray,
   kebabCase,
   moduleBlock,
   ok,
@@ -53,8 +52,6 @@ describe('json', () => {
     expect(isObject(null)).toBe(false);
     expect(isJsonArray([1])).toBe(true);
     expect(isJsonArray({})).toBe(false);
-    expect(isStringArray(['a', 'b'])).toBe(true);
-    expect(isStringArray(['a', 1])).toBe(false);
   });
 });
 

@@ -1,0 +1,11 @@
+{
+  "key": "1aa16b3cb691a2424dd8e639e5c44f3e4b01718ee04c1ead0cc912dd3f55b7ed",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-total",
+  "text": "A total pattern is read as its kind alone; a round-trip pattern is the problem \"Round-trip rules span two operations and arrive in version 2; use another pattern or remove the tag.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-total"
+  }
+}

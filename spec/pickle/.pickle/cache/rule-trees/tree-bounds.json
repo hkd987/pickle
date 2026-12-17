@@ -1,0 +1,11 @@
+{
+  "key": "085d3e189e342f57d4366402cc147f484e99d855aa0920c12e43cf3cc199e4ad",
+  "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
+  "rule": "tree-bounds",
+  "text": "A bounds pattern is on an output field, named \"pattern.on\", and has a min and a max, each a bound named \"pattern.min\" and \"pattern.max\"; it needs at least one of them, or it is the problem 'A bounds pattern needs \"min\", \"max\" or both.', and a bound that cannot be read counts as left out; the problems come in this order: the field's, the min's, the max's, then the missing bounds'; the pattern is read as its kind, its field, and the bounds it has",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeRuleTree",
+    "rule": "tree-bounds"
+  }
+}

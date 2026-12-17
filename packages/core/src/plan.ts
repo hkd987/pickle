@@ -1,6 +1,5 @@
 import type { Callable, Feature, Json, JsonObject, Machine, RuleTree, Shape, SpecRule } from './self/index.ts';
-import { canonicalJson, functionTypes, functionView, machinesIn, shapeUnits } from './self/index.ts';
-import { encodeRuleTree } from './ruletree.ts';
+import { canonicalJson, encodeRuleTree, functionTypes, functionView, machinesIn, shapeUnits } from './self/index.ts';
 
 /** A content hash, as lowercase hex. Supplied by an adapter, so the core stays free of crypto. */
 export type Hasher = (text: string) => string;

@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the first part of step 3d that is 3,655 lines of hand-written logic in 165 named functions,
+After the second part of step 3d that is 3,469 lines of hand-written logic in 159 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-3,446 lines of itself.
+3,819 lines of itself.
 
 ## The gap
 
@@ -171,7 +171,7 @@ committed on its own:
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
-| 3d   | `ruletree` (signatures and restating ✓), `spec` and `plan`, with the ports as inputs |        |
+| 3d   | `ruletree` ✓, `spec` and `plan`, with the ports as inputs                       |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
 ### 3a: unions, recursion and names
@@ -465,6 +465,43 @@ How it was verified:
    60 files in `src/self`.
 6. **Stage 2.** The pickle on the generated functions builds the pilot byte for byte as the pickle
    before it did. The pilot's generated checks and its rule reports use these functions.
+
+### 3d, part 2: rule trees
+
+`features/rule-trees.feature` specifies how pickle reads the rule tree a model writes for a rule,
+against the rule and the shape, and how it writes a rule tree back as JSON for the cache. It has 16
+rules and 110 scenario runs: the operation, the fields a tree may name and on which side, each
+pattern, the bounds, the assumptions, the questions, the order of the problems, and the round trip.
+Pickle builds `decodeRuleTree` and `encodeRuleTree` from it. `ruletree.ts` is deleted, and so is
+`lists.ts`, because nothing used `isStringArray` any more.
+
+Before the spec was written, the hand-written module changed in two ways:
+- `decodeRuleTree` takes JSON, not any value, and the compiler passes it null for a cache entry
+  with no tree;
+- `encodeRuleTree` builds the JSON part by part. It used to copy the tree through
+  `JSON.stringify` and `JSON.parse`.
+
+How it was verified:
+1. Every one of the 110 scenario runs was checked against the hand-written module before any model
+   ran. All matched the first time.
+2. The dev build passed in 2 rounds, with 24 model calls, for $0.99. The extractor gave 15 rules to
+   `decodeRuleTree` and the last to `encodeRuleTree`.
+3. **Differential.** The first run found that the two encoders disagreed on -0. The copy through
+   JSON wrote it as 0; the generated encoder keeps it, so the tree reads back as it was. Both print
+   as 0, so no cache key changes. After the hand-written encoder was rewritten to match, the
+   generated functions agreed with it on 50,000 random inputs per check:
+   - `decodeRuleTree` on random replies against random shapes and rules: 49 in 5,000 read cleanly;
+   - `decodeRuleTree` on trees built to be valid, with a few fields broken: 1,603 in 5,000 read
+     cleanly;
+   - `encodeRuleTree` on every pattern and bound;
+   - reading the encoded JSON back gives the same tree.
+
+   Every line of both generated functions ran.
+4. **Stage 1.** The e2e test `rung 3d` checks the release build, and the fixed point holds for all
+   62 files in `src/self`.
+5. **Stage 2.** The pickle on the generated functions builds the pilot byte for byte as the pickle
+   before it did. That build reads every cached rule tree of the pilot with the new decoder, and
+   keys the cache with the new encoder.
 
 ## Changing a self-hosted module
 

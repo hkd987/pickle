@@ -103,8 +103,14 @@ describe('rung 3d: pickle builds the readers of rule trees', () => {
     for (const fn of ['signature-fields', 'output-fields', 'idempotent-param', 'describe-assumption', 'restate']) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
-    const ruletree = await Bun.file(join(REPO, 'packages', 'core', 'src', 'ruletree.ts')).text();
-    expect(ruletree).not.toMatch(/export function (signatureFields|outputFields|idempotentParam|describeAssumption|restate)\b/u);
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/ruletree.ts');
+  });
+
+  test('the build has the decoder and the encoder of rule trees', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['decode-rule-tree', 'encode-rule-tree']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
   });
 });
 
