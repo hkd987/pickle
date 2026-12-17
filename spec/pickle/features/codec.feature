@@ -139,7 +139,7 @@ Feature: The codec
         | {"kind":"ref","ref":"input.cart.total"} | input.cart.total |
 
   @id:output-checks
-  Rule: An operation's output checks are, for each of its output fields, three lines: for a machine field, "  if (!", the values constant of its machine, ".includes(output.", its name, ")) {", "    broken.push('", its name, " is not a ", its machine, " state');" and "  }"; for a money or int field, "  if (!isWhole(output.", its name, ")) {", "    broken.push('", its name, " is not a whole number');" and "  }"; for a text field, "  if (output.", its name, ".length > MAX_TEXT) {", "    broken.push('", its name, " is too long');" and "  }"; and none for a bool field; then, for each rule tree whose pattern is bounds, "  if (!(", its conditions separated by " && ", ")) {", "    broken.push(", the text "rule ", the tree's rule, ": " and the tree restated, quoted, ");" and "  }", where the conditions are the bounded value, " >= " and the minimum's text when it has a minimum, and the bounded value, " <= " and the maximum's text when it has a maximum
+  Rule: An operation's output checks are, for each of its output fields, three lines: for a machine field, "  if (!", the values constant of its machine, ".includes(output.", its name, ")) {", "    broken.push('", its name, " is not a ", its machine, " state');" and "  }"; for a money field, "  if (!isMoney(output.", its name, ")) {", "    broken.push('", its name, " is not money');" and "  }"; for an int field, "  if (!isInt(output.", its name, ")) {", "    broken.push('", its name, " is not an int');" and "  }"; for a text field that is one of its changes, so it is stored, "  if (output.", its name, ".length > MAX_TEXT) {", "    broken.push('", its name, " is too long');" and "  }"; and none for a text field that is not one of its changes, which is only returned, or for a bool field; then, for each rule tree whose pattern is bounds, "  if (!(", its conditions separated by " && ", ")) {", "    broken.push(", the text "rule ", the tree's rule, ": " and the tree restated, quoted, ");" and "  }", where the conditions are the bounded value, " >= " and the minimum's text when it has a minimum, and the bounded value, " <= " and the maximum's text when it has a maximum
 
     Scenario: the output checks of an operation with a bound on a changed field
       When the output checks of the operation "applyCoupon" are written with these rule trees:
@@ -152,8 +152,8 @@ Feature: The codec
       Then the lines are:
         """
         [
-         "  if (!isWhole(output.total)) {",
-         "    broken.push('total is not a whole number');",
+         "  if (!isMoney(output.total)) {",
+         "    broken.push('total is not money');",
          "  }",
          "  if (!(output.total >= 0 && output.total <= input.cart.total)) {",
          "    broken.push('rule discount-never-negative: For any call to apply coupon where the cart\\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\\'s total before.');",
@@ -161,7 +161,7 @@ Feature: The codec
         ]
         """
 
-    Scenario: a machine field, a text field and a bool field, and a tree with another pattern
+    Scenario: a machine field, a text field that is only returned and a bool field, and a tree with another pattern
       When the output checks of the operation "pay" are written with these rule trees:
         """
         [
@@ -173,9 +173,6 @@ Feature: The codec
         [
          "  if (!CART_STATUS_VALUES.includes(output.status)) {",
          "    broken.push('status is not a CartStatus state');",
-         "  }",
-         "  if (output.paidNote.length > MAX_TEXT) {",
-         "    broken.push('paidNote is too long');",
          "  }"
         ]
         """
@@ -191,8 +188,8 @@ Feature: The codec
       Then the lines are:
         """
         [
-         "  if (!isWhole(output.share)) {",
-         "    broken.push('share is not a whole number');",
+         "  if (!isMoney(output.share)) {",
+         "    broken.push('share is not money');",
          "  }",
          "  if (!(output.share <= input.total)) {",
          "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
@@ -217,14 +214,39 @@ Feature: The codec
          "  if (!CART_STATUS_VALUES.includes(output.status)) {",
          "    broken.push('status is not a CartStatus state');",
          "  }",
-         "  if (output.paidNote.length > MAX_TEXT) {",
-         "    broken.push('paidNote is too long');",
-         "  }",
          "  if (!(output.share <= input.total)) {",
          "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
          "  }",
          "  if (!(output.share >= -5)) {",
          "    broken.push('rule ways-at-least-one: For any call to split bill where the ways is at most 12, the resulting share is at least -0.05.');",
+         "  }"
+        ]
+        """
+
+    Scenario: a text field the operation changes, and an int output field
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Note","fields":[{"name":"body","type":{"kind":"scalar","scalar":"text"}}],"access":"public"}
+         ],
+         "operations": [
+          {"kind":"operation","name":"edit","on":"Note","input":[{"name":"words","type":{"kind":"scalar","scalar":"int"}}],"changes":["body"],"output":[{"name":"count","type":{"kind":"scalar","scalar":"int"}}],"access":"public"}
+         ],
+         "functions": [], "types": []}
+        """
+      When the output checks of the operation "edit" are written with these rule trees:
+        """
+        []
+        """
+      Then the lines are:
+        """
+        [
+         "  if (output.body.length > MAX_TEXT) {",
+         "    broken.push('body is too long');",
+         "  }",
+         "  if (!isInt(output.count)) {",
+         "    broken.push('count is not an int');",
          "  }"
         ]
         """
@@ -277,7 +299,7 @@ Feature: The codec
         """
 
   @id:operation-codec
-  Rule: An operation's codec lines are, in order: "export function decode", its name in Pascal case, "Request(body: JsonValue | undefined, problems: string[]): ", its request type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", its input field names quoted and separated by ", ", "], problems);"; for each input field, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each input field is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", the input field names separated by ", ", " };"; "}"; an empty line; "/** The preconditions of ", its name, "'s rules (their Assumes: lines) that the input does not meet. */"; "export function unmet", its name in Pascal case, "Assumptions(", the input's parameter name, ": ", its input type, "): readonly string[] {"; "  const unmet: string[] = [];"; its assumption checks; "  return unmet;"; "}"; an empty line; "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */"; "export function broken", its name in Pascal case, "Invariants(", the input's parameter name, ": ", its input type, ", output: ", its output type, "): readonly string[] {"; "  const broken: string[] = [];"; its output checks; "  return broken;"; "}"; and an empty line; the input's parameter name is "input" when one of the checks that follow it has "input." in it, and "_input" otherwise
+  Rule: An operation's codec lines are, in order: "export function decode", its name in Pascal case, "Request(body: JsonValue | undefined, problems: string[]): ", its request type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", its input field names quoted and separated by ", ", "], problems);"; for each input field, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each input field is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", the input field names separated by ", ", " };"; "}"; an empty line; "/** The preconditions of ", its name, "'s rules (their Assumes: lines) that the input does not meet. */"; "export function unmet", its name in Pascal case, "Assumptions(", the input's parameter name, ": ", its input type, "): readonly string[] {"; "  const unmet: string[] = [];"; its assumption checks; "  return unmet;"; "}"; an empty line; "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */"; "export function broken", its name in Pascal case, "Invariants(", the input's parameter name, ": ", its input type, ", ", the output's parameter name, ": ", its output type, "): readonly string[] {"; "  const broken: string[] = [];"; its output checks; "  return broken;"; "}"; and an empty line; the input's parameter name is "input" when one of the checks that follow it has "input." in it, and "_input" otherwise; the output's parameter name is "output" when one of its output checks has "output." in it, and "_output" otherwise
 
     Scenario: an operation whose checks read its input
       When the codec lines of the operation "applyCoupon" are written with these rule trees:
@@ -315,8 +337,8 @@ Feature: The codec
          "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
          "export function brokenApplyCouponInvariants(input: ApplyCouponInput, output: ApplyCouponOutput): readonly string[] {",
          "  const broken: string[] = [];",
-         "  if (!isWhole(output.total)) {",
-         "    broken.push('total is not a whole number');",
+         "  if (!isMoney(output.total)) {",
+         "    broken.push('total is not money');",
          "  }",
          "  if (!(output.total >= 0 && output.total <= input.cart.total)) {",
          "    broken.push('rule discount-never-negative: For any call to apply coupon where the cart\\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\\'s total before.');",
@@ -358,9 +380,47 @@ Feature: The codec
          "  if (!CART_STATUS_VALUES.includes(output.status)) {",
          "    broken.push('status is not a CartStatus state');",
          "  }",
-         "  if (output.paidNote.length > MAX_TEXT) {",
-         "    broken.push('paidNote is too long');",
+         "  return broken;",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: an operation whose checks read neither its input nor its output
+      Given this shape:
+        """
+        {"machines": [], "entities": [],
+         "operations": [
+          {"kind":"operation","name":"greet","input":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"changes":[],"output":[{"name":"message","type":{"kind":"scalar","scalar":"text"}}],"access":"public"}
+         ],
+         "functions": [], "types": []}
+        """
+      When the codec lines of the operation "greet" are written with these rule trees:
+        """
+        []
+        """
+      Then the lines are:
+        """
+        [
+         "export function decodeGreetRequest(body: JsonValue | undefined, problems: string[]): GreetRequest | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['name'], problems);",
+         "  const name = readText(source, 'name', problems);",
+         "  if (name === undefined || problems.length > 0) {",
+         "    return undefined;",
          "  }",
+         "  return { name };",
+         "}",
+         "",
+         "/** The preconditions of greet's rules (their Assumes: lines) that the input does not meet. */",
+         "export function unmetGreetAssumptions(_input: GreetInput): readonly string[] {",
+         "  const unmet: string[] = [];",
+         "  return unmet;",
+         "}",
+         "",
+         "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
+         "export function brokenGreetInvariants(_input: GreetInput, _output: GreetOutput): readonly string[] {",
+         "  const broken: string[] = [];",
          "  return broken;",
          "}",
          ""
@@ -397,8 +457,8 @@ Feature: The codec
          "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
          "export function brokenSplitBillInvariants(input: SplitBillInput, output: SplitBillOutput): readonly string[] {",
          "  const broken: string[] = [];",
-         "  if (!isWhole(output.share)) {",
-         "    broken.push('share is not a whole number');",
+         "  if (!isMoney(output.share)) {",
+         "    broken.push('share is not money');",
          "  }",
          "  if (!(output.share <= input.total)) {",
          "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
@@ -429,7 +489,7 @@ Feature: The codec
         | nothing is found in an empty text                               | ["Row"]                                |                                                    | []                     |
 
   @id:codec-file
-  Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { ", the runtime types its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those found in it, of: for the runtime types, JsonValue and Row; for the runtime, MAX_TEXT, flag, isWhole, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
+  Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { ", the runtime types its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those found in it, of: for the runtime types, JsonValue and Row; for the runtime, MAX_TEXT, flag, isInt, isMoney, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
 
     Scenario: the codec file of a service
       When the codec file is written with the rule trees
@@ -438,7 +498,7 @@ Feature: The codec
         // Generated by pickle from the shape file and the rule trees. Do not edit: change the shape file and the rule trees instead.
 
         import type { JsonValue, Row } from '@pickle/runtime';
-        import { MAX_TEXT, flag, isWhole, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText, rowId } from '@pickle/runtime';
+        import { flag, isMoney, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText, rowId } from '@pickle/runtime';
         import type { CartStatus, Cart, CartFields, LineItem, LineItemFields, ApplyCouponInput, ApplyCouponOutput, ApplyCouponRequest, PayInput, PayOutput, PayRequest, SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
         import { CART_STATUS_VALUES } from '../types/index.ts';
 
@@ -530,8 +590,8 @@ Feature: The codec
         /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
         export function brokenApplyCouponInvariants(input: ApplyCouponInput, output: ApplyCouponOutput): readonly string[] {
           const broken: string[] = [];
-          if (!isWhole(output.total)) {
-            broken.push('total is not a whole number');
+          if (!isMoney(output.total)) {
+            broken.push('total is not money');
           }
           if (!(output.total >= 0 && output.total <= input.cart.total)) {
             broken.push('rule discount-never-negative: For any call to apply coupon where the cart\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\'s total before.');
@@ -560,9 +620,6 @@ Feature: The codec
           if (!CART_STATUS_VALUES.includes(output.status)) {
             broken.push('status is not a CartStatus state');
           }
-          if (output.paidNote.length > MAX_TEXT) {
-            broken.push('paidNote is too long');
-          }
           return broken;
         }
 
@@ -589,8 +646,8 @@ Feature: The codec
         /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
         export function brokenSplitBillInvariants(input: SplitBillInput, output: SplitBillOutput): readonly string[] {
           const broken: string[] = [];
-          if (!isWhole(output.share)) {
-            broken.push('share is not a whole number');
+          if (!isMoney(output.share)) {
+            broken.push('share is not money');
           }
           if (!(output.share <= input.total)) {
             broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');
@@ -613,7 +670,7 @@ Feature: The codec
         // Generated by pickle from the shape file and the rule trees. Do not edit: change the shape file and the rule trees instead.
 
         import type { JsonValue } from '@pickle/runtime';
-        import { isWhole, onlyKeys, readInt, readMoney, readObject } from '@pickle/runtime';
+        import { isMoney, onlyKeys, readInt, readMoney, readObject } from '@pickle/runtime';
         import type { SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
 
         export function decodeSplitBillRequest(body: JsonValue | undefined, problems: string[]): SplitBillRequest | undefined {
@@ -636,8 +693,8 @@ Feature: The codec
         /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
         export function brokenSplitBillInvariants(_input: SplitBillInput, output: SplitBillOutput): readonly string[] {
           const broken: string[] = [];
-          if (!isWhole(output.share)) {
-            broken.push('share is not a whole number');
+          if (!isMoney(output.share)) {
+            broken.push('share is not money');
           }
           return broken;
         }

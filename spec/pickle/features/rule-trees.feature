@@ -296,7 +296,7 @@ Feature: Rule trees
         | {"kind": "bounds", "on": "output.total", "min": {"value": 0}, "max": 100}  | ["pattern.max must be {\"value\": <integer>} or {\"ref\": <field path>}."]                                                                                                                                                                                                       |
 
   @id:tree-bound
-  Rule: A bound is a mapping whose value is a safe integer, read as that value, or else whose ref is text, read as a reference to a numeric field on either side, named where the bound is and ".ref"; anything else is the problem where the bound is, then ' must be {"value": <integer>} or {"ref": <field path>}.'
+  Rule: A bound is a mapping whose value is a whole number of at most 999999999999999 either way from zero, read as that value, or else whose ref is text, read as a reference to a numeric field on either side, named where the bound is and ".ref"; anything else is the problem where the bound is, then ' must be {"value": <integer>} or {"ref": <field path>}.'
 
     Scenario Outline: reading a bound
       Given the rule "r" with the pattern bounds
@@ -313,7 +313,7 @@ Feature: Rule trees
         | bound                                       | read                                          |
         | {"value": 3, "ref": "input.percent"}        | {"kind": "value", "value": 3}                 |
         | {"value": -5}                               | {"kind": "value", "value": -5}                |
-        | {"value": 9007199254740991}                 | {"kind": "value", "value": 9007199254740991}  |
+        | {"value": 999999999999999}                  | {"kind": "value", "value": 999999999999999}   |
         | {"value": 2.0}                              | {"kind": "value", "value": 2}                 |
         | {"ref": "input.percent"}                    | {"kind": "ref", "ref": "input.percent"}       |
         | {"ref": "output.discount"}                  | {"kind": "ref", "ref": "output.discount"}     |
@@ -332,6 +332,7 @@ Feature: Rule trees
 
       Examples:
         | bound                        | problems                                                                                                          |
+        | {"value": 1000000000000000}  | ["pattern.min must be {\"value\": <integer>} or {\"ref\": <field path>}."]                                        |
         | {"value": 9007199254740992}  | ["pattern.min must be {\"value\": <integer>} or {\"ref\": <field path>}."]                                        |
         | {"value": "3"}               | ["pattern.min must be {\"value\": <integer>} or {\"ref\": <field path>}."]                                        |
         | {"ref": 3}                   | ["pattern.min must be {\"value\": <integer>} or {\"ref\": <field path>}."]                                        |
@@ -468,7 +469,7 @@ Feature: Rule trees
         """
 
   @id:tree-assumptions
-  Rule: A rule tree's assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a safe integer, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order
+  Rule: A rule tree's assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order
 
     Scenario Outline: reading assumptions
       Given the rule "r" with no pattern
@@ -508,6 +509,7 @@ Feature: Rule trees
         | [{"on": "input.percent"}]                                       | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
         | [{"on": "input.percent", "min": "0"}]                           | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
         | [{"on": "input.percent", "min": 1.5, "max": 3}]                 | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
+        | [{"on": "input.percent", "max": 1000000000000000}]              | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
         | [{"on": "input.percent", "max": 9007199254740992}]              | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
         | [{"on": "input.percent", "min": 5, "max": 1}]                   | ["assumes[0] has min 5 above max 1."]                                                                                     |
         | [{"on": "output.total", "min": "x"}]                            | ["assumes[0].on must be one of input.cart.total, input.percent; got \"output.total\".", "assumes[0] needs an integer \"min\", \"max\" or both."] |

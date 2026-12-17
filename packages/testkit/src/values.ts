@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { JsonValue, ValueSpec, ValueTypes } from '@pickle/runtime';
-import { isFields, isJsonList, isJsonValue } from '@pickle/runtime';
+import { INT_LIMIT, MONEY_LIMIT, isFields, isInt, isJsonList, isJsonValue, isMoney } from '@pickle/runtime';
 
 /** A value as JSON with object keys sorted, so equal values print the same. */
 export function canonical(value: JsonValue | undefined): string {
@@ -20,16 +20,19 @@ export function canonical(value: JsonValue | undefined): string {
 /** The most items a generated list has: enough to reach every branch, few enough to shrink fast. */
 const LIST_LENGTH = 8;
 
-/** Half the width of the range drawn from when a bound is missing. */
-const DEFAULT_SPAN = 1_000_000;
+/** The most a value of each kind of whole number may be, either way from zero: what the codec accepts. */
+export function limitOf(kind: 'money' | 'int'): number {
+  return kind === 'money' ? MONEY_LIMIT : INT_LIMIT;
+}
 
 /**
- * The range to draw whole numbers from. A missing bound is ±DEFAULT_SPAN, unless the given bound lies
- * beyond it: then the range extends 2 × DEFAULT_SPAN past the given bound, so it is never empty.
+ * The range to draw whole numbers from: the whole range the codec accepts, so the checks reach its
+ * edges, narrowed by the bounds given. A lone bound beyond the limit gives a range of that bound
+ * alone, so it is never empty. fast-check favours zero and both ends of the range.
  */
-export function integerRange(min: number | undefined, max: number | undefined): { readonly min: number; readonly max: number } {
-  const lo = min ?? (max !== undefined && max < -DEFAULT_SPAN ? max - 2 * DEFAULT_SPAN : -DEFAULT_SPAN);
-  const hi = max ?? (lo > DEFAULT_SPAN ? lo + 2 * DEFAULT_SPAN : DEFAULT_SPAN);
+export function integerRange(min: number | undefined, max: number | undefined, limit: number = INT_LIMIT): { readonly min: number; readonly max: number } {
+  const lo = min ?? Math.min(-limit, max ?? -limit);
+  const hi = max ?? Math.max(limit, lo);
   return { min: lo, max: hi };
 }
 
@@ -79,7 +82,7 @@ export function smallest(spec: ValueSpec, types: ValueTypes, visiting: readonly 
   switch (spec.kind) {
     case 'money':
     case 'int': {
-      const range = integerRange(spec.min, spec.max);
+      const range = integerRange(spec.min, spec.max, limitOf(spec.kind));
       return Math.min(Math.max(0, range.min), range.max);
     }
     case 'text':
@@ -132,7 +135,7 @@ export function arbitrary(spec: ValueSpec, types: ValueTypes): Arbitrary<JsonVal
     switch (s.kind) {
       case 'money':
       case 'int':
-        return fc.integer(integerRange(s.min, s.max));
+        return fc.integer(integerRange(s.min, s.max, limitOf(s.kind)));
       case 'text':
         return fc.string({ maxLength: 40 });
       case 'bool':
@@ -186,8 +189,9 @@ export function arbitrary(spec: ValueSpec, types: ValueTypes): Arbitrary<JsonVal
 export function nonconformance(spec: ValueSpec, value: JsonValue | undefined, at: string, types: ValueTypes): string | undefined {
   switch (spec.kind) {
     case 'money':
+      return isMoney(value) ? undefined : `${at} must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero, got ${JSON.stringify(value ?? null)}`;
     case 'int':
-      return typeof value === 'number' && Number.isSafeInteger(value) ? undefined : `${at} must be a whole number, got ${JSON.stringify(value ?? null)}`;
+      return isInt(value) ? undefined : `${at} must be a whole number, at most ${INT_LIMIT} either way from zero, got ${JSON.stringify(value ?? null)}`;
     case 'text':
       return typeof value === 'string' ? undefined : `${at} must be text, got ${JSON.stringify(value ?? null)}`;
     case 'bool':

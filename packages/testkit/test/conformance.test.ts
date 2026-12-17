@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import fc from 'fast-check';
 import type { JsonValue, PropertySpec, ValueSpec, ValueTypes } from '@pickle/runtime';
-import { isJsonValue } from '@pickle/runtime';
+import { INT_LIMIT, MONEY_LIMIT, isJsonValue } from '@pickle/runtime';
 import { describeError, runCheck } from '../src/properties.ts';
 import { arbitrary, nonconformance, smallest } from '../src/values.ts';
 import { fieldsOf, numberAt, ruleCheck } from './helpers.ts';
@@ -33,7 +33,7 @@ describe('arbitrary', () => {
       const value = fieldsOf(sample);
       expect(numberAt(value, 'price')).toBeWithin(0, 501);
       expect(numberAt(value, 'count')).toBeWithin(-3, 4);
-      expect(numberAt(value, 'free')).toBeWithin(-1_000_000, 1_000_001);
+      expect(numberAt(value, 'free')).toBeWithin(-INT_LIMIT, INT_LIMIT + 1);
       expect(numberAt(value['nested'], 'level')).toBeWithin(1, 3);
       const name = value['name'];
       expect(typeof name === 'string' && name.length <= 40).toBe(true);
@@ -80,9 +80,13 @@ describe('nonconformance', () => {
   const cases: readonly (readonly [string, ValueSpec, JsonValue | undefined, string | undefined])[] = [
     ['whole money', { kind: 'money' }, 250, undefined],
     ['a range is not checked', { kind: 'int', min: 0, max: 5 }, 99, undefined],
-    ['fractional money', { kind: 'money' }, 2.5, 'x must be a whole number, got 2.5'],
-    ['an unsafe integer', { kind: 'int' }, 2 ** 53, 'x must be a whole number, got 9007199254740992'],
-    ['a missing number', { kind: 'int' }, undefined, 'x must be a whole number, got null'],
+    ['fractional money', { kind: 'money' }, 2.5, `x must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero, got 2.5`],
+    ['money at its limit', { kind: 'money' }, -MONEY_LIMIT, undefined],
+    ['money beyond its limit', { kind: 'money' }, MONEY_LIMIT + 1, `x must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero, got ${MONEY_LIMIT + 1}`],
+    ['an int at its limit', { kind: 'int' }, INT_LIMIT, undefined],
+    ['an int beyond its limit', { kind: 'int' }, -INT_LIMIT - 1, `x must be a whole number, at most ${INT_LIMIT} either way from zero, got ${-INT_LIMIT - 1}`],
+    ['an unsafe integer', { kind: 'int' }, 2 ** 53, `x must be a whole number, at most ${INT_LIMIT} either way from zero, got 9007199254740992`],
+    ['a missing number', { kind: 'int' }, undefined, `x must be a whole number, at most ${INT_LIMIT} either way from zero, got null`],
     ['text', { kind: 'text' }, 'hello', undefined],
     ['a number as text', { kind: 'text' }, 3, 'x must be text, got 3'],
     ['bool', { kind: 'bool' }, false, undefined],
@@ -102,7 +106,7 @@ describe('nonconformance', () => {
     ['nothing as json', { kind: 'json' }, undefined, 'x must be a JSON value, got nothing'],
     ['a value', result, { ok: true, value: 3 }, undefined],
     ['an error', result, { ok: false, error: 'no' }, undefined],
-    ['a value of the wrong type', result, { ok: true, value: 'three' }, 'x.value must be a whole number, got "three"'],
+    ['a value of the wrong type', result, { ok: true, value: 'three' }, `x.value must be a whole number, at most ${INT_LIMIT} either way from zero, got "three"`],
     ['an error of the wrong type', result, { ok: false, error: 3 }, 'x.error must be text, got 3'],
     ['a result with both', result, { ok: true, value: 3, error: 'no' }, 'x has unexpected fields: error'],
     ['a result without ok', result, { value: 3 }, 'x must be a result, {"ok": true, "value": ...} or {"ok": false, "error": ...}; got {"value":3}'],
@@ -117,7 +121,7 @@ describe('nonconformance', () => {
 
 describe('output type checks in runCheck', () => {
   const outputs: readonly (readonly [string, ValueSpec, JsonValue, string])[] = [
-    ['non-integer money', receipt, { total: 12.5, status: 'open', note: '', paid: true }, 'output.total must be a whole number, got 12.5'],
+    ['non-integer money', receipt, { total: 12.5, status: 'open', note: '', paid: true }, `output.total must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero, got 12.5`],
     ['an unknown enum value', receipt, { total: 1, status: 'lost', note: '', paid: true }, 'output.status must be one of open, closed, got "lost"'],
     ['an extra field', receipt, { total: 1, status: 'open', note: '', paid: true, debug: 'x' }, 'output has unexpected fields: debug'],
     ['a missing field', receipt, { total: 1, status: 'open', note: '' }, 'output.paid must be true or false, got null'],
@@ -302,7 +306,7 @@ describe('declared types: unions and types that contain themselves', () => {
   const cases: readonly (readonly [string, JsonValue, string | undefined])[] = [
     ['a leaf', { kind: 'leaf', value: 3 }, undefined],
     ['a node of leaves', { kind: 'node', left: { kind: 'leaf', value: 1 }, right: { kind: 'leaf', value: 2 } }, undefined],
-    ['a wrong value deep inside', { kind: 'node', left: { kind: 'leaf', value: 1 }, right: { kind: 'leaf', value: 'two' } }, 'x.right.value must be a whole number, got "two"'],
+    ['a wrong value deep inside', { kind: 'node', left: { kind: 'leaf', value: 1 }, right: { kind: 'leaf', value: 'two' } }, `x.right.value must be a whole number, at most ${INT_LIMIT} either way from zero, got "two"`],
     ['an unknown kind', { kind: 'branch' }, 'x must be an object whose "kind" is one of leaf, node, got {"kind":"branch"}'],
     ['no kind', { value: 1 }, 'x must be an object whose "kind" is one of leaf, node, got {"value":1}'],
     ['an inherited kind', { kind: 'toString' }, 'x must be an object whose "kind" is one of leaf, node, got {"kind":"toString"}'],

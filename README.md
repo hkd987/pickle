@@ -150,6 +150,10 @@ source of truth for which module may import what:
 CI runs the same command on every push and pull request. When the same mistake happens more than
 once, it becomes a check here: a lint rule, a test or a script.
 
+Passing the gates doesn't prove an app does what was meant, so each example also has a
+hand-written acceptance test that drives its release build as a client would:
+[docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
+
 Design decisions are recorded in [docs/adr](docs/adr). Two are proposals, not yet built:
 [who may call what](docs/adr/0005-authorization.md) and
 [SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).

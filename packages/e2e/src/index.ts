@@ -139,3 +139,65 @@ export async function serve(appDir: string, env: Readonly<Record<string, string>
   await stop();
   throw new Error(`The service did not report a port. It wrote: ${seen.slice(-2000)}`);
 }
+
+/**
+ * Copies a project as a fresh checkout would have it, builds it as a release with no model, and
+ * returns the built app's folder. Throws with the build's output when the build fails.
+ */
+export async function releaseBuild(project: string, to: string): Promise<string> {
+  const dir = await checkout(project, to);
+  const built = await pickle(['build', '--release', '--dir', dir], { PICKLE_MODEL_PROVIDER: 'none' });
+  if (built.code !== 0) {
+    throw new Error(`The release build of ${project} failed:\n${built.out}${built.err}`);
+  }
+  return join(dir, '.pickle', 'build', 'app');
+}
+
+export interface Reply {
+  readonly status: number;
+  readonly body: unknown;
+}
+
+/** Sends one request to a running service. `token` left out is the client's own; null sends none. */
+export type Call = (method: string, path: string, body?: unknown, token?: string | null) => Promise<Reply>;
+
+/** A client for a running service that signs in with `token`, or sends no token when it is null. */
+export function client(service: () => Service, token: string | null): Call {
+  return async (method, path, body, as = token) => {
+    const headers: Record<string, string> = { 'content-type': 'application/json', ...(as === null ? {} : { authorization: `Bearer ${as}` }) };
+    const response = await fetch(`${service().url}${path}`, { method, headers, ...(body === undefined ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }) });
+    const text = await response.text();
+    return { status: response.status, body: text.length === 0 ? null : JSON.parse(text) };
+  };
+}
+
+/** Runs a built app's command line, `main.ts <args>`, with only the environment given. */
+export async function runApp(appDir: string, args: readonly string[], env: Readonly<Record<string, string>>): Promise<Run> {
+  const child = Bun.spawn([process.execPath, join(appDir, 'src', 'main.ts'), ...args], {
+    cwd: appDir,
+    stdout: 'pipe',
+    stderr: 'pipe',
+    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '', ...env },
+  });
+  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  return { code, out, err };
+}
+
+/**
+ * Whole numbers for acceptance checks, the same each run: mostly spread over [min, max] on a log
+ * scale, so small and huge values both turn up, plus both ends of the range and the values next to
+ * them. A seeded generator, so a failure names values that fail again.
+ */
+export function wholeNumbers(min: number, max: number, count: number, seed: number): readonly number[] {
+  let state = seed >>> 0;
+  const next = (): number => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+  const span = max - min;
+  const drawn = Array.from({ length: count }, () => min + Math.min(span, Math.floor(Math.expm1(next() * Math.log1p(span)))));
+  return [min, min + 1, max - 1, max, ...drawn].filter((n) => n >= min && n <= max);
+}

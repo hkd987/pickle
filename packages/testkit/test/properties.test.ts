@@ -94,8 +94,8 @@ describe('monotonic', () => {
 
   test('works on a field with no declared range', () => {
     const open: ValueSpec = { kind: 'object', fields: { quantity: { kind: 'int' } } };
-    const doubled = (input: JsonValue): JsonValue => ({ total: numberAt(input, 'quantity') * 2 });
-    expect(runCheck(ruleCheck({ input: open, output: totalOnly, property: rising, call: doubled })).status).toBe('passed');
+    const thousandths = (input: JsonValue): JsonValue => ({ total: Math.floor(numberAt(input, 'quantity') / 1000) });
+    expect(runCheck(ruleCheck({ input: open, output: totalOnly, property: rising, call: thousandths })).status).toBe('passed');
   });
 
   test('reports a problem on the raised call', () => {

@@ -3,7 +3,8 @@ Feature: Test reports
   what happened as JSON. Pickle decodes the two reports, and refuses one that is not as the testkit
   writes it, saying why.
 
-  A whole number here is a safe integer: a number with no fraction from -(2^53 - 1) to 2^53 - 1.
+  A whole number here is an int: a number with no fraction of at most 999999999999999 either way
+  from zero.
   In the examples, reports and results are written as JSON.
 
   @id:property-report
@@ -33,7 +34,7 @@ Feature: Test reports
         | [{"rule": "r"}, 1]                                                        | A property result is malformed: {"rule":"r"} |
 
   @id:property-result
-  Rule: A property result has a rule and an operation that are text, a status of passed, failed or errored, and runs that is a whole number, or the report is refused because "A property result is malformed: " followed by the item as JSON.stringify writes it; a result keeps its counterexample whatever JSON value it is, keeps its message only when that is text, and drops every other field
+  Rule: A property result has a rule and an operation that are text, a status of passed, failed or errored, and runs that is a whole number of at most 999999999999999 either way from zero, or the report is refused because "A property result is malformed: " followed by the item as JSON.stringify writes it; a result keeps its counterexample whatever JSON value it is, keeps its message only when that is text, and drops every other field
 
     Scenario Outline: decoding property results
       When this property report is decoded:
@@ -56,7 +57,7 @@ Feature: Test reports
         | [{"rule": "r", "operation": "f", "status": "passed", "runs": 2, "seed": 42, "path": "0:1"}]                                | [{"rule": "r", "operation": "f", "status": "passed", "runs": 2}]                                        |
         | [{"rule": "", "operation": "", "status": "passed", "runs": -1}]                                                            | [{"rule": "", "operation": "", "status": "passed", "runs": -1}]                                         |
         | [{"rule": "r", "operation": "f", "status": "passed", "runs": 1e3}]                                                         | [{"rule": "r", "operation": "f", "status": "passed", "runs": 1000}]                                     |
-        | [{"rule": "r", "operation": "f", "status": "passed", "runs": 9007199254740991}]                                            | [{"rule": "r", "operation": "f", "status": "passed", "runs": 9007199254740991}]                         |
+        | [{"rule": "r", "operation": "f", "status": "passed", "runs": 999999999999999}]                                             | [{"rule": "r", "operation": "f", "status": "passed", "runs": 999999999999999}]                          |
         | [{"rule": "a", "operation": "f", "status": "passed", "runs": 1}, {"rule": "b", "operation": "g", "status": "failed", "runs": 2}] | [{"rule": "a", "operation": "f", "status": "passed", "runs": 1}, {"rule": "b", "operation": "g", "status": "failed", "runs": 2}] |
 
     Scenario Outline: refusing a malformed property result
@@ -79,6 +80,7 @@ Feature: Test reports
         | [{"rule": "r", "operation": "f", "status": "Passed", "runs": 1}]                | {"rule":"r","operation":"f","status":"Passed","runs":1}                 |
         | [{"rule": "r", "operation": "f", "status": "passed", "runs": 1.5}]              | {"rule":"r","operation":"f","status":"passed","runs":1.5}               |
         | [{"rule": "r", "operation": "f", "status": "passed", "runs": "3"}]              | {"rule":"r","operation":"f","status":"passed","runs":"3"}               |
+        | [{"rule": "r", "operation": "f", "status": "passed", "runs": 1000000000000000}] | {"rule":"r","operation":"f","status":"passed","runs":1000000000000000}  |
         | [{"rule": "r", "operation": "f", "status": "passed", "runs": 9007199254740992}] | {"rule":"r","operation":"f","status":"passed","runs":9007199254740992}  |
         | [{"rule": "r", "operation": "f", "status": "passed"}]                           | {"rule":"r","operation":"f","status":"passed"}                          |
         | [{"status": "done", "runs": 1, "operation": "f", "rule": "r", "x": "\u00e9"}, {}] | {"status":"done","runs":1,"operation":"f","rule":"r","x":"é"}          |
@@ -105,7 +107,7 @@ Feature: Test reports
         | [{"feature": "a"}, []]                                                                       | A scenario result is malformed: {"feature":"a"} |
 
   @id:scenario-result
-  Rule: A scenario result has a feature and a scenario that are text, a line that is a whole number, and a status of passed, failed, undefined, ambiguous or errored, or the report is refused because "A scenario result is malformed: " followed by the item as JSON.stringify writes it; a result keeps its example only when that is a whole number, its message only when that is text, and its step only when that is an object whose keyword and text are text and whose line is a whole number, keeping just those three fields of the step; every other field is dropped
+  Rule: A scenario result has a feature and a scenario that are text, a line that is a whole number, and a status of passed, failed, undefined, ambiguous or errored, or the report is refused because "A scenario result is malformed: " followed by the item as JSON.stringify writes it; a result keeps its example only when that is a whole number, its message only when that is text, and its step only when that is an object whose keyword and text are text and whose line is a whole number, keeping just those three fields of the step; every other field is dropped; a whole number here is one of at most 999999999999999 either way from zero
 
     Scenario Outline: decoding scenario results
       When this scenario report is decoded:

@@ -1,8 +1,8 @@
 {
-  "key": "8dc44e37bc84e94043bfbad41fc33452c7d36d05b499a61ccc925e6d24496e25",
+  "key": "06a330b7fd2610e7dffcbddc96a8732b19307a437a3f8c107f2188c04a4e78e8",
   "restated": "For any call to decode property results, the rule's scenarios must pass.",
   "rule": "property-result",
-  "text": "A property result has a rule and an operation that are text, a status of passed, failed or errored, and runs that is a whole number, or the report is refused because \"A property result is malformed: \" followed by the item as JSON.stringify writes it; a result keeps its counterexample whatever JSON value it is, keeps its message only when that is text, and drops every other field",
+  "text": "A property result has a rule and an operation that are text, a status of passed, failed or errored, and runs that is a whole number of at most 999999999999999 either way from zero, or the report is refused because \"A property result is malformed: \" followed by the item as JSON.stringify writes it; a result keeps its counterexample whatever JSON value it is, keeps its message only when that is text, and drops every other field",
   "tree": {
     "assumes": [],
     "operation": "decodePropertyResults",

@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { JsonFields, JsonValue, PathRef, PropertySpec, RuleCheck, ValueSpec, ValueTypes } from '@pickle/runtime';
 import { isFields } from '@pickle/runtime';
-import { arbitrary, canonical, nonconformance } from './values.ts';
+import { arbitrary, canonical, integerRange, limitOf, nonconformance } from './values.ts';
 
 /** One property check's verdict, in the shape the compiler decodes. */
 export interface PropertyVerdict {
@@ -164,10 +164,10 @@ function sampleArbitrary(check: RuleCheck<JsonValue, JsonValue>): Arbitrary<Json
       break;
     }
   }
-  const range = spec?.kind === 'money' || spec?.kind === 'int' ? spec : { min: -1_000_000, max: 1_000_000 };
+  const range = spec?.kind === 'money' || spec?.kind === 'int' ? integerRange(spec.min, spec.max, limitOf(spec.kind)) : integerRange(undefined, undefined);
   return input.chain((value) => {
     const low = numberAt({ input: inputFields(value) }, property.in);
-    return fc.integer({ min: low, max: Math.max(low, range.max ?? 1_000_000) }).map((higher): JsonValue => ({ input: value, higher }));
+    return fc.integer({ min: low, max: Math.max(low, range.max) }).map((higher): JsonValue => ({ input: value, higher }));
   });
 }
 

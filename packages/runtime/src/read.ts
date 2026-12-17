@@ -24,21 +24,43 @@ export function onlyKeys(source: Source, allowed: readonly string[], problems: s
   }
 }
 
+/**
+ * The most an `int` may be, either way from zero: fifteen nines. A sum of a few ints is still a
+ * whole number JavaScript holds exactly, and so is a millisecond time.
+ */
+export const INT_LIMIT = 999_999_999_999_999;
+
+/**
+ * The most cents a `money` value may be, either way from zero: $99,999,999,999.99. A percent of it,
+ * worked out in whole cents, is still exact.
+ */
+export const MONEY_LIMIT = 9_999_999_999_999;
+
+/** Whether a value is an `int`: a whole number no further from zero than INT_LIMIT. */
+export function isInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= INT_LIMIT;
+}
+
+/** Whether a value is `money`: a whole number of cents no further from zero than MONEY_LIMIT. */
+export function isMoney(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= MONEY_LIMIT;
+}
+
 export function readMoney(source: Source, key: string, problems: string[]): number | undefined {
   const value = source[key];
-  if (typeof value === 'number' && Number.isSafeInteger(value)) {
+  if (isMoney(value)) {
     return value;
   }
-  problems.push(`"${key}" must be a whole number of cents.`);
+  problems.push(`"${key}" must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero.`);
   return undefined;
 }
 
 export function readInt(source: Source, key: string, problems: string[]): number | undefined {
   const value = source[key];
-  if (typeof value === 'number' && Number.isSafeInteger(value)) {
+  if (isInt(value)) {
     return value;
   }
-  problems.push(`"${key}" must be a whole number.`);
+  problems.push(`"${key}" must be a whole number, at most ${INT_LIMIT} either way from zero.`);
   return undefined;
 }
 

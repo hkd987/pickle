@@ -1,8 +1,8 @@
 {
-  "key": "98d8831fe299cf8c58daccc4e4a266e16c9bc3e12a1106333e279bce51563779",
+  "key": "dc13ecf733e4949df01de09772cc6bcad7827ad8e55008f866cef89c855f1ad0",
   "restated": "For any call to decode scenario results, the rule's scenarios must pass.",
   "rule": "scenario-result",
-  "text": "A scenario result has a feature and a scenario that are text, a line that is a whole number, and a status of passed, failed, undefined, ambiguous or errored, or the report is refused because \"A scenario result is malformed: \" followed by the item as JSON.stringify writes it; a result keeps its example only when that is a whole number, its message only when that is text, and its step only when that is an object whose keyword and text are text and whose line is a whole number, keeping just those three fields of the step; every other field is dropped",
+  "text": "A scenario result has a feature and a scenario that are text, a line that is a whole number, and a status of passed, failed, undefined, ambiguous or errored, or the report is refused because \"A scenario result is malformed: \" followed by the item as JSON.stringify writes it; a result keeps its example only when that is a whole number, its message only when that is text, and its step only when that is an object whose keyword and text are text and whose line is a whole number, keeping just those three fields of the step; every other field is dropped; a whole number here is one of at most 999999999999999 either way from zero",
   "tree": {
     "assumes": [],
     "operation": "decodeScenarioResults",

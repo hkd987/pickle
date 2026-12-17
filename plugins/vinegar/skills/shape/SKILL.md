@@ -50,6 +50,10 @@ public: [splitBill]
 - **Entities** are records the service stores. Name them in PascalCase. Each field is `money`, `int`,
   `text`, `bool` or the name of a machine. Money is a whole number of cents wherever it is sent or
   stored, and features write it as `50.00`. An entity needs at least one field.
+- **Ranges.** A service refuses money beyond 9,999,999,999,999 cents ($99,999,999,999.99) either
+  way from zero, an `int` beyond 999,999,999,999,999, and text in a request longer than 10,000
+  characters. pickle's checks try values across the whole range, ends included, so a rule whose
+  result could leave the range fails its check until an `Assumes:` line bounds its inputs.
 - **Machines** are the states a field moves through. States are lowercase words joined by
   underscores, and the first state is where every new record starts. Each transition reads
   `from -> to`. `requires` maps a state to the states that must come before it.

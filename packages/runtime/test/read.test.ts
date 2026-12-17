@@ -10,6 +10,10 @@ import {
   readEnum,
   readFlag,
   readId,
+  INT_LIMIT,
+  MONEY_LIMIT,
+  isInt,
+  isMoney,
   readInt,
   readMoney,
   readObject,
@@ -72,27 +76,38 @@ describe('onlyKeys', () => {
 });
 
 describe('readMoney and readInt', () => {
-  test('accept safe whole numbers, including zero and negatives', () => {
+  const moneyProblem = `"amount" must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero.`;
+  const intProblem = `"n" must be a whole number, at most ${INT_LIMIT} either way from zero.`;
+
+  test('accept whole numbers up to their limit, including zero and negatives', () => {
     const problems: string[] = [];
-    const source = { a: 0, b: -250, c: Number.MAX_SAFE_INTEGER, d: Number.MIN_SAFE_INTEGER };
+    const source = { a: 0, b: -250, c: MONEY_LIMIT, d: -INT_LIMIT };
     expect(readMoney(source, 'a', problems)).toBe(0);
     expect(readMoney(source, 'b', problems)).toBe(-250);
-    expect(readMoney(source, 'c', problems)).toBe(Number.MAX_SAFE_INTEGER);
-    expect(readInt(source, 'd', problems)).toBe(Number.MIN_SAFE_INTEGER);
+    expect(readMoney(source, 'c', problems)).toBe(MONEY_LIMIT);
+    expect(readInt(source, 'd', problems)).toBe(-INT_LIMIT);
     expect(problems).toEqual([]);
   });
 
-  test.each([[12.5], [Number.MAX_SAFE_INTEGER + 1], ['100'], [null], [true], [undefined], [[1]]])('readMoney rejects %p', (value) => {
+  test.each([[12.5], [MONEY_LIMIT + 1], [-MONEY_LIMIT - 1], [Number.MAX_SAFE_INTEGER + 1], ['100'], [null], [true], [undefined], [[1]]])('readMoney rejects %p', (value) => {
     const problems: string[] = [];
     expect(readMoney({ amount: value }, 'amount', problems)).toBeUndefined();
-    expect(problems).toEqual(['"amount" must be a whole number of cents.']);
+    expect(problems).toEqual([moneyProblem]);
   });
 
-  test('readInt rejects fractions and text with its own message', () => {
+  test('readInt rejects fractions, text and numbers beyond its limit, with its own message', () => {
     const problems: string[] = [];
     expect(readInt({ n: 1.5 }, 'n', problems)).toBeUndefined();
     expect(readInt({ n: '2' }, 'n', problems)).toBeUndefined();
-    expect(problems).toEqual(['"n" must be a whole number.', '"n" must be a whole number.']);
+    expect(readInt({ n: INT_LIMIT + 1 }, 'n', problems)).toBeUndefined();
+    expect(problems).toEqual([intProblem, intProblem, intProblem]);
+  });
+
+  test('isMoney and isInt hold for exactly the values the readers accept', () => {
+    expect([MONEY_LIMIT, -MONEY_LIMIT, 0].every(isMoney)).toBe(true);
+    expect([MONEY_LIMIT + 1, 0.5, Number.NaN, '1'].some(isMoney)).toBe(false);
+    expect([INT_LIMIT, -INT_LIMIT, MONEY_LIMIT + 1].every(isInt)).toBe(true);
+    expect([INT_LIMIT + 1, Number.POSITIVE_INFINITY, null].some(isInt)).toBe(false);
   });
 
   test('a missing key is a problem', () => {
