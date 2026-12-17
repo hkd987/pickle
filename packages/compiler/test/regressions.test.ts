@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { ScenarioResult } from '@pickle/core';
 import { build } from '../src/index.ts';
-import { fakes, passing, projectFiles, ROOT } from './fakes.ts';
+import { fakes, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
 
 describe('regressions', () => {
   // A rule's report used to count every scenario run on the line of one of its scenarios, in any
@@ -15,5 +15,51 @@ describe('regressions', () => {
       ['never-negative', 1],
       ['percent-off', 1],
     ]);
+  });
+
+  // Two functions that use each other both failed in a round. Each waited for the other, so neither
+  // went back to the model, and the build spent every repair round waiting until the budget ran out.
+  test('functions that use each other and both fail are repaired together, not held back', async () => {
+    const feature = {
+      file: 'features/parity.feature',
+      source: 'Feature: Parity\n',
+      name: 'Parity',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'Even counts down', line: 3, tags: [{ name: '@id:even', line: 2 }], description: '', scenarios: [{ name: 'zero is even', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it is even', line: 6 }] }] },
+        { name: 'Odd counts down', line: 8, tags: [{ name: '@id:odd', line: 7 }], description: '', scenarios: [{ name: 'one is odd', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it is odd', line: 11 }] }] },
+      ],
+      scenarios: [],
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'parity', kind: 'library', build: { repairRetries: 2 } })],
+      [`${ROOT}/shape.yaml`, JSON.stringify({ functions: { isEven: { input: { n: 'int' }, output: 'bool', uses: ['isOdd'] }, isOdd: { input: { n: 'int' }, output: 'bool', uses: ['isEven'] } } })],
+      [`${ROOT}/features/parity.feature`, feature.source],
+    ]);
+    const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
+    const failed = (rule: string, fn: string) => ({ rule, operation: fn, status: 'failed' as const, runs: 1, counterexample: { n: 1 }, message: `${fn} threw` });
+    const passed = (rule: string, fn: string) => ({ rule, operation: fn, status: 'passed' as const, runs: 100 });
+    const program = {
+      replies: new Map([
+        ['rule-tree:even', [tree('isEven')]],
+        ['rule-tree:odd', [tree('isOdd')]],
+        ['logic:isEven', ['```ts\nreturn isOdd(n);\n```', '```ts\nreturn n === 0 || isOdd(n - 1);\n```']],
+        ['logic:isOdd', ['```ts\nreturn isEven(n);\n```', '```ts\nreturn n !== 0 && isEven(n - 1);\n```']],
+        ['steps:features/parity.feature', [STEPS_REPLY]],
+      ]),
+      diagnostics: [[]],
+      properties: [[failed('even', 'isEven'), failed('odd', 'isOdd')], [passed('even', 'isEven'), passed('odd', 'isOdd')]],
+      scenarios: [[
+        { feature: 'features/parity.feature', scenario: 'zero is even', line: 5, status: 'passed' as const },
+        { feature: 'features/parity.feature', scenario: 'one is odd', line: 10, status: 'passed' as const },
+      ]],
+    };
+    const f = fakes(files, program, [feature]);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems).toEqual([]);
+    expect(f.progress.filter((line) => line.includes('wait:'))).toEqual([]);
+    expect(f.calls.filter((c) => c.purpose === 'logic').map((c) => c.unit)).toEqual(['isEven', 'isOdd', 'isEven', 'isOdd']);
+    expect(report.units.filter((u) => u.kind === 'logic').map((u) => `${u.name} ${u.status}`)).toEqual(['isEven repaired', 'isOdd repaired']);
   });
 });

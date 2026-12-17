@@ -155,8 +155,9 @@ async function gateLoop(
       return { files, last, properties: run.properties, scenarios: run.scenarios, rounds: round + 1 };
     }
     const failing = new Set(logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name));
+    const uses = new Map(logic.map((u) => [u.callable.name, u.callable.kind === 'function' ? u.callable.uses : []]));
     for (const u of logic) {
-      const waits = u.callable.kind === 'function' ? u.callable.uses.filter((name) => failing.has(name)) : [];
+      const waits = waitsFor(uses, failing, u.callable.name);
       if (u.failures.length > 0 && waits.length > 0) {
         session.ports.reporter.progress(`  wait: logic for ${u.callable.name} until ${waits.join(', ')} pass`);
       } else if (u.failures.length > 0) {
@@ -173,6 +174,30 @@ async function gateLoop(
       }
     }
   }
+}
+
+/**
+ * The functions a failing function waits for: those it uses that also failed this round, less any
+ * that reach it back through failing functions. Those share a cycle with it and go back to the
+ * model with it; a cycle that waited on itself would spend every round until the budget ran out.
+ */
+function waitsFor(uses: ReadonlyMap<string, readonly string[]>, failing: ReadonlySet<string>, name: string): string[] {
+  return (uses.get(name) ?? []).filter((used) => failing.has(used) && !reachesThroughFailing(uses, failing, used, name));
+}
+
+function reachesThroughFailing(uses: ReadonlyMap<string, readonly string[]>, failing: ReadonlySet<string>, from: string, to: string): boolean {
+  const seen = new Set<string>();
+  const next = [from];
+  for (let at = next.pop(); at !== undefined; at = next.pop()) {
+    if (at === to) {
+      return true;
+    }
+    if (!seen.has(at)) {
+      seen.add(at);
+      next.push(...(uses.get(at) ?? []).filter((used) => failing.has(used)));
+    }
+  }
+  return false;
 }
 
 /**

@@ -980,7 +980,12 @@ false whenever a function it calls threw. The gates now:
   the failure the checks must see. A test in adapters covers the lint.
 - **Hold back a caller.** A function that fails in a round in which a function it uses also failed
   is not sent back that round. The log says `wait: logic for <name> until <names> pass`, and a
-  compiler test covers it.
+  compiler test covers it. Functions may use each other, so a used function that reaches the
+  caller back through failing functions is not waited for: the functions of such a cycle go back
+  together. Before that, two functions that used each other and both failed each waited for the
+  other until the repair budget ran out. Reasoning about the build loop as a state machine found
+  this before any build did. A regression test covers it, and the rule agreed with a transitive
+  closure over 200,000 random graphs, in each of which some failing function went back.
 
 Both bodies were generated afresh, in one round with 2 model calls. The new `needsTypes` agrees with
 the old on 50,000 shapes.
