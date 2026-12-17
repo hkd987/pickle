@@ -1,0 +1,9 @@
+{
+  "body": "return words(name).join('-');",
+  "key": "57567f31d09b292f7dfb775b29e171ea57ced08d3cff9aa3f32f0f1f8f1fbda2",
+  "operation": "kebabCase",
+  "rules": [
+    "kebab-case",
+    "kebab-case-is-stable"
+  ]
+}

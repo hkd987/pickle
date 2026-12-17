@@ -1,0 +1,11 @@
+{
+  "key": "b83b146b5204ce782b359fbb617e1a7c98bbf0cc8039e3e9918cd4e1cc62c509",
+  "restated": "For any call to words, the rule's scenarios must pass.",
+  "rule": "words",
+  "text": "A name splits into lowercase words: at every character that is not a letter or digit, which is dropped; between a lowercase letter or digit and an uppercase letter after it; and, in a run of two or more uppercase letters that a lowercase letter follows, before the run's last uppercase letter",
+  "tree": {
+    "assumes": [],
+    "operation": "words",
+    "rule": "words"
+  }
+}

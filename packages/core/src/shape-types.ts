@@ -2,7 +2,7 @@ import type { Field, FieldType, Problem, ValueType } from './model.ts';
 import { SCALAR_TYPES } from './model.ts';
 import type { Json } from './json.ts';
 import { isObject } from './json.ts';
-import { isCamelName, isReservedName } from './names.ts';
+import { isCamelName, isReservedName } from './self/index.ts';
 
 /** Readers for the names and types the shape file uses: shared by records, operations and functions. */
 

@@ -1,0 +1,11 @@
+{
+  "key": "963eed933a6079eaaf841d9a8114c9ac07036cddd55dfc22ae21e4769c694c97",
+  "restated": "For any call to pascal case, the rule's scenarios must pass.",
+  "rule": "pascal-case",
+  "text": "Pascal case joins the words of a name with nothing between them, starting every word with its first character in upper case",
+  "tree": {
+    "assumes": [],
+    "operation": "pascalCase",
+    "rule": "pascal-case"
+  }
+}

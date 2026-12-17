@@ -68,7 +68,7 @@ pass yet is a `test.todo`, so every test run shows how far self-hosting has come
 
 | rung | pickle builds                                                                 | needs |
 | ---- | ----------------------------------------------------------------------------- | ----- |
-| 1    | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
+| 1 ✓  | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
 | 2    | `core/json`, `result`, `reply` and the gate-report decoders                    | recursive types, tagged unions |
 | 3    | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | golden examples at scale |
 | 4    | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
@@ -87,3 +87,43 @@ When the generated module fails either:
 When a rung passes, the hand-written modules are deleted. The generated ones are committed, with a
 header naming `spec/pickle`. From then on the fixed-point check keeps them identical to what pickle
 generates.
+
+## Rung 1: done
+
+Pickle builds its names module from `spec/pickle`:
+- the shape declares 11 functions;
+- `features/names.feature` has 13 rules, with 137 golden examples in Scenario Outlines.
+
+The output is committed in `packages/core/src/self`, and the hand-written `names.ts` is deleted.
+
+The capabilities that rung 1 added to pickle:
+- **Libraries.** `"kind": "library"` in `pickle.json`. A library has no profile and no routes.
+- **Functions.** Each has positional parameters, list types and `uses`, and the template imports
+  the functions it uses.
+- **Checks for text.** These are:
+  - property checks on values that are not records;
+  - the idempotent pattern for functions: `f(f(x)) = f(x)`;
+  - scenarios that call functions through `world.call`;
+  - Examples tables in the logic prompt.
+
+How it was verified:
+1. Before any model ran, every example row was checked against the hand-written module.
+2. The first dev build passed in two gate rounds, after the model repaired two functions. It made
+   27 model calls and cost $0.28.
+3. **Differential.** On 20,000 random inputs per function, the generated module agreed with the
+   hand-written one. The inputs included Unicode, control characters and emoji. Then `names.ts` was
+   deleted.
+4. **Stage 1.** A release build reproduces the module byte for byte from the cache, with no model.
+   The e2e test `rung 1` checks this on a fresh checkout. It also checks that `names.ts` stays
+   deleted.
+5. **Stage 2.** The pickle that runs on the generated module builds the pilot and `spec/pickle`
+   byte for byte as the hand-written pickle did.
+
+**To change a self-hosted module:**
+1. Edit `spec/pickle`.
+2. Run a dev build there: `bun run pickle build --dir spec/pickle`.
+3. Commit its `.pickle/cache`.
+4. Run `bun tools/self-host.ts`.
+
+`bun tools/self-host.ts --check` reports any difference without writing. The repository's style lint
+does not apply to `src/self`, because pickle's own gates check that code.

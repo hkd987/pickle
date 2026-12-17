@@ -34,8 +34,16 @@ function callableLabel(c: Callable): string {
   return `${c.name}${c.on === undefined ? '' : ` (acts on one ${c.on})`}`;
 }
 
+function tableRow(cells: readonly string[]): string {
+  return `| ${cells.map((c) => c.replace(/\\/gu, '\\\\').replace(/\|/gu, '\\|')).join(' | ')} |`;
+}
+
 function scenarioLines(rule: SpecRule, pad: string): readonly string[] {
-  return rule.scenarios.flatMap((s) => [`${pad}Scenario: ${s.name}`, ...s.steps.map((st) => `${pad}  ${st.keyword} ${st.text}`)]);
+  return rule.scenarios.flatMap((s) => [
+    `${pad}${s.examples.length === 0 ? 'Scenario' : 'Scenario Outline'}: ${s.name}`,
+    ...s.steps.map((st) => `${pad}  ${st.keyword} ${st.text}`),
+    ...s.examples.flatMap((e) => [`${pad}  Examples:`, ...[e.header, ...e.rows].map((row) => `${pad}    ${tableRow(row)}`)]),
+  ]);
 }
 
 function repairSection(repair: Repair | undefined, what: string): readonly string[] {

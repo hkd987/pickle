@@ -1,0 +1,43 @@
+# Pickle's own shape: the functions pickle is built from, as far as pickle can build them yet.
+# See docs/self-hosting.md for the ladder.
+
+functions:
+  words:
+    input: { name: text }
+    output: text[]
+    internal: true
+  camelCase:
+    input: { name: text }
+    output: text
+    uses: [words]
+  pascalCase:
+    input: { name: text }
+    output: text
+    uses: [words]
+  kebabCase:
+    input: { name: text }
+    output: text
+    uses: [words]
+  snakeCase:
+    input: { name: text }
+    output: text
+    uses: [words]
+  plural:
+    input: { word: text }
+    output: text
+  collectionPath:
+    input: { entity: text }
+    output: text
+    uses: [words, plural]
+  isCamelName:
+    input: { name: text }
+    output: bool
+  isPascalName:
+    input: { name: text }
+    output: bool
+  isStateName:
+    input: { name: text }
+    output: bool
+  isReservedName:
+    input: { name: text }
+    output: bool

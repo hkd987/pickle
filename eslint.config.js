@@ -106,7 +106,10 @@ const pureConfigs = modules
   }));
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'examples/**', '**/.pickle/**', '.deps/**', '**/fixtures/**'] },
+  // Generated code is checked by pickle's own gates, not by this repository's style rules: build output
+  // (.pickle), and pickle's modules built by pickle from spec/pickle (src/self, kept identical to what
+  // pickle generates by the e2e self-host test).
+  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'examples/**', '**/.pickle/**', '.deps/**', '**/fixtures/**', 'packages/*/src/self/**'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

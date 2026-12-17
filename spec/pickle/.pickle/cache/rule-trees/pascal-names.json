@@ -1,0 +1,11 @@
+{
+  "key": "b9c3af81632b7ad609cf9bbda58a8212ae3fdd3230b3bf27c12c1ce504a376fe",
+  "restated": "For any call to is pascal name, the rule's scenarios must pass.",
+  "rule": "pascal-names",
+  "text": "A name is in pascal case when it starts with an uppercase letter and every other character is a letter or a digit",
+  "tree": {
+    "assumes": [],
+    "operation": "isPascalName",
+    "rule": "pascal-names"
+  }
+}

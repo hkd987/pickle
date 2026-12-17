@@ -1,8 +1,42 @@
 // The final exit gate: pickle builds pickle. See docs/self-hosting.md for the check and the ladder.
 // Each rung is a todo until it passes, so every test run shows how far self-hosting has come.
-import { test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Run } from '../src/index.ts';
+import { checkout, pickle, REPLACED_BY_SELF_HOSTING, REPO, scratch, SELF_HOSTED, tree, treeDifferences } from '../src/index.ts';
 
-test.todo('rung 1: pickle builds core/names from spec/pickle, and it passes the hand-written tests and agrees with them on random input');
+let work: Awaited<ReturnType<typeof scratch>>;
+let project = '';
+let release: Run;
+
+beforeAll(async () => {
+  work = await scratch();
+  project = await checkout(join(REPO, SELF_HOSTED.spec), join(work.dir, 'pickle'));
+  release = await pickle(['build', '--release', '--dir', project]);
+}, 300_000);
+
+afterAll(() => work.cleanup());
+
+describe('rung 1: pickle builds core/names from spec/pickle', () => {
+  test('a release build of spec/pickle, from a fresh checkout and with no model, passes every gate', () => {
+    expect(release.code).toBe(0);
+    expect(release.out).toContain('model calls 0 ($0.0000)');
+    expect(release.out).toContain('build verified');
+    expect(release.out).not.toContain('FAIL');
+  });
+
+  test('the modules it builds are byte for byte the ones committed in packages/core/src/self', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    expect([...built.keys()]).toContain('logic/words.ts');
+    expect(treeDifferences(built, await tree(join(REPO, SELF_HOSTED.to)))).toEqual([]);
+  });
+
+  test('the hand-written modules it replaced stay deleted', () => {
+    expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
+  });
+});
+
 test.todo('rung 2: pickle builds core/json, result, reply and the gate-report decoders');
 test.todo('rung 3: pickle builds core/shape, spec, config, ruletree, plan, prompts and the templates');
 test.todo('rung 4: pickle builds compiler and cli, over its adapters as a profile');

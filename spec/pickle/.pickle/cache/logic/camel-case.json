@@ -1,0 +1,8 @@
+{
+  "body": "const ws = words(name);\nlet out = \"\";\nlet first = true;\nfor (const w of ws) {\n  if (first) {\n    out += w;\n    first = false;\n  } else if (w.length > 0) {\n    out += w.charAt(0).toUpperCase() + w.slice(1);\n  }\n}\nreturn out;",
+  "key": "d46765af0752e21b0d3ffb20137684a6ea7e7427f13a6f77be31b1c8d092cf7e",
+  "operation": "camelCase",
+  "rules": [
+    "camel-case"
+  ]
+}

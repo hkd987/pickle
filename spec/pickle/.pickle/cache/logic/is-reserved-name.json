@@ -1,0 +1,8 @@
+{
+  "body": "const reserved: readonly string[] = [\n  \"id\", \"input\", \"output\", \"result\", \"error\", \"type\", \"class\", \"function\",\n  \"return\", \"default\", \"new\", \"delete\", \"import\", \"export\", \"const\", \"let\",\n  \"var\", \"this\", \"null\", \"undefined\", \"true\", \"false\", \"void\", \"typeof\",\n  \"problems\", \"source\", \"row\", \"rows\", \"body\", \"fields\", \"record\", \"request\",\n  \"raw\", \"ports\", \"tx\", \"unmet\", \"broken\", \"updated\", \"items\",\n];\nreturn reserved.indexOf(name.toLowerCase()) !== -1;",
+  "key": "5d86c4d2fbeba817b78f3c250c05fd3b6e87d29d7453b21daccce5f09227e4fb",
+  "operation": "isReservedName",
+  "rules": [
+    "reserved-names"
+  ]
+}

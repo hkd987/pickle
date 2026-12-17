@@ -126,3 +126,39 @@ describe('cucumberGherkin.parse', () => {
     }
   });
 });
+
+describe('Scenario Outlines', () => {
+  test('carry their Examples tables, with escaped pipes read back', () => {
+    const feature = valueOf(
+      gherkin.parse(
+        'features/names.feature',
+        [
+          'Feature: Names',
+          '  Rule: Words split',
+          '    Scenario Outline: splitting',
+          '      When "<name>" is split',
+          '      Then the words are "<words>"',
+          '',
+          '      Examples: simple',
+          '        | name        | words        |',
+          '        | applyCoupon | apply coupon |',
+          '        |             |              |',
+          '',
+          '      Examples:',
+          '        | name | words |',
+          '        | a\\|b | a b   |',
+          '',
+          '    Scenario: plain',
+          '      When nothing happens',
+          '',
+        ].join('\n'),
+      ),
+    );
+    const [outline, plain] = feature.rules[0]?.scenarios ?? [];
+    expect(outline?.examples).toEqual([
+      { header: ['name', 'words'], rows: [['applyCoupon', 'apply coupon'], ['', '']] },
+      { header: ['name', 'words'], rows: [['a|b', 'a b']] },
+    ]);
+    expect(plain?.examples).toBeUndefined();
+  });
+});

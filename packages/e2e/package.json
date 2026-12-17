@@ -21,7 +21,8 @@
         "inputs": [
           "default",
           "{workspaceRoot}/packages/*/src/**/*",
-          "{workspaceRoot}/examples/**/*"
+          "{workspaceRoot}/examples/**/*",
+          "{workspaceRoot}/spec/**/*"
         ]
       }
     }

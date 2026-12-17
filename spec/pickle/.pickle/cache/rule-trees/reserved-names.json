@@ -1,0 +1,11 @@
+{
+  "key": "806e2d5db8f85a3f685d2f21a54efc3031ce50166b5bb7460709a4a64b3a583d",
+  "restated": "For any call to is reserved name, the rule's scenarios must pass.",
+  "rule": "reserved-names",
+  "text": "A name is reserved when, ignoring letter case, it is one of the words that generated code uses itself, which are exactly the reserved words in the examples below",
+  "tree": {
+    "assumes": [],
+    "operation": "isReservedName",
+    "rule": "reserved-names"
+  }
+}

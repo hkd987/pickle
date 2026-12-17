@@ -2,7 +2,7 @@ import type { AppKind } from './config.ts';
 import type { Fn, Param, Problem, Shape } from './model.ts';
 import type { Json } from './json.ts';
 import { isObject, isStringArray } from './json.ts';
-import { isCamelName } from './names.ts';
+import { isCamelName } from './self/index.ts';
 import { checkName, entries, problem, readValueType } from './shape-types.ts';
 
 /** Functions in the shape file: pure units of a library, with positional parameters. */

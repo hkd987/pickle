@@ -1,0 +1,11 @@
+{
+  "key": "75f07bfe4f616ab83fd203abb63b57e43d708834bb8042de8f09fa77d2f4cdef",
+  "restated": "For any call to plural, the rule's scenarios must pass.",
+  "rule": "plural",
+  "text": "The plural of a word that ends in y after any character other than a lowercase a, e, i, o or u replaces that y with ies; otherwise a word that ends in s, x, z, ch or sh adds es; any other word adds s",
+  "tree": {
+    "assumes": [],
+    "operation": "plural",
+    "rule": "plural"
+  }
+}

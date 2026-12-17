@@ -125,10 +125,18 @@ export interface Step {
   readonly line: number;
 }
 
+/** A Scenario Outline's Examples: each row runs the scenario once, with its values in the steps. */
+export interface ExamplesTable {
+  readonly header: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
 export interface Scenario {
   readonly name: string;
   readonly line: number;
   readonly steps: readonly Step[];
+  /** For a Scenario Outline, its Examples tables; empty for a plain scenario. */
+  readonly examples: readonly ExamplesTable[];
 }
 
 /** A `Rule:` block: the unit of behavior. */

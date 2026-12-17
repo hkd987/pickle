@@ -1,0 +1,8 @@
+{
+  "body": "return words(name)\n  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))\n  .join('');",
+  "key": "a73d54d11ef88f94521a1cf3f7a1a99ef4ad727468ea9267b00661a82079f67a",
+  "operation": "pascalCase",
+  "rules": [
+    "pascal-case"
+  ]
+}

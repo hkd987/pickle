@@ -1,4 +1,4 @@
-import type { AssuranceLevel, Feature, Location, Pattern, Problem, Scenario, SpecRule, Step } from './model.ts';
+import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, SpecRule, Step } from './model.ts';
 import { PATTERNS } from './model.ts';
 
 /** The parts of a Gherkin document the compiler reads, as the GherkinParser port delivers them. */
@@ -18,6 +18,8 @@ export interface ParsedScenario {
   readonly line: number;
   readonly tags: readonly ParsedTag[];
   readonly steps: readonly ParsedStep[];
+  /** A Scenario Outline's Examples tables. */
+  readonly examples?: readonly ExamplesTable[];
 }
 
 export interface ParsedRule {
@@ -98,7 +100,7 @@ function readSteps(steps: readonly ParsedStep[], identity: RuleIdentity): readon
 }
 
 function readScenario(s: ParsedScenario, identity: RuleIdentity): Scenario {
-  return { name: identity.normalize(s.name), line: s.line, steps: readSteps(s.steps, identity) };
+  return { name: identity.normalize(s.name), line: s.line, steps: readSteps(s.steps, identity), examples: s.examples ?? [] };
 }
 
 function checkWords(texts: readonly { readonly text: string; readonly line: number }[], file: string, problems: Problem[]): void {

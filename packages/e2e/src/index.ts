@@ -45,6 +45,31 @@ export async function tree(dir: string): Promise<ReadonlyMap<string, string>> {
   return files;
 }
 
+/** What differs between two trees of files: paths only in one of them, and paths whose text differs. */
+export function treeDifferences(built: ReadonlyMap<string, string>, committed: ReadonlyMap<string, string>): readonly string[] {
+  const paths = [...new Set([...built.keys(), ...committed.keys()])].sort();
+  return paths.flatMap((path) => {
+    const a = built.get(path);
+    const b = committed.get(path);
+    if (a === undefined) {
+      return [`${path}: committed, but pickle does not generate it`];
+    }
+    if (b === undefined) {
+      return [`${path}: generated, but not committed`];
+    }
+    return a === b ? [] : [`${path}: the committed file differs from what pickle generates`];
+  });
+}
+
+/**
+ * Pickle's own modules that pickle builds: the spec that describes them, the folder of the built app
+ * they come from, and where they are committed. See docs/self-hosting.md.
+ */
+export const SELF_HOSTED = { spec: 'spec/pickle', from: 'src', to: 'packages/core/src/self' } as const;
+
+/** Modules that were hand-written until pickle built them. Each must stay deleted. */
+export const REPLACED_BY_SELF_HOSTING: readonly string[] = ['packages/core/src/names.ts'];
+
 export interface Service {
   readonly url: string;
   stop(): Promise<void>;

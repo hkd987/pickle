@@ -1,0 +1,11 @@
+{
+  "key": "9edefc01f95631c077d72418100057469b788b2d45fbfec9517ed59e72fb5782",
+  "restated": "For any call to is state name, the rule's scenarios must pass.",
+  "rule": "state-names",
+  "text": "A name is a state name when it starts with a lowercase letter and every other character is a lowercase letter, a digit or an underscore",
+  "tree": {
+    "assumes": [],
+    "operation": "isStateName",
+    "rule": "state-names"
+  }
+}

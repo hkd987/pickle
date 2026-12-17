@@ -1,0 +1,11 @@
+{
+  "key": "f63df7ac3fe401536e214a5a1284ce4456b3cb0300b7042c1bd896a16303a888",
+  "restated": "For any call to snake case, the rule's scenarios must pass.",
+  "rule": "snake-case",
+  "text": "Snake case joins the words of a name with underscores",
+  "tree": {
+    "assumes": [],
+    "operation": "snakeCase",
+    "rule": "snake-case"
+  }
+}

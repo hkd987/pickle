@@ -1,5 +1,5 @@
 import type { Entity, Field, Fn, Operation, RuleTree, Shape, SpecRule } from '../model.ts';
-import { kebabCase, pascalCase } from '../names.ts';
+import { kebabCase, pascalCase } from '../self/index.ts';
 import { describeAssumption, outputFields, restate } from '../ruletree.ts';
 import {
   entityParam,

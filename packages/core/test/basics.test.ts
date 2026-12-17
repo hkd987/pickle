@@ -47,6 +47,7 @@ describe('names', () => {
     expect(plural('day')).toBe('days');
     expect(collectionPath('CartItem')).toBe('cart-items');
     expect(collectionPath('Address')).toBe('addresses');
+    expect(collectionPath('--')).toBe('items');
   });
 });
 

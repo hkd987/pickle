@@ -1,0 +1,8 @@
+{
+  "body": "return /^[a-z][a-z0-9_]*$/.test(name);",
+  "key": "9b2f1d5f0eba1aa1e7faf4b53845fd7d33c11f81f106d6dd7619c370c0c298dc",
+  "operation": "isStateName",
+  "rules": [
+    "state-names"
+  ]
+}

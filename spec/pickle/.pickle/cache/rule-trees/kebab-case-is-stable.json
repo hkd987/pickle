@@ -1,0 +1,14 @@
+{
+  "key": "ee7d82536a74f20b1b9e23befedc697bb9216ebb65cf96897969ca799a1c52a1",
+  "restated": "For any call to kebab case, calling it again on its result gives the same result.",
+  "rule": "kebab-case-is-stable",
+  "text": "Writing a kebab-case name in kebab case again changes nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "kebabCase",
+    "pattern": {
+      "kind": "idempotent"
+    },
+    "rule": "kebab-case-is-stable"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "7e306b0ff8f820adaa641fc73898bca8ae24f6fc2d010012d4b587d64dd3272a",
+  "restated": "For any call to collection path, the rule's scenarios must pass.",
+  "rule": "collection-path",
+  "text": "The collection path of an entity joins the words of its name with hyphens, with the last word made plural; a name with no words gives items",
+  "tree": {
+    "assumes": [],
+    "operation": "collectionPath",
+    "rule": "collection-path"
+  }
+}

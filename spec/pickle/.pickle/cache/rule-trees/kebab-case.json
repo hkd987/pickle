@@ -1,0 +1,11 @@
+{
+  "key": "07522b1163cbad3b3e6920856d9241b814ce468c4b5e04bda758d08399f59731",
+  "restated": "For any call to kebab case, the rule's scenarios must pass.",
+  "rule": "kebab-case",
+  "text": "Kebab case joins the words of a name with hyphens",
+  "tree": {
+    "assumes": [],
+    "operation": "kebabCase",
+    "rule": "kebab-case"
+  }
+}

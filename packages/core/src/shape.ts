@@ -1,7 +1,7 @@
 import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, Shape, Transition } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { isObject, isStringArray } from './json.ts';
-import { camelCase, isCamelName, isPascalName, isStateName } from './names.ts';
+import { camelCase, isCamelName, isPascalName, isStateName } from './self/index.ts';
 import { checkUses, readFunction } from './functions.ts';
 import { checkName, entries, problem, readFields, typeText } from './shape-types.ts';
 

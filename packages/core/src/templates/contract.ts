@@ -1,6 +1,6 @@
 import type { Access, Field, Shape, ValueType } from '../model.ts';
 import type { JsonObject } from '../json.ts';
-import { collectionPath, kebabCase } from '../names.ts';
+import { collectionPath, kebabCase } from '../self/index.ts';
 import { outputFields } from '../ruletree.ts';
 
 /** One route of the service's public surface, as tests and hygiene suites see it. */

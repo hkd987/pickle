@@ -1,0 +1,11 @@
+{
+  "key": "a212e4873ad16ef2da37c1fa0161658e45003f46d81e966999670bac26da982f",
+  "restated": "For any call to is camel name, the rule's scenarios must pass.",
+  "rule": "camel-names",
+  "text": "A name is in camel case when it starts with a lowercase letter and every other character is a letter or a digit",
+  "tree": {
+    "assumes": [],
+    "operation": "isCamelName",
+    "rule": "camel-names"
+  }
+}

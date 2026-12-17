@@ -1,0 +1,11 @@
+{
+  "key": "b3f406de9c7c439afd07c074fa166397a45733ba783d5d23820721a182fa417d",
+  "restated": "For any call to camel case, the rule's scenarios must pass.",
+  "rule": "camel-case",
+  "text": "Camel case joins the words of a name with nothing between them, keeping the first word as it is and starting every later word with its first character in upper case",
+  "tree": {
+    "assumes": [],
+    "operation": "camelCase",
+    "rule": "camel-case"
+  }
+}

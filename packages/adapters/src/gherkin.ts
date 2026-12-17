@@ -9,7 +9,8 @@ const tags = (list: readonly Tag[]): readonly ParsedTag[] => list.map((t) => ({ 
 const steps = (list: readonly Step[]): readonly ParsedStep[] => list.map((s) => ({ keyword: s.keyword, text: s.text, line: s.location.line }));
 
 function scenario(s: Scenario): ParsedScenario {
-  return { name: s.name, line: s.location.line, tags: tags(s.tags), steps: steps(s.steps) };
+  const examples = s.examples.map((e) => ({ header: e.tableHeader?.cells.map((c) => c.value) ?? [], rows: e.tableBody.map((r) => r.cells.map((c) => c.value)) }));
+  return { name: s.name, line: s.location.line, tags: tags(s.tags), steps: steps(s.steps), ...(examples.length === 0 ? {} : { examples }) };
 }
 
 function rule(r: Rule): ParsedRule {

@@ -1,0 +1,9 @@
+{
+  "body": "return words(name).join('_');",
+  "key": "99c496b0f7248a8b48ae120d8febd8311698e29e0aca22ca542c6b52e0d74ab4",
+  "operation": "snakeCase",
+  "rules": [
+    "snake-case",
+    "snake-case-is-stable"
+  ]
+}

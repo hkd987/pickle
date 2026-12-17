@@ -1,7 +1,7 @@
 import type { Assumption, Bound, Callable, Field, FieldPath, Fn, Operation, Param, PatternSpec, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { isJsonArray, isObject, isStringArray } from './json.ts';
-import { camelCase } from './names.ts';
+import { camelCase } from './self/index.ts';
 import { callables, findCallable, typeText } from './shape.ts';
 import type { Result } from './result.ts';
 import { err, ok } from './result.ts';

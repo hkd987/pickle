@@ -1,7 +1,7 @@
 # pickle
 
 Pickle is a compiler. You give it Gherkin feature files and a shape file. It gives back a working,
-verified TypeScript service on Bun, or a CLI.
+verified TypeScript service on Bun, or a library of pure functions. CLIs come later.
 
 The model writes only three things:
 - the bodies of the business-logic functions,
@@ -39,12 +39,19 @@ Commit `.pickle/cache` after a dev build. A release build reads only that folder
 ## A project
 
 ```
-pickle.json        name, features, shape file, build settings (model, repair budget, property runs)
-shape.yaml         entities, enums, state machines and operations: what exists and what changes
+pickle.json        name, kind (service or library), features, shape file, build settings
+shape.yaml         a service's entities, state machines and operations, or a library's functions
 features/*.feature rules and scenarios: what must be true
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
 ```
+
+A library declares functions in its shape file. Each function lists its parameters in order and its
+result type: `text`, `int`, `money`, `bool`, a machine, or a list of one, such as `text[]`. It can
+also list the other functions it may call (`uses`) and be marked `internal`, which keeps it out of the
+library's exports. Scenarios call functions through `world.call`. A Scenario Outline's Examples
+table is a list of golden cases, and the model sees every row. `spec/pickle` is a library: pickle's
+own spec.
 
 Write the tags on the line above `Rule:`. Put the rule's `Assumes:` lines in its description. For
 example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is
@@ -88,3 +95,7 @@ Design decisions are recorded in [docs/adr](docs/adr).
 The compiler is complete when pickle can build itself from its own spec. [docs/self-hosting.md](docs/self-hosting.md)
 defines that check, what may stay hand-written, and the ladder of rungs toward it. Each rung is
 registered in `packages/e2e/test/self-host.test.ts` and shows as a todo until it passes.
+
+Rung 1 passes: pickle builds `packages/core/src/self` from `spec/pickle`. Never edit that folder.
+Change `spec/pickle`, run a dev build there, then run `bun tools/self-host.ts` to rebuild the folder
+with no model. The e2e test fails whenever the folder differs from what pickle builds.

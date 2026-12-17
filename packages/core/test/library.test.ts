@@ -375,6 +375,28 @@ describe('prompts for a library', () => {
     expect(prompt.user).toContain('Examples, run by calling the function directly:');
   });
 
+  test('the logic prompt shows the Examples of a Scenario Outline, so the model sees every golden case', () => {
+    const words = library.functions.find((f) => f.name === 'words');
+    if (words === undefined) {
+      throw new Error('fixture');
+    }
+    const outline = {
+      name: 'splitting',
+      line: 4,
+      steps: [{ keyword: 'When', text: '"<name>" is split', line: 5 }],
+      examples: [{ header: ['name', 'words'], rows: [['a|b', 'a b'], ['', '']] }],
+    };
+    const prompt = logicPrompt({
+      operation: words,
+      shape: library,
+      types: '',
+      rules: [{ rule: rule('words-split', { scenarios: [outline] }), tree: { rule: 'words-split', operation: 'words', assumes: [] } }],
+    });
+    expect(prompt.user).toContain(
+      ['     Scenario Outline: splitting', '       When "<name>" is split', '       Examples:', '         | name | words |', '         | a\\|b | a b |', '         |  |  |'].join('\n'),
+    );
+  });
+
   test('the steps prompt tests through world.call', () => {
     const prompt = stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '# names: functions', api: 'interface World {}' });
     expect(prompt.system).toContain('test a library only by calling its functions');

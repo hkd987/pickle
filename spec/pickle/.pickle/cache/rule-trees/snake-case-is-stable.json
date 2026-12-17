@@ -1,0 +1,14 @@
+{
+  "key": "abc59993068d3315fb388ab896fed361696238b977020b1bc96d606ac8a62847",
+  "restated": "For any call to snake case, calling it again on its result gives the same result.",
+  "rule": "snake-case-is-stable",
+  "text": "Writing a snake-case name in snake case again changes nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "snakeCase",
+    "pattern": {
+      "kind": "idempotent"
+    },
+    "rule": "snake-case-is-stable"
+  }
+}

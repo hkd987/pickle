@@ -2,7 +2,8 @@ export * from './config.ts';
 export * from './gates.ts';
 export * from './json.ts';
 export * from './model.ts';
-export * from './names.ts';
+/** Identifier casing and name checks: built by pickle from spec/pickle (see docs/self-hosting.md). */
+export * from './self/index.ts';
 export * from './plan.ts';
 export * from './prompts.ts';
 export * from './reply.ts';

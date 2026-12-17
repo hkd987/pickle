@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "pickle",
+  "kind": "library",
+  "features": ["features/**/*.feature"],
+  "shape": "shape.yaml",
+  "build": { "propertyRuns": 300 }
+}
