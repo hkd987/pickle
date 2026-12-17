@@ -1,0 +1,10 @@
+{
+  "body": "if (input.todo.status !== 'open') {\n  return { title: input.todo.title };\n}\nconst trimmed = input.title.trim();\nif (trimmed.length === 0) {\n  return { title: input.todo.title };\n}\nreturn { title: trimmed };",
+  "key": "395558f18b5241c532dde10912695ed93f3f5dc706696f484ddcee9d99698517",
+  "operation": "rename",
+  "rules": [
+    "rename-trims-title",
+    "rename-needs-words",
+    "finished-todo-keeps-title"
+  ]
+}

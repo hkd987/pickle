@@ -1,0 +1,21 @@
+# A todo list kept in a database: todos with a title, which move from open to done and back, and
+# from done to archived.
+entities:
+  Todo:
+    title: text
+    status: TodoStatus
+
+machines:
+  TodoStatus:
+    states: [open, done, archived]
+    transitions:
+      - open -> done
+      - done -> open
+      - done -> archived
+
+operations:
+  rename:
+    on: Todo
+    input:
+      title: text
+    changes: [title]

@@ -1,0 +1,11 @@
+{
+  "key": "169f896f049286743f258a7cd4e5be4da99b8214824e482d3b140f7ec1060ac8",
+  "restated": "For any call to rename, the rule's scenarios must pass.",
+  "rule": "rename-trims-title",
+  "text": "Renaming an open todo gives it the new title, with the white space at both ends removed",
+  "tree": {
+    "assumes": [],
+    "operation": "rename",
+    "rule": "rename-trims-title"
+  }
+}

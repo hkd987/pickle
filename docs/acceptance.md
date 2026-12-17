@@ -12,9 +12,11 @@ It checks what comes back and what the database keeps.
 | --- | --- | --- |
 | `examples/hello` | `hello-acceptance.test.ts` | The exact greeting for names in any script, with spaces, markup and line breaks, and for the longest name a request may carry; no sign-in; bad requests refused; the command line. |
 | `examples/pilot` | `pilot-acceptance.test.ts` | The coupon maths against exact integer arithmetic across the whole money range; rounding when coupons are applied one after another or at the same time; percents out of range refused with nothing changed; a paid cart keeps its total; every state transition; sign-in on every route; bad requests; carts that outlive a restart. |
+| `examples/todo` | `todo-acceptance.test.ts` | On a Postgres database of its own: the table the service makes; titles stored exactly as given, read back from Postgres without the service; renaming trims the title, an empty title changes nothing, and a done or archived todo keeps its title, with every state transition; bad requests, missing todos and sign-in, with nothing stored by a refused call; todos that outlive a restart; and two copies of the service on one database, which hand out distinct ids and let only one of ten simultaneous moves to done succeed. |
 
 Integer amounts are computed with `BigInt` in the tests, so an oracle never shares the app's
-floating-point mistakes.
+floating-point mistakes. The tests that need Postgres read `PICKLE_TEST_POSTGRES_URL`, which
+`bun tools/with-postgres.ts` sets for `bun run check`. Each test makes its own database there.
 
 ## What the first two found
 
@@ -36,3 +38,8 @@ pickle, not in the examples.
 Writing these fixes into pickle's own spec turned up a third bug before it shipped. An operation
 with no output checks got an output parameter it never read. Stage 2 caught it as a type error in
 hello's build, and the template now names that parameter `_output`.
+
+## Known gaps
+
+- **A list stops at 100.** `GET /todos` replies with the first 100 records and has no way to
+  reach the rest. Paging is next.

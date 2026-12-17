@@ -102,8 +102,11 @@ export interface Service {
   stop(): Promise<void>;
 }
 
-/** Starts a built app with `serve --port 0` and waits for the port it reports in its `listening` log line. */
-export async function serve(appDir: string, env: Readonly<Record<string, string>>): Promise<Service> {
+/**
+ * Starts a built app with `serve --port 0` and waits up to `waitMs` for the port it reports in its
+ * `listening` log line.
+ */
+export async function serve(appDir: string, env: Readonly<Record<string, string>>, waitMs = 15_000): Promise<Service> {
   const child = Bun.spawn([process.execPath, join(appDir, 'src', 'main.ts'), 'serve', '--port', '0'], {
     cwd: appDir,
     stdout: 'ignore',
@@ -117,9 +120,10 @@ export async function serve(appDir: string, env: Readonly<Record<string, string>
   const reader = child.stderr.getReader();
   const decoder = new TextDecoder();
   let seen = '';
-  const deadline = Date.now() + 15_000;
+  const deadline = Date.now() + waitMs;
   while (Date.now() < deadline) {
-    const next = await reader.read();
+    // A service that writes nothing must not hold the test past the deadline.
+    const next = await Promise.race([reader.read(), Bun.sleep(deadline - Date.now()).then(() => ({ done: true as const, value: undefined }))]);
     if (next.done) {
       break;
     }

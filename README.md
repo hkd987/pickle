@@ -27,7 +27,8 @@ curl -X POST localhost:8080/operations/greet -H 'content-type: application/json'
 ```
 
 `examples/hello` is the smallest service: one operation that needs no sign-in, and one rule.
-`examples/pilot` adds an entity, a state machine, money and a proved rule.
+`examples/pilot` adds an entity, a state machine, money and a proved rule. `examples/todo` is a
+todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set.
 
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.
