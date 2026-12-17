@@ -1,0 +1,156 @@
+---
+name: features
+description: Write, review or fix the feature files of a pickle project, the Gherkin rules and scenarios that pickle compiles into a verified TypeScript service or library. Use when adding a behaviour to a pickle project, turning requirements into rules and scenarios, or fixing what pickle check or pickle build says about a feature file.
+---
+
+# Writing pickle feature files
+
+Pickle compiles feature files and a shape file into a verified TypeScript service or library. The
+shape file (see the `shape` skill) says what data and operations exist. The feature files say what
+must be true of them. A model writes only three things from those files: a rule tree for each rule,
+the logic of each operation or function, and the step definitions of each feature. Deterministic
+gates decide what is accepted. So the feature files are the specification: what they leave unsaid,
+the build cannot know, and what they say loosely, the model may read another way.
+
+## The loop
+
+1. Read the project's `pickle.json`, `shape.yaml` and existing feature files first. Each rule is
+   about one operation of a service, or one function of a library, declared in the shape file.
+2. Write or change rules and scenarios.
+3. Run `pickle check --dir <project>`, or from a pickle checkout,
+   `bun run pickle check --dir <project>`. It reads pickle.json, the shape file and every feature
+   file, and lists each problem with its file and line. It builds nothing and asks no model. Fix
+   every `error:` line, and read every `warning:` line.
+4. Run a dev build to have every rule verified; see the `build` skill.
+
+## A feature file
+
+```gherkin
+Feature: Greetings
+  A visitor asks the service to greet them by name.
+
+  @id:greeting-names-the-visitor
+  Rule: A greeting is "Hello, ", the visitor's name and "!"
+
+    Scenario: greeting a visitor
+      When a visitor named "Ada" asks for a greeting
+      Then the message is "Hello, Ada!"
+
+    Scenario: a name of two words
+      When a visitor named "Grace Hopper" asks for a greeting
+      Then the message is "Hello, Grace Hopper!"
+```
+
+- One `Feature:` per file, with a line under it saying who wants what.
+- A `Rule:` is one statement that is always true. Each `Scenario:` under it is one concrete example
+  of the rule, and runs end to end against the built service or library.
+- Give every rule at least one scenario. A rule with none is a warning, and no end-to-end test
+  checks it.
+- Put every scenario under a rule. A scenario outside any rule tests no rule, which is a warning.
+
+## Rules
+
+- **State a fact about the business, in plain words.** "A coupon takes its percent off the cart
+  total, and the new total is rounded down to the cent." Not "the endpoint returns the discounted
+  total".
+- **Be exact.** The model reads the rule as written. Say the edge cases: how to round, what happens
+  at zero or with nothing, the order of a list, what is kept as it is. Pickle's own spec found that
+  "each of its assumptions" was read as one line joined by "and" instead of one line each, and
+  "line break" was read to include a carriage return. Write "a line for each", "a line feed".
+- **One behaviour per rule.** A rule that needs "and also" is two rules.
+- **Name the subject first.** In a build, the model decides which operation or function each rule
+  is about, from the rule's words. A rule that opens with another function's subject can go to that
+  function. Open with the thing the rule is about.
+- **Give each rule an id** with a tag on the line above it: `@id:` and lowercase words joined by
+  hyphens. Without one, the id is made from the rule's words, so it changes when they do. Two rules
+  with one id is an error.
+- **Name no technology.** A rule's text, its assumptions, and its scenarios' names and steps may not
+  use a technology word such as api, http, endpoint, json, database, sql, url or status code. The
+  full list is in [reference.md](reference.md). Describe what the business needs; the profile
+  decides how. When the subject itself is a technology, such as a library that reads JSON, list the
+  word under `subjectWords` in pickle.json.
+- **Never write `@proves:`.** The compiler binds each rule to its code itself.
+
+## Assumptions
+
+```gherkin
+Feature: Cart discounts
+  A shopper applies a percentage coupon to an open cart.
+
+  @id:discount-never-negative @pattern:bounds
+  Rule: A discount never makes the cart total negative and never raises it
+    Assumes: the cart total is zero or greater
+    Assumes: the percent is from 0 to 100
+
+    Scenario: a full discount
+      Given a cart with a total of 50.00
+      When the shopper applies a 100 percent coupon
+      Then the cart total is 0.00
+```
+
+An `Assumes:` line under a rule states a precondition, as a range of a number in the input. A
+service refuses a request outside it before the logic runs, and the random inputs of the rule's
+property stay inside it. Write one `Assumes:` line for each precondition.
+
+## Patterns: properties on random inputs
+
+Every rule is checked by its scenarios, and by a property over random inputs that keep to its
+assumptions. With no `@pattern:` tag, the property is `total`: the logic never fails, and what it
+gives back has the declared type. A `@pattern:` tag asks for more:
+
+| tag                     | what must hold                                                          | fits                                               |
+| ----------------------- | ----------------------------------------------------------------------- | -------------------------------------------------- |
+| `@pattern:bounds`       | a number in the output stays at or above a minimum, at or below a maximum, or both; a bound is a number or another field | a money or int output |
+| `@pattern:monotonic`    | as one input number grows, one output number never falls, or never rises | money or int fields                               |
+| `@pattern:conservation` | the sum of some input numbers equals the sum of some output numbers     | money or int fields                                |
+| `@pattern:idempotent`   | doing it twice gives the same as doing it once                          | a function with exactly one parameter of its result's type, or an operation that only changes fields of its entity |
+| `@pattern:total`        | the same as no tag: never fails, and keeps to the declared types         | anything                                           |
+| `@pattern:round-trip`   | not supported yet; it arrives in version 2                              |                                                    |
+
+A rule has at most one `@pattern:` tag. `@prove` marks a rule for Leadline's proof lane and needs a
+`@pattern:` tag; today a proved rule is checked like any other.
+
+## Scenarios and steps
+
+- Use `Given`, `When` and `Then`, with concrete values: money as `50.00`, whole numbers as `100`,
+  text in double quotes.
+- Write steps in the business's words. The model writes step definitions that drive the built app
+  through its public surface: a service's routes, or a library's functions.
+- Say the same action the same way in every scenario. Each distinct wording is its own step
+  definition.
+- Use a `Scenario Outline:` with an `Examples:` table for a set of cases. The model sees every row.
+- **White space in a value.** The model is shown each step's text with every run of white space
+  folded into one space. When a value's spacing matters, such as two spaces or a line break, put the
+  value in a doc string, a `"""` block under the step, which reaches the model as written.
+  `pickle check` warns with `folded-step` when a step would be shown folded.
+
+```gherkin
+Feature: Table rows
+  A report writes each row of a table on one line.
+
+  @id:row-of-no-cells
+  Rule: A row with no cells is a bar, two spaces and a bar
+
+    Scenario: no cells
+      When a row is written with no cells
+      Then the row is:
+        """
+        |  |
+        """
+```
+
+## Libraries
+
+In a library, each rule is about one function, and scenarios call functions directly. A feature's
+steps see only the functions its rules are about. A feature with a scenario outside its rules sees
+every function, at the cost of that scenario's warning.
+
+## What only a build can tell
+
+`pickle check` cannot tell which operation or function a rule is about: the model decides that in a
+dev build. A build fails with "Function ... has no rule" when no rule went to a function, and a
+rule that went to the wrong one shows in the build's `read as:` line for it. Reword the rule so it
+opens with its subject. When the model finds a rule unclear, the build asks a question about it;
+answer by making the rule exact, not by explaining it elsewhere.
+
+Every problem code, and what to do about it, is in [reference.md](reference.md).

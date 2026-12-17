@@ -1,0 +1,9 @@
+{
+  "name": "vinegar",
+  "version": "0.1.0",
+  "description": "Skills for writing pickle feature files and shape files, starting a pickle project, and building it. It takes vinegar to make pickles.",
+  "author": { "name": "pickle contributors" },
+  "homepage": "https://github.com/hkd987/pickle/tree/main/plugins/vinegar",
+  "repository": "https://github.com/hkd987/pickle",
+  "keywords": ["pickle", "gherkin", "bdd", "specification", "compiler"]
+}

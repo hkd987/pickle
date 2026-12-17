@@ -1,0 +1,13 @@
+{
+  "name": "pickle",
+  "description": "Plugins for working with pickle, which compiles Gherkin feature files and a shape file into a verified TypeScript service or library.",
+  "owner": { "name": "pickle contributors" },
+  "plugins": [
+    {
+      "name": "vinegar",
+      "source": "./plugins/vinegar",
+      "description": "Skills for writing pickle feature files and shape files, starting a project, and building it.",
+      "category": "development"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "workspaces": ["packages/*"],
   "scripts": {
     "check": "nx run-many -t lint typecheck test && bun run check:root",
-    "check:root": "bun tools/check-architecture.ts && tsc -p tsconfig.json && eslint tools eslint.config.js && bun run unslop",
+    "check:root": "bun tools/check-architecture.ts && bun tools/check-vinegar.ts && tsc -p tsconfig.json && eslint tools eslint.config.js && bun run unslop",
     "unslop": "unslop check .",
     "e2e": "nx run @pickle/e2e:test",
     "affected": "nx affected -t lint typecheck test",

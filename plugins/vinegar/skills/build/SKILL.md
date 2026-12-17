@@ -1,0 +1,87 @@
+---
+name: build
+description: Check and build a pickle project, run what it builds, and work out why a build failed. Use when asked to build, verify or run a pickle project, when a pickle build fails or asks a question, or when deciding what to commit after a build.
+---
+
+# Building a pickle project
+
+Run these from a checkout of the pickle repository, where `bun run pickle` runs the compiler. Pass
+the project's folder with `--dir`.
+
+| command                                       | what it does                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| `bun run pickle check --dir <project>`        | lists every problem in pickle.json, the shape file and the feature files; builds nothing and asks no model |
+| `bun run pickle build --dir <project>`        | a dev build: asks a model for whatever is not in `.pickle/cache`, then verifies everything |
+| `bun run pickle build --release --dir <project>` | a release build: asks no model and builds from `.pickle/cache` alone |
+
+Always run `check` before a build, and fix its errors: they are free to find, and a build stops on
+them anyway.
+
+## Dev builds
+
+A dev build asks a model for three things only: a rule tree for each rule, the logic of each
+operation or function, and the step definitions of each feature. Templates write everything else.
+Gates then decide: the type check, lint, each rule's property on random inputs, and every scenario.
+A failing piece goes back to the model with its failures, for a fixed number of rounds.
+
+`PICKLE_MODEL_PROVIDER` chooses the model: `claude-cli`, the default, runs the `claude` command;
+`anthropic` calls the API and needs `ANTHROPIC_API_KEY`; `none` asks no model, so anything not
+cached fails.
+
+**After a dev build that passes, commit `.pickle/cache`.** It holds every rule tree, logic body and
+step definition the build accepted. A release build reads only that folder, so two checkouts of
+one commit build the same app, byte for byte. Never commit `.pickle/build`.
+
+## Reading the output
+
+While it runs, a build prints what it asks for and what goes back:
+- `model: logic for applyCoupon`: a request to the model.
+- `gates: round 2`: a round of checks.
+- `repair: logic for tableRow: Scenario "no cells" ... failed. ...`: a piece going back to the
+  model, with the failure it must fix.
+- `wait: logic for describe until area pass`: a function held back until the functions it calls
+  pass.
+
+At the end, a line for each rule:
+
+```text
+  ok   discount-never-negative [@prove], property passed (200 runs), scenarios 1/1
+       read as: For any call to apply coupon where the percent is at least 0, ...
+```
+
+`ok` is verified, `FAIL` failed, and `--` was not built. **Read every `read as:` line.** It is the
+rule tree read back in words: what pickle actually checks for the rule. When it is not what the
+rule means, reword the rule. Then come any `failure:` lines, the count of what was reused, generated
+and repaired, the model calls and their cost, and `build verified` or `build failed`. The same
+report is in `.pickle/build/report.json`.
+
+## When a build fails
+
+- **`error:` lines before any rule.** The project has a problem `check` would show. Fix it first.
+- **"Function ... has no rule" or "Operation ... has no rule".** No rule went to it. Write a rule
+  that opens with its subject, or reword one that went to the wrong function.
+- **`question about rule ...`.** The model found the rule unclear. Make the rule exact, then build
+  again.
+- **The same `repair:` failure twice.** The model keeps reading the rule or a step the same wrong
+  way. Read the failing scenario and the generated body, in
+  `.pickle/build/app/src/logic/<name>.ts`, between its `body` markers. Usually the rule is loose:
+  say the case outright, and add a scenario for it. If a step's value lost its white space, move
+  the value to a doc string. Pieces that went back to the model are kept, with their failures,
+  under `.pickle/build/rejected/round-<n>/`.
+- **"A release build calls no model, and ... is not in the cache."** Something changed since the
+  last dev build. Run a dev build and commit `.pickle/cache`.
+
+Never edit generated code. Everything under `.pickle/build` is written again by the next build.
+Change the feature files or the shape file instead.
+
+## Running a service
+
+```sh
+bun <project>/.pickle/build/app/src/main.ts serve --port 8080
+```
+
+- `PICKLE_DATABASE` is the storage file, `data.sqlite` by default.
+- `PICKLE_API_TOKENS` lists the accepted sign-in tokens as `name=token` pairs, separated by commas.
+- `PICKLE_LOG=silent` turns logging off.
+
+`.pickle/build/app/contract.md` lists every route, with its body, its reply and its errors.

@@ -33,8 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 3 that is 1,283 lines of hand-written logic in 46 named functions, counted over `core`,
-`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,356 lines of
+After rung 3 that is 1,305 lines of hand-written logic in 47 named functions, counted over `core`,
+`ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 9,367 lines of
 itself: all of `core` but its index.
 
 ## The gap

@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
+import { noModel } from '@pickle/adapters';
 import type { Problem } from '@pickle/core';
-import type { BuildReport } from '@pickle/compiler';
-import { build } from '@pickle/compiler';
+import type { BuildReport, Loaded } from '@pickle/compiler';
+import { build, loadProject } from '@pickle/compiler';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import type { Env } from './wiring.ts';
 import { modelProvider, realPorts } from './wiring.ts';
@@ -19,6 +20,8 @@ export interface CliIo {
 const USAGE = `pickle: feature files and a shape file in, a verified service out.
 
 Usage:
+  pickle check [--dir <folder>]               Find every problem in pickle.json, the shape file and the
+                                              feature files, without building or asking a model
   pickle build [--release] [--dir <folder>]   Build and verify the project
   pickle help                                 Show this help
 
@@ -67,6 +70,19 @@ export function summary(report: BuildReport): string {
   return `${lines.join('\n')}\n`;
 }
 
+/** What pickle check found, in words: each problem, then what was read and the verdict. */
+export function checkSummary(loaded: Loaded): string {
+  const lines = loaded.problems.map((p) => `${p.severity}: ${where(p)}${p.message}`);
+  const project = loaded.project;
+  if (project !== undefined) {
+    const count = (n: number, one: string): string => `${String(n)} ${one}${n === 1 ? '' : 's'}`;
+    const callables = project.config.kind === 'library' ? count(project.shape.functions.length, 'function') : count(project.shape.operations.length, 'operation');
+    lines.push(`${project.config.name}: ${count(project.features.length, 'feature file')}, ${count(project.rules.length, 'rule')}, ${callables}`);
+  }
+  lines.push(project === undefined ? 'check failed' : 'check passed');
+  return `${lines.join('\n')}\n`;
+}
+
 function option(argv: readonly string[], name: string): string | undefined {
   const at = argv.indexOf(name);
   return at >= 0 ? argv[at + 1] : undefined;
@@ -78,6 +94,12 @@ export async function runCli(io: CliIo): Promise<number> {
   if (command === undefined || command === 'help' || command === '--help') {
     io.out(USAGE);
     return command === undefined ? 2 : 0;
+  }
+  if (command === 'check') {
+    const root = resolve(io.cwd, option(rest, '--dir') ?? '.');
+    const loaded = await loadProject(root, (io.ports ?? realPorts)(noModel, io.err));
+    io.out(checkSummary(loaded));
+    return loaded.project === undefined ? 1 : 0;
   }
   if (command === 'build') {
     const mode = rest.includes('--release') ? 'release' : 'dev';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BuildReport } from '@pickle/compiler';
@@ -7,6 +7,8 @@ import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
 import type { CliIo } from '../src/index.ts';
 import { modelProvider, realPorts, runCli, summary } from '../src/index.ts';
+
+const HELLO = join(import.meta.dir, '..', '..', '..', 'examples', 'hello');
 
 interface Captured {
   readonly io: CliIo;
@@ -116,6 +118,7 @@ describe('runCli', () => {
     const asked = capture(['help']);
     expect(await runCli(asked.io)).toBe(0);
     expect(asked.out.join('')).toContain('pickle build [--release] [--dir <folder>]');
+    expect(asked.out.join('')).toContain('pickle check [--dir <folder>]');
     const flag = capture(['--help']);
     expect(await runCli(flag.io)).toBe(0);
     const bare = capture([]);
@@ -160,6 +163,52 @@ describe('runCli', () => {
     expect(await runCli(c.io)).toBe(1);
     expect(seen).toEqual(['none']);
     expect(c.err.join('')).toContain('injected');
+  });
+});
+
+describe('pickle check', () => {
+  test('a sound project passes, and says what it read', async () => {
+    const c = capture(['check', '--dir', HELLO]);
+    expect(await runCli(c.io)).toBe(0);
+    expect(c.out.join('')).toBe('hello: 1 feature file, 1 rule, 1 operation\ncheck passed\n');
+  });
+
+  test('every problem is listed with its place, and an error fails the check', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-check-'));
+    try {
+      await mkdir(join(dir, 'features'));
+      await writeFile(join(dir, 'pickle.json'), JSON.stringify({ schemaVersion: 1, name: 'shop' }));
+      await writeFile(join(dir, 'shape.yaml'), 'operations:\n  greet:\n    input:\n      name: text\n    output:\n      message: text\n');
+      await writeFile(
+        join(dir, 'features', 'greet.feature'),
+        ['Feature: Greetings', '', '  @id:greets', '  Rule: The api greets a visitor by name', '', '  @id:waves', '  Rule: A visitor is waved at', ''].join('\n'),
+      );
+      const c = capture(['check', '--dir', dir]);
+      expect(await runCli(c.io)).toBe(1);
+      expect(c.out.join('')).toBe(
+        [
+          'warning: features/greet.feature:4: Rule "The api greets a visitor by name" has no scenario, so no end-to-end test checks it.',
+          'error: features/greet.feature:4: "api" names a technology. Describe what the business needs; the profile decides how.',
+          'warning: features/greet.feature:7: Rule "A visitor is waved at" has no scenario, so no end-to-end test checks it.',
+          'check failed',
+          '',
+        ].join('\n'),
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('a folder with no project fails with the reason, and asks no model', async () => {
+    const seen: string[] = [];
+    const ports = (model: ModelProvider, progress: (text: string) => void): CompilerPorts => {
+      seen.push(model.name);
+      return realPorts(model, progress);
+    };
+    const c = capture(['check'], { cwd: '/definitely/not/here', env: { PICKLE_MODEL_PROVIDER: 'claude-cli' }, ports });
+    expect(await runCli(c.io)).toBe(1);
+    expect(c.out.join('')).toBe('error: pickle.json:1: There is no pickle.json here. Run pickle in the project\'s folder.\ncheck failed\n');
+    expect(seen).toEqual(['none']);
   });
 });
 

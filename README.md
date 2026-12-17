@@ -29,6 +29,9 @@ curl -X POST localhost:8080/operations/greet -H 'content-type: application/json'
 `examples/hello` is the smallest service: one operation that needs no sign-in, and one rule.
 `examples/pilot` adds an entity, a state machine, money and a proved rule.
 
+`pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
+files, with its file and line. It builds nothing and asks no model, so run it after every edit.
+
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
 
@@ -39,6 +42,21 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 | `none`               | no model: anything not in the cache fails                           |
 
 Commit `.pickle/cache` after a dev build. A release build reads only that folder.
+
+## vinegar: a Claude Code plugin
+
+It takes vinegar to make pickles. [`plugins/vinegar`](plugins/vinegar) teaches an agent to write
+pickle's inputs: feature files, shape files and new projects, and to build them and read what a
+failed build says. Install it in Claude Code:
+
+```sh
+/plugin marketplace add hkd987/pickle
+/plugin install vinegar@pickle
+```
+
+`bun run check` holds every example and claim in its skills to pickle itself: each example is read
+by pickle's own loader, each route it names is one pickle writes, and its word lists and problem
+codes are pickle's own.
 
 ## A project
 
@@ -119,6 +137,8 @@ source of truth for which module may import what:
 `bun run check` runs:
 - lint, typecheck and tests (with coverage thresholds) for every package, including the e2e gates;
 - the architecture check;
+- the vinegar check (`tools/check-vinegar.ts`), and `claude plugin validate --strict` when the
+  `claude` command is installed;
 - the root typecheck and lint;
 - `unslop check`.
 
