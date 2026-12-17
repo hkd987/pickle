@@ -1,0 +1,11 @@
+{
+  "key": "95d05418ef2fd93ba009db5546a04805ee17a46f0781bc60ea0497ac166845aa",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-name",
+  "text": "pickle.json's name must be text that starts with a lowercase letter from a to z and goes on with lowercase letters from a to z, digits from 0 to 9 and hyphens; anything else, or none, is a problem with the message \"name: must be lowercase letters, digits and hyphens, starting with a letter\"",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-name"
+  }
+}

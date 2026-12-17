@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the fourth part of step 3c that is 3,974 lines of hand-written logic in 177 named functions,
-counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-2,764 lines of itself.
+After step 3c that is 3,776 lines of hand-written logic in 172 named functions, counted over
+`core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 3,112 lines
+of itself.
 
 ## The gap
 
@@ -170,7 +170,7 @@ committed on its own:
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
-| 3c   | `shape-types` ✓, `declared` ✓, `functions` ✓, `shape` ✓ and `config`           |        |
+| 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
@@ -388,6 +388,41 @@ How it was verified:
 5. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
    52 files in `src/self`.
 6. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3c, part 5: pickle.json
+
+`features/config.feature` specifies how pickle reads a project's `pickle.json`, and
+`features/config-sections.feature` how it reads the profile and the build settings in it. Together
+they have 21 rules and 165 scenario runs. Pickle builds `decodeConfig`, `readProfile` and
+`readBuild` from them, and the types `Config`, `ProfileSource`, `Setting` and `BuildSettings` are
+declared in `spec/pickle`. `config.ts` is deleted. The name of the file, `pickle.json`, moved to the
+compiler, which is the only part that reads it.
+
+Before the spec was written, the hand-written module was changed in four ways:
+- **The technology words are an input.** `decodeConfig` takes them, so the list stays with the
+  feature-file checks that use it.
+- **The settings are a list** of names and values, because the shape language has no maps.
+- **Null is a value, never a default.** A key left out takes its default. A key given, null
+  included, must be valid. Before, null took the default for features, shape, kind and settings,
+  but was refused for profile, build and subjectWords.
+- **Build problems come in the order of the settings.** Before, a bad `targets` came first.
+
+Two core regression tests cover the last two changes. Pickle's own `subjectWords` gained yaml and
+bun, which the rules about the shape file's default name and the release targets must use.
+
+How it was verified:
+1. Every one of the 165 scenario runs was checked against the hand-written module before any model
+   ran. All matched the first time.
+2. The dev build passed in two gate rounds, with both steps files repaired once. It made 28 model
+   calls and cost $0.74.
+3. **Differential.** On 50,000 random inputs per check, the generated functions agreed with the
+   hand-written ones. The inputs were profiles with every kind of source and stray keys, build
+   settings with numbers at and around each bound, whole files with any keys and values, and valid
+   files, so the read config is compared too. Every line ran.
+4. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
+   55 files in `src/self`.
+5. **Stage 2.** The pickle on the generated reader builds the pilot byte for byte as the pickle
    before it did.
 
 ## Changing a self-hosted module

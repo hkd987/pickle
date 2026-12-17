@@ -1,0 +1,11 @@
+{
+  "key": "2e1faf71baeded6ed54932c4deeb2f6e82b3e28d05dd4e1cc69c3d5f10ac7436",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-settings",
+  "text": "pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message \"settings: must map names to strings\"; each setting whose value is not text is a problem with the message \"settings.\", its name, and \": must be a string\"; the settings whose values are text are kept in order, each as its name and its value",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-settings"
+  }
+}

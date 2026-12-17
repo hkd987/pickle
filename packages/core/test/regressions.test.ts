@@ -1,7 +1,29 @@
 import { describe, expect, test } from 'bun:test';
-import { bodyBlock, canonicalJson, decodePropertyResults, decodeScenarioResults, prettyJson, readTypes } from '../src/index.ts';
+import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, prettyJson, readTypes, TECHNOLOGY_WORDS } from '../src/index.ts';
 
 describe('regressions', () => {
+  // decodeConfig used to give features, shape, kind and settings their defaults when pickle.json set
+  // them to null, but refused null for profile, build and subjectWords.
+  test('pickle.json refuses null for every key; only a key left out takes its default', () => {
+    for (const [key, message] of [
+      ['features', 'features: must list one or more globs'],
+      ['shape', 'shape: must be the path of the shape file'],
+      ['kind', 'kind: must be one of service, library'],
+      ['settings', 'settings: must map names to strings'],
+    ] as const) {
+      expect(decodeConfig({ schemaVersion: 1, name: 'shop', [key]: null }, TECHNOLOGY_WORDS)).toEqual({ ok: false, error: [message] });
+    }
+  });
+
+  // decodeConfig used to report a bad build.targets before the other build settings, though it is
+  // the last of them.
+  test('build problems come in the order of the build settings', () => {
+    expect(decodeConfig({ schemaVersion: 1, name: 'shop', build: { targets: [], repairRetries: -1 } }, TECHNOLOGY_WORDS)).toEqual({
+      ok: false,
+      error: ['build.repairRetries: must be an integer from 0 to 10', 'build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64'],
+    });
+  });
+
   // prettyJson used to print with JSON.stringify, which puts integer-like keys first in numeric order,
   // so its key order disagreed with canonicalJson for keys such as "10" and "9".
   test('prettyJson sorts every key as text, the same order as canonicalJson', () => {

@@ -1,0 +1,11 @@
+{
+  "key": "c88a050eb8d596e59676cbadbd0dfd8a527bb0d03447c23d50bcc6fb4222abc3",
+  "restated": "For any call to read build, the rule's scenarios must pass.",
+  "rule": "build-keys",
+  "text": "Build settings must be a mapping; anything else is the one problem \"build: must be an object\", and gives none; keys other than repairRetries, model, testModel, propertyRuns and targets are each a problem with the message \"build.\", the key, and \": unknown key\", in the order of its keys; the problems come in this order: the unknown keys', then those of repairRetries, model, testModel, propertyRuns and targets; build settings with problems give none",
+  "tree": {
+    "assumes": [],
+    "operation": "readBuild",
+    "rule": "build-keys"
+  }
+}

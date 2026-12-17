@@ -1,0 +1,11 @@
+{
+  "key": "f8f19d8f66703c8d599954eb25149bba0c36ef46142a338801d4970a82b35e13",
+  "restated": "For any call to read build, the rule's scenarios must pass.",
+  "rule": "build-targets",
+  "text": "targets, left out, are bun-linux-x64; otherwise they must be a list of at least one of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64 and bun-windows-x64, kept as listed, or they are a problem with the message \"build.targets: must list one or more of \" and those five joined by a comma and a space",
+  "tree": {
+    "assumes": [],
+    "operation": "readBuild",
+    "rule": "build-targets"
+  }
+}

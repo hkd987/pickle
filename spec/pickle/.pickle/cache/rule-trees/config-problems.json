@@ -1,0 +1,11 @@
+{
+  "key": "c3abd7cb1c5bd670b8ea8b11362a33bfd7247f0e6bbcadba89edb7dd22df48cb",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-problems",
+  "text": "pickle.json's problems come in this order: its keys', its schemaVersion's, its name's, its features', its shape's, its kind's, its settings', its subjectWords', its profile's and its build's; pickle.json with any problem is refused with all of them",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-problems"
+  }
+}

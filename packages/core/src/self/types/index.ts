@@ -245,6 +245,45 @@ export type ShapeUnit = {
 export const APP_KIND_VALUES = ['service', 'library'] as const;
 export type AppKind = (typeof APP_KIND_VALUES)[number];
 
+export type Config = {
+  readonly schemaVersion: number;
+  readonly name: string;
+  readonly kind: AppKind;
+  readonly features: readonly string[];
+  readonly shape: string;
+  readonly profile: ProfileSource;
+  readonly settings: readonly Setting[];
+  readonly subjectWords: readonly string[];
+  readonly build: BuildSettings;
+};
+
+export type ProfileSource =
+  | { readonly kind: 'builtin'; readonly name: string }
+  | { readonly kind: 'path'; readonly path: string };
+
+export type Setting = {
+  readonly name: string;
+  readonly value: string;
+};
+
+export type BuildSettings = {
+  readonly repairRetries: number;
+  readonly model: string;
+  readonly testModel: string;
+  readonly propertyRuns: number;
+  readonly targets: readonly string[];
+};
+
+export type ProfileRead = {
+  readonly profile?: ProfileSource;
+  readonly problems: readonly string[];
+};
+
+export type BuildRead = {
+  readonly build?: BuildSettings;
+  readonly problems: readonly string[];
+};
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

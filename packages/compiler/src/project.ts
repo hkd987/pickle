@@ -1,6 +1,9 @@
 import type { Config, Feature, ParsedFeature, Problem, Shape, SpecRule } from '@pickle/core';
-import { CONFIG_FILE, decodeConfig, kindProblems, readShape, readSpec } from '@pickle/core';
+import { decodeConfig, kindProblems, readShape, readSpec, TECHNOLOGY_WORDS } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
+
+/** The project's settings file, in the project's folder. */
+const CONFIG_FILE = 'pickle.json';
 
 /** Joins path parts with `/`, without doubling separators. */
 export function joinPath(...parts: readonly string[]): string {
@@ -61,7 +64,7 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
   if (!configJson.ok) {
     return { problems: [fail('bad-config', `${CONFIG_FILE} is not valid JSON: ${configJson.error}`, CONFIG_FILE)] };
   }
-  const config = decodeConfig(configJson.value);
+  const config = decodeConfig(configJson.value, TECHNOLOGY_WORDS);
   if (!config.ok) {
     return { problems: config.error.map((e) => fail('bad-config', `${CONFIG_FILE}: ${e}`, CONFIG_FILE)) };
   }

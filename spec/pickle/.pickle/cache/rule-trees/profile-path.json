@@ -1,0 +1,11 @@
+{
+  "key": "a37caea7bef4859de20952cfabef634467c72daf95e717f8108d2afa15b2a682",
+  "restated": "For any call to read profile, the rule's scenarios must pass.",
+  "rule": "profile-path",
+  "text": "A source that starts with \"path:\" names a folder in the repository: the rest of the source; a folder that is empty, starts with \"/\", or has \"..\" as one of the parts that \"/\" separates is a problem with the message \"profile.source: a path profile must be a folder inside the repository\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readProfile",
+    "rule": "profile-path"
+  }
+}

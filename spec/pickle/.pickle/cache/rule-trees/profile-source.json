@@ -1,0 +1,11 @@
+{
+  "key": "348160a2bd59c9d05c4c1d553dc83f2e5a250f8a1a8d5dbc389988b304206095",
+  "restated": "For any call to read profile, the rule's scenarios must pass.",
+  "rule": "profile-source",
+  "text": "A profile must be a mapping whose source is text; anything else is the one problem 'profile.source: must be \"builtin:<name>\" or \"path:<folder>\"', and gives no profile; keys other than source are each a problem with the message \"profile.\", the key, and \": unknown key\", in the order of its keys, before the problems of its source; a profile with problems gives no profile",
+  "tree": {
+    "assumes": [],
+    "operation": "readProfile",
+    "rule": "profile-source"
+  }
+}

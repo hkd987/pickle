@@ -1,0 +1,11 @@
+{
+  "key": "c423626045abc47fc1cbad9d3491f6e7003df02c40b033b2d27f40a162d52be6",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-subject-words",
+  "text": "pickle.json's subjectWords, left out, are none; otherwise they must be a list of text in which each is one of the technology words, written exactly as the list writes it, and they are kept as listed; anything else is a problem with the message \"subjectWords: must list technology words in lower case, from: \" and the technology words joined by a comma and a space",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-subject-words"
+  }
+}

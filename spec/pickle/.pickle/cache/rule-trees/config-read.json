@@ -1,0 +1,11 @@
+{
+  "key": "127c7b3e9482ba0392835c2610efb6a512d8c2bd3b39eae5d6d560bdb4c8b66d",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-read",
+  "text": "pickle.json with no problems is read as its schemaVersion, name, kind, features, shape, profile, settings, subjectWords and build",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-read"
+  }
+}

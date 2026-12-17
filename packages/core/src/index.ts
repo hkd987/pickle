@@ -1,4 +1,3 @@
-export * from './config.ts';
 export * from './lists.ts';
 /**
  * Built by pickle from spec/pickle (see docs/self-hosting.md): the model of shapes, features and

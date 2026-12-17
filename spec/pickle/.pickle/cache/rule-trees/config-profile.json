@@ -1,0 +1,11 @@
+{
+  "key": "57f4972d8eb33d7135206778bdc54b473d9327087652241bd79f673313063b10",
+  "restated": "For any call to read profile, the rule's scenarios must pass.",
+  "rule": "config-profile",
+  "text": "pickle.json's profile, left out, is the built-in profile bun-service; otherwise it is read as a profile, and its problems are pickle.json's",
+  "tree": {
+    "assumes": [],
+    "operation": "readProfile",
+    "rule": "config-profile"
+  }
+}

@@ -186,6 +186,16 @@ functions:
     input: { shape: Shape }
     output: ShapeUnit[]
     uses: [typeText]
+  readProfile:
+    input: { value: json }
+    output: ProfileRead
+  readBuild:
+    input: { value: json }
+    output: BuildRead
+  decodeConfig:
+    input: { value: json, technologyWords: 'text[]' }
+    output: result<Config, text[]>
+    uses: [readProfile, readBuild]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -402,6 +412,46 @@ types:
   # What a project builds: a service (entities and operations behind HTTP routes, over a profile)
   # or a library (functions, exported from one module, with no profile and no I/O).
   AppKind: [service, library]
+  # pickle.json, read: what the project is called and what kind of app it builds, where its
+  # feature files and shape file are, where its profile comes from, its settings, the technology
+  # words its feature files may use, and how pickle builds it.
+  Config:
+    schemaVersion: int
+    name: text
+    kind: AppKind
+    features: text[]
+    shape: text
+    profile: ProfileSource
+    settings: Setting[]
+    subjectWords: text[]
+    build: BuildSettings
+  # Where the profile comes from: a profile built into pickle, or a folder in the repository.
+  ProfileSource:
+    union:
+      builtin:
+        name: text
+      path:
+        path: text
+  # A project setting (profile tier 1). Keys the profile locks cannot be set here.
+  Setting:
+    name: text
+    value: text
+  # How pickle builds: repair attempts per failing unit, the models for code and for tests,
+  # property-test runs per rule, and the platforms of release binaries.
+  BuildSettings:
+    repairRetries: int
+    model: text
+    testModel: text
+    propertyRuns: int
+    targets: text[]
+  # The profile or the build settings pickle.json gives (none when they have problems), with what
+  # was wrong.
+  ProfileRead:
+    profile?: ProfileSource
+    problems: text[]
+  BuildRead:
+    build?: BuildSettings
+    problems: text[]
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
   Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]

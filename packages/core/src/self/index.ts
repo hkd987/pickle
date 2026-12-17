@@ -48,4 +48,7 @@ export { readMachine } from './logic/read-machine.ts';
 export { readOperation } from './logic/read-operation.ts';
 export { readShape } from './logic/read-shape.ts';
 export { shapeUnits } from './logic/shape-units.ts';
+export { readProfile } from './logic/read-profile.ts';
+export { readBuild } from './logic/read-build.ts';
+export { decodeConfig } from './logic/decode-config.ts';
 export * from './types/index.ts';

@@ -1,0 +1,11 @@
+{
+  "key": "5664b8470e553cd92e35fa3f32d6b2c74d34bf3769d46b477a886c64c4f5e73a",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
+  "rule": "config-shape",
+  "text": "pickle.json's shape, left out, is \"shape.yaml\"; otherwise it must be text that is not empty, or it is a problem with the message \"shape: must be the path of the shape file\"",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeConfig",
+    "rule": "config-shape"
+  }
+}

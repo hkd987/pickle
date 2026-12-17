@@ -87,6 +87,14 @@ describe('rung 3c: pickle builds the readers of the shape file', () => {
     const shape = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape.ts')).text();
     expect(shape).not.toMatch(/export function (readMachine|readOperation|readShape|shapeUnits)\b/u);
   });
+
+  test('the build has the reader of pickle.json, whose hand-written module stays deleted', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['read-profile', 'read-build', 'decode-config']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/config.ts');
+  });
 });
 
 test('the hand-written modules that pickle now builds stay deleted', () => {
