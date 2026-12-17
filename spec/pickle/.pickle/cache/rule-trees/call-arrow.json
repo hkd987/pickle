@@ -1,8 +1,8 @@
 {
-  "key": "732d8399b64a07648bb72f0ce3518a427aafcf9bcb4465952e5f37f6821f2450",
+  "key": "0a4dabd541658acdc515e561a676f107a05bd2bef252759ea908212d5f8310b5",
   "restated": "For any call to call arrow, the rule's scenarios must pass.",
   "rule": "call-arrow",
-  "text": "A function's call arrow is \"() => \", its name and \"()\" when it has no parameters; otherwise it is \"(input) => \" and the function's spread call from \"input\"",
+  "text": "A function's call arrow is \"() => \", its name and \"()\" when it has no parameters; otherwise it is \"(input) => \" and the function's spread call from \"input\"; a workflow's call arrow is \"(ports) => \" and its spread call from \"input\" when it has no parameters, and otherwise \"(ports, input) => \" and that spread call",
   "tree": {
     "assumes": [],
     "operation": "callArrow",

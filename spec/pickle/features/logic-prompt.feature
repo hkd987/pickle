@@ -2,7 +2,8 @@ Feature: Logic prompts
   The model writes the body of each operation of a service and each function of a library. Pickle
   asks for a body in a prompt: instructions, and a task that shows the signature the template fixes,
   the types the body may use, the functions it may call, the rules it must satisfy with their
-  scenarios, and what the body must and must not do. When the last body failed the checks, the task
+  scenarios, and what the body must and must not do. A workflow's body is asynchronous, and reaches
+  the outside world only through the ports it is given. When the last body failed the checks, the task
   ends with what went wrong.
 
   Tasks are written as JSON: the operation or function, the shape, the types module as one text,
@@ -11,7 +12,7 @@ Feature: Logic prompts
   as they are.
 
   @id:helper-lines
-  Rule: A body's helper lines are none when it may call no function; otherwise they are "These functions are already imported by name, and are not in the types module: call each by its bare name, as ", the first function's name, "(...), never as T.", the first function's name again, "(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:"; then for each function, "- " and its signature, followed by, for each of its rules, four spaces, the rule's id, ": " and its text; and an empty line
+  Rule: A body's helper lines are none when it may call no function; otherwise they are a line of "These functions are already imported by name, and are not in the types module: call each by its bare name, as ", the first function's name, "(...), never as T.", the first function's name again, "(...). The body must call every one of them: an import it never calls fails the type check.", then, when any of them is a workflow, " A workflow among them is asynchronous: await it, and give it your own ports first, as await ", the name of the first workflow among them and "(ports, ...).", and then " Each satisfies its rules:"; then for each function, "- " and its signature, followed by, for each of its rules, four spaces, the rule's id, ": " and its text; and an empty line
 
     Scenario: no functions to call
       When the helper lines are written for these functions and their rules:
@@ -60,8 +61,25 @@ Feature: Logic prompts
         ]
         """
 
+    Scenario: a workflow among the functions
+      When the helper lines are written for these functions and their rules:
+        """
+        [{"fn":{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},"rules":[{"id":"count-lists","text":"Count gives the length of the list","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":12}}]},{"fn":{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},"rules":[{"id":"tick-reads","text":"A tick reads the clock","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":16}}]}]
+        """
+      Then the lines are:
+        """
+        [
+         "These functions are already imported by name, and are not in the types module: call each by its bare name, as count(...), never as T.count(...). The body must call every one of them: an import it never calls fails the type check. A workflow among them is asynchronous: await it, and give it your own ports first, as await tick(ports, ...). Each satisfies its rules:",
+         "- count(names: readonly string[]): number",
+         "    count-lists: Count gives the length of the list",
+         "- tick(ports: Pick<T.Ports, 'clock'>): Promise<number>",
+         "    tick-reads: A tick reads the clock",
+         ""
+        ]
+        """
+
   @id:logic-rule-lines
-  Rule: A body's rule lines are, for each of the task's rules and its tree, numbered from 1: the number, ". ", the rule's id, ": " and its text; a line for each of its assumptions, of three spaces, "Assumes: " and the assumption; three spaces, "Checked as: " and the tree as checked among the trees of the task's rules against the task's shape, restated against the task's shape; three spaces and "Examples, run by calling the function directly:" when the task is a function's, or three spaces and "Examples, run end to end through the service:" when it is an operation's; and the rule's scenario lines with a pad of five spaces
+  Rule: A body's rule lines are, for each of the task's rules and its tree, numbered from 1: the number, ". ", the rule's id, ": " and its text; a line for each of its assumptions, of three spaces, "Assumes: " and the assumption; three spaces, "Checked as: " and the tree as checked among the trees of the task's rules against the task's shape, restated against the task's shape; three spaces and "Examples, run by calling the function directly:" when the task is a function's that lists no ports, three spaces and "Examples, run by calling the workflow on fake ports:" when it is a workflow's, or three spaces and "Examples, run end to end through the service:" when it is an operation's; and the rule's scenario lines with a pad of five spaces
 
     Scenario: a function's two rules
       When the rule lines are written for this task:
@@ -194,6 +212,30 @@ Feature: Logic prompts
       Then the lines are:
         """
         []
+        """
+
+    Scenario: a workflow's rule
+      When the rule lines are written for this task:
+        """
+        {
+         "operation": {"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]},
+         "shape": {"entities":[],"machines":[],"operations":[],"functions":[{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},{"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]}],"types":[],"ports":[{"name":"files","methods":[{"name":"list","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"list","of":{"kind":"scalar","scalar":"text"}},"optional":false},{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"text"},"optional":true}]},{"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"scalar","scalar":"int"},"optional":false}]}]},
+         "types": "",
+         "rules": [{"rule":{"id":"index-counts","text":"The index counts the files in a folder","assumes":[],"level":"standard","scenarios":[{"name":"three files","line":6,"steps":[{"keyword":"Given","text":"the folder \"notes\" holds 3 files","line":7},{"keyword":"When","text":"the folder \"notes\" is indexed","line":8},{"keyword":"Then","text":"the count is 3","line":9}],"examples":[]}],"feature":"features/index.feature","location":{"file":"features/index.feature","line":4}},"tree":{"rule":"index-counts","operation":"index","assumes":[]}}],
+         "helpers": [{"fn":{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},"rules":[{"id":"count-lists","text":"Count gives the length of the list","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":12}}]},{"fn":{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},"rules":[{"id":"tick-reads","text":"A tick reads the clock","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":16}}]}]
+        }
+        """
+      Then the lines are:
+        """
+        [
+         "1. index-counts: The index counts the files in a folder",
+         "   Checked as: For any call to index, the rule's scenarios must pass.",
+         "   Examples, run by calling the workflow on fake ports:",
+         "     Scenario: three files",
+         "       Given the folder \"notes\" holds 3 files",
+         "       When the folder \"notes\" is indexed",
+         "       Then the count is 3"
+        ]
         """
 
   @id:logic-types-lines
@@ -434,7 +476,7 @@ Feature: Logic prompts
         """
 
   @id:logic-instructions
-  Rule: A logic prompt's instructions are always the same three sentences, shown below, joined by spaces
+  Rule: A logic prompt's instructions are, for an operation or a function that lists no ports, the same three sentences shown below, and for a workflow, the four sentences shown below for a workflow, each joined by spaces
 
     Scenario: for a function
       When the logic prompt is written for this task:
@@ -468,8 +510,24 @@ Feature: Logic prompts
         You write the body of one TypeScript function that implements business rules exactly. The function is pure: its result depends only on its input. Deterministic checks run every rule against your code: type checks, a lint, property tests over many inputs, and the scenarios. Answer with exactly one ```ts block that holds only the statements of the function body.
         """
 
+    Scenario: for a workflow
+      When the logic prompt is written for this task:
+        """
+        {
+         "operation": {"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]},
+         "shape": {"entities":[],"machines":[],"operations":[],"functions":[{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},{"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]}],"types":[],"ports":[{"name":"files","methods":[{"name":"list","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"list","of":{"kind":"scalar","scalar":"text"}},"optional":false},{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"text"},"optional":true}]},{"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"scalar","scalar":"int"},"optional":false}]}]},
+         "types": "",
+         "rules": [{"rule":{"id":"index-counts","text":"The index counts the files in a folder","assumes":[],"level":"standard","scenarios":[{"name":"three files","line":6,"steps":[{"keyword":"Given","text":"the folder \"notes\" holds 3 files","line":7},{"keyword":"When","text":"the folder \"notes\" is indexed","line":8},{"keyword":"Then","text":"the count is 3","line":9}],"examples":[]}],"feature":"features/index.feature","location":{"file":"features/index.feature","line":4}},"tree":{"rule":"index-counts","operation":"index","assumes":[]}}],
+         "helpers": [{"fn":{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},"rules":[{"id":"count-lists","text":"Count gives the length of the list","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":12}}]},{"fn":{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},"rules":[{"id":"tick-reads","text":"A tick reads the clock","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":16}}]}]
+        }
+        """
+      Then its instructions are:
+        """
+        You write the body of one asynchronous TypeScript function that implements business rules exactly. The function is a workflow: it reaches the outside world only by awaiting the methods of the ports it is given. Deterministic checks run every rule against your code: type checks, a lint, and the scenarios, on fake ports. Answer with exactly one ```ts block that holds only the statements of the function body.
+        """
+
   @id:logic-task
-  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export function ", the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the four requirements shown below that follow them; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its output type
+  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export async function " for a workflow, or else "export function ", then the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the four requirements shown below that follow them, which for a workflow are the four shown below for a workflow; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its output type
 
     Scenario: a function that may call another
       When the logic prompt is written for this task:
@@ -521,6 +579,73 @@ Feature: Logic prompts
         - Return a value of type string.
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
+        - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
+        """
+
+    Scenario: a workflow that may call a function and another workflow
+      When the logic prompt is written for this task:
+        """
+        {
+         "operation": {"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]},
+         "shape": {"entities":[],"machines":[],"operations":[],"functions":[{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},{"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":["count","tick"],"internal":false,"ports":["files","clock"]}],"types":[],"ports":[{"name":"files","methods":[{"name":"list","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"list","of":{"kind":"scalar","scalar":"text"}},"optional":false},{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"text"},"optional":true}]},{"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"scalar","scalar":"int"},"optional":false}]}]},
+         "types": "",
+         "rules": [{"rule":{"id":"index-counts","text":"The index counts the files in a folder","assumes":[],"level":"standard","scenarios":[{"name":"three files","line":6,"steps":[{"keyword":"Given","text":"the folder \"notes\" holds 3 files","line":7},{"keyword":"When","text":"the folder \"notes\" is indexed","line":8},{"keyword":"Then","text":"the count is 3","line":9}],"examples":[]}],"feature":"features/index.feature","location":{"file":"features/index.feature","line":4}},"tree":{"rule":"index-counts","operation":"index","assumes":[]}}],
+         "helpers": [{"fn":{"kind":"function","name":"count","params":[{"name":"names","type":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true},"rules":[{"id":"count-lists","text":"Count gives the length of the list","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":12}}]},{"fn":{"kind":"function","name":"tick","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":true,"ports":["clock"]},"rules":[{"id":"tick-reads","text":"A tick reads the clock","assumes":[],"level":"standard","scenarios":[],"feature":"features/index.feature","location":{"file":"features/index.feature","line":16}}]}]
+        }
+        """
+      Then its task is:
+        """
+        Write the body of:
+
+        ```ts
+        export async function index(ports: Pick<T.Ports, 'files' | 'clock'>, dir: string): Promise<number> {
+          // your statements
+        }
+        ```
+
+        The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:
+        ```ts
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        /** The port files: the code that imports the library provides it. */
+        export interface Files {
+          list(dir: string): Promise<readonly string[]>;
+          read(path: string): Promise<string | undefined>;
+        }
+
+        /** The port clock: the code that imports the library provides it. */
+        export interface Clock {
+          now(): Promise<number>;
+        }
+
+        /** Every port of the library: a workflow is given the ports it lists. */
+        export interface Ports {
+          readonly files: Files;
+          readonly clock: Clock;
+        }
+        ```
+
+        These functions are already imported by name, and are not in the types module: call each by its bare name, as count(...), never as T.count(...). The body must call every one of them: an import it never calls fails the type check. A workflow among them is asynchronous: await it, and give it your own ports first, as await tick(ports, ...). Each satisfies its rules:
+        - count(names: readonly string[]): number
+            count-lists: Count gives the length of the list
+        - tick(ports: Pick<T.Ports, 'clock'>): Promise<number>
+            tick-reads: A tick reads the clock
+
+        The rules the function must satisfy, every one:
+        1. index-counts: The index counts the files in a folder
+           Checked as: For any call to index, the rule's scenarios must pass.
+           Examples, run by calling the workflow on fake ports:
+             Scenario: three files
+               Given the folder "notes" holds 3 files
+               When the folder "notes" is indexed
+               Then the count is 3
+
+        Requirements:
+        - Money is a whole number of cents (50.00 is 5000). Money and int results must be whole numbers: round exactly as the rules say, with Math.floor, Math.ceil or Math.round.
+        - Return a value of type number.
+        - Handle every input the types allow and every answer the ports may give, and never throw.
+        - Reach the outside world only by awaiting the methods of your ports, as await ports.<port>.<method>(...). No imports, no other I/O, no Date, no Math.random, no console, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """

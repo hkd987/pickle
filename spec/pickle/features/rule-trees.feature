@@ -218,7 +218,7 @@ Feature: Rule trees
         | score       | "output"             | input.hitCount                   | \"output\"           |
 
   @id:tree-pattern
-  Rule: A rule tree's pattern is read only for a rule with a @pattern tag; for such a rule, the pattern must be a mapping whose kind is the rule's pattern, or it is a problem: "pattern.kind" in double quotes, then " must be ", the rule's pattern in double quotes, and ", the rule's @pattern tag."; for a rule with no @pattern tag, a tree's pattern is ignored
+  Rule: A rule tree's pattern is read only for a rule with a @pattern tag; for such a rule, the pattern must be a mapping whose kind is the rule's pattern, or it is a problem: "pattern.kind" in double quotes, then " must be ", the rule's pattern in double quotes, and ", the rule's @pattern tag."; but when its tree names a workflow, the pattern is not read and the problem is '"operation" names the workflow "', the workflow's name, '", which only scenarios check; a rule with a @pattern tag must be about a function that lists no ports.'; for a rule with no @pattern tag, a tree's pattern is ignored
 
     Scenario Outline: ignoring the pattern of a rule with no @pattern tag
       Given the rule "r" with no pattern
@@ -255,6 +255,40 @@ Feature: Rule trees
         | total       | {"operation": "score", "pattern": "total"}                    |
         | total       | {"operation": "score", "pattern": {"kind": "Total"}}          |
         | idempotent  | {"operation": "kebabCase", "pattern": {}}                     |
+
+    Scenario: refusing a pattern on a rule about a workflow
+      Given this shape:
+        """
+        {"entities": [], "machines": [], "operations": [], "types": [],
+         "functions": [{"kind": "function", "name": "sync", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files"]}],
+         "ports": [{"name": "files", "methods": [{"name": "list", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]}
+        """
+      And the rule "r" with the pattern total
+      When the model's rule tree is read:
+        """
+        {"operation": "sync", "pattern": {"kind": "total"}}
+        """
+      Then the rule tree is refused with:
+        """
+        ["\"operation\" names the workflow \"sync\", which only scenarios check; a rule with a @pattern tag must be about a function that lists no ports."]
+        """
+
+    Scenario: a rule with no pattern may be about a workflow
+      Given this shape:
+        """
+        {"entities": [], "machines": [], "operations": [], "types": [],
+         "functions": [{"kind": "function", "name": "sync", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files"]}],
+         "ports": [{"name": "files", "methods": [{"name": "list", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]}
+        """
+      And the rule "r" with no pattern
+      When the model's rule tree is read:
+        """
+        {"operation": "sync", "pattern": {"kind": "total"}}
+        """
+      Then the rule tree is:
+        """
+        {"rule": "r", "operation": "sync", "assumes": []}
+        """
 
   @id:tree-bounds
   Rule: A bounds pattern is on an output field, named "pattern.on", and has a min and a max, each a bound named "pattern.min" and "pattern.max"; it needs at least one of them, or it is the problem 'A bounds pattern needs "min", "max" or both.', and a bound that cannot be read counts as left out; the problems come in this order: the field's, the min's, the max's, then the missing bounds'; the pattern is read as its kind, its field, and the bounds it has

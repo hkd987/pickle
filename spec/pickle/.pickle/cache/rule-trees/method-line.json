@@ -1,0 +1,11 @@
+{
+  "key": "740ae10aaed7cec23bcb464d397bd2c63becfaaa2f6ea566fef854bf8b91e2f8",
+  "restated": "For any call to method line, the rule's scenarios must pass.",
+  "rule": "method-line",
+  "text": "A port method's line is \"- \", a backtick, the port's name, \".\", the method's name, \"(\", each parameter as its name, \": \" and its type in words against the library's shape, separated by \", \", \")\", a backtick and \" answers \", then its output's type in words against the library's shape and \".\" when it always answers, that and \", or nothing.\" when it may answer nothing, and \"nothing.\" when it has no output",
+  "tree": {
+    "assumes": [],
+    "operation": "methodLine",
+    "rule": "method-line"
+  }
+}

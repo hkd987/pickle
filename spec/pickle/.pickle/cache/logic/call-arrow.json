@@ -1,6 +1,6 @@
 {
-  "body": "if (fn.params.length === 0) {\n  return \"() => \" + fn.name + \"()\";\n}\nreturn \"(input) => \" + spreadCall(fn, \"input\");",
-  "key": "3b5d8283f80a2c5846db950bd0fab36f56d0896e967a9e682259779002e1b91c",
+  "body": "const spread = spreadCall(fn, 'input');\nconst hasPorts = fn.ports !== undefined;\nconst hasParams = fn.params.length > 0;\nif (hasPorts) {\n  return (hasParams ? '(ports, input) => ' : '(ports) => ') + spread;\n}\nreturn (hasParams ? '(input) => ' : '() => ') + spread;",
+  "key": "86b80faf509e4af24899704df5070938d43af76e00c63c0243c384ed9e065671",
   "operation": "callArrow",
   "rules": [
     "call-arrow"

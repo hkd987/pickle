@@ -93,7 +93,7 @@ Feature: Types in TypeScript
         | {"kind": "function", "name": "pick", "params": [{"name": "first", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "rest", "type": {"kind": "list", "of": {"kind": "named", "name": "Step"}}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": true} | [{"kind": "scalar", "scalar": "text"}, {"kind": "list", "of": {"kind": "named", "name": "Step"}}, {"kind": "scalar", "scalar": "text"}] |
 
   @id:uses-types-module
-  Rule: A function's file uses the types module when the types of the function's own signature need at least one name from the types module
+  Rule: A function's file uses the types module when the types of the function's own signature need at least one name from the types module, and a workflow's file always uses it, for the type of its ports
 
     Scenario Outline: telling whether a function's file uses the types module
       When it is found whether the file of this function uses the types module:
@@ -108,9 +108,10 @@ Feature: Types in TypeScript
         | {"kind": "function", "name": "none", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "bool"}}, "uses": [], "internal": false} | no |
         | {"kind": "function", "name": "total", "params": [{"name": "prices", "type": {"kind": "list", "of": {"kind": "scalar", "scalar": "money"}}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false} | yes |
         | {"kind": "function", "name": "light", "params": [], "output": {"kind": "machine", "machine": "Light"}, "uses": [], "internal": false} | yes |
+        | {"kind": "function", "name": "tick", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false, "ports": ["clock"]} | yes |
 
   @id:function-signature
-  Rule: A function's signature in TypeScript is its name, then, in parentheses, each parameter as its name, ": " and its type, joined by ", ", then ": " and its output's type; the types have the prefix "T." when the function's file uses the types module, and no prefix otherwise
+  Rule: A function's signature in TypeScript is its name, then, in parentheses, each parameter as its name, ": " and its type, joined by ", ", then ": " and its output's type; the types have the prefix "T." when the function's file uses the types module, and no prefix otherwise; a workflow's signature has, before its parameters, "ports: Pick<", the prefix, "Ports, ", each port it lists between single quotes, joined by " | ", and ">", and its output's type is "Promise<", that type and ">"
 
     Scenario Outline: writing a function's signature
       When the signature of this function is written:
@@ -125,6 +126,8 @@ Feature: Types in TypeScript
         | {"kind": "function", "name": "colours", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false} | colours(): readonly string[] |
         | {"kind": "function", "name": "decode", "params": [{"name": "value", "type": {"kind": "json"}}, {"name": "limit", "type": {"kind": "scalar", "scalar": "int"}}], "output": {"kind": "result", "value": {"kind": "list", "of": {"kind": "named", "name": "Step"}}, "error": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false} | decode(value: T.Json, limit: number): T.Result<readonly T.Step[], string> |
         | {"kind": "function", "name": "f", "params": [{"name": "a", "type": {"kind": "scalar", "scalar": "bool"}}, {"name": "b", "type": {"kind": "machine", "machine": "door"}}], "output": {"kind": "scalar", "scalar": "bool"}, "uses": [], "internal": true} | f(a: boolean, b: T.Door): boolean |
+        | {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files", "clock"]} | index(ports: Pick<T.Ports, 'files' \| 'clock'>, dir: string): Promise<number> |
+        | {"kind": "function", "name": "tick", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false, "ports": ["clock"]} | tick(ports: Pick<T.Ports, 'clock'>): Promise<readonly string[]> |
 
   @id:args-type
   Rule: A function's arguments type is "Readonly<Record<string, never>>" when it has no parameters; otherwise it is "{ ", then each parameter as "readonly ", its name, ": " and its type with no prefix, joined by "; ", then " }"
@@ -143,7 +146,7 @@ Feature: Types in TypeScript
         | {"kind": "function", "name": "decode", "params": [{"name": "value", "type": {"kind": "json"}}, {"name": "steps", "type": {"kind": "list", "of": {"kind": "list", "of": {"kind": "named", "name": "Step"}}}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false} | { readonly value: Json; readonly steps: readonly (readonly Step[])[] } |
 
   @id:spread-call
-  Rule: A function's spread call from an object is its name and, in parentheses, each parameter as the object, a dot and the parameter's name, joined by ", "
+  Rule: A function's spread call from an object is its name and, in parentheses, each parameter as the object, a dot and the parameter's name, joined by ", "; a workflow's spread call has "ports" before its parameters
 
     Scenario Outline: writing a function's spread call
       When the spread call of this function from "<object>" is written:
@@ -157,9 +160,11 @@ Feature: Types in TypeScript
         | input  | {"kind": "function", "name": "pick", "params": [{"name": "first", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "second", "type": {"kind": "scalar", "scalar": "int"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false} | pick(input.first, input.second) |
         | args   | {"kind": "function", "name": "kebabCase", "params": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false} | kebabCase(args.name) |
         | input  | {"kind": "function", "name": "colours", "params": [], "output": {"kind": "json"}, "uses": [], "internal": false} | colours() |
+        | input  | {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files", "clock"]} | index(ports, input.dir) |
+        | input  | {"kind": "function", "name": "tick", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false, "ports": ["clock"]} | tick(ports) |
 
   @id:call-arrow
-  Rule: A function's call arrow is "() => ", its name and "()" when it has no parameters; otherwise it is "(input) => " and the function's spread call from "input"
+  Rule: A function's call arrow is "() => ", its name and "()" when it has no parameters; otherwise it is "(input) => " and the function's spread call from "input"; a workflow's call arrow is "(ports) => " and its spread call from "input" when it has no parameters, and otherwise "(ports, input) => " and that spread call
 
     Scenario Outline: writing a function's call arrow
       When the call arrow of this function is written:
@@ -172,9 +177,11 @@ Feature: Types in TypeScript
         | function | arrow |
         | {"kind": "function", "name": "colours", "params": [], "output": {"kind": "json"}, "uses": [], "internal": false} | () => colours() |
         | {"kind": "function", "name": "pick", "params": [{"name": "first", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "second", "type": {"kind": "scalar", "scalar": "int"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false} | (input) => pick(input.first, input.second) |
+        | {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false, "ports": ["files", "clock"]} | (ports, input) => index(ports, input.dir) |
+        | {"kind": "function", "name": "tick", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false, "ports": ["clock"]} | (ports) => tick(ports) |
 
   @id:library-types
-  Rule: A library's types are the types of each function's own signature, the functions in the order the shape declares them, then the type of each of the fields of each declared type, in the order the shape declares the types
+  Rule: A library's types are the types of each function's own signature, the functions in the order the shape declares them, then the type of each of the fields of each declared type, in the order the shape declares the types, then, for each port in order, for each of its methods in order, the types of its parameters, in order, and its output when it has one
 
     Scenario: listing a library's types
       When the types of this library are listed:
@@ -207,8 +214,18 @@ Feature: Types in TypeScript
         []
         """
 
+    Scenario: a library's types include its ports' methods
+      When the types of this library are listed:
+        """
+        {"functions": [{"kind": "function", "name": "tick", "params": [], "output": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "uses": [], "internal": false, "ports": ["clock"]}], "ports": [{"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "money"}, "optional": false}, {"name": "wait", "params": [{"name": "ms", "type": {"kind": "scalar", "scalar": "int"}}, {"name": "why", "type": {"kind": "json"}}], "optional": false}]}, {"name": "files", "methods": [{"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "result", "value": {"kind": "scalar", "scalar": "text"}, "error": {"kind": "scalar", "scalar": "text"}}, "optional": true}]}]}
+        """
+      Then the types are:
+        """
+        [{"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, {"kind": "scalar", "scalar": "money"}, {"kind": "scalar", "scalar": "int"}, {"kind": "json"}, {"kind": "scalar", "scalar": "text"}, {"kind": "result", "value": {"kind": "scalar", "scalar": "text"}, "error": {"kind": "scalar", "scalar": "text"}}]
+        """
+
   @id:needs-types
-  Rule: A library needs a types module when it declares machines or types, or when its types need at least one name from the types module
+  Rule: A library needs a types module when it declares machines, types or ports, or when its types need at least one name from the types module
 
     Scenario Outline: telling whether a library needs a types module
       When it is found whether this library needs a types module:
@@ -223,5 +240,6 @@ Feature: Types in TypeScript
         | {} | no |
         | {"machines": [{"name": "Light", "states": ["off"], "initial": "off", "transitions": [], "requires": []}]} | yes |
         | {"types": [{"kind": "enum", "name": "Color", "values": ["red"]}]} | yes |
+        | {"ports": [{"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]} | yes |
         | {"functions": [{"kind": "function", "name": "total", "params": [], "output": {"kind": "scalar", "scalar": "money"}, "uses": [], "internal": false}]} | yes |
         | {"functions": [{"kind": "function", "name": "decode", "params": [{"name": "value", "type": {"kind": "json"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false}]} | yes |

@@ -57,7 +57,7 @@ Feature: App assembly
     And no bodies, step definitions or stored examples
 
   @id:check-files
-  Rule: An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree as checked among the app's rule trees against the shape, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each
+  Rule: An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables that is not a workflow, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree as checked among the app's rule trees against the shape, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each
 
     Scenario: the check files of an app with no stored examples
       When its check files are written
@@ -182,6 +182,38 @@ Feature: App assembly
         """
         []
         """
+
+    Scenario: a rule about a workflow has no check file, since its scenarios check it
+      Given this shape:
+        """
+        {"machines": [
+          {"name":"CartStatus","states":["open","paid"],"initial":"open","transitions":[{"from":"open","to":"paid"}],"requires":[]}
+         ],
+         "entities": [
+          {"name":"Cart","fields":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated"},
+          {"name":"LineItem","fields":[{"name":"qty","type":{"kind":"scalar","scalar":"int"}}],"access":"public"}
+         ],
+         "operations": [
+          {"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"access":"authenticated"}
+         ],
+         "functions": [
+          {"kind":"function","name":"kebabCase","params":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"text"},"uses":[],"internal":false},
+          {"kind":"function","name":"title","params":[{"name":"report","type":{"kind":"named","name":"Report"}}],"output":{"kind":"scalar","scalar":"text"},"uses":[],"internal":false,"ports":["files"]}
+         ],
+         "types": [
+          {"kind":"record","name":"Report","fields":[{"name":"title","type":{"kind":"scalar","scalar":"text"},"optional":false}]}
+         ],
+         "ports": [
+          {"name":"files","methods":[{"name":"read","params":[],"output":{"kind":"scalar","scalar":"text"},"optional":false}]}
+         ]}
+        """
+      When its check files are written
+      Then the files are, by path and origin:
+        | path                                         | origin   |
+        | test/checks/kebab-is-stable.check.ts         | template |
+        | test/checks/kebab-is-lower.check.ts          | template |
+        | test/checks/discount-never-negative.check.ts | template |
+        | test/checks/kebab-in-cart.check.ts           | template |
 
   @id:feature-files
   Rule: An app's feature files are, for each feature in order, its copy for Leadline at the feature path of its file, with its proved rules, written by a template; then, when there are step definitions for its file, the source of the first of them at the steps path of its file, written by the model; a feature's proved rules are, for each of its rules in order whose level is proved and whose rule tree names one of the shape's callables, the rule's line and the name its tree names; a rule's tree is the first rule tree with its id

@@ -1,8 +1,8 @@
 {
-  "key": "277e294679ecddb25bfa1e9f5e167b558b00707268320b0383be05411051037f",
+  "key": "4465b5b93af795ce5c0bd35d632e848367f869677e9844d418b3cdccb4b99f67",
   "restated": "For any call to function signature, the rule's scenarios must pass.",
   "rule": "function-signature",
-  "text": "A function's signature in TypeScript is its name, then, in parentheses, each parameter as its name, \": \" and its type, joined by \", \", then \": \" and its output's type; the types have the prefix \"T.\" when the function's file uses the types module, and no prefix otherwise",
+  "text": "A function's signature in TypeScript is its name, then, in parentheses, each parameter as its name, \": \" and its type, joined by \", \", then \": \" and its output's type; the types have the prefix \"T.\" when the function's file uses the types module, and no prefix otherwise; a workflow's signature has, before its parameters, \"ports: Pick<\", the prefix, \"Ports, \", each port it lists between single quotes, joined by \" | \", and \">\", and its output's type is \"Promise<\", that type and \">\"",
   "tree": {
     "assumes": [],
     "operation": "functionSignature",

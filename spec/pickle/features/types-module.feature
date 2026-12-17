@@ -353,8 +353,46 @@ Feature: The types module
         ]
         """
 
+  @id:port-lines
+  Rule: A port's lines are "/** The port ", its name, ": the code that imports the library provides it. */"; "export interface ", its name in PascalCase, " {"; for each method, two spaces, its name, "(", each parameter as its name, ": " and its type in TypeScript with no prefix, joined by ", ", "): Promise<", what it answers, and ">;", where what it answers is "void" when it has no output, its output's type in TypeScript with no prefix, and that followed by " | undefined" when it may answer nothing; "}"; and an empty line
+
+    Scenario: a port's lines
+      When the lines of this port are written:
+        """
+        {"name": "noteFiles", "methods": [{"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true}, {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "notes", "type": {"kind": "list", "of": {"kind": "named", "name": "Note"}}}], "optional": false}, {"name": "list", "params": [], "output": {"kind": "result", "value": {"kind": "list", "of": {"kind": "scalar", "scalar": "text"}}, "error": {"kind": "machine", "machine": "door"}}, "optional": false}, {"name": "size", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "money"}, "optional": true}]}
+        """
+      Then the lines are these, each followed by a line break:
+        """
+        /** The port noteFiles: the code that imports the library provides it. */
+        export interface NoteFiles {
+          read(path: string): Promise<Note | undefined>;
+          write(path: string, notes: readonly Note[]): Promise<void>;
+          list(): Promise<Result<readonly string[], Door>>;
+          size(path: string): Promise<Money | undefined>;
+        }
+
+        """
+
+  @id:ports-lines
+  Rule: The ports' lines are "/** Every port of the library: a workflow is given the ports it lists. */"; "export interface Ports {"; for each port, in order, "  readonly ", its name, ": ", its name in PascalCase and ";"; "}"; and an empty line
+
+    Scenario: the ports' lines
+      When the lines of these ports are written:
+        """
+        [{"name": "files", "methods": [{"name": "read", "params": [], "output": {"kind": "scalar", "scalar": "text"}, "optional": false}]}, {"name": "systemClock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]
+        """
+      Then the lines are these, each followed by a line break:
+        """
+        /** Every port of the library: a workflow is given the ports it lists. */
+        export interface Ports {
+          readonly files: Files;
+          readonly systemClock: SystemClock;
+        }
+
+        """
+
   @id:types-module
-  Rule: A types module is the header of a file generated from "the shape file"; then, for a service, which has entities or operations, or when the library's types need "Money" from the types module, the lines "/** An amount of money in whole cents: 10 dollars is 1000. */", "export type Money = number;" and an empty line; the JSON prelude when the library's types need "Json"; the result prelude when they need "Result"; the lines of each machine; the declarations, which are the lines of each declared type when they are written in place, and otherwise, for each declared type, "export * from './declared/", its name in kebab case and ".ts';"; then, when there are declarations and the last of them is not an empty line, an empty line; the type lines of each entity; and the type lines of each operation; all joined by line breaks, with the white space at the end replaced by one line break
+  Rule: A types module is the header of a file generated from "the shape file"; then, for a service, which has entities or operations, or when the library's types need "Money" from the types module, the lines "/** An amount of money in whole cents: 10 dollars is 1000. */", "export type Money = number;" and an empty line; the JSON prelude when the library's types need "Json"; the result prelude when they need "Result"; the lines of each machine; the declarations, which are the lines of each declared type when they are written in place, and otherwise, for each declared type, "export * from './declared/", its name in kebab case and ".ts';"; then, when there are declarations and the last of them is not an empty line, an empty line; the lines of each port, in order, and then the ports' lines, when the shape declares ports; the type lines of each entity; and the type lines of each operation; all joined by line breaks, with the white space at the end replaced by one line break
 
     Scenario: a types module with its declared types in place
       When the types module is written with its declared types in place
@@ -635,6 +673,68 @@ Feature: The types module
         export type Money = number;
 
         export * from './declared/size.ts';
+        """
+
+    Scenario: a library with ports, its declared types in place
+      Given this shape:
+        """
+        {"machines":[],"entities":[],"operations":[],"functions":[{"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":false,"ports":["files","clock"]}],"types":[{"kind":"record","name":"Note","fields":[{"name":"title","type":{"kind":"scalar","scalar":"text"},"optional":false}]}],"ports":[{"name":"files","methods":[{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"named","name":"Note"},"optional":true},{"name":"list","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"list","of":{"kind":"scalar","scalar":"text"}},"optional":false}]},{"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"scalar","scalar":"int"},"optional":false}]}]}
+        """
+      When the types module is written with its declared types in place
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        export type Note = {
+          readonly title: string;
+        };
+
+        /** The port files: the code that imports the library provides it. */
+        export interface Files {
+          read(path: string): Promise<Note | undefined>;
+          list(dir: string): Promise<readonly string[]>;
+        }
+
+        /** The port clock: the code that imports the library provides it. */
+        export interface Clock {
+          now(): Promise<number>;
+        }
+
+        /** Every port of the library: a workflow is given the ports it lists. */
+        export interface Ports {
+          readonly files: Files;
+          readonly clock: Clock;
+        }
+        """
+
+    Scenario: a library with ports, its declared types in their own files
+      Given this shape:
+        """
+        {"machines":[],"entities":[],"operations":[],"functions":[{"kind":"function","name":"index","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":false,"ports":["files","clock"]}],"types":[{"kind":"record","name":"Note","fields":[{"name":"title","type":{"kind":"scalar","scalar":"text"},"optional":false}]}],"ports":[{"name":"files","methods":[{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"named","name":"Note"},"optional":true},{"name":"list","params":[{"name":"dir","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"list","of":{"kind":"scalar","scalar":"text"}},"optional":false}]},{"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"scalar","scalar":"int"},"optional":false}]}]}
+        """
+      When the types module is written with its declared types in their own files
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        export * from './declared/note.ts';
+
+        /** The port files: the code that imports the library provides it. */
+        export interface Files {
+          read(path: string): Promise<Note | undefined>;
+          list(dir: string): Promise<readonly string[]>;
+        }
+
+        /** The port clock: the code that imports the library provides it. */
+        export interface Clock {
+          now(): Promise<number>;
+        }
+
+        /** Every port of the library: a workflow is given the ports it lists. */
+        export interface Ports {
+          readonly files: Files;
+          readonly clock: Clock;
+        }
         """
 
   @id:types-file

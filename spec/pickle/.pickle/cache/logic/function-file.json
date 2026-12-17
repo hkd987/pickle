@@ -1,6 +1,6 @@
 {
-  "body": "const lines: string[] = [];\nfor (const line of logicHeader('function', fn.name, rules)) {\n  lines.push(line);\n}\nlet importCount = 0;\nif (usesTypesModule(fn)) {\n  lines.push(\"import * as T from '../types/index.ts';\");\n  importCount += 1;\n}\nfor (const used of fn.uses) {\n  lines.push(\"import { \" + used + \" } from './\" + kebabCase(used) + \".ts';\");\n  importCount += 1;\n}\nif (importCount > 0) {\n  lines.push('');\n}\nlines.push('export function ' + functionSignature(fn) + ' {');\nfor (const line of bodyLines(body)) {\n  lines.push(line);\n}\nlines.push('}');\nlines.push('');\nreturn lines.join('\\n');",
-  "key": "68837e565d86549045ff76c43c38f4b8317f168eb140da7c431ec719590126f5",
+  "body": "const isWorkflow = fn.ports !== undefined && fn.ports.length > 0;\nconst header = logicHeader(isWorkflow ? 'workflow' : 'function', fn.name, rules);\nconst imports: string[] = [];\nif (usesTypesModule(fn)) {\n  imports.push(\"import * as T from '../types/index.ts';\");\n}\nfor (const used of fn.uses) {\n  imports.push(\"import { \" + used + \" } from './\" + kebabCase(used) + \".ts';\");\n}\nconst spacer: string[] = imports.length > 0 ? [''] : [];\nconst opener = (isWorkflow ? 'export async function ' : 'export function ') + functionSignature(fn) + ' {';\nconst lines: string[] = [\n  ...header,\n  ...imports,\n  ...spacer,\n  opener,\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
+  "key": "02d35a96c9b8c7651de3d6fef8c9ec760ac081a49a6352b38baebceb91b3fb82",
   "operation": "functionFile",
   "rules": [
     "function-file"

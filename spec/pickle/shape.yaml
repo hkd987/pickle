@@ -463,10 +463,14 @@ functions:
     input: { shape: Shape }
     output: text[]
     uses: [typeImports, libraryTypes, typeLine]
+  methodLine:
+    input: { port: text, method: PortMethod, shape: Shape }
+    output: text
+    uses: [typeWords]
   libraryContractMarkdown:
     input: { name: text, shape: Shape }
     output: text
-    uses: [typeWords, libraryTypeLines]
+    uses: [typeWords, libraryTypeLines, methodLine]
 
   # The generated app's own files (features/app-files.feature).
   schemaFile:
@@ -523,10 +527,18 @@ functions:
     input: { shape: Shape, operation: Operation }
     output: text[]
     uses: [entityParam, fieldsType, inputType, requestType, outputType, outputFields, tsType]
+  portLines:
+    input: { port: Port }
+    output: text[]
+    uses: [pascalCase, tsType]
+  portsLines:
+    input: { ports: 'Port[]' }
+    output: text[]
+    uses: [pascalCase]
   typesModule:
     input: { shape: Shape, inline: bool }
     output: text
-    uses: [header, typeImports, libraryTypes, jsonPrelude, resultPrelude, machineLines, declaredTypeLines, kebabCase, entityTypeLines, operationTypeLines]
+    uses: [header, typeImports, libraryTypes, jsonPrelude, resultPrelude, machineLines, declaredTypeLines, kebabCase, entityTypeLines, operationTypeLines, portLines, portsLines]
   typesFile:
     input: { shape: Shape }
     output: text
@@ -647,10 +659,14 @@ functions:
     input: { rule: SpecRule, tree: RuleTree, shape: Shape, fn: Fn, settings: CheckSettings, examples: 'json[]' }
     output: text
     uses: [typeImports, checkHeader, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, propertySpec, examplesText, callArrow]
+  workflowLines:
+    input: { shape: Shape }
+    output: text[]
+    uses: [argsType, tsType, quote, paramsSpec, valueSpec, callArrow]
   callsFile:
     input: { shape: Shape }
     output: text
-    uses: [header, typeImports, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, callArrow]
+    uses: [header, typeImports, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, callArrow, workflowLines]
 
   # A service's routes (features/route-parts.feature, entity-route-files.feature and
   # operation-route-files.feature).

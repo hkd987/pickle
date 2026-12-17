@@ -1,8 +1,8 @@
 {
-  "key": "9b449e0de8705dc36cc7130cf8fded75d0da930a32d6a356e4ca9a774798c805",
+  "key": "988867205c339f1698c16e1694e4e387cd76716f995ee8cbf1b20e1aab33aace",
   "restated": "For any call to logic prompt, the rule's scenarios must pass.",
   "rule": "logic-instructions",
-  "text": "A logic prompt's instructions are always the same three sentences, shown below, joined by spaces",
+  "text": "A logic prompt's instructions are, for an operation or a function that lists no ports, the same three sentences shown below, and for a workflow, the four sentences shown below for a workflow, each joined by spaces",
   "tree": {
     "assumes": [],
     "operation": "logicPrompt",

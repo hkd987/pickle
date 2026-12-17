@@ -1356,6 +1356,53 @@ bodies, plus the three new ones.
    no bound, or a field named "".
 3. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
 
+### 4b, parts 1b and 1c: writing and checking workflows
+
+Part 1a read workflows. These parts write them, and check them on fake ports.
+
+The hand-written half came first, since the code pickle writes depends on it:
+- The runtime's testing contract gained `PortSpec`, `PortMethodSpec` and `WorkflowCall`. The World
+  gained `run`, `answer` and `calls`.
+- `packages/testkit/src/ports.ts` fakes each declared port:
+  - Answers come in the order they were set, and the last one repeats. An answer set for exact
+    arguments comes first.
+  - A method that may answer nothing answers nothing until told.
+  - A mistake in the steps is a `BrokenFake`, never a failure of the code under test. That covers
+    an unknown port or method, an answer of the wrong type, an answer to a method that answers
+    nothing, and a call to a method that must answer when no answer was set.
+- `CodeChecker.lintWorkflow` applies the rules of `lintLogic`, but allows `async` and `await`. The
+  gates lint a workflow's file with it.
+
+The spec half:
+- `typescript-types.feature` and `types-module.feature`: each port becomes an interface, and
+  `Ports` gathers them. A workflow's signature takes `ports: Pick<T.Ports, ...>` first and returns
+  a `Promise`. Its file declares an `async function`, and a call to it passes `ports` on.
+- `check-files.feature`: a workflow gets no check file, and goes into the calls file's `workflows`.
+  The calls file also lists `ports`, so the harness can fake them.
+- `library-contract.feature` and `app-contracts.feature`: the contract in words tells the steps
+  how to run a workflow and set its ports' answers, and it lists each port method's line. A
+  feature's steps see only the ports of the functions they see.
+- `rule-trees.feature`: a `@pattern` rule cannot be about a workflow. A workflow's rules are
+  checked by their scenarios alone.
+- `logic-prompt.feature`: a workflow's prompt says what the function is, how to reach its ports and
+  how to call another workflow.
+- `steps-prompt.feature`: the dev build of part 1a needed seven step repairs. Each one came from
+  steps that imported a value from `@pickle/runtime`, or indexed a `JsonValue` before narrowing it.
+  The prompt now says that the runtime gives types only, and how to read a field of a JSON value.
+
+1. **Dev build.** Two builds: 73 model calls, for $4.69. One logic repair, for `checkFiles`.
+   Five step repairs, four of them the kinds the new prompt lines address. That build still ran
+   the old prompts: a prompt written by `src/self` takes effect only after the swap. Reading the
+   bodies found one gap in the spec. `methodLine` describes types in words, and needs the shape to
+   name a machine's states. It was given no shape, so its body made up an empty one. It now takes
+   the library's shape, and a scenario with a machine-typed answer covers it.
+2. **Differential.** Each of the 244 functions ran on 5,000 random inputs, in two modes:
+   - With every `ports` key taken out, only `stepsSurface` and `stepsPrompt` differ: they have the
+     new prompt lines.
+   - With ports kept, 29 functions differ. Each counterexample holds ports, apart from those two:
+     they are the functions that write workflows, contracts and prompts.
+3. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

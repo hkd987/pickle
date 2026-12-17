@@ -1,0 +1,11 @@
+{
+  "key": "e642b12a39c95bacf60a804ffce3e68931ae556b7f092f5460c5641217b432ef",
+  "restated": "For any call to workflow lines, the rule's scenarios must pass.",
+  "rule": "workflow-lines",
+  "text": "A library's workflow lines are none when its shape declares no ports; otherwise they are, for each function that lists ports, in order, \"const run_\", its name, \": WorkflowCall<\", its arguments' type, \", \", its output's type in TypeScript with no prefix, \", Ports> = {\", then \" name: \" and its name quoted, \" params: [\", its parameters' names quoted and separated by \", \", and \"]\", \" ports: [\", the ports it lists quoted and separated by \", \", and \"]\", \" input: \" and its parameters spec with no assumptions, padded by two spaces, \" output: \" and the spec of its output's type with no range, \" types: VALUE_TYPES\" when the shape declares types, and \" run: \" and its call arrow, each followed by \",\", then \"};\" and an empty line; then \"/** Every workflow of the library, as scenarios run them. */\"; \"export const workflows: readonly WorkflowCall[] = [\", \"run_\" and each such function's name, separated by \", \", and \"];\"; an empty line; \"/** Every port of the library, as scenarios fake them. */\"; \"export const ports: readonly PortSpec[] = [\"; for each port, in order, \" { name: \", its name quoted and \", methods: [\", then for each of its methods \" { name: \", its name quoted, \", params: [\", its parameters' names quoted and separated by \", \", \"]\", then \", output: \" and the spec of its output's type with no range when it has an output, then \", optional: \", true when it may answer nothing and false otherwise, and \" },\", then \" ] },\"; and \"];\"",
+  "tree": {
+    "assumes": [],
+    "operation": "workflowLines",
+    "rule": "workflow-lines"
+  }
+}

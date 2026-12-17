@@ -1,8 +1,8 @@
 {
-  "key": "21e36604b8af1d97c5df2cae7e992d7923ae8e28d06b2632126611ecfeb6fdd0",
+  "key": "5bb2978786e1f2437f8dfc467c39e3d6e2025fa439869705cd83049acca5dd2b",
   "restated": "For any call to spread call, the rule's scenarios must pass.",
   "rule": "spread-call",
-  "text": "A function's spread call from an object is its name and, in parentheses, each parameter as the object, a dot and the parameter's name, joined by \", \"",
+  "text": "A function's spread call from an object is its name and, in parentheses, each parameter as the object, a dot and the parameter's name, joined by \", \"; a workflow's spread call has \"ports\" before its parameters",
   "tree": {
     "assumes": [],
     "operation": "spreadCall",

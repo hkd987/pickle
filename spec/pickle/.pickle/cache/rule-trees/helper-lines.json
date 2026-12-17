@@ -1,8 +1,8 @@
 {
-  "key": "a8d92ee9826322df5166eef6054ab512d43a8faa77c7ae4873b3893c5235aedf",
+  "key": "5477cd2aaafd2468932e5d91e7997ee248c8f5365b31cede88e3d685728668be",
   "restated": "For any call to helper lines, the rule's scenarios must pass.",
   "rule": "helper-lines",
-  "text": "A body's helper lines are none when it may call no function; otherwise they are \"These functions are already imported by name, and are not in the types module: call each by its bare name, as \", the first function's name, \"(...), never as T.\", the first function's name again, \"(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:\"; then for each function, \"- \" and its signature, followed by, for each of its rules, four spaces, the rule's id, \": \" and its text; and an empty line",
+  "text": "A body's helper lines are none when it may call no function; otherwise they are a line of \"These functions are already imported by name, and are not in the types module: call each by its bare name, as \", the first function's name, \"(...), never as T.\", the first function's name again, \"(...). The body must call every one of them: an import it never calls fails the type check.\", then, when any of them is a workflow, \" A workflow among them is asynchronous: await it, and give it your own ports first, as await \", the name of the first workflow among them and \"(ports, ...).\", and then \" Each satisfies its rules:\"; then for each function, \"- \" and its signature, followed by, for each of its rules, four spaces, the rule's id, \": \" and its text; and an empty line",
   "tree": {
     "assumes": [],
     "operation": "helperLines",

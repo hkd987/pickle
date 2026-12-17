@@ -1,5 +1,5 @@
 {
-  "key": "8136e51f5bc699daa853776305ea56338ee9fdc03a61117a9efa2e201736e9d7",
+  "key": "115b4a59ac0048048bfd34350ec4ee1d9e777739b7752ffbab2d517d0fdc2c5d",
   "restated": "For any call to library type lines, the rule's scenarios must pass.",
   "rule": "library-type-lines",
   "text": "A library's type lines are none when the names the library's types need from the types module include neither \"Result\" nor \"Json\" and it declares no types; otherwise they are an empty line, \"## Types\" and an empty line, then the result line when those names include \"Result\", the json line when they include \"Json\", and the line of each declared type, in order; the result line is '- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.' and the json line is \"- \", a backtick, \"json\", a backtick, \" is any JSON value.\"",

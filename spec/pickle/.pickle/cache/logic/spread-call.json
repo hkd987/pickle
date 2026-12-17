@@ -1,6 +1,6 @@
 {
-  "body": "const args = fn.params.map((p) => from + \".\" + p.name).join(\", \");\nreturn fn.name + \"(\" + args + \")\";",
-  "key": "4a42faf61cbc00e7f3f0c1ab7bec67efde58c69e216cd7d9f47849fc89de4624",
+  "body": "const args: string[] = [];\nif (fn.ports !== undefined) {\n  args.push('ports');\n}\nfor (const p of fn.params) {\n  args.push(from + '.' + p.name);\n}\nreturn fn.name + '(' + args.join(', ') + ')';",
+  "key": "ea76b999e355034673ae96f1d0da24d9f68bb20068564766369c7f78d15c1699",
   "operation": "spreadCall",
   "rules": [
     "spread-call"

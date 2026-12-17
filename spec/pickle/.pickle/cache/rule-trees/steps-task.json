@@ -1,5 +1,5 @@
 {
-  "key": "d6ed9257b3e216793687fbb6970319de2009dad016fd2a28d3de6d5718816e15",
+  "key": "9529ca2aea50316ab1e50c140cf07f34396812839a0f190f34eb8cfb32eddbc3",
   "restated": "For any call to steps prompt, the rule's scenarios must pass.",
   "rule": "steps-task",
   "text": "A steps prompt's task is these lines, joined by line breaks: \"The feature file (\", the feature's file and \"):\"; three backticks and \"gherkin\"; the feature's source with the white space at both of its ends removed; three backticks; an empty line; the heading of the contract of the surface of the task's kind of app; the task's contract with the white space at both of its ends removed; an empty line; the line shown below that introduces the testing types; three backticks and \"ts\"; the task's testing types with the white space at both of its ends removed; three backticks; an empty line; the six lines shown below that open the form of the module; the surface's example lines; the four lines shown below that close the form, the last of them empty; \"Requirements:\"; the three requirements shown below that come first; the surface's requirement lines, as they are; the two requirements shown below that come last; and, when the task has a repair, the repair's lines for \"module\"",

@@ -1,8 +1,8 @@
 {
-  "key": "d23bc931ee9340e11ae93856c65f09245d4a8c814b1130b7c257db4d632d1317",
+  "key": "2829e23ed4b7c189a5bd42886ed5c71273e6c6b014fb6072cd74392a948fc39e",
   "restated": "For any call to needs types, the rule's scenarios must pass.",
   "rule": "needs-types",
-  "text": "A library needs a types module when it declares machines or types, or when its types need at least one name from the types module",
+  "text": "A library needs a types module when it declares machines, types or ports, or when its types need at least one name from the types module",
   "tree": {
     "assumes": [],
     "operation": "needsTypes",

@@ -1,6 +1,6 @@
 {
   "body": "return typesModule(shape, false);",
-  "key": "172df85ea5465136fd3fda77ef8e43751058c2bd4af736270d9615fa163e1451",
+  "key": "bdc3a6e8a596920318a189c1fd4a3e9a33af538028725601e783e772dc5c8a51",
   "operation": "typesFile",
   "rules": [
     "types-file"

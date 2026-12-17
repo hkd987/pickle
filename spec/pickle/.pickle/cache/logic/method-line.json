@@ -1,0 +1,8 @@
+{
+  "body": "const params = method.params\n  .map((p) => p.name + \": \" + typeWords(p.type, shape))\n  .join(\", \");\nconst head = \"- `\" + port + \".\" + method.name + \"(\" + params + \")` answers \";\nconst out = method.output;\nif (out === undefined) {\n  return head + \"nothing.\";\n}\nconst words = typeWords(out, shape);\nif (method.optional) {\n  return head + words + \", or nothing.\";\n}\nreturn head + words + \".\";",
+  "key": "b4be3c64ce8d1359e059826b5623207ab3353a75cc35b90efb4d324cca54fbf6",
+  "operation": "methodLine",
+  "rules": [
+    "method-line"
+  ]
+}

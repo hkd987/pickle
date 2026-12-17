@@ -168,7 +168,7 @@ Feature: App rules and contracts
         """
 
   @id:steps-contract
-  Rule: The contract one feature's step definitions see is, for a service, the app's contract in words; for a library, the contract in words of the app's shape with only the functions the feature sees, and only the declared types that those functions' parameter types and output types reach, as the reachable types give them; a feature sees every function when it has a scenario outside its rules or a rule with no rule tree, and otherwise the functions that the trees of its rules name, in the shape's order; a rule's tree is the first rule tree with its id
+  Rule: The contract one feature's step definitions see is, for a service, the app's contract in words; for a library, the contract in words of the app's shape with only the functions the feature sees, only the ports that those functions list, in the shape's order, and only the declared types that those functions' parameter types and output types, and those ports' parameter types and output types, reach, as the reachable types give them; a feature sees every function when it has a scenario outside its rules or a rule with no rule tree, and otherwise the functions that the trees of its rules name, in the shape's order; a rule's tree is the first rule tree with its id
 
     Scenario: a feature sees only the functions its rules are about, and the types they reach
       When the contract the steps of the feature "features/reports.feature" see in the library "names" is written
@@ -188,6 +188,54 @@ Feature: App rules and contracts
         ## Types
 
         - `Report` is an object {"title": text}.
+        """
+
+    Scenario: a feature about a workflow sees the ports it lists, and the types they reach
+      Given this shape:
+        """
+        {"machines": [], "entities": [], "operations": [],
+         "functions": [
+          {"kind":"function","name":"kebabCase","params":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"scalar","scalar":"text"},"uses":[],"internal":false,"ports":["clock"]},
+          {"kind":"function","name":"title","params":[{"name":"report","type":{"kind":"named","name":"Report"}}],"output":{"kind":"scalar","scalar":"text"},"uses":[],"internal":false,"ports":["files"]}
+         ],
+         "ports": [
+          {"name":"clock","methods":[{"name":"now","params":[],"output":{"kind":"named","name":"Stamp"},"optional":false}]},
+          {"name":"files","methods":[{"name":"read","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"named","name":"Report"},"optional":true},{"name":"save","params":[{"name":"path","type":{"kind":"scalar","scalar":"text"}},{"name":"page","type":{"kind":"named","name":"Page"}}],"optional":false}]}
+         ],
+         "types": [
+          {"kind":"record","name":"Report","fields":[{"name":"title","type":{"kind":"scalar","scalar":"text"},"optional":false}]},
+          {"kind":"record","name":"Stamp","fields":[{"name":"at","type":{"kind":"scalar","scalar":"int"},"optional":false}]},
+          {"kind":"record","name":"Page","fields":[{"name":"body","type":{"kind":"scalar","scalar":"text"},"optional":false}]}
+         ]}
+        """
+      When the contract the steps of the feature "features/reports.feature" see in the library "names" is written
+      Then the text is these lines, each followed by a line break:
+        """
+        # names: functions
+
+        Scenarios call the library's functions directly: `world.call('<function>', [<arguments in order>])` returns the result.
+        Arguments and results are plain values: text is a string, int is a whole number, money is a whole number of cents (10 dollars is 1000),
+        bool is true or false, a list is an array, and a machine value is the name of its state.
+        A call with the wrong number or types of arguments fails the scenario as a broken test.
+        A workflow calls the library's ports: `await world.run('<workflow>', [<arguments in order>])` runs it on fake ports and returns its result; `world.call` cannot run one.
+        `world.answer('<port>', '<method>', <answer>)` sets what a method answers: calls take the answers set in order, and the last one repeats.
+        `world.answer('<port>', '<method>', <answer>, [<arguments in order>])` answers only calls with exactly those arguments, ahead of the others.
+        A method that may answer nothing answers nothing until an answer is set, and null as its answer is nothing; a call to a method that must answer, with no answer set, or an answer of the wrong type, fails the scenario as a broken test.
+        `world.calls('<port>', '<method>')` returns the arguments of each call the workflows made to the method, in order, each as an array.
+
+        ## Functions
+
+        - `title(report: Report)` returns text. A workflow: it calls `files`.
+
+        ## Ports
+
+        - `files.read(path: text)` answers Report, or nothing.
+        - `files.save(path: text, page: Page)` answers nothing.
+
+        ## Types
+
+        - `Report` is an object {"title": text}.
+        - `Page` is an object {"body": text}.
         """
 
     Scenario: a function that reaches no declared type brings none

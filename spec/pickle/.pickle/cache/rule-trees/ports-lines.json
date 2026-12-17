@@ -1,0 +1,11 @@
+{
+  "key": "704233634b74081bbc9c05bbab075adba757bdd0ebe43f8d1a398aaf10daf321",
+  "restated": "For any call to ports lines, the rule's scenarios must pass.",
+  "rule": "ports-lines",
+  "text": "The ports' lines are \"/** Every port of the library: a workflow is given the ports it lists. */\"; \"export interface Ports {\"; for each port, in order, \" readonly \", its name, \": \", its name in PascalCase and \";\"; \"}\"; and an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "portsLines",
+    "rule": "ports-lines"
+  }
+}

@@ -34,9 +34,11 @@ Feature: Steps prompts
         """
         [
          "- Call the library's functions with world.call(name, [arguments in order]); it returns the result. Keep values between steps with world.remember and world.recall.",
+         "- When the library has workflows, run one with await world.run(name, [arguments in order]) after setting what its ports answer with world.answer, and check what it asked of them with world.calls.",
          "- Check outcomes with world.expectEqual. The library has no routes: never use world.request.",
          "- A text argument written as \"\" in a step is the empty string.",
-         "- Import nothing except `import type` from '@pickle/runtime'. No timers, no randomness, no global state."
+         "- Read a field of a JSON value with world.get(value, 'a.b'), world.number or world.text; index a JsonValue yourself only after narrowing it to an object or a list.",
+         "- Import nothing except `import type` from '@pickle/runtime': it gives types only, so write any helper you need, such as a guard that tells JSON objects from lists, in the module itself. No timers, no randomness, no global state."
         ]
         """
 
@@ -63,7 +65,8 @@ Feature: Steps prompts
          "- Amounts written in steps are dollars, and the service uses cents: convert with world.cents(args.number(0)).",
          "- Each scenario starts with an empty service. Create records through the routes, and keep their ids with world.remember and world.recall.",
          "- Check outcomes with world.expectStatus and world.expectEqual. Read stored state back through GET routes when a step is about what is stored.",
-         "- Import nothing except `import type` from '@pickle/runtime'. No fetch, no timers, no randomness, no global state."
+         "- Read a field of a JSON value with world.get(value, 'a.b'), world.number or world.text; index a JsonValue yourself only after narrowing it to an object or a list.",
+         "- Import nothing except `import type` from '@pickle/runtime': it gives types only, so write any helper you need, such as a guard that tells JSON objects from lists, in the module itself. No fetch, no timers, no randomness, no global state."
         ]
         """
 
@@ -158,9 +161,11 @@ Feature: Steps prompts
         - Expressions are Cucumber expressions: {int}, {float}, {string} (a quoted string) and {word}. Read arguments with args.int(i), args.number(i) and args.text(i), counting from 0.
         - Use the values a scenario gives as they are written, and compare with exactly the outcome it expects: never reshape an input, and never accept a second reading of an expected value. Table cells and Scenario Outline values arrive already unescaped.
         - Call the library's functions with world.call(name, [arguments in order]); it returns the result. Keep values between steps with world.remember and world.recall.
+        - When the library has workflows, run one with await world.run(name, [arguments in order]) after setting what its ports answer with world.answer, and check what it asked of them with world.calls.
         - Check outcomes with world.expectEqual. The library has no routes: never use world.request.
         - A text argument written as "" in a step is the empty string.
-        - Import nothing except `import type` from '@pickle/runtime'. No timers, no randomness, no global state.
+        - Read a field of a JSON value with world.get(value, 'a.b'), world.number or world.text; index a JsonValue yourself only after narrowing it to an object or a list.
+        - Import nothing except `import type` from '@pickle/runtime': it gives types only, so write any helper you need, such as a guard that tells JSON objects from lists, in the module itself. No timers, no randomness, no global state.
         - Read a JSON object's keys with brackets, value['key']: the type checker rejects value.key on an index signature such as JsonFields.
         - No `any`, no type assertions, no non-null assertions, no @ts- comments.
         """
@@ -213,7 +218,8 @@ Feature: Steps prompts
         - Amounts written in steps are dollars, and the service uses cents: convert with world.cents(args.number(0)).
         - Each scenario starts with an empty service. Create records through the routes, and keep their ids with world.remember and world.recall.
         - Check outcomes with world.expectStatus and world.expectEqual. Read stored state back through GET routes when a step is about what is stored.
-        - Import nothing except `import type` from '@pickle/runtime'. No fetch, no timers, no randomness, no global state.
+        - Read a field of a JSON value with world.get(value, 'a.b'), world.number or world.text; index a JsonValue yourself only after narrowing it to an object or a list.
+        - Import nothing except `import type` from '@pickle/runtime': it gives types only, so write any helper you need, such as a guard that tells JSON objects from lists, in the module itself. No fetch, no timers, no randomness, no global state.
         - Read a JSON object's keys with brackets, value['key']: the type checker rejects value.key on an index signature such as JsonFields.
         - No `any`, no type assertions, no non-null assertions, no @ts- comments.
 

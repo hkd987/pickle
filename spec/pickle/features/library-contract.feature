@@ -2,6 +2,8 @@ Feature: A library's functions in words
   A library's scenarios call its functions directly. The test generator reads what each function
   takes and returns, and how the values of the declared types look, written once as data and once
   in words. These rules say how each of those is written.
+  A workflow is a function that calls ports, which the code that imports the library provides; the
+  contract says which ports each workflow calls, and what each port's methods take and answer.
 
   Shapes are written as JSON, and a list a shape leaves out is empty. Unless a scenario says
   otherwise, the library has the machine Light; the functions total, paint and check, and helper,
@@ -123,7 +125,7 @@ Feature: A library's functions in words
         """
 
   @id:library-contract-data
-  Rule: A library's contract as data is an object with "library", the library's name, "money", "whole cents", "functions", each of its functions as an object with "name", its name, "params", each parameter as an object with "name", its name, and "type", its type in words, "output", its output's type in words, and "exported", which is true unless the function is internal, and then "types", the entry of each declared type, in order, only when the library declares any; the keys of every object are in the order given here
+  Rule: A library's contract as data is an object with "library", the library's name, "money", "whole cents", "functions", each of its functions as an object with "name", its name, "params", each parameter as an object with "name", its name, and "type", its type in words, "output", its output's type in words, "exported", which is true unless the function is internal, and then, only for a workflow, "ports", the ports it lists; then "ports", each declared port as an object with "name", its name, and "methods", each of its methods as an object with "name", its name, "params", its parameters written as a function's are, "output", its output's type in words, or null when it has no output, and "optional", whether it may answer nothing, only when the library declares any ports; and then "types", the entry of each declared type, in order, only when the library declares any; the keys of every object are in the order given here
 
     Scenario: a library's contract as data
       When the contract of the library "reports" is written as data
@@ -155,6 +157,40 @@ Feature: A library's functions in words
       Then the contract is, with the keys of every object in this order:
         """
         {"library":"math","money":"whole cents","functions":[{"name":"add","params":[{"name":"a","type":"int"},{"name":"b","type":"int"}],"output":"int","exported":true}]}
+        """
+
+    Scenario: a library with workflows and ports
+      Given this library:
+        """
+        {"machines": [], "entities": [], "operations": [],
+         "functions": [
+          {"kind": "function", "name": "title", "params": [{"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false},
+          {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "list", "of": {"kind": "named", "name": "Note"}}, "uses": ["title"], "internal": false, "ports": ["files", "clock"]},
+          {"kind": "function", "name": "save", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "bool"}, "uses": [], "internal": true, "ports": ["files"]}
+         ],
+         "ports": [
+          {"name": "files", "methods": [
+           {"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true},
+           {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "optional": false}
+          ]},
+          {"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}
+         ],
+         "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}]}
+        """
+      When the contract of the library "notes" is written as data
+      Then the contract is, with the keys of every object in this order:
+        """
+        {"library": "notes", "money": "whole cents",
+         "functions": [
+          {"name":"title","params":[{"name":"note","type":"Note"}],"output":"text","exported":true},
+          {"name":"index","params":[{"name":"dir","type":"text"}],"output":"list of Note","exported":true,"ports":["files","clock"]},
+          {"name":"save","params":[{"name":"path","type":"text"},{"name":"note","type":"Note"}],"output":"bool","exported":false,"ports":["files"]}
+         ],
+         "ports": [
+          {"name":"files","methods":[{"name":"read","params":[{"name":"path","type":"text"}],"output":"Note","optional":true},{"name":"write","params":[{"name":"path","type":"text"},{"name":"note","type":"Note"}],"output":null,"optional":false}]},
+          {"name":"clock","methods":[{"name":"now","params":[],"output":"int","optional":false}]}
+         ],
+         "types": [{"name":"Note","fields":[{"name":"title","type":"text","optional":false}]}]}
         """
 
   @id:library-type-lines
@@ -234,8 +270,58 @@ Feature: A library's functions in words
         ["","## Types","","- `Point` is an object {\"x\": int}."]
         """
 
+    Scenario: a port's methods can need result and json
+      Given this library:
+        """
+        {"machines":[],"entities":[],"operations":[],"functions":[{"kind":"function","name":"sync","params":[],"output":{"kind":"scalar","scalar":"int"},"uses":[],"internal":false,"ports":["store"]}],"ports":[{"name":"store","methods":[{"name":"get","params":[{"name":"key","type":{"kind":"scalar","scalar":"text"}}],"output":{"kind":"result","value":{"kind":"json"},"error":{"kind":"scalar","scalar":"text"}},"optional":false}]}],"types":[]}
+        """
+      When the type lines of the library are written
+      Then the lines are:
+        """
+        ["","## Types","","- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.","- `json` is any JSON value."]
+        """
+
+  @id:method-line
+  Rule: A port method's line is "- ", a backtick, the port's name, ".", the method's name, "(", each parameter as its name, ": " and its type in words against the library's shape, separated by ", ", ")", a backtick and " answers ", then its output's type in words against the library's shape and "." when it always answers, that and ", or nothing." when it may answer nothing, and "nothing." when it has no output
+
+    Background:
+      Given this library:
+        """
+        {"machines": [{"name": "Light", "states": ["off", "on"], "initial": "off", "transitions": [], "requires": []}], "entities": [], "operations": [],
+         "functions": [
+          {"kind": "function", "name": "title", "params": [{"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false},
+          {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "list", "of": {"kind": "named", "name": "Note"}}, "uses": ["title"], "internal": false, "ports": ["files", "clock"]},
+          {"kind": "function", "name": "save", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "bool"}, "uses": [], "internal": true, "ports": ["files"]}
+         ],
+         "ports": [
+          {"name": "files", "methods": [
+           {"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true},
+           {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "optional": false}
+          ]},
+          {"name": "clock", "methods": [
+           {"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false},
+           {"name": "lamp", "params": [{"name": "at", "type": {"kind": "scalar", "scalar": "int"}}], "output": {"kind": "machine", "machine": "Light"}, "optional": true}
+          ]}
+         ],
+         "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}]}
+        """
+
+    Scenario Outline: the line of a port method
+      When the line of the method "<method>" of the port "<port>" is written
+      Then the line is:
+        """
+        <line>
+        """
+
+      Examples:
+        | port  | method | line                                                       |
+        | files | read   | - `files.read(path: text)` answers Note, or nothing.       |
+        | files | write  | - `files.write(path: text, note: Note)` answers nothing.   |
+        | clock | now    | - `clock.now()` answers int.                               |
+        | clock | lamp   | - `clock.lamp(at: int)` answers one of off \| on, or nothing. |
+
   @id:library-contract-words
-  Rule: A library's contract in words is "# ", the library's name and ": functions", an empty line, the four lines of the preamble shown below, an empty line, "## Functions", an empty line, a line for each of its functions, in order, and then its type lines, each line followed by a line break; a function's line is "- ", a backtick, its name, "(", each parameter as its name, ": " and its type in words, separated by ", ", ")", a backtick, " returns ", its output's type in words and ".", and then, for an internal function, " Internal: the library does not export it, but scenarios may call it."
+  Rule: A library's contract in words is "# ", the library's name and ": functions", an empty line, the four lines of the preamble shown below, then, when the library declares ports, the five lines about workflows shown below, an empty line, "## Functions", an empty line, a line for each of its functions, in order, then, when it declares ports, an empty line, "## Ports", an empty line and the line of each method of each port, in order, and then its type lines, each line followed by a line break; a function's line is "- ", a backtick, its name, "(", each parameter as its name, ": " and its type in words, separated by ", ", ")", a backtick, " returns ", its output's type in words and ".", then, for a workflow, " A workflow: it calls ", each port it lists as a backtick, its name and a backtick, separated by ", ", and ".", and then, for an internal function, " Internal: the library does not export it, but scenarios may call it."
 
     Scenario: a library's contract in words
       When the contract of the library "reports" is written in words
@@ -276,4 +362,54 @@ Feature: A library's functions in words
       Then the text, written as a JSON string, is:
         """
         "# empty: functions\n\nScenarios call the library's functions directly: `world.call('<function>', [<arguments in order>])` returns the result.\nArguments and results are plain values: text is a string, int is a whole number, money is a whole number of cents (10 dollars is 1000),\nbool is true or false, a list is an array, and a machine value is the name of its state.\nA call with the wrong number or types of arguments fails the scenario as a broken test.\n\n## Functions\n\n"
+        """
+
+    Scenario: a library with workflows and ports
+      Given this library:
+        """
+        {"machines": [], "entities": [], "operations": [],
+         "functions": [
+          {"kind": "function", "name": "title", "params": [{"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": false},
+          {"kind": "function", "name": "index", "params": [{"name": "dir", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "list", "of": {"kind": "named", "name": "Note"}}, "uses": ["title"], "internal": false, "ports": ["files", "clock"]},
+          {"kind": "function", "name": "save", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "output": {"kind": "scalar", "scalar": "bool"}, "uses": [], "internal": true, "ports": ["files"]}
+         ],
+         "ports": [
+          {"name": "files", "methods": [
+           {"name": "read", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "named", "name": "Note"}, "optional": true},
+           {"name": "write", "params": [{"name": "path", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "note", "type": {"kind": "named", "name": "Note"}}], "optional": false}
+          ]},
+          {"name": "clock", "methods": [{"name": "now", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "optional": false}]}
+         ],
+         "types": [{"kind": "record", "name": "Note", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}]}
+        """
+      When the contract of the library "notes" is written in words
+      Then the text is these lines, each followed by a line break:
+        """
+        # notes: functions
+
+        Scenarios call the library's functions directly: `world.call('<function>', [<arguments in order>])` returns the result.
+        Arguments and results are plain values: text is a string, int is a whole number, money is a whole number of cents (10 dollars is 1000),
+        bool is true or false, a list is an array, and a machine value is the name of its state.
+        A call with the wrong number or types of arguments fails the scenario as a broken test.
+        A workflow calls the library's ports: `await world.run('<workflow>', [<arguments in order>])` runs it on fake ports and returns its result; `world.call` cannot run one.
+        `world.answer('<port>', '<method>', <answer>)` sets what a method answers: calls take the answers set in order, and the last one repeats.
+        `world.answer('<port>', '<method>', <answer>, [<arguments in order>])` answers only calls with exactly those arguments, ahead of the others.
+        A method that may answer nothing answers nothing until an answer is set, and null as its answer is nothing; a call to a method that must answer, with no answer set, or an answer of the wrong type, fails the scenario as a broken test.
+        `world.calls('<port>', '<method>')` returns the arguments of each call the workflows made to the method, in order, each as an array.
+
+        ## Functions
+
+        - `title(note: Note)` returns text.
+        - `index(dir: text)` returns list of Note. A workflow: it calls `files`, `clock`.
+        - `save(path: text, note: Note)` returns bool. A workflow: it calls `files`. Internal: the library does not export it, but scenarios may call it.
+
+        ## Ports
+
+        - `files.read(path: text)` answers Note, or nothing.
+        - `files.write(path: text, note: Note)` answers nothing.
+        - `clock.now()` answers int.
+
+        ## Types
+
+        - `Note` is an object {"title": text}.
         """
