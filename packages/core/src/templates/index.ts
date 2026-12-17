@@ -4,7 +4,7 @@ import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './check
 import { PATHS } from './common.ts';
 import { routeFiles } from './routes.ts';
 
-export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
+export { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 export { PATHS } from './common.ts';
 export { routeFiles } from './routes.ts';
 
