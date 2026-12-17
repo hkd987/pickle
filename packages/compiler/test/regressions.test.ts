@@ -78,4 +78,119 @@ describe('regressions', () => {
     expect(f.calls.filter((c) => c.purpose === 'logic').map((c) => c.unit)).toEqual(['isEven', 'isOdd', 'isEven', 'isOdd']);
     expect(report.units.filter((u) => u.kind === 'logic').map((u) => `${u.name} ${u.status}`)).toEqual(['isEven repaired', 'isOdd repaired']);
   });
+
+  // Found by the TLA+ model in spec/tla. A failing scenario went to the logic first and to the steps
+  // on its next failure, counting failures, not repairs. When the logic waited for a failing function
+  // it uses, it was never rewritten, yet the scenario's next failure went to the steps, telling the
+  // model "the logic was already corrected once". The right steps were rewritten, the wrong logic
+  // was not, and the build ran out of rounds.
+  test('a scenario goes to the steps only after its logic has gone back to the model', async () => {
+    const feature = {
+      file: 'features/prices.feature',
+      source: 'Feature: Prices\n',
+      name: 'Prices',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'A price adds its tax', line: 3, tags: [{ name: '@id:price-adds-tax', line: 2 }], description: '', scenarios: [{ name: 'a taxed price', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'a price of 100 is 110', line: 6 }] }] },
+        { name: 'A tax is a tenth', line: 8, tags: [{ name: '@id:tax-is-a-tenth', line: 7 }], description: '', scenarios: [{ name: 'a tax', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'the tax on 100 is 10', line: 11 }] }] },
+      ],
+      scenarios: [],
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'prices', kind: 'library', build: { repairRetries: 2 } })],
+      [`${ROOT}/shape.yaml`, JSON.stringify({ functions: { price: { input: { amount: 'int' }, output: 'int', uses: ['tax'] }, tax: { input: { amount: 'int' }, output: 'int' } } })],
+      [`${ROOT}/features/prices.feature`, feature.source],
+    ]);
+    const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
+    const property = (rule: string, fn: string, status: 'passed' | 'failed') =>
+      status === 'passed' ? { rule, operation: fn, status, runs: 100 } : { rule, operation: fn, status, runs: 1, counterexample: { amount: 100 }, message: `${fn} is wrong` };
+    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/prices.feature', scenario: name, line, status });
+    const program = {
+      replies: new Map([
+        ['rule-tree:price-adds-tax', [tree('price')]],
+        ['rule-tree:tax-is-a-tenth', [tree('tax')]],
+        ['logic:price', ['```ts\nreturn amount;\n```', '```ts\nreturn amount + tax(amount);\n```']],
+        ['logic:tax', ['```ts\nreturn 0;\n```', '```ts\nreturn amount / 10;\n```']],
+        ['steps:features/prices.feature', [STEPS_REPLY]],
+      ]),
+      diagnostics: [[]],
+      properties: [
+        [property('price-adds-tax', 'price', 'passed'), property('tax-is-a-tenth', 'tax', 'failed')],
+        [property('price-adds-tax', 'price', 'passed'), property('tax-is-a-tenth', 'tax', 'passed')],
+      ],
+      scenarios: [
+        [scenario('a taxed price', 5, 'failed'), scenario('a tax', 10, 'passed')],
+        [scenario('a taxed price', 5, 'failed'), scenario('a tax', 10, 'passed')],
+        [scenario('a taxed price', 5, 'passed'), scenario('a tax', 10, 'passed')],
+      ],
+    };
+    const f = fakes(files, program, [feature]);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(f.progress.filter((line) => line.startsWith('  wait:'))).toEqual(['  wait: logic for price until tax pass']);
+    expect(f.calls.filter((c) => c.purpose !== 'rule-tree').map((c) => `${c.purpose}:${c.unit}`)).toEqual([
+      'logic:price',
+      'logic:tax',
+      'steps:features/prices.feature',
+      'logic:tax',
+      'logic:price',
+    ]);
+    expect(f.calls.some((c) => c.prompt.user.includes('already corrected'))).toBe(false);
+    expect(report.ok).toBe(true);
+    expect(report.rounds).toBe(3);
+  });
+
+  // Found by the TLA+ model in spec/tla. A failing function waited for a failing function it uses
+  // unless that one reached it back through failing functions. In a cycle a -> b -> c -> a where only
+  // c was wrong and b's checks passed, a's property failed because a reaches c, so c waited for a;
+  // a went back to the model every round, never passed, and c was never rewritten.
+  test('a failing function never waits for one that can reach it back', async () => {
+    const feature = {
+      file: 'features/ring.feature',
+      source: 'Feature: Ring\n',
+      name: 'Ring',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'A counts down through b', line: 3, tags: [{ name: '@id:a-rule', line: 2 }], description: '', scenarios: [{ name: 'a of 3', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'a of 3 is 0', line: 6 }] }] },
+        { name: 'B counts down through c', line: 8, tags: [{ name: '@id:b-rule', line: 7 }], description: '', scenarios: [{ name: 'b of 0', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'b of 0 is 0', line: 11 }] }] },
+        { name: 'C counts down through a', line: 13, tags: [{ name: '@id:c-rule', line: 12 }], description: '', scenarios: [{ name: 'c of 3', line: 15, tags: [], steps: [{ keyword: 'Then ', text: 'c of 3 is 0', line: 16 }] }] },
+      ],
+      scenarios: [],
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'ring', kind: 'library', build: { repairRetries: 3 } })],
+      [`${ROOT}/shape.yaml`, JSON.stringify({ functions: { ringA: { input: { n: 'int' }, output: 'int', uses: ['ringB'] }, ringB: { input: { n: 'int' }, output: 'int', uses: ['ringC'] }, ringC: { input: { n: 'int' }, output: 'int', uses: ['ringA'] } } })],
+      [`${ROOT}/features/ring.feature`, feature.source],
+    ]);
+    const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
+    const property = (rule: string, fn: string, status: 'passed' | 'failed') =>
+      status === 'passed' ? { rule, operation: fn, status, runs: 100 } : { rule, operation: fn, status, runs: 1, counterexample: { n: 3 }, message: `${fn} is wrong` };
+    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/ring.feature', scenario: name, line, status });
+    const wrong = [property('a-rule', 'ringA', 'failed'), property('b-rule', 'ringB', 'passed'), property('c-rule', 'ringC', 'passed')];
+    const right = [property('a-rule', 'ringA', 'passed'), property('b-rule', 'ringB', 'passed'), property('c-rule', 'ringC', 'passed')];
+    const program = {
+      replies: new Map([
+        ['rule-tree:a-rule', [tree('ringA')]],
+        ['rule-tree:b-rule', [tree('ringB')]],
+        ['rule-tree:c-rule', [tree('ringC')]],
+        ['logic:ringA', ['```ts\nreturn n <= 0 ? 0 : ringB(n - 1);\n```']],
+        ['logic:ringB', ['```ts\nreturn n <= 0 ? 0 : ringC(n - 1);\n```']],
+        ['logic:ringC', ['```ts\nreturn n;\n```', '```ts\nreturn n <= 0 ? 0 : ringA(n - 1);\n```']],
+        ['steps:features/ring.feature', [STEPS_REPLY]],
+      ]),
+      diagnostics: [[]],
+      properties: [wrong, right],
+      scenarios: [
+        [scenario('a of 3', 5, 'passed'), scenario('b of 0', 10, 'passed'), scenario('c of 3', 15, 'failed')],
+        [scenario('a of 3', 5, 'passed'), scenario('b of 0', 10, 'passed'), scenario('c of 3', 15, 'passed')],
+      ],
+    };
+    const f = fakes(files, program, [feature]);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(f.progress.filter((line) => line.startsWith('  wait:'))).toEqual([]);
+    expect(f.calls.filter((c) => c.purpose === 'logic').map((c) => c.unit)).toEqual(['ringA', 'ringB', 'ringC', 'ringA', 'ringC']);
+    expect(report.ok).toBe(true);
+    expect(report.rounds).toBe(2);
+  });
 });

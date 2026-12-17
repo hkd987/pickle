@@ -2,7 +2,7 @@ import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioRe
 import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
-import type { Attribution, LibraryFiles } from './gates.ts';
+import type { Attribution, Blame, LibraryFiles } from './gates.ts';
 import { attribute, runGates, writeApp } from './gates.ts';
 import { joinPath, loadProject } from './project.ts';
 import type { BuildMode, LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
@@ -111,7 +111,10 @@ interface Loop {
   readonly rounds: number;
 }
 
-/** Generates, gates and repairs until everything passes or the repair budget is spent. */
+/**
+ * Generates, gates and repairs until everything passes or the repair budget is spent.
+ * spec/tla/BuildLoop.tla models this loop, `waitsFor` and gates.ts `attribute`: change it with them.
+ */
 async function gateLoop(
   session: Session,
   library: LibraryFiles,
@@ -121,7 +124,7 @@ async function gateLoop(
   examples: Map<string, readonly Json[]>,
 ): Promise<Loop> {
   const { config, shape, features } = session.project;
-  const blame = new Map<string, number>();
+  const blame: Blame = new Map();
   const api = testingApi(library);
   await session.ports.fs.removeOwned(session.layout.rejected);
   for (let round = 0; ; round += 1) {
@@ -156,6 +159,7 @@ async function gateLoop(
     }
     const failing = new Set(logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name));
     const uses = new Map(logic.map((u) => [u.callable.name, u.callable.kind === 'function' ? u.callable.uses : []]));
+    const sent = new Set<string>();
     for (const u of logic) {
       const waits = waitsFor(uses, failing, u.callable.name);
       if (u.failures.length > 0 && waits.length > 0) {
@@ -164,6 +168,12 @@ async function gateLoop(
         session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
         await keepRejected(session, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
         await writeLogic(session, u, trees, u.failures);
+        sent.add(u.callable.name);
+      }
+    }
+    for (const b of last.blamed) {
+      if (b.party === 'steps' || sent.has(b.unit)) {
+        blame.set(b.key, b.party);
       }
     }
     for (const u of steps) {
@@ -178,14 +188,15 @@ async function gateLoop(
 
 /**
  * The functions a failing function waits for: those it uses that also failed this round, less any
- * that reach it back through failing functions. Those share a cycle with it and go back to the
- * model with it; a cycle that waited on itself would spend every round until the budget ran out.
+ * that can reach it back. Those share a cycle with it, so their failure may be its own, and they go
+ * back to the model with it. A cycle that waited on itself would spend every round until the budget
+ * ran out, even when the function closing it passed its checks this round (spec/tla found this).
  */
 function waitsFor(uses: ReadonlyMap<string, readonly string[]>, failing: ReadonlySet<string>, name: string): string[] {
-  return (uses.get(name) ?? []).filter((used) => failing.has(used) && !reachesThroughFailing(uses, failing, used, name));
+  return (uses.get(name) ?? []).filter((used) => failing.has(used) && !reaches(uses, used, name));
 }
 
-function reachesThroughFailing(uses: ReadonlyMap<string, readonly string[]>, failing: ReadonlySet<string>, from: string, to: string): boolean {
+function reaches(uses: ReadonlyMap<string, readonly string[]>, from: string, to: string): boolean {
   const seen = new Set<string>();
   const next = [from];
   for (let at = next.pop(); at !== undefined; at = next.pop()) {
@@ -194,7 +205,7 @@ function reachesThroughFailing(uses: ReadonlyMap<string, readonly string[]>, fai
     }
     if (!seen.has(at)) {
       seen.add(at);
-      next.push(...(uses.get(at) ?? []).filter((used) => failing.has(used)));
+      next.push(...(uses.get(at) ?? []));
     }
   }
   return false;

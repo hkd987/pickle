@@ -25,6 +25,12 @@ jobs:
           node-version: 22
       - run: corepack enable
 
+      # TLC, the TLA+ model checker, runs on Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
@@ -36,7 +42,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       # Lint, typecheck and tests of every package (the e2e exit gates included), then the
-      # architecture check, root typecheck and lint, and unslop. No model is called anywhere.
+      # architecture, vinegar and TLA+ checks, root typecheck and lint, and unslop. No model is called
+      # anywhere.
       - name: Check
         run: bun run check
         env:

@@ -1,7 +1,10 @@
 // Fetches the pinned source dependencies into .deps/ (gitignored). Run before `bun install`, which
-// links @leadline/core from .deps/leadline. Idempotent: a checkout already at the pinned commit is kept.
+// links @leadline/core from .deps/leadline. Idempotent: a checkout already at the pinned commit is kept,
+// and so is a file whose checksum matches.
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 interface Dep {
   readonly name: string;
@@ -18,6 +21,22 @@ export const DEPS: readonly Dep[] = [
     url: 'https://github.com/hkd987/leadline.git',
     commit: 'a361dcb977418168fc2698b23a37b4a256b08597',
     install: ['pnpm', 'install', '--frozen-lockfile', '--prefer-offline'],
+  },
+];
+
+interface FileDep {
+  /** Where the file goes, under .deps/. */
+  readonly path: string;
+  readonly url: string;
+  readonly sha256: string;
+}
+
+/** The TLA+ tools, for the model check of the build loop in spec/tla. Pinned; bump deliberately. */
+export const FILES: readonly FileDep[] = [
+  {
+    path: 'tla/tla2tools.jar',
+    url: 'https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar',
+    sha256: '936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88',
   },
 ];
 
@@ -52,6 +71,33 @@ function fetchDep(dep: Dep): void {
   console.log(`${dep.name}: fetched ${dep.commit.slice(0, 12)}`);
 }
 
+function sha256(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+async function fetchFile(dep: FileDep): Promise<void> {
+  const path = join(root, '.deps', dep.path);
+  if (existsSync(path) && sha256(await readFile(path)) === dep.sha256) {
+    console.log(`${dep.path}: at ${dep.sha256.slice(0, 12)}`);
+    return;
+  }
+  const response = await fetch(dep.url);
+  if (!response.ok) {
+    throw new Error(`${dep.url}: ${String(response.status)} ${response.statusText}`);
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const got = sha256(bytes);
+  if (got !== dep.sha256) {
+    throw new Error(`${dep.url}: checksum ${got}, expected ${dep.sha256}`);
+  }
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, bytes);
+  console.log(`${dep.path}: fetched ${dep.sha256.slice(0, 12)}`);
+}
+
 for (const dep of DEPS) {
   fetchDep(dep);
+}
+for (const file of FILES) {
+  await fetchFile(file);
 }

@@ -19,7 +19,7 @@ commit build the same app byte for byte.
 ## Quick start
 
 ```sh
-bun tools/fetch-deps.ts        # pinned source dependencies (Leadline) into .deps/
+bun tools/fetch-deps.ts        # pinned dependencies (Leadline, the TLA+ tools) into .deps/
 bun install
 bun run pickle build --release --dir examples/hello   # rebuild hello from its cache, no model
 bun examples/hello/.pickle/build/app/src/main.ts serve --port 8080
@@ -139,6 +139,9 @@ source of truth for which module may import what:
 - the architecture check;
 - the vinegar check (`tools/check-vinegar.ts`), and `claude plugin validate --strict` when the
   `claude` command is installed;
+- the TLA+ model check of the build loop (`tools/check-tla.ts`, when Java is installed): TLC checks
+  `spec/tla` against its properties, as [docs/build-loop-model.md](docs/build-loop-model.md)
+  describes;
 - the root typecheck and lint;
 - `unslop check`.
 

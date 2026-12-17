@@ -65,6 +65,17 @@ export interface Attribution {
   /** Failures in template output: a compiler bug, never sent to the model. */
   readonly internal: readonly string[];
   readonly counterexamples: ReadonlyMap<string, Json>;
+  /** Each scenario that ran and failed: its key, and the unit its failure went to. */
+  readonly blamed: readonly Blamed[];
+}
+
+/** The party that last went back to the model for a failing scenario, by scenario key. */
+export type Blame = Map<string, 'logic' | 'steps'>;
+
+export interface Blamed {
+  readonly key: string;
+  readonly party: 'logic' | 'steps';
+  readonly unit: string;
 }
 
 function push(map: Map<string, string[]>, key: string, message: string): void {
@@ -74,8 +85,10 @@ function push(map: Map<string, string[]>, key: string, message: string): void {
 /**
  * Decides which unit each failure belongs to. Type and lint findings belong to the file they are in;
  * a property failure belongs to the operation's or function's logic; a scenario that cannot run belongs to its
- * steps. A scenario that runs and fails could be either: the logic is repaired first, and on the
- * next failure of the same scenario the steps are (`blame` counts failures per scenario).
+ * steps. A scenario that runs and fails could be either: it goes to the logic, unless the logic was
+ * the last to go back to the model for it, and then to the steps. `blame` records only what went
+ * back: a logic that waits for a function it uses has not been corrected, so the scenario's next
+ * failure goes to it again.
  */
 export function attribute(
   session: Session,
@@ -83,12 +96,13 @@ export function attribute(
   logic: readonly LogicUnit[],
   steps: readonly StepsUnit[],
   trees: ReadonlyMap<string, RuleTree>,
-  blame: Map<string, number>,
+  blame: Blame,
 ): Attribution {
   const logicFailures = new Map<string, string[]>();
   const stepsFailures = new Map<string, string[]>();
   const internal: string[] = [...run.harness];
   const counterexamples = new Map<string, Json>();
+  const blamed: Blamed[] = [];
   const logicByFile = new Map(logic.map((u) => [filePath({ kind: 'logic', name: u.callable.name }), u.callable.name]));
   const stepsByFile = new Map(steps.map((u) => [filePath({ kind: 'steps', feature: u.feature.file }), u.feature.file]));
   for (const d of run.diagnostics) {
@@ -132,13 +146,13 @@ export function attribute(
       continue;
     }
     const key = `${featureSlug(featureFile)}:${s.line}`;
-    const count = (blame.get(key) ?? 0) + 1;
-    blame.set(key, count);
-    if (count % 2 === 1) {
-      push(logicFailures, operation, `${message} (rule ${rule?.id ?? ''}: ${rule?.text ?? ''})`);
-    } else {
+    if (blame.get(key) === 'logic') {
+      blamed.push({ key, party: 'steps', unit: featureFile });
       push(stepsFailures, featureFile, `${message} The service's logic was already corrected once for this scenario, so check that the steps follow the feature and the public surface exactly.`);
+    } else {
+      blamed.push({ key, party: 'logic', unit: operation });
+      push(logicFailures, operation, `${message} (rule ${rule?.id ?? ''}: ${rule?.text ?? ''})`);
     }
   }
-  return { logic: logicFailures, steps: stepsFailures, internal, counterexamples };
+  return { logic: logicFailures, steps: stepsFailures, internal, counterexamples, blamed };
 }
