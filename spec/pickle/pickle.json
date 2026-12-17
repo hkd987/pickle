@@ -4,5 +4,6 @@
   "kind": "library",
   "features": ["features/**/*.feature"],
   "shape": "shape.yaml",
+  "subjectWords": ["json", "typescript", "javascript"],
   "build": { "propertyRuns": 300 }
 }

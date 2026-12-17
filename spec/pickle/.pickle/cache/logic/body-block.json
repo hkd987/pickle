@@ -1,0 +1,8 @@
+{
+  "body": "const found = codeBlock(reply, ['ts', 'typescript']);\nif (!found.ok) {\n  return found;\n}\nconst code = found.value.trim();\nconst escaped = functionName.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst header = new RegExp(\n  '^(?:export\\\\s+)?function\\\\s+' + escaped + '\\\\s*\\\\([\\\\s\\\\S]*?\\\\)\\\\s*:\\\\s*[^{=;]+\\\\{'\n);\nconst m = header.exec(code);\nif (m === null) {\n  if (code === '') {\n    return T.err('The ts block is empty.');\n  }\n  return T.ok(code);\n}\nconst rest = code.slice(m[0].length).trimEnd();\nif (!rest.endsWith('}')) {\n  return T.err('The function in the ts block has no closing brace.');\n}\nreturn T.ok(rest.slice(0, rest.length - 1).trim());",
+  "key": "e40d8885fb3bce31aab4b41633ea22f277d23096f16d75cb7b1ee7cc8cf4f506",
+  "operation": "bodyBlock",
+  "rules": [
+    "function-body"
+  ]
+}

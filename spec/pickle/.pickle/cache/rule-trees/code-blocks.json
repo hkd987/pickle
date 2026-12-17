@@ -1,0 +1,11 @@
+{
+  "key": "cd4335be89b13504708b2e4d0603821234db2d67fa0298ecbccd7bd6d958e2a5",
+  "restated": "For any call to code block, the rule's scenarios must pass.",
+  "rule": "code-blocks",
+  "text": "A code block starts with three backticks, then a language of letters only, which may be empty, then optional spaces or tabs and a line break; its code is everything after that line break up to the first line break that is followed by optional spaces or tabs and three backticks; a carriage return just before either of those two line breaks is part of neither; blocks are found from left to right, each one starting at the earliest place where a whole block fits, and they never overlap",
+  "tree": {
+    "assumes": [],
+    "operation": "codeBlock",
+    "rule": "code-blocks"
+  }
+}

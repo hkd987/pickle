@@ -1,7 +1,7 @@
 import type { Fn, Problem, RecordField, Shape, TypeDecl, ValueType } from './model.ts';
-import type { Json } from './json.ts';
-import { isJsonArray, isObject, isStringArray } from './json.ts';
-import { isCamelName, isPascalName } from './self/index.ts';
+import type { Json } from './self/index.ts';
+import { isCamelName, isJsonArray, isObject, isPascalName } from './self/index.ts';
+import { isStringArray } from './lists.ts';
 import type { TypeScope } from './shape-types.ts';
 import { checkName, entries, problem, readValueType } from './shape-types.ts';
 

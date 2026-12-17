@@ -1,0 +1,11 @@
+{
+  "key": "dfd2da0afb6ff2e08c264009ef8ebff57e98c6ddcd5c6fba4b933eff4315ede2",
+  "restated": "For any call to canonical json, the rule's scenarios must pass.",
+  "rule": "canonical-json",
+  "text": "Canonical JSON writes a value with no whitespace between its parts and with the keys of every object in order of their UTF-16 code units; strings, keys and numbers are written as JSON.stringify writes them",
+  "tree": {
+    "assumes": [],
+    "operation": "canonicalJson",
+    "rule": "canonical-json"
+  }
+}

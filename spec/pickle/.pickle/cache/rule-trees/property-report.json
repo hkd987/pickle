@@ -1,0 +1,11 @@
+{
+  "key": "ebac54151dc838cadd35de581cb9f08d797df39a636461561bbf2c9303ec8a44",
+  "restated": "For any call to decode property results, the rule's scenarios must pass.",
+  "rule": "property-report",
+  "text": "A property report is a list of property results, each an object; a report that is not a list is refused because \"The property report must be a list.\", and an item that is not an object because \"Each property result must be an object.\"; items are checked in order, and the first item with a problem decides the reason",
+  "tree": {
+    "assumes": [],
+    "operation": "decodePropertyResults",
+    "rule": "property-report"
+  }
+}

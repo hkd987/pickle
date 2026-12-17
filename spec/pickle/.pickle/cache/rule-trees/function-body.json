@@ -1,0 +1,11 @@
+{
+  "key": "b2928b398bca54291a37495ce226b4592015880686bafc67304e4e13a6017cd4",
+  "restated": "For any call to body block, the rule's scenarios must pass.",
+  "rule": "function-body",
+  "text": "The body of a function is the code of the reply's one ts or typescript block with whitespace removed from both ends, minus the function's header and closing brace when the code starts with the header; the header is an optional export keyword and whitespace, then the function keyword, whitespace and the function's name exactly as given, then optional whitespace, an opening parenthesis, the fewest characters that let the rest of the header follow, a closing parenthesis, optional whitespace, a colon, optional whitespace, a return type of one or more characters none of which is {, = or ;, optional whitespace and an opening brace; after the header, the code with whitespace removed from its end must end with a closing brace, or the reply is refused because \"The function in the ts block has no closing brace.\"; the body is what lies between, with whitespace removed from both ends; code without the header is the body as it is, and when that code is empty the reply is refused because \"The ts block is empty.\"; a reply without exactly one ts or typescript block is refused as a reply without its one code block is; whitespace is what JavaScript's trim removes",
+  "tree": {
+    "assumes": [],
+    "operation": "bodyBlock",
+    "rule": "function-body"
+  }
+}

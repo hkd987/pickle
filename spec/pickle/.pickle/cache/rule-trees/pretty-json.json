@@ -1,0 +1,11 @@
+{
+  "key": "2fdc53d2a2adde86307e84e85b190daf894a36503b3d6c94aafb1f083ea1124f",
+  "restated": "For any call to pretty json, the rule's scenarios must pass.",
+  "rule": "pretty-json",
+  "text": "Pretty JSON writes each item of a list that is not empty, and each key of an object that is not empty, on a line of its own, indented two spaces more than the line the list or object starts on, with a comma after every item but the last; a key is followed by a colon and a space; an empty list is written [] and an empty object {}; keys are in the order canonical JSON uses; strings, keys and numbers are written as JSON.stringify writes them; and the text ends with a line break",
+  "tree": {
+    "assumes": [],
+    "operation": "prettyJson",
+    "rule": "pretty-json"
+  }
+}

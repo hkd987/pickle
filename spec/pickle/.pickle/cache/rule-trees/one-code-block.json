@@ -1,0 +1,11 @@
+{
+  "key": "a5daaf11a032cc32e076ece24963f32461e58897d8ea0326a456553c73d32b52",
+  "restated": "For any call to code block, the rule's scenarios must pass.",
+  "rule": "one-code-block",
+  "text": "The code of a reply in some languages is the code of its one block whose language is one of them, ignoring letter case; a reply with no such block is refused because \"The reply has no ```<language> code block.\", and a reply with more than one because \"The reply has <n> ```<language> code blocks; send exactly one.\", where <language> is the first language asked for, or nothing when none was, and <n> is the number of such blocks",
+  "tree": {
+    "assumes": [],
+    "operation": "codeBlock",
+    "rule": "one-code-block"
+  }
+}

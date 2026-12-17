@@ -77,6 +77,7 @@ describe('config', () => {
       shape: 'model.yaml',
       profile: { source: 'path:profiles/acme' },
       settings: { region: 'eu' },
+      subjectWords: ['json', 'status code'],
       build: { repairRetries: 1, model: 'a', testModel: 'b', propertyRuns: 50, targets: ['bun-linux-arm64'] },
     });
     expect(result).toEqual({
@@ -89,6 +90,7 @@ describe('config', () => {
         shape: 'model.yaml',
         profile: { kind: 'path', path: 'profiles/acme' },
         settings: { region: 'eu' },
+        subjectWords: ['json', 'status code'],
         build: { repairRetries: 1, model: 'a', testModel: 'b', propertyRuns: 50, targets: ['bun-linux-arm64'] },
       },
     });
@@ -102,12 +104,13 @@ describe('config', () => {
       extra: true,
       profile: { source: 'npm:acme', other: 1 },
       settings: { a: 1 },
+      subjectWords: ['money'],
       build: { repairRetries: 99, model: '', targets: ['amiga'], unknown: 1 },
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       const text = result.error.join('\n');
-      for (const part of ['extra: unknown key', 'schemaVersion', 'name:', 'features:', 'shape:', 'npm: and git:', 'profile.other', 'settings.a', 'build.repairRetries', 'build.model', 'build.targets', 'build.unknown']) {
+      for (const part of ['extra: unknown key', 'schemaVersion', 'name:', 'features:', 'shape:', 'npm: and git:', 'profile.other', 'settings.a', 'subjectWords:', 'build.repairRetries', 'build.model', 'build.targets', 'build.unknown']) {
         expect(text).toContain(part);
       }
     }
@@ -118,6 +121,10 @@ describe('config', () => {
     }
     expect(decodeConfig({ schemaVersion: 1, name: 'a', build: 'fast' }).ok).toBe(false);
     expect(decodeConfig({ schemaVersion: 1, name: 'a', settings: [] }).ok).toBe(false);
+    // Subject words must be technology words, in lower case as the list has them.
+    for (const subjectWords of ['json', ['JSON'], [1]]) {
+      expect(decodeConfig({ schemaVersion: 1, name: 'a', subjectWords }).ok).toBe(false);
+    }
     expect(decodeConfig([]).ok).toBe(false);
   });
 });

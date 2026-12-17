@@ -1,0 +1,8 @@
+{
+  "body": "if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {\n  return JSON.stringify(value);\n}\nif (value === null) {\n  return 'null';\n}\nif (T.isJsonArray(value)) {\n  return '[' + value.map((item) => canonicalJson(item)).join(',') + ']';\n}\nif (T.isObject(value)) {\n  const keys = Object.keys(value).sort();\n  const parts: string[] = [];\n  for (const key of keys) {\n    const item = value[key];\n    if (item === undefined) {\n      continue;\n    }\n    parts.push(JSON.stringify(key) + ':' + canonicalJson(item));\n  }\n  return '{' + parts.join(',') + '}';\n}\nreturn 'null';",
+  "key": "3a828e6ebfb158374910f662711d52a14450fc835a4e0e339f8464907a766e0e",
+  "operation": "canonicalJson",
+  "rules": [
+    "canonical-json"
+  ]
+}

@@ -57,7 +57,7 @@ const IS_ARRAY = {
   selector: 'CallExpression[callee.object.name="Array"][callee.property.name="isArray"]',
   message: 'Use isJsonArray (@pickle/core) or isJsonList (@pickle/runtime): Array.isArray widens JSON arrays to any[].',
 };
-const IS_ARRAY_GUARDS = ['packages/core/src/json.ts', 'packages/runtime/src/json.ts', 'packages/runtime/src/http.ts', 'packages/adapters/src/basics.ts'];
+const IS_ARRAY_GUARDS = ['packages/runtime/src/json.ts', 'packages/runtime/src/http.ts', 'packages/adapters/src/basics.ts'];
 
 const PURE_SYNTAX = [
   { selector: 'ThrowStatement', message: 'A pure module returns results and does not throw.' },

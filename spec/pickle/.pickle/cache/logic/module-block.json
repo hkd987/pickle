@@ -1,0 +1,8 @@
+{
+  "body": "const found = codeBlock(reply, ['ts', 'typescript']);\nif (!found.ok) {\n  return T.err(found.error);\n}\nconst trimmed = found.value.trim();\nif (trimmed.length === 0) {\n  return T.err('The ts block is empty.');\n}\nreturn T.ok(trimmed + '\\n');",
+  "key": "0033cea6106d198743b0215c75f265958d9db0f981622fd47888362604a9ce25",
+  "operation": "moduleBlock",
+  "rules": [
+    "module"
+  ]
+}

@@ -1,7 +1,7 @@
-import type { Json } from './json.ts';
-import { isObject, isStringArray } from './json.ts';
-import type { Result } from './result.ts';
-import { err, ok } from './result.ts';
+import type { Json, Result } from './self/index.ts';
+import { err, isObject, ok } from './self/index.ts';
+import { isStringArray } from './lists.ts';
+import { TECHNOLOGY_WORDS } from './spec.ts';
 
 export const CONFIG_FILE = 'pickle.json';
 export const LOCK_FILE = 'pickle.lock';
@@ -40,6 +40,11 @@ export interface Config {
   readonly profile: ProfileSource;
   /** Project settings (profile tier 1). Keys the profile locks cannot be set here. */
   readonly settings: Readonly<Record<string, string>>;
+  /**
+   * Technology words that name what the project itself is about, such as json for a project that
+   * reads and writes JSON. Its feature files may use them; every other technology word is refused.
+   */
+  readonly subjectWords: readonly string[];
   readonly build: BuildSettings;
 }
 
@@ -138,12 +143,24 @@ function readBuild(value: Json | undefined, errors: string[]): BuildSettings {
   };
 }
 
+/** Subject words are technology words, in lower case: a word that is not one has nothing to allow. */
+function readSubjectWords(value: Json | undefined, errors: string[]): readonly string[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!isStringArray(value) || value.some((w) => !TECHNOLOGY_WORDS.includes(w))) {
+    errors.push(`subjectWords: must list technology words in lower case, from: ${TECHNOLOGY_WORDS.join(', ')}`);
+    return [];
+  }
+  return value;
+}
+
 /** Decodes and validates `pickle.json`. */
 export function decodeConfig(value: unknown): Result<Config, readonly string[]> {
   if (!isObject(value)) {
     return err(['pickle.json must be a JSON object']);
   }
-  const errors: string[] = [...unknownKeys(value, ['$schema', 'schemaVersion', 'name', 'kind', 'features', 'shape', 'profile', 'settings', 'build'], '')];
+  const errors: string[] = [...unknownKeys(value, ['$schema', 'schemaVersion', 'name', 'kind', 'features', 'shape', 'profile', 'settings', 'subjectWords', 'build'], '')];
   if (value['schemaVersion'] !== CONFIG_SCHEMA_VERSION) {
     errors.push(`schemaVersion: must be ${CONFIG_SCHEMA_VERSION}`);
   }
@@ -180,10 +197,11 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
     }
   }
   const settings: Readonly<Record<string, string>> = Object.fromEntries(settingEntries);
+  const subjectWords = readSubjectWords(value['subjectWords'], errors);
   const profile = readProfile(value['profile'], errors);
   const build = readBuild(value['build'], errors);
   if (errors.length > 0 || typeof name !== 'string' || kind === undefined || !isStringArray(features) || typeof shape !== 'string') {
     return err(errors);
   }
-  return ok({ schemaVersion: CONFIG_SCHEMA_VERSION, name, kind, features, shape, profile, settings, build });
+  return ok({ schemaVersion: CONFIG_SCHEMA_VERSION, name, kind, features, shape, profile, settings, subjectWords, build });
 }

@@ -1,6 +1,6 @@
 import type { Feature, Shape } from '../model.ts';
-import type { JsonObject } from '../json.ts';
-import { prettyJson } from '../json.ts';
+import type { JsonObject } from '../self/index.ts';
+import { prettyJson } from '../self/index.ts';
 import { columnKind, header, initialValue, quote, tableName } from './common.ts';
 
 /** `src/schema.ts`: one table per entity. Migrations only add tables and columns. */

@@ -98,7 +98,7 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
       problems.push(result.error);
     }
   }
-  const spec = readSpec(parsed, ports.identity);
+  const spec = readSpec(parsed, ports.identity, config.value.subjectWords);
   problems.push(...spec.problems);
   if (shape === undefined || problems.some((p) => p.severity === 'error')) {
     return { problems };

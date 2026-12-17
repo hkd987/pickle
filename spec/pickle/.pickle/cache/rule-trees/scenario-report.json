@@ -1,0 +1,11 @@
+{
+  "key": "f8d9c3d207d7748f839cd3a407f1f71749f2b1b6a77a7666a6c63cd4539609cf",
+  "restated": "For any call to decode scenario results, the rule's scenarios must pass.",
+  "rule": "scenario-report",
+  "text": "A scenario report is a list of scenario results, each an object; a report that is not a list is refused because \"The scenario report must be a list.\", and an item that is not an object because \"Each scenario result must be an object.\"; items are checked in order, and the first item with a problem decides the reason",
+  "tree": {
+    "assumes": [],
+    "operation": "decodeScenarioResults",
+    "rule": "scenario-report"
+  }
+}

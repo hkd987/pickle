@@ -1,0 +1,9 @@
+{
+  "body": "if (!T.isJsonArray(value)) {\n  return T.err('The scenario report must be a list.');\n}\nconst results: T.ScenarioResult[] = [];\nfor (const item of value) {\n  if (!T.isObject(item)) {\n    return T.err('Each scenario result must be an object.');\n  }\n  const feature = item['feature'];\n  const scenario = item['scenario'];\n  const line = item['line'];\n  const rawStatus = item['status'];\n  const status = T.SCENARIO_STATUS_VALUES.find((s) => s === rawStatus);\n  if (\n    typeof feature !== 'string' ||\n    typeof scenario !== 'string' ||\n    typeof line !== 'number' ||\n    !Number.isSafeInteger(line) ||\n    status === undefined\n  ) {\n    return T.err('A scenario result is malformed: ' + JSON.stringify(item));\n  }\n  const example = item['example'];\n  const rawStep = item['step'];\n  const message = item['message'];\n  let step: T.FailedStep | undefined = undefined;\n  if (T.isObject(rawStep)) {\n    const keyword = rawStep['keyword'];\n    const text = rawStep['text'];\n    const stepLine = rawStep['line'];\n    if (\n      typeof keyword === 'string' &&\n      typeof text === 'string' &&\n      typeof stepLine === 'number' &&\n      Number.isSafeInteger(stepLine)\n    ) {\n      step = { keyword, text, line: stepLine };\n    }\n  }\n  const result: T.ScenarioResult = {\n    feature,\n    scenario,\n    line,\n    ...(typeof example === 'number' && Number.isSafeInteger(example) ? { example } : {}),\n    status,\n    ...(step !== undefined ? { step } : {}),\n    ...(typeof message === 'string' ? { message } : {}),\n  };\n  results.push(result);\n}\nreturn T.ok(results);",
+  "key": "38b81ba86bc5c27497a32ac0394fd611edf60d843c1fc17a24b06f9b388924c1",
+  "operation": "decodeScenarioResults",
+  "rules": [
+    "scenario-report",
+    "scenario-result"
+  ]
+}

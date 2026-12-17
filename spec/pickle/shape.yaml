@@ -41,3 +41,64 @@ functions:
   isReservedName:
     input: { name: text }
     output: bool
+
+  # JSON text (features/json.feature).
+  canonicalJson:
+    input: { value: json }
+    output: text
+  prettyJson:
+    input: { value: json }
+    output: text
+
+  # The model's replies (features/replies.feature).
+  codeBlock:
+    input: { reply: text, languages: 'text[]' }
+    output: result<text, text>
+  bodyBlock:
+    input: { reply: text, functionName: text }
+    output: result<text, text>
+    uses: [codeBlock]
+  moduleBlock:
+    input: { reply: text }
+    output: result<text, text>
+    uses: [codeBlock]
+
+  # The testkit's reports (features/reports.feature).
+  decodePropertyResults:
+    input: { value: json }
+    output: result<PropertyResult[], text>
+  decodeScenarioResults:
+    input: { value: json }
+    output: result<ScenarioResult[], text>
+
+types:
+  # A finding of the type gate or a lint, attributed to a file of the generated app.
+  Diagnostic:
+    file: text
+    line: int
+    message: text
+  CheckStatus: [passed, failed, errored]
+  # One rule's property check, as the testkit reports it. The counterexample is the smallest failing
+  # input that fast-check found; it is stored and replayed on every later build.
+  PropertyResult:
+    rule: text
+    operation: text
+    status: CheckStatus
+    runs: int
+    counterexample?: json
+    message?: text
+  ScenarioStatus: [passed, failed, undefined, ambiguous, errored]
+  FailedStep:
+    keyword: text
+    text: text
+    line: int
+  # One scenario run: one example row of an outline counts as one run. The line is that of the
+  # Scenario or Scenario Outline, which is how rules are found; example is the line of the row.
+  ScenarioResult:
+    feature: text
+    scenario: text
+    line: int
+    example?: int
+    status: ScenarioStatus
+    step?: FailedStep
+    message?: text

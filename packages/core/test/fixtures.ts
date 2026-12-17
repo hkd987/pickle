@@ -129,7 +129,7 @@ export interface Pilot {
 
 export function pilot(): Pilot {
   const shape = shapeOf(PILOT_SHAPE);
-  const spec = readSpec([PILOT_PARSED], identity);
+  const spec = readSpec([PILOT_PARSED], identity, []);
   const trees = new Map<string, RuleTree>([
     [
       'discount-never-negative',

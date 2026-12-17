@@ -33,7 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-Today that is 4,012 lines of hand-written logic in 166 named functions, and it grows with each milestone.
+At rung 2 that is 4,822 lines of hand-written logic in 198 named functions, and it grows with each
+milestone. Pickle builds 561 lines of itself.
 
 ## The gap
 
@@ -69,7 +70,7 @@ pass yet is a `test.todo`, so every test run shows how far self-hosting has come
 | rung | pickle builds                                                                 | needs |
 | ---- | ----------------------------------------------------------------------------- | ----- |
 | 1 ✓  | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
-| 2    | `core/json`, `result`, `reply` and the gate-report decoders                    | recursive types, tagged unions |
+| 2 ✓  | `core/json`, `result`, `reply` and the gate-report decoders                    | recursive types, tagged unions |
 | 3    | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | golden examples at scale |
 | 4    | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
 | 5    | the fixed point: all four parts of the check above                             | 7       |
@@ -119,11 +120,53 @@ How it was verified:
 5. **Stage 2.** The pickle that runs on the generated module builds the pilot and `spec/pickle`
    byte for byte as the hand-written pickle did.
 
-**To change a self-hosted module:**
+## Rung 2: done
+
+Pickle builds its JSON, reply and report modules, and the types they use, from `spec/pickle`:
+- the shape adds 7 functions and 6 declared types (records and enums);
+- `features/json.feature`, `replies.feature` and `reports.feature` add 10 rules, checked by 173
+  scenario runs, most of them golden examples in Scenario Outlines.
+
+The hand-written `json.ts`, `result.ts`, `reply.ts` and `gates.ts` are deleted. Core imports
+`Json`, `Result`, the report types and the functions from `src/self`. Only `isStringArray` stays
+hand-written, in `lists.ts`, built on the generated `isJsonArray`.
+
+The capabilities that rung 2 added to pickle:
+- **Value types.** `json`, `result<value, error>`, and records and enums declared under `types:` in
+  the shape. Record fields may be optional (`name?`). Recursive types are refused.
+- **The types module as `T`.** A function whose signature uses the types module imports it as
+  `import * as T`, so no import is ever unused.
+- **Doc strings.** A step's doc string reaches the prompts and the rule hash, and outlines may put
+  placeholders in it, so an example can be many lines long.
+- **Subject words.** `subjectWords` in `pickle.json` lists the technology words a project is about.
+  Pickle's features talk about JSON, TypeScript and JavaScript; any other technology word is still
+  refused.
+
+How it was verified:
+1. Before any model ran, the hand-written modules were aligned with the spec: `prettyJson` sorts keys
+   like `canonicalJson`, the decoders accept only safe integers, and `bodyBlock` reads the function
+   name literally. Each fix has a test in `core/test/regressions.test.ts`. Then every one of the 173
+   scenario runs was checked against the hand-written modules.
+2. The first dev build passed in two gate rounds, with one function repaired by the model. It made
+   22 model calls and cost $0.52.
+3. **Differential.** On 50,000 random inputs per function, the generated modules agreed with the
+   hand-written ones. The inputs included replies assembled from fences, line breaks and function
+   headers, and reports with near-valid items. The first run found one disagreement: a language
+   asked for in upper case. The rule now says that languages match ignoring letter case, with
+   examples, and a second dev build regenerated `codeBlock`. Then the hand-written modules were
+   deleted.
+4. **Stage 1.** The e2e test `rung 2` checks a release build with no model from a fresh checkout,
+   and that it reproduces `src/self` byte for byte.
+5. **Stage 2.** The pickle that runs on the generated modules builds the pilot byte for byte as the
+   hand-written pickle did.
+
+## Changing a self-hosted module
+
 1. Edit `spec/pickle`.
 2. Run a dev build there: `bun run pickle build --dir spec/pickle`.
 3. Commit its `.pickle/cache`.
 4. Run `bun tools/self-host.ts`.
 
-`bun tools/self-host.ts --check` reports any difference without writing. The repository's style lint
-does not apply to `src/self`, because pickle's own gates check that code.
+`bun tools/self-host.ts --check` reports any difference without writing. Neither the repository's
+style lint nor core's line coverage applies to `src/self`: pickle's own gates check that code on
+every build, and the e2e test checks that the committed files are what the build produces.

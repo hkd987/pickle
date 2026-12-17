@@ -68,7 +68,15 @@ export function treeDifferences(built: ReadonlyMap<string, string>, committed: R
 export const SELF_HOSTED = { spec: 'spec/pickle', from: 'src', to: 'packages/core/src/self' } as const;
 
 /** Modules that were hand-written until pickle built them. Each must stay deleted. */
-export const REPLACED_BY_SELF_HOSTING: readonly string[] = ['packages/core/src/names.ts'];
+export const REPLACED_BY_SELF_HOSTING: readonly string[] = [
+  // Rung 1.
+  'packages/core/src/names.ts',
+  // Rung 2.
+  'packages/core/src/json.ts',
+  'packages/core/src/result.ts',
+  'packages/core/src/reply.ts',
+  'packages/core/src/gates.ts',
+];
 
 export interface Service {
   readonly url: string;

@@ -1,7 +1,6 @@
 import type { Assumption, Field, Fn, Operation, RuleTree, Shape, SpecRule, ValueType } from '../model.ts';
-import type { Json } from '../json.ts';
-import { canonicalJson } from '../json.ts';
-import { kebabCase } from '../self/index.ts';
+import type { Json } from '../self/index.ts';
+import { canonicalJson, kebabCase } from '../self/index.ts';
 import { idempotentParam, outputFields, restate } from '../ruletree.ts';
 import { argsType, entityParam, header, inputType, outputType, quote, spreadCall, tsType, typeImports } from './common.ts';
 

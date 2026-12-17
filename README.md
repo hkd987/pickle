@@ -39,7 +39,7 @@ Commit `.pickle/cache` after a dev build. A release build reads only that folder
 ## A project
 
 ```
-pickle.json        name, kind (service or library), features, shape file, build settings
+pickle.json        name, kind (service or library), features, shape file, subject words, build settings
 shape.yaml         a service's entities, state machines and operations, or a library's functions
 features/*.feature rules and scenarios: what must be true
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
@@ -47,11 +47,22 @@ features/*.feature rules and scenarios: what must be true
 ```
 
 A library declares functions in its shape file. Each function lists its parameters in order and its
-result type: `text`, `int`, `money`, `bool`, a machine, or a list of one, such as `text[]`. It can
-also list the other functions it may call (`uses`) and be marked `internal`, which keeps it out of the
-library's exports. Scenarios call functions through `world.call`. A Scenario Outline's Examples
+result type, which may be:
+- `text`, `int`, `money` or `bool`;
+- `json`, any JSON value;
+- a machine, or a record or enum declared under `types:`, where a record field written `name?` is
+  optional;
+- `result<value, error>`, a value or the reason there is none;
+- a list of any of these, such as `text[]`.
+
+A function can also list the other functions it may call (`uses`) and be marked `internal`, which
+keeps it out of the library's exports. Scenarios call functions through `world.call`. A Scenario Outline's Examples
 table is a list of golden cases, and the model sees every row. `spec/pickle` is a library: pickle's
 own spec.
+
+Feature files describe behaviour, so technology words such as JSON or HTTP are refused in them. A
+project whose subject is a technology lists those words in `subjectWords` in `pickle.json`. Pickle
+lists json, typescript and javascript, because it reads JSON and writes TypeScript.
 
 Write the tags on the line above `Rule:`. Put the rule's `Assumes:` lines in its description. For
 example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is

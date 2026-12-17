@@ -1,6 +1,6 @@
 import type { AssuranceLevel, ExamplesTable, Feature, Location, Pattern, Problem, Scenario, SpecRule, Step } from './model.ts';
 import { PATTERNS } from './model.ts';
-import type { ScenarioResult } from './gates.ts';
+import type { ScenarioResult } from './self/index.ts';
 
 /** The parts of a Gherkin document the compiler reads, as the GherkinParser port delivers them. */
 export interface ParsedTag {
@@ -75,11 +75,14 @@ export const TECHNOLOGY_WORDS: readonly string[] = [
   'kubernetes', 'redis', 'kafka', 'jwt', 'oauth', 'status code', 'request body', 'response body', 'query string',
 ];
 
-const TECHNOLOGY = new RegExp(`\\b(${TECHNOLOGY_WORDS.map((w) => w.replace(/ /gu, '\\s+')).join('|')})\\b`, 'iu');
+const TECHNOLOGY = new RegExp(`\\b(${TECHNOLOGY_WORDS.map((w) => w.replace(/ /gu, '\\s+')).join('|')})\\b`, 'giu');
 
-/** The first technology word in `text`, if any. */
-export function technologyWord(text: string): string | undefined {
-  return TECHNOLOGY.exec(text)?.[1];
+/**
+ * The first technology word in `text`, if any, other than the project's subject words: the
+ * technology words that name what the project itself is about (`subjectWords` in pickle.json).
+ */
+export function technologyWord(text: string, subjectWords: readonly string[] = []): string | undefined {
+  return [...text.matchAll(TECHNOLOGY)].map((m) => m[1] ?? '').find((w) => !subjectWords.includes(w.toLowerCase().replace(/\s+/gu, ' ')));
 }
 
 function error(code: string, message: string, location: Location): Problem {
@@ -106,9 +109,9 @@ function readScenario(s: ParsedScenario, identity: RuleIdentity): Scenario {
   return { name: identity.normalize(s.name), line: s.line, steps: readSteps(s.steps, identity), examples: s.examples ?? [] };
 }
 
-function checkWords(texts: readonly { readonly text: string; readonly line: number }[], file: string, problems: Problem[]): void {
+function checkWords(texts: readonly { readonly text: string; readonly line: number }[], file: string, subjectWords: readonly string[], problems: Problem[]): void {
   for (const { text, line } of texts) {
-    const word = technologyWord(text);
+    const word = technologyWord(text, subjectWords);
     if (word !== undefined) {
       problems.push(
         error('names-technology', `"${word}" names a technology. Describe what the business needs; the profile decides how.`, { file, line }),
@@ -121,6 +124,7 @@ function readRule(
   feature: ParsedFeature,
   parsed: ParsedRule,
   identity: RuleIdentity,
+  subjectWords: readonly string[],
   problems: Problem[],
 ): SpecRule | undefined {
   const location: Location = { file: feature.file, line: parsed.line };
@@ -167,6 +171,7 @@ function readRule(
       ...parsed.scenarios.flatMap((s) => [{ text: s.name, line: s.line }, ...s.steps.map((st) => ({ text: st.text, line: st.line }))]),
     ],
     feature.file,
+    subjectWords,
     problems,
   );
   return {
@@ -181,17 +186,20 @@ function readRule(
   };
 }
 
-/** Reads every rule from parsed feature files, with the problems found on the way. */
-export function readSpec(parsed: readonly ParsedFeature[], identity: RuleIdentity): SpecReading {
+/**
+ * Reads every rule from parsed feature files, with the problems found on the way. `subjectWords` are
+ * the technology words the project is about, which its feature files may use.
+ */
+export function readSpec(parsed: readonly ParsedFeature[], identity: RuleIdentity, subjectWords: readonly string[]): SpecReading {
   const problems: Problem[] = [];
   const features: Feature[] = [];
   const rules: SpecRule[] = [];
   const seen = new Map<string, Location>();
   for (const pf of [...parsed].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))) {
     const featureRules: SpecRule[] = [];
-    checkWords([{ text: pf.name, line: 1 }, ...pf.background.map((s) => ({ text: s.text, line: s.line }))], pf.file, problems);
+    checkWords([{ text: pf.name, line: 1 }, ...pf.background.map((s) => ({ text: s.text, line: s.line }))], pf.file, subjectWords, problems);
     for (const pr of pf.rules) {
-      const rule = readRule(pf, pr, identity, problems);
+      const rule = readRule(pf, pr, identity, subjectWords, problems);
       if (rule === undefined) {
         continue;
       }
@@ -205,7 +213,7 @@ export function readSpec(parsed: readonly ParsedFeature[], identity: RuleIdentit
     }
     for (const s of pf.scenarios) {
       problems.push(warning('scenario-outside-rule', `Scenario "${s.name}" belongs to no Rule:, so it tests no rule.`, { file: pf.file, line: s.line }));
-      checkWords([{ text: s.name, line: s.line }, ...s.steps.map((st) => ({ text: st.text, line: st.line }))], pf.file, problems);
+      checkWords([{ text: s.name, line: s.line }, ...s.steps.map((st) => ({ text: st.text, line: st.line }))], pf.file, subjectWords, problems);
     }
     rules.push(...featureRules);
     features.push({

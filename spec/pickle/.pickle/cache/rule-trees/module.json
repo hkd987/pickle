@@ -1,0 +1,11 @@
+{
+  "key": "f1354e91f29387219d58a19a7552c6912fd9826477b3b043f282c10dcb50a3c5",
+  "restated": "For any call to module block, the rule's scenarios must pass.",
+  "rule": "module",
+  "text": "A module is the code of the reply's one ts or typescript block with whitespace removed from both ends and a line break added at the end; code that is only whitespace is refused because \"The ts block is empty.\"; a reply without exactly one ts or typescript block is refused as a reply without its one code block is; whitespace is what JavaScript's trim removes",
+  "tree": {
+    "assumes": [],
+    "operation": "moduleBlock",
+    "rule": "module"
+  }
+}

@@ -31,13 +31,25 @@ describe('rung 1: pickle builds core/names from spec/pickle', () => {
     expect([...built.keys()]).toContain('logic/words.ts');
     expect(treeDifferences(built, await tree(join(REPO, SELF_HOSTED.to)))).toEqual([]);
   });
+});
 
-  test('the hand-written modules it replaced stay deleted', () => {
-    expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
+describe('rung 2: pickle builds core/json, result, reply and the gate-report decoders', () => {
+  test('the build has their modules, and the types module with JSON, results and the report types', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['canonical-json', 'pretty-json', 'code-block', 'body-block', 'module-block', 'decode-property-results', 'decode-scenario-results']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    const types = built.get('types/index.ts') ?? '';
+    for (const name of ['type Json ', 'type Result<', 'type Diagnostic ', 'type PropertyResult ', 'type ScenarioResult ']) {
+      expect(types).toContain(name);
+    }
   });
 });
 
-test.todo('rung 2: pickle builds core/json, result, reply and the gate-report decoders');
+test('the hand-written modules that pickle now builds stay deleted', () => {
+  expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
+});
+
 test.todo('rung 3: pickle builds core/shape, spec, config, ruletree, plan, prompts and the templates');
 test.todo('rung 4: pickle builds compiler and cli, over its adapters as a profile');
 test.todo('rung 5: fixed point — rebuilt pickle reproduces the committed modules byte for byte and builds the pilot identically');

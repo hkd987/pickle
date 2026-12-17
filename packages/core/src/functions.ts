@@ -1,8 +1,8 @@
 import type { AppKind } from './config.ts';
 import type { Fn, Param, Problem, Shape } from './model.ts';
-import type { Json } from './json.ts';
-import { isObject, isStringArray } from './json.ts';
-import { isCamelName } from './self/index.ts';
+import type { Json } from './self/index.ts';
+import { isCamelName, isObject } from './self/index.ts';
+import { isStringArray } from './lists.ts';
 import type { TypeScope } from './shape-types.ts';
 import { checkName, entries, problem, readValueType } from './shape-types.ts';
 

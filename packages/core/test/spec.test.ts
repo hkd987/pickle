@@ -22,11 +22,11 @@ const featureWith = (rules: readonly ParsedRule[], extra: Partial<ParsedFeature>
   ...extra,
 });
 
-const codes = (features: readonly ParsedFeature[]): readonly string[] => readSpec(features, identity).problems.map((p) => p.code);
+const codes = (features: readonly ParsedFeature[]): readonly string[] => readSpec(features, identity, []).problems.map((p) => p.code);
 
 describe('readSpec', () => {
   test('reads the pilot rules, ids, levels and assumptions', () => {
-    const spec = readSpec([PILOT_PARSED], identity);
+    const spec = readSpec([PILOT_PARSED], identity, []);
     expect(spec.problems).toEqual([]);
     expect(spec.rules.map((r) => r.id)).toEqual(['discount-never-negative', 'a-coupon-takes-its-percent-off-the-cart-total']);
     const [proved, standard] = spec.rules;
@@ -41,7 +41,7 @@ describe('readSpec', () => {
   });
 
   test('sorts features by file', () => {
-    const spec = readSpec([featureWith([baseRule], { file: 'features/z.feature' }), featureWith([{ ...baseRule, name: 'Other rule' }], { file: 'features/b.feature' })], identity);
+    const spec = readSpec([featureWith([baseRule], { file: 'features/z.feature' }), featureWith([{ ...baseRule, name: 'Other rule' }], { file: 'features/b.feature' })], identity, []);
     expect(spec.features.map((f) => f.file)).toEqual(['features/b.feature', 'features/z.feature']);
   });
 
@@ -69,5 +69,14 @@ describe('readSpec', () => {
     expect(technologyWord('The cart total is kept')).toBeUndefined();
     expect(codes([featureWith([{ ...baseRule, name: 'Carts are saved in SQLite' }])])).toContain('names-technology');
     expect(codes([featureWith([baseRule], { background: [{ keyword: 'Given ', text: 'a JSON body', line: 2 }] })])).toContain('names-technology');
+  });
+
+  test('a project may use the technology words it is about, and no others', () => {
+    expect(technologyWord('Write the JSON as TypeScript would', ['json'])).toBe('TypeScript');
+    expect(technologyWord('Write the JSON as TypeScript would', ['json', 'typescript'])).toBeUndefined();
+    expect(technologyWord('The Status  Code is kept', ['status code'])).toBeUndefined();
+    const json = featureWith([{ ...baseRule, name: 'Canonical JSON sorts keys' }]);
+    expect(readSpec([json], identity, ['json']).problems.map((p) => p.code)).not.toContain('names-technology');
+    expect(readSpec([json], identity, ['typescript']).problems.map((p) => p.code)).toContain('names-technology');
   });
 });
