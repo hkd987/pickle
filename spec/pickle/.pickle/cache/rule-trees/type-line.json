@@ -1,0 +1,11 @@
+{
+  "key": "006b4c583d3bfdc7222c6e040ed0bdef588ea3aea09e5254be776728fe6adc4f",
+  "restated": "For any call to type line, the rule's scenarios must pass.",
+  "rule": "type-line",
+  "text": "A declared type's line is, for an enum, \"- \", a backtick, its name, a backtick, \" is one of \", each of its values written as a JSON string, separated by \", \", and \".\"; for a record, \"- \", a backtick, its name, a backtick, \" is an object \", its fields as an object in words, with its tag as the kind when it has one, and \".\"; for a union, \"- \", a backtick, its name, a backtick, ' is an object whose \"kind\" says which of these it is: ', each variant's own fields as an object in words with the variant's name as the kind, separated by \" or \", and \".\"; a variant's own fields are the fields it lists, also when it names a record; when any of the declaration's fields may be left out, its line ends with \" A field marked ? may be left out.\"; an object in words is \"{\", then '\"kind\": ' and the kind written as a JSON string when there is a kind, and then each field as a quote, its name, a quote, \"?\" when it may be left out, \": \" and its type in words, all separated by \", \", and then \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "typeLine",
+    "rule": "type-line"
+  }
+}

@@ -87,6 +87,7 @@ export const REPLACED_BY_SELF_HOSTING: readonly string[] = [
   'packages/core/src/spec.ts',
   'packages/core/src/plan.ts',
   'packages/core/src/shape.ts',
+  'packages/core/src/templates/contract.ts',
 ];
 
 export interface Service {

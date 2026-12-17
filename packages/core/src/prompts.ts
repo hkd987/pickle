@@ -267,6 +267,7 @@ export function stepsPrompt(task: StepsTask, repair?: Repair): Prompt {
       'Requirements:',
       '- Every step of every scenario, Background included, must match exactly one definition. Steps are matched by their text only; And and But steps are matched like any other.',
       '- Expressions are Cucumber expressions: {int}, {float}, {string} (a quoted string) and {word}. Read arguments with args.int(i), args.number(i) and args.text(i), counting from 0.',
+      '- Use the values a scenario gives as they are written, and compare with exactly the outcome it expects: never reshape an input, and never accept a second reading of an expected value. Table cells and Scenario Outline values arrive already unescaped.',
       ...surface.requirements,
       '- No `any`, no type assertions, no non-null assertions, no @ts- comments.',
       ...repairSection(repair, 'module'),

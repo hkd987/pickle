@@ -430,4 +430,13 @@ describe('prompts for a library', () => {
     const service = stepsPrompt({ feature: NAMES_FEATURE, contract: '# x', api: '' });
     expect(service.system).toContain('public HTTP surface');
   });
+
+  // Twice the model made a failing scenario pass by bending its steps: once by reshaping an
+  // example's input, once by accepting a second reading of an expected value.
+  test('the steps prompt asks for values used as written and one reading of each expectation', () => {
+    for (const prompt of [stepsPrompt({ kind: 'library', feature: NAMES_FEATURE, contract: '', api: '' }), stepsPrompt({ feature: NAMES_FEATURE, contract: '', api: '' })]) {
+      expect(prompt.user).toContain('never reshape an input, and never accept a second reading of an expected value');
+      expect(prompt.user).toContain('Table cells and Scenario Outline values arrive already unescaped.');
+    }
+  });
 });

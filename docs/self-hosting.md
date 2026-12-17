@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the second part of step 3e that is 2,894 lines of hand-written logic in 109 named functions,
+After the third part of step 3e that is 2,695 lines of hand-written logic in 97 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-5,340 lines of itself.
+5,804 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -690,6 +690,62 @@ How it was verified:
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    179 files in `src/self`.
 5. **Stage 2.** The pickle on the generated helpers builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 3: the public surface
+
+The test generator never reads the code it tests. It reads the public surface instead: a service's
+routes, or a library's functions and declared types, each written once as data and once in words.
+Two features specify the twelve functions that write them:
+- `contract.feature`, 7 rules: a type in words, an entity's routes, its transition routes, an
+  operation's route, all the routes of a shape, and a service's contract as data and in words;
+- `library-contract.feature`, 5 rules: a declared type's entry and line, a library's type lines,
+  and its contract as data and in words.
+
+Together they have 12 rules and 53 scenario runs. Pickle builds all twelve, and
+`templates/contract.ts` is deleted.
+
+**A bug, found while reading the module.** An operation on an entity replies with the updated
+record under the entity's name in camel case, as the routes template writes it. The contract
+lowered only the first letter, so for an entity called `HTTPServer` it promised `hTTPServer` while
+the service replied with `httpServer`. The contract now uses the same name, and a regression test
+in core checks that the two agree.
+
+Before the spec was written, the module was changed to fit the shape language:
+- every route has a body, and a GET route's is empty and written as null in the data;
+- the routes come from one function for an entity, one for its machine fields and one for an
+  operation;
+- a record's optional tag reaches the words for an object as a list of at most one kind;
+- the JSON results are `json`;
+- a record with no fields is written `{"id": int}` rather than `{"id": int, }`; no shape the reader
+  accepts has such an entity.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module, with its inputs checked against
+   pickle's declared types, before any model ran. The JSON results are compared as text too,
+   because the order of their keys is the order of `contract.json`; the scenarios say so.
+2. The first dev build passed in 3 rounds, with 31 model calls, for $1.06. Every rule went to the
+   function it was written for.
+3. **A bent step.** To pass a scenario that failed in round 1, the steps for
+   `library-contract.feature` accepted a second reading of one expected value, with its
+   backslashes halved. The scenarios passed on the first reading, so nothing wrong got through,
+   but the check had become weaker. The likely cause was an outline table whose cells held
+   escaped backslashes. Those examples became plain scenarios with doc strings, and the steps
+   were written again without the second reading. This was the second time the model bent a step
+   definition to get a scenario to pass, so the steps prompt now says to use a scenario's values
+   as written and to accept one reading of each expected value, and a core test pins that.
+4. **Differential.** One rule was unclear. For a union variant that names a record, the generated
+   `typeLine` looked the record up by name, but the hand-written one writes the fields the variant
+   lists. A read shape gives the same answer either way, but random input does not. The rule now
+   says to use the variant's own fields, with a scenario where the two differ. After the rebuild,
+   which cost $0.46 in all, the generated functions agreed with the hand-written ones on 50,000
+   random inputs in each of twelve checks, the JSON compared as text. The inputs were shapes with
+   machines that share a name or are missing, entities with no fields, operations on entities
+   the shape does not have, and texts with quotes, backslashes, pipes, line breaks and lone
+   surrogates. Every line of the twelve functions ran.
+5. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   194 files in `src/self`.
+6. **Stage 2.** The pickle on the generated contract builds the pilot byte for byte as the pickle
    before it did.
 
 ## Changing a self-hosted module

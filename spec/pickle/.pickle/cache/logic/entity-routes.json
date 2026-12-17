@@ -1,0 +1,8 @@
+{
+  "body": "const base = '/' + collectionPath(entity.name);\nconst fieldParts = entity.fields.map(\n  (f) => '\"' + f.name + '\": ' + typeWords(f.type, shape),\n);\nconst record =\n  'the ' + entity.name + ' {' + ['\"id\": int', ...fieldParts].join(', ') + '}';\nconst body: T.BodyField[] = [];\nfor (const f of entity.fields) {\n  switch (f.type.kind) {\n    case 'machine':\n      break;\n    case 'scalar':\n      body.push({ name: f.name, type: typeWords(f.type, shape) });\n      break;\n  }\n}\nconst routes: readonly T.ContractRoute[] = [\n  {\n    method: 'POST',\n    path: base,\n    access: entity.access,\n    summary: 'Create a ' + entity.name + '.',\n    body,\n    reply: '201 with ' + record,\n  },\n  {\n    method: 'GET',\n    path: base,\n    access: entity.access,\n    summary: 'List ' + entity.name + ' records (at most 100).',\n    body: [],\n    reply: '200 with {\"items\": [' + entity.name + ', ...]}',\n  },\n  {\n    method: 'GET',\n    path: base + '/:id',\n    access: entity.access,\n    summary: 'Read one ' + entity.name + '.',\n    body: [],\n    reply: '200 with ' + record + '; 404 when there is none',\n  },\n];\nreturn routes;",
+  "key": "d0a597d16d99a41a20b6ecded997e6a6e8f1570936a65040ddb0eed4e5f04f21",
+  "operation": "entityRoutes",
+  "rules": [
+    "entity-routes"
+  ]
+}

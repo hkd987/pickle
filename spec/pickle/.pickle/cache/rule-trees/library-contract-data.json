@@ -1,0 +1,11 @@
+{
+  "key": "b55c38a4e663dac2797dfa47b011625150e31930e3126ec4c9424bc92e0ed579",
+  "restated": "For any call to library contract json, the rule's scenarios must pass.",
+  "rule": "library-contract-data",
+  "text": "A library's contract as data is an object with \"library\", the library's name, \"money\", \"whole cents\", \"functions\", each of its functions as an object with \"name\", its name, \"params\", each parameter as an object with \"name\", its name, and \"type\", its type in words, \"output\", its output's type in words, and \"exported\", which is true unless the function is internal, and then \"types\", the entry of each declared type, in order, only when the library declares any; the keys of every object are in the order given here",
+  "tree": {
+    "assumes": [],
+    "operation": "libraryContractJson",
+    "rule": "library-contract-data"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "body": "const routes = contractRoutes(shape);\nreturn {\n  service: name,\n  money: 'whole cents',\n  routes: routes.map((r): T.Json => ({\n    method: r.method,\n    path: r.path,\n    access: r.access,\n    summary: r.summary,\n    body: r.method === 'GET' ? null : r.body.map((b): T.Json => ({ name: b.name, type: b.type })),\n    reply: r.reply,\n  })),\n};",
+  "key": "270bd9a6248d6ded30c737f0cce314b819284d0a26bbde4faa48243bcfbe8854",
+  "operation": "contractJson",
+  "rules": [
+    "contract-data"
+  ]
+}

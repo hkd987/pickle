@@ -392,6 +392,57 @@ functions:
     input: { text: text }
     output: text
 
+  # A service's public surface (features/contract.feature).
+  typeWords:
+    input: { type: ValueType, shape: Shape }
+    output: text
+  entityRoutes:
+    input: { shape: Shape, entity: Entity }
+    output: ContractRoute[]
+    uses: [collectionPath, typeWords]
+  transitionRoutes:
+    input: { shape: Shape, entity: Entity }
+    output: ContractRoute[]
+    uses: [collectionPath, kebabCase, typeWords]
+  operationRoute:
+    input: { shape: Shape, operation: Operation }
+    output: ContractRoute
+    uses: [collectionPath, kebabCase, entityParam, typeWords]
+  contractRoutes:
+    input: { shape: Shape }
+    output: ContractRoute[]
+    uses: [entityRoutes, transitionRoutes, operationRoute]
+  contractJson:
+    input: { name: text, shape: Shape }
+    output: json
+    uses: [contractRoutes]
+  contractMarkdown:
+    input: { name: text, shape: Shape }
+    output: text
+    uses: [contractRoutes]
+
+  # A library's functions and types in words (features/library-contract.feature).
+  typeEntry:
+    input: { type: TypeDecl, shape: Shape }
+    output: json
+    uses: [typeWords]
+  typeLine:
+    input: { type: TypeDecl, shape: Shape }
+    output: text
+    uses: [typeWords, declFields]
+  libraryContractJson:
+    input: { name: text, shape: Shape }
+    output: json
+    uses: [typeWords, typeEntry]
+  libraryTypeLines:
+    input: { shape: Shape }
+    output: text[]
+    uses: [typeImports, libraryTypes, typeLine]
+  libraryContractMarkdown:
+    input: { name: text, shape: Shape }
+    output: text
+    uses: [typeWords, libraryTypeLines]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -800,3 +851,19 @@ types:
     tree: RuleTree
   # Fields in generated code. The kind of column a field is stored in.
   ColumnKind: [integer, text]
+
+  # A service's public surface. The method of a route.
+  HttpMethod: [GET, POST]
+  # A field of a route's body: its name and its type in words.
+  BodyField:
+    name: text
+    type: text
+  # One route of a service's public surface, as the test generator and the hygiene suites see it.
+  # A GET route's body is empty.
+  ContractRoute:
+    method: HttpMethod
+    path: text
+    access: Access
+    summary: text
+    body: BodyField[]
+    reply: text

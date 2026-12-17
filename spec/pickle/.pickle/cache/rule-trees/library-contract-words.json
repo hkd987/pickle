@@ -1,0 +1,11 @@
+{
+  "key": "26f796bce9766958a17f35c87a789b0b886eb07ca9b4539236c74f5fd254b44f",
+  "restated": "For any call to library contract markdown, the rule's scenarios must pass.",
+  "rule": "library-contract-words",
+  "text": "A library's contract in words is \"# \", the library's name and \": functions\", an empty line, the four lines of the preamble shown below, an empty line, \"## Functions\", an empty line, a line for each of its functions, in order, and then its type lines, each line followed by a line break; a function's line is \"- \", a backtick, its name, \"(\", each parameter as its name, \": \" and its type in words, separated by \", \", \")\", a backtick, \" returns \", its output's type in words and \".\", and then, for an internal function, \" Internal: the library does not export it, but scenarios may call it.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "libraryContractMarkdown",
+    "rule": "library-contract-words"
+  }
+}

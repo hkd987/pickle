@@ -1,0 +1,8 @@
+{
+  "body": "const words = (kind: string | undefined, fields: readonly T.RecordField[]): string => {\n  const parts: string[] = [];\n  if (kind !== undefined) {\n    parts.push('\"kind\": ' + JSON.stringify(kind));\n  }\n  for (const f of fields) {\n    parts.push('\"' + f.name + '\"' + (f.optional ? '?' : '') + ': ' + typeWords(f.type, shape));\n  }\n  return '{' + parts.join(', ') + '}';\n};\nconst head = '- `' + type.name + '` is ';\nconst note = declFields(type).some((f) => f.optional)\n  ? ' A field marked ? may be left out.'\n  : '';\nswitch (type.kind) {\n  case 'enum':\n    return head + 'one of ' + type.values.map((v) => JSON.stringify(v)).join(', ') + '.' + note;\n  case 'record':\n    return head + 'an object ' + words(type.tag, type.fields) + '.' + note;\n  case 'union':\n    return (\n      head +\n      'an object whose \"kind\" says which of these it is: ' +\n      type.variants.map((v) => words(v.name, v.fields)).join(' or ') +\n      '.' +\n      note\n    );\n}",
+  "key": "d394f9280476bccf553f23a654e138c220b0cddfdc1fad05f8e284856bb9794f",
+  "operation": "typeLine",
+  "rules": [
+    "type-line"
+  ]
+}

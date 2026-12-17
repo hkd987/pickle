@@ -151,6 +151,15 @@ describe('rung 3e: pickle builds the prompts and the templates', () => {
     }
     expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/shape.ts');
   });
+
+  test('the build has the public surface of services and libraries, whose hand-written module stays deleted', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const service = ['type-words', 'entity-routes', 'transition-routes', 'operation-route', 'contract-routes', 'contract-json', 'contract-markdown'];
+    for (const fn of [...service, 'type-entry', 'type-line', 'library-contract-json', 'library-type-lines', 'library-contract-markdown']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/templates/contract.ts');
+  });
 });
 
 test('the hand-written modules that pickle now builds stay deleted', () => {

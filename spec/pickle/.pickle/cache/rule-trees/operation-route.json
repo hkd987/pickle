@@ -1,0 +1,11 @@
+{
+  "key": "b93dde098a0272f6dfa24271c2165f829c3ce5ba9f364d81591b03a930f7f6ee",
+  "restated": "For any call to operation route, the rule's scenarios must pass.",
+  "rule": "operation-route",
+  "text": "An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to \"/\", the entity's collection path, \"/:id/\" and the operation's name in kebab case, with the summary \"Operation \", the operation's name, \" on one \", the entity's name, then \"; it changes \" and its changes separated by \", \" when it changes any, and \".\"; and the reply '200 with {\"', the entity's parameter name, '\": the updated ', the entity's name, then for each output field ', \"', its name, '\": ' and its type in words, then \"}; 404 when there is none; \" and the unmet reply; for an operation on its own, it goes to \"/operations/\" and the operation's name in kebab case, with the summary \"Operation \", its name and \".\", and the reply \"200 with {\", each output field as a quote, its name, a quote, \": \" and its type in words, separated by \", \", then \"}; \" and the unmet reply; the unmet reply is '422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold'",
+  "tree": {
+    "assumes": [],
+    "operation": "operationRoute",
+    "rule": "operation-route"
+  }
+}

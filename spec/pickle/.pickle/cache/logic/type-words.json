@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'scalar':\n    return type.scalar;\n  case 'machine': {\n    const name = type.machine;\n    const m = shape.machines.find((x) => x.name === name);\n    const states = m === undefined ? [] : m.states;\n    return 'one of ' + states.join(' | ');\n  }\n  case 'list':\n    return 'list of ' + typeWords(type.of, shape);\n  case 'json':\n    return 'json';\n  case 'named':\n    return type.name;\n  case 'result':\n    return 'result<' + typeWords(type.value, shape) + ', ' + typeWords(type.error, shape) + '>';\n}",
+  "key": "de88c8c55f8b8256dc92173458fbf58323d72ac916e27243fe5f7e848cdfd55a",
+  "operation": "typeWords",
+  "rules": [
+    "type-words"
+  ]
+}

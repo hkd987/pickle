@@ -1,0 +1,11 @@
+{
+  "key": "5f741fed4e215faea23c0aef00faf820c7c5d7f325c95f2ffa2faecf5f83aa14",
+  "restated": "For any call to contract routes, the rule's scenarios must pass.",
+  "rule": "contract-routes",
+  "text": "A shape's routes are, for each of its entities in order, the entity's routes and then its transition routes, and then the route of each of its operations, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "contractRoutes",
+    "rule": "contract-routes"
+  }
+}

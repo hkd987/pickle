@@ -1,0 +1,11 @@
+{
+  "key": "ff8af40f5b5ab0b618cae63925dd7a26ee9b347af525885d55934114803f3a1b",
+  "restated": "For any call to type entry, the rule's scenarios must pass.",
+  "rule": "type-entry",
+  "text": "A declared type's entry is an object: for an enum, \"name\", its name, and \"values\", its values; for a record, \"name\", its name, then \"kind\", its tag, when it has one, and \"fields\", its fields; for a union, \"name\", its name, and \"variants\", each an object with \"kind\", the variant's name, then \"record\", the record it names, when it names one, and \"fields\", the variant's fields; each field is an object with \"name\", the field's name, \"type\", its type in words, and \"optional\", whether it may be left out; the keys of every object are in the order given here",
+  "tree": {
+    "assumes": [],
+    "operation": "typeEntry",
+    "rule": "type-entry"
+  }
+}

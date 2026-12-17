@@ -1,0 +1,8 @@
+{
+  "body": "const functions: T.Json[] = shape.functions.map((fn): T.Json => ({\n  name: fn.name,\n  params: fn.params.map((p): T.Json => ({\n    name: p.name,\n    type: typeWords(p.type, shape),\n  })),\n  output: typeWords(fn.output, shape),\n  exported: !fn.internal,\n}));\nif (shape.types.length === 0) {\n  return {\n    library: name,\n    money: 'whole cents',\n    functions,\n  };\n}\nreturn {\n  library: name,\n  money: 'whole cents',\n  functions,\n  types: shape.types.map((t) => typeEntry(t, shape)),\n};",
+  "key": "a0f90d6747dda7c3fd026bafa4494ff05526a8e2e0ea108abebbbba1a95a26f0",
+  "operation": "libraryContractJson",
+  "rules": [
+    "library-contract-data"
+  ]
+}

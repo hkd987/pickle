@@ -1,0 +1,11 @@
+{
+  "key": "95a7f0390002957b9a089217485fd193a1598e93bcbf0d366d338059abc3121f",
+  "restated": "For any call to type words, the rule's scenarios must pass.",
+  "rule": "type-words",
+  "text": "A type in words is, for a machine, \"one of \" and the states of the first of the shape's machines with its name, separated by \" | \", with no states when no machine has that name; for a list, \"list of \" and its item's type in words; for json, \"json\"; for a declared type, its name; for a result, \"result<\", its value's type in words, \", \", its error's type in words and \">\"; and for money, int, text and bool, the scalar's name",
+  "tree": {
+    "assumes": [],
+    "operation": "typeWords",
+    "rule": "type-words"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "cef639b68c6e41c1048a149e92497e3d3923f24192e3d841d69df26a86c518b5",
+  "restated": "For any call to transition routes, the rule's scenarios must pass.",
+  "rule": "transition-routes",
+  "text": "An entity's transition routes are one for each of its machine fields, in order, each with the entity's access: POST to \"/\", the entity's collection path, \"/:id/\" and the field's name in kebab case, with the summary \"Move \", the field's name, \" to another state. Allowed: \", each transition of the first of the shape's machines with the field's machine name, as its from state, \" -> \" and its to state, separated by \", \", then \". New records start as \", that machine's initial state, or \"?\" when no machine has that name, and \".\"; a body of one field, named \"to\", whose type is the field's type in words; and the reply \"200 with the updated \", the entity's name and '; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed'",
+  "tree": {
+    "assumes": [],
+    "operation": "transitionRoutes",
+    "rule": "transition-routes"
+  }
+}
