@@ -1,0 +1,11 @@
+{
+  "key": "0a34727a92c01f0047f61b37091811fa427c3c7077e35b8312aecdc0ab546443",
+  "restated": "For any call to operation reads, the rule's scenarios must pass.",
+  "rule": "callable-reads",
+  "text": "The reads of an operation or a function are the entries of the shape its signature depends on, each written as its kind, a colon and its name, and sorted in order of their UTF-16 code units: for an operation, \"operation:\" and its name, \"entity:\" and the entity it acts on, if any, and \"machine:\" and the name of each of the shape's machines that the types of that entity's fields, the operation's input or its output name; for a function, \"function:\" and its name, \"function:\" and each name it uses, as often as it is listed, \"type:\" and each declared type it works with, and \"machine:\" and each machine of its view of the shape",
+  "tree": {
+    "assumes": [],
+    "operation": "operationReads",
+    "rule": "callable-reads"
+  }
+}

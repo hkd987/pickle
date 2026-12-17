@@ -1,0 +1,11 @@
+{
+  "key": "da1fdae39885c48641f25e314e466e8840ecf7239368e3763c3faf7e12960a13",
+  "restated": "For any call to rule tree key input, the rule's scenarios must pass.",
+  "rule": "rule-tree-key",
+  "text": "The rule tree key input of a rule is an object: \"stage\" is \"rule-tree\"; \"prompt\" is 1, the prompt version; \"model\" is the model; and \"rule\" is the rule's hash",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleTreeKeyInput",
+    "rule": "rule-tree-key"
+  }
+}

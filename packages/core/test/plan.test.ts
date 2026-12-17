@@ -53,9 +53,8 @@ describe('cache keys', () => {
 
   test('read hashes change when a shape entry they read changes, and an entry with no hash reads as missing', () => {
     const before = shapeHashes(shape);
-    const reads = readHashes(['entity:Cart', 'operation:missing'], before);
-    expect(reads['operation:missing']).toBe('missing');
-    expect(reads['entity:Cart']).toBe(before.find((h) => h.unit === 'entity:Cart')?.hash);
+    const cart = before.find((h) => h.unit === 'entity:Cart')?.hash;
+    expect(readHashes(['entity:Cart', 'operation:missing'], before)).toEqual({ 'entity:Cart': cart ?? '', 'operation:missing': 'missing' });
     const changed = shapeHashes(shapeOf({ ...PILOT_SHAPE, entities: { Cart: { total: 'money', status: 'CartStatus', note: 'text' } } }));
     expect(readHashes(['entity:Cart'], changed)).not.toEqual(readHashes(['entity:Cart'], before));
     expect(readHashes(['machine:CartStatus'], changed)).toEqual(readHashes(['machine:CartStatus'], before));

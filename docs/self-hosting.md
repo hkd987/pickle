@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the third part of step 3d that is 3,284 lines of hand-written logic in 153 named functions,
-counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-4,552 lines of itself.
+After step 3d that is 3,160 lines of hand-written logic in 143 named functions, counted over
+`core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 4,751 lines
+of itself.
 
 ## The gap
 
@@ -171,7 +171,7 @@ committed on its own:
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
-| 3d   | `ruletree` ✓, `spec` ✓ and `plan`, with the ports as inputs                     |        |
+| 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
 | 3e   | `prompts` and the templates                                                    |        |
 
 ### 3a: unions, recursion and names
@@ -567,6 +567,54 @@ How it was verified:
    140 files in `src/self`.
 8. **Stage 2.** The pickle on the generated reader builds the pilot byte for byte as the pickle
    before it did.
+
+### 3d, part 4: cache keys
+
+`cache-keys.feature` specifies what each cache key is a hash of, with 6 rules and 26 scenario runs:
+- a rule's fingerprint: what a change to the rule should rebuild, and not where the rule is;
+- the reads of an operation or a function: the entries of the shape its signature depends on;
+- the read hashes of those entries, with missing for an entry that has none;
+- the inputs of the logic key, the steps key and the rule tree key.
+
+Pickle builds `ruleFingerprint`, `operationReads`, `readHashes`, `logicKeyInput`, `stepsKeyInput`
+and `ruleTreeKeyInput` from it, and `plan.ts` is deleted.
+
+**The hash port as data.** Core no longer applies the hasher. Each key function returns the JSON
+value its key is a hash of, and the compiler hashes the value's canonical text through its port.
+Shape hashes are a list of `UnitHash` records in place of a map, and the logic key takes each rule
+as its id, its hash and its tree. The `Hasher` type moved to `ports`.
+
+Before the spec was written, `plan.ts` was changed in one commit, checked on its own:
+- the hasher became data, as above;
+- the exports nothing used went: `readsUnchanged`, `hashRecord`, `templateShare`, `BuildStats`,
+  `UnitStatus` and `TEMPLATE_VERSION`;
+- every key stayed byte for byte the same. The release self-host check and the stage 2 pilot build
+  both reuse the committed cache, so a changed key would have made them ask a model and fail.
+
+How it was verified:
+1. Every one of the 26 scenario runs was checked against the hand-written functions before any
+   model ran. All matched the first time. The examples pin the order of UTF-16 code units (`Zeta`
+   before `alpha`, `a-10` before `a-9`), rules with the same id keeping their order, doc strings
+   with quotes, control characters and emoji, and entries named `constructor` and `toString`, which
+   a lookup through a plain object would get wrong.
+2. **A mistake in the examples.** The first dev build passed, but its step definitions rewrote the
+   background shape before using it. Some example entities and operations had list and result
+   fields, and a field may only have a scalar or a machine type. The runtime refused the shape at
+   the call, and the model rewrote it rather than fail. The examples now use only field types the
+   shape language allows, and the step definitions pass the shape through unchanged. The scratch
+   check of examples against the hand-written code did not catch this, because it does not check
+   inputs against the declared types.
+3. Each dev build took 3 or 4 rounds for the step definitions; the two cost $0.92 in all. Every rule
+   went to the function it was written for.
+4. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of six checks. The inputs were rules with every character canonical JSON escapes,
+   lone surrogates and emoji; shapes with machines, entities, operations, functions and declared
+   types that refer to each other and to names that do not exist; entries such as `constructor` and
+   `toString`; and rule trees with every pattern. Every line of the six functions ran.
+5. **Stage 1.** The e2e test `rung 3d` checks the release build, and the fixed point holds for all
+   148 files in `src/self`.
+6. **Stage 2.** The pickle on the generated keys builds the pilot byte for byte as the pickle before
+   it did.
 
 ## Changing a self-hosted module
 

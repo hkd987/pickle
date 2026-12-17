@@ -1,0 +1,8 @@
+{
+  "body": "const scenarios: T.Json[] = rule.scenarios.map((scenario): T.Json => {\n  const steps: T.Json[] = scenario.steps.map((step): T.Json => {\n    const head = step.keyword + ' ' + step.text;\n    if (step.docString !== undefined) {\n      return head + '\\n' + canonicalJson(step.docString);\n    }\n    return head;\n  });\n  const base: T.JsonObject = { name: scenario.name, steps };\n  if (scenario.examples.length > 0) {\n    const examples: T.Json[] = scenario.examples.map((table): T.Json => {\n      const rows: T.Json[] = [table.header, ...table.rows];\n      return rows;\n    });\n    return { ...base, examples };\n  }\n  return base;\n});\nconst pattern: T.Json = rule.pattern === undefined ? null : rule.pattern;\nreturn {\n  id: rule.id,\n  text: rule.text,\n  assumes: rule.assumes,\n  pattern,\n  level: rule.level,\n  scenarios,\n};",
+  "key": "d76f7e649a190881b30d3a12ddd512b0efe2b34f15f67ee3092243aae8391830",
+  "operation": "ruleFingerprint",
+  "rules": [
+    "rule-fingerprint"
+  ]
+}

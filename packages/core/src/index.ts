@@ -4,7 +4,6 @@
  * reports.
  */
 export * from './self/index.ts';
-export * from './plan.ts';
 export * from './prompts.ts';
 export * from './shape.ts';
 export * from './templates/index.ts';

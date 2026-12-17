@@ -1,0 +1,11 @@
+{
+  "key": "cd1a736f239dfa65c72abb92c1afd354656fa2149ba28212bb15717c4997afec",
+  "restated": "For any call to steps key input, the rule's scenarios must pass.",
+  "rule": "steps-key",
+  "text": "The steps key input of a feature is an object: \"stage\" is \"steps\"; \"prompt\" is 1, the prompt version; \"model\" is the model; \"feature\" is the feature's text exactly as written; and \"contract\" is the hash of its contract",
+  "tree": {
+    "assumes": [],
+    "operation": "stepsKeyInput",
+    "rule": "steps-key"
+  }
+}

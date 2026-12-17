@@ -1,0 +1,11 @@
+{
+  "key": "15302fbee545e095a843c41bea20a027f4364b67acfa60f235b023b60d660648",
+  "restated": "For any call to logic key input, the rule's scenarios must pass.",
+  "rule": "logic-key",
+  "text": "The logic key input of an operation or a function is an object: \"stage\" is \"logic\"; \"prompt\" is 1, the prompt version; \"ports\" is 1, the port version; \"model\" is the model; \"reads\" is the read hashes of its reads; and \"rules\" lists its rules sorted by id in order of their UTF-16 code units, rules with the same id keeping their order, each as an object of \"hash\", the rule's hash, and \"tree\", its rule tree written as JSON",
+  "tree": {
+    "assumes": [],
+    "operation": "logicKeyInput",
+    "rule": "logic-key"
+  }
+}

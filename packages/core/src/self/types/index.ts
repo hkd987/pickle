@@ -96,3 +96,5 @@ export * from './declared/direction.ts';
 export * from './declared/pattern-spec.ts';
 export * from './declared/assumption.ts';
 export * from './declared/rule-tree.ts';
+export * from './declared/unit-hash.ts';
+export * from './declared/hashed-rule.ts';

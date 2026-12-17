@@ -1,0 +1,11 @@
+{
+  "key": "addea0c3f16b15e34bb0717c4ac3e355ee7527f7e9af2ba2b810a73046ec9560",
+  "restated": "For any call to rule fingerprint, the rule's scenarios must pass.",
+  "rule": "rule-fingerprint",
+  "text": "A rule's fingerprint is an object of what a change to the rule should rebuild: \"id\", its id; \"text\", its text; \"assumes\", its assumptions; \"pattern\", its pattern, or null when it has none; \"level\", its level; and \"scenarios\", its scenarios in order; neither its feature nor where it is; each scenario is an object of \"name\", its name, \"steps\", its steps in order, and, only when it has examples, \"examples\", each table as a list of its header followed by its rows; each step is its keyword, a space and its text, followed, when it has a doc string, by a new line and the doc string written as canonical JSON writes a string",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleFingerprint",
+    "rule": "rule-fingerprint"
+  }
+}

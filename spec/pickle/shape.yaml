@@ -253,6 +253,29 @@ functions:
     input: { features: 'Feature[]', result: ScenarioResult }
     output: SpecRule[]
 
+  # Cache keys (features/cache-keys.feature).
+  ruleFingerprint:
+    input: { rule: SpecRule }
+    output: json
+    uses: [canonicalJson]
+  operationReads:
+    input: { shape: Shape, callable: Callable }
+    output: text[]
+    uses: [functionTypes, functionView, machinesIn]
+  readHashes:
+    input: { units: 'text[]', hashes: 'UnitHash[]' }
+    output: json
+  logicKeyInput:
+    input: { shape: Shape, callable: Callable, rules: 'HashedRule[]', hashes: 'UnitHash[]', model: text }
+    output: json
+    uses: [operationReads, readHashes, encodeRuleTree]
+  stepsKeyInput:
+    input: { source: text, contractHash: text, model: text }
+    output: json
+  ruleTreeKeyInput:
+    input: { ruleHash: text, model: text }
+    output: json
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -648,3 +671,14 @@ types:
     operation: text
     pattern?: PatternSpec
     assumes: Assumption[]
+
+  # Cache keys. The hash of one entry of the shape, by its id, such as entity:Cart.
+  UnitHash:
+    unit: text
+    hash: text
+  # A rule on an operation or a function, as its logic key reads it: the rule's id, the hash of
+  # its fingerprint and its rule tree.
+  HashedRule:
+    id: text
+    hash: text
+    tree: RuleTree

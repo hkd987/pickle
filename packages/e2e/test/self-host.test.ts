@@ -102,7 +102,7 @@ describe('rung 3c: pickle builds the readers of the shape file', () => {
   });
 });
 
-describe('rung 3d: pickle builds the readers of rule trees and feature files', () => {
+describe('rung 3d: pickle builds the readers of rule trees and feature files, and the cache keys', () => {
   test('the build has the signature and restating functions, and core no longer defines them by hand', async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
     for (const fn of ['signature-fields', 'output-fields', 'idempotent-param', 'describe-assumption', 'restate']) {
@@ -124,6 +124,14 @@ describe('rung 3d: pickle builds the readers of rule trees and feature files', (
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
     expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/spec.ts');
+  });
+
+  test('the build has the inputs of the cache keys, with the hash port as data, and core no longer defines them by hand', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['rule-fingerprint', 'operation-reads', 'read-hashes', 'logic-key-input', 'steps-key-input', 'rule-tree-key-input']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/plan.ts');
   });
 });
 

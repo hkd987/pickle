@@ -1,0 +1,8 @@
+{
+  "body": "const out: string[] = [];\nswitch (callable.kind) {\n  case 'operation': {\n    out.push('operation:' + callable.name);\n    const named = new Set<string>();\n    const addFields = (fields: readonly T.Field[]): void => {\n      for (const f of fields) {\n        for (const m of machinesIn(f.type)) {\n          named.add(m);\n        }\n      }\n    };\n    if (callable.on !== undefined) {\n      out.push('entity:' + callable.on);\n      const on = callable.on;\n      for (const e of shape.entities) {\n        if (e.name === on) {\n          addFields(e.fields);\n        }\n      }\n    }\n    addFields(callable.input);\n    addFields(callable.output);\n    const seen = new Set<string>();\n    for (const m of shape.machines) {\n      if (named.has(m.name) && !seen.has(m.name)) {\n        seen.add(m.name);\n        out.push('machine:' + m.name);\n      }\n    }\n    break;\n  }\n  case 'function': {\n    out.push('function:' + callable.name);\n    for (const u of callable.uses) {\n      out.push('function:' + u);\n    }\n    for (const t of functionTypes(shape, callable)) {\n      out.push('type:' + t.name);\n    }\n    const view = functionView(shape, callable);\n    for (const m of view.machines) {\n      out.push('machine:' + m.name);\n    }\n    break;\n  }\n}\nreturn out.sort();",
+  "key": "a5cc517ac83a2c59518cad886bc9e35ebbff7f6208053c17c73dcd52ede41957",
+  "operation": "operationReads",
+  "rules": [
+    "callable-reads"
+  ]
+}
