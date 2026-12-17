@@ -1,16 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import type { GeneratedFile, RuleTree } from '../src/index.ts';
+import type { Body, GeneratedFile, RuleTree } from '../src/index.ts';
 import {
-  appHashInput,
   architectureFile,
   contractJson,
   contractMarkdown,
   featureSlug,
+  filePath,
   generateApp,
   leadlineFeature,
   logicFile,
-  MISSING_BODY,
-  PATHS,
+  missingBody,
   rulesOf,
   schemaFile,
   seedOf,
@@ -18,9 +17,10 @@ import {
 } from '../src/index.ts';
 import { findOperation, pilot, RICH_SHAPE, shapeOf } from './fixtures.ts';
 
-const { shape, features, trees, rules } = pilot();
+const { shape, features, trees: treeMap, rules } = pilot();
+const trees = [...treeMap.values()];
 
-const pilotApp = (bodies: ReadonlyMap<string, string> = new Map([['applyCoupon', 'return { total: input.cart.total };']])): readonly GeneratedFile[] =>
+const pilotApp = (bodies: readonly Body[] = [{ name: 'applyCoupon', body: 'return { total: input.cart.total };' }]): readonly GeneratedFile[] =>
   generateApp({
     name: 'cart-discounts',
     kind: 'service',
@@ -29,8 +29,8 @@ const pilotApp = (bodies: ReadonlyMap<string, string> = new Map([['applyCoupon',
     features,
     trees,
     bodies,
-    steps: new Map([['features/discounts.feature', 'export const steps = [];\n']]),
-    examples: new Map([['discount-never-negative', [{ cart: { total: 5, status: 'open' }, percent: 1 }]]]),
+    steps: [{ feature: 'features/discounts.feature', source: 'export const steps = [];\n' }],
+    examples: [{ rule: 'discount-never-negative', examples: [{ cart: { total: 5, status: 'open' }, percent: 1 }] }],
     propertyRuns: 50,
   });
 
@@ -64,14 +64,14 @@ describe('generateApp', () => {
       'tsconfig.json',
     ]);
     expect(files.filter((f) => f.origin === 'model').map((f) => f.path)).toEqual(['src/logic/apply-coupon.ts', 'test/steps/discounts.steps.ts']);
-    expect(appHashInput(files)).toBe(appHashInput(pilotApp()));
+    expect(files).toEqual(pilotApp());
   });
 
   test('a missing body is a placeholder from the template', () => {
-    const files = pilotApp(new Map());
-    const logic = files.find((f) => f.path === PATHS.logic('applyCoupon'));
+    const files = pilotApp([]);
+    const logic = files.find((f) => f.path === filePath({ kind: 'logic', name: 'applyCoupon' }));
     expect(logic?.origin).toBe('template');
-    expect(logic?.content).toContain(MISSING_BODY);
+    expect(logic?.content).toContain(missingBody());
   });
 
   test('the logic file puts the body, indented, between fixed markers', () => {
@@ -106,7 +106,7 @@ describe('generateApp', () => {
   });
 
   test('the codec checks preconditions and invariants in words', () => {
-    const codec = fileOf(pilotApp(), PATHS.codec);
+    const codec = fileOf(pilotApp(), filePath({ kind: 'codec' }));
     expect(codec).toContain("unmet.push('the cart\\'s total before is at least 0.00');");
     expect(codec).toContain("unmet.push('the percent is at least 0 and at most 100');");
     expect(codec).toContain('if (!(output.total >= 0 && output.total <= input.cart.total)) {');
@@ -137,8 +137,8 @@ describe('the Leadline copy of a feature', () => {
 
 describe('the rich shape', () => {
   const rich = shapeOf(RICH_SHAPE);
-  const richTrees = new Map<string, RuleTree>(rich.operations.map((o) => [`rule-${o.name}`, { rule: `rule-${o.name}`, operation: o.name, assumes: [] }]));
-  const files = generateApp({ name: 'bank', kind: 'service', version: '1', shape: rich, features: [], trees: richTrees, bodies: new Map(), steps: new Map(), examples: new Map(), propertyRuns: 10 });
+  const richTrees: readonly RuleTree[] = rich.operations.map((o) => ({ rule: `rule-${o.name}`, operation: o.name, assumes: [] }));
+  const files = generateApp({ name: 'bank', kind: 'service', version: '1', shape: rich, features: [], trees: richTrees, bodies: [], steps: [], examples: [], propertyRuns: 10 });
 
   test('routes follow the shape: entity routes, machine moves, operations and public access', () => {
     const account = fileOf(files, 'src/http/account.ts');
@@ -165,13 +165,13 @@ describe('the rich shape', () => {
   });
 
   test('property checks for every pattern kind and field type', () => {
-    const patterned = new Map<string, RuleTree>([
-      ['mono', { rule: 'mono', operation: 'splitBill', pattern: { kind: 'monotonic', in: 'input.total', on: 'output.share', direction: 'increasing' }, assumes: [{ on: 'input.people', min: 1, max: 50 }] }],
-      ['cons', { rule: 'cons', operation: 'splitBill', pattern: { kind: 'conservation', from: ['input.total'], to: ['output.share', 'output.remainder'] }, assumes: [] }],
-      ['idem', { rule: 'idem', operation: 'suspend', pattern: { kind: 'idempotent' }, assumes: [] }],
-      ['visit', { rule: 'visit', operation: 'countVisit', pattern: { kind: 'total' }, assumes: [] }],
-    ]);
-    const featureRules = [...patterned.keys()].map((id, i) => ({ id, text: `Rule ${id}`, assumes: [], level: 'standard' as const, scenarios: [], feature: 'features/b.feature', location: { file: 'features/b.feature', line: i + 2 } }));
+    const patterned: readonly RuleTree[] = [
+      { rule: 'mono', operation: 'splitBill', pattern: { kind: 'monotonic', in: 'input.total', on: 'output.share', direction: 'increasing' }, assumes: [{ on: 'input.people', min: 1, max: 50 }] },
+      { rule: 'cons', operation: 'splitBill', pattern: { kind: 'conservation', from: ['input.total'], to: ['output.share', 'output.remainder'] }, assumes: [] },
+      { rule: 'idem', operation: 'suspend', pattern: { kind: 'idempotent' }, assumes: [] },
+      { rule: 'visit', operation: 'countVisit', pattern: { kind: 'total' }, assumes: [] },
+    ];
+    const featureRules = patterned.map((t) => t.rule).map((id, i) => ({ id, text: `Rule ${id}`, assumes: [], level: 'standard' as const, scenarios: [], feature: 'features/b.feature', location: { file: 'features/b.feature', line: i + 2 } }));
     const app = generateApp({
       name: 'bank',
       kind: 'service',
@@ -179,9 +179,9 @@ describe('the rich shape', () => {
       shape: rich,
       features: [{ file: 'features/b.feature', name: 'B', source: '', rules: featureRules, scenarios: [], background: [] }],
       trees: patterned,
-      bodies: new Map(),
-      steps: new Map(),
-      examples: new Map(),
+      bodies: [],
+      steps: [],
+      examples: [],
       propertyRuns: 10,
     });
     expect(fileOf(app, 'test/checks/mono.check.ts')).toContain("property: { kind: 'monotonic', in: ['input', 'total'], on: ['output', 'share'], direction: 'increasing' },");
@@ -196,7 +196,7 @@ describe('the rich shape', () => {
 
   test('feature slugs', () => {
     expect(featureSlug('features/cart/discounts.feature')).toBe('cart-discounts');
-    expect(PATHS.feature('features/cart/discounts.feature')).toBe('features/cart/discounts.feature');
-    expect(PATHS.steps('features/cart/discounts.feature')).toBe('test/steps/cart-discounts.steps.ts');
+    expect(filePath({ kind: 'feature', file: 'features/cart/discounts.feature' })).toBe('features/cart/discounts.feature');
+    expect(filePath({ kind: 'steps', feature: 'features/cart/discounts.feature' })).toBe('test/steps/cart-discounts.steps.ts');
   });
 });

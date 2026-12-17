@@ -88,10 +88,10 @@ describe('generated checks', () => {
       version: '0.0.0',
       shape,
       features: [feature],
-      trees: new Map([['lists-colours', { rule: 'lists-colours', operation: 'colours', assumes: [] }]]),
-      bodies: new Map([['colours', "return ['red'];"]]),
-      steps: new Map([['features/colours.feature', "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [];\n"]]),
-      examples: new Map(),
+      trees: [{ rule: 'lists-colours', operation: 'colours', assumes: [] }],
+      bodies: [{ name: 'colours', body: "return ['red'];" }],
+      steps: [{ feature: 'features/colours.feature', source: "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [];\n" }],
+      examples: [],
       propertyRuns: 5,
     });
     const appDir = join(await dirs.make(), 'app');

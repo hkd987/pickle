@@ -151,7 +151,7 @@ export async function saveLogic(session: Session, unit: LogicUnit): Promise<void
 
 export function stepsUnit(session: Session, feature: Feature, trees: ReadonlyMap<string, RuleTree>): StepsUnit {
   const { config, shape } = session.project;
-  const contract = stepsContract(config.kind, config.name, shape, feature, trees);
+  const contract = stepsContract(config.kind, config.name, shape, feature, [...trees.values()]);
   const key = hashOf(session, stepsKeyInput(feature.source, session.ports.hash(contract), config.build.testModel));
   return { feature, contract, key, status: 'failed', attempts: 0, failures: [] };
 }

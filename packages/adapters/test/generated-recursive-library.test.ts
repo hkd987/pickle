@@ -158,13 +158,13 @@ beforeAll(async () => {
     version: '0.0.0',
     shape: shapeOf(SHAPE),
     features: [featureOf('features/expressions.feature', FEATURE_TEXT)],
-    trees,
-    bodies: new Map([
-      ['evaluate', EVALUATE],
-      ['simplify', SIMPLIFY],
-    ]),
-    steps: new Map([['features/expressions.feature', STEPS]]),
-    examples: new Map(),
+    trees: [...trees.values()],
+    bodies: [
+      { name: 'evaluate', body: EVALUATE },
+      { name: 'simplify', body: SIMPLIFY },
+    ],
+    steps: [{ feature: 'features/expressions.feature', source: STEPS }],
+    examples: [],
     propertyRuns: 300,
   });
   files = new Map(generated.map((f) => [f.path, f.content]));

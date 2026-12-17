@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Feature, GeneratedFile, Json, RuleTree, Shape, SpecRule } from '../src/index.ts';
+import type { Body, Feature, GeneratedFile, Json, RuleTree, Shape, SpecRule } from '../src/index.ts';
 import {
   callablesNamed,
   decodeConfig,
@@ -208,13 +208,13 @@ const NAMES_FEATURE: Feature = {
   background: [],
 };
 
-const trees = new Map<string, RuleTree>([
-  ['kebab-is-stable', { rule: 'kebab-is-stable', operation: 'kebabCase', pattern: { kind: 'idempotent' }, assumes: [] }],
-  ['words-split', { rule: 'words-split', operation: 'words', assumes: [] }],
-  ['totals', { rule: 'totals', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { kind: 'value', value: 0 } }, assumes: [{ on: 'input.light', min: 0 }] }],
-]);
+const trees: readonly RuleTree[] = [
+  { rule: 'kebab-is-stable', operation: 'kebabCase', pattern: { kind: 'idempotent' }, assumes: [] },
+  { rule: 'words-split', operation: 'words', assumes: [] },
+  { rule: 'totals', operation: 'total', pattern: { kind: 'bounds', on: 'output', min: { kind: 'value', value: 0 } }, assumes: [{ on: 'input.light', min: 0 }] },
+];
 
-function libraryApp(shape: Shape, bodies: ReadonlyMap<string, string> = new Map()): readonly GeneratedFile[] {
+function libraryApp(shape: Shape, bodies: readonly Body[] = []): readonly GeneratedFile[] {
   return generateApp({
     name: 'names',
     kind: 'library',
@@ -223,8 +223,8 @@ function libraryApp(shape: Shape, bodies: ReadonlyMap<string, string> = new Map(
     features: [NAMES_FEATURE],
     trees,
     bodies,
-    steps: new Map([['features/names.feature', 'export const steps = [];\n']]),
-    examples: new Map([['kebab-is-stable', [{ name: 'A' }]]]),
+    steps: [{ feature: 'features/names.feature', source: 'export const steps = [];\n' }],
+    examples: [{ rule: 'kebab-is-stable', examples: [{ name: 'A' }] }],
     propertyRuns: 20,
   });
 }
@@ -238,7 +238,7 @@ const fileOf = (files: readonly GeneratedFile[], path: string): string => {
 };
 
 describe('a library app', () => {
-  const files = libraryApp(library, new Map([['words', 'return [name];']]));
+  const files = libraryApp(library, [{ name: 'words', body: 'return [name];' }]);
 
   test('has functions, an index, the calls table and checks, and nothing of a service', () => {
     expect(files.map((f) => f.path)).toEqual([
@@ -340,10 +340,10 @@ describe('a library app', () => {
       version: '1',
       shape: plain,
       features: [],
-      trees: new Map(),
-      bodies: new Map(),
-      steps: new Map(),
-      examples: new Map(),
+      trees: [],
+      bodies: [],
+      steps: [],
+      examples: [],
       propertyRuns: 10,
     }).map((f) => f.path);
     expect(paths).not.toContain('src/types/index.ts');

@@ -341,10 +341,7 @@ describe('templates for declared types', () => {
       scenarios: loose ? [{ name: 'loose', line: 9, steps: [], examples: [] }] : [],
       background: [],
     });
-    const trees = new Map([
-      ['decodes', tree('decodes', 'decode')],
-      ['plain', tree('plain', 'plain')],
-    ]);
+    const trees = [tree('decodes', 'decode'), tree('plain', 'plain')];
     const decoding = stepsContract('library', 'reports', reports, feature(['decodes'], false), trees);
     expect(decoding).toContain('`decode(value: json)`');
     expect(decoding).toContain('`Report`');
@@ -369,10 +366,10 @@ describe('templates for declared types', () => {
       version: '1.0.0',
       shape: reports,
       features: [],
-      trees: new Map(),
-      bodies: new Map(),
-      steps: new Map(),
-      examples: new Map(),
+      trees: [],
+      bodies: [],
+      steps: [],
+      examples: [],
       propertyRuns: 10,
     });
     const paths = files.map((f) => f.path);

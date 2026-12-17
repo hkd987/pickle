@@ -1,5 +1,5 @@
 import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { callables, callablesNamed, canonicalJson, generateApp, operationReads, PATHS, readHashes, restate, ruleOfScenario } from '@pickle/core';
+import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, LibraryFiles } from './gates.ts';
@@ -131,10 +131,10 @@ async function gateLoop(
       version: session.version,
       shape,
       features,
-      trees,
-      bodies: new Map(logic.flatMap((u) => (u.body === undefined ? [] : [[u.callable.name, u.body] as const]))),
-      steps: new Map(steps.flatMap((u) => (u.source === undefined ? [] : [[u.feature.file, u.source] as const]))),
-      examples,
+      trees: [...trees.values()],
+      bodies: logic.flatMap((u) => (u.body === undefined ? [] : [{ name: u.callable.name, body: u.body }])),
+      steps: steps.flatMap((u) => (u.source === undefined ? [] : [{ feature: u.feature.file, source: u.source }])),
+      examples: [...examples].map(([rule, list]) => ({ rule, examples: list })),
       propertyRuns: config.build.propertyRuns,
     });
     await writeApp(session, files, library);
@@ -161,14 +161,14 @@ async function gateLoop(
         session.ports.reporter.progress(`  wait: logic for ${u.callable.name} until ${waits.join(', ')} pass`);
       } else if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
-        await keepRejected(session, round, files, PATHS.logic(u.callable.name), u.failures);
+        await keepRejected(session, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
         await writeLogic(session, u, trees, u.failures);
       }
     }
     for (const u of steps) {
       if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
-        await keepRejected(session, round, files, PATHS.steps(u.feature.file), u.failures);
+        await keepRejected(session, round, files, filePath({ kind: 'steps', feature: u.feature.file }), u.failures);
         await writeSteps(session, u, api, u.failures);
       }
     }

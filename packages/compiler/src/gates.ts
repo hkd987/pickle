@@ -1,5 +1,5 @@
 import type { Diagnostic, GeneratedFile, Json, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { canonicalJson, featureSlug, PATHS, restate, ruleOfScenario } from '@pickle/core';
+import { canonicalJson, featureSlug, filePath, restate, ruleOfScenario } from '@pickle/core';
 import { joinPath } from './project.ts';
 import type { LogicUnit, Session, StepsUnit } from './session.ts';
 
@@ -50,7 +50,7 @@ export async function runGates(session: Session, files: readonly GeneratedFile[]
   if (!properties.ok) {
     harness.push(`Property checks: ${properties.error}`);
   }
-  const withSteps = steps.filter((s) => s.source !== undefined).map((s) => ({ feature: PATHS.feature(s.feature.file), steps: PATHS.steps(s.feature.file) }));
+  const withSteps = steps.filter((s) => s.source !== undefined).map((s) => ({ feature: filePath({ kind: 'feature', file: s.feature.file }), steps: filePath({ kind: 'steps', feature: s.feature.file }) }));
   const scenarios = withSteps.length === 0 ? { ok: true as const, value: [] } : await tests.scenarios(app, withSteps, session.project.config.kind);
   if (!scenarios.ok) {
     harness.push(`Scenarios: ${scenarios.error}`);
@@ -89,8 +89,8 @@ export function attribute(
   const stepsFailures = new Map<string, string[]>();
   const internal: string[] = [...run.harness];
   const counterexamples = new Map<string, Json>();
-  const logicByFile = new Map(logic.map((u) => [PATHS.logic(u.callable.name), u.callable.name]));
-  const stepsByFile = new Map(steps.map((u) => [PATHS.steps(u.feature.file), u.feature.file]));
+  const logicByFile = new Map(logic.map((u) => [filePath({ kind: 'logic', name: u.callable.name }), u.callable.name]));
+  const stepsByFile = new Map(steps.map((u) => [filePath({ kind: 'steps', feature: u.feature.file }), u.feature.file]));
   for (const d of run.diagnostics) {
     const operation = logicByFile.get(d.file);
     const feature = stepsByFile.get(d.file);
@@ -124,7 +124,7 @@ export function attribute(
     }
     const step = s.step === undefined ? '' : ` at step "${s.step.keyword} ${s.step.text}" (line ${s.step.line})`;
     const message = `Scenario "${s.scenario}"${step}: ${s.status}. ${s.message ?? ''}`.trim();
-    const featureFile = steps.find((u) => PATHS.feature(u.feature.file) === s.feature)?.feature.file ?? s.feature;
+    const featureFile = steps.find((u) => filePath({ kind: 'feature', file: u.feature.file }) === s.feature)?.feature.file ?? s.feature;
     const [rule] = ruleOfScenario(session.project.features, s);
     const operation = rule === undefined ? undefined : trees.get(rule.id)?.operation;
     if (s.status !== 'failed' || operation === undefined) {

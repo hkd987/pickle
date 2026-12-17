@@ -128,13 +128,13 @@ beforeAll(async () => {
     version: '0.0.0',
     shape: shapeOf(SHAPE),
     features: [FEATURE],
-    trees,
-    bodies: new Map([
-      ['readEntries', READ_ENTRIES],
-      ['describeEntry', 'return `${entry.name} (${entry.status})`;'],
-    ]),
-    steps: new Map([['features/entries.feature', STEPS]]),
-    examples: new Map(),
+    trees: [...trees.values()],
+    bodies: [
+      { name: 'readEntries', body: READ_ENTRIES },
+      { name: 'describeEntry', body: 'return `${entry.name} (${entry.status})`;' },
+    ],
+    steps: [{ feature: 'features/entries.feature', source: STEPS }],
+    examples: [],
     propertyRuns: 200,
   });
   files = new Map(generated.map((f) => [f.path, f.content]));

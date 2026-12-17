@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
 import { shapeOf, specOf } from './fixtures.ts';
-import { bodyBlock, canonicalJson, codecFile, contractMarkdown, PATHS, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
+import { bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
   // outputFields used to give every field of the entity with a changed name, while signatureFields
@@ -98,7 +98,7 @@ describe('regressions', () => {
       entities: { HTTPServer: { port: 'int' } },
       operations: { restart: { on: 'HTTPServer', input: {}, changes: ['port'] } },
     });
-    const route = routeFiles(shape).get(PATHS.entityRoutes('HTTPServer')) ?? '';
+    const route = routeFiles(shape).find((f) => f.path === filePath({ kind: 'entity-routes', entity: 'HTTPServer' }))?.content ?? '';
     expect(route).toContain('return reply(200, { httpServer: updated });');
     expect(contractMarkdown('servers', shape)).toContain('Reply: 200 with {"httpServer": the updated HTTPServer}');
   });
@@ -124,7 +124,7 @@ describe('regressions', () => {
       machines: { CartStatus: { states: ['open', 'paid'], transitions: ['open -> paid'] } },
       operations: { discount: { on: 'Cart', input: { percent: 'int' }, changes: ['total'] }, pay: { on: 'Cart', input: {}, changes: ['status'] } },
     });
-    const route = routeFiles(shape).get(PATHS.entityRoutes('Cart')) ?? '';
+    const route = routeFiles(shape).find((f) => f.path === filePath({ kind: 'entity-routes', entity: 'Cart' }))?.content ?? '';
     expect(route).toContain('const updated: Cart = { ...cart, total: output.total };');
     expect(route.split('\n').filter((line) => /\s$/u.test(line))).toEqual([]);
   });
