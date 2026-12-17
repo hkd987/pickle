@@ -1,0 +1,11 @@
+{
+  "key": "964db11d355426f4e7d68d34e07c0085d997e80cf9cf414b3ea9a8693287051a",
+  "restated": "For any call to operation codec, the rule's scenarios must pass.",
+  "rule": "operation-codec",
+  "text": "An operation's codec lines are, in order: \"export function decode\", its name in Pascal case, \"Request(body: JsonValue | undefined, problems: string[]): \", its request type, \" | undefined {\"; \" const source = readObject(body, problems);\"; \" onlyKeys(source, [\", its input field names quoted and separated by \", \", \"], problems);\"; for each input field, \" const \", its name, \" = \", the call that reads it from \"source\" as sent, and \";\"; \" if (\", the conditions that each input field is undefined and \"problems.length > 0\", separated by \" || \", \") {\"; \" return undefined;\"; \" }\"; \" return { \", the input field names separated by \", \", \" };\"; \"}\"; an empty line; \"/** The preconditions of \", its name, \"'s rules (their Assumes: lines) that the input does not meet. */\"; \"export function unmet\", its name in Pascal case, \"Assumptions(\", the input's parameter name, \": \", its input type, \"): readonly string[] {\"; \" const unmet: string[] = [];\"; its assumption checks; \" return unmet;\"; \"}\"; an empty line; \"/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */\"; \"export function broken\", its name in Pascal case, \"Invariants(\", the input's parameter name, \": \", its input type, \", output: \", its output type, \"): readonly string[] {\"; \" const broken: string[] = [];\"; its output checks; \" return broken;\"; \"}\"; and an empty line; the input's parameter name is \"input\" when one of the checks that follow it has \"input.\" in it, and \"_input\" otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "operationCodec",
+    "rule": "operation-codec"
+  }
+}

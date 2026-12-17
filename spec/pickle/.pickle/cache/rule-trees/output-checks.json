@@ -1,0 +1,11 @@
+{
+  "key": "9cb4c2faff1e13617421dfbc52daf7f02abb50b5c053fc55cbf560439f400631",
+  "restated": "For any call to output checks, the rule's scenarios must pass.",
+  "rule": "output-checks",
+  "text": "An operation's output checks are, for each of its output fields, three lines: for a machine field, \" if (!\", the values constant of its machine, \".includes(output.\", its name, \")) {\", \" broken.push('\", its name, \" is not a \", its machine, \" state');\" and \" }\"; for a money or int field, \" if (!isWhole(output.\", its name, \")) {\", \" broken.push('\", its name, \" is not a whole number');\" and \" }\"; for a text field, \" if (output.\", its name, \".length > MAX_TEXT) {\", \" broken.push('\", its name, \" is too long');\" and \" }\"; and none for a bool field; then, for each rule tree whose pattern is bounds, \" if (!(\", its conditions separated by \" && \", \")) {\", \" broken.push(\", the text \"rule \", the tree's rule, \": \" and the tree restated, quoted, \");\" and \" }\", where the conditions are the bounded value, \" >= \" and the minimum's text when it has a minimum, and the bounded value, \" <= \" and the maximum's text when it has a maximum",
+  "tree": {
+    "assumes": [],
+    "operation": "outputChecks",
+    "rule": "output-checks"
+  }
+}

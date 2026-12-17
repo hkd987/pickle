@@ -1,0 +1,11 @@
+{
+  "key": "f66be378c1a8bbd4519a01a41377d872b2c45610ccd53cd395ce3fb104cf9df7",
+  "restated": "For any call to assumption checks, the rule's scenarios must pass.",
+  "rule": "assumption-checks",
+  "text": "An operation's assumption checks are, for each assumption of each rule tree in order, three lines: \" if (!(\", its condition, \")) {\"; \" unmet.push(\", the assumption described for the operation and quoted, \");\"; and \" }\"; where its condition is the assumed value, \" >= \" and its minimum when it has one, and the assumed value, \" <= \" and its maximum when it has one, separated by \" && \"; an assumption whose condition is the same as an earlier one's is left out",
+  "tree": {
+    "assumes": [],
+    "operation": "assumptionChecks",
+    "rule": "assumption-checks"
+  }
+}

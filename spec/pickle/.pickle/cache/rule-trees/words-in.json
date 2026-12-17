@@ -1,0 +1,11 @@
+{
+  "key": "d865ecefbaba8d9d908f2e1d11b57e35ae505308b21774e4e9690698eae9d0fd",
+  "restated": "For any call to words in, the rule's scenarios must pass.",
+  "rule": "words-in",
+  "text": "The names found in a text are those of the names given that occur in it as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the text has it somewhere with no ASCII letter, digit or underscore just before or just after it",
+  "tree": {
+    "assumes": [],
+    "operation": "wordsIn",
+    "rule": "words-in"
+  }
+}

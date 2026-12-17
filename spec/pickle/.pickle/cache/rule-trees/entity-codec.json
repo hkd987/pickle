@@ -1,0 +1,11 @@
+{
+  "key": "a75d49ce42fe1018b86df049b21b04c529366f79712fd613e5868c0f04b72859",
+  "restated": "For any call to entity codec, the rule's scenarios must pass.",
+  "rule": "entity-codec",
+  "text": "An entity's codec lines are, in order: \"/** A stored \", its name, \", read back and checked. */\"; \"export function decode\", its name in Pascal case, \"Row(row: Row, problems: string[]): \", its name in Pascal case, \" | undefined {\"; \" const id = rowId(row);\"; for each field, \" const \", its name, \" = \", the call that reads it from \"row\" as stored, and \";\"; \" if (\", the conditions that id and each field is undefined, as \"<name> === undefined\", separated by \" || \", \") {\"; \" return undefined;\"; \" }\"; \" return { id, \", the field names separated by \", \", \" };\"; \"}\"; an empty line; \"export function \", its parameter name, \"Row(fields: \", its fields type, \"): Row {\"; \" return { \", each field as its name, \": \" and the expression that stores \"fields.\" and its name, separated by \", \", \" };\"; \"}\"; an empty line; \"export function \", its parameter name, \"Fields(record: \", its name in Pascal case, \"): \", its fields type, \" {\"; \" return { \", each field as its name, \": record.\" and its name, separated by \", \", \" };\"; \"}\"; an empty line; \"/** The body of a request that creates a \", its name, \". \", each of its machine fields as its name, \" starts as \" and its initial value, separated by \"; \", \" */\"; \"export function decode\", its name in Pascal case, \"Create(body: JsonValue | undefined, problems: string[]): \", its fields type, \" | undefined {\"; \" const source = readObject(body, problems);\"; \" onlyKeys(source, [\", the names of its fields that are not machine fields, quoted and separated by \", \", \"], problems);\"; for each of those fields, \" const \", its name, \" = \", the call that reads it from \"source\" as sent, and \";\"; \" if (\", the conditions that each of those fields is undefined and \"problems.length > 0\", separated by \" || \", \") {\"; \" return undefined;\"; \" }\"; \" return { \", each field, as its name, or for a machine field its name, \": \" and its initial value, separated by \", \", \" };\"; \"}\"; and an empty line",
+  "tree": {
+    "assumes": [],
+    "operation": "entityCodec",
+    "rule": "entity-codec"
+  }
+}

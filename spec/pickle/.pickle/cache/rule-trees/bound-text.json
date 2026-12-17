@@ -1,0 +1,11 @@
+{
+  "key": "fe1257114e54163f431a6ed5c8cf880b828fd01a41afc7fbe247bf74fb0a6336",
+  "restated": "For any call to bound text, the rule's scenarios must pass.",
+  "rule": "bound-text",
+  "text": "A bound's text is its value written in decimal, with a minus sign when it is below zero, or the name it refers to",
+  "tree": {
+    "assumes": [],
+    "operation": "boundText",
+    "rule": "bound-text"
+  }
+}

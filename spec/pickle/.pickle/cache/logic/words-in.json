@@ -1,0 +1,8 @@
+{
+  "body": "const isWordChar = (ch: string): boolean => /^[A-Za-z0-9_]$/.test(ch);\n\nconst occursAsWord = (name: string): boolean => {\n  if (name.length === 0) {\n    return false;\n  }\n  let from = 0;\n  while (from <= text.length - name.length) {\n    const i = text.indexOf(name, from);\n    if (i < 0) {\n      return false;\n    }\n    const before = i > 0 ? text.charAt(i - 1) : \"\";\n    const after = i + name.length < text.length ? text.charAt(i + name.length) : \"\";\n    const beforeOk = before === \"\" || !isWordChar(before);\n    const afterOk = after === \"\" || !isWordChar(after);\n    if (beforeOk && afterOk) {\n      return true;\n    }\n    from = i + 1;\n  }\n  return false;\n};\n\nreturn names.filter((name) => occursAsWord(name));",
+  "key": "dd93c55c1eec9bcda29b6001a58e345ec63546efb571cca1c7e8473fc1b40cb1",
+  "operation": "wordsIn",
+  "rules": [
+    "words-in"
+  ]
+}

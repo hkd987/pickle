@@ -1,0 +1,8 @@
+{
+  "body": "const lines: string[] = [];\nfor (const line of logicHeader('function', fn.name, rules)) {\n  lines.push(line);\n}\nlet importCount = 0;\nif (usesTypesModule(fn)) {\n  lines.push(\"import * as T from '../types/index.ts';\");\n  importCount += 1;\n}\nfor (const used of fn.uses) {\n  lines.push('import { ' + used + \" } from './\" + kebabCase(used) + \".ts';\");\n  importCount += 1;\n}\nif (importCount > 0) {\n  lines.push('');\n}\nlines.push('export function ' + functionSignature(fn) + ' {');\nfor (const line of bodyLines(body)) {\n  lines.push(line);\n}\nlines.push('}');\nlines.push('');\nreturn lines.join('\\n');",
+  "key": "ce14a31cbb20c1ce3d6dfbde4a18b292c6b408762563c374bb08eacaebe9f7f7",
+  "operation": "functionFile",
+  "rules": [
+    "function-file"
+  ]
+}

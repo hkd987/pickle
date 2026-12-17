@@ -511,6 +511,55 @@ functions:
     output: text
     uses: [typesModule]
 
+  # The logic files and a library's public module (features/code-files.feature).
+  logicHeader:
+    input: { what: text, name: text, rules: 'SpecRule[]' }
+    output: text[]
+  bodyLines:
+    input: { body: text }
+    output: text[]
+    uses: [indent]
+  logicFile:
+    input: { operation: Operation, rules: 'SpecRule[]', body: text }
+    output: text
+    uses: [logicHeader, inputType, outputType, bodyLines]
+  functionFile:
+    input: { fn: Fn, rules: 'SpecRule[]', body: text }
+    output: text
+    uses: [usesTypesModule, kebabCase, logicHeader, functionSignature, bodyLines]
+  indexFile:
+    input: { shape: Shape, withTypes: bool }
+    output: text
+    uses: [header, kebabCase]
+
+  # A service's codec (features/codec.feature).
+  entityCodec:
+    input: { shape: Shape, entity: Entity }
+    output: text[]
+    uses: [pascalCase, readCall, entityParam, fieldsType, storeExpr, initialValue, quote]
+  boundText:
+    input: { bound: Bound }
+    output: text
+  outputChecks:
+    input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
+    output: text[]
+    uses: [outputFields, valuesConst, boundText, quote, restate]
+  assumptionChecks:
+    input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
+    output: text[]
+    uses: [quote, describeAssumption]
+  operationCodec:
+    input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
+    output: text[]
+    uses: [pascalCase, assumptionChecks, outputChecks, requestType, quote, readCall, inputType, outputType]
+  wordsIn:
+    input: { names: 'text[]', text: text }
+    output: text[]
+  codecFile:
+    input: { shape: Shape, trees: 'RuleTree[]' }
+    output: text
+    uses: [header, entityCodec, operationCodec, wordsIn, machineType, pascalCase, fieldsType, inputType, outputType, requestType, valuesConst]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:

@@ -1,0 +1,8 @@
+{
+  "body": "const inType = inputType(operation.name);\nconst outType = outputType(operation.name);\nconst lines: readonly string[] = [\n  ...logicHeader('operation', operation.name, rules),\n  \"import type { \" + inType + \", \" + outType + \" } from '../types/index.ts';\",\n  '',\n  'export function ' + operation.name + '(input: ' + inType + '): ' + outType + ' {',\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
+  "key": "09c89f9eeeebaec5f71e8a53faa86b3a410fa543bdbce5f86994675758799f59",
+  "operation": "logicFile",
+  "rules": [
+    "logic-file"
+  ]
+}

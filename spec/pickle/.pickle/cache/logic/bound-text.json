@@ -1,0 +1,8 @@
+{
+  "body": "switch (bound.kind) {\n  case 'value':\n    return String(bound.value);\n  case 'ref':\n    return bound.ref;\n}",
+  "key": "95667b10bb6931732a3869d5c221558de3a508fc2cbc50223bc437d62dac6336",
+  "operation": "boundText",
+  "rules": [
+    "bound-text"
+  ]
+}

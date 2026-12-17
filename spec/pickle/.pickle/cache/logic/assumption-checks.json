@@ -1,0 +1,8 @@
+{
+  "body": "const lines: string[] = [];\nconst seen = new Set<string>();\nfor (const tree of trees) {\n  for (const a of tree.assumes) {\n    const parts: string[] = [];\n    if (a.min !== undefined) {\n      parts.push(a.on + ' >= ' + String(a.min));\n    }\n    if (a.max !== undefined) {\n      parts.push(a.on + ' <= ' + String(a.max));\n    }\n    const condition = parts.join(' && ');\n    if (seen.has(condition)) {\n      continue;\n    }\n    seen.add(condition);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(describeAssumption(a, shape, operation)) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
+  "key": "4f75b16edc96c3b2bae62df950ab265eec48dcbd18788520467079ffec53f66c",
+  "operation": "assumptionChecks",
+  "rules": [
+    "assumption-checks"
+  ]
+}

@@ -1,0 +1,644 @@
+Feature: The codec
+  A service's codec reads each request into the input its operation takes, reads each stored row
+  back, and checks every call: the preconditions its input must meet, and the invariants its result
+  must keep before it is stored. It is written from the shape file and the rule trees, the same way
+  each time, so the model never writes it. These rules say how each part is written. A line break
+  is a line feed.
+
+  Shapes, rule trees and bounds are written as JSON, and lines as a JSON list of texts. Unless a
+  scenario says otherwise, the shape has the machine CartStatus, the entities Cart and line_item,
+  and the operations applyCoupon and pay on Cart and splitBill on its own; the rule trees are
+  those shown in the background.
+
+  Background:
+    Given this shape:
+      """
+      {"machines": [
+        {"name":"CartStatus","states":["open","paid"],"initial":"open","transitions":[{"from":"open","to":"paid"}],"requires":[]}
+       ],
+       "entities": [
+        {"name":"Cart","fields":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}},{"name":"gift","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated"},
+        {"name":"line_item","fields":[{"name":"qty","type":{"kind":"scalar","scalar":"int"}}],"access":"public"}
+       ],
+       "operations": [
+        {"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"access":"authenticated"},
+        {"kind":"operation","name":"pay","on":"Cart","input":[],"changes":["status"],"output":[{"name":"paidNote","type":{"kind":"scalar","scalar":"text"}},{"name":"gifted","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated"},
+        {"kind":"operation","name":"splitBill","input":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"ways","type":{"kind":"scalar","scalar":"int"}}],"changes":[],"output":[{"name":"share","type":{"kind":"scalar","scalar":"money"}}],"access":"public"}
+       ],
+       "functions": [],
+       "types": []}
+      """
+    And these rule trees:
+      """
+      [
+       {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"bounds","on":"output.total","min":{"kind":"value","value":0},"max":{"kind":"ref","ref":"input.cart.total"}},"assumes":[{"on":"input.cart.total","min":0},{"on":"input.percent","min":0,"max":100}]},
+       {"rule":"percent-off","operation":"applyCoupon","assumes":[{"on":"input.percent","min":0,"max":100}]},
+       {"rule":"share-at-most-total","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","max":{"kind":"ref","ref":"input.total"}},"assumes":[]},
+       {"rule":"pay-once","operation":"pay","pattern":{"kind":"idempotent"},"assumes":[]},
+       {"rule":"ways-at-least-one","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","min":{"kind":"value","value":-5}},"assumes":[{"on":"input.ways","max":12}]}
+      ]
+      """
+
+  @id:entity-codec
+  Rule: An entity's codec lines are, in order: "/** A stored ", its name, ", read back and checked. */"; "export function decode", its name in Pascal case, "Row(row: Row, problems: string[]): ", its name in Pascal case, " | undefined {"; "  const id = rowId(row);"; for each field, "  const ", its name, " = ", the call that reads it from "row" as stored, and ";"; "  if (", the conditions that id and each field is undefined, as "<name> === undefined", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { id, ", the field names separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Row(fields: ", its fields type, "): Row {"; "  return { ", each field as its name, ": " and the expression that stores "fields." and its name, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Fields(record: ", its name in Pascal case, "): ", its fields type, " {"; "  return { ", each field as its name, ": record." and its name, separated by ", ", " };"; "}"; an empty line; "/** The body of a request that creates a ", its name, ". ", each of its machine fields as its name, " starts as " and its initial value, separated by "; ", " */"; "export function decode", its name in Pascal case, "Create(body: JsonValue | undefined, problems: string[]): ", its fields type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", the names of its fields that are not machine fields, quoted and separated by ", ", "], problems);"; for each of those fields, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each of those fields is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", each field, as its name, or for a machine field its name, ": " and its initial value, separated by ", ", " };"; "}"; and an empty line
+
+    Scenario: the codec lines of an entity with a machine field
+      When the codec lines of the entity "Cart" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Cart, read back and checked. */",
+         "export function decodeCartRow(row: Row, problems: string[]): Cart | undefined {",
+         "  const id = rowId(row);",
+         "  const total = readMoney(row, 'total', problems);",
+         "  const status = readEnum(row, 'status', CART_STATUS_VALUES, problems);",
+         "  const note = readText(row, 'note', problems);",
+         "  const gift = readFlag(row, 'gift', problems);",
+         "  if (id === undefined || total === undefined || status === undefined || note === undefined || gift === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, total, status, note, gift };",
+         "}",
+         "",
+         "export function cartRow(fields: CartFields): Row {",
+         "  return { total: fields.total, status: fields.status, note: fields.note, gift: flag(fields.gift) };",
+         "}",
+         "",
+         "export function cartFields(record: Cart): CartFields {",
+         "  return { total: record.total, status: record.status, note: record.note, gift: record.gift };",
+         "}",
+         "",
+         "/** The body of a request that creates a Cart. status starts as 'open' */",
+         "export function decodeCartCreate(body: JsonValue | undefined, problems: string[]): CartFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['total', 'note', 'gift'], problems);",
+         "  const total = readMoney(source, 'total', problems);",
+         "  const note = readText(source, 'note', problems);",
+         "  const gift = readBool(source, 'gift', problems);",
+         "  if (total === undefined || note === undefined || gift === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { total, status: 'open', note, gift };",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: the codec lines of an entity with no machine fields
+      When the codec lines of the entity "line_item" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored line_item, read back and checked. */",
+         "export function decodeLineItemRow(row: Row, problems: string[]): LineItem | undefined {",
+         "  const id = rowId(row);",
+         "  const qty = readInt(row, 'qty', problems);",
+         "  if (id === undefined || qty === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, qty };",
+         "}",
+         "",
+         "export function lineItemRow(fields: LineItemFields): Row {",
+         "  return { qty: fields.qty };",
+         "}",
+         "",
+         "export function lineItemFields(record: LineItem): LineItemFields {",
+         "  return { qty: record.qty };",
+         "}",
+         "",
+         "/** The body of a request that creates a line_item.  */",
+         "export function decodeLineItemCreate(body: JsonValue | undefined, problems: string[]): LineItemFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['qty'], problems);",
+         "  const qty = readInt(source, 'qty', problems);",
+         "  if (qty === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { qty };",
+         "}",
+         ""
+        ]
+        """
+
+  @id:bound-text
+  Rule: A bound's text is its value written in decimal, with a minus sign when it is below zero, or the name it refers to
+
+    Scenario Outline: writing a bound
+      When the text of this bound is written:
+        """
+        <bound>
+        """
+      Then the text is "<text>"
+
+      Examples:
+        | bound                                   | text             |
+        | {"kind":"value","value":0}              | 0                |
+        | {"kind":"value","value":-5}             | -5               |
+        | {"kind":"value","value":1250}           | 1250             |
+        | {"kind":"ref","ref":"input.cart.total"} | input.cart.total |
+
+  @id:output-checks
+  Rule: An operation's output checks are, for each of its output fields, three lines: for a machine field, "  if (!", the values constant of its machine, ".includes(output.", its name, ")) {", "    broken.push('", its name, " is not a ", its machine, " state');" and "  }"; for a money or int field, "  if (!isWhole(output.", its name, ")) {", "    broken.push('", its name, " is not a whole number');" and "  }"; for a text field, "  if (output.", its name, ".length > MAX_TEXT) {", "    broken.push('", its name, " is too long');" and "  }"; and none for a bool field; then, for each rule tree whose pattern is bounds, "  if (!(", its conditions separated by " && ", ")) {", "    broken.push(", the text "rule ", the tree's rule, ": " and the tree restated, quoted, ");" and "  }", where the conditions are the bounded value, " >= " and the minimum's text when it has a minimum, and the bounded value, " <= " and the maximum's text when it has a maximum
+
+    Scenario: the output checks of an operation with a bound on a changed field
+      When the output checks of the operation "applyCoupon" are written with these rule trees:
+        """
+        [
+         {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"bounds","on":"output.total","min":{"kind":"value","value":0},"max":{"kind":"ref","ref":"input.cart.total"}},"assumes":[{"on":"input.cart.total","min":0},{"on":"input.percent","min":0,"max":100}]},
+         {"rule":"percent-off","operation":"applyCoupon","assumes":[{"on":"input.percent","min":0,"max":100}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!isWhole(output.total)) {",
+         "    broken.push('total is not a whole number');",
+         "  }",
+         "  if (!(output.total >= 0 && output.total <= input.cart.total)) {",
+         "    broken.push('rule discount-never-negative: For any call to apply coupon where the cart\\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\\'s total before.');",
+         "  }"
+        ]
+        """
+
+    Scenario: a machine field, a text field and a bool field, and a tree with another pattern
+      When the output checks of the operation "pay" are written with these rule trees:
+        """
+        [
+         {"rule":"pay-once","operation":"pay","pattern":{"kind":"idempotent"},"assumes":[]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!CART_STATUS_VALUES.includes(output.status)) {",
+         "    broken.push('status is not a CartStatus state');",
+         "  }",
+         "  if (output.paidNote.length > MAX_TEXT) {",
+         "    broken.push('paidNote is too long');",
+         "  }"
+        ]
+        """
+
+    Scenario: bounds with only a maximum, and with only a minimum
+      When the output checks of the operation "splitBill" are written with these rule trees:
+        """
+        [
+         {"rule":"share-at-most-total","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","max":{"kind":"ref","ref":"input.total"}},"assumes":[]},
+         {"rule":"ways-at-least-one","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","min":{"kind":"value","value":-5}},"assumes":[{"on":"input.ways","max":12}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!isWhole(output.share)) {",
+         "    broken.push('share is not a whole number');",
+         "  }",
+         "  if (!(output.share <= input.total)) {",
+         "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
+         "  }",
+         "  if (!(output.share >= -5)) {",
+         "    broken.push('rule ways-at-least-one: For any call to split bill where the ways is at most 12, the resulting share is at least -0.05.');",
+         "  }"
+        ]
+        """
+
+    Scenario: every tree given is checked, whichever operation it is for
+      When the output checks of the operation "pay" are written with these rule trees:
+        """
+        [
+         {"rule":"share-at-most-total","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","max":{"kind":"ref","ref":"input.total"}},"assumes":[]},
+         {"rule":"ways-at-least-one","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","min":{"kind":"value","value":-5}},"assumes":[{"on":"input.ways","max":12}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!CART_STATUS_VALUES.includes(output.status)) {",
+         "    broken.push('status is not a CartStatus state');",
+         "  }",
+         "  if (output.paidNote.length > MAX_TEXT) {",
+         "    broken.push('paidNote is too long');",
+         "  }",
+         "  if (!(output.share <= input.total)) {",
+         "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
+         "  }",
+         "  if (!(output.share >= -5)) {",
+         "    broken.push('rule ways-at-least-one: For any call to split bill where the ways is at most 12, the resulting share is at least -0.05.');",
+         "  }"
+        ]
+        """
+
+  @id:assumption-checks
+  Rule: An operation's assumption checks are, for each assumption of each rule tree in order, three lines: "  if (!(", its condition, ")) {"; "    unmet.push(", the assumption described for the operation and quoted, ");"; and "  }"; where its condition is the assumed value, " >= " and its minimum when it has one, and the assumed value, " <= " and its maximum when it has one, separated by " && "; an assumption whose condition is the same as an earlier one's is left out
+
+    Scenario: an assumption that two trees share is checked once
+      When the assumption checks of the operation "applyCoupon" are written with these rule trees:
+        """
+        [
+         {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"bounds","on":"output.total","min":{"kind":"value","value":0},"max":{"kind":"ref","ref":"input.cart.total"}},"assumes":[{"on":"input.cart.total","min":0},{"on":"input.percent","min":0,"max":100}]},
+         {"rule":"percent-off","operation":"applyCoupon","assumes":[{"on":"input.percent","min":0,"max":100}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!(input.cart.total >= 0)) {",
+         "    unmet.push('the cart\\'s total before is at least 0.00');",
+         "  }",
+         "  if (!(input.percent >= 0 && input.percent <= 100)) {",
+         "    unmet.push('the percent is at least 0 and at most 100');",
+         "  }"
+        ]
+        """
+
+    Scenario: an assumption with only a maximum
+      When the assumption checks of the operation "splitBill" are written with these rule trees:
+        """
+        [
+         {"rule":"share-at-most-total","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","max":{"kind":"ref","ref":"input.total"}},"assumes":[]},
+         {"rule":"ways-at-least-one","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","min":{"kind":"value","value":-5}},"assumes":[{"on":"input.ways","max":12}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!(input.ways <= 12)) {",
+         "    unmet.push('the ways is at most 12');",
+         "  }"
+        ]
+        """
+
+    Scenario: no trees, no checks
+      When the assumption checks of the operation "pay" are written with no rule trees
+      Then the lines are:
+        """
+        []
+        """
+
+  @id:operation-codec
+  Rule: An operation's codec lines are, in order: "export function decode", its name in Pascal case, "Request(body: JsonValue | undefined, problems: string[]): ", its request type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", its input field names quoted and separated by ", ", "], problems);"; for each input field, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each input field is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", the input field names separated by ", ", " };"; "}"; an empty line; "/** The preconditions of ", its name, "'s rules (their Assumes: lines) that the input does not meet. */"; "export function unmet", its name in Pascal case, "Assumptions(", the input's parameter name, ": ", its input type, "): readonly string[] {"; "  const unmet: string[] = [];"; its assumption checks; "  return unmet;"; "}"; an empty line; "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */"; "export function broken", its name in Pascal case, "Invariants(", the input's parameter name, ": ", its input type, ", output: ", its output type, "): readonly string[] {"; "  const broken: string[] = [];"; its output checks; "  return broken;"; "}"; and an empty line; the input's parameter name is "input" when one of the checks that follow it has "input." in it, and "_input" otherwise
+
+    Scenario: an operation whose checks read its input
+      When the codec lines of the operation "applyCoupon" are written with these rule trees:
+        """
+        [
+         {"rule":"discount-never-negative","operation":"applyCoupon","pattern":{"kind":"bounds","on":"output.total","min":{"kind":"value","value":0},"max":{"kind":"ref","ref":"input.cart.total"}},"assumes":[{"on":"input.cart.total","min":0},{"on":"input.percent","min":0,"max":100}]},
+         {"rule":"percent-off","operation":"applyCoupon","assumes":[{"on":"input.percent","min":0,"max":100}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "export function decodeApplyCouponRequest(body: JsonValue | undefined, problems: string[]): ApplyCouponRequest | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['percent'], problems);",
+         "  const percent = readInt(source, 'percent', problems);",
+         "  if (percent === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { percent };",
+         "}",
+         "",
+         "/** The preconditions of applyCoupon's rules (their Assumes: lines) that the input does not meet. */",
+         "export function unmetApplyCouponAssumptions(input: ApplyCouponInput): readonly string[] {",
+         "  const unmet: string[] = [];",
+         "  if (!(input.cart.total >= 0)) {",
+         "    unmet.push('the cart\\'s total before is at least 0.00');",
+         "  }",
+         "  if (!(input.percent >= 0 && input.percent <= 100)) {",
+         "    unmet.push('the percent is at least 0 and at most 100');",
+         "  }",
+         "  return unmet;",
+         "}",
+         "",
+         "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
+         "export function brokenApplyCouponInvariants(input: ApplyCouponInput, output: ApplyCouponOutput): readonly string[] {",
+         "  const broken: string[] = [];",
+         "  if (!isWhole(output.total)) {",
+         "    broken.push('total is not a whole number');",
+         "  }",
+         "  if (!(output.total >= 0 && output.total <= input.cart.total)) {",
+         "    broken.push('rule discount-never-negative: For any call to apply coupon where the cart\\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\\'s total before.');",
+         "  }",
+         "  return broken;",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: an operation with no input fields whose checks do not read its input
+      When the codec lines of the operation "pay" are written with these rule trees:
+        """
+        [
+         {"rule":"pay-once","operation":"pay","pattern":{"kind":"idempotent"},"assumes":[]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "export function decodePayRequest(body: JsonValue | undefined, problems: string[]): PayRequest | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, [], problems);",
+         "  if (problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return {  };",
+         "}",
+         "",
+         "/** The preconditions of pay's rules (their Assumes: lines) that the input does not meet. */",
+         "export function unmetPayAssumptions(_input: PayInput): readonly string[] {",
+         "  const unmet: string[] = [];",
+         "  return unmet;",
+         "}",
+         "",
+         "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
+         "export function brokenPayInvariants(_input: PayInput, output: PayOutput): readonly string[] {",
+         "  const broken: string[] = [];",
+         "  if (!CART_STATUS_VALUES.includes(output.status)) {",
+         "    broken.push('status is not a CartStatus state');",
+         "  }",
+         "  if (output.paidNote.length > MAX_TEXT) {",
+         "    broken.push('paidNote is too long');",
+         "  }",
+         "  return broken;",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: only the invariants read the input
+      When the codec lines of the operation "splitBill" are written with these rule trees:
+        """
+        [
+         {"rule":"share-at-most-total","operation":"splitBill","pattern":{"kind":"bounds","on":"output.share","max":{"kind":"ref","ref":"input.total"}},"assumes":[]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "export function decodeSplitBillRequest(body: JsonValue | undefined, problems: string[]): SplitBillRequest | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['total', 'ways'], problems);",
+         "  const total = readMoney(source, 'total', problems);",
+         "  const ways = readInt(source, 'ways', problems);",
+         "  if (total === undefined || ways === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { total, ways };",
+         "}",
+         "",
+         "/** The preconditions of splitBill's rules (their Assumes: lines) that the input does not meet. */",
+         "export function unmetSplitBillAssumptions(_input: SplitBillInput): readonly string[] {",
+         "  const unmet: string[] = [];",
+         "  return unmet;",
+         "}",
+         "",
+         "/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */",
+         "export function brokenSplitBillInvariants(input: SplitBillInput, output: SplitBillOutput): readonly string[] {",
+         "  const broken: string[] = [];",
+         "  if (!isWhole(output.share)) {",
+         "    broken.push('share is not a whole number');",
+         "  }",
+         "  if (!(output.share <= input.total)) {",
+         "    broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');",
+         "  }",
+         "  return broken;",
+         "}",
+         ""
+        ]
+        """
+
+  @id:words-in
+  Rule: The names found in a text are those of the names given that occur in it as a whole word, in the order the names are given: a name occurs as a whole word when it is not empty and the text has it somewhere with no ASCII letter, digit or underscore just before or just after it
+
+    Scenario Outline: finding names in a text: <case>
+      When the names <names> are looked for in "<text>"
+      Then the names found are <found>
+
+      Examples:
+        | case                                                            | names                                  | text                                               | found                  |
+        | names that occur as whole words, in the order given             | ["flag","readText","rowId"]            | const id = rowId(row); const note = readText(row); | ["readText","rowId"]   |
+        | a name that is only part of a longer word                       | ["STATUS_VALUES","CART_STATUS_VALUES"] | if (!CART_STATUS_VALUES.includes(x))               | ["CART_STATUS_VALUES"] |
+        | a name found as a whole word after being found as part of one   | ["Money"]                              | type Moneys = number; const a: Money = 1;          | ["Money"]              |
+        | a name that is the whole text                                   | ["isWhole"]                            | isWhole                                            | ["isWhole"]            |
+        | an underscore or a digit next to a name makes it part of a word | ["Cart","CartFields"]                  | record: Cart_x, fields: CartFields2                | []                     |
+        | a dot or a semicolon next to a name does not                    | ["Cart"]                               | x.Cart;                                            | ["Cart"]               |
+        | a letter outside A to Z does not either                         | ["Cart"]                               | éCartß                                             | ["Cart"]               |
+        | an empty name is never found                                    | ["","x"]                               | x                                                  | ["x"]                  |
+        | nothing is found in an empty text                               | ["Row"]                                |                                                    | []                     |
+
+  @id:codec-file
+  Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { JsonValue, Row } from '@pickle/runtime';"; then "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those found in it, of: for the runtime, MAX_TEXT, flag, isWhole, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
+
+    Scenario: the codec file of a service
+      When the codec file is written with the rule trees
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file and the rule trees. Do not edit: change the shape file and the rule trees instead.
+
+        import type { JsonValue, Row } from '@pickle/runtime';
+        import { MAX_TEXT, flag, isWhole, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText, rowId } from '@pickle/runtime';
+        import type { CartStatus, Cart, CartFields, LineItem, LineItemFields, ApplyCouponInput, ApplyCouponOutput, ApplyCouponRequest, PayInput, PayOutput, PayRequest, SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
+        import { CART_STATUS_VALUES } from '../types/index.ts';
+
+        /** A stored Cart, read back and checked. */
+        export function decodeCartRow(row: Row, problems: string[]): Cart | undefined {
+          const id = rowId(row);
+          const total = readMoney(row, 'total', problems);
+          const status = readEnum(row, 'status', CART_STATUS_VALUES, problems);
+          const note = readText(row, 'note', problems);
+          const gift = readFlag(row, 'gift', problems);
+          if (id === undefined || total === undefined || status === undefined || note === undefined || gift === undefined) {
+            return undefined;
+          }
+          return { id, total, status, note, gift };
+        }
+
+        export function cartRow(fields: CartFields): Row {
+          return { total: fields.total, status: fields.status, note: fields.note, gift: flag(fields.gift) };
+        }
+
+        export function cartFields(record: Cart): CartFields {
+          return { total: record.total, status: record.status, note: record.note, gift: record.gift };
+        }
+
+        /** The body of a request that creates a Cart. status starts as 'open' */
+        export function decodeCartCreate(body: JsonValue | undefined, problems: string[]): CartFields | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['total', 'note', 'gift'], problems);
+          const total = readMoney(source, 'total', problems);
+          const note = readText(source, 'note', problems);
+          const gift = readBool(source, 'gift', problems);
+          if (total === undefined || note === undefined || gift === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { total, status: 'open', note, gift };
+        }
+
+        /** A stored line_item, read back and checked. */
+        export function decodeLineItemRow(row: Row, problems: string[]): LineItem | undefined {
+          const id = rowId(row);
+          const qty = readInt(row, 'qty', problems);
+          if (id === undefined || qty === undefined) {
+            return undefined;
+          }
+          return { id, qty };
+        }
+
+        export function lineItemRow(fields: LineItemFields): Row {
+          return { qty: fields.qty };
+        }
+
+        export function lineItemFields(record: LineItem): LineItemFields {
+          return { qty: record.qty };
+        }
+
+        /** The body of a request that creates a line_item.  */
+        export function decodeLineItemCreate(body: JsonValue | undefined, problems: string[]): LineItemFields | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['qty'], problems);
+          const qty = readInt(source, 'qty', problems);
+          if (qty === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { qty };
+        }
+
+        export function decodeApplyCouponRequest(body: JsonValue | undefined, problems: string[]): ApplyCouponRequest | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['percent'], problems);
+          const percent = readInt(source, 'percent', problems);
+          if (percent === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { percent };
+        }
+
+        /** The preconditions of applyCoupon's rules (their Assumes: lines) that the input does not meet. */
+        export function unmetApplyCouponAssumptions(input: ApplyCouponInput): readonly string[] {
+          const unmet: string[] = [];
+          if (!(input.cart.total >= 0)) {
+            unmet.push('the cart\'s total before is at least 0.00');
+          }
+          if (!(input.percent >= 0 && input.percent <= 100)) {
+            unmet.push('the percent is at least 0 and at most 100');
+          }
+          return unmet;
+        }
+
+        /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
+        export function brokenApplyCouponInvariants(input: ApplyCouponInput, output: ApplyCouponOutput): readonly string[] {
+          const broken: string[] = [];
+          if (!isWhole(output.total)) {
+            broken.push('total is not a whole number');
+          }
+          if (!(output.total >= 0 && output.total <= input.cart.total)) {
+            broken.push('rule discount-never-negative: For any call to apply coupon where the cart\'s total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart\'s total before.');
+          }
+          return broken;
+        }
+
+        export function decodePayRequest(body: JsonValue | undefined, problems: string[]): PayRequest | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, [], problems);
+          if (problems.length > 0) {
+            return undefined;
+          }
+          return {  };
+        }
+
+        /** The preconditions of pay's rules (their Assumes: lines) that the input does not meet. */
+        export function unmetPayAssumptions(_input: PayInput): readonly string[] {
+          const unmet: string[] = [];
+          return unmet;
+        }
+
+        /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
+        export function brokenPayInvariants(_input: PayInput, output: PayOutput): readonly string[] {
+          const broken: string[] = [];
+          if (!CART_STATUS_VALUES.includes(output.status)) {
+            broken.push('status is not a CartStatus state');
+          }
+          if (output.paidNote.length > MAX_TEXT) {
+            broken.push('paidNote is too long');
+          }
+          return broken;
+        }
+
+        export function decodeSplitBillRequest(body: JsonValue | undefined, problems: string[]): SplitBillRequest | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['total', 'ways'], problems);
+          const total = readMoney(source, 'total', problems);
+          const ways = readInt(source, 'ways', problems);
+          if (total === undefined || ways === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { total, ways };
+        }
+
+        /** The preconditions of splitBill's rules (their Assumes: lines) that the input does not meet. */
+        export function unmetSplitBillAssumptions(input: SplitBillInput): readonly string[] {
+          const unmet: string[] = [];
+          if (!(input.ways <= 12)) {
+            unmet.push('the ways is at most 12');
+          }
+          return unmet;
+        }
+
+        /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
+        export function brokenSplitBillInvariants(input: SplitBillInput, output: SplitBillOutput): readonly string[] {
+          const broken: string[] = [];
+          if (!isWhole(output.share)) {
+            broken.push('share is not a whole number');
+          }
+          if (!(output.share <= input.total)) {
+            broken.push('rule share-at-most-total: For any call to split bill, the resulting share is at most the total.');
+          }
+          if (!(output.share >= -5)) {
+            broken.push('rule ways-at-least-one: For any call to split bill where the ways is at most 12, the resulting share is at least -0.05.');
+          }
+          return broken;
+        }
+        """
+
+    Scenario: a service with one operation and no rule trees
+      Given this shape:
+        """
+        {"machines":[],"entities":[],"operations":[{"kind":"operation","name":"splitBill","input":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"ways","type":{"kind":"scalar","scalar":"int"}}],"changes":[],"output":[{"name":"share","type":{"kind":"scalar","scalar":"money"}}],"access":"public"}],"functions":[],"types":[]}
+        """
+      When the codec file is written with no rule trees
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file and the rule trees. Do not edit: change the shape file and the rule trees instead.
+
+        import type { JsonValue, Row } from '@pickle/runtime';
+        import { isWhole, onlyKeys, readInt, readMoney, readObject } from '@pickle/runtime';
+        import type { SplitBillInput, SplitBillOutput, SplitBillRequest } from '../types/index.ts';
+
+        export function decodeSplitBillRequest(body: JsonValue | undefined, problems: string[]): SplitBillRequest | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['total', 'ways'], problems);
+          const total = readMoney(source, 'total', problems);
+          const ways = readInt(source, 'ways', problems);
+          if (total === undefined || ways === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { total, ways };
+        }
+
+        /** The preconditions of splitBill's rules (their Assumes: lines) that the input does not meet. */
+        export function unmetSplitBillAssumptions(_input: SplitBillInput): readonly string[] {
+          const unmet: string[] = [];
+          return unmet;
+        }
+
+        /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
+        export function brokenSplitBillInvariants(_input: SplitBillInput, output: SplitBillOutput): readonly string[] {
+          const broken: string[] = [];
+          if (!isWhole(output.share)) {
+            broken.push('share is not a whole number');
+          }
+          return broken;
+        }
+        """

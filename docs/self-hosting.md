@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the fifth part of step 3e that is 2,433 lines of hand-written logic in 85 named functions,
+After the sixth part of step 3e that is 2,214 lines of hand-written logic in 77 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-6,443 lines of itself.
+6,963 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -818,6 +818,54 @@ How it was verified:
 5. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    213 files in `src/self`.
 6. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 6: logic files and the codec
+
+A logic file puts the model's body inside a signature from the shape file, under a header naming
+the rules it must satisfy and between fixed markers. A library's public module exports its
+functions. A service's codec reads requests and stored rows and checks every call, from the shape
+file and the rule trees. Two features specify the twelve functions that write them:
+- `code-files.feature`, 5 rules: a logic file's header, the body's lines, an operation's and a
+  function's logic file, and a library's public module;
+- `codec.feature`, 7 rules: an entity's codec lines, a bound's text, an operation's output checks
+  and assumption checks, its codec lines, the names found in a text as whole words, and the codec
+  file.
+
+Together they have 12 rules and 38 scenario runs. Pickle builds all twelve, and
+`templates/code.ts` is deleted.
+
+**A bug, found while reading the module.** The codec chose which machine values constants to import
+by whether their names were in its body as text, not as whole words, as it did for everything
+else. With the machines `CartStatus` and `Status`, it imported `STATUS_VALUES` because it is part
+of `CART_STATUS_VALUES`, and the unused import failed the app's type check as a compiler fault. All
+three imports now go by whole words, and a regression test in core covers it.
+
+Before the spec was written, the module was changed to fit the shape language, without changing
+what it writes for any shape the reader accepts: a differential of the old module against the new
+agreed on 20,000 inputs for each file.
+- The body markers are written by `bodyLines`, and the header of a logic file by `logicHeader`.
+  Nothing read a body back, so `bodyOf` and the two marker constants are gone.
+- The codec takes the rule trees as a list and keeps each operation's, instead of a map.
+- The codec's parts are named functions.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module, with its inputs checked against
+   pickle's declared types, before any model ran, and mutated copies of the examples were caught.
+2. The dev build passed in 2 rounds, with 28 model calls, for $1.02. Every rule went to the
+   function it was written for, and the steps were written once and pass every value through as
+   written. The log's new repair line showed why round 1 failed: `operationCodec` failed the
+   scenario in which only the invariants read the input, so that the two functions it writes name
+   their input parameter differently.
+3. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of twelve checks: shapes with machines that share a name or are missing,
+   operations on entities the shape does not have, rule trees with every kind of pattern and with
+   assumptions that repeat, bodies with every kind of white space at their ends, and names next to
+   underscores, digits, letters outside A to Z and lone surrogates. Every line of the twelve
+   functions ran.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   225 files in `src/self`.
+5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 
 ## Changing a self-hosted module
