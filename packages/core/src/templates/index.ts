@@ -6,7 +6,7 @@ import { codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesF
 import { PATHS } from './common.ts';
 import { routeFiles } from './routes.ts';
 
-export { APP_COMPILER_OPTIONS, architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
+export { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
 export { BODY_END, BODY_START, bodyOf, codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile, typesText } from './code.ts';
 export { PATHS } from './common.ts';
@@ -121,20 +121,22 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
   if (shape.types.length > 0) {
     add(PATHS.valueTypes, valueTypesFile(shape));
   }
-  const operationOfRule = new Map<string, string>();
   for (const rule of features.flatMap((f) => f.rules)) {
     const tree = trees.get(rule.id);
     const [callable] = tree === undefined ? [] : callablesNamed(shape, tree.operation);
     if (tree === undefined || callable === undefined) {
       continue;
     }
-    operationOfRule.set(rule.id, callable.name);
     const settings = { seed: seedOf(rule.id), runs: input.propertyRuns };
     const examples = input.examples.get(rule.id) ?? [];
     add(PATHS.check(rule.id), callable.kind === 'function' ? functionCheckFile(rule, tree, shape, callable, settings, examples) : checkFile(rule, tree, shape, callable, settings, examples));
   }
   for (const feature of features) {
-    add(PATHS.feature(feature.file), leadlineFeature(feature, operationOfRule));
+    const proved = feature.rules.flatMap((rule) => {
+      const tree = trees.get(rule.id);
+      return rule.level === 'proved' && tree !== undefined && callablesNamed(shape, tree.operation).length > 0 ? [{ line: rule.location.line, operation: tree.operation }] : [];
+    });
+    add(PATHS.feature(feature.file), leadlineFeature(feature.source, proved));
     const steps = input.steps.get(feature.file);
     if (steps !== undefined) {
       add(PATHS.steps(feature.file), steps, 'model');

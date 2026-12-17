@@ -1,4 +1,4 @@
-import type { Feature, JsonObject, Shape } from '../self/index.ts';
+import type { Shape } from '../self/index.ts';
 import { columnKind, header, initialValue, prettyJson, quote, tableName } from '../self/index.ts';
 
 /** `src/schema.ts`: one table per entity. Migrations only add tables and columns. */
@@ -40,34 +40,35 @@ export function mainFile(name: string, version: string): string {
 }
 
 /** The compiler options every generated app is checked with. The type gate adds where Bun's types are. */
-export const APP_COMPILER_OPTIONS: JsonObject = {
-  target: 'es2023',
-  lib: ['es2023'],
-  module: 'preserve',
-  moduleResolution: 'bundler',
-  types: ['bun'],
-  strict: true,
-  noUncheckedIndexedAccess: true,
-  exactOptionalPropertyTypes: true,
-  noImplicitOverride: true,
-  noImplicitReturns: true,
-  noFallthroughCasesInSwitch: true,
-  noPropertyAccessFromIndexSignature: true,
-  noUnusedLocals: true,
-  noUnusedParameters: true,
-  allowImportingTsExtensions: true,
-  verbatimModuleSyntax: true,
-  isolatedModules: true,
-  noEmit: true,
-  skipLibCheck: true,
-  paths: {
-    '@pickle/runtime': ['./lib/runtime/index.ts'],
-    '@pickle/profile': ['./lib/profile/index.ts'],
-  },
-};
-
 export function tsconfigFile(): string {
-  return prettyJson({ compilerOptions: APP_COMPILER_OPTIONS, include: ['src', 'lib', 'test'] });
+  return prettyJson({
+    compilerOptions: {
+      target: 'es2023',
+      lib: ['es2023'],
+      module: 'preserve',
+      moduleResolution: 'bundler',
+      types: ['bun'],
+      strict: true,
+      noUncheckedIndexedAccess: true,
+      exactOptionalPropertyTypes: true,
+      noImplicitOverride: true,
+      noImplicitReturns: true,
+      noFallthroughCasesInSwitch: true,
+      noPropertyAccessFromIndexSignature: true,
+      noUnusedLocals: true,
+      noUnusedParameters: true,
+      allowImportingTsExtensions: true,
+      verbatimModuleSyntax: true,
+      isolatedModules: true,
+      noEmit: true,
+      skipLibCheck: true,
+      paths: {
+        '@pickle/runtime': ['./lib/runtime/index.ts'],
+        '@pickle/profile': ['./lib/profile/index.ts'],
+      },
+    },
+    include: ['src', 'lib', 'test'],
+  });
 }
 
 /**
@@ -90,21 +91,23 @@ export function architectureFile(): string {
   });
 }
 
+/** A rule marked for proof: the line of its Rule: keyword, and the operation its evidence is about. */
+export interface ProvedRule {
+  readonly line: number;
+  readonly operation: string;
+}
+
 /**
  * The feature file as Leadline reads it: identical to the source except that each rule marked for
  * proof gains a `@proves:<operation>` tag, naming the function its evidence is about. The tag is
  * appended to the rule's last tag line, so every line keeps its number and reports point at the
  * source the spec owner wrote.
  */
-export function leadlineFeature(feature: Feature, operationOfRule: ReadonlyMap<string, string>): string {
-  const lines = feature.source.split('\n');
+export function leadlineFeature(source: string, proved: readonly ProvedRule[]): string {
+  const lines = source.split('\n');
   const tagged = new Map<number, string>();
-  for (const rule of feature.rules) {
-    const operation = operationOfRule.get(rule.id);
-    if (rule.level !== 'proved' || operation === undefined) {
-      continue;
-    }
-    let at = rule.location.line - 2;
+  for (const { line, operation } of proved) {
+    let at = line - 2;
     while (at >= 0 && (lines[at] ?? '').trim().length === 0) {
       at -= 1;
     }

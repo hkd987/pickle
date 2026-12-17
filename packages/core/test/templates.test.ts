@@ -124,11 +124,12 @@ describe('the Leadline copy of a feature', () => {
     if (feature === undefined) {
       throw new Error('fixture');
     }
-    const copy = leadlineFeature(feature, new Map(rules.map((r) => [r.id, 'applyCoupon'])));
+    const proved = rules.filter((r) => r.level === 'proved').map((r) => ({ line: r.location.line, operation: 'applyCoupon' }));
+    const copy = leadlineFeature(feature.source, proved);
     expect(copy.split('\n')).toHaveLength(feature.source.split('\n').length);
     expect(copy).toContain('@id:discount-never-negative @prove @pattern:bounds @proves:applyCoupon\n  Rule: A discount never');
     expect(copy.match(/@proves:/gu)).toHaveLength(1);
-    expect(leadlineFeature(feature, new Map())).toBe(feature.source);
+    expect(leadlineFeature(feature.source, [])).toBe(feature.source);
   });
 });
 
