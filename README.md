@@ -82,3 +82,9 @@ CI runs the same command on every push and pull request. When the same mistake h
 once, it becomes a check here: a lint rule, a test or a script.
 
 Design decisions are recorded in [docs/adr](docs/adr).
+
+## Done means pickle builds pickle
+
+The compiler is complete when pickle can build itself from its own spec. [docs/self-hosting.md](docs/self-hosting.md)
+defines that check, what may stay hand-written, and the ladder of rungs toward it. Each rung is
+registered in `packages/e2e/test/self-host.test.ts` and shows as a todo until it passes.
