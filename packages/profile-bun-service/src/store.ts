@@ -1,32 +1,6 @@
 import { Database } from 'bun:sqlite';
-import type { EntityStore, EntityStoreTx, Row, RowValue, TableSpec } from '@pickle/runtime';
-
-const NAME = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/u;
-
-/** Table and column names come from the shape file; this refuses anything else before it reaches SQL. */
-function name(text: string): string {
-  if (!NAME.test(text)) {
-    throw new Error(`Not a valid table or column name: ${JSON.stringify(text)}`);
-  }
-  return `"${text}"`;
-}
-
-function rowValue(value: unknown): RowValue {
-  if (typeof value === 'bigint') {
-    return Number(value);
-  }
-  if (typeof value === 'number' || typeof value === 'string' || value === null) {
-    return value;
-  }
-  throw new Error(`Unexpected stored value of type ${typeof value}`);
-}
-
-function toRow(value: unknown): Row {
-  if (typeof value !== 'object' || value === null) {
-    throw new Error('Unexpected stored row');
-  }
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rowValue(v)]));
-}
+import type { EntityStore, EntityStoreTx, Row, TableSpec } from '@pickle/runtime';
+import { columnDefault, name, serialQueue, toRow } from './sql.ts';
 
 type Binding = Readonly<Record<string, string | number | null>>;
 
@@ -72,16 +46,6 @@ function operations(db: Database): EntityStoreTx {
   };
 }
 
-function columnDefault(value: number | string): string {
-  if (typeof value === 'number') {
-    if (!Number.isSafeInteger(value)) {
-      throw new Error(`A column default must be a whole number: ${String(value)}`);
-    }
-    return String(value);
-  }
-  return `'${value.replace(/'/gu, "''")}'`;
-}
-
 function columnNames(db: Database, table: string): ReadonlySet<string> {
   const rows: unknown[] = db.query(`PRAGMA table_info(${name(table)})`).all();
   return new Set(rows.map((c) => (typeof c === 'object' && c !== null && 'name' in c && typeof c.name === 'string' ? c.name : '')));
@@ -98,12 +62,7 @@ export function sqliteStore(path: string): EntityStore {
   }
   db.run('PRAGMA busy_timeout = 5000');
   const direct = operations(db);
-  let queue: Promise<unknown> = Promise.resolve();
-  const serial = <T>(work: () => Promise<T>): Promise<T> => {
-    const next = queue.then(work, work);
-    queue = next.catch(() => undefined);
-    return next;
-  };
+  const serial = serialQueue();
   return {
     insert: (table, values) => serial(() => direct.insert(table, values)),
     get: (table, id) => serial(() => direct.get(table, id)),

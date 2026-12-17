@@ -80,7 +80,9 @@ Change the feature files or the shape file instead.
 bun <project>/.pickle/build/app/src/main.ts serve --port 8080
 ```
 
-- `PICKLE_DATABASE` is the storage file, `data.sqlite` by default.
+- `PICKLE_DATABASE_URL` is a Postgres database to keep records in, such as
+  `postgres://user@host:5432/name`. The service makes its tables at start. Without it, records go
+  in the SQLite file `PICKLE_DATABASE`, which is `data.sqlite` by default.
 - `PICKLE_API_TOKENS` lists the accepted sign-in tokens as `name=token` pairs, separated by commas.
 - `PICKLE_LOG=silent` turns logging off.
 

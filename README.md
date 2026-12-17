@@ -135,7 +135,8 @@ source of truth for which module may import what:
 ## Checks
 
 `bun run check` runs:
-- lint, typecheck and tests (with coverage thresholds) for every package, including the e2e gates;
+- lint, typecheck and tests (with coverage thresholds) for every package, including the e2e gates,
+  with a throwaway Postgres cluster (`tools/with-postgres.ts`) for the tests that need one;
 - the architecture check;
 - the vinegar check (`tools/check-vinegar.ts`), and `claude plugin validate --strict` when the
   `claude` command is installed;

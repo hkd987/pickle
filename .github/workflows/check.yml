@@ -31,6 +31,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # The Postgres server binaries: `bun run check` starts a throwaway cluster with them
+      # (tools/with-postgres.ts). Ubuntu runners have them; install them if one does not.
+      - name: Postgres
+        run: ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4

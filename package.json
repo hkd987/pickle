@@ -5,7 +5,7 @@
   "packageManager": "bun@1.4.4",
   "workspaces": ["packages/*"],
   "scripts": {
-    "check": "nx run-many -t lint typecheck test && bun run check:root",
+    "check": "bun tools/with-postgres.ts nx run-many -t lint typecheck test && bun run check:root",
     "check:root": "bun tools/check-architecture.ts && bun tools/check-vinegar.ts && bun tools/check-skills.ts && bun tools/check-tla.ts && tsc -p tsconfig.json && eslint tools eslint.config.js && bun run unslop",
     "unslop": "unslop check .",
     "e2e": "nx run @pickle/e2e:test",

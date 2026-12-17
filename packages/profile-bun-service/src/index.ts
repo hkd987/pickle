@@ -1,8 +1,10 @@
-import type { Clock, HttpServer, LogFields, Logger, Ports, Random, Secrets, Settings } from '@pickle/runtime';
+import type { Clock, EntityStore, HttpServer, LogFields, Logger, Ports, Random, Secrets, Settings } from '@pickle/runtime';
 import { tokenAuth } from './auth.ts';
+import { postgresStore } from './postgres.ts';
 import { sqliteStore } from './store.ts';
 
 export { tokenAuth } from './auth.ts';
+export { postgresStore } from './postgres.ts';
 export { sqliteStore } from './store.ts';
 
 /** The profile's identity and the port contract version it implements. */
@@ -45,15 +47,22 @@ export function bunHttp(): HttpServer {
   };
 }
 
+/** The store the settings choose: Postgres at PICKLE_DATABASE_URL when it is set, else SQLite. */
+export function storeFor(settings: Settings): EntityStore {
+  const url = settings['PICKLE_DATABASE_URL'];
+  return url !== undefined && url.length > 0 ? postgresStore(url) : sqliteStore(settings['PICKLE_DATABASE'] ?? 'data.sqlite');
+}
+
 /**
- * Binds every port to its Bun adapter. PICKLE_DATABASE is the SQLite file (default `data.sqlite`),
- * PICKLE_API_TOKENS the accepted bearer tokens, and PICKLE_LOG=silent turns logging off.
+ * Binds every port to its Bun adapter. PICKLE_DATABASE_URL is a Postgres database to keep records
+ * in; without it, PICKLE_DATABASE is the SQLite file (default `data.sqlite`). PICKLE_API_TOKENS are
+ * the accepted bearer tokens, and PICKLE_LOG=silent turns logging off.
  */
 export function bindPorts(settings: Settings): Ports {
   const clock = systemClock();
   const silent = settings['PICKLE_LOG'] === 'silent';
   return {
-    store: sqliteStore(settings['PICKLE_DATABASE'] ?? 'data.sqlite'),
+    store: storeFor(settings),
     auth: tokenAuth(settings['PICKLE_API_TOKENS']),
     logger: jsonLogger(clock, silent ? () => undefined : (line) => process.stderr.write(line)),
     secrets: envSecrets(settings),
