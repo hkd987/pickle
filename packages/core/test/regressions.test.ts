@@ -115,4 +115,17 @@ describe('regressions', () => {
     const imports = codecFile(shape, []).split('\n').filter((line) => line.startsWith('import {'));
     expect(imports).toContain("import { CART_STATUS_VALUES } from '../types/index.ts';");
   });
+
+  // An operation on an entity that changed no machine field left the slot for its transition
+  // checks empty, and the route file had a line of four spaces in its place.
+  test("an entity's routes have no line that ends in white space", () => {
+    const shape = shapeOf({
+      entities: { Cart: { total: 'money', status: 'CartStatus' } },
+      machines: { CartStatus: { states: ['open', 'paid'], transitions: ['open -> paid'] } },
+      operations: { discount: { on: 'Cart', input: { percent: 'int' }, changes: ['total'] }, pay: { on: 'Cart', input: {}, changes: ['status'] } },
+    });
+    const route = routeFiles(shape).get(PATHS.entityRoutes('Cart')) ?? '';
+    expect(route).toContain('const updated: Cart = { ...cart, total: output.total };');
+    expect(route.split('\n').filter((line) => /\s$/u.test(line))).toEqual([]);
+  });
 });

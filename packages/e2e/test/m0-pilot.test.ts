@@ -46,6 +46,12 @@ describe('a release build of the pilot', () => {
     expect(built.out).toContain('ok   paid-cart-keeps-total, property passed (200 runs), scenarios 1/1');
     expect(built.out).toMatch(/model calls 0 \(\$0\.0000\)/u);
   });
+
+  test('writes no line that ends in white space', async () => {
+    const app = await tree(join(first, '.pickle', 'build', 'app'));
+    const trailing = [...app].flatMap(([path, text]) => text.split('\n').flatMap((line, i) => (/\s$/u.test(line) ? [`${path}:${String(i + 1)}`] : [])));
+    expect(trailing).toEqual([]);
+  });
 });
 
 describe('the built service', () => {
