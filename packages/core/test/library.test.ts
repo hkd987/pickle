@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import type { Feature, GeneratedFile, Json, RuleTree, Shape, SpecRule } from '../src/index.ts';
 import {
+  callablesNamed,
   decodeConfig,
   decodeRuleTree,
-  findCallable,
   generateApp,
   idempotentParam,
   isCamelName,
@@ -156,7 +156,7 @@ describe('name checks', () => {
 
 describe('rule trees on functions', () => {
   test('parameters are input paths and the result is output', () => {
-    const total = findCallable(library, 'total');
+    const [total] = callablesNamed(library, 'total');
     expect(total === undefined ? [] : signatureFields(library, total).map((f) => `${f.side} ${f.path}: ${f.words}`)).toEqual([
       'input input.amounts: the amounts',
       'input input.light: the light',
@@ -192,8 +192,8 @@ describe('rule trees on functions', () => {
   });
 
   test('a function reads its own unit, the functions it uses and the machines it names', () => {
-    const kebab = findCallable(library, 'kebabCase');
-    const total = findCallable(library, 'total');
+    const [kebab] = callablesNamed(library, 'kebabCase');
+    const [total] = callablesNamed(library, 'total');
     expect(kebab === undefined ? [] : operationReads(library, kebab)).toEqual(['function:kebabCase', 'function:words']);
     expect(total === undefined ? [] : operationReads(library, total)).toEqual(['function:total', 'machine:Light']);
   });

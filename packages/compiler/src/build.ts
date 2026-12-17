@@ -1,5 +1,5 @@
 import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { callables, canonicalJson, findCallable, generateApp, operationReads, readHashes, restate, ruleOfScenario } from '@pickle/core';
+import { callables, callablesNamed, canonicalJson, generateApp, operationReads, readHashes, restate, ruleOfScenario } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, LibraryFiles } from './gates.ts';
@@ -229,7 +229,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
   const examples = new Map<string, readonly Json[]>();
   for (const rule of project.rules) {
     const tree = trees.get(rule.id);
-    const operation = tree === undefined ? undefined : findCallable(project.shape, tree.operation);
+    const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
     if (operation !== undefined) {
       examples.set(rule.id, cachedExamples(await session.cache.read(CACHE_FILES.examples(rule.id)), canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes))));
     }
@@ -258,7 +258,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     }
     for (const [rule, list] of examples) {
       const tree = trees.get(rule);
-      const operation = tree === undefined ? undefined : findCallable(project.shape, tree.operation);
+      const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
       if (list.length > 0 && operation !== undefined) {
         await session.cache.write(CACHE_FILES.examples(rule), { rule, signature: canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes)), examples: [...list] });
       }

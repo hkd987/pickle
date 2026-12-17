@@ -1,4 +1,4 @@
-import type { Feature, JsonObject, ParsedFeature, RuleTree, Shape, SpecReading, SpecRule, Wording } from '../src/index.ts';
+import type { Entity, Feature, JsonObject, Machine, Operation, ParsedFeature, RuleTree, Shape, SpecReading, SpecRule, Wording } from '../src/index.ts';
 import { readShape, readSpec, technologyWords, wordingTexts } from '../src/index.ts';
 
 /** Leadline's wording of a text, for tests (core tests may not import Leadline). */
@@ -161,4 +161,19 @@ export function ruleOf(rules: readonly SpecRule[], id: string): SpecRule {
     throw new Error(`no rule ${id}`);
   }
   return rule;
+}
+
+/** The first operation with this name. */
+export function findOperation(shape: Shape, name: string): Operation | undefined {
+  return shape.operations.find((o) => o.name === name);
+}
+
+/** The first machine with this name. */
+export function findMachine(shape: Shape, name: string): Machine | undefined {
+  return shape.machines.find((m) => m.name === name);
+}
+
+/** The first entity with this name. */
+export function findEntity(shape: Shape, name: string): Entity | undefined {
+  return shape.entities.find((e) => e.name === name);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Json, JsonObject } from '../src/index.ts';
-import { findEntity, findMachine, findOperation, readShape, shapeUnits } from '../src/index.ts';
-import { PILOT_SHAPE, RICH_SHAPE, shapeOf } from './fixtures.ts';
+import { readShape, shapeUnits } from '../src/index.ts';
+import { findEntity, findMachine, findOperation, PILOT_SHAPE, RICH_SHAPE, shapeOf } from './fixtures.ts';
 
 const codes = (value: Json): readonly string[] => readShape(value).problems.map((p) => p.code);
 

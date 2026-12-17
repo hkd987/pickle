@@ -4,7 +4,6 @@ import {
   canonicalJson,
   decodePropertyResults,
   decodeScenarioResults,
-  findOperation,
   logicKeyInput,
   logicPrompt,
   operationReads,
@@ -18,7 +17,7 @@ import {
   stepsPrompt,
   typesText,
 } from '../src/index.ts';
-import { pilot, PILOT_SHAPE, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
+import { findOperation, pilot, PILOT_SHAPE, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
 
 /** A readable stand-in for the hash port: the hash of a value is its canonical text. */
 const hashed = (value: Parameters<typeof canonicalJson>[0]): string => canonicalJson(value);

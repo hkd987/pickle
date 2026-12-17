@@ -1,6 +1,6 @@
 import type { AppKind, Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
 import { canonicalJson, needsTypes, prettyJson, reachableTypes } from '../self/index.ts';
-import { callables, findCallable } from '../shape.ts';
+import { callables, callablesNamed } from '../shape.ts';
 import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 import { codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
@@ -128,7 +128,7 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
   const operationOfRule = new Map<string, string>();
   for (const rule of features.flatMap((f) => f.rules)) {
     const tree = trees.get(rule.id);
-    const callable = tree === undefined ? undefined : findCallable(shape, tree.operation);
+    const [callable] = tree === undefined ? [] : callablesNamed(shape, tree.operation);
     if (tree === undefined || callable === undefined) {
       continue;
     }

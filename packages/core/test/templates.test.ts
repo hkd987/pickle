@@ -14,13 +14,12 @@ import {
   logicFile,
   MISSING_BODY,
   PATHS,
-  findOperation,
   rulesOf,
   schemaFile,
   seedOf,
   tsconfigFile,
 } from '../src/index.ts';
-import { pilot, RICH_SHAPE, shapeOf } from './fixtures.ts';
+import { findOperation, pilot, RICH_SHAPE, shapeOf } from './fixtures.ts';
 
 const { shape, features, trees, rules } = pilot();
 

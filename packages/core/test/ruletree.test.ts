@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Json, RuleTree, SpecRule } from '../src/index.ts';
-import { decodeRuleTree, describeAssumption, encodeRuleTree, findOperation, isObject, outputFields, restate, signatureFields } from '../src/index.ts';
-import { pilot, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
+import { decodeRuleTree, describeAssumption, encodeRuleTree, isObject, outputFields, restate, signatureFields } from '../src/index.ts';
+import { findOperation, pilot, RICH_SHAPE, ruleOf, shapeOf } from './fixtures.ts';
 
 const { shape, rules } = pilot();
 const proved = ruleOf(rules, 'discount-never-negative');

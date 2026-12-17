@@ -4,7 +4,7 @@ import {
   entityParam,
   header,
   inputType,
-  machineOf,
+  fieldMachine,
   quote,
   tableName,
   transitionsConst,
@@ -104,7 +104,7 @@ ${loadLines(e.name.toLowerCase()).map((l) => `    ${l}`).join('\n')}
 }`,
   );
   for (const f of machineFields) {
-    const machine = machineOf(shape, f.type);
+    const [machine] = fieldMachine(shape, f.type);
     if (machine === undefined) {
       continue;
     }
@@ -136,8 +136,7 @@ ${loadLines(e.name.toLowerCase()).map((l) => `      ${l}`).join('\n')}
   for (const o of ops) {
     const changedMachines = o.changes
       .map((name) => e.fields.find((f) => f.name === name))
-      .flatMap((f) => (f === undefined ? [] : [{ f, m: machineOf(shape, f.type) }]))
-      .flatMap(({ f, m }) => (m === undefined ? [] : [{ f, m }]));
+      .flatMap((f) => (f === undefined ? [] : fieldMachine(shape, f.type).map((m) => ({ f, m }))));
     const transitionChecks = changedMachines.flatMap(({ f, m }) => [
       `if (output.${f.name} !== ${param}.${f.name} && !canTransition(${transitionsConst(m.name)}, ${param}.${f.name}, output.${f.name})) {`,
       `  return transitionNotAllowed('${f.name}', ${param}.${f.name}, output.${f.name});`,

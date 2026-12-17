@@ -111,8 +111,10 @@ export function initialValue(type: FieldType, shape: Shape): string {
   return type.scalar === 'text' ? "''" : '0';
 }
 
-export function machineOf(shape: Shape, type: FieldType): Machine | undefined {
-  return type.kind === 'machine' ? shape.machines.find((m) => m.name === type.machine) : undefined;
+/** The machine a field's type names: the first of the shape's machines with that name, or none. */
+export function fieldMachine(shape: Shape, type: FieldType): Machine[] {
+  const machine = type.kind === 'machine' ? shape.machines.find((m) => m.name === type.machine) : undefined;
+  return machine === undefined ? [] : [machine];
 }
 
 export function indent(text: string, by: string): string {

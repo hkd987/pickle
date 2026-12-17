@@ -3,7 +3,6 @@ import {
   bodyBlock,
   codeBlock,
   err,
-  findFunction,
   decodeRuleTree,
   encodeRuleTree,
   logicKeyInput,
@@ -100,7 +99,7 @@ function helpersOf(session: Session, callable: Callable, trees: ReadonlyMap<stri
   }
   const { shape, rules } = session.project;
   return callable.uses.flatMap((name) => {
-    const fn = findFunction(shape, name);
+    const fn = shape.functions.find((f) => f.name === name);
     return fn === undefined ? [] : [{ fn, rules: rules.filter((r) => trees.get(r.id)?.operation === name) }];
   });
 }
