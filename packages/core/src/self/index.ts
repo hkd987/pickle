@@ -44,4 +44,8 @@ export { kindProblems } from './logic/kind-problems.ts';
 export { signatureTypes } from './logic/signature-types.ts';
 export { functionTypes } from './logic/function-types.ts';
 export { functionView } from './logic/function-view.ts';
+export { readMachine } from './logic/read-machine.ts';
+export { readOperation } from './logic/read-operation.ts';
+export { readShape } from './logic/read-shape.ts';
+export { shapeUnits } from './logic/shape-units.ts';
 export * from './types/index.ts';

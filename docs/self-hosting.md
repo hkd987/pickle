@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the third part of step 3c that is 4,268 lines of hand-written logic in 184 named functions,
+After the fourth part of step 3c that is 3,974 lines of hand-written logic in 177 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-2,116 lines of itself.
+2,764 lines of itself.
 
 ## The gap
 
@@ -170,7 +170,7 @@ committed on its own:
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
-| 3c   | `shape-types` ✓, `declared` ✓, `functions` ✓, `config` and `shape`             |        |
+| 3c   | `shape-types` ✓, `declared` ✓, `functions` ✓, `shape` ✓ and `config`           |        |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
@@ -348,6 +348,46 @@ How it was verified:
 4. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
    48 files in `src/self`.
 5. **Stage 2.** The pickle on the generated functions builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3c, part 4: the shape file
+
+Three features specify how pickle reads the whole shape file:
+- `features/machines.feature`: a machine's states, transitions and what each state requires;
+- `features/operations.feature`: an operation's entity, input, output and the fields it changes;
+- `features/shape.feature`: the file's keys and sections, which names may clash, what is public,
+  and the units the cache key hashes.
+
+Together they have 18 rules and 99 scenario runs. Pickle builds 4 functions from them: `readMachine`,
+`readOperation`, `readShape` and `shapeUnits`. `shape.ts` keeps only the finders over a read shape,
+such as `findEntity` and `callables`. `shape-types.ts` is deleted, because nothing hand-written
+reads the shape file any more.
+
+Before the spec was written, the readers became pure:
+- `readMachine`, `readOperation` and `readShape` return what they read with their problems;
+- `readOperation` takes the entities as a list;
+- `shapeUnits` returns a list of units instead of a map.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written readers before any model ran. Two
+   examples used reserved words as names ("items" and "Broken") and were renamed.
+2. The first dev build passed in three gate rounds. It made 32 model calls and cost $1.33.
+3. **Differential.** The generated readers agreed with the hand-written ones on 50,000 random
+   inputs per check, except `readMachine` and `readShape`. They reported a bad state and a repeated
+   state in a different order. The spec had not said which comes first, so `machine-states` now
+   says each state is checked for both before the next, with an example that tells the two orders
+   apart. The second dev build regenerated `readMachine` and `readShape`, in two gate rounds, with
+   7 model calls, for $0.47. Then all 5 checks agreed.
+4. **Coverage.** A probe showed three paths the random inputs never reached:
+   - a transition repeated exactly;
+   - a list of required states holding something other than text;
+   - a valid shape with operations.
+
+   Two targeted checks added inputs for these paths, and they also agreed on 50,000 inputs each.
+   After that every line ran, except a guard the code before it makes unreachable.
+5. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
+   52 files in `src/self`.
+6. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
    before it did.
 
 ## Changing a self-hosted module

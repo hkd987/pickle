@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { Feature, RuleTree, Scenario, Shape, SpecRule } from '@pickle/core';
+import type { Feature, Json, RuleTree, Scenario, Shape, SpecRule } from '@pickle/core';
 import { generateApp, readShape } from '@pickle/core';
 import { bunTestRunner, typescriptChecker } from '../src/index.ts';
 import { REPO, TESTKIT, tempDirs, valueOf } from './helpers.ts';
@@ -105,7 +105,7 @@ const FEATURE: Feature = {
   background: [],
 };
 
-function shapeOf(value: unknown): Shape {
+function shapeOf(value: Json): Shape {
   const reading = readShape(value);
   if (reading.shape === undefined) {
     throw new Error(reading.problems.map((p) => p.message).join('\n'));

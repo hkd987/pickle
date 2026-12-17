@@ -1,0 +1,11 @@
+{
+  "key": "b28b6656c5920d45930dc5f857fe2df53df6e0aae6ccfee1b0c8166776d96ab0",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-entity",
+  "text": "An operation's on, when it is there, must be the name of an entity the shape declares, written as text; anything else is an unknown-entity problem with the message where the operation is, \".on names \", the value written as JSON with no white space and its keys in the order written, and \", which is not a declared entity.\", and the operation declares nothing; an operation without on acts on no entity",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-entity"
+  }
+}

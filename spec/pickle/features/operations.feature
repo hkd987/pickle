@@ -1,0 +1,210 @@
+Feature: Operations in the shape file
+  A service's shape file declares its operations under operations. An operation may act on one
+  entity; it has an input and an output, each a mapping of field names to field types, and it may
+  list the fields of its entity that it changes. Pickle reads each operation against the entities
+  and machines the shape declares, and reports what is wrong with it in plain words.
+
+  A problem is an object with a severity, a code and a message; every problem here has the severity
+  "error". Entities, operations, problems and other values are written as JSON. Unless a scenario
+  says otherwise, the shape declares the entity Cart, with the fields total (money), status (the
+  machine CartStatus) and note (text), and the machine CartStatus.
+
+  Background:
+    Given the shape declares these entities and machines:
+      """
+      {"entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "note", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated"}], "machines": ["CartStatus"]}
+      """
+
+  @id:operation-names
+  Rule: An operation's name must be a name in camelCase that is neither reserved nor a keyword, checked as "Operation " and the name; an operation whose name has problems is still read
+
+    Scenario Outline: reading an operation's name
+      When the operation "<name>" is read from:
+        """
+        {"output": {"ok": "bool"}}
+        """
+      Then the operation is:
+        """
+        {"kind": "operation", "name": "<name>", "input": [], "changes": [], "output": [{"name": "ok", "type": {"kind": "scalar", "scalar": "bool"}}], "access": "authenticated"}
+        """
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | name        | problems                                                                                                                                          |
+        | applyCoupon | []                                                                                                                                                |
+        | ApplyCoupon | [{"severity": "error", "code": "bad-name", "message": "Operation ApplyCoupon \"ApplyCoupon\" must be written in camelCase, starting with a lowercase letter."}] |
+        | default     | [{"severity": "error", "code": "reserved-name", "message": "Operation default \"default\" uses a reserved word; choose another name."}]           |
+
+  @id:operation-keys
+  Rule: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes and output are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
+
+    Scenario Outline: refusing an operation that is not a mapping
+      When the operation "pay" is read from:
+        """
+        <value>
+        """
+      Then nothing is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "bad-operation", "message": "operations.pay must describe its input, changes or output."}]
+        """
+
+      Examples:
+        | value       |
+        | "pay"       |
+        | null        |
+        | ["input"]   |
+
+    Scenario: an operation with keys pickle does not know
+      When the operation "pay" is read from:
+        """
+        {"output": {"ok": "bool"}, "method": "POST", "path": "/pay"}
+        """
+      Then the problems are:
+        """
+        [{"severity": "error", "code": "unknown-key", "message": "operations.pay has unknown keys: method, path."}]
+        """
+
+  @id:operation-entity
+  Rule: An operation's on, when it is there, must be the name of an entity the shape declares, written as text; anything else is an unknown-entity problem with the message where the operation is, ".on names ", the value written as JSON with no white space and its keys in the order written, and ", which is not a declared entity.", and the operation declares nothing; an operation without on acts on no entity
+
+    Scenario Outline: refusing what an operation acts on
+      When the operation "pay" is read from:
+        """
+        {"on": <on>, "changes": ["total"]}
+        """
+      Then nothing is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "unknown-entity", "message": "operations.pay.on names <named>, which is not a declared entity."}]
+        """
+
+      Examples:
+        | on                  | named               |
+        | "Order"             | \"Order\"           |
+        | "cart"              | \"cart\"            |
+        | null                | null                |
+        | 3                   | 3                   |
+        | {"b": 1, "a": [2]}  | {\"b\":1,\"a\":[2]} |
+
+    Scenario: an operation that acts on an entity
+      When the operation "pay" is read from:
+        """
+        {"on": "Cart", "changes": ["status"]}
+        """
+      Then the operation is:
+        """
+        {"kind": "operation", "name": "pay", "on": "Cart", "input": [], "changes": ["status"], "output": [], "access": "authenticated"}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+  @id:operation-fields
+  Rule: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares; an input or output left out or null has no fields; the input's problems come before the output's
+
+    Scenario Outline: reading an operation's input and output
+      When the operation "quote" is read from:
+        """
+        {"input": <input>, "output": <output>}
+        """
+      Then the operation's input is:
+        """
+        <in>
+        """
+      And the operation's output is:
+        """
+        <out>
+        """
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | input                                 | output                          | in                                                                                                                          | out                                                                          | problems |
+        | {"code": "text", "state": "CartStatus"} | {"total": "money"}            | [{"name": "code", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "state", "type": {"kind": "machine", "machine": "CartStatus"}}] | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}] | [] |
+        | null                                  | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | []       |
+        | {"code": "float"}                     | {"lines": "text[]", "n": "int"} | []                                                                                                                          | [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}}]                 | [{"severity": "error", "code": "unknown-type", "message": "operations.quote.input.code has type \"float\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "list-in-record", "message": "operations.quote.output.lines is a list; lists are allowed only in function signatures."}] |
+        | ["code"]                              | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | [{"severity": "error", "code": "bad-fields", "message": "operations.quote.input must map field names to types."}] |
+
+  @id:operation-changes
+  Rule: An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then ".changes must list fields of the entity.", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add "on".', and are none; otherwise each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names "', the change, '", which ', the entity, " does not have.", and is left out
+
+    Scenario Outline: reading what an operation changes
+      When the operation "pay" is read from:
+        """
+        <value>
+        """
+      Then the operation changes <kept>
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value                                                          | kept                  | problems |
+        | {"on": "Cart", "changes": ["status", "total", "status"]}       | ["status", "total", "status"] | [{"severity": "error", "code": "duplicate-field", "message": "operations.pay uses the name \"status\" twice."}] |
+        | {"on": "Cart", "changes": ["owner", "note"]}                   | ["note"]              | [{"severity": "error", "code": "unknown-field", "message": "operations.pay.changes names \"owner\", which Cart does not have."}] |
+        | {"on": "Cart", "changes": null, "output": {"ok": "bool"}}      | []                    | []       |
+        | {"on": "Cart", "changes": "total", "output": {"ok": "bool"}}   | []                    | [{"severity": "error", "code": "bad-changes", "message": "operations.pay.changes must list fields of the entity."}] |
+        | {"changes": ["total"], "output": {"ok": "bool"}}               | []                    | [{"severity": "error", "code": "changes-without-entity", "message": "operations.pay lists changes but acts on no entity; add \"on\"."}] |
+        | {"changes": [], "output": {"ok": "bool"}}                      | []                    | []       |
+
+  @id:operation-names-used
+  Rule: The names an operation takes in are its entity's name in camelCase, when it acts on one, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name "', the first name that repeats one before it, and '" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then " must change an entity field or declare an output."
+
+    Scenario Outline: checking the names an operation uses
+      When the operation "pay" is read from:
+        """
+        <value>
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"on": "Cart", "input": {"cart": "text"}, "changes": ["total"], "output": {"total": "money"}} | [{"severity": "error", "code": "duplicate-field", "message": "operations.pay uses the name \"cart\" twice."}, {"severity": "error", "code": "duplicate-field", "message": "operations.pay uses the name \"total\" twice."}] |
+        | {"input": {"cart": "text", "code": "text"}, "output": {"ok": "bool"}} | [] |
+        | {"on": "Cart", "changes": ["note", "total", "total", "note"]} | [{"severity": "error", "code": "duplicate-field", "message": "operations.pay uses the name \"total\" twice."}] |
+        | {"input": {"code": "text"}} | [{"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
+        | {"on": "Cart", "changes": ["owner"]} | [{"severity": "error", "code": "unknown-field", "message": "operations.pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
+        | {} | [{"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
+
+  @id:operation-problems
+  Rule: An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its names', and no-output; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, and the access authenticated
+
+    Scenario: an operation with something wrong everywhere
+      When the operation "Pay" is read from:
+        """
+        {"verb": "POST", "on": "Cart", "input": {"code": "float"}, "output": {"lines": "int[]"}, "changes": ["owner"]}
+        """
+      Then the operation is:
+        """
+        {"kind": "operation", "name": "Pay", "on": "Cart", "input": [], "changes": [], "output": [], "access": "authenticated"}
+        """
+      And the problems are:
+        """
+        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
+        """
+
+    Scenario: an operation on an entity the shape does not declare, when the shape declares none
+      Given the shape declares these entities and machines:
+        """
+        {"entities": [], "machines": []}
+        """
+      When the operation "pay" is read from:
+        """
+        {"on": "Cart", "output": {"ok": "bool"}}
+        """
+      Then nothing is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "unknown-entity", "message": "operations.pay.on names \"Cart\", which is not a declared entity."}]
+        """

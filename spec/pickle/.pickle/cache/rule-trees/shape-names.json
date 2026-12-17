@@ -1,0 +1,11 @@
+{
+  "key": "907c199a633d1745b02d139ec5a4cb078575ec7f40c7eb59c4beefbc7efc4d80",
+  "restated": "For any call to read shape, the rule's scenarios must pass.",
+  "rule": "shape-names",
+  "text": "Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '\"', the name, '\" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked",
+  "tree": {
+    "assumes": [],
+    "operation": "readShape",
+    "rule": "shape-names"
+  }
+}

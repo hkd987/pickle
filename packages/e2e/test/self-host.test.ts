@@ -58,14 +58,13 @@ describe('rung 3b: pickle builds core/model, the types of shapes, features and r
   });
 });
 
-describe('rung 3c: pickle builds the readers of names and types in the shape file', () => {
+describe('rung 3c: pickle builds the readers of the shape file', () => {
   test('the build has their modules, and core no longer defines them by hand', async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
     for (const fn of ['type-text', 'split-top-level', 'read-value-type', 'read-type', 'check-form', 'check-name', 'read-fields']) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
-    const helpers = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape-types.ts')).text();
-    expect(helpers).not.toMatch(/export function (typeText|readValueType|readType|readFields|checkForm|checkName)\b/u);
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/shape-types.ts');
   });
 
   test('the build has the readers of declared types and functions, whose hand-written modules stay deleted', async () => {
@@ -78,6 +77,15 @@ describe('rung 3c: pickle builds the readers of names and types in the shape fil
     for (const path of ['packages/core/src/declared.ts', 'packages/core/src/functions.ts']) {
       expect(REPLACED_BY_SELF_HOSTING).toContain(path);
     }
+  });
+
+  test('the build has the readers of machines, operations and the whole shape file, and core keeps only the finders', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    for (const fn of ['read-machine', 'read-operation', 'read-shape', 'shape-units']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    const shape = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape.ts')).text();
+    expect(shape).not.toMatch(/export function (readMachine|readOperation|readShape|shapeUnits)\b/u);
   });
 });
 

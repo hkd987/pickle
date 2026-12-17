@@ -1,0 +1,11 @@
+{
+  "key": "9c36d17e10d3c5a37aafc425b5570fe9710fbbbc79c688fdd33e71bd6244f9a8",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-fields",
+  "text": "An operation's input and output are fields, read at where the operation is, then \".input\" or \".output\", with the machines the shape declares; an input or output left out or null has no fields; the input's problems come before the output's",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-fields"
+  }
+}

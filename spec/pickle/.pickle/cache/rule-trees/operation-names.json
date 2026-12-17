@@ -1,0 +1,11 @@
+{
+  "key": "7df2155aa36fe30426ea609ed441000303cb88044a369b1999350663941d832c",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-names",
+  "text": "An operation's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Operation \" and the name; an operation whose name has problems is still read",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-names"
+  }
+}

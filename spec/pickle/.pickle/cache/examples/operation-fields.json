@@ -1,0 +1,12 @@
+{
+  "examples": [
+    {
+      "entities": [],
+      "machines": [],
+      "name": "",
+      "value": null
+    }
+  ],
+  "rule": "operation-fields",
+  "signature": "{\"function:camelCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:checkName\":\"6e8974b28dae3eb8c392a68f3e125ead7470df138737f4744d43f27b6d6920df\",\"function:readFields\":\"193865cac9fc51acfd07b1991049bdc1a36fed30fbe084a651fc1324165a8575\",\"function:readOperation\":\"ed4a79c544843341fecbab8b07086575c437c0fa0dba3ff27d5bf8e13f0d33ff\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Entity\":\"f3ebb658515999fa47a016c84540b236f202528a07c03d1c00d6f76862804a67\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldType\":\"686a92557d6ca633bd34eb71de1d17e2acea53f14d6fd783ec8fdece4b4298e4\",\"type:FieldsRead\":\"faa34a4ca25f4d764a8b27c113ccd34171c75e71742306cf00e7950704a32d5b\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Operation\":\"60bda07301c047bb1dcca054d40339a93472ee8809ed4422dc41f80b38bd3cde\",\"type:OperationRead\":\"bf91c51ffc799243ae1569ee4e7e646719dff66422b1b1e0d50929053d000d3f\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\"}"
+}

@@ -1,0 +1,11 @@
+{
+  "key": "0f2212610e018321a57acc1efb11d3b909b3cee6f17bbb597887b1f3b8882c93",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-problems",
+  "text": "An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its names', and no-output; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, and the access authenticated",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-problems"
+  }
+}

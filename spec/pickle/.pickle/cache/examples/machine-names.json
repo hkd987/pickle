@@ -1,0 +1,10 @@
+{
+  "examples": [
+    {
+      "name": "",
+      "value": null
+    }
+  ],
+  "rule": "machine-names",
+  "signature": "{\"function:checkName\":\"6e8974b28dae3eb8c392a68f3e125ead7470df138737f4744d43f27b6d6920df\",\"function:isStateName\":\"be9300776b3794fe6c8b210e5822ff1ee5d0c55d868b40f693b9d31acf7766d0\",\"function:readMachine\":\"106217066e4849df7e1eadafd31428694dfbc3e490791535cf495def0adef35d\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Machine\":\"db373380671ae2ae82ab95b8ba66b441d0446445ebc179110bae54d32ebc845b\",\"type:MachineRead\":\"20fee1caa116fc158f8c8dde1aaf68c4030e9f89ecc8fd40a087b856835b6784\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:Requirement\":\"0fa55adc839f37bd3a91766d4e4403b8441143ec207afaaa42ae4d946970bd7c\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:Transition\":\"f2e7d68fb11854b339dc46c62cee11dd5d941a31000294cc41d0179376456803\"}"
+}

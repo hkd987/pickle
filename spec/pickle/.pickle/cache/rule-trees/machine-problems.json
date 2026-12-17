@@ -1,0 +1,11 @@
+{
+  "key": "65330584902fbd5473a58783ad5fa7b0a6ff879cde9c05807ee358a16601a364",
+  "restated": "For any call to read machine, the rule's scenarios must pass.",
+  "rule": "machine-problems",
+  "text": "A machine's problems come in this order: its name's, its keys', its states', its transitions', and then those of what its states require",
+  "tree": {
+    "assumes": [],
+    "operation": "readMachine",
+    "rule": "machine-problems"
+  }
+}

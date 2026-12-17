@@ -170,6 +170,22 @@ functions:
     input: { shape: Shape, fn: Fn }
     output: Shape
     uses: [functionTypes, signatureTypes, declFields, machinesIn]
+  readMachine:
+    input: { name: text, value: json }
+    output: MachineRead
+    uses: [checkName, isStateName]
+  readOperation:
+    input: { name: text, value: json, entities: 'Entity[]', machines: 'text[]' }
+    output: OperationRead
+    uses: [checkName, readFields, camelCase]
+  readShape:
+    input: { value: json }
+    output: ShapeRead
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readFunction, checkUses]
+  shapeUnits:
+    input: { shape: Shape }
+    output: ShapeUnit[]
+    uses: [typeText]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -367,6 +383,22 @@ types:
   FnRead:
     fn?: Fn
     problems: Problem[]
+  # A machine, an operation or a whole shape read from the shape file (none when it is refused),
+  # with what was wrong.
+  MachineRead:
+    machine?: Machine
+    problems: Problem[]
+  OperationRead:
+    operation?: Operation
+    problems: Problem[]
+  ShapeRead:
+    shape?: Shape
+    problems: Problem[]
+  # One entry of the shape that a hash is computed over: its id, such as entity:Cart, and what the
+  # hash reads.
+  ShapeUnit:
+    id: text
+    unit: json
   # What a project builds: a service (entities and operations behind HTTP routes, over a profile)
   # or a library (functions, exported from one module, with no profile and no I/O).
   AppKind: [service, library]

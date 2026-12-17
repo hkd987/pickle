@@ -1,0 +1,11 @@
+{
+  "key": "556d0b9c397929ef825e57e72053dc07b3a4cb4015d9c838fe7df5d7dcd6bec3",
+  "restated": "For any call to read shape, the rule's scenarios must pass.",
+  "rule": "shape-public",
+  "text": "The shape file's public lists, as text, the entities and operations that need no sign-in, and public left out or null lists none; public that is not a list of text is a bad-public problem with the message '\"public\" must list entities and operations that need no sign-in.'; a name that is neither an entity nor an operation that could be read is an unknown-public problem with the message '\"public\" names \"', the name, '\", which is not a declared entity or operation.'; the entities and operations public names have the access public, and all others the access authenticated",
+  "tree": {
+    "assumes": [],
+    "operation": "readShape",
+    "rule": "shape-public"
+  }
+}

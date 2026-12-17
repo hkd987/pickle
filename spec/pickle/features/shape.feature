@@ -1,0 +1,219 @@
+Feature: The shape file
+  The shape file declares what a project is made of: its machines, entities and operations for a
+  service, and its functions and types for a library, and which entities and operations need no
+  sign-in. Pickle reads the whole file, part by part, and declares the shape only when nothing in
+  it is wrong. Each part of the shape is then hashed on its own, so a change to one part rebuilds
+  only what reads it.
+
+  A problem is an object with a severity, a code and a message; every problem here has the severity
+  "error". The shape file is given as JSON, as it reads once parsed from YAML. Shapes, units,
+  problems and other values are written as JSON; a shape lists its entities, machines, operations,
+  functions and types, and a list a scenario leaves out is empty.
+
+  @id:shape-keys
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, functions, types, public and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+
+    Scenario Outline: refusing a shape file
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value                                   | problems |
+        | "entities"                              | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
+        | null                                    | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
+        | ["entities"]                            | [{"severity": "error", "code": "bad-shape", "message": "The shape file must be a mapping with entities, machines and operations."}] |
+        | {"extra": 1, "entity": {}, "types": {}} | [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra, entity."}] |
+        | {"externals": {"payments": {}}}         | [{"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}] |
+
+    Scenario Outline: a shape file that declares nothing
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then the shape is:
+        """
+        {"entities": [], "machines": [], "operations": [], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+      Examples:
+        | value                                                                          |
+        | {}                                                                             |
+        | {"externals": {}}                                                              |
+        | {"externals": ["payments"]}                                                    |
+        | {"machines": ["A"], "entities": "x", "operations": 3, "functions": null}       |
+        | {"types": null, "public": null}                                                |
+
+  @id:shape-entities
+  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; its fields are read at "entities." and its name, with the machines; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
+
+    Scenario Outline: checking a shape file's entities
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"entities": {"Cart": {"total": "money"}, "Line": {"qty": "int"}}} | [] |
+        | {"machines": {"Cart": {"states": ["open"]}}, "entities": {"Cart": {"total": "money"}}} | [{"severity": "error", "code": "name-clash", "message": "\"Cart\" is both an entity and a machine."}] |
+        | {"entities": {"line": {}, "Order": "total"}} | [{"severity": "error", "code": "bad-name", "message": "Entity line \"line\" must be written in PascalCase."}, {"severity": "error", "code": "empty-entity", "message": "Entity line needs at least one field."}, {"severity": "error", "code": "bad-fields", "message": "entities.Order must map field names to types."}, {"severity": "error", "code": "empty-entity", "message": "Entity Order needs at least one field."}] |
+        | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
+
+  @id:shape-names
+  Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked
+
+    Scenario Outline: checking the names a shape file uses
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"machines": {"Jammed": "open"}, "entities": {"Lamp": {"state": "Jammed"}}} | [{"severity": "error", "code": "bad-machine", "message": "machines.Jammed must have states and transitions."}] |
+        | {"machines": {"Jammed": "open"}, "functions": {"f": {"input": {"b": "Jammed", "r": "Report"}, "output": "int"}}, "types": {"Report": {"b": "Jammed"}}} | [{"severity": "error", "code": "bad-machine", "message": "machines.Jammed must have states and transitions."}] |
+        | {"entities": {"Cart": {"total": "money"}}, "operations": {"pay": {"on": "Cart", "changes": ["total"]}, "refund": {"on": "Order", "changes": ["total"]}}} | [{"severity": "error", "code": "unknown-entity", "message": "operations.refund.on names \"Order\", which is not a declared entity."}] |
+        | {"operations": {"ping": {"output": {"ok": "bool"}}}, "functions": {"ping": {"output": "int"}}} | [{"severity": "error", "code": "name-clash", "message": "\"ping\" is both an operation and a function."}] |
+        | {"operations": {"ping": {"output": {"ok": "bool"}}}, "functions": {"ping": {"input": 3}}} | [{"severity": "error", "code": "bad-fields", "message": "functions.ping.input must map parameter names to types, in order."}, {"severity": "error", "code": "no-output", "message": "functions.ping must declare its output type."}, {"severity": "error", "code": "name-clash", "message": "\"ping\" is both an operation and a function."}] |
+        | {"operations": {"ping": "x"}, "functions": {"ping": {"output": "int"}}} | [{"severity": "error", "code": "bad-operation", "message": "operations.ping must describe its input, changes or output."}] |
+        | {"functions": {"f": {"output": "int", "uses": ["g", "h"]}, "g": {"output": "int"}}} | [{"severity": "error", "code": "unknown-function", "message": "functions.f.uses names \"h\", which is not a declared function."}] |
+
+  @id:shape-public
+  Rule: The shape file's public lists, as text, the entities and operations that need no sign-in, and public left out or null lists none; public that is not a list of text is a bad-public problem with the message '"public" must list entities and operations that need no sign-in.'; a name that is neither an entity nor an operation that could be read is an unknown-public problem with the message '"public" names "', the name, '", which is not a declared entity or operation.'; the entities and operations public names have the access public, and all others the access authenticated
+
+    Scenario Outline: checking what is public
+      When this shape file is read:
+        """
+        {"entities": {"Cart": {"total": "money"}}, "operations": {"ping": {"output": {"ok": "bool"}}, "bad": 1}, "public": <public>}
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | public               | problems |
+        | ["Cart", "Nope", "bad"] | [{"severity": "error", "code": "bad-operation", "message": "operations.bad must describe its input, changes or output."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"bad\", which is not a declared entity or operation."}] |
+        | "Cart"               | [{"severity": "error", "code": "bad-operation", "message": "operations.bad must describe its input, changes or output."}, {"severity": "error", "code": "bad-public", "message": "\"public\" must list entities and operations that need no sign-in."}] |
+        | ["Cart", 1]          | [{"severity": "error", "code": "bad-operation", "message": "operations.bad must describe its input, changes or output."}, {"severity": "error", "code": "bad-public", "message": "\"public\" must list entities and operations that need no sign-in."}] |
+
+    Scenario Outline: giving entities and operations their access
+      When this shape file is read:
+        """
+        {"entities": {"Cart": {"total": "money"}, "Line": {"qty": "int"}}, "operations": {"ping": {"output": {"ok": "bool"}}, "pay": {"on": "Cart", "changes": ["total"]}}, "public": <public>}
+        """
+      Then the access of each entity and operation is:
+        """
+        <access>
+        """
+
+      Examples:
+        | public                     | access                                                                                       |
+        | ["ping", "Line", "ping"]   | {"Cart": "authenticated", "Line": "public", "ping": "public", "pay": "authenticated"}         |
+        | []                         | {"Cart": "authenticated", "Line": "authenticated", "ping": "authenticated", "pay": "authenticated"} |
+        | null                       | {"Cart": "authenticated", "Line": "authenticated", "ping": "authenticated", "pay": "authenticated"} |
+
+  @id:shape-read
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its functions', how they use each other, and its public's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, each in the order the shape file writes them
+
+    Scenario: reading a service's shape file
+      When this shape file is read:
+        """
+        {"machines": {"CartStatus": {"states": ["open", "paid"], "transitions": ["open -> paid"]}}, "entities": {"Cart": {"total": "money", "status": "CartStatus"}}, "operations": {"pay": {"on": "Cart", "changes": ["status"]}, "ping": {"output": {"ok": "bool"}}}, "public": ["ping"]}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}], "access": "authenticated"}], "machines": [{"name": "CartStatus", "states": ["open", "paid"], "initial": "open", "transitions": [{"from": "open", "to": "paid"}], "requires": []}], "operations": [{"kind": "operation", "name": "pay", "on": "Cart", "input": [], "changes": ["status"], "output": [], "access": "authenticated"}, {"kind": "operation", "name": "ping", "input": [], "changes": [], "output": [{"name": "ok", "type": {"kind": "scalar", "scalar": "bool"}}], "access": "public"}], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: reading a library's shape file
+      When this shape file is read:
+        """
+        {"functions": {"count": {"input": {"steps": "Step[]"}, "output": "int", "uses": ["size"]}, "size": {"input": {"step": "Step"}, "output": "int", "internal": true}}, "types": {"Step": {"line": "int"}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [], "machines": [], "operations": [], "functions": [{"kind": "function", "name": "count", "params": [{"name": "steps", "type": {"kind": "list", "of": {"kind": "named", "name": "Step"}}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": ["size"], "internal": false}, {"kind": "function", "name": "size", "params": [{"name": "step", "type": {"kind": "named", "name": "Step"}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": true}], "types": [{"kind": "record", "name": "Step", "fields": [{"name": "line", "type": {"kind": "scalar", "scalar": "int"}, "optional": false}]}]}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: a shape file with something wrong in every part
+      When this shape file is read:
+        """
+        {"public": ["Nope"], "functions": {"f": {"output": "int", "uses": ["f"]}}, "types": {"T": []}, "operations": {"op": {}}, "entities": {"E": {}}, "machines": {"M": {"states": []}}, "externals": {"x": 1}, "extra": 1}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "unknown-key", "message": "The shape file has unknown keys: extra."}, {"severity": "error", "code": "externals-unsupported", "message": "External systems declared by contract arrive in version 2; remove \"externals\" for now."}, {"severity": "error", "code": "bad-states", "message": "machines.M.states must list at least one state."}, {"severity": "error", "code": "empty-entity", "message": "Entity E needs at least one field."}, {"severity": "error", "code": "no-output", "message": "operations.op must change an entity field or declare an output."}, {"severity": "error", "code": "bad-enum", "message": "types.T must list at least one value, each a non-empty piece of text."}, {"severity": "error", "code": "uses-itself", "message": "functions.f.uses names the function itself; it may call itself without that."}, {"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}]
+        """
+
+    Scenario: a types section that is not a mapping
+      When this shape file is read:
+        """
+        {"types": ["Step"]}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "bad-types", "message": "\"types\" must map type names to records or enums."}]
+        """
+
+  @id:shape-units
+  Rule: A shape's units are one per entity, then machine, then operation, then function, then declared type, each in the order of the shape; an entity's id is "entity:" and its name, and its unit has its access and its fields; a machine's id is "machine:" and its name, and its unit has its states, its transitions each written as its from state, -> and its to state, and what its states require, each as the state and the states after which it comes; an operation's id is "operation:" and its name, and its unit has the entity it acts on or null, its access, its input, its changes and its output; a function's id is "function:" and its name, and its unit has its parameters, its output, its uses and whether it is internal; a declared type's id is "type:" and its name, and its unit has an enum's values, a record's fields and then its tag when it has one, or a union's variants, each with its name, its fields and the record it names when it names one; a field or parameter in a unit has its name and its type printed as the shape file writes it, and a declared type's field also says whether it is optional
+
+    Scenario: the units of a service's shape
+      When the units of this shape are listed:
+        """
+        {"entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}], "access": "authenticated"}], "machines": [{"name": "CartStatus", "states": ["open", "paid", "done"], "initial": "open", "transitions": [{"from": "open", "to": "paid"}, {"from": "paid", "to": "done"}], "requires": [{"state": "done", "after": ["paid", "open"]}]}], "operations": [{"kind": "operation", "name": "pay", "on": "Cart", "input": [{"name": "code", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["status"], "output": [], "access": "authenticated"}, {"kind": "operation", "name": "ping", "input": [], "changes": [], "output": [{"name": "ok", "type": {"kind": "scalar", "scalar": "bool"}}], "access": "public"}]}
+        """
+      Then the units are:
+        """
+        [{"id": "entity:Cart", "unit": {"access": "authenticated", "fields": [{"name": "total", "type": "money"}, {"name": "status", "type": "CartStatus"}]}}, {"id": "machine:CartStatus", "unit": {"states": ["open", "paid", "done"], "transitions": ["open->paid", "paid->done"], "requires": [{"state": "done", "after": ["paid", "open"]}]}}, {"id": "operation:pay", "unit": {"on": "Cart", "access": "authenticated", "input": [{"name": "code", "type": "text"}], "changes": ["status"], "output": []}}, {"id": "operation:ping", "unit": {"on": null, "access": "public", "input": [], "changes": [], "output": [{"name": "ok", "type": "bool"}]}}]
+        """
+
+    Scenario: the units of a library's shape
+      When the units of this shape are listed:
+        """
+        {"functions": [{"kind": "function", "name": "count", "params": [{"name": "steps", "type": {"kind": "list", "of": {"kind": "named", "name": "Step"}}}, {"name": "r", "type": {"kind": "result", "value": {"kind": "json"}, "error": {"kind": "scalar", "scalar": "text"}}}], "output": {"kind": "scalar", "scalar": "int"}, "uses": ["size"], "internal": true}], "types": [{"kind": "enum", "name": "Color", "values": ["red", "green"]}, {"kind": "record", "name": "Step", "fields": [{"name": "line", "type": {"kind": "scalar", "scalar": "int"}, "optional": false}, {"name": "note", "type": {"kind": "scalar", "scalar": "text"}, "optional": true}]}, {"kind": "record", "name": "Add", "fields": [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}, "optional": false}], "tag": "add"}, {"kind": "union", "name": "Expr", "variants": [{"name": "add", "fields": [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}, "optional": false}], "record": "Add"}, {"name": "zero", "fields": []}]}]}
+        """
+      Then the units are:
+        """
+        [{"id": "function:count", "unit": {"params": [{"name": "steps", "type": "Step[]"}, {"name": "r", "type": "result<json, text>"}], "output": "int", "uses": ["size"], "internal": true}}, {"id": "type:Color", "unit": {"values": ["red", "green"]}}, {"id": "type:Step", "unit": {"fields": [{"name": "line", "type": "int", "optional": false}, {"name": "note", "type": "text", "optional": true}]}}, {"id": "type:Add", "unit": {"fields": [{"name": "n", "type": "int", "optional": false}], "tag": "add"}}, {"id": "type:Expr", "unit": {"variants": [{"name": "add", "fields": [{"name": "n", "type": "int", "optional": false}], "record": "Add"}, {"name": "zero", "fields": []}]}}]
+        """
+
+    Scenario: an empty shape has no units
+      When the units of this shape are listed:
+        """
+        {}
+        """
+      Then the units are:
+        """
+        []
+        """

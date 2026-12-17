@@ -1,0 +1,11 @@
+{
+  "key": "7c6600c0efb2caa2f5287b37368709e0723fc0415ee0ecbc7e23a288880b6dc0",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-changes",
+  "text": "An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then \".changes must list fields of the entity.\", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add \"on\".', and are none; otherwise each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names \"', the change, '\", which ', the entity, \" does not have.\", and is left out",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-changes"
+  }
+}

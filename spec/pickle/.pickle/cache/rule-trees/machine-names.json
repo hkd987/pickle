@@ -1,0 +1,11 @@
+{
+  "key": "d270291cdd5529c15fcecc4c2ef5c98f9c466f43eea0dbab2afbf888f2f6d7b4",
+  "restated": "For any call to read machine, the rule's scenarios must pass.",
+  "rule": "machine-names",
+  "text": "A machine's name must be a name in PascalCase that is neither reserved nor a keyword, checked as \"Machine \" and the name; a machine whose name has problems is still read",
+  "tree": {
+    "assumes": [],
+    "operation": "readMachine",
+    "rule": "machine-names"
+  }
+}

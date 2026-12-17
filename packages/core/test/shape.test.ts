@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import type { JsonObject } from '../src/index.ts';
+import type { Json, JsonObject } from '../src/index.ts';
 import { findEntity, findMachine, findOperation, readShape, shapeUnits } from '../src/index.ts';
 import { PILOT_SHAPE, RICH_SHAPE, shapeOf } from './fixtures.ts';
 
-const codes = (value: unknown): readonly string[] => readShape(value).problems.map((p) => p.code);
+const codes = (value: Json): readonly string[] => readShape(value).problems.map((p) => p.code);
 
 describe('readShape', () => {
   test('reads the pilot', () => {
@@ -43,8 +43,8 @@ describe('readShape', () => {
 
   test('shape units are one per entity, machine and operation', () => {
     const units = shapeUnits(shapeOf(PILOT_SHAPE));
-    expect([...units.keys()].sort()).toEqual(['entity:Cart', 'machine:CartStatus', 'operation:applyCoupon']);
-    expect(units.get('machine:CartStatus')).toEqual({ states: ['open', 'paid', 'cancelled'], transitions: ['open->paid', 'open->cancelled'], requires: [] });
+    expect(units.map((u) => u.id).sort()).toEqual(['entity:Cart', 'machine:CartStatus', 'operation:applyCoupon']);
+    expect(units.find((u) => u.id === 'machine:CartStatus')?.unit).toEqual({ states: ['open', 'paid', 'cancelled'], transitions: ['open->paid', 'open->cancelled'], requires: [] });
   });
 
   test('rejects malformed documents', () => {
@@ -69,7 +69,7 @@ describe('readShape', () => {
   });
 
   test('rejects bad machines', () => {
-    const machine = (value: unknown): readonly string[] => codes({ machines: { Status: value } });
+    const machine = (value: Json): readonly string[] => codes({ machines: { Status: value } });
     expect(machine('x')).toContain('bad-machine');
     expect(machine({ states: [] })).toContain('bad-states');
     expect(machine({ states: ['Open'] })).toContain('bad-state');
@@ -87,7 +87,7 @@ describe('readShape', () => {
   });
 
   test('rejects bad operations', () => {
-    const op = (value: unknown): readonly string[] => codes({ ...PILOT_SHAPE, operations: { doIt: value } });
+    const op = (value: Json): readonly string[] => codes({ ...PILOT_SHAPE, operations: { doIt: value } });
     expect(op('x')).toContain('bad-operation');
     expect(op({ on: 'Cart', changes: ['total'], extra: 1 })).toContain('unknown-key');
     expect(op({ on: 'Nope', changes: ['total'] })).toContain('unknown-entity');

@@ -1,0 +1,11 @@
+{
+  "key": "004dd592daffa914caae75b2ebedaee249fb7c348693f21c05e22e75cc73eedf",
+  "restated": "For any call to read machine, the rule's scenarios must pass.",
+  "rule": "machine-transitions",
+  "text": "A machine's transitions are a list of text, and transitions left out or null are none; anything else is a bad-transitions problem with the message where the machine is, then '.transitions must list transitions such as \"open -> paid\".', and gives none; each transition must read a state name, the arrow ->, and a state name, with any white space that JavaScript's trim removes around each, or it is a bad-transition problem with the message 'Transition \"', the transition, '\" in ', where the machine is, and ' must read \"from -> to\".', and is left out; otherwise, for its from state and then its to state, a state the machine does not list is an unknown-state problem with the message 'Transition \"', the transition, '\" in ', where the machine is, ' names unknown state \"', the state, and '\".'; a transition from a state to itself is a self-transition problem with the message 'Transition \"', the transition, '\" in ', where the machine is, and \" goes nowhere.\"; a transition between the same two states, in the same direction, as an earlier one is a duplicate-transition problem with the message 'Transition \"', the transition, '\" is listed twice in ', where the machine is, and \".\"; the transition is kept, whatever its problems",
+  "tree": {
+    "assumes": [],
+    "operation": "readMachine",
+    "rule": "machine-transitions"
+  }
+}

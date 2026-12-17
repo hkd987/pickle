@@ -222,6 +222,26 @@ export type FnRead = {
   readonly problems: readonly Problem[];
 };
 
+export type MachineRead = {
+  readonly machine?: Machine;
+  readonly problems: readonly Problem[];
+};
+
+export type OperationRead = {
+  readonly operation?: Operation;
+  readonly problems: readonly Problem[];
+};
+
+export type ShapeRead = {
+  readonly shape?: Shape;
+  readonly problems: readonly Problem[];
+};
+
+export type ShapeUnit = {
+  readonly id: string;
+  readonly unit: Json;
+};
+
 export const APP_KIND_VALUES = ['service', 'library'] as const;
 export type AppKind = (typeof APP_KIND_VALUES)[number];
 

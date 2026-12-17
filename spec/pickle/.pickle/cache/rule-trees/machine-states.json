@@ -1,0 +1,11 @@
+{
+  "key": "35fa0530a9fde0fb829b4824bc8e73dcbcfe5a5b519bf8262943ab446fdc175c",
+  "restated": "For any call to read machine, the rule's scenarios must pass.",
+  "rule": "machine-states",
+  "text": "A machine is a mapping; anything else is refused as bad-machine, with the message where it is (\"machines.\" and its name), then \" must have states and transitions.\", and declares nothing; keys other than states, transitions and requires are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; its states must be a list of at least one piece of text, or it is refused as bad-states with the message where it is, then \".states must list at least one state.\", and declares nothing; the states are checked one by one, in order, each for both of these before the next: a state that is not a state name is a bad-state problem with the message 'State \"', the state, '\" in ', where the machine is, and \" must be lowercase words joined by underscores.\"; then a state listed earlier is a duplicate-state problem with the message 'State \"', the state, '\" is listed twice in ', where the machine is, and \".\"; the states are kept as listed, and the first is the initial state",
+  "tree": {
+    "assumes": [],
+    "operation": "readMachine",
+    "rule": "machine-states"
+  }
+}

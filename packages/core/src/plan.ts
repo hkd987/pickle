@@ -1,7 +1,6 @@
 import type { Callable, Feature, Json, JsonObject, Machine, RuleTree, Shape, SpecRule } from './self/index.ts';
-import { canonicalJson, functionTypes, functionView, machinesIn } from './self/index.ts';
+import { canonicalJson, functionTypes, functionView, machinesIn, shapeUnits } from './self/index.ts';
 import { encodeRuleTree } from './ruletree.ts';
-import { shapeUnits } from './shape.ts';
 
 /** A content hash, as lowercase hex. Supplied by an adapter, so the core stays free of crypto. */
 export type Hasher = (text: string) => string;
@@ -43,7 +42,7 @@ export function ruleHash(rule: SpecRule, hash: Hasher): string {
 /** One hash per shape entry: `entity:Cart`, `machine:CartStatus`, `operation:applyCoupon`. */
 export function shapeHashes(shape: Shape, hash: Hasher): ReadonlyMap<string, string> {
   const out = new Map<string, string>();
-  for (const [id, unit] of shapeUnits(shape)) {
+  for (const { id, unit } of shapeUnits(shape)) {
     out.set(id, hashJson(hash, unit));
   }
   return out;

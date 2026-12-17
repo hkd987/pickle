@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Feature, GeneratedFile, RuleTree, Shape, SpecRule } from '../src/index.ts';
+import type { Feature, GeneratedFile, Json, RuleTree, Shape, SpecRule } from '../src/index.ts';
 import {
   decodeConfig,
   decodeRuleTree,
@@ -38,7 +38,7 @@ const LIBRARY = {
 
 const library = shapeOf(LIBRARY);
 
-const codes = (value: unknown): readonly string[] => readShape(value).problems.map((p) => p.code);
+const codes = (value: Json): readonly string[] => readShape(value).problems.map((p) => p.code);
 
 const rule = (id: string, overrides: Partial<SpecRule> = {}): SpecRule => ({
   id,
@@ -71,7 +71,7 @@ describe('functions in the shape file', () => {
   });
 
   test('each function is one hashed unit', () => {
-    expect(shapeUnits(library).get('function:total')).toEqual({
+    expect(shapeUnits(library).find((u) => u.id === 'function:total')?.unit).toEqual({
       params: [
         { name: 'amounts', type: 'money[]' },
         { name: 'light', type: 'Light' },

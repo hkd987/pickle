@@ -41,7 +41,7 @@ const REPORTS = {
 };
 
 const reports = shapeOf(REPORTS);
-const codes = (value: unknown): readonly string[] => readShape(value).problems.map((p) => p.code);
+const codes = (value: Json): readonly string[] => readShape(value).problems.map((p) => p.code);
 const fn = (name: string): Fn => {
   const found = reports.functions.find((f) => f.name === name);
   if (found === undefined) {
@@ -91,7 +91,7 @@ describe('declared types in the shape file', () => {
   });
 
   test('each mistake is reported in plain words', () => {
-    const cases: readonly (readonly [unknown, readonly string[]])[] = [
+    const cases: readonly (readonly [Json, readonly string[]])[] = [
       [withTypes(['A']), ['bad-types']],
       [withTypes({ A: [] }), ['bad-enum']],
       [withTypes({ A: ['x', 1] }), ['bad-enum']],
@@ -143,14 +143,14 @@ describe('declared types in the shape file', () => {
   });
 
   test('each declared type is one hashed unit, and a shape without types has none', () => {
-    expect(shapeUnits(reports).get('type:Outcome')).toEqual({ values: ['passed', 'failed'] });
-    expect(shapeUnits(reports).get('type:Step')).toEqual({
+    expect(shapeUnits(reports).find((u) => u.id === 'type:Outcome')?.unit).toEqual({ values: ['passed', 'failed'] });
+    expect(shapeUnits(reports).find((u) => u.id === 'type:Step')?.unit).toEqual({
       fields: [
         { name: 'keyword', type: 'text', optional: false },
         { name: 'line', type: 'int', optional: false },
       ],
     });
-    expect([...shapeUnits(shapeOf(PILOT_SHAPE)).keys()].filter((k) => k.startsWith('type:'))).toEqual([]);
+    expect(shapeUnits(shapeOf(PILOT_SHAPE)).filter((u) => u.id.startsWith('type:'))).toEqual([]);
   });
 
   test("a function reads the types and machines its signature and its helpers' signatures reach, and no others", () => {
@@ -452,7 +452,7 @@ describe('unions and types that contain themselves', () => {
         { kind: 'round-trip', fields: [{ name: 'fields', type: 'list of Field', optional: false }] },
       ],
     });
-    expect(shapeUnits(shape).get('type:Type')).toEqual({
+    expect(shapeUnits(shape).find((u) => u.id === 'type:Type')?.unit).toEqual({
       variants: [
         { name: 'scalar', fields: [{ name: 'scalar', type: 'Scalar', optional: false }] },
         { name: 'list', fields: [{ name: 'of', type: 'Type', optional: false }] },
@@ -533,8 +533,8 @@ describe('a union whose variants are declared records', () => {
         { kind: 'function', record: 'Fn', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'list of text', optional: false }] },
       ],
     });
-    expect(shapeUnits(shape).get('type:Fn')).toEqual({ fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'text[]', optional: false }], tag: 'function' });
-    expect(shapeUnits(shape).get('type:Other')).toEqual({
+    expect(shapeUnits(shape).find((u) => u.id === 'type:Fn')?.unit).toEqual({ fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'text[]', optional: false }], tag: 'function' });
+    expect(shapeUnits(shape).find((u) => u.id === 'type:Other')?.unit).toEqual({
       variants: [
         { name: 'function', fields: [{ name: 'name', type: 'text', optional: false }, { name: 'uses', type: 'text[]', optional: false }], record: 'Fn' },
         { name: 'none', fields: [] },
