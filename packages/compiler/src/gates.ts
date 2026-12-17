@@ -34,8 +34,11 @@ export async function runGates(session: Session, files: readonly GeneratedFile[]
   const { code, tests } = session.ports;
   const app = session.layout.app;
   const diagnostics: Diagnostic[] = [...(await code.typeCheck(app))];
+  const workflows = new Set(session.project.shape.functions.filter((f) => f.ports !== undefined).map((f) => filePath({ kind: 'logic', name: f.name })));
   for (const file of files) {
-    if (file.path.startsWith('src/logic/')) {
+    if (workflows.has(file.path)) {
+      diagnostics.push(...code.lintWorkflow(file.path, file.content));
+    } else if (file.path.startsWith('src/logic/')) {
       diagnostics.push(...code.lintLogic(file.path, file.content));
     } else if (file.path.startsWith('test/steps/')) {
       diagnostics.push(...code.lintSteps(file.path, file.content));

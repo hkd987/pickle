@@ -75,6 +75,38 @@ export interface FunctionCall<I = never, O = unknown> {
   call(input: I): O;
 }
 
+/** One method of a port, as scenarios fake it. */
+export interface PortMethodSpec {
+  readonly name: string;
+  /** Parameter names, in order: a call's arguments are recorded in this order. */
+  readonly params: readonly string[];
+  /** What the method answers; a method with no output answers nothing. */
+  readonly output?: ValueSpec;
+  /** Whether the method may answer nothing. */
+  readonly optional: boolean;
+}
+
+/** One port of a library: what its workflows may call, and what the code that imports it provides. */
+export interface PortSpec {
+  readonly name: string;
+  readonly methods: readonly PortMethodSpec[];
+}
+
+/** One workflow of a library, as scenarios run it: on fake ports, with its arguments in order. */
+export interface WorkflowCall<I = never, O = unknown, P = never> {
+  readonly name: string;
+  /** Parameter names, in order: the arguments of `World.run` are matched to them by position. */
+  readonly params: readonly string[];
+  /** The ports it lists: it is given a fake of each. */
+  readonly ports: readonly string[];
+  /** The arguments as one object, by parameter name. */
+  readonly input: ValueSpec;
+  readonly output: ValueSpec;
+  /** The declared types that `ref` specs in `input` and `output`, and in the ports' methods, name. */
+  readonly types?: ValueTypes;
+  run(ports: P, input: I): Promise<O>;
+}
+
 export interface HttpReply {
   readonly status: number;
   readonly body: JsonValue;
@@ -112,6 +144,20 @@ export interface World {
    * with the wrong arguments is a broken test; a function that throws or returns the wrong type fails.
    */
   call(fn: string, args: readonly JsonValue[]): JsonValue;
+  /**
+   * Runs one of a library's workflows on fake ports, with its arguments in order, and returns its
+   * result. A run with the wrong arguments is a broken test; a workflow that throws or returns the
+   * wrong type fails.
+   */
+  run(workflow: string, args: readonly JsonValue[]): Promise<JsonValue>;
+  /**
+   * Sets what a port's method answers. Calls take the answers set in order, and the last one repeats;
+   * with `args`, the answer is only for calls with exactly those arguments, ahead of the others. For a
+   * method that may answer nothing, null answers nothing. An answer of the wrong type is a broken test.
+   */
+  answer(port: string, method: string, output: JsonValue, args?: readonly JsonValue[]): void;
+  /** The arguments of each call the workflows made to a port's method, in order. */
+  calls(port: string, method: string): readonly (readonly JsonValue[])[];
   expectEqual(actual: JsonValue, expected: JsonValue, what: string): void;
   expectStatus(reply: HttpReply, status: number): void;
 }

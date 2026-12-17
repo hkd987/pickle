@@ -37,8 +37,15 @@ function propertiesHarness(testkit: string, appDir: string, checks: readonly str
 function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly imports: readonly string[]; readonly newService: readonly string[] } {
   if (kind === 'library') {
     return {
-      imports: [`import { calls } from ${lit(join(appDir, 'test/calls.ts'))};`],
-      newService: ['  newService: async () => ({ handle: async () => new Response(null, { status: 404 }), close: async () => {}, calls }),'],
+      imports: [`import * as registry from ${lit(join(appDir, 'test/calls.ts'))};`],
+      newService: [
+        '  newService: async () => ({',
+        '    handle: async () => new Response(null, { status: 404 }),',
+        '    close: async () => {},',
+        '    calls: registry.calls,',
+        "    ...('workflows' in registry ? { workflows: registry.workflows, ports: registry.ports } : {}),",
+        '  }),',
+      ],
     };
   }
   return {

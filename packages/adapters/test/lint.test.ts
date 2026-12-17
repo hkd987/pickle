@@ -202,6 +202,42 @@ describe('lintLogic', () => {
   });
 });
 
+describe('lintWorkflow', () => {
+  const workflow = (...lines: string[]): readonly Diagnostic[] => checker.lintWorkflow('src/logic/sync.ts', lines.join('\n'));
+
+  test('accepts an async workflow that awaits its ports and the workflows it uses', () => {
+    const diagnostics = workflow(
+      "import type * as T from '../types/index.ts';",
+      "import { tick } from './tick.ts';",
+      '',
+      "export async function sync(ports: Pick<T.Ports, 'files'>, dir: string): Promise<number> {",
+      '  const names = await ports.files.list(dir);',
+      '  const counts = await Promise.all(names.map(async (name) => (await ports.files.readText(name))?.length ?? 0));',
+      '  return counts.length + (await tick(ports, dir));',
+      '}',
+    );
+    expect(diagnostics).toEqual([]);
+  });
+
+  test('keeps every other rule of logic: no throw, catch, classes or the outside world', () => {
+    const diagnostics = workflow(
+      "export async function sync(ports: Pick<T.Ports, 'files'>): Promise<number> {",
+      "  if (Date.now() > 0) { throw new Error('late'); }",
+      '  try { return await ports.files.count(); } catch { return 0; }',
+      '}',
+      'class Holder {}',
+    );
+    expect(found(diagnostics).map(([line]) => line)).toEqual([2, 2, 3, 5]);
+  });
+
+  test('is the only lint that allows async: logic still refuses it', () => {
+    expect(found(logic('export async function f(): Promise<number> {', '  return await g();', '}'))).toEqual([
+      [1, 'Declares an async function: the function is synchronous.'],
+      [2, 'Uses await: the function is synchronous.'],
+    ]);
+  });
+});
+
 describe('lintSteps', () => {
   const STEPS_IMPORT = "import type { StepDefinition } from '@pickle/runtime';";
 

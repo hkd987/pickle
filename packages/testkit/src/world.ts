@@ -1,5 +1,7 @@
-import type { FunctionCall, HttpReply, JsonValue, World } from '@pickle/runtime';
+import type { FunctionCall, HttpReply, JsonValue, PortSpec, World, WorkflowCall } from '@pickle/runtime';
 import { isFields, isJsonList, toJson } from '@pickle/runtime';
+import type { FakePort } from './ports.ts';
+import { createFakePorts, runWorkflow } from './ports.ts';
 import { describeError } from './properties.ts';
 import { canonical, nonconformance } from './values.ts';
 
@@ -14,12 +16,20 @@ export interface ServiceUnderTest {
   close(): Promise<void>;
   /** A library's functions, which steps call through `World.call`. */
   readonly calls?: readonly FunctionCall<JsonValue, JsonValue>[];
+  /** A library's workflows, which steps run through `World.run`. */
+  readonly workflows?: readonly WorkflowCall<JsonValue, JsonValue, Readonly<Record<string, FakePort>>>[];
+  /** A library's ports, which each scenario fakes afresh. */
+  readonly ports?: readonly PortSpec[];
 }
 
 /** Calls one function the way a step asks: arguments checked first (the test's fault), then the result (the code's). */
-function callFunction(calls: readonly FunctionCall<JsonValue, JsonValue>[], fn: string, args: readonly JsonValue[]): JsonValue {
+function callFunction(service: ServiceUnderTest, fn: string, args: readonly JsonValue[]): JsonValue {
+  const calls = service.calls ?? [];
   const target = calls.find((c) => c.name === fn);
   if (target === undefined) {
+    if ((service.workflows ?? []).some((w) => w.name === fn)) {
+      throw new Error(`${fn} is a workflow: run it with await world.run('${fn}', [<arguments in order>]).`);
+    }
     throw new Error(
       calls.length === 0 ? `There are no functions to call here, so none named "${fn}".` : `There is no function named "${fn}"; the functions are ${calls.map((c) => c.name).join(', ')}.`,
     );
@@ -51,6 +61,8 @@ function callFunction(calls: readonly FunctionCall<JsonValue, JsonValue>[], fn: 
 export function createWorld(service: ServiceUnderTest, token: string): World {
   let lastReply: HttpReply | undefined;
   const memory = new Map<string, JsonValue>();
+  const workflows = service.workflows ?? [];
+  const fakes = createFakePorts(service.ports ?? [], workflows.find((w) => w.types !== undefined)?.types ?? {});
   const send = async (method: 'GET' | 'POST', path: string, body: JsonValue | undefined, signedIn: boolean): Promise<HttpReply> => {
     if (!path.startsWith('/')) {
       throw new Error(`A path must start with "/": ${path}`);
@@ -126,7 +138,12 @@ export function createWorld(service: ServiceUnderTest, token: string): World {
       return found;
     },
     cents: (dollars) => Math.round(dollars * 100),
-    call: (fn, args) => callFunction(service.calls ?? [], fn, args),
+    call: (fn, args) => callFunction(service, fn, args),
+    run: (workflow, args) => runWorkflow(workflows, fakes, workflow, args, (message) => new AssertionFailure(message)),
+    answer: (port, method, output, args) => {
+      fakes.answer(port, method, output, args);
+    },
+    calls: (port, method) => fakes.calls(port, method),
     expectEqual: (actual, expected, what) => {
       if (canonical(actual) !== canonical(expected)) {
         throw new AssertionFailure(`${what}: expected ${canonical(expected)}, got ${canonical(actual)}`);

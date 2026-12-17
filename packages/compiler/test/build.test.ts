@@ -223,6 +223,51 @@ describe('a library build', () => {
     expect(f.calls.filter((c) => c.purpose === 'logic').map((c) => c.unit)).toEqual(['words', 'kebabCase', 'words']);
     expect(report.units.filter((u) => u.kind === 'logic').map((u) => `${u.name} ${u.status}`)).toEqual(['words repaired', 'kebabCase generated']);
   });
+
+  test("lints a workflow's file as a workflow, and every other function's as logic", async () => {
+    const feature = {
+      file: 'features/notes.feature',
+      source: 'Feature: Notes\n',
+      name: 'Notes',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'A title is the first heading', line: 3, tags: [{ name: '@id:title', line: 2 }], description: '', scenarios: [{ name: 'heading', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it is the title', line: 6 }] }] },
+        { name: 'Counting reads every note', line: 8, tags: [{ name: '@id:count', line: 7 }], description: '', scenarios: [{ name: 'two notes', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it counts two', line: 11 }] }] },
+      ],
+      scenarios: [],
+    };
+    const shape = {
+      ports: { files: { list: { input: { dir: 'text' }, output: 'text[]' } } },
+      functions: { noteTitle: { input: { source: 'text' }, output: 'text' }, countNotes: { input: { dir: 'text' }, output: 'int', ports: ['files'], uses: ['noteTitle'] } },
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'notes', kind: 'library', build: { repairRetries: 2 } })],
+      [`${ROOT}/shape.yaml`, JSON.stringify(shape)],
+      [`${ROOT}/features/notes.feature`, feature.source],
+    ]);
+    const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
+    const program = {
+      replies: new Map([
+        ['rule-tree:title', [tree('noteTitle')]],
+        ['rule-tree:count', [tree('countNotes')]],
+        ['logic:noteTitle', ['```ts\nreturn source;\n```']],
+        ['logic:countNotes', ['```ts\nreturn (await ports.files.list(dir)).length;\n```']],
+        ['steps:features/notes.feature', [STEPS_REPLY]],
+      ]),
+      diagnostics: [[]],
+      properties: [[{ rule: 'title', operation: 'noteTitle', status: 'passed' as const, runs: 100 }]],
+      scenarios: [[
+        { feature: 'features/notes.feature', scenario: 'heading', line: 5, status: 'passed' as const },
+        { feature: 'features/notes.feature', scenario: 'two notes', line: 10, status: 'passed' as const },
+      ]],
+    };
+    const f = fakes(files, program, [feature]);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems).toEqual([]);
+    expect(report.ok).toBe(true);
+    expect(f.linted.filter((l) => !l.startsWith('steps ')).sort()).toEqual(['logic src/logic/note-title.ts', 'workflow src/logic/count-notes.ts']);
+  });
 });
 
 describe('assumptions that leave no input', () => {

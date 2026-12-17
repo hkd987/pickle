@@ -61,6 +61,8 @@ export interface CodeChecker {
   typeCheck(appDir: string): Promise<readonly Diagnostic[]>;
   /** Purity and safety lint of one logic file: no imports but the types module, no I/O, no escapes. */
   lintLogic(file: string, source: string): readonly Diagnostic[];
+  /** The logic lint of one workflow's file, which may also await the ports it is given. */
+  lintWorkflow(file: string, source: string): readonly Diagnostic[];
   /** Lint of one step definitions module: type-only runtime imports, no I/O, no escapes. */
   lintSteps(file: string, source: string): readonly Diagnostic[];
 }

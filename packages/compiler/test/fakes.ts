@@ -78,6 +78,8 @@ export interface Fakes {
   readonly files: Map<string, string>;
   readonly calls: ModelRequest[];
   readonly progress: string[];
+  /** Each file a lint was asked about, as "<lint> <path>". */
+  readonly linted: string[];
   readonly program: Programmed;
   modelAvailable: boolean;
 }
@@ -122,6 +124,11 @@ export function projectFiles(config: Json = { schemaVersion: 1, name: 'cart-disc
 export function fakes(files: Map<string, string> = projectFiles(), program: Programmed = passing(), parsed: readonly ParsedFeature[] = [FEATURE]): Fakes {
   const calls: ModelRequest[] = [];
   const progress: string[] = [];
+  const linted: string[] = [];
+  const lint = (kind: string) => (file: string): readonly Diagnostic[] => {
+    linted.push(`${kind} ${file}`);
+    return [];
+  };
   const used = new Map<string, number>();
   let typeRounds = 0;
   let propertyRounds = 0;
@@ -130,6 +137,7 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
     files,
     calls,
     progress,
+    linted,
     program,
     modelAvailable: true,
     ports: {
@@ -185,8 +193,9 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
       },
       code: {
         typeCheck: () => Promise.resolve(nth(program.diagnostics, typeRounds++, [])),
-        lintLogic: () => [],
-        lintSteps: () => [],
+        lintLogic: lint('logic'),
+        lintWorkflow: lint('workflow'),
+        lintSteps: lint('steps'),
       },
       tests: {
         properties: () => {

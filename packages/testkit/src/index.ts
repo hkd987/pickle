@@ -3,5 +3,7 @@ export { describeError, runCheck } from './properties.ts';
 export { arbitrary, canonical, nonconformance, smallest } from './values.ts';
 export type { FeatureUnderTest, ScenarioRun, ScenarioVerdict } from './scenarios.ts';
 export { runScenarios } from './scenarios.ts';
+export type { FakePort, FakePorts } from './ports.ts';
+export { BrokenFake, createFakePorts } from './ports.ts';
 export type { ServiceUnderTest } from './world.ts';
 export { AssertionFailure, createWorld } from './world.ts';
