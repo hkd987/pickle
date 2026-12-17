@@ -1,0 +1,11 @@
+{
+  "key": "e40b207be12a50a90577e808ad525b25c15ff9fb979aebfbd8fc78eba84a200c",
+  "restated": "For any call to path ref, the rule's scenarios must pass.",
+  "rule": "path-ref",
+  "text": "A path's reference is \"[\", the parts of the path between its dots, each quoted, separated by \", \", and \"]\"",
+  "tree": {
+    "assumes": [],
+    "operation": "pathRef",
+    "rule": "path-ref"
+  }
+}

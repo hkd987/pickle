@@ -1,0 +1,8 @@
+{
+  "body": "const parts: string[] = [];\nif (operation.on !== undefined) {\n  const name = operation.on;\n  const entity = shape.entities.find((e) => e.name === name);\n  if (entity !== undefined) {\n    const param = entityParam(entity.name);\n    parts.push(\n      '    ' + param + ': ' + objectSpec(entity.fields, 'input.' + param, shape, assumes, '    ') + ','\n    );\n  }\n}\nfor (const f of operation.input) {\n  const range = assumedRange(assumes, 'input.' + f.name);\n  parts.push('    ' + f.name + ': ' + valueSpec(f.type, shape, range) + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + parts.join('\\n') + '\\n  } }';",
+  "key": "bb1ca62d7cfb7e3cf930d360a8f5b930b57fe07778582b588a5b1d97f49134fd",
+  "operation": "inputSpec",
+  "rules": [
+    "input-spec"
+  ]
+}

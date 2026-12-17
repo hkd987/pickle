@@ -1,0 +1,11 @@
+{
+  "key": "0b78529ffacd7f9afd906abfac462a9bbc5be59b80ece61c7a6f7a251a2c201f",
+  "restated": "For any call to check file, the rule's scenarios must pass.",
+  "rule": "check-file",
+  "text": "An operation's check file is the check file's header; \"import type { RuleCheck } from '@pickle/runtime';\"; \"import { \", its name, \" } from '../../src/logic/\", its name in kebab case, \".ts';\"; \"import type { \", its input type, \", \", its output type, \" } from '../../src/types/index.ts';\"; an empty line; \"export const check: RuleCheck<\", its input type, \", \", its output type, \"> = {\"; \" rule: \" and the rule's id quoted; \" text: \" and the rule's text quoted; \" operation: \" and its name quoted; \" seed: \" and the seed; \" runs: \" and the runs; \" input: \" and its input spec with the tree's assumptions; \" output: { kind: 'object', fields: {\", a line break, for each of its output fields four spaces, its name, \": \", the spec of its type with no range and \",\", separated by line breaks, a line break and \" } }\"; \" property: \" and the tree's property; \" examples: \" and the examples; \" call: \" and its name; each of those from rule to call followed by \",\"; then \"};\" and an empty line; all joined by line breaks",
+  "tree": {
+    "assumes": [],
+    "operation": "checkFile",
+    "rule": "check-file"
+  }
+}

@@ -560,6 +560,73 @@ functions:
     output: text
     uses: [header, entityCodec, operationCodec, wordsIn, machineType, pascalCase, fieldsType, inputType, outputType, requestType, valuesConst]
 
+  # Value specs, which tell the testkit what values to make (features/value-specs.feature).
+  namedSpec:
+    input: { name: text, shape: Shape }
+    output: text
+    uses: [quote]
+  recordSpec:
+    input: { fields: 'RecordField[]', shape: Shape, tags: 'text[]' }
+    output: text
+    uses: [quote, valueSpec]
+  declSpec:
+    input: { type: TypeDecl, shape: Shape }
+    output: text
+    uses: [quote, recordSpec]
+  valueTypesFile:
+    input: { shape: Shape }
+    output: text
+    uses: [header, declSpec]
+  valueSpec:
+    input: { type: ValueType, shape: Shape, bounds: Range }
+    output: text
+    uses: [quote, namedSpec]
+  assumedRange:
+    input: { assumes: 'Assumption[]', path: text }
+    output: Range
+  objectSpec:
+    input: { fields: 'Field[]', prefix: text, shape: Shape, assumes: 'Assumption[]', pad: text }
+    output: text
+    uses: [valueSpec, assumedRange]
+  inputSpec:
+    input: { shape: Shape, operation: Operation, assumes: 'Assumption[]' }
+    output: text
+    uses: [entityParam, objectSpec, valueSpec, assumedRange]
+  paramsSpec:
+    input: { fn: Fn, shape: Shape, assumes: 'Assumption[]', pad: text }
+    output: text
+    uses: [valueSpec, assumedRange]
+
+  # Property check files and a library's calls (features/check-files.feature).
+  pathRef:
+    input: { path: text }
+    output: text
+    uses: [quote]
+  propertySpec:
+    input: { tree: RuleTree, callable: Callable }
+    output: text
+    uses: [pathRef, quote, idempotentParam, entityParam]
+  checkHeader:
+    input: { rule: SpecRule, tree: RuleTree, shape: Shape }
+    output: text[]
+    uses: [restate]
+  examplesText:
+    input: { examples: 'json[]' }
+    output: text
+    uses: [canonicalJson]
+  checkFile:
+    input: { rule: SpecRule, tree: RuleTree, shape: Shape, operation: Operation, settings: CheckSettings, examples: 'json[]' }
+    output: text
+    uses: [checkHeader, kebabCase, inputType, outputType, quote, inputSpec, outputFields, valueSpec, propertySpec, examplesText]
+  functionCheckFile:
+    input: { rule: SpecRule, tree: RuleTree, shape: Shape, fn: Fn, settings: CheckSettings, examples: 'json[]' }
+    output: text
+    uses: [typeImports, checkHeader, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, propertySpec, examplesText, callArrow]
+  callsFile:
+    input: { shape: Shape }
+    output: text
+    uses: [header, typeImports, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, callArrow]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -948,6 +1015,14 @@ types:
     on: text
     min?: int
     max?: int
+  # The least and the most a generated number may be; either may be left out.
+  Range:
+    min?: int
+    max?: int
+  # How a rule's property check runs: its seed, and how many inputs it tries.
+  CheckSettings:
+    seed: int
+    runs: int
   # The structured record of one rule. The model chooses only the operation, the pattern's
   # parameters and the assumptions; everything else comes from the shape file.
   RuleTree:

@@ -1,0 +1,11 @@
+{
+  "key": "147d52b00e4687b989ace0995be34fe0f26914efdd40586c696140efecc187ed",
+  "restated": "For any call to named spec, the rule's scenarios must pass.",
+  "rule": "named-spec",
+  "text": "A named type's spec is \"{ kind: 'ref', name: \", its name quoted, and \" }\" when the shape declares a type of that name, and \"{ kind: 'json' }\" otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "namedSpec",
+    "rule": "named-spec"
+  }
+}

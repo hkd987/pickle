@@ -1,0 +1,11 @@
+{
+  "key": "67ca036a6b45d71f29fa3cfb38a2521bb5712f964931559c4ceba5d724ebfa1d",
+  "restated": "For any call to object spec, the rule's scenarios must pass.",
+  "rule": "object-spec",
+  "text": "The spec of an entity's fields, under a prefix and with a padding, is \"{ kind: 'object', fields: {\", a line break, the fields' lines separated by line breaks, a line break, the padding, and \"} }\"; a field's line is the padding, two spaces, its name, \": \", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, and \",\"",
+  "tree": {
+    "assumes": [],
+    "operation": "objectSpec",
+    "rule": "object-spec"
+  }
+}

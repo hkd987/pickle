@@ -1,0 +1,11 @@
+{
+  "key": "dd56c382aa6287120e5fb8e84360548bbd1626158479ecaab51d4edf1bcb8d73",
+  "restated": "For any call to calls file, the rule's scenarios must pass.",
+  "rule": "calls-file",
+  "text": "A calls file is the header of a file generated from \"the shape file\"; \"import type { FunctionCall } from '@pickle/runtime';\"; \"import type { \", the names the types of all the functions' parameters and outputs need from the types module, separated by \", \", and \" } from '../src/types/index.ts';\" when they need any; for each function, \"import { \", its name, \" } from '../src/logic/\", its name in kebab case, and \".ts';\"; \"import { VALUE_TYPES } from './value-types.ts';\" when the shape declares types; an empty line; for each function, \"const call_\", its name, \": FunctionCall<\", its arguments' type, \", \", its output's type in TypeScript with no prefix, \"> = {\", then \" name: \" and its name quoted, \" params: [\", its parameters' names quoted and separated by \", \", and \"]\", \" input: \" and its parameters spec with no assumptions, padded by two spaces, \" output: \" and the spec of its output's type with no range, \" types: VALUE_TYPES\" when the shape declares types, and \" call: \" and its call arrow, each followed by \",\", then \"};\" and an empty line; \"/** Every function of the library, as scenarios call them. */\"; \"export const calls: readonly FunctionCall[] = [\", \"call_\" and each function's name, separated by \", \", and \"];\"; and an empty line; all joined by line breaks",
+  "tree": {
+    "assumes": [],
+    "operation": "callsFile",
+    "rule": "calls-file"
+  }
+}

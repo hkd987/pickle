@@ -1,0 +1,11 @@
+{
+  "key": "c2ff4a2f91390f8b8ced3bfaed5728d8931c8d3782a0b56701f16ce48f01f0d6",
+  "restated": "For any call to input spec, the rule's scenarios must pass.",
+  "rule": "input-spec",
+  "text": "An operation's input spec is \"{ kind: 'object', fields: {\", a line break, its parts separated by line breaks, a line break, and \" } }\"; its parts are, when the shape has the entity it is on, four spaces, the entity's parameter name, \": \", the spec of the entity's fields under \"input.\" and the parameter name, padded by four spaces, and \",\"; then, for each input field, four spaces, its name, \": \", the spec of its type within the range the assumptions give \"input.\" and its name, and \",\"",
+  "tree": {
+    "assumes": [],
+    "operation": "inputSpec",
+    "rule": "input-spec"
+  }
+}

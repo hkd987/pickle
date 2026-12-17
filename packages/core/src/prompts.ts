@@ -145,7 +145,7 @@ function helperLines(task: LogicTask): readonly string[] {
     return [];
   }
   return [
-    'These functions are already imported, and you may call them. Each satisfies its rules:',
+    'These functions are already imported, and the body must call each of them: an import it never calls fails the type check. Each satisfies its rules:',
     ...helpers.flatMap(({ fn, rules }) => [`- ${functionSignature(fn)}`, ...rules.map((r) => `    ${r.id}: ${r.text}`)]),
     '',
   ];

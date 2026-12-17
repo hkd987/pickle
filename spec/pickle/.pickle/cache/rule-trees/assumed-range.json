@@ -1,0 +1,11 @@
+{
+  "key": "f513e4245c2fd3c69dc1736160b03d1ebd5fb67e4d17a28b5bcbaf67e361ec2d",
+  "restated": "For any call to assumed range, the rule's scenarios must pass.",
+  "rule": "assumed-range",
+  "text": "The range the assumptions give a path has, as its minimum, the greatest of the minimums of the assumptions on that path that have one, and as its maximum, the least of their maximums; it leaves out the minimum when none of them has one, and the maximum when none has one",
+  "tree": {
+    "assumes": [],
+    "operation": "assumedRange",
+    "rule": "assumed-range"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "9d079f52cf0a1d2159b9e2a819a31b9041b8bcbcec3e131d2dabb24f0899ba2c",
+  "restated": "For any call to value types file, the rule's scenarios must pass.",
+  "rule": "value-types-file",
+  "text": "A value types file is the header of a file generated from \"the shape file\"; \"import type { ValueTypes } from '@pickle/runtime';\"; an empty line; \"/** Every declared type, as property checks and scenario calls see it. */\"; \"export const VALUE_TYPES: ValueTypes = {\"; for each declared type, two spaces, its name, \": \", its spec and \",\"; \"};\"; and an empty line; all joined by line breaks",
+  "tree": {
+    "assumes": [],
+    "operation": "valueTypesFile",
+    "rule": "value-types-file"
+  }
+}

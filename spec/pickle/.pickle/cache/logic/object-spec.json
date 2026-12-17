@@ -1,0 +1,8 @@
+{
+  "body": "const lines = fields.map((f) => {\n  const range = T_assumedRange(f);\n  return pad + '  ' + f.name + ': ' + valueSpec(f.type, shape, range) + ',';\n});\nfunction T_assumedRange(f: T.Field): T.Range {\n  return assumedRange(assumes, prefix + '.' + f.name);\n}\nreturn \"{ kind: 'object', fields: {\" + '\\n' + lines.join('\\n') + '\\n' + pad + '} }';",
+  "key": "11277cb22e3dce1982254e864bb1ab1a65be3ecceb10c22dc90d4cdc2df36e0f",
+  "operation": "objectSpec",
+  "rules": [
+    "object-spec"
+  ]
+}

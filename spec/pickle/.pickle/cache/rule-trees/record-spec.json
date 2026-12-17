@@ -1,0 +1,11 @@
+{
+  "key": "f441e9fb7640d2d2015f289872be84a10743e8033545abea5c6552431e6955b7",
+  "restated": "For any call to record spec, the rule's scenarios must pass.",
+  "rule": "record-spec",
+  "text": "A record's spec is \"{ kind: 'object', fields: {\", then, when it has any entries, a space, its entries separated by \", \" and a space, then \"}\", then, when any of its fields may be left out, \", optional: [\", their names quoted and separated by \", \", and \"]\", and then \" }\"; its entries are, for each tag, \"kind: { kind: 'enum', values: [\", the tag quoted, and \"] }\", then, for each field, its name, \": \" and the spec of its type with no range",
+  "tree": {
+    "assumes": [],
+    "operation": "recordSpec",
+    "rule": "record-spec"
+  }
+}

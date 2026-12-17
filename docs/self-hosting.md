@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the sixth part of step 3e that is 2,214 lines of hand-written logic in 77 named functions,
+After the seventh part of step 3e that is 1,970 lines of hand-written logic in 63 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-6,963 lines of itself.
+7,543 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -865,6 +865,61 @@ How it was verified:
    functions ran.
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    225 files in `src/self`.
+5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 7: value specs and check files
+
+A built app checks every rule with a property check, which needs a spec of each value the rule's
+code reads and returns: an entity's fields, an operation's input and output, a function's
+parameters, every declared type. Two features specify the sixteen functions that write the specs
+and the check files:
+- `value-specs.feature`, 9 rules: the spec of a named type, a record, a declared type and a value,
+  the value types file, the range the assumptions give a path, and the specs of an entity's
+  fields, an operation's input and a function's parameters;
+- `check-files.feature`, 7 rules: a path's reference, the property a rule tree asks for, a check
+  file's header and examples, an operation's and a function's check file, and a library's calls
+  file.
+
+Together they have 16 rules and 68 scenario runs. Pickle builds all sixteen, and
+`templates/checks.ts` is deleted.
+
+Before the spec was written, the module was changed to fit the shape language, without changing
+what it writes for any shape the reader accepts: a differential of the old module against the new
+agreed on 20,000 inputs for each file.
+- A value's spec always takes a range, empty when nothing is assumed, and the range assumed on a
+  path is a `Range` of its own.
+- A record's spec takes its tag as a list of at most one, as there are no optional inputs.
+- A check's seed and runs are a `CheckSettings` record.
+- The default limits of money and ints are written where they are used, as the shape language has
+  no constants.
+- The parts are named functions, and the header and examples of a check file are written once for
+  both kinds of check.
+
+**A failure that repeated, and the prompt.** The prompt told the model that the functions a body
+uses "may" be called. In this build three bodies each left one of them uncalled, over two rounds:
+`paramsSpec` did not call `assumedRange`, and `functionCheckFile` and `callsFile` did not call
+`paramsSpec`. The template imports every function a body uses, and an import that is never called
+fails the app's type check. The same failure in three bodies is a prompt problem, not a body
+problem, so the prompt now says the body must call each, and a test in core holds that sentence.
+The cache keys do not include the prompt text, so the committed bodies are the ones from before the
+change. To try the new prompt, the three bodies were taken out of a copy of the cache and built
+again: all three passed in the first round, with 3 model calls. That is one sample, not proof that
+the failure cannot come back.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module, with its inputs checked against
+   pickle's declared types, before any model ran, and mutated copies of the examples were caught,
+   among them the money row of the value spec rule, found by its line.
+2. The dev build passed in 3 rounds, with 40 model calls, for $1.42. Every rule went to the
+   function it was written for, and the steps were written once and pass every value through as
+   written.
+3. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of sixteen checks. Every line of the sixteen functions ran but one: the line
+   after the switch on what kind of callable an idempotent rule is on. Both kinds return before
+   it, so no input reaches it.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   243 files in `src/self`.
 5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 

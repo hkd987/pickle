@@ -1,0 +1,8 @@
+{
+  "body": "let min: number | undefined = undefined;\nlet max: number | undefined = undefined;\nfor (const a of assumes) {\n  if (a.on !== path) continue;\n  if (a.min !== undefined && (min === undefined || a.min > min)) {\n    min = a.min;\n  }\n  if (a.max !== undefined && (max === undefined || a.max < max)) {\n    max = a.max;\n  }\n}\nif (min !== undefined && max !== undefined) return { min, max };\nif (min !== undefined) return { min };\nif (max !== undefined) return { max };\nreturn {};",
+  "key": "3601ae2db38fad3f9945044c26643d67c6e43f1623942ae16989af9b83f8fa58",
+  "operation": "assumedRange",
+  "rules": [
+    "assumed-range"
+  ]
+}
