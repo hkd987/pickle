@@ -1,0 +1,11 @@
+{
+  "key": "f9c0f877841a445ae89d63d880b3f00dae9746b49d5ac454e63d9144bff5e12e",
+  "restated": "For any call to rule reports, the rule's scenarios must pass.",
+  "rule": "rule-reports",
+  "text": "A build reports each of its rules, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass or the logic of its tree's operation still fails, and verified otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleReports",
+    "rule": "rule-reports"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "body": "const trees: T.RuleTree[] = [];\nfor (const outcome of task.rules) {\n  if (outcome.tree !== undefined) {\n    trees.push(outcome.tree);\n  }\n}\nconst gates = task.gates;\nconst reports: T.RuleReport[] = [];\nfor (const outcome of task.rules) {\n  const rule = outcome.rule;\n  const tree = outcome.tree;\n  const property: T.PropertyResult | undefined =\n    gates === undefined ? undefined : gates.properties.find((p) => p.rule === rule.id);\n  const scenarios: readonly T.ScenarioResult[] =\n    gates === undefined\n      ? []\n      : gates.scenarios.filter((s) => {\n          const owner = ruleOfScenario(task.features, s)[0];\n          return owner !== undefined && owner.id === rule.id;\n        });\n  let verdict: T.RuleVerdict;\n  if (gates === undefined || tree === undefined) {\n    verdict = 'not-built';\n  } else {\n    const propertyFailed = property !== undefined && property.status !== 'passed';\n    const scenarioFailed = scenarios.some((s) => s.status !== 'passed');\n    const logicFailed = gates.failing.includes(tree.operation);\n    verdict = propertyFailed || scenarioFailed || logicFailed ? 'failed' : 'verified';\n  }\n  const report: T.RuleReport = {\n    id: rule.id,\n    text: rule.text,\n    level: rule.level,\n    ...(tree !== undefined\n      ? {\n          operation: tree.operation,\n          restated: restate(treeAsChecked(tree, trees, task.shape), task.shape),\n        }\n      : {}),\n    ...(property !== undefined ? { property } : {}),\n    scenarios,\n    verdict,\n  };\n  reports.push(report);\n}\nreturn reports;",
+  "key": "b7a9b59cc3366d19630199470fa6a37ffcebbb56e4ba22e050bd4343f497c242",
+  "operation": "ruleReports",
+  "rules": [
+    "rule-reports"
+  ]
+}

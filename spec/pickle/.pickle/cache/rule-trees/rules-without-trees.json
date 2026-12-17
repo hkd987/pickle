@@ -1,0 +1,11 @@
+{
+  "key": "2fa51b6d2781d8bcb41ae00ac0ece4cb7e61c7dc90ad45bea94f6c8f87c6feb2",
+  "restated": "For any call to tree problems, the rule's scenarios must pass.",
+  "rule": "rules-without-trees",
+  "text": "Each rule with no tree and no questions is an error rule-not-understood at the rule's location, \"Rule \", its id, \" could not be turned into a checkable claim: \" and its problems joined by spaces; and when every rule has a tree, each of the shape's operations and functions, in the order of its callables, that no rule's tree names is an error, with no location, whose code is its kind and \"-without-rule\", and whose message is \"Operation \" or \"Function \", its name, and \" has no rule, so nothing says what it should do. Add a Rule: about it to a feature file.\"; the rules' problems come first",
+  "tree": {
+    "assumes": [],
+    "operation": "treeProblems",
+    "rule": "rules-without-trees"
+  }
+}

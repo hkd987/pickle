@@ -1,0 +1,11 @@
+{
+  "key": "a36b54f84e76b693f32ed5286ebb4be26434e95e105ce62c2c73b60fb7c3b0e1",
+  "restated": "For any call to helpers of, the rule's scenarios must pass.",
+  "rule": "helpers",
+  "text": "An operation has no helpers; a function's helpers are the shape's functions it uses, in the order it lists them, each the first function with that name and the rules whose trees name it, in order, and a name the shape has no function for is left out",
+  "tree": {
+    "assumes": [],
+    "operation": "helpersOf",
+    "rule": "helpers"
+  }
+}

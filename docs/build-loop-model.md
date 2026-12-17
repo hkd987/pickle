@@ -1,8 +1,10 @@
 # The build loop's TLA+ model
 
-`spec/tla/BuildLoop.tla` models the dev build's gate loop: `gateLoop` and `waitsFor` in
-`packages/compiler/src/build.ts`, and `attribute` in `packages/compiler/src/gates.ts`. Change the
-model with the code. `bun run check` runs TLC on it through `tools/check-tla.ts` (it skips the
+`spec/tla/BuildLoop.tla` models the dev build's gate loop: `gateLoop` in
+`packages/compiler/src/build.ts`, and the decisions it asks pickle's own functions for. pickle
+builds those from its spec: `attribute` from `spec/pickle/features/gate-attribution.feature`, and
+`roundEnds`, `waitsFor` and `blameAfter` from `spec/pickle/features/repair-rounds.feature`. Change
+the model with the rules and the loop. `bun run check` runs TLC on it through `tools/check-tla.ts` (it skips the
 check when Java is not installed; `bun run deps` fetches the pinned TLA+ tools).
 
 ## What it models

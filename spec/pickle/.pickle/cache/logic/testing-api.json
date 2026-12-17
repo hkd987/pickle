@@ -1,0 +1,8 @@
+{
+  "body": "const strip = (text: string): string =>\n  text\n    .split(\"\\n\")\n    .filter((line) => !line.startsWith(\"import\"))\n    .join(\"\\n\")\n    .trim();\nreturn strip(json) + \"\\n\\n\" + strip(testing);",
+  "key": "ba72b4a818e8ad7aa21a7488e779bd5da1db70f870df6a0fe0d98f71746935c5",
+  "operation": "testingApi",
+  "rules": [
+    "testing-api"
+  ]
+}

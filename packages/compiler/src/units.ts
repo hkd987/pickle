@@ -1,4 +1,4 @@
-import type { Callable, Feature, Helper, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
+import type { Callable, Feature, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
 import {
   bodyBlock,
   cacheFile,
@@ -6,6 +6,7 @@ import {
   codeBlock,
   err,
   decodeRuleTree,
+  helpersOf,
   encodeRuleTree,
   logicKeyInput,
   logicPrompt,
@@ -98,18 +99,6 @@ export function logicUnit(session: Session, callable: Callable, rules: readonly 
   return { callable, rules, key, status: 'failed', attempts: 0, failures: [] };
 }
 
-/** The functions a function may call, each with the rules that say what it does. */
-function helpersOf(session: Session, callable: Callable, trees: ReadonlyMap<string, RuleTree>): readonly Helper[] {
-  if (callable.kind !== 'function') {
-    return [];
-  }
-  const { shape, rules } = session.project;
-  return callable.uses.flatMap((name) => {
-    const fn = shape.functions.find((f) => f.name === name);
-    return fn === undefined ? [] : [{ fn, rules: rules.filter((r) => trees.get(r.id)?.operation === name) }];
-  });
-}
-
 /** Writes a callable's body: from the cache, or from the model (with the failures to fix, when repairing). */
 export async function writeLogic(session: Session, unit: LogicUnit, trees: ReadonlyMap<string, RuleTree>, failures: readonly string[]): Promise<void> {
   const { config, shape } = session.project;
@@ -125,7 +114,7 @@ export async function writeLogic(session: Session, unit: LogicUnit, trees: Reado
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.body ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesText(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees), ...repairOf(repair) });
+    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesText(shape), rules: unit.rules, helpers: helpersOf(unit.callable, shape, session.project.rules, [...trees.values()]), ...repairOf(repair) });
     const reply = await ask(session, 'logic', name, config.build.model, prompt);
     if (!reply.ok) {
       unit.generationError = reply.error;
@@ -198,9 +187,4 @@ export async function saveSteps(session: Session, unit: StepsUnit): Promise<void
     return;
   }
   await session.cache.write(cacheFile('steps', unit.feature.file), { key: unit.key, feature: unit.feature.file, source: unit.source });
-}
-
-/** Features that have scenarios, and so need step definitions. */
-export function testedFeatures(features: readonly Feature[]): readonly Feature[] {
-  return features.filter((f) => f.scenarios.length > 0 || f.rules.some((r) => r.scenarios.length > 0));
 }

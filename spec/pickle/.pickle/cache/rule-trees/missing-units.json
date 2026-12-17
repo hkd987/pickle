@@ -1,0 +1,11 @@
+{
+  "key": "03b8b726bdf504e6480ad00364e52a854da261d4f4d39cdbb6878be8710a584d",
+  "restated": "For any call to with missing, the rule's scenarios must pass.",
+  "rule": "missing-units",
+  "text": "A unit that was not written fails: its failures start with \"nothing was generated: \" and its error, or \"no answer\" when it has none, before any it had, and a unit that had none is added after the others; units that were written keep their failures, and the internal failures, counterexamples and blame are kept",
+  "tree": {
+    "assumes": [],
+    "operation": "withMissing",
+    "rule": "missing-units"
+  }
+}

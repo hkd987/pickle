@@ -1,0 +1,8 @@
+{
+  "body": "let result: T.BlameEntry[] = blame.map((e) => ({ key: e.key, party: e.party }));\nfor (const b of blamed) {\n  const applies = b.party === 'steps' || (b.party === 'logic' && sent.includes(b.unit));\n  if (!applies) {\n    continue;\n  }\n  if (result.some((e) => e.key === b.key)) {\n    result = result.map((e) => (e.key === b.key ? { key: e.key, party: b.party } : e));\n  } else {\n    result.push({ key: b.key, party: b.party });\n  }\n}\nreturn result;",
+  "key": "647a9897f8dbb73a51856b4adc60594139773a7ba4ba31e6ceacf28db76e1c4a",
+  "operation": "blameAfter",
+  "rules": [
+    "blame-after"
+  ]
+}

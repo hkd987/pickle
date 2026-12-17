@@ -44,9 +44,11 @@ the `change-self-hosted` skill instead.
 
 ## Changing the build loop
 
-`spec/tla/BuildLoop.tla` models the loop in `packages/compiler/src/build.ts` (`gateLoop`,
-`waitsFor`) and the blame in `packages/compiler/src/gates.ts` (`attribute`). Change the model with
-the code:
+`spec/tla/BuildLoop.tla` models the loop in `packages/compiler/src/build.ts` (`gateLoop`) and the
+decisions it asks for, which pickle builds from its own spec: the blame (`attribute`, in
+`spec/pickle/features/gate-attribution.feature`) and the rounds (`roundEnds`, `waitsFor` and
+`blameAfter`, in `spec/pickle/features/repair-rounds.feature`). Change those through the
+`change-self-hosted` skill, and change the model with them:
 1. Read [docs/build-loop-model.md](../../../docs/build-loop-model.md): what is modelled, the
    invariants, and what TLC found before.
 2. Change `spec/tla/BuildLoop.tla` the same way as the code.

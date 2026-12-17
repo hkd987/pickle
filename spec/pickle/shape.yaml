@@ -882,6 +882,59 @@ functions:
     input: { examples: 'json[]', example: json }
     output: json[]
     uses: [canonicalJson]
+  # Which unit each failure of the gates belongs to (features/gate-attribution.feature).
+  attribute:
+    input: { run: GateRun, logic: 'text[]', steps: 'text[]', trees: 'RuleTree[]', features: 'Feature[]', shape: Shape, blame: 'BlameEntry[]' }
+    output: Attribution
+    uses: [filePath, canonicalJson, restate, treeAsChecked, ruleOfScenario, featureSlug]
+  withMissing:
+    input: { attribution: Attribution, logic: 'UnitOutcome[]', steps: 'UnitOutcome[]' }
+    output: Attribution
+  failureLines:
+    input: { attribution: Attribution }
+    output: text[]
+  # A round of repair (features/repair-rounds.feature).
+  roundEnds:
+    input: { attribution: Attribution, mode: BuildMode, round: int, retries: int }
+    output: bool
+  waitsFor:
+    input: { uses: 'FunctionUses[]', failing: 'text[]', name: text }
+    output: text[]
+  blameAfter:
+    input: { blame: 'BlameEntry[]', blamed: 'Blamed[]', sent: 'text[]' }
+    output: BlameEntry[]
+  repairLine:
+    input: { party: Party, unit: text, failures: 'text[]' }
+    output: text
+  waitLine:
+    input: { unit: text, waits: 'text[]' }
+    output: text
+  # What a build reports about its rules and files (features/rule-reports.feature).
+  ruleReports:
+    input: { task: ReportTask }
+    output: RuleReport[]
+    uses: [restate, treeAsChecked, ruleOfScenario]
+  treeProblems:
+    input: { outcomes: 'TreeOutcome[]', shape: Shape }
+    output: Problem[]
+    uses: [callables]
+  emptyRanges:
+    input: { shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]' }
+    output: Problem[]
+    uses: [callablesNamed, treeAsChecked, describeAssumption]
+  lineShare:
+    input: { files: 'GeneratedFile[]', library: 'text[]' }
+    output: LineShare
+  # What each unit is written from (features/unit-inputs.feature).
+  helpersOf:
+    input: { callable: Callable, shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]' }
+    output: Helper[]
+  testedFeatures:
+    input: { features: 'Feature[]' }
+    output: Feature[]
+  testingApi:
+    input: { json: text, testing: text }
+    output: text
   # Steps the model would be shown with their white space folded (features/folded-steps.feature).
   foldedSteps:
     input: { features: 'ParsedFeature[]', wordings: 'Wording[]' }
@@ -984,6 +1037,71 @@ types:
   CheckOutcome:
     problems: Problem[]
     project?: ProjectCounts
+
+  # The build loop's decisions. One run of every gate over a built app: harness holds what a
+  # harness could not report, a fault of the compiler or the environment, not the generated code's.
+  GateRun:
+    diagnostics: Diagnostic[]
+    properties: PropertyResult[]
+    scenarios: ScenarioResult[]
+    harness: text[]
+  # The failures one unit must fix: a logic unit by the name of its operation or function, a steps
+  # unit by its feature file.
+  UnitFailures:
+    unit: text
+    failures: text[]
+  Party: [logic, steps]
+  # A scenario that ran and failed, by its key, and the unit its failure went to.
+  Blamed:
+    key: text
+    party: Party
+    unit: text
+  # The party that last went back to the model for a failing scenario, by the scenario's key.
+  BlameEntry:
+    key: text
+    party: Party
+  Counterexample:
+    rule: text
+    example: json
+  # Failures sorted to the unit that must change to fix them. internal holds failures in template
+  # output and of the harnesses: a compiler bug, never sent to the model.
+  Attribution:
+    logic: UnitFailures[]
+    steps: UnitFailures[]
+    internal: text[]
+    counterexamples: Counterexample[]
+    blamed: Blamed[]
+  # Whether a unit has its output after a round, and why not when it has none.
+  UnitOutcome:
+    unit: text
+    written: bool
+    error?: text
+  # The functions a function uses, by its name.
+  FunctionUses:
+    name: text
+    uses: text[]
+  # A rule of a build: its tree, when the model gave one, and the problems and questions it raised.
+  TreeOutcome:
+    rule: SpecRule
+    tree?: RuleTree
+    problems: text[]
+    questions: text[]
+  # What the gates found, for the report: the checks of the last round, and the operations and
+  # functions whose logic still fails.
+  GateOutcome:
+    properties: PropertyResult[]
+    scenarios: ScenarioResult[]
+    failing: text[]
+  # A build's rules, for its report; gates is left out when the build stopped before the gates ran.
+  ReportTask:
+    rules: TreeOutcome[]
+    features: Feature[]
+    shape: Shape
+    gates?: GateOutcome
+  # The lines of a built app that templates wrote, and those the model wrote.
+  LineShare:
+    template: int
+    model: int
 
   # Where a build keeps its files in a project. The cache is committed; the rest is not.
   Layout:

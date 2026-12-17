@@ -1,7 +1,9 @@
 ---------------------------- MODULE BuildLoop ----------------------------
 (***************************************************************************)
 (* The dev build's gate loop, as packages/compiler/src/build.ts (gateLoop) *)
-(* and gates.ts (attribute) run it.                                        *)
+(* runs it, with the decisions it asks pickle's own functions for:         *)
+(* attribute (spec/pickle/features/gate-attribution.feature), and waitsFor *)
+(* and blameAfter (repair-rounds.feature).                                 *)
 (*                                                                         *)
 (* Each function's body, written by the model, is right or wrong, and so   *)
 (* is each feature's step definitions. Each round the gates run: a wrong   *)
@@ -55,7 +57,7 @@ ReachVia(from, via) ==
 (* A function behaves when it and everything it reaches is right. *)
 Behaves(f) == \A g \in ReachVia({f}, Fns) : ok[g]
 
-(* build.ts waitsFor: the failing functions f uses that cannot reach back to f. *)
+(* waitsFor: the failing functions f uses that cannot reach back to f. *)
 Waits(f, failing) == {g \in uses[f] \cap failing : f \notin ReachVia({g}, Fns)}
 
 ScensOf(f) == {s \in Scens : ScenFn[s] = f}
@@ -102,7 +104,7 @@ Round ==
          scenFailed == o[2]
          scenErrored == o[3]
      IN
-     \* gates.ts attribute: a failed scenario goes to the steps when its logic went back last.
+     \* attribute: a failed scenario goes to the steps when its logic went back last.
      /\ LET toLogic == {s \in scenFailed : blame[s] # "logic"}
             toSteps == (scenFailed \ toLogic) \cup scenErrored
             failing == propFail \cup {ScenFn[s] : s \in toLogic}
@@ -119,7 +121,7 @@ Round ==
            ELSE LET sent == {f \in failing : Waits(f, failing) = {}}
                 IN
                 /\ wasted' = (wasted \/ (sent = {} /\ stepsFailing = {}))
-                \* build.ts gateLoop: remember only the parties that went back.
+                \* blameAfter: remember only the parties that went back.
                 /\ blame' = [s \in Scens |->
                                IF s \in told THEN "steps"
                                ELSE IF s \in toLogic /\ ScenFn[s] \in sent THEN "logic"

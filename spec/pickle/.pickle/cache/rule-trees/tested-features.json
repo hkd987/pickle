@@ -1,0 +1,11 @@
+{
+  "key": "5b5ef340886a53d911d4360f9566947612edfdbfb9049c68c7691bcc34c3763f",
+  "restated": "For any call to tested features, the rule's scenarios must pass.",
+  "rule": "tested-features",
+  "text": "The features that need step definitions are those with a scenario, outside a rule or in one, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "testedFeatures",
+    "rule": "tested-features"
+  }
+}

@@ -33,8 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 4a part 2 that is 1,214 lines of hand-written logic in 40 named functions, counted over
-`core`, `ports`, `compiler` and `cli`. Pickle builds 9,878 lines of itself: all of `core` but its
+After rung 4a part 3 that is 1,025 lines of hand-written logic in 32 named functions, counted over
+`core`, `ports`, `compiler` and `cli`. Pickle builds 11,525 lines of itself: all of `core` but its
 index.
 
 ## The gap
@@ -1284,6 +1284,42 @@ one sees every function, so any new function changes what its steps see. `pickle
 warned about both for a long time. Each scenario now sits under the rule it tests, which wrote the
 two rules' bodies again, byte for byte as before, for 7 calls and $0.57. `tools/self-host.ts` now
 fails when `pickle check` finds any warning in `spec/pickle`.
+
+### 4a, part 3: the loop's decisions
+
+Four features take over what the gate loop decides, and what the build reports about it:
+- `gate-attribution.feature`: `attribute`, which sends each failure to the unit that must change;
+  `withMissing`, which fails a unit the model wrote nothing for; and `failureLines`.
+- `repair-rounds.feature`: `roundEnds`, `waitsFor`, `blameAfter`, `repairLine` and `waitLine`.
+- `rule-reports.feature`: `ruleReports`, `treeProblems` (a rule with no tree, a callable with no
+  rule), `emptyRanges` and `lineShare`.
+- `unit-inputs.feature`: `helpersOf`, `testedFeatures` and `testingApi`.
+
+The shape language has lists but no maps, so the attribution keeps each unit's failures in a list,
+in the order of their first failure, and the blame is a list of entries. `ranges.ts` is gone, and
+so are the attribution in `gates.ts` and eight functions of `build.ts` and `units.ts`. The gate
+loop now calls ports, keeps count, and asks a generated function for each decision.
+`spec/tla/BuildLoop.tla` names the features its actions model.
+
+1. **Before any model ran**, the scenarios' expectations matched the hand-written `attribute` and
+   `emptyRanges`.
+2. **Dev build.** 40 model calls, for $1.77, and every unit passed its gates. Reading the bodies
+   found six liberties, each now closed by a rule or a scenario, for 21 more calls and about $1.47:
+   - `emptyRanges` put "the " before the description of a field;
+   - `repairLine` and `lineShare` also split lines on carriage returns;
+   - `attribute` matched a scenario's feature with the `features/` folder taken off, named a steps
+     unit by its app file, and gave a finding in the steps file of a feature with no unit to that
+     feature;
+   - `attribute` blamed only the shape's operations, as the rule's wording said, and blamed each
+     scenario once. The rule now says the logic of whatever the tree names, and every failing run.
+   `pickle check` also refused the word "API" in a rule, as a technology word; the rules say
+   "testing surface".
+3. **Differential.** On 20,000 random inputs each (80,000 for `helpersOf`), fourteen of the fifteen
+   functions agreed with the hand-written code. `testingApi` differed on 2,196 inputs, all
+   with a last line that starts with `import` and has no line feed after it: the old pattern needed
+   the line feed, and the rule drops every import line. On every input that ends in a line feed,
+   as the runtime's files do, the two agreed.
+4. **Stage 2.** The hello, pilot and todo release builds, apps and logs, are identical to HEAD's.
 
 ## Changing a self-hosted module
 

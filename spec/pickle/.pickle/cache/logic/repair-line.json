@@ -1,0 +1,8 @@
+{
+  "body": "const first: string = failures[0] ?? '';\nconst lineFeed = first.indexOf('\\n');\nconst firstLine: string = lineFeed === -1 ? first : first.slice(0, lineFeed);\nconst shown = firstLine.length > 200 ? firstLine.slice(0, 200) + '...' : firstLine;\nconst more = failures.length > 1 ? ' (and ' + String(failures.length - 1) + ' more)' : '';\nreturn '  repair: ' + party + ' for ' + unit + ': ' + shown + more;",
+  "key": "d7e5c51938c23933fa7b24c6e05c3be32b74fdebbe2578dc68d166e0aab118e8",
+  "operation": "repairLine",
+  "rules": [
+    "repair-line"
+  ]
+}

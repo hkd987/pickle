@@ -1,0 +1,11 @@
+{
+  "key": "0028eb06d1edd9b8f5f621218f4eccdd15557e5dff164a8d4785673670ee59ce",
+  "restated": "For any call to attribute, the rule's scenarios must pass.",
+  "rule": "failures-of-scenarios",
+  "text": "A scenario that did not pass is described as \"Scenario \", its name in double quotes, then, when it has a failed step, \" at step \", the step's keyword, a space and its text in double quotes, and \" (line \", the step's line and \")\", then \": \", its status, \". \" and its message, with any white space at the end left off; it belongs to the steps unit whose feature file's app file is exactly the scenario's feature, or to the scenario's feature as written when there is no such unit, unless it failed and its rule has a tree; then its key is the slug of that feature file, \":\" and the scenario's line, and when the blame gives that key to logic it belongs to the steps unit, followed by \" The service's logic was already corrected once for this scenario, so check that the steps follow the feature and the public surface exactly.\", and is blamed on the steps; otherwise it belongs to the logic of the operation or function the tree names, whatever the shape holds, followed by \" (rule \", the rule's id, \": \", the rule's text and \")\", and is blamed on that logic; every run that fails is blamed, in order, even a run of a scenario already blamed",
+  "tree": {
+    "assumes": [],
+    "operation": "attribute",
+    "rule": "failures-of-scenarios"
+  }
+}

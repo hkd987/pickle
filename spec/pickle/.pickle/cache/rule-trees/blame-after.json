@@ -1,0 +1,11 @@
+{
+  "key": "e58aae9acb0761a5f513843bf9f188f7dad6c04f6268808a8e02b74514ddcee4",
+  "restated": "For any call to blame after, the rule's scenarios must pass.",
+  "rule": "blame-after",
+  "text": "After a round, the blame keeps each entry, and for each scenario blamed on the steps, or on the logic of a unit that went back to the model, the entry for its key becomes that party, changed where it stands or added at the end",
+  "tree": {
+    "assumes": [],
+    "operation": "blameAfter",
+    "rule": "blame-after"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "body": "const problems: T.Problem[] = [];\nfor (const outcome of outcomes) {\n  if (outcome.tree === undefined && outcome.questions.length === 0) {\n    problems.push({\n      severity: 'error',\n      code: 'rule-not-understood',\n      message:\n        'Rule ' +\n        outcome.rule.id +\n        ' could not be turned into a checkable claim: ' +\n        outcome.problems.join(' '),\n      location: outcome.rule.location,\n    });\n  }\n}\n\nconst allHaveTrees = outcomes.every((o) => o.tree !== undefined);\nif (allHaveTrees) {\n  const named = new Set<string>();\n  for (const outcome of outcomes) {\n    if (outcome.tree !== undefined) {\n      named.add(outcome.tree.operation);\n    }\n  }\n  for (const callable of callables(shape)) {\n    if (named.has(callable.name)) {\n      continue;\n    }\n    switch (callable.kind) {\n      case 'operation':\n        problems.push({\n          severity: 'error',\n          code: 'operation-without-rule',\n          message:\n            'Operation ' +\n            callable.name +\n            ' has no rule, so nothing says what it should do. Add a Rule: about it to a feature file.',\n        });\n        break;\n      case 'function':\n        problems.push({\n          severity: 'error',\n          code: 'function-without-rule',\n          message:\n            'Function ' +\n            callable.name +\n            ' has no rule, so nothing says what it should do. Add a Rule: about it to a feature file.',\n        });\n        break;\n    }\n  }\n}\nreturn problems;",
+  "key": "63a59f29d8b0ff11b0d0b040186753edf9d20aeb593c713cd6037268319664f8",
+  "operation": "treeProblems",
+  "rules": [
+    "rules-without-trees"
+  ]
+}

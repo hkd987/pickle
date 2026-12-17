@@ -1,0 +1,11 @@
+{
+  "key": "3468f5ebb3ab7a6ac60a99f3a296b7654a05776e3b9357645af801ebdff96477",
+  "restated": "For any call to attribute, the rule's scenarios must pass.",
+  "rule": "attribution-order",
+  "text": "Internal failures start with the harness's, in order; each unit's failures are in the order they were found, the findings first, then the property checks, then the scenarios, each in the order given; and the units are in the order of their first failure",
+  "tree": {
+    "assumes": [],
+    "operation": "attribute",
+    "rule": "attribution-order"
+  }
+}

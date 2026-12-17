@@ -1,0 +1,8 @@
+{
+  "body": "const apply = (existing: readonly T.UnitFailures[], units: readonly T.UnitOutcome[]): readonly T.UnitFailures[] => {\n  const messages = new Map<string, string>();\n  for (const u of units) {\n    if (!u.written && !messages.has(u.unit)) {\n      const err = u.error === undefined || u.error === '' ? 'no answer' : u.error;\n      messages.set(u.unit, 'nothing was generated: ' + err);\n    }\n  }\n  const present = new Set<string>();\n  const result: T.UnitFailures[] = [];\n  for (const entry of existing) {\n    present.add(entry.unit);\n    const msg = messages.get(entry.unit);\n    if (msg === undefined) {\n      result.push(entry);\n    } else {\n      result.push({ unit: entry.unit, failures: [msg, ...entry.failures] });\n    }\n  }\n  for (const [unit, msg] of messages) {\n    if (!present.has(unit)) {\n      result.push({ unit, failures: [msg] });\n    }\n  }\n  return result;\n};\nreturn {\n  logic: apply(attribution.logic, logic),\n  steps: apply(attribution.steps, steps),\n  internal: attribution.internal,\n  counterexamples: attribution.counterexamples,\n  blamed: attribution.blamed,\n};",
+  "key": "66fd6af937322765fa3f1e928eac10dd2a4302b2a84eea78e525e6cc54bb422a",
+  "operation": "withMissing",
+  "rules": [
+    "missing-units"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "9f7293bdc1e4964ac342d2fc29ae22938f4b84ce1b0df4c5ece643f6a027158a",
+  "restated": "For any call to waits for, the rule's scenarios must pass.",
+  "rule": "waits-for",
+  "text": "A failing function waits for each function it uses, in the order it lists them, that is failing too and cannot reach it back; a function reaches another when it is that function, or when one of the functions it uses reaches it; a name with no uses listed uses nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "waitsFor",
+    "rule": "waits-for"
+  }
+}

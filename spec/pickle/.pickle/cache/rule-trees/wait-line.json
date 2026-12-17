@@ -1,0 +1,11 @@
+{
+  "key": "7ef88dd5f2bf27625d6c5d72b3f98fab659ea49ef9cd95d26367c8a8b31894eb",
+  "restated": "For any call to wait line, the rule's scenarios must pass.",
+  "rule": "wait-line",
+  "text": "A wait line is \" wait: logic for \", the function, \" until \", the functions it waits for joined by \", \", and \" pass\"",
+  "tree": {
+    "assumes": [],
+    "operation": "waitLine",
+    "rule": "wait-line"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "f7576dc0e4b46e9893b0e48b6e704046bf405b24f8d70a7312217a5ffc46fcf0",
+  "restated": "For any call to round ends, the rule's scenarios must pass.",
+  "rule": "round-ends",
+  "text": "A round ends the build when nothing failed, with no logic, steps or internal failures; when anything internal failed; in a release build; or when the round has reached the number of repairs allowed",
+  "tree": {
+    "assumes": [],
+    "operation": "roundEnds",
+    "rule": "round-ends"
+  }
+}

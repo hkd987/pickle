@@ -1,0 +1,11 @@
+{
+  "key": "1e2ecd294878b52a709b42cb96c8d6f445f63a429efbc2ce131fafc01c867bae",
+  "restated": "For any call to testing api, the rule's scenarios must pass.",
+  "rule": "testing-api",
+  "text": "The testing surface is the JSON module's text without its lines that begin with \"import\", with the white space at its start and end left off, then a blank line, then the testing module's text without its lines that begin with \"import\", with the white space at its start and end left off",
+  "tree": {
+    "assumes": [],
+    "operation": "testingApi",
+    "rule": "testing-api"
+  }
+}

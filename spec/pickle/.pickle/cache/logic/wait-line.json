@@ -1,0 +1,8 @@
+{
+  "body": "return \"  wait: logic for \" + unit + \" until \" + waits.join(\", \") + \" pass\";",
+  "key": "d7cc75dbd657dfb546267943ff26c6ba8a02297c94c2a89e762edd0b9475e183",
+  "operation": "waitLine",
+  "rules": [
+    "wait-line"
+  ]
+}

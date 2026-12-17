@@ -1,0 +1,8 @@
+{
+  "body": "return features.filter(\n  (f) =>\n    f.scenarios.length > 0 || f.rules.some((r) => r.scenarios.length > 0),\n);",
+  "key": "73d007c688aea5b9a649e27ba41dc32a3b5280cbf0e061b4ccec274c248a358b",
+  "operation": "testedFeatures",
+  "rules": [
+    "tested-features"
+  ]
+}

@@ -1,21 +1,42 @@
-import type { BuildMode, BuildReport, GeneratedFile, Json, Problem, PropertyResult, RuleReport, RuleTree, ScenarioResult } from '@pickle/core';
-import { cacheFile, cachedExamples, callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, joinPath, readHashes, restate, ruleOfScenario, treeAsChecked, withExample } from '@pickle/core';
+import type { Attribution, BlameEntry, BuildMode, BuildReport, GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult, UnitFailures, UnitOutcome } from '@pickle/core';
+import {
+  attribute,
+  blameAfter,
+  cacheFile,
+  cachedExamples,
+  callables,
+  callablesNamed,
+  canonicalJson,
+  emptyRanges,
+  failureLines,
+  filePath,
+  generateApp,
+  joinPath,
+  lineShare,
+  operationReads,
+  readHashes,
+  repairLine,
+  roundEnds,
+  ruleReports,
+  testedFeatures,
+  testingApi,
+  treeProblems,
+  waitLine,
+  waitsFor,
+  withExample,
+  withMissing,
+} from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
-import type { Attribution, Blame, LibraryFiles } from './gates.ts';
-import { attribute, runGates, writeApp } from './gates.ts';
+import type { LibraryFiles } from './gates.ts';
+import { runGates, writeApp } from './gates.ts';
 import { loadProject } from './project.ts';
 import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
 import { openSession } from './session.ts';
-import { emptyRanges } from './ranges.ts';
-import { logicUnit, ruleTreeUnit, saveLogic, saveRuleTree, saveSteps, stepsUnit, testedFeatures, writeLogic, writeSteps } from './units.ts';
+import { logicUnit, ruleTreeUnit, saveLogic, saveRuleTree, saveSteps, stepsUnit, writeLogic, writeSteps } from './units.ts';
 
 export interface BuildResult {
   readonly report: BuildReport;
   readonly files: readonly GeneratedFile[];
-}
-
-function lineCount(text: string): number {
-  return text.split('\n').filter((l) => l.trim().length > 0).length;
 }
 
 async function libraryFiles(session: Session): Promise<LibraryFiles | string> {
@@ -41,37 +62,22 @@ async function libraryFiles(session: Session): Promise<LibraryFiles | string> {
   return { runtime, profile };
 }
 
-/** The testing API text step definitions are written against, from the runtime the build ships. */
-function testingApi(library: LibraryFiles): string {
-  const json = library.runtime.get('json.ts') ?? '';
-  const testing = library.runtime.get('testing.ts') ?? '';
-  const jsonTypes = json.split('\n').filter((l) => !l.startsWith('import')).join('\n');
-  return `${jsonTypes.trim()}\n\n${testing.replace(/^import[^\n]*\n/gmu, '').trim()}`;
+/** The testing surface step definitions are written against, from the runtime the build ships. */
+function apiOf(library: LibraryFiles): string {
+  return testingApi(library.runtime.get('json.ts') ?? '', library.runtime.get('testing.ts') ?? '');
 }
 
 function emptyReport(service: string, mode: BuildMode, problems: readonly Problem[]): BuildReport {
   return { service, version: '', mode, ok: false, rounds: 0, rules: [], units: [], failures: [], questions: [], problems, modelCalls: 0, costMicroUsd: 0, templateLines: 0, modelLines: 0 };
 }
 
-/** A unit the model wrote nothing for fails, whatever the gates said about the placeholder in its place. */
-function withMissing(last: Attribution, logic: readonly LogicUnit[], steps: readonly StepsUnit[]): Attribution {
-  const missing = (have: string | undefined, error: string | undefined, list: readonly string[] | undefined): readonly string[] | undefined =>
-    have === undefined ? [`nothing was generated: ${error ?? 'no answer'}`, ...(list ?? [])] : list;
-  const logicFailures = new Map(last.logic);
-  for (const u of logic) {
-    const list = missing(u.body, u.generationError, logicFailures.get(u.callable.name));
-    if (list !== undefined) {
-      logicFailures.set(u.callable.name, list);
-    }
-  }
-  const stepFailures = new Map(last.steps);
-  for (const u of steps) {
-    const list = missing(u.source, u.generationError, stepFailures.get(u.feature.file));
-    if (list !== undefined) {
-      stepFailures.set(u.feature.file, list);
-    }
-  }
-  return { ...last, logic: logicFailures, steps: stepFailures };
+/** Whether the model wrote a unit, and why not when it did not. */
+function outcomeOf(unit: string, written: string | undefined, error: string | undefined): UnitOutcome {
+  return { unit, written: written !== undefined, ...(error === undefined ? {} : { error }) };
+}
+
+function failuresOf(list: readonly UnitFailures[], unit: string): readonly string[] {
+  return list.find((u) => u.unit === unit)?.failures ?? [];
 }
 
 interface Loop {
@@ -83,8 +89,9 @@ interface Loop {
 }
 
 /**
- * Generates, gates and repairs until everything passes or the repair budget is spent.
- * spec/tla/BuildLoop.tla models this loop, `waitsFor` and gates.ts `attribute`: change it with them.
+ * Generates, gates and repairs until everything passes or the repair budget is spent. The decisions
+ * (attribute, withMissing, roundEnds, waitsFor, blameAfter) are built from spec/pickle;
+ * spec/tla/BuildLoop.tla models them with this loop: change it with them.
  */
 async function gateLoop(
   session: Session,
@@ -95,8 +102,8 @@ async function gateLoop(
   examples: Map<string, readonly Json[]>,
 ): Promise<Loop> {
   const { config, shape, features } = session.project;
-  const blame: Blame = new Map();
-  const api = testingApi(library);
+  let blame: readonly BlameEntry[] = [];
+  const api = apiOf(library);
   await session.ports.fs.removeOwned(session.layout.rejected);
   for (let round = 0; ; round += 1) {
     const files = generateApp({
@@ -115,39 +122,39 @@ async function gateLoop(
     await writeApp(session, files, library);
     session.ports.reporter.progress(`  gates: round ${round + 1}`);
     const run = await runGates(session, files, steps);
-    const last = withMissing(attribute(session, run, logic, steps, trees, blame), logic, steps);
-    for (const [rule, example] of last.counterexamples) {
-      examples.set(rule, withExample(examples.get(rule) ?? [], example));
+    const attributed = attribute(run, logic.map((u) => u.callable.name), steps.map((u) => u.feature.file), [...trees.values()], features, shape, blame);
+    const last = withMissing(
+      attributed,
+      logic.map((u) => outcomeOf(u.callable.name, u.body, u.generationError)),
+      steps.map((u) => outcomeOf(u.feature.file, u.source, u.generationError)),
+    );
+    for (const c of last.counterexamples) {
+      examples.set(c.rule, withExample(examples.get(c.rule) ?? [], c.example));
     }
     for (const u of logic) {
-      u.failures = last.logic.get(u.callable.name) ?? [];
+      u.failures = failuresOf(last.logic, u.callable.name);
     }
     for (const u of steps) {
-      u.failures = last.steps.get(u.feature.file) ?? [];
+      u.failures = failuresOf(last.steps, u.feature.file);
     }
-    const clean = last.logic.size === 0 && last.steps.size === 0 && last.internal.length === 0;
-    if (clean || last.internal.length > 0 || session.mode === 'release' || round >= config.build.repairRetries) {
+    if (roundEnds(last, session.mode, round, config.build.repairRetries)) {
       return { files, last, properties: run.properties, scenarios: run.scenarios, rounds: round + 1 };
     }
-    const failing = new Set(logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name));
-    const uses = new Map(logic.map((u) => [u.callable.name, u.callable.kind === 'function' ? u.callable.uses : []]));
-    const sent = new Set<string>();
+    const failing = logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name);
+    const uses = logic.map((u) => ({ name: u.callable.name, uses: u.callable.kind === 'function' ? u.callable.uses : [] }));
+    const sent: string[] = [];
     for (const u of logic) {
       const waits = waitsFor(uses, failing, u.callable.name);
       if (u.failures.length > 0 && waits.length > 0) {
-        session.ports.reporter.progress(`  wait: logic for ${u.callable.name} until ${waits.join(', ')} pass`);
+        session.ports.reporter.progress(waitLine(u.callable.name, waits));
       } else if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
         await keepRejected(session, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
         await writeLogic(session, u, trees, u.failures);
-        sent.add(u.callable.name);
+        sent.push(u.callable.name);
       }
     }
-    for (const b of last.blamed) {
-      if (b.party === 'steps' || sent.has(b.unit)) {
-        blame.set(b.key, b.party);
-      }
-    }
+    blame = blameAfter(blame, last.blamed, sent);
     for (const u of steps) {
       if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
@@ -156,31 +163,6 @@ async function gateLoop(
       }
     }
   }
-}
-
-/**
- * The functions a failing function waits for: those it uses that also failed this round, less any
- * that can reach it back. Those share a cycle with it, so their failure may be its own, and they go
- * back to the model with it. A cycle that waited on itself would spend every round until the budget
- * ran out, even when the function closing it passed its checks this round (spec/tla found this).
- */
-function waitsFor(uses: ReadonlyMap<string, readonly string[]>, failing: ReadonlySet<string>, name: string): string[] {
-  return (uses.get(name) ?? []).filter((used) => failing.has(used) && !reaches(uses, used, name));
-}
-
-function reaches(uses: ReadonlyMap<string, readonly string[]>, from: string, to: string): boolean {
-  const seen = new Set<string>();
-  const next = [from];
-  for (let at = next.pop(); at !== undefined; at = next.pop()) {
-    if (at === to) {
-      return true;
-    }
-    if (!seen.has(at)) {
-      seen.add(at);
-      next.push(...(uses.get(at) ?? []));
-    }
-  }
-  return false;
 }
 
 /**
@@ -195,33 +177,6 @@ async function keepRejected(session: Session, round: number, files: readonly Gen
     await session.ports.fs.writeText(joinPath([dir, path]), file.content);
   }
   await session.ports.fs.writeText(joinPath([dir, `${path}.failures.txt`]), `${failures.join('\n\n')}\n`);
-}
-
-/** Why a unit goes back to the model: the first line of its first failure, so the log shows what each repair was for. */
-function repairLine(purpose: string, unit: string, failures: readonly string[]): string {
-  const first = (failures[0] ?? '').split('\n')[0] ?? '';
-  const more = failures.length > 1 ? ` (and ${String(failures.length - 1)} more)` : '';
-  return `  repair: ${purpose} for ${unit}: ${first.length > 200 ? `${first.slice(0, 200)}...` : first}${more}`;
-}
-
-function ruleReports(session: Session, units: readonly TreeUnit[], loop: Loop | undefined): readonly RuleReport[] {
-  const trees = units.flatMap((u) => (u.tree === undefined ? [] : [u.tree]));
-  return units.map((u) => {
-    const property = loop?.properties.find((p) => p.rule === u.rule.id);
-    const scenarios = (loop?.scenarios ?? []).filter((s) => ruleOfScenario(session.project.features, s).some((r) => r.id === u.rule.id));
-    const operation = u.tree?.operation;
-    const failed = (property !== undefined && property.status !== 'passed') || scenarios.some((s) => s.status !== 'passed') || (operation !== undefined && (loop?.last.logic.has(operation) ?? true));
-    return {
-      id: u.rule.id,
-      text: u.rule.text,
-      level: u.rule.level,
-      ...(operation === undefined ? {} : { operation }),
-      ...(u.tree === undefined ? {} : { restated: restate(treeAsChecked(u.tree, trees, session.project.shape), session.project.shape) }),
-      ...(property === undefined ? {} : { property }),
-      scenarios,
-      verdict: loop === undefined || u.tree === undefined ? 'not-built' : failed ? 'failed' : 'verified',
-    };
-  });
 }
 
 /**
@@ -247,24 +202,18 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     treeUnits.push(await ruleTreeUnit(session, rule));
   }
   const trees = new Map(treeUnits.flatMap((u) => (u.tree === undefined ? [] : [[u.rule.id, u.tree] as const])));
-  const problems: Problem[] = [...loaded.problems];
+  const problems: Problem[] = [...loaded.problems, ...treeProblems(treeUnits, project.shape), ...emptyRanges(project.shape, project.rules, [...trees.values()])];
   const questions = treeUnits.flatMap((u) => u.questions.map((question) => ({ rule: u.rule.id, question })));
-  for (const u of treeUnits.filter((t) => t.tree === undefined && t.questions.length === 0)) {
-    problems.push({ severity: 'error', code: 'rule-not-understood', message: `Rule ${u.rule.id} could not be turned into a checkable claim: ${u.problems.join(' ')}`, location: u.rule.location });
-  }
-  const logic: LogicUnit[] = [];
-  for (const callable of callables(project.shape)) {
-    const rules = project.rules.flatMap((rule) => {
-      const tree = trees.get(rule.id);
-      return tree?.operation === callable.name ? [{ rule, tree }] : [];
-    });
-    if (rules.length === 0 && treeUnits.every((u) => u.tree !== undefined)) {
-      const what = callable.kind === 'function' ? 'Function' : 'Operation';
-      problems.push({ severity: 'error', code: `${callable.kind}-without-rule`, message: `${what} ${callable.name} has no rule, so nothing says what it should do. Add a Rule: about it to a feature file.` });
-    }
-    logic.push(logicUnit(session, callable, rules));
-  }
-  problems.push(...emptyRanges(project.shape, project.rules, trees));
+  const logic: LogicUnit[] = callables(project.shape).map((callable) =>
+    logicUnit(
+      session,
+      callable,
+      project.rules.flatMap((rule) => {
+        const tree = trees.get(rule.id);
+        return tree?.operation === callable.name ? [{ rule, tree }] : [];
+      }),
+    ),
+  );
   const steps = testedFeatures(project.features).map((f) => stepsUnit(session, f, trees));
   const examples = new Map<string, readonly Json[]>();
   for (const rule of project.rules) {
@@ -276,7 +225,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
   }
   let loop: Loop | undefined;
   if (!problems.some((p) => p.severity === 'error') && questions.length === 0) {
-    const api = testingApi(library);
+    const api = apiOf(library);
     for (const u of logic) {
       await writeLogic(session, u, trees, []);
     }
@@ -286,7 +235,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     loop = await gateLoop(session, library, trees, logic, steps, examples);
     for (const u of treeUnits) {
       const operation = u.tree?.operation;
-      if (operation !== undefined && !loop.last.logic.has(operation)) {
+      if (operation !== undefined && failuresOf(loop.last.logic, operation).length === 0) {
         await saveRuleTree(session, u);
       }
     }
@@ -304,20 +253,16 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
       }
     }
   }
-  const failures = loop === undefined ? [] : [
-    ...loop.last.internal.map((m) => `compiler: ${m}`),
-    ...[...loop.last.logic].flatMap(([op, list]) => list.map((m) => `logic ${op}: ${m}`)),
-    ...[...loop.last.steps].flatMap(([feature, list]) => list.map((m) => `steps ${feature}: ${m}`)),
-  ];
-  const modelLines = (loop?.files ?? []).filter((f) => f.origin === 'model').reduce((n, f) => n + lineCount(f.content), 0);
-  const templateLines = (loop?.files ?? []).filter((f) => f.origin === 'template').reduce((n, f) => n + lineCount(f.content), 0) + [...library.runtime.values(), ...library.profile.values()].reduce((n, t) => n + lineCount(t), 0);
+  const failures = loop === undefined ? [] : failureLines(loop.last);
+  const lines = lineShare(loop?.files ?? [], [...library.runtime.values(), ...library.profile.values()]);
+  const gates = loop === undefined ? {} : { gates: { properties: loop.properties, scenarios: loop.scenarios, failing: loop.last.logic.map((u) => u.unit) } };
   const report: BuildReport = {
     service: project.config.name,
     version: session.version,
     mode,
     ok: loop !== undefined && failures.length === 0,
     rounds: loop?.rounds ?? 0,
-    rules: ruleReports(session, treeUnits, loop),
+    rules: ruleReports({ rules: treeUnits, features: project.features, shape: project.shape, ...gates }),
     units: [
       ...treeUnits.map((u) => ({ kind: 'rule-tree' as const, name: u.rule.id, status: u.status, attempts: u.status === 'reused' ? 0 : 1 })),
       ...logic.map((u) => ({ kind: 'logic' as const, name: u.callable.name, status: u.failures.length > 0 ? 'failed' : u.status, attempts: u.attempts })),
@@ -328,8 +273,8 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     problems,
     modelCalls: session.modelCalls,
     costMicroUsd: session.costMicroUsd,
-    templateLines,
-    modelLines,
+    templateLines: lines.template,
+    modelLines: lines.model,
   };
   await ports.fs.writeText(session.layout.report, `${JSON.stringify(report, null, 2)}\n`);
   return { report, files: loop?.files ?? [] };

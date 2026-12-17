@@ -1,0 +1,11 @@
+{
+  "key": "bb987e989d17855c712311b15b474fab0f2823efab1f574ce021d5f386bd1938",
+  "restated": "For any call to line share, the rule's scenarios must pass.",
+  "rule": "line-share",
+  "text": "The lines of a text are its parts between line feeds, and a line counts when it holds something other than white space; the template's lines are those of the files a template wrote and of each library text, and the model's lines are those of the files the model wrote",
+  "tree": {
+    "assumes": [],
+    "operation": "lineShare",
+    "rule": "line-share"
+  }
+}
