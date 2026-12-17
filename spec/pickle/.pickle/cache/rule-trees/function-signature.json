@@ -1,0 +1,11 @@
+{
+  "key": "277e294679ecddb25bfa1e9f5e167b558b00707268320b0383be05411051037f",
+  "restated": "For any call to function signature, the rule's scenarios must pass.",
+  "rule": "function-signature",
+  "text": "A function's signature in TypeScript is its name, then, in parentheses, each parameter as its name, \": \" and its type, joined by \", \", then \": \" and its output's type; the types have the prefix \"T.\" when the function's file uses the types module, and no prefix otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "functionSignature",
+    "rule": "function-signature"
+  }
+}

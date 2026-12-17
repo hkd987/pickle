@@ -1,6 +1,6 @@
 import type { Assumption, Field, Fn, Json, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../self/index.ts';
-import { canonicalJson, idempotentParam, kebabCase, outputFields, restate } from '../self/index.ts';
-import { argsType, callArrow, entityParam, header, inputType, outputType, quote, tsType, typeImports } from './common.ts';
+import { argsType, callArrow, canonicalJson, idempotentParam, kebabCase, outputFields, restate, tsType, typeImports } from '../self/index.ts';
+import { entityParam, header, inputType, outputType, quote } from './common.ts';
 
 /** Default ranges for generated numbers, so arithmetic stays far from the edge of safe integers. */
 export const MONEY_RANGE = { min: -1_000_000_000, max: 1_000_000_000 } as const;
@@ -194,7 +194,7 @@ export function functionCheckFile(
     ...(types.length === 0 ? [] : [`import type { ${types.join(', ')} } from '../../src/types/index.ts';`]),
     ...(shape.types.length === 0 ? [] : ["import { VALUE_TYPES } from '../value-types.ts';"]),
     '',
-    `export const check: RuleCheck<${argsType(fn)}, ${tsType(fn.output)}> = {`,
+    `export const check: RuleCheck<${argsType(fn)}, ${tsType(fn.output, '')}> = {`,
     `  rule: ${quote(rule.id)},`,
     `  text: ${quote(rule.text)},`,
     `  operation: ${quote(fn.name)},`,
@@ -218,7 +218,7 @@ export function functionCheckFile(
 export function callsFile(shape: Shape): string {
   const types = typeImports(shape.functions.flatMap((f) => [...f.params.map((p) => p.type), f.output]));
   const entries = shape.functions.map((f) => [
-    `const call_${f.name}: FunctionCall<${argsType(f)}, ${tsType(f.output)}> = {`,
+    `const call_${f.name}: FunctionCall<${argsType(f)}, ${tsType(f.output, '')}> = {`,
     `  name: ${quote(f.name)},`,
     `  params: [${f.params.map((p) => quote(p.name)).join(', ')}],`,
     `  input: ${paramsSpec(f, shape, [], '  ')},`,

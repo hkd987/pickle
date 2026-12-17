@@ -1,0 +1,11 @@
+{
+  "key": "dd3a95e31e9e753059a56cc753fb8947037777699688ff3cfcb8ca3eaeb63428",
+  "restated": "For any call to type imports, the rule's scenarios must pass.",
+  "rule": "type-imports",
+  "text": "The names some types need from the types module are each name once, sorted in order of their UTF-16 code units: a machine needs its machine's type name; a list, its item's names; json, \"Json\"; a declared type, its name; a result, \"Result\" and its value's and its error's names; money, \"Money\"; int, text and bool need none",
+  "tree": {
+    "assumes": [],
+    "operation": "typeImports",
+    "rule": "type-imports"
+  }
+}

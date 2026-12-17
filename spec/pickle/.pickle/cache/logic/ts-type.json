@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'money':\n        return ns + 'Money';\n      case 'int':\n        return 'number';\n      case 'text':\n        return 'string';\n      case 'bool':\n        return 'boolean';\n    }\n    return 'string';\n  }\n  case 'machine':\n    return ns + machineType(type.machine);\n  case 'list': {\n    const item = tsType(type.of, ns);\n    const wrapped = item.startsWith('readonly ') ? '(' + item + ')' : item;\n    return 'readonly ' + wrapped + '[]';\n  }\n  case 'json':\n    return ns + 'Json';\n  case 'named':\n    return ns + type.name;\n  case 'result':\n    return ns + 'Result<' + tsType(type.value, ns) + ', ' + tsType(type.error, ns) + '>';\n}\nreturn 'string';",
+  "key": "a3fb1fd2139c8dd21f19cb89e43578f4b4d827074536e7cd403400fdb76f7012",
+  "operation": "tsType",
+  "rules": [
+    "written-types"
+  ]
+}

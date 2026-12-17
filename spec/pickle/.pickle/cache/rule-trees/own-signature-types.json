@@ -1,0 +1,11 @@
+{
+  "key": "cffc65e8ad4eeb2b2be021abaae517e7e1d6a8322a966f8356d519450778ae34",
+  "restated": "For any call to own signature types, the rule's scenarios must pass.",
+  "rule": "own-signature-types",
+  "text": "The types of a function's own signature are the types of its parameters, in order, then its output's type; the functions it uses add nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "ownSignatureTypes",
+    "rule": "own-signature-types"
+  }
+}

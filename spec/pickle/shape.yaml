@@ -276,6 +276,50 @@ functions:
     input: { ruleHash: text, model: text }
     output: json
 
+  # Types in TypeScript (features/typescript-types.feature).
+  machineType:
+    input: { machine: text }
+    output: text
+    uses: [pascalCase]
+  tsType:
+    input: { type: ValueType, ns: text }
+    output: text
+    uses: [machineType]
+  typeImports:
+    input: { types: 'ValueType[]' }
+    output: text[]
+    uses: [machineType]
+  ownSignatureTypes:
+    input: { fn: Fn }
+    output: ValueType[]
+  usesTypesModule:
+    input: { fn: Fn }
+    output: bool
+    uses: [typeImports, ownSignatureTypes]
+  functionSignature:
+    input: { fn: Fn }
+    output: text
+    uses: [usesTypesModule, tsType]
+  argsType:
+    input: { fn: Fn }
+    output: text
+    uses: [tsType]
+  spreadCall:
+    input: { fn: Fn, from: text }
+    output: text
+  callArrow:
+    input: { fn: Fn }
+    output: text
+    uses: [spreadCall]
+  libraryTypes:
+    input: { shape: Shape }
+    output: ValueType[]
+    uses: [ownSignatureTypes, declFields]
+  needsTypes:
+    input: { shape: Shape }
+    output: bool
+    uses: [typeImports, libraryTypes]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:

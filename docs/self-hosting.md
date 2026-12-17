@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After step 3d that is 3,160 lines of hand-written logic in 143 named functions, counted over
-`core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds 4,751 lines
-of itself.
+After the first part of step 3e that is 3,038 lines of hand-written logic in 132 named functions,
+counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
+4,999 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | `prompts` and the templates                                                    |        |
+| 3e   | the helpers that write types ✓, `prompts` and the templates                     |        |
 
 ### 3a: unions, recursion and names
 
@@ -615,6 +615,39 @@ How it was verified:
    148 files in `src/self`.
 6. **Stage 2.** The pickle on the generated keys builds the pilot byte for byte as the pickle before
    it did.
+
+### 3e, part 1: types in TypeScript
+
+The templates and the prompts write the shape language's types as TypeScript through eleven
+helpers. `typescript-types.feature` specifies them, with 11 rules and 52 scenario runs: a machine's
+type name, a type written with or without the `T.` prefix, the names some types need from the types
+module, a function's own signature types, signature, arguments type, spread call and call arrow,
+and the types of a library and whether it needs a types module. Pickle builds all eleven, and they
+leave `templates/common.ts`.
+
+Before the spec was written, two small changes made the helpers fit the shape language: `tsType`
+takes its prefix as a parameter, as there are no default values, and `signatureOf` became
+`ownSignatureTypes`, so its rule cannot be read as the rule of `signatureTypes`, which also counts
+the functions a function uses.
+
+How it was verified:
+1. Every one of the 52 scenario runs was checked against the hand-written helpers before any model
+   ran, and **every example's inputs were checked against pickle's declared types**, with the
+   testkit's `nonconformance` and the built library's value types. Part 4 of step 3d showed why:
+   an input the declared types refuse makes the model bend the step definitions instead. The check
+   found one such input before the build: a union variant that names a record must carry that
+   record's fields. One example was wrong in that way, and was fixed.
+2. The dev build passed in 3 rounds, with 28 model calls, for $0.64. Every rule went to the
+   function it was written for, and the step definitions pass every input through as parsed.
+3. **Differential.** The generated helpers agreed with the hand-written ones on 50,000 random
+   inputs in each of eleven checks: types nested to any depth, names in every case and none,
+   prefixes such as `readonly `, functions with up to four parameters, and libraries with declared
+   records, enums and unions. Every line ran except two fallbacks after switches that already
+   cover every case, and a `catch` around calls that never throw.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   159 files in `src/self`.
+5. **Stage 2.** The pickle on the generated helpers builds the pilot byte for byte as the pickle
+   before it did.
 
 ## Changing a self-hosted module
 

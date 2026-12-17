@@ -1,0 +1,8 @@
+{
+  "body": "if (fn.params.length === 0) {\n  return \"() => \" + fn.name + \"()\";\n}\nreturn \"(input) => \" + spreadCall(fn, \"input\");",
+  "key": "199afc42a69d8a8cde41c007f1d1da5a1c89c3ca417561ad94eaa8aa57ce1157",
+  "operation": "callArrow",
+  "rules": [
+    "call-arrow"
+  ]
+}

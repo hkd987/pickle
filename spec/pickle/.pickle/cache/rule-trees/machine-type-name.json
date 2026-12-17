@@ -1,0 +1,11 @@
+{
+  "key": "874707a5ede5d8cf78ba77324d52682bdefe9c011890b94ae57eb94b9b0c06e9",
+  "restated": "For any call to machine type, the rule's scenarios must pass.",
+  "rule": "machine-type-name",
+  "text": "A machine's type name is its name in Pascal case",
+  "tree": {
+    "assumes": [],
+    "operation": "machineType",
+    "rule": "machine-type-name"
+  }
+}

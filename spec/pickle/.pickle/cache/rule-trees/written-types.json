@@ -1,0 +1,11 @@
+{
+  "key": "038842375eb5a6464f4a8af36767d55a3871354c1dace7e27eec60014c3fb82c",
+  "restated": "For any call to ts type, the rule's scenarios must pass.",
+  "rule": "written-types",
+  "text": "A type in TypeScript is written with a prefix before each name the types module defines: a machine is the prefix and its machine's type name; a list is \"readonly \", its item's type and \"[]\", with the item's type in parentheses when it starts with \"readonly \"; json is the prefix and \"Json\"; a declared type is the prefix and its name; a result is the prefix, \"Result<\", its value's type, \", \", its error's type and \">\"; money is the prefix and \"Money\"; int is \"number\", text is \"string\" and bool is \"boolean\", with no prefix",
+  "tree": {
+    "assumes": [],
+    "operation": "tsType",
+    "rule": "written-types"
+  }
+}

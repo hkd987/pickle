@@ -1,6 +1,6 @@
 import type { Access, Field, JsonObject, RecordField, Shape, TypeDecl, ValueType } from '../self/index.ts';
-import { collectionPath, declFields, kebabCase, outputFields } from '../self/index.ts';
-import { libraryTypes, typeImports } from './common.ts';
+import { collectionPath, declFields, kebabCase, libraryTypes, outputFields, typeImports } from '../self/index.ts';
+
 
 /** One route of the service's public surface, as tests and hygiene suites see it. */
 export interface ContractRoute {

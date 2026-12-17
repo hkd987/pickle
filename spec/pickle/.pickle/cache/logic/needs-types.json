@@ -1,0 +1,8 @@
+{
+  "body": "const hasMachines = Array.isArray(shape.machines) && shape.machines.length > 0;\nif (hasMachines) {\n  return true;\n}\nconst hasTypes = Array.isArray(shape.types) && shape.types.length > 0;\nif (hasTypes) {\n  return true;\n}\ntry {\n  return typeImports(libraryTypes(shape)).length > 0;\n} catch {\n  return false;\n}",
+  "key": "2d15655fb76863550233ccee9748e91a074851eb95a2cd61a58fbd631df25d65",
+  "operation": "needsTypes",
+  "rules": [
+    "needs-types"
+  ]
+}

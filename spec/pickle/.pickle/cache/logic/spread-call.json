@@ -1,0 +1,8 @@
+{
+  "body": "return fn.name + '(' + fn.params.map((p) => from + '.' + p.name).join(', ') + ')';",
+  "key": "9006514a3c63f5cfde01e5a0b202e69070efb596f56ce6fa328299ac3d228638",
+  "operation": "spreadCall",
+  "rules": [
+    "spread-call"
+  ]
+}

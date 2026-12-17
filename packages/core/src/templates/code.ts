@@ -1,26 +1,6 @@
 import type { Entity, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl } from '../self/index.ts';
-import { describeAssumption, kebabCase, outputFields, pascalCase, restate } from '../self/index.ts';
-import {
-  entityParam,
-  fieldsType,
-  functionSignature,
-  header,
-  indent,
-  initialValue,
-  inputType,
-  libraryTypes,
-  machineType,
-  outputType,
-  quote,
-  readCall,
-  requestType,
-  storeExpr,
-  transitionsConst,
-  tsType,
-  typeImports,
-  usesTypesModule,
-  valuesConst,
-} from './common.ts';
+import { describeAssumption, functionSignature, kebabCase, libraryTypes, machineType, outputFields, pascalCase, restate, tsType, typeImports, usesTypesModule } from '../self/index.ts';
+import { entityParam, fieldsType, header, indent, initialValue, inputType, outputType, quote, readCall, requestType, storeExpr, transitionsConst, valuesConst } from './common.ts';
 
 /** The JSON type and its guards, in a types module whose signatures use `json`. */
 const JSON_PRELUDE = [
@@ -58,7 +38,7 @@ const RESULT_PRELUDE = [
 ];
 
 function fieldText(f: RecordField): string {
-  return `readonly ${f.name}${f.optional ? '?' : ''}: ${tsType(f.type)}`;
+  return `readonly ${f.name}${f.optional ? '?' : ''}: ${tsType(f.type, '')}`;
 }
 
 function declaredType(t: TypeDecl): readonly string[] {
@@ -134,7 +114,7 @@ function typesModule(shape: Shape, declared: (t: TypeDecl) => readonly string[])
   }
   const declarations = shape.types.flatMap(declared);
   out.push(...declarations, ...(declarations.length === 0 || declarations.at(-1) === '' ? [] : ['']));
-  const fieldLines = (fields: readonly Field[]): string[] => fields.map((f) => `  readonly ${f.name}: ${tsType(f.type)};`);
+  const fieldLines = (fields: readonly Field[]): string[] => fields.map((f) => `  readonly ${f.name}: ${tsType(f.type, '')};`);
   for (const e of shape.entities) {
     out.push(`export type ${fieldsType(e.name)} = {`, ...fieldLines(e.fields), '};', `export type ${pascalCase(e.name)} = ${fieldsType(e.name)} & { readonly id: number };`, '');
   }

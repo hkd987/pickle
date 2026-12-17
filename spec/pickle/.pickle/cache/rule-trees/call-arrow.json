@@ -1,0 +1,11 @@
+{
+  "key": "732d8399b64a07648bb72f0ce3518a427aafcf9bcb4465952e5f37f6821f2450",
+  "restated": "For any call to call arrow, the rule's scenarios must pass.",
+  "rule": "call-arrow",
+  "text": "A function's call arrow is \"() => \", its name and \"()\" when it has no parameters; otherwise it is \"(input) => \" and the function's spread call from \"input\"",
+  "tree": {
+    "assumes": [],
+    "operation": "callArrow",
+    "rule": "call-arrow"
+  }
+}

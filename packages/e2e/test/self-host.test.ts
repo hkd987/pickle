@@ -135,6 +135,16 @@ describe('rung 3d: pickle builds the readers of rule trees and feature files, an
   });
 });
 
+describe('rung 3e: pickle builds the prompts and the templates', () => {
+  test('the build has the helpers that write types as TypeScript', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const names = ['machine-type', 'ts-type', 'type-imports', 'own-signature-types', 'uses-types-module', 'function-signature', 'args-type', 'spread-call', 'call-arrow', 'library-types', 'needs-types'];
+    for (const fn of names) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+  });
+});
+
 test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });

@@ -1,0 +1,11 @@
+{
+  "key": "3cae6c631517c5270b318766feca652d6a9e48bd00e03f7f376396d3d3eac26a",
+  "restated": "For any call to args type, the rule's scenarios must pass.",
+  "rule": "args-type",
+  "text": "A function's arguments type is \"Readonly<Record<string, never>>\" when it has no parameters; otherwise it is \"{ \", then each parameter as \"readonly \", its name, \": \" and its type with no prefix, joined by \"; \", then \" }\"",
+  "tree": {
+    "assumes": [],
+    "operation": "argsType",
+    "rule": "args-type"
+  }
+}

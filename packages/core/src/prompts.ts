@@ -1,8 +1,8 @@
 import type { AppKind, Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
-import { functionView, outputFields, restate, signatureFields, signatureTypes } from './self/index.ts';
+import { functionSignature, functionView, outputFields, restate, signatureFields, signatureTypes, tsType, typeImports, usesTypesModule } from './self/index.ts';
 import { callables } from './shape.ts';
 import { typesText } from './templates/code.ts';
-import { functionSignature, inputType, outputType, tsType, typeImports, usesTypesModule } from './templates/common.ts';
+import { inputType, outputType } from './templates/common.ts';
 
 /** One request to the model: fixed instructions and the task. */
 export interface Prompt {

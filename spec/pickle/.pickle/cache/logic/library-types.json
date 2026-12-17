@@ -1,0 +1,8 @@
+{
+  "body": "const result: T.ValueType[] = [];\nconst fns = shape.functions ?? [];\nconst decls = shape.types ?? [];\nfor (const fn of fns) {\n  for (const t of ownSignatureTypes(fn)) {\n    result.push(t);\n  }\n}\nfor (const decl of decls) {\n  for (const field of declFields(decl)) {\n    result.push(field.type);\n  }\n}\nreturn result;",
+  "key": "87abeda8e5bf76e95989b63f625914ada7384c2e4062ac65f50a458dd344d722",
+  "operation": "libraryTypes",
+  "rules": [
+    "library-types"
+  ]
+}

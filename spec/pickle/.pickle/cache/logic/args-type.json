@@ -1,0 +1,8 @@
+{
+  "body": "if (fn.params.length === 0) {\n  return 'Readonly<Record<string, never>>';\n}\nconst parts = fn.params.map((p) => 'readonly ' + p.name + ': ' + tsType(p.type, ''));\nreturn '{ ' + parts.join('; ') + ' }';",
+  "key": "031f4099e2038c32fc408e090e3496b9a9ce42dcc407664c7a0e1177e1f85432",
+  "operation": "argsType",
+  "rules": [
+    "args-type"
+  ]
+}

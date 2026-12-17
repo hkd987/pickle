@@ -1,0 +1,8 @@
+{
+  "body": "return [...fn.params.map((p) => p.type), fn.output];",
+  "key": "5059a7c3cc3a483b0ab89110b12d46f0168bd8c252750531ac7db0d9c021de0b",
+  "operation": "ownSignatureTypes",
+  "rules": [
+    "own-signature-types"
+  ]
+}

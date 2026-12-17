@@ -1,0 +1,18 @@
+{
+  "examples": [
+    {
+      "fn": {
+        "internal": false,
+        "kind": "function",
+        "name": "",
+        "output": {
+          "kind": "json"
+        },
+        "params": [],
+        "uses": []
+      }
+    }
+  ],
+  "rule": "function-signature",
+  "signature": "{\"function:functionSignature\":\"1d1d2bc1ebb48beff8a4f566546135009d0cb0e507ae331a3d6517924899b58f\",\"function:tsType\":\"27b83c83c80e7e6bd5e0d88a05a6ce6b9bfaaad312ef9561104a87a1fa98d401\",\"function:usesTypesModule\":\"6582b24037b94ae3b828ac0463f51a2d6488db82635ebd073b7b362ae69a39ff\",\"type:Fn\":\"521af3fd2f32ee828085416d5592704283d30a859d11211e6e823d4d06b99b25\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\"}"
+}

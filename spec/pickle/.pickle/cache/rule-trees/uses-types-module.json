@@ -1,0 +1,11 @@
+{
+  "key": "347036e57a2043cb038020275fcffbd63a8faffc428cb0d5184d9fecb9b0b6d4",
+  "restated": "For any call to uses types module, the rule's scenarios must pass.",
+  "rule": "uses-types-module",
+  "text": "A function's file uses the types module when the types of the function's own signature need at least one name from the types module",
+  "tree": {
+    "assumes": [],
+    "operation": "usesTypesModule",
+    "rule": "uses-types-module"
+  }
+}
