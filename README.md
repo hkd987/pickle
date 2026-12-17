@@ -150,7 +150,9 @@ source of truth for which module may import what:
 CI runs the same command on every push and pull request. When the same mistake happens more than
 once, it becomes a check here: a lint rule, a test or a script.
 
-Design decisions are recorded in [docs/adr](docs/adr).
+Design decisions are recorded in [docs/adr](docs/adr). Two are proposals, not yet built:
+[who may call what](docs/adr/0005-authorization.md) and
+[SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).
 
 ## Done means pickle builds pickle
 
