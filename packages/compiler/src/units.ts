@@ -12,6 +12,7 @@ import {
   restate,
   ruleTreeKey,
   ruleTreePrompt,
+  stepsContract,
   stepsKey,
   stepsPrompt,
   typesFile,
@@ -148,9 +149,11 @@ export async function saveLogic(session: Session, unit: LogicUnit): Promise<void
   });
 }
 
-export function stepsUnit(session: Session, feature: Feature): StepsUnit {
-  const key = stepsKey(feature, session.ports.hash(session.contract), session.project.config.build.testModel, session.ports.hash);
-  return { feature, key, status: 'failed', attempts: 0, failures: [] };
+export function stepsUnit(session: Session, feature: Feature, trees: ReadonlyMap<string, RuleTree>): StepsUnit {
+  const { config, shape } = session.project;
+  const contract = stepsContract(config.kind, config.name, shape, feature, trees);
+  const key = stepsKey(feature, session.ports.hash(contract), config.build.testModel, session.ports.hash);
+  return { feature, contract, key, status: 'failed', attempts: 0, failures: [] };
 }
 
 /** Writes a feature's step definitions from the feature and the public surface only. */
@@ -167,7 +170,7 @@ export async function writeSteps(session: Session, unit: StepsUnit, api: string,
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.source ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ kind: config.kind, feature: unit.feature, contract: session.contract, api }, repair));
+    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ kind: config.kind, feature: unit.feature, contract: unit.contract, api }, repair));
     if (!reply.ok) {
       unit.generationError = reply.error;
       return;

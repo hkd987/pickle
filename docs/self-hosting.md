@@ -268,6 +268,14 @@ How it was verified:
 5. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
    before it did.
 
+### Each feature's steps see only their functions
+
+Part 1 of step 3c wrote every feature's steps again, only because new functions widened the one
+contract all steps prompts shared. Now each feature of a library has its own steps contract: the
+functions its rules' trees name, and the declared types those reach. A feature with scenarios
+outside any rule, or a rule with no tree yet, sees every function. A service's steps still see its
+whole contract. A new function now costs the steps of its own feature, and nothing else.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

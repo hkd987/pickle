@@ -68,15 +68,24 @@ export function contractText(kind: AppKind, name: string, shape: Shape): string 
 }
 
 /**
- * The contract the steps prompt shows, and the steps cache key reads. A library's shows only the
- * declared types its functions reach, so declaring a type that no function uses changes no steps.
+ * The contract one feature's steps prompt shows, and its steps cache key reads. A service's is its
+ * whole contract. A library's shows the functions the feature's rules are about, by their trees, and
+ * the declared types those reach; so a change to another function, or a type no function of the
+ * feature uses, changes none of the feature's steps. A feature with scenarios outside any rule, or
+ * with no rule tree yet, sees every function.
  */
-export function stepsContract(kind: AppKind, name: string, shape: Shape): string {
+export function stepsContract(kind: AppKind, name: string, shape: Shape, feature: Feature, trees: ReadonlyMap<string, RuleTree>): string {
+  if (kind !== 'library') {
+    return contractText(kind, name, shape);
+  }
+  const named = feature.rules.map((r) => trees.get(r.id)?.operation);
+  const whole = feature.scenarios.length > 0 || named.includes(undefined);
+  const functions = whole ? shape.functions : shape.functions.filter((f) => named.includes(f.name));
   const types = reachableTypes(
     shape.types,
-    shape.functions.flatMap((f) => [...f.params.map((p) => p.type), f.output]),
+    functions.flatMap((f) => [...f.params.map((p) => p.type), f.output]),
   );
-  return contractText(kind, name, { ...shape, types });
+  return contractText(kind, name, { ...shape, functions, types });
 }
 
 /** Every file of the generated app except the copied runtime and profile, in a stable order. */

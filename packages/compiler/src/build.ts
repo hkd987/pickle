@@ -225,7 +225,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     }
     logic.push(logicUnit(session, callable, rules));
   }
-  const steps = testedFeatures(project.features).map((f) => stepsUnit(session, f));
+  const steps = testedFeatures(project.features).map((f) => stepsUnit(session, f, trees));
   const examples = new Map<string, readonly Json[]>();
   for (const rule of project.rules) {
     const tree = trees.get(rule.id);

@@ -1,5 +1,5 @@
 import type { Callable, Feature, Result, RuleTree, SpecRule } from '@pickle/core';
-import { canonicalJson, err, ok, shapeHashes, stepsContract } from '@pickle/core';
+import { canonicalJson, err, ok, shapeHashes } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
@@ -35,6 +35,8 @@ export interface LogicUnit {
 
 export interface StepsUnit {
   readonly feature: Feature;
+  /** What the feature's steps prompt shows of the app; the key covers it. */
+  readonly contract: string;
   readonly key: string;
   source?: string;
   /** Why the latest attempt produced no step definitions. */
@@ -52,7 +54,6 @@ export interface Session {
   readonly cache: CacheStore;
   readonly mode: BuildMode;
   readonly shapeHashes: ReadonlyMap<string, string>;
-  readonly contract: string;
   readonly version: string;
   modelCalls: number;
   costUsd: number;
@@ -68,7 +69,6 @@ export function openSession(ports: CompilerPorts, project: Project, mode: BuildM
     cache: cacheStore(layout.cache, ports),
     mode,
     shapeHashes: shapeHashes(project.shape, ports.hash),
-    contract: stepsContract(project.config.kind, project.config.name, project.shape),
     version: `0.0.0+${specHash.slice(0, 12)}`,
     modelCalls: 0,
     costUsd: 0,

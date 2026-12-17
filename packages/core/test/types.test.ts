@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { Fn, GeneratedFile, Json, JsonObject, RuleTree, Shape, SpecRule } from '../src/index.ts';
+import type { Feature, Fn, GeneratedFile, Json, JsonObject, RuleTree, Shape, SpecRule } from '../src/index.ts';
 import {
   callsFile,
+  contractText,
   finiteTypes,
   functionCheckFile,
   functionFile,
@@ -327,13 +328,34 @@ describe('templates for declared types', () => {
     expect(prompt.user).toContain('    input.reports (list of Report): ');
   });
 
-  test('the steps contract shows only the types functions reach, so an unused type changes no steps', () => {
-    const steps = stepsContract('library', 'reports', reports);
-    expect(steps).toContain('`Report`');
-    expect(steps).not.toContain('Unused');
-    expect(libraryContractMarkdown('reports', reports)).toContain('Unused');
-    const withoutUnused = { ...reports, types: reports.types.filter((t) => t.name !== 'Unused') };
-    expect(stepsContract('library', 'reports', withoutUnused)).toBe(steps);
+  test("a feature's steps contract shows the functions its rules are about, and the types those reach", () => {
+    const feature = (rules: readonly string[], loose: boolean): Feature => ({
+      file: 'features/reports.feature',
+      name: 'Reports',
+      source: '',
+      rules: rules.map(rule),
+      scenarios: loose ? [{ name: 'loose', line: 9, steps: [], examples: [] }] : [],
+      background: [],
+    });
+    const trees = new Map([
+      ['decodes', tree('decodes', 'decode')],
+      ['plain', tree('plain', 'plain')],
+    ]);
+    const decoding = stepsContract('library', 'reports', reports, feature(['decodes'], false), trees);
+    expect(decoding).toContain('`decode(value: json)`');
+    expect(decoding).toContain('`Report`');
+    expect(decoding).not.toContain('`plain(');
+    expect(decoding).not.toContain('`count(');
+    expect(decoding).not.toContain('Unused');
+    const plain = stepsContract('library', 'reports', reports, feature(['plain'], false), trees);
+    expect(plain).toContain('`plain(name: text)`');
+    expect(plain).not.toContain('`Report`');
+    const changedElsewhere = { ...reports, functions: reports.functions.filter((f) => f.name !== 'count'), types: reports.types.filter((t) => t.name !== 'Unused') };
+    expect(stepsContract('library', 'reports', changedElsewhere, feature(['decodes'], false), trees)).toBe(decoding);
+    const whole = libraryContractMarkdown('reports', { ...reports, types: reports.types.filter((t) => t.name !== 'Unused') });
+    expect(stepsContract('library', 'reports', reports, feature(['decodes'], true), trees)).toBe(whole);
+    expect(stepsContract('library', 'reports', reports, feature(['decodes', 'untreed'], false), trees)).toBe(whole);
+    expect(stepsContract('service', 'pilot', reports, feature(['decodes'], false), trees)).toBe(contractText('service', 'pilot', reports));
   });
 
   test('a library with declared types writes its types module, and the index exports it', () => {
