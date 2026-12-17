@@ -170,7 +170,8 @@ function scenarioWords(s: Scenario): readonly Placed[] {
 export function readRule(feature: ParsedFeature, parsed: ParsedRule, wordings: readonly Wording[], words: readonly string[], subjectWords: readonly string[]): RuleReading {
   const problems: Problem[] = [];
   const location: Location = { file: feature.file, line: parsed.line };
-  const text = wordingOf(parsed.name, wordings).normalized;
+  const named = wordingOf(parsed.name, wordings);
+  const text = named.normalized;
   if (tagValues(parsed.tags, PROVES).length > 0 || tagValues(feature.tags, PROVES).length > 0) {
     problems.push(error('proves-tag', `Rule "${text}" has a @proves tag. Leave it out: the compiler binds each rule to its code.`, location));
   }
@@ -205,7 +206,7 @@ export function readRule(feature: ParsedFeature, parsed: ParsedRule, wordings: r
   const placed: readonly Placed[] = [{ text, line: parsed.line }, ...assumes.map((a) => ({ text: a, line: parsed.line })), ...scenarios.flatMap(scenarioWords)];
   problems.push(...wordProblems(placed, feature.file, words, subjectWords));
   const rule: SpecRule = {
-    id: explicitId ?? wordingOf(text, wordings).slug,
+    id: explicitId ?? named.slug,
     text,
     assumes,
     ...(pattern === undefined ? {} : { pattern }),

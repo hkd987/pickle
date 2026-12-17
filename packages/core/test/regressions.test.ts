@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
+import { specOf } from './fixtures.ts';
 import { bodyBlock, canonicalJson, decodeConfig, decodePropertyResults, decodeScenarioResults, outputFields, prettyJson, readTypes, signatureFields, technologyWords } from '../src/index.ts';
 
 describe('regressions', () => {
@@ -79,5 +80,13 @@ describe('regressions', () => {
     expect(readTypes(types, { machines: [], types: Object.keys(types) }).problems).toEqual([
       { severity: 'error', code: 'kind-clash', message: 'R is variant "x" of A.x and variant "y" of B.y; a record has one kind.' },
     ]);
+  });
+
+  // readRule used to look up the slug by the rule's normalized text, but the port is asked about the
+  // name as written, so a name with extra white space fell back to its own text as its id.
+  test("a rule's id is Leadline's slug of its name as written", () => {
+    const rule = { name: 'Totals  are kept ', line: 3, tags: [], description: '', scenarios: [] };
+    const feature = { file: 'features/a.feature', source: '', name: 'A', tags: [], background: [], rules: [rule], scenarios: [] };
+    expect(specOf([feature]).rules.map((r) => [r.id, r.text])).toEqual([['totals-are-kept', 'Totals are kept']]);
   });
 });
