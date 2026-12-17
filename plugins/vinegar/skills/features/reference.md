@@ -63,6 +63,8 @@ and a message. An error stops the build; a warning does not.
 A build can also report:
 - `function-without-rule` or `operation-without-rule`, an error: "Function ... has no rule, so
   nothing says what it should do." No rule went to it. Write one that opens with its subject.
-- **question about rule ...**: the model found the rule unclear. Make the rule exact.
+- **question about rule ...**: the model found the rule unclear. Make the rule exact. When the
+  question says the rule's `@pattern:` cannot express it, such as a bound that is a sum or a
+  quotient, remove the tag and keep the rule's scenarios: a pattern does no arithmetic.
 - **A release build calls no model**: something is not in `.pickle/cache`. Run a dev build and
   commit `.pickle/cache`.

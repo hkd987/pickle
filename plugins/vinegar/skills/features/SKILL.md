@@ -96,16 +96,46 @@ property stay inside it. Write one `Assumes:` line for each precondition.
 
 Every rule is checked by its scenarios, and by a property over random inputs that keep to its
 assumptions. With no `@pattern:` tag, the property is `total`: the logic never fails, and what it
-gives back has the declared type. A `@pattern:` tag asks for more:
+gives back has the declared type. A `@pattern:` tag asks for more. Each pattern checks one exact
+form, and a tagged rule must say no more than that form:
 
-| tag                     | what must hold                                                          | fits                                               |
+| tag                     | what must hold                                                          | what it can name                                   |
 | ----------------------- | ----------------------------------------------------------------------- | -------------------------------------------------- |
-| `@pattern:bounds`       | a number in the output stays at or above a minimum, at or below a maximum, or both; a bound is a number or another field | a money or int output |
-| `@pattern:monotonic`    | as one input number grows, one output number never falls, or never rises | money or int fields                               |
-| `@pattern:conservation` | the sum of some input numbers equals the sum of some output numbers     | money or int fields                                |
+| `@pattern:bounds`       | one output number stays at or above a minimum, at or below a maximum, or both | one money or int output field; each bound is a fixed amount, such as `0.00` or `100`, or one other money or int field as it stands |
+| `@pattern:monotonic`    | as one input number grows, with the rest of the input the same, one output number never falls, or never rises | one money or int input field and one money or int output field |
+| `@pattern:conservation` | the sum of some input numbers equals the sum of some output numbers, exactly | money or int fields, each counted once, with no factor |
 | `@pattern:idempotent`   | doing it twice gives the same as doing it once                          | a function with exactly one parameter of its result's type, or an operation that only changes fields of its entity |
 | `@pattern:total`        | the same as no tag: never fails, and keeps to the declared types         | anything                                           |
 | `@pattern:round-trip`   | not supported yet; it arrives in version 2                              |                                                    |
+
+**A pattern does no arithmetic.** A bound cannot be "the bill plus the tip, divided by the number of
+people", and conservation cannot multiply a share by the number of people. Give a rule like that no
+`@pattern:` tag, and pin it down with scenarios; the rule that defines the formula needs the most
+of them. A rule tagged with a pattern that cannot say it fails its dev build with a question about
+the rule.
+
+```gherkin
+Feature: Splitting a bill
+  A group splits a bill evenly, and each person learns their share.
+
+  @id:share-never-negative @pattern:bounds
+  Rule: A share is never less than 0.00
+    Assumes: the bill total is zero or greater
+    Assumes: the number of people is 1 or greater
+
+    Scenario: an empty bill
+      When a bill of 0.00 is split among 2 people
+      Then each share is 0.00
+
+  @id:shares-cover-the-bill
+  Rule: The shares together are never less than the bill total, and less than one cent per person more
+    Assumes: the bill total is zero or greater
+    Assumes: the number of people is 1 or greater
+
+    Scenario: a bill that does not divide evenly
+      When a bill of 10.00 is split among 3 people
+      Then each share is 3.34
+```
 
 A rule has at most one `@pattern:` tag. `@prove` marks a rule for Leadline's proof lane and needs a
 `@pattern:` tag; today a proved rule is checked like any other.
