@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the first part of step 3e that is 3,038 lines of hand-written logic in 132 named functions,
+After the second part of step 3e that is 2,894 lines of hand-written logic in 109 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-4,999 lines of itself.
+5,340 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, `prompts` and the templates                     |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -360,7 +360,7 @@ Three features specify how pickle reads the whole shape file:
 
 Together they have 18 rules and 99 scenario runs. Pickle builds 4 functions from them: `readMachine`,
 `readOperation`, `readShape` and `shapeUnits`. `shape.ts` keeps only the finders over a read shape,
-such as `findEntity` and `callables`. `shape-types.ts` is deleted, because nothing hand-written
+such as `findEntity` and `callables`, until step 3e builds those too. `shape-types.ts` is deleted, because nothing hand-written
 reads the shape file any more.
 
 Before the spec was written, the readers became pure:
@@ -646,6 +646,49 @@ How it was verified:
    cover every case, and a `catch` around calls that never throw.
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    159 files in `src/self`.
+5. **Stage 2.** The pickle on the generated helpers builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 2: names and fields in generated code
+
+The templates name what they generate, and write the code that reads, stores and starts each field,
+through nineteen helpers. Two features specify them:
+- `code-names.feature`, 12 rules: the callables of a shape and those with a given name, a feature's
+  file slug, the header of a generated file, the names of a machine's values and transitions, an
+  entity's fields type, parameter and table, and an operation's input, output and request types;
+- `field-code.feature`, 7 rules: the expression that reads a field, the expression that stores one,
+  a field's column kind and initial value, the machine of a field, and indenting and quoting text.
+
+Together they have 19 rules and 90 scenario runs. Pickle builds all nineteen. `shape.ts` is deleted,
+`templates/common.ts` keeps only the table of generated paths, and nothing hand-written finds a
+callable any more.
+
+Before the spec was written, three changes made the code fit the shape language:
+- **The finders return lists.** The shape language has no optional outputs, so `callablesNamed`
+  and `fieldMachine` return every match, and callers take the first. `findEntity`, `findMachine`,
+  `findOperation`, `findFunction` and `findCallable` are gone; the tests that still need them have
+  their own copies in `test/fixtures.ts`.
+- **The type-name helpers take names.** `inputType`, `outputType` and `requestType` take an
+  operation's name, not the operation.
+- **The routes template uses the path table.** Moving the helpers left the table's paths for
+  entity and operation routes unused, and core's function coverage gate failed. `routes.ts` now
+  takes those paths from the table instead of writing them again.
+
+How it was verified:
+1. Every one of the 90 scenario runs was checked against the hand-written helpers, and every
+   example's inputs against pickle's declared types, before any model ran.
+2. The dev build passed in 2 rounds, with 42 model calls, for $0.83. Every rule went to the
+   function it was written for.
+3. **Differential.** One check failed: indenting text that holds a lone carriage return. The
+   hand-written `indent` splits lines on line feeds alone, and the generated one also split on a
+   carriage return. Nothing in the spec said which one ends a line. The feature now says that a line
+   feed alone ends a line, with an example written as JSON so that every carriage return in it is
+   visible. The rebuild took 1 round, 3 model calls and $0.10. Then the generated helpers agreed
+   with the hand-written ones on 50,000 random inputs in each of nineteen checks: names in every
+   case and none, texts with every kind of line ending and quote, every field type, and machines
+   that share a name. Every line ran except fallbacks after switches that already cover every case.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   179 files in `src/self`.
 5. **Stage 2.** The pickle on the generated helpers builds the pilot byte for byte as the pickle
    before it did.
 

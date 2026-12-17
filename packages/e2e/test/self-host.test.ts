@@ -84,13 +84,12 @@ describe('rung 3c: pickle builds the readers of the shape file', () => {
     }
   });
 
-  test('the build has the readers of machines, operations and the whole shape file, and core keeps only the finders', async () => {
+  test('the build has the readers of machines, operations and the whole shape file, whose hand-written module stays deleted', async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
     for (const fn of ['read-machine', 'read-operation', 'read-shape', 'shape-units']) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
-    const shape = await Bun.file(join(REPO, 'packages', 'core', 'src', 'shape.ts')).text();
-    expect(shape).not.toMatch(/export function (readMachine|readOperation|readShape|shapeUnits)\b/u);
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/shape.ts');
   });
 
   test('the build has the reader of pickle.json, whose hand-written module stays deleted', async () => {
@@ -142,6 +141,15 @@ describe('rung 3e: pickle builds the prompts and the templates', () => {
     for (const fn of names) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
+  });
+
+  test('the build has the names and field code of generated files, and core no longer finds callables by hand', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    const names = ['callables', 'callables-named', 'feature-slug', 'header', 'values-const', 'transitions-const', 'fields-type', 'entity-param', 'table-name', 'input-type', 'output-type', 'request-type'];
+    for (const fn of [...names, 'read-call', 'store-expr', 'column-kind', 'initial-value', 'field-machine', 'indent', 'quote']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+    expect(REPLACED_BY_SELF_HOSTING).toContain('packages/core/src/shape.ts');
   });
 });
 

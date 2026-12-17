@@ -320,6 +320,78 @@ functions:
     output: bool
     uses: [typeImports, libraryTypes]
 
+  # Names in generated code (features/code-names.feature).
+  callables:
+    input: { shape: Shape }
+    output: Callable[]
+  callablesNamed:
+    input: { shape: Shape, name: text }
+    output: Callable[]
+    uses: [callables]
+  featureSlug:
+    input: { feature: text }
+    output: text
+    uses: [kebabCase]
+  header:
+    input: { source: text }
+    output: text
+  valuesConst:
+    input: { machine: text }
+    output: text
+    uses: [snakeCase]
+  transitionsConst:
+    input: { machine: text }
+    output: text
+    uses: [snakeCase]
+  fieldsType:
+    input: { entity: text }
+    output: text
+    uses: [pascalCase]
+  entityParam:
+    input: { entity: text }
+    output: text
+    uses: [camelCase]
+  tableName:
+    input: { entity: text }
+    output: text
+    uses: [snakeCase]
+  inputType:
+    input: { operation: text }
+    output: text
+    uses: [pascalCase]
+  outputType:
+    input: { operation: text }
+    output: text
+    uses: [pascalCase]
+  requestType:
+    input: { operation: text }
+    output: text
+    uses: [pascalCase]
+
+  # Fields in generated code (features/field-code.feature).
+  readCall:
+    input: { field: Field, source: text, stored: bool }
+    output: text
+    uses: [valuesConst]
+  storeExpr:
+    input: { field: Field, value: text }
+    output: text
+  columnKind:
+    input: { type: FieldType }
+    output: ColumnKind
+  initialValue:
+    input: { type: FieldType, shape: Shape }
+    output: text
+  fieldMachine:
+    input: { shape: Shape, type: FieldType }
+    output: Machine[]
+  indent:
+    input: { text: text, by: text }
+    output: text
+  quote:
+    input: { text: text }
+    output: text
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -726,3 +798,5 @@ types:
     id: text
     hash: text
     tree: RuleTree
+  # Fields in generated code. The kind of column a field is stored in.
+  ColumnKind: [integer, text]

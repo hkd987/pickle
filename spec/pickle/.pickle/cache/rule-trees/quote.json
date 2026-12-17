@@ -1,0 +1,11 @@
+{
+  "key": "a5a357e98e4cf69f8eb82bd5bf1e4af9c19194f1675b80dc9eeeeb8979f82325",
+  "restated": "For any call to quote, the rule's scenarios must pass.",
+  "rule": "quote",
+  "text": "A quoted text is the text between single quotes, with each backslash written as two backslashes, each single quote as a backslash and a single quote, and each line break as a backslash and n",
+  "tree": {
+    "assumes": [],
+    "operation": "quote",
+    "rule": "quote"
+  }
+}

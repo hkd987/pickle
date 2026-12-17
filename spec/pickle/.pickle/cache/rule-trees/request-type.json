@@ -1,0 +1,11 @@
+{
+  "key": "6259f5394536c0660d7d63057f02fd917a72b8d09cb7818248faf657d76828cf",
+  "restated": "For any call to request type, the rule's scenarios must pass.",
+  "rule": "request-type",
+  "text": "An operation's request type is the operation's name in Pascal case followed by \"Request\"",
+  "tree": {
+    "assumes": [],
+    "operation": "requestType",
+    "rule": "request-type"
+  }
+}

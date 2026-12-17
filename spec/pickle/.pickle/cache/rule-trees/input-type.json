@@ -1,0 +1,11 @@
+{
+  "key": "49630dfef2275a39b7c9e9c1dd672d3ec6437fe0360f52d7fe2251d0c1a9463e",
+  "restated": "For any call to input type, the rule's scenarios must pass.",
+  "rule": "input-type",
+  "text": "An operation's input type is the operation's name in Pascal case followed by \"Input\"",
+  "tree": {
+    "assumes": [],
+    "operation": "inputType",
+    "rule": "input-type"
+  }
+}

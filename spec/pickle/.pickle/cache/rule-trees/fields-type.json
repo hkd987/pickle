@@ -1,0 +1,11 @@
+{
+  "key": "bf8410f878279f19511a0cf625e9752abd22243ae7e9565ba560fdb96f77c785",
+  "restated": "For any call to fields type, the rule's scenarios must pass.",
+  "rule": "fields-type",
+  "text": "An entity's fields type is the entity's name in Pascal case followed by \"Fields\"",
+  "tree": {
+    "assumes": [],
+    "operation": "fieldsType",
+    "rule": "fields-type"
+  }
+}

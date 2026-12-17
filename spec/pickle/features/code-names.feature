@@ -1,0 +1,207 @@
+Feature: Names in generated code
+  The templates name what they generate after the shape: the constants of a machine, the types and
+  parameters of an entity, the types of an operation, the file of a feature's steps. They also
+  find the operations and functions rules are about, and start every file with the same header.
+  Each name is built from a name of the shape in one of the casings that names.feature specifies.
+
+  Shapes and callables are written as JSON; a shape lists its entities, machines, operations,
+  functions and types, and a list a scenario leaves out is empty.
+
+  @id:callables
+  Rule: The callables of a shape are its operations, in order, then its functions, in order
+
+    Scenario: listing the callables of a shape
+      When the callables of this shape are listed:
+        """
+        {"operations": [
+           {"kind": "operation", "name": "splitBill", "input": [], "changes": [], "output": [], "access": "public"},
+           {"kind": "operation", "name": "applyCoupon", "on": "Cart", "input": [], "changes": [], "output": [], "access": "authenticated"}
+         ],
+         "functions": [
+           {"kind": "function", "name": "total", "params": [], "output": {"kind": "scalar", "scalar": "money"}, "uses": [], "internal": false},
+           {"kind": "function", "name": "kebabCase", "params": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": ["words"], "internal": true}
+         ]}
+        """
+      Then the callables are:
+        """
+        [{"kind": "operation", "name": "splitBill", "input": [], "changes": [], "output": [], "access": "public"},
+         {"kind": "operation", "name": "applyCoupon", "on": "Cart", "input": [], "changes": [], "output": [], "access": "authenticated"},
+         {"kind": "function", "name": "total", "params": [], "output": {"kind": "scalar", "scalar": "money"}, "uses": [], "internal": false},
+         {"kind": "function", "name": "kebabCase", "params": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "scalar", "scalar": "text"}, "uses": ["words"], "internal": true}]
+        """
+
+    Scenario: a shape with no operations and no functions
+      When the callables of this shape are listed:
+        """
+        {"machines": [{"name": "Light", "states": ["off"], "initial": "off", "transitions": [], "requires": []}]}
+        """
+      Then the callables are:
+        """
+        []
+        """
+
+  @id:callables-named
+  Rule: The callables of a shape with a name are the shape's callables whose name is exactly that name, in the order of the shape's callables
+
+    Scenario Outline: finding the callables with a name
+      When the callables named "<name>" are found in this shape:
+        """
+        {"operations": [{"kind": "operation", "name": "split", "input": [], "changes": [], "output": [], "access": "public"}],
+         "functions": [
+           {"kind": "function", "name": "total", "params": [], "output": {"kind": "scalar", "scalar": "int"}, "uses": [], "internal": false},
+           {"kind": "function", "name": "split", "params": [], "output": {"kind": "scalar", "scalar": "text"}, "uses": [], "internal": true}
+         ]}
+        """
+      Then the callables found are named <names>
+
+      Examples:
+        | name  | names                                 |
+        | total | [["function", "total"]]               |
+        | split | [["operation", "split"], ["function", "split"]] |
+        | Split | []                                    |
+        |       | []                                    |
+        | tota  | []                                    |
+
+  @id:feature-slug
+  Rule: A feature file's slug is its path without one ".feature" at its end and then without one "features/" at its start, with each "/" read as "-", written in kebab case
+
+    Scenario Outline: finding a feature file's slug
+      When the slug of the feature file "<path>" is found
+      Then the slug is "<slug>"
+
+      Examples:
+        | path                                    | slug                   |
+        | features/cart/discounts.feature         | cart-discounts         |
+        | features/carts.feature                  | carts                  |
+        | carts.feature                           | carts                  |
+        | features/features/a.feature             | features-a             |
+        | a.feature.feature                       | a-feature              |
+        | features/Cart Rules/Big_Coupons.feature | cart-rules-big-coupons |
+        | docs/features/x.feature                 | docs-features-x        |
+        | features/a.FEATURE                      | a-feature              |
+        | /features/x.feature                     | features-x             |
+        | .feature                                |                        |
+
+  @id:file-header
+  Rule: A generated file's header is "// Generated by pickle from ", its source, ". Do not edit: change ", its source again, " instead." and a line break
+
+    Scenario Outline: writing a generated file's header
+      When the header of a file generated from "<source>" is written
+      Then the header is the line "<line>" and a line break
+
+      Examples:
+        | source         | line                                                                                 |
+        | the shape file | // Generated by pickle from the shape file. Do not edit: change the shape file instead. |
+        | rule fee-cap   | // Generated by pickle from rule fee-cap. Do not edit: change rule fee-cap instead.     |
+        |                | // Generated by pickle from . Do not edit: change  instead.                          |
+
+  @id:values-constant
+  Rule: A machine's values constant is the machine's name in snake case, in upper case, followed by "_VALUES"
+
+    Scenario Outline: naming a machine's values constant
+      When the values constant of the machine "<machine>" is named
+      Then the constant is "<constant>"
+
+      Examples:
+        | machine     | constant           |
+        | CartStatus  | CART_STATUS_VALUES |
+        | cart-status | CART_STATUS_VALUES |
+        | HTTPServer  | HTTP_SERVER_VALUES |
+        | aux         | AUX_VALUES         |
+        | x2Y         | X2_Y_VALUES        |
+        |             | _VALUES            |
+
+  @id:transitions-constant
+  Rule: A machine's transitions constant is the machine's name in snake case, in upper case, followed by "_TRANSITIONS"
+
+    Scenario Outline: naming a machine's transitions constant
+      When the transitions constant of the machine "<machine>" is named
+      Then the constant is "<constant>"
+
+      Examples:
+        | machine      | constant                 |
+        | CartStatus   | CART_STATUS_TRANSITIONS  |
+        | light switch | LIGHT_SWITCH_TRANSITIONS |
+        |              | _TRANSITIONS             |
+
+  @id:fields-type
+  Rule: An entity's fields type is the entity's name in Pascal case followed by "Fields"
+
+    Scenario Outline: naming an entity's fields type
+      When the fields type of the entity "<entity>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | entity    | name           |
+        | Cart      | CartFields     |
+        | line_item | LineItemFields |
+        | lineItem  | LineItemFields |
+        |           | Fields         |
+
+  @id:entity-parameter
+  Rule: An entity's parameter name is the entity's name in camel case
+
+    Scenario Outline: naming an entity's parameter
+      When the parameter of the entity "<entity>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | entity     | name       |
+        | Cart       | cart       |
+        | LineItem   | lineItem   |
+        | line_item  | lineItem   |
+        | HTTPServer | httpServer |
+
+  @id:table-name
+  Rule: An entity's table name is the entity's name in snake case
+
+    Scenario Outline: naming an entity's table
+      When the table of the entity "<entity>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | entity     | name        |
+        | Cart       | cart        |
+        | LineItem   | line_item   |
+        | HTTPServer | http_server |
+        | lineItem2  | line_item2  |
+
+  @id:input-type
+  Rule: An operation's input type is the operation's name in Pascal case followed by "Input"
+
+    Scenario Outline: naming an operation's input type
+      When the input type of the operation "<operation>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | operation   | name             |
+        | applyCoupon | ApplyCouponInput |
+        | split_bill  | SplitBillInput   |
+        | x           | XInput           |
+        |             | Input            |
+
+  @id:output-type
+  Rule: An operation's output type is the operation's name in Pascal case followed by "Output"
+
+    Scenario Outline: naming an operation's output type
+      When the output type of the operation "<operation>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | operation   | name              |
+        | applyCoupon | ApplyCouponOutput |
+        | split-bill  | SplitBillOutput   |
+        |             | Output            |
+
+  @id:request-type
+  Rule: An operation's request type is the operation's name in Pascal case followed by "Request"
+
+    Scenario Outline: naming an operation's request type
+      When the request type of the operation "<operation>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | operation   | name               |
+        | applyCoupon | ApplyCouponRequest |
+        | reprice all | RepriceAllRequest  |
+        |             | Request            |

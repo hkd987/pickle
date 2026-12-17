@@ -1,0 +1,8 @@
+{
+  "body": "return snakeCase(machine).toUpperCase() + \"_TRANSITIONS\";",
+  "key": "c1622536c7d0152adbacb13d98257fabb5762b041d7241d72965aa7a376b2665",
+  "operation": "transitionsConst",
+  "rules": [
+    "transitions-constant"
+  ]
+}

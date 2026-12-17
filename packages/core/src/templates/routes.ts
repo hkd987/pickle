@@ -1,15 +1,6 @@
 import type { Entity, Operation, Shape } from '../self/index.ts';
-import { camelCase, collectionPath, kebabCase, outputFields, pascalCase } from '../self/index.ts';
-import {
-  entityParam,
-  header,
-  inputType,
-  fieldMachine,
-  quote,
-  tableName,
-  transitionsConst,
-  valuesConst,
-} from './common.ts';
+import { camelCase, collectionPath, entityParam, fieldMachine, header, inputType, kebabCase, outputFields, pascalCase, quote, tableName, transitionsConst, valuesConst } from '../self/index.ts';
+import { PATHS } from './common.ts';
 
 function policy(access: Entity['access']): string {
   return access === 'public' ? "{ access: 'public', reason: 'declared public in the shape file' }" : "{ access: 'authenticated' }";
@@ -21,7 +12,7 @@ function operationCall(shape: Shape, o: Operation, entityVar: string | undefined
   const entity = o.on === undefined ? undefined : shape.entities.find((e) => e.name === o.on);
   const inputFields = [...(entity === undefined ? [] : [`${entityParam(entity.name)}: ${camelCase(entity.name)}Fields(${entityVar ?? ''})`]), ...o.input.map((f) => `${f.name}: request.${f.name}`)];
   const lines = [
-    `const input: ${inputType(o)} = { ${inputFields.join(', ')} };`,
+    `const input: ${inputType(o.name)} = { ${inputFields.join(', ')} };`,
     `const unmet = unmet${t}Assumptions(input);`,
     'if (unmet.length > 0) {',
     '  return preconditionFailed(unmet);',
@@ -170,7 +161,7 @@ ${transitionChecks.map((l) => `      ${l}`).join('\n')}
   const runtime = ['internalError', 'invalid', 'notFound', 'readId', 'reply', ...(machineFields.length > 0 ? ['onlyKeys', 'readEnum', 'readObject'] : []), ...(usesTransitions ? ['canTransition', 'transitionNotAllowed'] : []), ...(ops.length > 0 ? ['preconditionFailed'] : [])].sort();
   const codecNames = [`decode${T}Create`, `decode${T}Row`, `${param}Fields`, `${param}Row`, ...ops.flatMap((o) => [`decode${pascalCase(o.name)}Request`, `unmet${pascalCase(o.name)}Assumptions`, `broken${pascalCase(o.name)}Invariants`])];
   const usedCodec = codecNames.filter((n) => new RegExp(`\\b${n}\\b`, 'u').test(body)).sort();
-  const typeNames = [T, ...ops.map((o) => inputType(o))].filter((n) => new RegExp(`\\b${n}\\b`, 'u').test(body));
+  const typeNames = [T, ...ops.map((o) => inputType(o.name))].filter((n) => new RegExp(`\\b${n}\\b`, 'u').test(body));
   const valueNames = machineFields.flatMap((f) => (f.type.kind === 'machine' ? [valuesConst(f.type.machine), transitionsConst(f.type.machine)] : []));
   const opTransitions = ops.flatMap((o) => o.changes.flatMap((c) => {
     const f = e.fields.find((x) => x.name === c);
@@ -229,7 +220,7 @@ ${operationCall(shape, o, undefined).map((l) => `    ${l}`).join('\n').replace(/
           "import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';",
           "import { internalError, invalid, preconditionFailed, reply } from '@pickle/runtime';",
           ...ops.map((o) => `import { ${o.name} } from '../logic/${kebabCase(o.name)}.ts';`),
-          `import type { ${ops.map((o) => inputType(o)).join(', ')} } from '../types/index.ts';`,
+          `import type { ${ops.map((o) => inputType(o.name)).join(', ')} } from '../types/index.ts';`,
           `import { ${codec.join(', ')} } from './codec.ts';`,
         ]
       : ["import type { Command, Ports, Route } from '@pickle/runtime';"]),
@@ -254,11 +245,11 @@ ${operationCall(shape, o, undefined).map((l) => `    ${l}`).join('\n').replace(/
 export function routeFiles(shape: Shape): ReadonlyMap<string, string> {
   const files = new Map<string, string>();
   for (const e of shape.entities) {
-    files.set(`src/http/${kebabCase(e.name)}.ts`, entityRoutesFile(shape, e));
+    files.set(PATHS.entityRoutes(e.name), entityRoutesFile(shape, e));
   }
-  files.set('src/http/operations.ts', operationsFile(shape));
+  files.set(PATHS.operationRoutes, operationsFile(shape));
   files.set(
-    'src/http/routes.ts',
+    PATHS.routes,
     [
       header('the shape file'),
       "import type { Command, Ports, Route } from '@pickle/runtime';",

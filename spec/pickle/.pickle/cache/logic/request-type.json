@@ -1,0 +1,8 @@
+{
+  "body": "return pascalCase(operation) + \"Request\";",
+  "key": "ba4380020f849309a3454aa0913a9e5d4d64fb7b72e285607317762b5df3b7cc",
+  "operation": "requestType",
+  "rules": [
+    "request-type"
+  ]
+}

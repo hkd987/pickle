@@ -1,0 +1,11 @@
+{
+  "key": "e07f06dc0f31341b6d3eb29c35b908d80e2275197986171889e18c1ed1db0d5b",
+  "restated": "For any call to field machine, the rule's scenarios must pass.",
+  "rule": "field-machine",
+  "text": "A field type's machine is the first of the shape's machines with the name of the type's machine, as a list of one; there is none when no machine has that name, or when the type is a scalar",
+  "tree": {
+    "assumes": [],
+    "operation": "fieldMachine",
+    "rule": "field-machine"
+  }
+}

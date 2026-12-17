@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'machine': {\n    const found = shape.machines.find((m) => m.name === type.machine);\n    if (found === undefined) {\n      return \"''\";\n    }\n    return \"'\" + found.initial + \"'\";\n  }\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return \"''\";\n      case 'money':\n      case 'int':\n      case 'bool':\n        return '0';\n    }\n    return '0';\n  }\n}\nreturn \"''\";",
+  "key": "82e1cc1c6a739930fb8be2fea1f6b5ea6296318613fd054d4fcc48e994a8461e",
+  "operation": "initialValue",
+  "rules": [
+    "initial-value"
+  ]
+}

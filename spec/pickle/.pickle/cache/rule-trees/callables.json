@@ -1,0 +1,11 @@
+{
+  "key": "c919b4355add45885d3eeb8ebd54bfa1ecfd843757e4cdb5745cf3f5c439ffaf",
+  "restated": "For any call to callables, the rule's scenarios must pass.",
+  "rule": "callables",
+  "text": "The callables of a shape are its operations, in order, then its functions, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "callables",
+    "rule": "callables"
+  }
+}

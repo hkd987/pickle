@@ -1,0 +1,8 @@
+{
+  "body": "return pascalCase(entity) + \"Fields\";",
+  "key": "2bebd9980ff88a29cd80b1a858da3fdd264d113bcd2296a6289d7b8698984a00",
+  "operation": "fieldsType",
+  "rules": [
+    "fields-type"
+  ]
+}

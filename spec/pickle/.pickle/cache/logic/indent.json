@@ -1,0 +1,8 @@
+{
+  "body": "return text\n  .split(\"\\n\")\n  .map((line) => (line === \"\" ? line : by + line))\n  .join(\"\\n\");",
+  "key": "be358d085ef3d2cca62549e61220ea02dc84102e713ff2095a5d81b9bb505c15",
+  "operation": "indent",
+  "rules": [
+    "indent"
+  ]
+}

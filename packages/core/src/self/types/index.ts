@@ -98,3 +98,4 @@ export * from './declared/assumption.ts';
 export * from './declared/rule-tree.ts';
 export * from './declared/unit-hash.ts';
 export * from './declared/hashed-rule.ts';
+export * from './declared/column-kind.ts';

@@ -1,6 +1,5 @@
 import type { AppKind, Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
-import { canonicalJson, needsTypes, prettyJson, reachableTypes } from '../self/index.ts';
-import { callables, callablesNamed } from '../shape.ts';
+import { callables, callablesNamed, canonicalJson, needsTypes, prettyJson, reachableTypes } from '../self/index.ts';
 import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 import { callsFile, checkFile, functionCheckFile, valueTypesFile } from './checks.ts';
 import { codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
@@ -11,7 +10,7 @@ import { routeFiles } from './routes.ts';
 export { APP_COMPILER_OPTIONS, architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
 export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE, valueTypesFile } from './checks.ts';
 export { BODY_END, BODY_START, bodyOf, codecFile, declaredTypeFile, functionFile, indexFile, logicFile, typesFile, typesText } from './code.ts';
-export { featureSlug, PATHS } from './common.ts';
+export { PATHS } from './common.ts';
 export { contractJson, contractMarkdown, contractRoutes, libraryContractJson, libraryContractMarkdown } from './contract.ts';
 export type { ContractRoute } from './contract.ts';
 export { routeFiles } from './routes.ts';

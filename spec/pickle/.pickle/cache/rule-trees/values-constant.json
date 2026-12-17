@@ -1,0 +1,11 @@
+{
+  "key": "2f3578f5d79ea5235d61e4825bb2582a95a0e68beefcbb4f9363eede1d593796",
+  "restated": "For any call to values const, the rule's scenarios must pass.",
+  "rule": "values-constant",
+  "text": "A machine's values constant is the machine's name in snake case, in upper case, followed by \"_VALUES\"",
+  "tree": {
+    "assumes": [],
+    "operation": "valuesConst",
+    "rule": "values-constant"
+  }
+}

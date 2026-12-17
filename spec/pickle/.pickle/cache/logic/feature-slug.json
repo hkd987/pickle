@@ -1,0 +1,8 @@
+{
+  "body": "let p = feature;\nif (p.endsWith(\".feature\")) {\n  p = p.slice(0, p.length - \".feature\".length);\n}\nif (p.startsWith(\"features/\")) {\n  p = p.slice(\"features/\".length);\n}\nconst joined = p.split(\"/\").join(\"-\");\nreturn kebabCase(joined);",
+  "key": "68f160a98a5358a33b8987a9f4d2f849582ef71d9ed6cc04f793200d7bdce99c",
+  "operation": "featureSlug",
+  "rules": [
+    "feature-slug"
+  ]
+}

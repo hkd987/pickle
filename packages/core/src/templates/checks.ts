@@ -1,6 +1,5 @@
 import type { Assumption, Field, Fn, Json, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl, ValueType } from '../self/index.ts';
-import { argsType, callArrow, canonicalJson, idempotentParam, kebabCase, outputFields, restate, tsType, typeImports } from '../self/index.ts';
-import { entityParam, header, inputType, outputType, quote } from './common.ts';
+import { argsType, callArrow, canonicalJson, entityParam, header, idempotentParam, inputType, kebabCase, outputFields, outputType, quote, restate, tsType, typeImports } from '../self/index.ts';
 
 /** Default ranges for generated numbers, so arithmetic stays far from the edge of safe integers. */
 export const MONEY_RANGE = { min: -1_000_000_000, max: 1_000_000_000 } as const;
@@ -157,9 +156,9 @@ export function checkFile(
     `// Read back: ${restate(tree, shape)}`,
     "import type { RuleCheck } from '@pickle/runtime';",
     `import { ${o.name} } from '../../src/logic/${kebabCase(o.name)}.ts';`,
-    `import type { ${inputType(o)}, ${outputType(o)} } from '../../src/types/index.ts';`,
+    `import type { ${inputType(o.name)}, ${outputType(o.name)} } from '../../src/types/index.ts';`,
     '',
-    `export const check: RuleCheck<${inputType(o)}, ${outputType(o)}> = {`,
+    `export const check: RuleCheck<${inputType(o.name)}, ${outputType(o.name)}> = {`,
     `  rule: ${quote(rule.id)},`,
     `  text: ${quote(rule.text)},`,
     `  operation: ${quote(o.name)},`,

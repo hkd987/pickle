@@ -1,0 +1,8 @@
+{
+  "body": "return [...shape.operations, ...shape.functions];",
+  "key": "6500dd39b8f5db06f38747ca9aca789692e53066476248a0612028ab8bffa818",
+  "operation": "callables",
+  "rules": [
+    "callables"
+  ]
+}

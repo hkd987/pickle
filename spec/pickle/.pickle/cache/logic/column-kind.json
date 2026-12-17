@@ -1,0 +1,8 @@
+{
+  "body": "switch (type.kind) {\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'money':\n      case 'int':\n      case 'bool':\n        return 'integer';\n      case 'text':\n        return 'text';\n    }\n    return 'text';\n  }\n  case 'machine':\n    return 'text';\n}\nreturn 'text';",
+  "key": "3f8170ae817b9372dd1805897cd33124308e0c642af398aad96d493a6e7790e0",
+  "operation": "columnKind",
+  "rules": [
+    "column-kind"
+  ]
+}

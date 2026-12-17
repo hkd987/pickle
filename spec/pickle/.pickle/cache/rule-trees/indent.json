@@ -1,0 +1,11 @@
+{
+  "key": "a45c60822f5fb68d6f8c6f2f1fbb23c0f71a80fe8a496582be576e8f04b33e43",
+  "restated": "For any call to indent, the rule's scenarios must pass.",
+  "rule": "indent",
+  "text": "Indenting a text puts the prefix before each of its lines that is not empty; lines are separated by line feeds alone, so a carriage return is part of its line, and an empty line stays empty",
+  "tree": {
+    "assumes": [],
+    "operation": "indent",
+    "rule": "indent"
+  }
+}

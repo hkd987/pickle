@@ -1,0 +1,11 @@
+{
+  "key": "5f35c53a54f80d01810eac56953a671af889057e0817654654a1eb9637b8d187",
+  "restated": "For any call to table name, the rule's scenarios must pass.",
+  "rule": "table-name",
+  "text": "An entity's table name is the entity's name in snake case",
+  "tree": {
+    "assumes": [],
+    "operation": "tableName",
+    "rule": "table-name"
+  }
+}

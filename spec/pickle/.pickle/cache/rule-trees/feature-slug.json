@@ -1,0 +1,11 @@
+{
+  "key": "de06b581f556478ffe3b13a4bbdf72a8182aca9f0a03db469060574a06d4cb2f",
+  "restated": "For any call to feature slug, the rule's scenarios must pass.",
+  "rule": "feature-slug",
+  "text": "A feature file's slug is its path without one \".feature\" at its end and then without one \"features/\" at its start, with each \"/\" read as \"-\", written in kebab case",
+  "tree": {
+    "assumes": [],
+    "operation": "featureSlug",
+    "rule": "feature-slug"
+  }
+}

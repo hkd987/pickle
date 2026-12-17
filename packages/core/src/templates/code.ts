@@ -1,6 +1,5 @@
 import type { Entity, Field, Fn, Operation, RecordField, RuleTree, Shape, SpecRule, TypeDecl } from '../self/index.ts';
-import { describeAssumption, functionSignature, kebabCase, libraryTypes, machineType, outputFields, pascalCase, restate, tsType, typeImports, usesTypesModule } from '../self/index.ts';
-import { entityParam, fieldsType, header, indent, initialValue, inputType, outputType, quote, readCall, requestType, storeExpr, transitionsConst, valuesConst } from './common.ts';
+import { describeAssumption, entityParam, fieldsType, functionSignature, header, indent, initialValue, inputType, kebabCase, libraryTypes, machineType, outputFields, outputType, pascalCase, quote, readCall, requestType, restate, storeExpr, transitionsConst, tsType, typeImports, usesTypesModule, valuesConst } from '../self/index.ts';
 
 /** The JSON type and its guards, in a types module whose signatures use `json`. */
 const JSON_PRELUDE = [
@@ -122,15 +121,15 @@ function typesModule(shape: Shape, declared: (t: TypeDecl) => readonly string[])
     const entityLine = o.on === undefined ? [] : [`  readonly ${entityParam(o.on)}: ${fieldsType(o.on)};`];
     out.push(
       `/** What ${o.name} receives${o.on === undefined ? '' : `: the ${entityParam(o.on)} as it is, and the request's fields`}. */`,
-      `export type ${inputType(o)} = {`,
+      `export type ${inputType(o.name)} = {`,
       ...entityLine,
       ...fieldLines(o.input),
       '};',
-      `export type ${requestType(o)} = {`,
+      `export type ${requestType(o.name)} = {`,
       ...fieldLines(o.input),
       '};',
       `/** What ${o.name} returns${o.changes.length > 0 ? `: the new ${o.changes.join(', ')}` : ''}. */`,
-      `export type ${outputType(o)} = {`,
+      `export type ${outputType(o.name)} = {`,
       ...fieldLines(outputFields(shape, o)),
       '};',
       '',
@@ -151,9 +150,9 @@ export function logicFile(operation: Operation, rules: readonly SpecRule[], body
     '// The rules this function must satisfy:',
     ...ruleLines,
     '// The signature comes from the shape file; the body came from the model and passed every gate.',
-    `import type { ${inputType(operation)}, ${outputType(operation)} } from '../types/index.ts';`,
+    `import type { ${inputType(operation.name)}, ${outputType(operation.name)} } from '../types/index.ts';`,
     '',
-    `export function ${operation.name}(input: ${inputType(operation)}): ${outputType(operation)} {`,
+    `export function ${operation.name}(input: ${inputType(operation.name)}): ${outputType(operation.name)} {`,
     BODY_START,
     indent(body.trim(), '  '),
     BODY_END,
@@ -295,7 +294,7 @@ function operationCodec(shape: Shape, o: Operation, trees: readonly RuleTree[]):
   const usesInput = unmet.some((l) => l.includes('input.')) ? 'input' : '_input';
   const outputUsesInput = outputChecks(shape, o, trees).some((l) => l.includes('input.'));
   return [
-    `export function decode${t}Request(body: JsonValue | undefined, problems: string[]): ${requestType(o)} | undefined {`,
+    `export function decode${t}Request(body: JsonValue | undefined, problems: string[]): ${requestType(o.name)} | undefined {`,
     '  const source = readObject(body, problems);',
     `  onlyKeys(source, [${o.input.map((f) => quote(f.name)).join(', ')}], problems);`,
     ...o.input.map((f) => `  const ${f.name} = ${readCall(f, 'source', false)};`),
@@ -306,14 +305,14 @@ function operationCodec(shape: Shape, o: Operation, trees: readonly RuleTree[]):
     '}',
     '',
     `/** The preconditions of ${o.name}'s rules (their Assumes: lines) that the input does not meet. */`,
-    `export function unmet${t}Assumptions(${usesInput}: ${inputType(o)}): readonly string[] {`,
+    `export function unmet${t}Assumptions(${usesInput}: ${inputType(o.name)}): readonly string[] {`,
     '  const unmet: string[] = [];',
     ...unmet,
     '  return unmet;',
     '}',
     '',
     `/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */`,
-    `export function broken${t}Invariants(${outputUsesInput ? 'input' : '_input'}: ${inputType(o)}, output: ${outputType(o)}): readonly string[] {`,
+    `export function broken${t}Invariants(${outputUsesInput ? 'input' : '_input'}: ${inputType(o.name)}, output: ${outputType(o.name)}): readonly string[] {`,
     '  const broken: string[] = [];',
     ...outputChecks(shape, o, trees),
     '  return broken;',
@@ -328,7 +327,7 @@ export function codecFile(shape: Shape, treesByOperation: ReadonlyMap<string, re
     'Money',
     ...shape.machines.flatMap((m) => [machineType(m.name)]),
     ...shape.entities.flatMap((e) => [pascalCase(e.name), fieldsType(e.name)]),
-    ...shape.operations.flatMap((o) => [inputType(o), outputType(o), requestType(o)]),
+    ...shape.operations.flatMap((o) => [inputType(o.name), outputType(o.name), requestType(o.name)]),
   ];
   const valueImports = shape.machines.map((m) => valuesConst(m.name));
   const body = [

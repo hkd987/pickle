@@ -1,0 +1,11 @@
+{
+  "key": "21a4bb5642768a0e79be2a78753c9a09d5ea53281f4c186296ea884fda408801",
+  "restated": "For any call to output type, the rule's scenarios must pass.",
+  "rule": "output-type",
+  "text": "An operation's output type is the operation's name in Pascal case followed by \"Output\"",
+  "tree": {
+    "assumes": [],
+    "operation": "outputType",
+    "rule": "output-type"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "c42e4379b980d45c9d8d6d71f5ed01a155845383b2545c774b9297d1f8290f07",
+  "restated": "For any call to read call, the rule's scenarios must pass.",
+  "rule": "read-call",
+  "text": "A field's read call reads the field from a source and records any problem: for a machine field it is \"readEnum(\", the source, \", '\", the field's name, \"', \", the values constant of the field's machine and \", problems)\"; for a scalar field it is the reader's name, \"(\", the source, \", '\", the field's name and \"', problems)\", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given",
+  "tree": {
+    "assumes": [],
+    "operation": "readCall",
+    "rule": "read-call"
+  }
+}

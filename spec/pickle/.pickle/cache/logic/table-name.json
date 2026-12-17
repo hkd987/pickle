@@ -1,0 +1,8 @@
+{
+  "body": "return snakeCase(entity);",
+  "key": "8f9cdca9fe3684bba4e4de43b95f12ec108befed3e6c68f0b980d0f2fa43a806",
+  "operation": "tableName",
+  "rules": [
+    "table-name"
+  ]
+}

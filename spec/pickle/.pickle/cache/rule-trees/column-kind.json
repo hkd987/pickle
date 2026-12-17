@@ -1,0 +1,11 @@
+{
+  "key": "57280fb3f01525adcc5c5c516b81b4a39d4995e8331618207c267af0debe6b60",
+  "restated": "For any call to column kind, the rule's scenarios must pass.",
+  "rule": "column-kind",
+  "text": "A field type's column kind is integer for money, int and bool, and text for text and for a machine",
+  "tree": {
+    "assumes": [],
+    "operation": "columnKind",
+    "rule": "column-kind"
+  }
+}

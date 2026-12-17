@@ -1,0 +1,8 @@
+{
+  "body": "return pascalCase(operation) + \"Output\";",
+  "key": "59e19de8185cc64c3452c81203ef0aa2f089f80cdeced5e9dac125349dd2ceda",
+  "operation": "outputType",
+  "rules": [
+    "output-type"
+  ]
+}

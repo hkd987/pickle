@@ -1,0 +1,8 @@
+{
+  "body": "return snakeCase(machine).toUpperCase() + \"_VALUES\";",
+  "key": "5a55a6112fe5ccf34b93e9104219f9bfc251ddef1a3b9aa884b91556381b46a7",
+  "operation": "valuesConst",
+  "rules": [
+    "values-constant"
+  ]
+}

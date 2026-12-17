@@ -1,0 +1,11 @@
+{
+  "key": "88c7a356c623ee65ce76bfd89478b6d95185a7d9d73ec8e323e20ee527893efc",
+  "restated": "For any call to initial value, the rule's scenarios must pass.",
+  "rule": "initial-value",
+  "text": "A field type's initial value is, for a machine, the initial state of the first of the shape's machines with the machine's name, between single quotes, or two single quotes when no machine has that name; two single quotes for text; and 0 for money, int and bool",
+  "tree": {
+    "assumes": [],
+    "operation": "initialValue",
+    "rule": "initial-value"
+  }
+}

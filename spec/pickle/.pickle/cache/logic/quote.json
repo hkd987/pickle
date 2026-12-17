@@ -1,0 +1,8 @@
+{
+  "body": "let out = \"'\";\nfor (const ch of text) {\n  if (ch === \"\\\\\") {\n    out += \"\\\\\\\\\";\n  } else if (ch === \"'\") {\n    out += \"\\\\'\";\n  } else if (ch === \"\\n\") {\n    out += \"\\\\n\";\n  } else {\n    out += ch;\n  }\n}\nreturn out + \"'\";",
+  "key": "8b0cf80750df70eee32cad106148f0bc01fb76c0b056ee689e4b03cb79f695b5",
+  "operation": "quote",
+  "rules": [
+    "quote"
+  ]
+}

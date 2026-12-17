@@ -1,0 +1,8 @@
+{
+  "body": "return pascalCase(operation) + \"Input\";",
+  "key": "458065fde353eb55a02c0a810ae14ecb98b665aae5e2982784cac43d5f804c9b",
+  "operation": "inputType",
+  "rules": [
+    "input-type"
+  ]
+}

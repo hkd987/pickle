@@ -1,0 +1,11 @@
+{
+  "key": "bbfb51663c7c66f03b48124e59a8dd7e0e0a83f3bf9aa0ead8de85501dc769a3",
+  "restated": "For any call to callables named, the rule's scenarios must pass.",
+  "rule": "callables-named",
+  "text": "The callables of a shape with a name are the shape's callables whose name is exactly that name, in the order of the shape's callables",
+  "tree": {
+    "assumes": [],
+    "operation": "callablesNamed",
+    "rule": "callables-named"
+  }
+}

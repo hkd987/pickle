@@ -1,8 +1,6 @@
 import type { AppKind, Callable, Feature, Fn, Pattern, RuleTree, Shape, SpecRule, ValueType } from './self/index.ts';
-import { functionSignature, functionView, outputFields, restate, signatureFields, signatureTypes, tsType, typeImports, usesTypesModule } from './self/index.ts';
-import { callables } from './shape.ts';
+import { callables, functionSignature, functionView, inputType, outputFields, outputType, restate, signatureFields, signatureTypes, tsType, typeImports, usesTypesModule } from './self/index.ts';
 import { typesText } from './templates/code.ts';
-import { inputType, outputType } from './templates/common.ts';
 
 /** One request to the model: fixed instructions and the task. */
 export interface Prompt {
@@ -165,7 +163,7 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
     isFunction ? '   Examples, run by calling the function directly:' : '   Examples, run end to end through the service:',
     ...scenarioLines(rule, '     '),
   ]);
-  const signature = isFunction ? functionSignature(o) : `${o.name}(input: ${inputType(o)}): ${outputType(o)}`;
+  const signature = isFunction ? functionSignature(o) : `${o.name}(input: ${inputType(o.name)}): ${outputType(o.name)}`;
   const withModule = isFunction && usesTypesModule(o);
   const used = isFunction ? typeImports(signatureTypes(task.shape, o)) : [];
   const typesSection = !isFunction
