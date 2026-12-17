@@ -79,7 +79,8 @@ describe('output type checks in runCheck', () => {
     ['an extra field', receipt, { total: 1, status: 'open', note: '', paid: true, debug: 'x' }, 'output has unexpected fields: debug'],
     ['a missing field', receipt, { total: 1, status: 'open', note: '' }, 'output.paid must be true or false, got null'],
     ['a scalar where an object belongs', receipt, 5, 'output must be an object, got 5'],
-    ['a conforming scalar of a non-object spec', { kind: 'int' }, 5, 'output must be an object'],
+    ['a list item of the wrong type', { kind: 'list', of: { kind: 'text' } }, ['a', 1], 'output[1] must be text, got 1'],
+    ['an object where a list belongs', { kind: 'list', of: { kind: 'text' } }, { a: 1 }, 'output must be a list, got {"a":1}'],
   ];
   for (const [name, output, returned, message] of outputs) {
     test(`fails for ${name}`, () => {
@@ -89,6 +90,12 @@ describe('output type checks in runCheck', () => {
       expect(verdict.counterexample).toBeDefined();
     });
   }
+
+  test('passes for a conforming scalar or list: a function returns plain values', () => {
+    expect(runCheck(ruleCheck({ input: anyInput, output: { kind: 'int' }, property: total, call: () => 5, runs: 10 })).status).toBe('passed');
+    const words: ValueSpec = { kind: 'list', of: { kind: 'text' } };
+    expect(runCheck(ruleCheck({ input: anyInput, output: words, property: total, call: () => ['apply', 'coupon'], runs: 10 })).status).toBe('passed');
+  });
 
   test('passes for a conforming output', () => {
     const verdict = runCheck(ruleCheck({ input: anyInput, output: receipt, property: total, call: () => ({ total: 1, status: 'open', note: 'ok', paid: false }), runs: 10 }));

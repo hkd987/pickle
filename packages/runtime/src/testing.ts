@@ -11,6 +11,7 @@ export type ValueSpec =
   | { readonly kind: 'text' }
   | { readonly kind: 'bool' }
   | { readonly kind: 'enum'; readonly values: readonly string[] }
+  | { readonly kind: 'list'; readonly of: ValueSpec }
   | { readonly kind: 'object'; readonly fields: Readonly<Record<string, ValueSpec>> };
 
 /** A path into `{ input, output }`: `['output', 'total']`. */
@@ -23,6 +24,8 @@ export type PropertySpec =
   | { readonly kind: 'bounds'; readonly on: PathRef; readonly min?: BoundRef; readonly max?: BoundRef }
   | { readonly kind: 'monotonic'; readonly in: PathRef; readonly on: PathRef; readonly direction: 'increasing' | 'decreasing' }
   | { readonly kind: 'idempotent'; readonly entity: string; readonly changes: readonly string[] }
+  /** A function's result, passed back in as `param`, gives the same result. */
+  | { readonly kind: 'idempotent-function'; readonly param: string }
   | { readonly kind: 'conservation'; readonly from: readonly PathRef[]; readonly to: readonly PathRef[] }
   | { readonly kind: 'total' };
 
@@ -42,6 +45,17 @@ export interface RuleCheck<I, O> {
   call(input: I): O;
 }
 
+/** One function of a library, as scenarios call it: its arguments in order, and their types. */
+export interface FunctionCall<I = never, O = unknown> {
+  readonly name: string;
+  /** Parameter names, in order: the arguments of `World.call` are matched to them by position. */
+  readonly params: readonly string[];
+  /** The arguments as one object, by parameter name. */
+  readonly input: ValueSpec;
+  readonly output: ValueSpec;
+  call(input: I): O;
+}
+
 export interface HttpReply {
   readonly status: number;
   readonly body: JsonValue;
@@ -58,7 +72,7 @@ export interface StepArgs {
   readonly table: readonly (readonly string[])[] | undefined;
 }
 
-/** What step definitions use to drive the service through its public surface, and nothing else. */
+/** What step definitions use to drive the service or library through its public surface, and nothing else. */
 export interface World {
   /** Calls the service as a signed-in user. */
   request(method: 'GET' | 'POST', path: string, body?: JsonValue): Promise<HttpReply>;
@@ -74,6 +88,11 @@ export interface World {
   text(value: JsonValue, path: string): string;
   /** Converts an amount of dollars as written in a step (12.5) to cents (1250). */
   cents(dollars: number): number;
+  /**
+   * Calls one of a library's functions with its arguments in order, and returns its result. A call
+   * with the wrong arguments is a broken test; a function that throws or returns the wrong type fails.
+   */
+  call(fn: string, args: readonly JsonValue[]): JsonValue;
   expectEqual(actual: JsonValue, expected: JsonValue, what: string): void;
   expectStatus(reply: HttpReply, status: number): void;
 }

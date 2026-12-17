@@ -1,18 +1,20 @@
+import type { AppKind } from '../config.ts';
 import type { Json } from '../json.ts';
 import { canonicalJson, prettyJson } from '../json.ts';
-import type { Feature, Operation, RuleTree, Shape, SpecRule } from '../model.ts';
-import { architectureFile, leadlineFeature, mainFile, schemaFile, tsconfigFile } from './app.ts';
-import { checkFile } from './checks.ts';
-import { codecFile, logicFile, typesFile } from './code.ts';
-import { PATHS } from './common.ts';
-import { contractJson, contractMarkdown } from './contract.ts';
+import type { Callable, Feature, RuleTree, Shape, SpecRule } from '../model.ts';
+import { callables, findCallable } from '../shape.ts';
+import { architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
+import { callsFile, checkFile, functionCheckFile } from './checks.ts';
+import { codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
+import { needsTypes, PATHS } from './common.ts';
+import { contractJson, contractMarkdown, libraryContractJson, libraryContractMarkdown } from './contract.ts';
 import { routeFiles } from './routes.ts';
 
-export { APP_COMPILER_OPTIONS, architectureFile, leadlineFeature, mainFile, schemaFile, tsconfigFile } from './app.ts';
-export { checkFile, INT_RANGE, MONEY_RANGE } from './checks.ts';
-export { BODY_END, BODY_START, bodyOf, codecFile, logicFile, typesFile } from './code.ts';
-export { featureSlug, PATHS } from './common.ts';
-export { contractJson, contractMarkdown, contractRoutes } from './contract.ts';
+export { APP_COMPILER_OPTIONS, architectureFile, leadlineFeature, libraryArchitectureFile, mainFile, schemaFile, tsconfigFile } from './app.ts';
+export { callsFile, checkFile, functionCheckFile, INT_RANGE, MONEY_RANGE } from './checks.ts';
+export { BODY_END, BODY_START, bodyOf, codecFile, functionFile, indexFile, logicFile, typesFile } from './code.ts';
+export { featureSlug, functionSignature, PATHS } from './common.ts';
+export { contractJson, contractMarkdown, contractRoutes, libraryContractJson, libraryContractMarkdown } from './contract.ts';
 export type { ContractRoute } from './contract.ts';
 export { routeFiles } from './routes.ts';
 
@@ -27,12 +29,13 @@ export interface GeneratedFile {
 
 export interface AppInput {
   readonly name: string;
+  readonly kind: AppKind;
   readonly version: string;
   readonly shape: Shape;
   readonly features: readonly Feature[];
   /** Rule trees by rule id. */
   readonly trees: ReadonlyMap<string, RuleTree>;
-  /** Function bodies by operation name. */
+  /** Function bodies by operation or function name. */
   readonly bodies: ReadonlyMap<string, string>;
   /** Step definition modules by feature file. */
   readonly steps: ReadonlyMap<string, string>;
@@ -51,13 +54,18 @@ export function seedOf(rule: string): number {
   return hash >>> 0;
 }
 
-/** The rules whose trees name an operation, in feature-file order. */
-export function rulesOf(operation: Operation, features: readonly Feature[], trees: ReadonlyMap<string, RuleTree>): readonly SpecRule[] {
+/** The rules whose trees name an operation or function, in feature-file order. */
+export function rulesOf(operation: Callable, features: readonly Feature[], trees: ReadonlyMap<string, RuleTree>): readonly SpecRule[] {
   return features.flatMap((f) => f.rules).filter((r) => trees.get(r.id)?.operation === operation.name);
 }
 
-/** The placeholder body of an operation the model has not written yet. It never passes the gates. */
+/** The placeholder body of a callable the model has not written yet. It never passes the gates. */
 export const MISSING_BODY = "throw new Error('not generated yet');";
+
+/** The public surface in words, which the test generator reads: routes for a service, functions for a library. */
+export function contractText(kind: AppKind, name: string, shape: Shape): string {
+  return kind === 'library' ? libraryContractMarkdown(name, shape) : contractMarkdown(name, shape);
+}
 
 /** Every file of the generated app except the copied runtime and profile, in a stable order. */
 export function generateApp(input: AppInput): readonly GeneratedFile[] {
@@ -66,29 +74,43 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
   const add = (path: string, content: string, origin: Origin = 'template'): void => {
     files.push({ path, content, origin });
   };
-  const treesByOperation = new Map<string, RuleTree[]>();
-  for (const tree of trees.values()) {
-    treesByOperation.set(tree.operation, [...(treesByOperation.get(tree.operation) ?? []), tree]);
+  const library = input.kind === 'library';
+  if (!library || needsTypes(shape)) {
+    add(PATHS.types, typesFile(shape));
   }
-  add(PATHS.types, typesFile(shape));
-  for (const o of shape.operations) {
-    add(PATHS.logic(o.name), logicFile(o, rulesOf(o, features, trees), input.bodies.get(o.name) ?? MISSING_BODY), input.bodies.has(o.name) ? 'model' : 'template');
+  for (const c of callables(shape)) {
+    const rules = rulesOf(c, features, trees);
+    const body = input.bodies.get(c.name) ?? MISSING_BODY;
+    add(PATHS.logic(c.name), c.kind === 'function' ? functionFile(c, rules, body) : logicFile(c, rules, body), input.bodies.has(c.name) ? 'model' : 'template');
   }
-  add(PATHS.codec, codecFile(shape, treesByOperation));
-  for (const [path, content] of routeFiles(shape)) {
-    add(path, content);
+  if (library) {
+    add(PATHS.index, indexFile(shape, needsTypes(shape)));
+  } else {
+    const treesByOperation = new Map<string, RuleTree[]>();
+    for (const tree of trees.values()) {
+      treesByOperation.set(tree.operation, [...(treesByOperation.get(tree.operation) ?? []), tree]);
+    }
+    add(PATHS.codec, codecFile(shape, treesByOperation));
+    for (const [path, content] of routeFiles(shape)) {
+      add(path, content);
+    }
+    add(PATHS.schema, schemaFile(shape));
+    add(PATHS.main, mainFile(input.name, input.version));
   }
-  add(PATHS.schema, schemaFile(shape));
-  add(PATHS.main, mainFile(input.name, input.version));
+  if (shape.functions.length > 0) {
+    add(PATHS.calls, callsFile(shape));
+  }
   const operationOfRule = new Map<string, string>();
   for (const rule of features.flatMap((f) => f.rules)) {
     const tree = trees.get(rule.id);
-    const operation = tree === undefined ? undefined : shape.operations.find((o) => o.name === tree.operation);
-    if (tree === undefined || operation === undefined) {
+    const callable = tree === undefined ? undefined : findCallable(shape, tree.operation);
+    if (tree === undefined || callable === undefined) {
       continue;
     }
-    operationOfRule.set(rule.id, operation.name);
-    add(PATHS.check(rule.id), checkFile(rule, tree, shape, operation, { seed: seedOf(rule.id), runs: input.propertyRuns }, input.examples.get(rule.id) ?? []));
+    operationOfRule.set(rule.id, callable.name);
+    const settings = { seed: seedOf(rule.id), runs: input.propertyRuns };
+    const examples = input.examples.get(rule.id) ?? [];
+    add(PATHS.check(rule.id), callable.kind === 'function' ? functionCheckFile(rule, tree, shape, callable, settings, examples) : checkFile(rule, tree, shape, callable, settings, examples));
   }
   for (const feature of features) {
     add(PATHS.feature(feature.file), leadlineFeature(feature, operationOfRule));
@@ -97,10 +119,10 @@ export function generateApp(input: AppInput): readonly GeneratedFile[] {
       add(PATHS.steps(feature.file), steps, 'model');
     }
   }
-  add(PATHS.contractJson, prettyJson(contractJson(input.name, shape)));
-  add(PATHS.contractMd, contractMarkdown(input.name, shape));
+  add(PATHS.contractJson, prettyJson(library ? libraryContractJson(input.name, shape) : contractJson(input.name, shape)));
+  add(PATHS.contractMd, contractText(input.kind, input.name, shape));
   add(PATHS.tsconfig, tsconfigFile());
-  add(PATHS.architecture, architectureFile());
+  add(PATHS.architecture, library ? libraryArchitectureFile() : architectureFile());
   return [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 

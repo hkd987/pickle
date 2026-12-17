@@ -77,7 +77,7 @@ afterAll(() => temp.cleanup());
 
 describe('bunTestRunner.scenarios', () => {
   test('runs each scenario against a fresh service and reports every verdict', async () => {
-    const results = valueOf(await runner.scenarios(appDir, [{ feature: 'features/ping.feature', steps: 'test/steps/ping.steps.ts' }]));
+    const results = valueOf(await runner.scenarios(appDir, [{ feature: 'features/ping.feature', steps: 'test/steps/ping.steps.ts' }], 'service'));
     expect(results.map((r) => [r.scenario, r.line, r.status])).toEqual([
       ['The service answers', 3, 'passed'],
       ['The service answers with the wrong status', 7, 'failed'],
@@ -93,7 +93,7 @@ describe('bunTestRunner.scenarios', () => {
       await runner.scenarios(appDir, [
         { feature: 'features/ping.feature', steps: 'test/steps/ping.steps.ts' },
         { feature: 'features/broken.feature', steps: 'test/steps/broken.steps.ts' },
-      ]),
+      ], 'service'),
     );
     expect(results[0]).toEqual({
       feature: 'features/broken.feature',
@@ -106,7 +106,7 @@ describe('bunTestRunner.scenarios', () => {
   }, 30_000);
 
   test('reports a step module that cannot be imported', async () => {
-    const [result, ...rest] = valueOf(await runner.scenarios(appDir, [{ feature: 'features/broken.feature', steps: 'test/steps/missing.steps.ts' }]));
+    const [result, ...rest] = valueOf(await runner.scenarios(appDir, [{ feature: 'features/broken.feature', steps: 'test/steps/missing.steps.ts' }], 'service'));
     expect(rest).toEqual([]);
     expect(result?.scenario).toBe('(step definitions)');
     expect(result?.status).toBe('errored');
@@ -114,21 +114,73 @@ describe('bunTestRunner.scenarios', () => {
   }, 30_000);
 
   test('an empty feature list gives no verdicts', async () => {
-    expect(valueOf(await runner.scenarios(appDir, []))).toEqual([]);
+    expect(valueOf(await runner.scenarios(appDir, [], 'service'))).toEqual([]);
   }, 30_000);
 
   test('returns an error, not a throw, for an app folder that is not an app', async () => {
     const empty = join(await temp.make(), 'app');
     await mkdir(empty, { recursive: true });
-    const error = errorOf(await runner.scenarios(empty, [{ feature: 'features/ping.feature', steps: 'test/steps/ping.steps.ts' }]));
+    const error = errorOf(await runner.scenarios(empty, [{ feature: 'features/ping.feature', steps: 'test/steps/ping.steps.ts' }], 'service'));
     expect(error).toStartWith('The scenarios run stopped before reporting (exit 1): ');
     expect(error).toContain('lib/profile/index.ts');
   }, 30_000);
 
   // A missing feature used to stop the whole run; now it is one errored entry and the rest still run.
   test('a missing feature file is one errored entry', async () => {
-    const verdicts = valueOf(await runner.scenarios(appDir, [{ feature: 'features/gone.feature', steps: 'test/steps/ping.steps.ts' }]));
+    const verdicts = valueOf(await runner.scenarios(appDir, [{ feature: 'features/gone.feature', steps: 'test/steps/ping.steps.ts' }], 'service'));
     expect(verdicts.map((v) => [v.feature, v.scenario, v.status])).toEqual([['features/gone.feature', '(feature file)', 'errored']]);
     expect(verdicts[0]?.message).toContain('gone.feature');
+  }, 30_000);
+});
+
+/** A hand-written stand-in for a generated library: the calls table and steps that use World.call. */
+const STUB_LIBRARY: Readonly<Record<string, string>> = {
+  'test/calls.ts': [
+    'export const calls = [',
+    '  {',
+    "    name: 'shout',",
+    "    params: ['word'],",
+    "    input: { kind: 'object', fields: { word: { kind: 'text' } } },",
+    "    output: { kind: 'text' },",
+    "    call: (input: { word: string }) => (input.word === 'boom' ? 1 : input.word.toUpperCase() + '!'),",
+    '  },',
+    '];',
+  ].join('\n'),
+  'features/shout.feature': [
+    'Feature: Shout',
+    '',
+    '  Scenario Outline: Shouting a word',
+    '    When I shout "<word>"',
+    '    Then I hear "<heard>"',
+    '',
+    '    Examples:',
+    '      | word | heard |',
+    '      | hi   | HI!   |',
+    '      | boom | BOOM! |',
+    '',
+    '  Scenario: No routes',
+    '    When I ask the library over the wire',
+    '',
+  ].join('\n'),
+  'test/steps/shout.steps.ts': [
+    "import type { StepDefinition } from '@pickle/runtime';",
+    'export const steps: readonly StepDefinition[] = [',
+    "  { keyword: 'When', expression: 'I shout {string}', run: async (world, args) => { world.remember('heard', world.call('shout', [args.text(0)])); } },",
+    "  { keyword: 'Then', expression: 'I hear {string}', run: async (world, args) => { world.expectEqual(world.recall('heard'), args.text(0), 'what I heard'); } },",
+    "  { keyword: 'When', expression: 'I ask the library over the wire', run: async (world) => { world.expectStatus(await world.request('GET', '/'), 404); } },",
+    '];',
+  ].join('\n'),
+};
+
+describe('bunTestRunner.scenarios for a library', () => {
+  test('steps call functions through the calls table, and there are no routes', async () => {
+    const libDir = join(await temp.make(), 'app');
+    await writeApp(libDir, STUB_LIBRARY);
+    const verdicts = valueOf(await runner.scenarios(libDir, [{ feature: 'features/shout.feature', steps: 'test/steps/shout.steps.ts' }], 'library'));
+    expect(verdicts.map((v) => [v.scenario, v.example ?? null, v.status, v.message ?? null])).toEqual([
+      ['Shouting a word', 9, 'passed', null],
+      ['Shouting a word', 10, 'failed', 'shout returned a value of the wrong type: the result must be text, got 1'],
+      ['No routes', null, 'passed', null],
+    ]);
   }, 30_000);
 });

@@ -1,5 +1,5 @@
 import type { Config, Feature, ParsedFeature, Problem, Shape, SpecRule } from '@pickle/core';
-import { CONFIG_FILE, decodeConfig, readShape, readSpec } from '@pickle/core';
+import { CONFIG_FILE, decodeConfig, kindProblems, readShape, readSpec } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 
 /** Joins path parts with `/`, without doubling separators. */
@@ -76,7 +76,8 @@ export async function loadProject(root: string, ports: CompilerPorts): Promise<L
       problems.push(fail('bad-shape', `${config.value.shape} is not valid YAML: ${yaml.error}`, config.value.shape));
     } else {
       const reading = readShape(yaml.value);
-      problems.push(...reading.problems.map((p) => ({ ...p, location: p.location ?? { file: config.value.shape, line: 1 } })));
+      const kind = reading.shape === undefined ? [] : kindProblems(reading.shape, config.value.kind);
+      problems.push(...[...reading.problems, ...kind].map((p) => ({ ...p, location: p.location ?? { file: config.value.shape, line: 1 } })));
       shape = reading.shape;
     }
   }

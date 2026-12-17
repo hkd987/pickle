@@ -21,9 +21,15 @@ const STEPS_FORBIDDEN = [
 
 const SUPPRESSION = /@ts-(?:ignore|expect-error|nocheck)|eslint-disable/u;
 
+/** A sibling logic module: generated functions import the functions they use from `./<name>.ts`. */
+const SIBLING = /^\.\/[a-z0-9]+(?:-[a-z0-9]+)*\.ts$/u;
+
 interface LintRules {
   readonly forbidden: ReadonlySet<string>;
+  /** The one module that may be imported, types only. */
   readonly importFrom: string;
+  /** Whether value imports from sibling modules are allowed (functions using other functions). */
+  readonly allowSiblings: boolean;
   readonly allowThrow: boolean;
   readonly allowAsync: boolean;
   readonly allowClasses: boolean;
@@ -98,8 +104,10 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
     const property = accessedName(node);
     if (ts.isImportDeclaration(node)) {
       const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
-      if (from !== rules.importFrom || node.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
-        report(node, `Only \`import type\` from '${rules.importFrom}' is allowed here; found an import from '${from}'.`);
+      const typeOnly = from === rules.importFrom && node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword;
+      const sibling = rules.allowSiblings && SIBLING.test(from) && node.importClause !== undefined;
+      if (!typeOnly && !sibling) {
+        report(node, `Only \`import type\` from '${rules.importFrom}'${rules.allowSiblings ? ' and imports of sibling functions' : ''} ${rules.allowSiblings ? 'are' : 'is'} allowed here; found an import from '${from}'.`);
       }
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
       const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
@@ -163,10 +171,10 @@ export function typescriptChecker(options: { readonly typeRoots: readonly string
       );
     },
     lintLogic(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowThrow: false, allowAsync: false, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowThrow: false, allowAsync: false, allowClasses: false });
     },
     lintSteps(file, source) {
-      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowThrow: true, allowAsync: true, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowThrow: true, allowAsync: true, allowClasses: false });
     },
   };
 }

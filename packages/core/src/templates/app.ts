@@ -119,3 +119,18 @@ export function leadlineFeature(feature: Feature, operationOfRule: ReadonlyMap<s
     return operation === undefined ? line : `${line.trimEnd()} @proves:${operation}`;
   }).join('\n');
 }
+
+/** A library's module boundaries: functions see only types and each other; the index exports them. */
+export function libraryArchitectureFile(): string {
+  return prettyJson({
+    version: 1,
+    modules: [
+      { name: 'types', path: 'src/types', dependsOn: [], reason: 'Types from the shape file.' },
+      { name: 'logic', path: 'src/logic', public: ['*.ts'], dependsOn: ['types'], reason: 'Functions: pure, each in its own module, calling only the functions the shape file lets it use.' },
+      { name: 'library', path: 'src', public: ['index.ts'], dependsOn: ['logic', 'types'], reason: "The library's public module." },
+      { name: 'runtime', path: 'lib/runtime', dependsOn: [], reason: "Pickle's runtime library, copied into the build for the tests' types." },
+      { name: 'tests', path: 'test', dependsOn: ['types', 'logic', 'runtime'], reason: 'Generated checks and steps.' },
+    ],
+    vendors: [],
+  });
+}

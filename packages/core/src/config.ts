@@ -23,10 +23,18 @@ export interface BuildSettings {
   readonly targets: readonly string[];
 }
 
+/**
+ * What a project builds: a service (entities and operations behind HTTP routes, over a profile) or
+ * a library (functions, exported from one module, with no profile and no I/O).
+ */
+export const APP_KINDS = ['service', 'library'] as const;
+export type AppKind = (typeof APP_KINDS)[number];
+
 export interface Config {
   readonly schemaVersion: 1;
   /** The service's name: the binary's name and the manifest's subject. */
   readonly name: string;
+  readonly kind: AppKind;
   readonly features: readonly string[];
   readonly shape: string;
   readonly profile: ProfileSource;
@@ -135,7 +143,7 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
   if (!isObject(value)) {
     return err(['pickle.json must be a JSON object']);
   }
-  const errors: string[] = [...unknownKeys(value, ['$schema', 'schemaVersion', 'name', 'features', 'shape', 'profile', 'settings', 'build'], '')];
+  const errors: string[] = [...unknownKeys(value, ['$schema', 'schemaVersion', 'name', 'kind', 'features', 'shape', 'profile', 'settings', 'build'], '')];
   if (value['schemaVersion'] !== CONFIG_SCHEMA_VERSION) {
     errors.push(`schemaVersion: must be ${CONFIG_SCHEMA_VERSION}`);
   }
@@ -150,6 +158,13 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
   const shape = value['shape'] ?? 'shape.yaml';
   if (typeof shape !== 'string' || shape.length === 0) {
     errors.push('shape: must be the path of the shape file');
+  }
+  const kindValue = value['kind'] ?? 'service';
+  const kind = APP_KINDS.find((k) => k === kindValue);
+  if (kind === undefined) {
+    errors.push(`kind: must be one of ${APP_KINDS.join(', ')}`);
+  } else if (kind === 'library' && value['profile'] !== undefined) {
+    errors.push('profile: a library has no profile, because it does no I/O; leave "profile" out');
   }
   const settingsValue = value['settings'] ?? {};
   const settingEntries: (readonly [string, string])[] = [];
@@ -167,8 +182,8 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
   const settings: Readonly<Record<string, string>> = Object.fromEntries(settingEntries);
   const profile = readProfile(value['profile'], errors);
   const build = readBuild(value['build'], errors);
-  if (errors.length > 0 || typeof name !== 'string' || !isStringArray(features) || typeof shape !== 'string') {
+  if (errors.length > 0 || typeof name !== 'string' || kind === undefined || !isStringArray(features) || typeof shape !== 'string') {
     return err(errors);
   }
-  return ok({ schemaVersion: CONFIG_SCHEMA_VERSION, name, features, shape, profile, settings, build });
+  return ok({ schemaVersion: CONFIG_SCHEMA_VERSION, name, kind, features, shape, profile, settings, build });
 }

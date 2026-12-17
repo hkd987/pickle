@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { JsonValue } from '@pickle/runtime';
+import type { FunctionCall, JsonValue } from '@pickle/runtime';
+import { isFields } from '@pickle/runtime';
 import type { ServiceUnderTest } from '../src/world.ts';
 import { AssertionFailure, createWorld } from '../src/world.ts';
 import { rejection, thrown } from './helpers.ts';
@@ -178,5 +179,62 @@ describe('expectations', () => {
     expect(failure).toBeInstanceOf(Error);
     expect(failure.name).toBe('AssertionFailure');
     expect(failure.message).toBe('nope');
+  });
+});
+
+/** The message of what a call threw, failing the test when it threw something other than an Error. */
+function messageOf(error: unknown): string {
+  if (!(error instanceof Error)) {
+    throw new Error(`expected an Error, got ${String(error)}`);
+  }
+  return error.message;
+}
+
+describe('calling a library function', () => {
+  const words: FunctionCall<JsonValue, JsonValue> = {
+    name: 'words',
+    params: ['name'],
+    input: { kind: 'object', fields: { name: { kind: 'text' } } },
+    output: { kind: 'list', of: { kind: 'text' } },
+    call: (input) => {
+      const name = isFields(input) ? input['name'] : undefined;
+      const text = typeof name === 'string' ? name : '';
+      if (text === 'boom') {
+        throw new Error('exploded');
+      }
+      return text === 'bad' ? [1] : text.split(' ');
+    },
+  };
+  const library: ServiceUnderTest = {
+    handle: () => Promise.resolve(new Response(null, { status: 404 })),
+    close: () => Promise.resolve(),
+    calls: [words],
+  };
+  const world = createWorld(library, 'token');
+
+  test('returns the result for arguments in order', () => {
+    expect(world.call('words', ['apply coupon'])).toEqual(['apply', 'coupon']);
+  });
+
+  test('a call the step got wrong is an error, not a failure of the code', () => {
+    for (const [fn, args, message] of [
+      ['nope', ['x'], 'There is no function named "nope"; the functions are words.'],
+      ['words', [], 'words takes 1 argument(s) (name); the step passed 0.'],
+      ['words', [3], 'words was called with the wrong arguments: the arguments.name must be text, got 3'],
+    ] as const) {
+      const error = thrown(() => world.call(fn, args));
+      expect(error).not.toBeInstanceOf(AssertionFailure);
+      expect(messageOf(error)).toBe(message);
+    }
+    expect(messageOf(thrown(() => createWorld({ ...library, calls: [] }, 't').call('words', ['a'])))).toBe('There are no functions to call here, so none named "words".');
+  });
+
+  test('a function that throws or returns the wrong type fails the scenario', () => {
+    const threw = thrown(() => world.call('words', ['boom']));
+    expect(threw).toBeInstanceOf(AssertionFailure);
+    expect(messageOf(threw)).toBe('words threw: exploded');
+    const wrong = thrown(() => world.call('words', ['bad']));
+    expect(wrong).toBeInstanceOf(AssertionFailure);
+    expect(messageOf(wrong)).toBe('words returned a value of the wrong type: the result[0] must be text, got 1');
   });
 });

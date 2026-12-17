@@ -51,7 +51,7 @@ export async function runGates(session: Session, files: readonly GeneratedFile[]
     harness.push(`Property checks: ${properties.error}`);
   }
   const withSteps = steps.filter((s) => s.source !== undefined).map((s) => ({ feature: PATHS.feature(s.feature.file), steps: PATHS.steps(s.feature.file) }));
-  const scenarios = withSteps.length === 0 ? { ok: true as const, value: [] } : await tests.scenarios(app, withSteps);
+  const scenarios = withSteps.length === 0 ? { ok: true as const, value: [] } : await tests.scenarios(app, withSteps, session.project.config.kind);
   if (!scenarios.ok) {
     harness.push(`Scenarios: ${scenarios.error}`);
   }
@@ -73,7 +73,7 @@ function push(map: Map<string, string[]>, key: string, message: string): void {
 
 /**
  * Decides which unit each failure belongs to. Type and lint findings belong to the file they are in;
- * a property failure belongs to the operation's logic; a scenario that cannot run belongs to its
+ * a property failure belongs to the operation's or function's logic; a scenario that cannot run belongs to its
  * steps. A scenario that runs and fails could be either: the logic is repaired first, and on the
  * next failure of the same scenario the steps are (`blame` counts failures per scenario).
  */
@@ -89,7 +89,7 @@ export function attribute(
   const stepsFailures = new Map<string, string[]>();
   const internal: string[] = [...run.harness];
   const counterexamples = new Map<string, Json>();
-  const logicByFile = new Map(logic.map((u) => [PATHS.logic(u.operation.name), u.operation.name]));
+  const logicByFile = new Map(logic.map((u) => [PATHS.logic(u.callable.name), u.callable.name]));
   const stepsByFile = new Map(steps.map((u) => [PATHS.steps(u.feature.file), u.feature.file]));
   for (const d of run.diagnostics) {
     const operation = logicByFile.get(d.file);

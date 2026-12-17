@@ -1,4 +1,4 @@
-import type { Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, RuleIdentity, ScenarioResult } from '@pickle/core';
+import type { AppKind, Diagnostic, Hasher, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, RuleIdentity, ScenarioResult } from '@pickle/core';
 
 export type { Hasher, RuleIdentity } from '@pickle/core';
 
@@ -60,7 +60,8 @@ export interface CodeChecker {
 /** Runs generated checks in a separate process, so generated code can never touch the compiler. */
 export interface TestRunner {
   properties(appDir: string, checks: readonly string[]): Promise<Result<readonly PropertyResult[], string>>;
-  scenarios(appDir: string, features: readonly { readonly feature: string; readonly steps: string }[]): Promise<Result<readonly ScenarioResult[], string>>;
+  /** Runs scenarios against a fresh app each: a service over HTTP, or a library through its functions. */
+  scenarios(appDir: string, features: readonly { readonly feature: string; readonly steps: string }[], kind: AppKind): Promise<Result<readonly ScenarioResult[], string>>;
 }
 
 /** The hand-written library copied into every build. */

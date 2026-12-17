@@ -11,7 +11,7 @@ const steps = (...lines: string[]): readonly Diagnostic[] => checker.lintSteps(S
 const found = (diagnostics: readonly Diagnostic[]): readonly (readonly [number, string])[] => diagnostics.map((d) => [d.line, d.message] as const);
 
 const IMPORT_TYPES = "import type { TotalInput, TotalOutput } from '../types/index.ts';";
-const only = (from: string): string => `Only \`import type\` from '../types/index.ts' is allowed here; found an import from '${from}'.`;
+const only = (from: string): string => `Only \`import type\` from '../types/index.ts' and imports of sibling functions are allowed here; found an import from '${from}'.`;
 const outside = (name: string): string => `Uses ${name}, which is outside what this code may touch.`;
 
 describe('lintLogic', () => {
@@ -40,20 +40,29 @@ describe('lintLogic', () => {
     expect(first).toEqual({ file: FILE, line: 1, message: outside('Date') });
   });
 
-  test('allows only type imports from the types module', () => {
+  test('allows only type imports from the types module, and the functions of sibling modules', () => {
     const diagnostics = logic(
       "import { TotalInput } from '../types/index.ts';",
       "import { readFileSync } from 'node:fs';",
       "import type { Other } from './other.ts';",
       "import '../types/index.ts';",
       "import { type TotalOutput } from '../types/index.ts';",
+      "import { words } from './words.ts';",
+      "import { kebabCase } from './kebab-case.ts';",
+      "import './side-effect.ts';",
+      "import { up } from '../up.ts';",
+      "import { deep } from './a/deep.ts';",
+      "import { Shout } from './Shout.ts';",
     );
     expect(found(diagnostics)).toEqual([
       [1, only('../types/index.ts')],
       [2, only('node:fs')],
-      [3, only('./other.ts')],
       [4, only('../types/index.ts')],
       [5, only('../types/index.ts')],
+      [8, only('./side-effect.ts')],
+      [9, only('../up.ts')],
+      [10, only('./a/deep.ts')],
+      [11, only('./Shout.ts')],
     ]);
   });
 

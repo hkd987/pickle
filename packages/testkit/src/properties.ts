@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { JsonFields, JsonValue, PathRef, PropertySpec, RuleCheck, ValueSpec } from '@pickle/runtime';
-import { isFields } from '@pickle/runtime';
+import { isFields, isJsonList } from '@pickle/runtime';
 
 /** One property check's verdict, in the shape the compiler decodes. */
 export interface PropertyVerdict {
@@ -17,6 +17,23 @@ export interface PropertyVerdict {
 export function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+/** A value as JSON with object keys sorted, so equal values print the same. */
+export function canonical(value: JsonValue | undefined): string {
+  if (isJsonList(value)) {
+    return `[${value.map((v) => canonical(v)).join(',')}]`;
+  }
+  if (isFields(value)) {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+/** The most items a generated list has: enough to reach every branch, few enough to shrink fast. */
+const LIST_LENGTH = 8;
 
 /** Half the width of the range drawn from when a bound is missing. */
 const DEFAULT_SPAN = 1_000_000;
@@ -42,6 +59,8 @@ export function arbitrary(spec: ValueSpec): Arbitrary<JsonValue> {
       return fc.boolean();
     case 'enum':
       return fc.constantFrom(...spec.values);
+    case 'list':
+      return fc.array(arbitrary(spec.of), { maxLength: LIST_LENGTH });
     case 'object':
       return fc.record(Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => [name, arbitrary(field)])));
   }
@@ -59,6 +78,18 @@ export function nonconformance(spec: ValueSpec, value: JsonValue | undefined, at
       return typeof value === 'boolean' ? undefined : `${at} must be true or false, got ${JSON.stringify(value ?? null)}`;
     case 'enum':
       return typeof value === 'string' && spec.values.includes(value) ? undefined : `${at} must be one of ${spec.values.join(', ')}, got ${JSON.stringify(value ?? null)}`;
+    case 'list': {
+      if (!isJsonList(value)) {
+        return `${at} must be a list, got ${JSON.stringify(value ?? null)}`;
+      }
+      for (const [i, item] of value.entries()) {
+        const problem = nonconformance(spec.of, item, `${at}[${i}]`);
+        if (problem !== undefined) {
+          return problem;
+        }
+      }
+      return undefined;
+    }
     case 'object': {
       if (!isFields(value)) {
         return `${at} must be an object, got ${JSON.stringify(value ?? null)}`;
@@ -106,7 +137,7 @@ function withValue(root: JsonFields, path: PathRef, value: JsonValue): JsonField
 type Call = (input: JsonValue) => JsonValue;
 
 /** Calls the logic and checks the declared output type. Returns the output, or why it is wrong. */
-function callChecked(call: Call, outputSpec: ValueSpec, input: JsonValue): { readonly output: JsonFields } | { readonly problem: string } {
+function callChecked(call: Call, outputSpec: ValueSpec, input: JsonValue): { readonly output: JsonValue } | { readonly problem: string } {
   let output: JsonValue;
   try {
     output = call(input);
@@ -114,14 +145,15 @@ function callChecked(call: Call, outputSpec: ValueSpec, input: JsonValue): { rea
     return { problem: `the function threw: ${describeError(error)}` };
   }
   const problem = nonconformance(outputSpec, output, 'output');
-  if (problem !== undefined || !isFields(output)) {
-    return { problem: problem ?? 'output must be an object' };
-  }
-  return { output };
+  return problem === undefined ? { output } : { problem };
 }
 
 function inputFields(input: JsonValue): JsonFields {
   return isFields(input) ? input : {};
+}
+
+function fieldsOf(value: JsonValue): JsonFields {
+  return isFields(value) ? value : {};
 }
 
 /** Why the property fails for one generated case, or undefined when it holds. */
@@ -155,16 +187,27 @@ function violation(property: PropertySpec, outputSpec: ValueSpec, call: Call, sa
     case 'idempotent': {
       const entity = scope['input'];
       const before = isFields(entity) ? entity[property.entity] : undefined;
+      const firstOut = fieldsOf(first.output);
       const changed: JsonFields = {
         ...(isFields(before) ? before : {}),
-        ...Object.fromEntries(property.changes.map((field) => [field, first.output[field] ?? null])),
+        ...Object.fromEntries(property.changes.map((field) => [field, firstOut[field] ?? null])),
       };
       const second = callChecked(call, outputSpec, { ...inputFields(input), [property.entity]: changed });
       if ('problem' in second) {
         return `on the second call, ${second.problem}`;
       }
-      const differs = property.changes.find((f) => JSON.stringify(second.output[f]) !== JSON.stringify(first.output[f]));
-      return differs === undefined ? undefined : `a second call changed ${differs} again: ${JSON.stringify(first.output[differs])} then ${JSON.stringify(second.output[differs])}`;
+      const secondOut = fieldsOf(second.output);
+      const differs = property.changes.find((f) => canonical(secondOut[f]) !== canonical(firstOut[f]));
+      return differs === undefined ? undefined : `a second call changed ${differs} again: ${canonical(firstOut[differs])} then ${canonical(secondOut[differs])}`;
+    }
+    case 'idempotent-function': {
+      const second = callChecked(call, outputSpec, { ...inputFields(input), [property.param]: first.output });
+      if ('problem' in second) {
+        return `called again with ${property.param} = ${canonical(first.output)}, ${second.problem}`;
+      }
+      return canonical(second.output) === canonical(first.output)
+        ? undefined
+        : `called again with ${property.param} = ${canonical(first.output)}, it returned ${canonical(second.output)}`;
     }
     case 'monotonic': {
       if (!isFields(sample)) {

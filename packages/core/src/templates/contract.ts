@@ -1,4 +1,4 @@
-import type { Access, Field, FieldType, Shape } from '../model.ts';
+import type { Access, Field, Shape, ValueType } from '../model.ts';
 import type { JsonObject } from '../json.ts';
 import { collectionPath, kebabCase } from '../names.ts';
 import { outputFields } from '../ruletree.ts';
@@ -13,10 +13,13 @@ export interface ContractRoute {
   readonly reply: string;
 }
 
-function typeWords(type: FieldType, shape: Shape): string {
+function typeWords(type: ValueType, shape: Shape): string {
   if (type.kind === 'machine') {
     const m = shape.machines.find((x) => x.name === type.machine);
     return `one of ${(m?.states ?? []).join(' | ')}`;
+  }
+  if (type.kind === 'list') {
+    return `list of ${typeWords(type.of, shape)}`;
   }
   return type.scalar;
 }
@@ -103,5 +106,39 @@ export function contractMarkdown(name: string, shape: Shape): string {
     const body = r.body === null ? '' : ` Body: {${r.body.map((f) => `"${f.name}": ${f.type}`).join(', ')}}.`;
     lines.push(`- \`${r.method} ${r.path}\`${r.access === 'public' ? ' (public)' : ''}: ${r.summary}${body} Reply: ${r.reply}.`);
   }
+  return `${lines.join('\n')}\n`;
+}
+
+/** A library's functions as data: what scenarios may call, with their types in words. */
+export function libraryContractJson(name: string, shape: Shape): JsonObject {
+  return {
+    library: name,
+    money: 'whole cents',
+    functions: shape.functions.map((f) => ({
+      name: f.name,
+      params: f.params.map((p) => ({ name: p.name, type: typeWords(p.type, shape) })),
+      output: typeWords(f.output, shape),
+      exported: !f.internal,
+    })),
+  };
+}
+
+/** A library's functions in words: what the test generator reads instead of the implementation. */
+export function libraryContractMarkdown(name: string, shape: Shape): string {
+  const lines = [
+    `# ${name}: functions`,
+    '',
+    "Scenarios call the library's functions directly: `world.call('<function>', [<arguments in order>])` returns the result.",
+    'Arguments and results are plain values: text is a string, int is a whole number, money is a whole number of cents (10 dollars is 1000),',
+    'bool is true or false, a list is an array, and a machine value is the name of its state.',
+    'A call with the wrong number or types of arguments fails the scenario as a broken test.',
+    '',
+    '## Functions',
+    '',
+    ...shape.functions.map(
+      (f) =>
+        `- \`${f.name}(${f.params.map((p) => `${p.name}: ${typeWords(p.type, shape)}`).join(', ')})\` returns ${typeWords(f.output, shape)}.${f.internal ? ' Internal: the library does not export it, but scenarios may call it.' : ''}`,
+    ),
+  ];
   return `${lines.join('\n')}\n`;
 }

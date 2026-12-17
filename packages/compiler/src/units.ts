@@ -1,6 +1,7 @@
-import type { Feature, Operation, Repair, RuleTree, SpecRule } from '@pickle/core';
+import type { Callable, Feature, Repair, RuleTree, SpecRule } from '@pickle/core';
 import {
   bodyBlock,
+  findFunction,
   decodeRuleTree,
   encodeRuleTree,
   jsonBlock,
@@ -73,17 +74,30 @@ export async function saveRuleTree(session: Session, unit: TreeUnit): Promise<vo
   });
 }
 
-export function logicUnit(session: Session, operation: Operation, rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[]): LogicUnit {
+export function logicUnit(session: Session, callable: Callable, rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[]): LogicUnit {
   const { config, shape } = session.project;
-  const key = logicKey(shape, operation, rules, session.shapeHashes, config.build.model, session.ports.hash);
-  return { operation, rules, key, status: 'failed', attempts: 0, failures: [] };
+  const key = logicKey(shape, callable, rules, session.shapeHashes, config.build.model, session.ports.hash);
+  return { callable, rules, key, status: 'failed', attempts: 0, failures: [] };
 }
 
-/** Writes an operation's body: from the cache, or from the model (with the failures to fix, when repairing). */
-export async function writeLogic(session: Session, unit: LogicUnit, failures: readonly string[]): Promise<void> {
+/** The functions a function may call, each with the rules that say what it does. */
+function helpersOf(session: Session, callable: Callable, trees: ReadonlyMap<string, RuleTree>): NonNullable<Parameters<typeof logicPrompt>[0]['helpers']> {
+  if (callable.kind !== 'function') {
+    return [];
+  }
+  const { shape, rules } = session.project;
+  return callable.uses.flatMap((name) => {
+    const fn = findFunction(shape, name);
+    return fn === undefined ? [] : [{ fn, rules: rules.filter((r) => trees.get(r.id)?.operation === name) }];
+  });
+}
+
+/** Writes a callable's body: from the cache, or from the model (with the failures to fix, when repairing). */
+export async function writeLogic(session: Session, unit: LogicUnit, trees: ReadonlyMap<string, RuleTree>, failures: readonly string[]): Promise<void> {
   const { config, shape } = session.project;
+  const name = unit.callable.name;
   if (unit.attempts === 0 && failures.length === 0) {
-    const cached = cachedText(await session.cache.read(CACHE_FILES.logic(unit.operation.name)), unit.key, 'body');
+    const cached = cachedText(await session.cache.read(CACHE_FILES.logic(name)), unit.key, 'body');
     if (cached !== undefined) {
       unit.body = cached;
       unit.status = 'reused';
@@ -93,13 +107,13 @@ export async function writeLogic(session: Session, unit: LogicUnit, failures: re
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.body ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const prompt = logicPrompt({ operation: unit.operation, shape, types: typesFile(shape), rules: unit.rules }, repair);
-    const reply = await ask(session, 'logic', unit.operation.name, config.build.model, prompt);
+    const prompt = logicPrompt({ operation: unit.callable, shape, types: typesFile(shape), rules: unit.rules, helpers: helpersOf(session, unit.callable, trees) }, repair);
+    const reply = await ask(session, 'logic', name, config.build.model, prompt);
     if (!reply.ok) {
       unit.generationError = reply.error;
       return;
     }
-    const body = bodyBlock(reply.value, unit.operation.name);
+    const body = bodyBlock(reply.value, name);
     if (body.ok) {
       unit.body = body.value;
       delete unit.generationError;
@@ -115,9 +129,9 @@ export async function saveLogic(session: Session, unit: LogicUnit): Promise<void
   if (unit.body === undefined || unit.status === 'reused') {
     return;
   }
-  await session.cache.write(CACHE_FILES.logic(unit.operation.name), {
+  await session.cache.write(CACHE_FILES.logic(unit.callable.name), {
     key: unit.key,
-    operation: unit.operation.name,
+    operation: unit.callable.name,
     rules: unit.rules.map((r) => r.rule.id),
     body: unit.body,
   });
@@ -142,7 +156,7 @@ export async function writeSteps(session: Session, unit: StepsUnit, api: string,
   let repair: Repair | undefined = failures.length > 0 ? { previous: unit.source ?? '', failures } : undefined;
   for (let attempt = 0; attempt < FORMAT_ATTEMPTS; attempt += 1) {
     unit.attempts += 1;
-    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ feature: unit.feature, contract: session.contract, api }, repair));
+    const reply = await ask(session, 'steps', unit.feature.file, config.build.testModel, stepsPrompt({ kind: config.kind, feature: unit.feature, contract: session.contract, api }, repair));
     if (!reply.ok) {
       unit.generationError = reply.error;
       return;

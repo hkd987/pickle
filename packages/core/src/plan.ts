@@ -1,4 +1,4 @@
-import type { Feature, Machine, Operation, RuleTree, Shape, SpecRule } from './model.ts';
+import type { Callable, Feature, Machine, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { canonicalJson } from './json.ts';
 import { encodeRuleTree } from './ruletree.ts';
@@ -44,20 +44,26 @@ export function shapeHashes(shape: Shape, hash: Hasher): ReadonlyMap<string, str
   return out;
 }
 
-function machinesOf(shape: Shape, operation: Operation): readonly Machine[] {
-  const entity = shape.entities.find((e) => e.name === operation.on);
-  const fields = [...(entity?.fields ?? []), ...operation.input, ...operation.output];
-  const names = new Set(fields.flatMap((f) => (f.type.kind === 'machine' ? [f.type.machine] : [])));
+function machineOf(type: ValueType): readonly string[] {
+  return type.kind === 'machine' ? [type.machine] : type.kind === 'list' ? machineOf(type.of) : [];
+}
+
+function machinesOf(shape: Shape, callable: Callable): readonly Machine[] {
+  const types =
+    callable.kind === 'function'
+      ? [...callable.params.map((p) => p.type), callable.output]
+      : [...(shape.entities.find((e) => e.name === callable.on)?.fields ?? []), ...callable.input, ...callable.output].map((f) => f.type);
+  const names = new Set(types.flatMap(machineOf));
   return shape.machines.filter((m) => names.has(m.name));
 }
 
-/** The shape entries an operation's signature reads: the operation, its entity and the machines they use. */
-export function operationReads(shape: Shape, operation: Operation): readonly string[] {
-  return [
-    `operation:${operation.name}`,
-    ...(operation.on === undefined ? [] : [`entity:${operation.on}`]),
-    ...machinesOf(shape, operation).map((m) => `machine:${m.name}`),
-  ].sort();
+/**
+ * The shape entries a callable's signature reads: the callable, its entity or the functions it uses,
+ * and the machines its types name.
+ */
+export function operationReads(shape: Shape, callable: Callable): readonly string[] {
+  const own = callable.kind === 'function' ? [`function:${callable.name}`, ...callable.uses.map((u) => `function:${u}`)] : [`operation:${callable.name}`, ...(callable.on === undefined ? [] : [`entity:${callable.on}`])];
+  return [...own, ...machinesOf(shape, callable).map((m) => `machine:${m.name}`)].sort();
 }
 
 /** The hashes of the given shape entries, as a record for the cache. */
@@ -70,10 +76,10 @@ export function readsUnchanged(reads: Readonly<Record<string, string>>, hashes: 
   return Object.entries(reads).every(([unit, h]) => hashes.get(unit) === h);
 }
 
-/** Cache key for the logic of one operation: its signature, the rules on it, and the generator settings. */
+/** Cache key for the logic of one operation or function: its signature, the rules on it, and the generator settings. */
 export function logicKey(
   shape: Shape,
-  operation: Operation,
+  operation: Callable,
   rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[],
   hashes: ReadonlyMap<string, string>,
   model: string,

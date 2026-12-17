@@ -26,6 +26,12 @@ export type FieldType =
   | { readonly kind: 'scalar'; readonly scalar: ScalarType }
   | { readonly kind: 'machine'; readonly machine: string };
 
+/**
+ * The type of a function's parameter or result: a field type, or a list of values. Entities and
+ * operations use field types only, because they are stored and sent as flat records.
+ */
+export type ValueType = FieldType | { readonly kind: 'list'; readonly of: ValueType };
+
 export interface Field {
   readonly name: string;
   readonly type: FieldType;
@@ -59,6 +65,7 @@ export interface Machine {
  * fills in a body and never chooses inputs or outputs.
  */
 export interface Operation {
+  readonly kind: 'operation';
   readonly name: string;
   /** The entity it acts on, if any. The logic receives the entity's current fields. */
   readonly on?: string;
@@ -70,10 +77,35 @@ export interface Operation {
   readonly access: Access;
 }
 
+export interface Param {
+  readonly name: string;
+  readonly type: ValueType;
+}
+
+/**
+ * A pure function that belongs to no entity and no route: the unit a library is built from. Its
+ * signature comes from the shape file, so the LLM fills in a body and never chooses its types.
+ */
+export interface Fn {
+  readonly kind: 'function';
+  readonly name: string;
+  /** Positional parameters, in the order the shape file lists them. */
+  readonly params: readonly Param[];
+  readonly output: ValueType;
+  /** Other functions of the shape that this one may call. */
+  readonly uses: readonly string[];
+  /** Internal functions are not exported from the library; the other functions and the tests use them. */
+  readonly internal: boolean;
+}
+
+/** What a rule constrains and the model writes a body for: an operation or a function. */
+export type Callable = Operation | Fn;
+
 export interface Shape {
   readonly entities: readonly Entity[];
   readonly machines: readonly Machine[];
   readonly operations: readonly Operation[];
+  readonly functions: readonly Fn[];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -128,7 +160,10 @@ export interface Feature {
 // Rule trees
 // ---------------------------------------------------------------------------------------------
 
-/** A path into an operation's input or output: `input.cart.total`, `input.coupon`, `output.total`. */
+/**
+ * A path into a callable's input or output: `input.cart.total`, `input.coupon`, `output.total`. A
+ * function's parameters are `input.<name>` and its result is `output`.
+ */
 export type FieldPath = string;
 
 /** A bound is a literal number or another numeric field. */
@@ -154,6 +189,7 @@ export interface Assumption {
  */
 export interface RuleTree {
   readonly rule: string;
+  /** The operation or function the rule constrains. */
   readonly operation: string;
   readonly pattern?: PatternSpec;
   readonly assumes: readonly Assumption[];

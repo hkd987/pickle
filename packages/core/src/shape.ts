@@ -1,69 +1,25 @@
-import type { Access, Entity, Field, FieldType, Machine, Operation, Problem, Shape, Transition } from './model.ts';
-import { SCALAR_TYPES } from './model.ts';
+import type { Access, Callable, Entity, Field, Fn, Machine, Operation, Param, Problem, Shape, Transition } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { isObject, isStringArray } from './json.ts';
-import { CAMEL, PASCAL, RESERVED_NAMES, STATE, camelCase } from './names.ts';
+import { camelCase, isCamelName, isPascalName, isStateName } from './names.ts';
+import { checkUses, readFunction } from './functions.ts';
+import { checkName, entries, problem, readFields, typeText } from './shape-types.ts';
+
+export { kindProblems } from './functions.ts';
+export { typeText } from './shape-types.ts';
 
 export interface ShapeReading {
   readonly shape?: Shape;
   readonly problems: readonly Problem[];
 }
 
-const TOP_KEYS = ['entities', 'machines', 'operations', 'public', 'externals'] as const;
-
-function problem(code: string, message: string): Problem {
-  return { severity: 'error', code, message };
-}
-
-function entries(value: Json | undefined): readonly (readonly [string, Json])[] {
-  return isObject(value) ? Object.entries(value) : [];
-}
-
-function checkName(kind: string, name: string, pattern: RegExp, form: string, problems: Problem[]): void {
-  if (!pattern.test(name)) {
-    problems.push(problem('bad-name', `${kind} "${name}" must be written ${form}.`));
-  } else if (RESERVED_NAMES.has(name.toLowerCase())) {
-    problems.push(problem('reserved-name', `${kind} "${name}" uses a reserved word; choose another name.`));
-  }
-}
-
-function readType(where: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): FieldType | undefined {
-  if (typeof value !== 'string') {
-    problems.push(problem('bad-type', `${where} must name a type: one of ${SCALAR_TYPES.join(', ')} or a machine.`));
-    return undefined;
-  }
-  const scalar = SCALAR_TYPES.find((t) => t === value);
-  if (scalar !== undefined) {
-    return { kind: 'scalar', scalar };
-  }
-  if (machines.has(value)) {
-    return { kind: 'machine', machine: value };
-  }
-  problems.push(problem('unknown-type', `${where} has type "${value}", which is neither ${SCALAR_TYPES.join(', ')} nor a declared machine.`));
-  return undefined;
-}
-
-function readFields(where: string, value: Json | undefined, machines: ReadonlySet<string>, problems: Problem[]): readonly Field[] {
-  if (value !== undefined && !isObject(value)) {
-    problems.push(problem('bad-fields', `${where} must map field names to types.`));
-    return [];
-  }
-  const fields: Field[] = [];
-  for (const [name, typeValue] of entries(value)) {
-    checkName(`Field ${where}.${name}`, name, CAMEL, 'in camelCase, starting with a lowercase letter', problems);
-    const type = readType(`${where}.${name}`, typeValue, machines, problems);
-    if (type !== undefined) {
-      fields.push({ name, type });
-    }
-  }
-  return fields;
-}
+const TOP_KEYS = ['entities', 'machines', 'operations', 'functions', 'public', 'externals'] as const;
 
 const ARROW = /^\s*([a-z][a-z0-9_]*)\s*->\s*([a-z][a-z0-9_]*)\s*$/u;
 
 function readMachine(name: string, value: Json, problems: Problem[]): Machine | undefined {
   const where = `machines.${name}`;
-  checkName(`Machine ${name}`, name, PASCAL, 'in PascalCase', problems);
+  checkName(`Machine ${name}`, name, isPascalName, 'in PascalCase', problems);
   if (!isObject(value)) {
     problems.push(problem('bad-machine', `${where} must have states and transitions.`));
     return undefined;
@@ -80,7 +36,7 @@ function readMachine(name: string, value: Json, problems: Problem[]): Machine | 
   const states = [...statesValue];
   const seen = new Set<string>();
   for (const state of states) {
-    if (!STATE.test(state)) {
+    if (!isStateName(state)) {
       problems.push(problem('bad-state', `State "${state}" in ${where} must be lowercase words joined by underscores.`));
     }
     if (seen.has(state)) {
@@ -149,7 +105,7 @@ function readOperation(
   problems: Problem[],
 ): Operation | undefined {
   const where = `operations.${name}`;
-  checkName(`Operation ${name}`, name, CAMEL, 'in camelCase, starting with a lowercase letter', problems);
+  checkName(`Operation ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
   if (!isObject(value)) {
     problems.push(problem('bad-operation', `${where} must describe its input, changes or output.`));
     return undefined;
@@ -195,7 +151,7 @@ function readOperation(
   if (outNames.length === 0) {
     problems.push(problem('no-output', `${where} must change an entity field or declare an output.`));
   }
-  return { name, ...(entity === undefined ? {} : { on: entity.name }), input, changes, output, access: 'authenticated' };
+  return { kind: 'operation', name, ...(entity === undefined ? {} : { on: entity.name }), input, changes, output, access: 'authenticated' };
 }
 
 /** Validates the shape file, already parsed from YAML into plain JSON. */
@@ -221,7 +177,7 @@ export function readShape(value: unknown): ShapeReading {
   }
   const entities = new Map<string, Entity>();
   for (const [name, fieldsValue] of entries(value['entities'])) {
-    checkName(`Entity ${name}`, name, PASCAL, 'in PascalCase', problems);
+    checkName(`Entity ${name}`, name, isPascalName, 'in PascalCase', problems);
     if (machineNames.has(name)) {
       problems.push(problem('name-clash', `"${name}" is both an entity and a machine.`));
     }
@@ -238,6 +194,17 @@ export function readShape(value: unknown): ShapeReading {
       operations.push(operation);
     }
   }
+  const functions: Fn[] = [];
+  for (const [name, fnValue] of entries(value['functions'])) {
+    const fn = readFunction(name, fnValue, machineNames, problems);
+    if (fn !== undefined) {
+      functions.push(fn);
+    }
+    if (operations.some((o) => o.name === name)) {
+      problems.push(problem('name-clash', `"${name}" is both an operation and a function.`));
+    }
+  }
+  checkUses(functions, problems);
   const publicValue = value['public'] ?? [];
   const publicNames = new Set<string>();
   if (!isStringArray(publicValue)) {
@@ -258,14 +225,15 @@ export function readShape(value: unknown): ShapeReading {
     entities: [...entities.values()].map((e) => ({ ...e, access: access(e.name) })),
     machines,
     operations: operations.map((o) => ({ ...o, access: access(o.name) })),
+    functions,
   };
   return { shape, problems };
 }
 
-/** The shape entries a hash is computed over, one per entity, machine and operation. */
+/** The shape entries a hash is computed over, one per entity, machine, operation and function. */
 export function shapeUnits(shape: Shape): ReadonlyMap<string, JsonObject> {
   const units = new Map<string, JsonObject>();
-  const fieldJson = (f: Field): JsonObject => ({ name: f.name, type: f.type.kind === 'scalar' ? f.type.scalar : f.type.machine });
+  const fieldJson = (f: Field | Param): JsonObject => ({ name: f.name, type: typeText(f.type) });
   for (const e of shape.entities) {
     units.set(`entity:${e.name}`, { access: e.access, fields: e.fields.map(fieldJson) });
   }
@@ -285,6 +253,9 @@ export function shapeUnits(shape: Shape): ReadonlyMap<string, JsonObject> {
       output: o.output.map(fieldJson),
     });
   }
+  for (const f of shape.functions) {
+    units.set(`function:${f.name}`, { params: f.params.map(fieldJson), output: typeText(f.output), uses: f.uses, internal: f.internal });
+  }
   return units;
 }
 
@@ -298,4 +269,18 @@ export function findMachine(shape: Shape, name: string): Machine | undefined {
 
 export function findOperation(shape: Shape, name: string): Operation | undefined {
   return shape.operations.find((o) => o.name === name);
+}
+
+export function findFunction(shape: Shape, name: string): Fn | undefined {
+  return shape.functions.find((f) => f.name === name);
+}
+
+/** The operation or function with this name. */
+export function findCallable(shape: Shape, name: string): Callable | undefined {
+  return findOperation(shape, name) ?? findFunction(shape, name);
+}
+
+/** Every operation and function, in shape-file order: operations first. */
+export function callables(shape: Shape): readonly Callable[] {
+  return [...shape.operations, ...shape.functions];
 }

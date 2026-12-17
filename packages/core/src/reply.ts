@@ -43,7 +43,7 @@ export function bodyBlock(reply: string, functionName: string): Result<string, s
     return block;
   }
   const text = block.value.trim();
-  const header = new RegExp(`^(?:export\\s+)?function\\s+${functionName}\\s*\\([^)]*\\)\\s*:\\s*[A-Za-z0-9_]+\\s*\\{`, 'u');
+  const header = new RegExp(`^(?:export\\s+)?function\\s+${functionName}\\s*\\([\\s\\S]*?\\)\\s*:\\s*[^{=;]+?\\s*\\{`, 'u');
   const match = header.exec(text);
   if (match === null) {
     return text.length === 0 ? err('The ts block is empty.') : ok(text);

@@ -1,0 +1,82 @@
+import type { AppKind } from './config.ts';
+import type { Fn, Param, Problem, Shape } from './model.ts';
+import type { Json } from './json.ts';
+import { isObject, isStringArray } from './json.ts';
+import { isCamelName } from './names.ts';
+import { checkName, entries, problem, readValueType } from './shape-types.ts';
+
+/** Functions in the shape file: pure units of a library, with positional parameters. */
+
+export function readFunction(name: string, value: Json, machines: ReadonlySet<string>, problems: Problem[]): Fn | undefined {
+  const where = `functions.${name}`;
+  checkName(`Function ${name}`, name, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+  if (!isObject(value)) {
+    problems.push(problem('bad-function', `${where} must give its input and output.`));
+    return undefined;
+  }
+  const extra = Object.keys(value).filter((k) => !['input', 'output', 'uses', 'internal'].includes(k));
+  if (extra.length > 0) {
+    problems.push(problem('unknown-key', `${where} has unknown keys: ${extra.join(', ')}.`));
+  }
+  const inputValue = value['input'];
+  if (inputValue !== undefined && !isObject(inputValue)) {
+    problems.push(problem('bad-fields', `${where}.input must map parameter names to types, in order.`));
+  }
+  const params: Param[] = [];
+  for (const [param, typeValue] of entries(inputValue)) {
+    checkName(`Parameter ${where}.${param}`, param, isCamelName, 'in camelCase, starting with a lowercase letter', problems);
+    const type = readValueType(`${where}.input.${param}`, typeValue, machines, problems);
+    if (type !== undefined) {
+      params.push({ name: param, type });
+    }
+  }
+  const outputValue = value['output'];
+  if (outputValue === undefined) {
+    problems.push(problem('no-output', `${where} must declare its output type.`));
+    return undefined;
+  }
+  const output = readValueType(`${where}.output`, outputValue, machines, problems);
+  const usesValue = value['uses'] ?? [];
+  if (!isStringArray(usesValue)) {
+    problems.push(problem('bad-uses', `${where}.uses must list other functions by name.`));
+  }
+  const internal = value['internal'] ?? false;
+  if (typeof internal !== 'boolean') {
+    problems.push(problem('bad-internal', `${where}.internal must be true or false.`));
+  }
+  if (output === undefined) {
+    return undefined;
+  }
+  return { kind: 'function', name, params, output, uses: isStringArray(usesValue) ? [...usesValue] : [], internal: internal === true };
+}
+
+/** Each function may use only other declared functions, each once. */
+export function checkUses(functions: readonly Fn[], problems: Problem[]): void {
+  const names = new Set(functions.map((f) => f.name));
+  for (const f of functions) {
+    for (const [i, used] of f.uses.entries()) {
+      if (used === f.name) {
+        problems.push(problem('uses-itself', `functions.${f.name}.uses names the function itself; it may call itself without that.`));
+      } else if (!names.has(used)) {
+        problems.push(problem('unknown-function', `functions.${f.name}.uses names "${used}", which is not a declared function.`));
+      } else if (f.uses.indexOf(used) !== i) {
+        problems.push(problem('duplicate-use', `functions.${f.name}.uses lists "${used}" twice.`));
+      }
+    }
+  }
+}
+
+/** What the shape may declare for the kind of app the project builds. */
+export function kindProblems(shape: Shape, kind: AppKind): readonly Problem[] {
+  if (kind === 'library') {
+    return [
+      ...(shape.entities.length > 0 || shape.operations.length > 0
+        ? [problem('not-a-library', 'A library has functions and machines only; entities and operations belong to a service. Set "kind": "service" in pickle.json, or remove them.')]
+        : []),
+      ...(shape.functions.length === 0 ? [problem('empty-library', 'A library needs at least one function under "functions".')] : []),
+    ];
+  }
+  return shape.functions.length > 0
+    ? [problem('functions-in-service', 'Functions are built into libraries for now. Set "kind": "library" in pickle.json, or remove "functions".')]
+    : [];
+}

@@ -27,6 +27,7 @@ const { shape, features, trees, rules } = pilot();
 const pilotApp = (bodies: ReadonlyMap<string, string> = new Map([['applyCoupon', 'return { total: input.cart.total };']])): readonly GeneratedFile[] =>
   generateApp({
     name: 'cart-discounts',
+    kind: 'service',
     version: '0.0.0+test',
     shape,
     features,
@@ -135,7 +136,7 @@ describe('the Leadline copy of a feature', () => {
 describe('the rich shape', () => {
   const rich = shapeOf(RICH_SHAPE);
   const richTrees = new Map<string, RuleTree>(rich.operations.map((o) => [`rule-${o.name}`, { rule: `rule-${o.name}`, operation: o.name, assumes: [] }]));
-  const files = generateApp({ name: 'bank', version: '1', shape: rich, features: [], trees: richTrees, bodies: new Map(), steps: new Map(), examples: new Map(), propertyRuns: 10 });
+  const files = generateApp({ name: 'bank', kind: 'service', version: '1', shape: rich, features: [], trees: richTrees, bodies: new Map(), steps: new Map(), examples: new Map(), propertyRuns: 10 });
 
   test('routes follow the shape: entity routes, machine moves, operations and public access', () => {
     const account = fileOf(files, 'src/http/account.ts');
@@ -171,6 +172,7 @@ describe('the rich shape', () => {
     const featureRules = [...patterned.keys()].map((id, i) => ({ id, text: `Rule ${id}`, assumes: [], level: 'standard' as const, scenarios: [], feature: 'features/b.feature', location: { file: 'features/b.feature', line: i + 2 } }));
     const app = generateApp({
       name: 'bank',
+      kind: 'service',
       version: '1',
       shape: rich,
       features: [{ file: 'features/b.feature', name: 'B', source: '', rules: featureRules, scenarios: [], background: [] }],

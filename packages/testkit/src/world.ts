@@ -1,29 +1,50 @@
-import type { HttpReply, JsonValue, World } from '@pickle/runtime';
+import type { FunctionCall, HttpReply, JsonValue, World } from '@pickle/runtime';
 import { isFields, isJsonList, toJson } from '@pickle/runtime';
+import { canonical, describeError, nonconformance } from './properties.ts';
 
 /** A failed expectation: the behavior is wrong, as opposed to the test code being broken. */
 export class AssertionFailure extends Error {
   override readonly name = 'AssertionFailure';
 }
 
-/** The service under test, as the scenario runner sees it: a request handler. */
+/** The app under test, as the scenario runner sees it: a request handler, and a library's functions. */
 export interface ServiceUnderTest {
   handle(request: Request): Promise<Response>;
   close(): Promise<void>;
+  /** A library's functions, which steps call through `World.call`. */
+  readonly calls?: readonly FunctionCall<JsonValue, JsonValue>[];
 }
 
-function canonical(value: JsonValue | undefined): string {
-  if (isJsonList(value)) {
-    return `[${value.map((v) => canonical(v)).join(',')}]`;
+/** Calls one function the way a step asks: arguments checked first (the test's fault), then the result (the code's). */
+function callFunction(calls: readonly FunctionCall<JsonValue, JsonValue>[], fn: string, args: readonly JsonValue[]): JsonValue {
+  const target = calls.find((c) => c.name === fn);
+  if (target === undefined) {
+    throw new Error(
+      calls.length === 0 ? `There are no functions to call here, so none named "${fn}".` : `There is no function named "${fn}"; the functions are ${calls.map((c) => c.name).join(', ')}.`,
+    );
   }
-  if (isFields(value)) {
-    return `{${Object.keys(value)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`)
-      .join(',')}}`;
+  if (args.length !== target.params.length) {
+    throw new Error(`${fn} takes ${target.params.length} argument(s) (${target.params.join(', ')}); the step passed ${args.length}.`);
   }
-  return JSON.stringify(value ?? null);
+  const input: JsonValue = Object.fromEntries(target.params.map((name, i) => [name, args[i] ?? null]));
+  const wrong = nonconformance(target.input, input, 'the arguments');
+  if (wrong !== undefined) {
+    throw new Error(`${fn} was called with the wrong arguments: ${wrong}`);
+  }
+  let output: JsonValue;
+  try {
+    output = target.call(input);
+  } catch (error) {
+    throw new AssertionFailure(`${fn} threw: ${describeError(error)}`);
+  }
+  const bad = nonconformance(target.output, output, 'the result');
+  if (bad !== undefined) {
+    throw new AssertionFailure(`${fn} returned a value of the wrong type: ${bad}`);
+  }
+  return output;
 }
+
+
 
 /** The World step definitions use: the service's public HTTP surface and a scenario's memory. */
 export function createWorld(service: ServiceUnderTest, token: string): World {
@@ -104,6 +125,7 @@ export function createWorld(service: ServiceUnderTest, token: string): World {
       return found;
     },
     cents: (dollars) => Math.round(dollars * 100),
+    call: (fn, args) => callFunction(service.calls ?? [], fn, args),
     expectEqual: (actual, expected, what) => {
       if (canonical(actual) !== canonical(expected)) {
         throw new AssertionFailure(`${what}: expected ${canonical(expected)}, got ${canonical(actual)}`);

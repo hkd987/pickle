@@ -50,15 +50,27 @@ export function collectionPath(entity: string): string {
   return [...parts.slice(0, -1), plural(last)].join('-');
 }
 
-export const IDENTIFIER = /^[A-Za-z][A-Za-z0-9]*$/u;
-export const PASCAL = /^[A-Z][A-Za-z0-9]*$/u;
-export const CAMEL = /^[a-z][A-Za-z0-9]*$/u;
-export const STATE = /^[a-z][a-z0-9_]*$/u;
+/** A camelCase name: a lowercase letter, then letters and digits. Fields, operations and functions. */
+export function isCamelName(name: string): boolean {
+  return /^[a-z][A-Za-z0-9]*$/u.test(name);
+}
 
-/** Words a field, entity or operation may not be named, because generated code uses them. */
-export const RESERVED_NAMES: ReadonlySet<string> = new Set([
-  'id', 'input', 'output', 'result', 'error', 'type', 'class', 'function', 'return', 'default', 'new', 'delete',
-  'import', 'export', 'const', 'let', 'var', 'this', 'null', 'undefined', 'true', 'false', 'void', 'typeof',
-  // Local names in generated request handlers and decoders.
-  'problems', 'source', 'row', 'rows', 'body', 'fields', 'record', 'request', 'raw', 'ports', 'tx', 'unmet', 'broken', 'updated', 'items',
-]);
+/** A PascalCase name: an uppercase letter, then letters and digits. Entities and machines. */
+export function isPascalName(name: string): boolean {
+  return /^[A-Z][A-Za-z0-9]*$/u.test(name);
+}
+
+/** A state name: a lowercase letter, then lowercase letters, digits and underscores. */
+export function isStateName(name: string): boolean {
+  return /^[a-z][a-z0-9_]*$/u.test(name);
+}
+
+/** Words a field, entity or operation may not be named, in any letter case, because generated code uses them. */
+export function isReservedName(name: string): boolean {
+  return [
+    'id', 'input', 'output', 'result', 'error', 'type', 'class', 'function', 'return', 'default', 'new', 'delete',
+    'import', 'export', 'const', 'let', 'var', 'this', 'null', 'undefined', 'true', 'false', 'void', 'typeof',
+    // Local names in generated request handlers and decoders.
+    'problems', 'source', 'row', 'rows', 'body', 'fields', 'record', 'request', 'raw', 'ports', 'tx', 'unmet', 'broken', 'updated', 'items',
+  ].includes(name.toLowerCase());
+}

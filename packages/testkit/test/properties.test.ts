@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { JsonValue, PropertySpec, ValueSpec } from '@pickle/runtime';
+import { isFields, isJsonList } from '@pickle/runtime';
 import { runCheck } from '../src/properties.ts';
 import { fieldsOf, numberAt, ruleCheck } from './helpers.ts';
 
@@ -226,5 +227,56 @@ describe('total', () => {
     expect(verdict.status).toBe('failed');
     expect(verdict.message).toBe('the function threw: negative amount');
     expect(numberAt(verdict.counterexample, 'amount')).toBeLessThan(0);
+  });
+});
+
+describe('lists', () => {
+  test('generated lists have items of the item spec, at most eight', () => {
+    const seen: number[] = [];
+    const verdict = runCheck(
+      ruleCheck({
+        input: { kind: 'object', fields: { names: { kind: 'list', of: { kind: 'int', min: 0, max: 9 } } } },
+        output: { kind: 'int' },
+        property: { kind: 'total' },
+        call: (input) => {
+          const names = isFields(input) ? input['names'] : undefined;
+          const list = isJsonList(names) ? names : [];
+          seen.push(list.length);
+          return list.reduce<number>((sum, n) => sum + (typeof n === 'number' ? n : 100), 0);
+        },
+      }),
+    );
+    expect(verdict.status).toBe('passed');
+    expect(Math.max(...seen)).toBeLessThanOrEqual(8);
+    expect(seen.some((n) => n === 0)).toBe(true);
+    expect(seen.some((n) => n > 1)).toBe(true);
+  });
+});
+
+describe('idempotent functions', () => {
+  const name: ValueSpec = { kind: 'object', fields: { name: { kind: 'text' } } };
+  const again: PropertySpec = { kind: 'idempotent-function', param: 'name' };
+  const textOf = (input: JsonValue): string => {
+    const value = isFields(input) ? input['name'] : undefined;
+    return typeof value === 'string' ? value : '';
+  };
+
+  test('passes when feeding the result back in gives the same result', () => {
+    const lower = (input: JsonValue): JsonValue => textOf(input).toLowerCase();
+    expect(runCheck(ruleCheck({ input: name, output: { kind: 'text' }, property: again, call: lower })).status).toBe('passed');
+  });
+
+  test('fails with the second result when it differs', () => {
+    const doubled = (input: JsonValue): JsonValue => `${textOf(input)}x`;
+    const verdict = runCheck(ruleCheck({ input: name, output: { kind: 'text' }, property: again, call: doubled }));
+    expect(verdict.status).toBe('failed');
+    expect(verdict.counterexample).toEqual({ name: '' });
+    expect(verdict.message).toBe('called again with name = "x", it returned "xx"');
+  });
+
+  test('a second call that breaks the output type is reported as such', () => {
+    const breaksOnItsOwnOutput = (input: JsonValue): JsonValue => (textOf(input) === 'done' ? 7 : 'done');
+    const verdict = runCheck(ruleCheck({ input: name, output: { kind: 'text' }, property: again, call: breaksOnItsOwnOutput }));
+    expect(verdict.message).toBe('called again with name = "done", output must be text, got 7');
   });
 });

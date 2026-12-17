@@ -1,4 +1,4 @@
-import type { Field, FieldType, Machine, Operation, Shape } from '../model.ts';
+import type { Field, FieldType, Fn, Machine, Operation, Shape, ValueType } from '../model.ts';
 import { camelCase, kebabCase, pascalCase, snakeCase } from '../names.ts';
 
 /** A feature file's path as one kebab-case word, for file names: `features/cart/discounts.feature` to `cart-discounts`. */
@@ -16,6 +16,10 @@ export function featureSlug(feature: string): string {
 export const PATHS = {
   types: 'src/types/index.ts',
   logic: (operation: string): string => `src/logic/${kebabCase(operation)}.ts`,
+  /** A library's one public module. */
+  index: 'src/index.ts',
+  /** A library's functions as scenarios call them. */
+  calls: 'test/calls.ts',
   codec: 'src/http/codec.ts',
   entityRoutes: (entity: string): string => `src/http/${kebabCase(entity)}.ts`,
   operationRoutes: 'src/http/operations.ts',
@@ -47,9 +51,13 @@ export function transitionsConst(machine: string): string {
   return `${snakeCase(machine).toUpperCase()}_TRANSITIONS`;
 }
 
-export function tsType(type: FieldType): string {
+export function tsType(type: ValueType): string {
   if (type.kind === 'machine') {
     return machineType(type.machine);
+  }
+  if (type.kind === 'list') {
+    const of = tsType(type.of);
+    return `readonly ${of.startsWith('readonly ') ? `(${of})` : of}[]`;
   }
   switch (type.scalar) {
     case 'money':
@@ -61,6 +69,41 @@ export function tsType(type: FieldType): string {
     case 'bool':
       return 'boolean';
   }
+}
+
+/** The names a type needs from the types module: `Money` and machine types. */
+export function typeImports(types: readonly ValueType[]): readonly string[] {
+  const names = (type: ValueType): readonly string[] => {
+    switch (type.kind) {
+      case 'machine':
+        return [machineType(type.machine)];
+      case 'list':
+        return names(type.of);
+      case 'scalar':
+        return type.scalar === 'money' ? ['Money'] : [];
+    }
+  };
+  return [...new Set(types.flatMap(names))].sort();
+}
+
+/** A function's signature without `export function`: `camelCase(name: string): string`. */
+export function functionSignature(fn: Fn): string {
+  return `${fn.name}(${fn.params.map((p) => `${p.name}: ${tsType(p.type)}`).join(', ')}): ${tsType(fn.output)}`;
+}
+
+/** The type of a function's arguments as one object, for checks: `{ readonly name: string }`. */
+export function argsType(fn: Fn): string {
+  return fn.params.length === 0 ? 'Readonly<Record<string, never>>' : `{ ${fn.params.map((p) => `readonly ${p.name}: ${tsType(p.type)}`).join('; ')} }`;
+}
+
+/** The call of a function with its arguments read from one object: `camelCase(input.name)`. */
+export function spreadCall(fn: Fn, from: string): string {
+  return `${fn.name}(${fn.params.map((p) => `${from}.${p.name}`).join(', ')})`;
+}
+
+/** Whether a library needs a types module: it has machines, or a signature uses money. */
+export function needsTypes(shape: Shape): boolean {
+  return shape.machines.length > 0 || typeImports(shape.functions.flatMap((f) => [...f.params.map((p) => p.type), f.output])).length > 0;
 }
 
 export function fieldsType(entity: string): string {

@@ -1,5 +1,5 @@
-import type { Feature, Operation, Result, RuleTree, SpecRule } from '@pickle/core';
-import { canonicalJson, contractMarkdown, err, ok, shapeHashes } from '@pickle/core';
+import type { Callable, Feature, Result, RuleTree, SpecRule } from '@pickle/core';
+import { canonicalJson, contractText, err, ok, shapeHashes } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
@@ -21,7 +21,8 @@ export interface TreeUnit {
 }
 
 export interface LogicUnit {
-  readonly operation: Operation;
+  /** The operation or function whose body this unit writes. */
+  readonly callable: Callable;
   readonly rules: readonly { readonly rule: SpecRule; readonly tree: RuleTree }[];
   readonly key: string;
   body?: string;
@@ -67,7 +68,7 @@ export function openSession(ports: CompilerPorts, project: Project, mode: BuildM
     cache: cacheStore(layout.cache, ports),
     mode,
     shapeHashes: shapeHashes(project.shape, ports.hash),
-    contract: contractMarkdown(project.config.name, project.shape),
+    contract: contractText(project.config.kind, project.config.name, project.shape),
     version: `0.0.0+${specHash.slice(0, 12)}`,
     modelCalls: 0,
     costUsd: 0,

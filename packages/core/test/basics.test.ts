@@ -95,6 +95,7 @@ describe('config', () => {
       value: {
         schemaVersion: 1,
         name: 'shop',
+        kind: 'service',
         features: ['specs/*.feature'],
         shape: 'model.yaml',
         profile: { kind: 'path', path: 'profiles/acme' },
@@ -151,6 +152,8 @@ describe('model replies', () => {
     );
     expect(bodyBlock('```ts\nfunction applyCoupon(input: X): Y {\n  return 1;\n```', 'applyCoupon').ok).toBe(false);
     expect(bodyBlock('```ts\n\n```', 'applyCoupon').ok).toBe(false);
+    // A function's signature can have list types, with brackets and parentheses.
+    expect(bodyBlock('```ts\nexport function grid(cells: readonly (readonly number[])[]): readonly string[] {\n  return [];\n}\n```', 'grid')).toEqual(ok('return [];'));
     expect(bodyBlock('none', 'applyCoupon').ok).toBe(false);
   });
   test('module blocks end with a newline', () => {

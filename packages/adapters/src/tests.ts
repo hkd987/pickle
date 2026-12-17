@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { Json, PropertyResult, Result, ScenarioResult } from '@pickle/core';
+import type { AppKind, Json, PropertyResult, Result, ScenarioResult } from '@pickle/core';
 import { decodePropertyResults, decodeScenarioResults, err } from '@pickle/core';
 import type { Library, TestRunner } from '@pickle/ports';
 import { bunData, plain } from './basics.ts';
@@ -33,14 +33,38 @@ function propertiesHarness(testkit: string, appDir: string, checks: readonly str
   ].join('\n');
 }
 
-function scenariosHarness(testkit: string, appDir: string, features: readonly { readonly feature: string; readonly steps: string }[]): string {
+/** How the harness makes a fresh app for each scenario: a service with an empty store, or a library's functions. */
+function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly imports: readonly string[]; readonly newService: readonly string[] } {
+  if (kind === 'library') {
+    return {
+      imports: [`import { calls } from ${lit(join(appDir, 'test/calls.ts'))};`],
+      newService: ['  newService: async () => ({ handle: async () => new Response(null, { status: 404 }), close: async () => {}, calls }),'],
+    };
+  }
+  return {
+    imports: [
+      `import { bindPorts } from ${lit(join(appDir, 'lib/profile/index.ts'))};`,
+      `import { buildApp } from ${lit(join(appDir, 'lib/runtime/index.ts'))};`,
+      `import { routes } from ${lit(join(appDir, 'src/http/routes.ts'))};`,
+      `import { tables } from ${lit(join(appDir, 'src/schema.ts'))};`,
+    ],
+    newService: [
+      '  newService: async () => {',
+      `    const ports = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
+      '    await ports.store.migrate(tables);',
+      '    const app = buildApp(routes(ports), ports);',
+      '    return { handle: (request) => app.handle(request), close: () => ports.store.close() };',
+      '  },',
+    ],
+  };
+}
+
+function scenariosHarness(testkit: string, appDir: string, features: readonly { readonly feature: string; readonly steps: string }[], kind: AppKind): string {
   const token = 'scenario-runner-token';
+  const app = appUnderTest(kind, appDir, token);
   return [
     `import { runScenarios } from ${lit(testkit)};`,
-    `import { bindPorts } from ${lit(join(appDir, 'lib/profile/index.ts'))};`,
-    `import { buildApp } from ${lit(join(appDir, 'lib/runtime/index.ts'))};`,
-    `import { routes } from ${lit(join(appDir, 'src/http/routes.ts'))};`,
-    `import { tables } from ${lit(join(appDir, 'src/schema.ts'))};`,
+    ...app.imports,
     `const list = ${JSON.stringify(features.map((f) => ({ file: f.feature, source: join(appDir, f.feature), steps: join(appDir, f.steps) })))};`,
     'const features = [];',
     'const broken = [];',
@@ -63,12 +87,7 @@ function scenariosHarness(testkit: string, appDir: string, features: readonly { 
     'const verdicts = await runScenarios({',
     '  features,',
     `  token: ${lit(token)},`,
-    '  newService: async () => {',
-    `    const ports = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
-    '    await ports.store.migrate(tables);',
-    '    const app = buildApp(routes(ports), ports);',
-    '    return { handle: (request) => app.handle(request), close: () => ports.store.close() };',
-    '  },',
+    ...app.newService,
     '});',
     'await Bun.write(process.argv[2], JSON.stringify([...broken, ...verdicts]));',
     '',
@@ -111,8 +130,8 @@ export function bunTestRunner(options: TestRunnerOptions): TestRunner {
       const report = await runHarness(options, appDir, 'properties', propertiesHarness(options.testkit, appDir, checks));
       return report.ok ? decodePropertyResults(report.value) : report;
     },
-    async scenarios(appDir, features): Promise<Result<readonly ScenarioResult[], string>> {
-      const report = await runHarness(options, appDir, 'scenarios', scenariosHarness(options.testkit, appDir, features));
+    async scenarios(appDir, features, kind): Promise<Result<readonly ScenarioResult[], string>> {
+      const report = await runHarness(options, appDir, 'scenarios', scenariosHarness(options.testkit, appDir, features, kind));
       return report.ok ? decodeScenarioResults(report.value) : report;
     },
   };

@@ -1,14 +1,14 @@
-import type { Assumption, Bound, Field, FieldPath, FieldType, Operation, PatternSpec, RuleTree, Shape, SpecRule } from './model.ts';
+import type { Assumption, Bound, Callable, Field, FieldPath, Fn, Operation, Param, PatternSpec, RuleTree, Shape, SpecRule, ValueType } from './model.ts';
 import type { Json, JsonObject } from './json.ts';
 import { isJsonArray, isObject, isStringArray } from './json.ts';
 import { camelCase } from './names.ts';
-import { findOperation } from './shape.ts';
+import { callables, findCallable, typeText } from './shape.ts';
 import type { Result } from './result.ts';
 import { err, ok } from './result.ts';
 
 export interface SignatureField {
   readonly path: FieldPath;
-  readonly type: FieldType;
+  readonly type: ValueType;
   readonly side: 'input' | 'output';
   /** How the field reads in a sentence: "the cart's total before", "the coupon". */
   readonly words: string;
@@ -18,8 +18,15 @@ function spaced(name: string): string {
   return name.replace(/([a-z0-9])([A-Z])/gu, '$1 $2').toLowerCase();
 }
 
-/** Every field path of an operation's input and output, with its type. Paths are what rule trees name. */
-export function signatureFields(shape: Shape, operation: Operation): readonly SignatureField[] {
+/** Every path of a callable's input and output, with its type. Paths are what rule trees name. */
+export function signatureFields(shape: Shape, callable: Callable): readonly SignatureField[] {
+  if (callable.kind === 'function') {
+    return [
+      ...callable.params.map((p): SignatureField => ({ path: `input.${p.name}`, type: p.type, side: 'input', words: `the ${spaced(p.name)}` })),
+      { path: 'output', type: callable.output, side: 'output', words: 'the result' },
+    ];
+  }
+  const operation = callable;
   const fields: SignatureField[] = [];
   const entity = operation.on === undefined ? undefined : shape.entities.find((e) => e.name === operation.on);
   if (entity !== undefined) {
@@ -50,8 +57,15 @@ export function outputFields(shape: Shape, operation: Operation): readonly Field
   return [...changed, ...operation.output];
 }
 
-function isNumeric(type: FieldType): boolean {
+function isNumeric(type: ValueType): boolean {
   return type.kind === 'scalar' && (type.scalar === 'money' || type.scalar === 'int');
+}
+
+/** The parameter an idempotent function's result is fed back into: the one parameter of the result's type. */
+export function idempotentParam(fn: Fn): Param | undefined {
+  const same = fn.params.filter((p) => typeText(p.type) === typeText(fn.output));
+  const [only] = same;
+  return same.length === 1 ? only : undefined;
 }
 
 export interface ExtractedTree {
@@ -75,10 +89,11 @@ export function decodeRuleTree(value: unknown, rule: SpecRule, shape: Shape): Re
     errors.push('"ambiguities" must be a list of questions.');
   }
   const opName = value['operation'];
-  const operation = typeof opName === 'string' ? findOperation(shape, opName) : undefined;
+  const operation = typeof opName === 'string' ? findCallable(shape, opName) : undefined;
   if (operation === undefined) {
-    const names = shape.operations.map((o) => o.name).join(', ');
-    return err([...errors, `"operation" must name one of the shape file's operations: ${names}; got ${JSON.stringify(opName ?? null)}.`]);
+    const names = callables(shape).map((o) => o.name).join(', ');
+    const what = shape.functions.length === 0 ? 'operations' : shape.operations.length === 0 ? 'functions' : 'operations and functions';
+    return err([...errors, `"operation" must name one of the shape file's ${what}: ${names}; got ${JSON.stringify(opName ?? null)}.`]);
   }
   const fields = new Map(signatureFields(shape, operation).map((f) => [f.path, f]));
   const numeric = (path: Json | undefined, side: 'input' | 'output' | 'any', what: string): FieldPath | undefined => {
@@ -150,7 +165,7 @@ export function decodeRuleTree(value: unknown, rule: SpecRule, shape: Shape): Re
 function readPattern(
   kind: SpecRule['pattern'] & string,
   p: JsonObject,
-  operation: Operation,
+  operation: Callable,
   numeric: (path: Json | undefined, side: 'input' | 'output' | 'any', what: string) => FieldPath | undefined,
   bound: (b: Json | undefined, what: string) => Bound | undefined,
   errors: string[],
@@ -188,6 +203,13 @@ function readPattern(
       return fromPaths.length === from.length && toPaths.length === to.length ? { kind, from: fromPaths, to: toPaths } : undefined;
     }
     case 'idempotent':
+      if (operation.kind === 'function') {
+        if (idempotentParam(operation) === undefined) {
+          errors.push(`An idempotent rule needs a function with exactly one parameter of its result's type (${typeText(operation.output)}), to feed the result back into.`);
+          return undefined;
+        }
+        return { kind };
+      }
       if (operation.on === undefined || operation.output.length > 0 || operation.changes.length === 0) {
         errors.push('An idempotent rule needs an operation that only changes fields of its entity.');
         return undefined;
@@ -206,7 +228,7 @@ export function encodeRuleTree(tree: RuleTree): JsonObject {
   return JSON.parse(JSON.stringify(tree)) as JsonObject;
 }
 
-function money(type: FieldType, value: number): string {
+function money(type: ValueType, value: number): string {
   if (type.kind === 'scalar' && type.scalar === 'money') {
     const sign = value < 0 ? '-' : '';
     const abs = Math.abs(value);
@@ -216,9 +238,9 @@ function money(type: FieldType, value: number): string {
 }
 
 /** One precondition in plain words: "the cart's total before is at least 0.00". */
-export function describeAssumption(a: Assumption, shape: Shape, operation: Operation): string {
+export function describeAssumption(a: Assumption, shape: Shape, operation: Callable): string {
   const field = signatureFields(shape, operation).find((f) => f.path === a.on);
-  const type: FieldType = field?.type ?? { kind: 'scalar', scalar: 'int' };
+  const type: ValueType = field?.type ?? { kind: 'scalar', scalar: 'int' };
   const parts = [...(a.min === undefined ? [] : [`at least ${money(type, a.min)}`]), ...(a.max === undefined ? [] : [`at most ${money(type, a.max)}`])];
   return `${field?.words ?? a.on} is ${parts.join(' and ')}`;
 }
@@ -229,13 +251,13 @@ export function describeAssumption(a: Assumption, shape: Shape, operation: Opera
  * is at least 0.00."
  */
 export function restate(tree: RuleTree, shape: Shape): string {
-  const operation = findOperation(shape, tree.operation);
+  const operation = findCallable(shape, tree.operation);
   if (operation === undefined) {
     return `The rule names an unknown operation "${tree.operation}".`;
   }
   const fields = new Map(signatureFields(shape, operation).map((f) => [f.path, f]));
   const words = (path: FieldPath): string => fields.get(path)?.words ?? path;
-  const typeOf = (path: FieldPath): FieldType => fields.get(path)?.type ?? { kind: 'scalar', scalar: 'int' };
+  const typeOf = (path: FieldPath): ValueType => fields.get(path)?.type ?? { kind: 'scalar', scalar: 'int' };
   const boundWords = (b: Bound, on: FieldPath): string => ('value' in b ? money(typeOf(on), b.value) : words(b.ref));
   const where = tree.assumes.map((a) => describeAssumption(a, shape, operation));
   const call = `For any call to ${spaced(operation.name)}${where.length > 0 ? ` where ${where.join(', and ')}` : ''}`;
@@ -254,7 +276,9 @@ export function restate(tree: RuleTree, shape: Shape): string {
     case 'monotonic':
       return `${call}, a larger ${words(p.in).replace(/^the /u, '')} never gives a ${p.direction === 'increasing' ? 'smaller' : 'larger'} ${words(p.on).replace(/^the /u, '')}.`;
     case 'idempotent':
-      return `${call}, doing it a second time changes nothing more.`;
+      return operation.kind === 'function'
+        ? `${call}, calling it again on its result gives the same result.`
+        : `${call}, doing it a second time changes nothing more.`;
     case 'conservation':
       return `${call}, ${p.to.map(words).join(' plus ')} equals ${p.from.map(words).join(' plus ')}.`;
     case 'total':

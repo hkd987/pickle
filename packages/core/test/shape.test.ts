@@ -28,7 +28,7 @@ describe('readShape', () => {
       ],
       requires: [],
     });
-    expect(shape.operations[0]).toEqual({ name: 'applyCoupon', on: 'Cart', input: [{ name: 'percent', type: { kind: 'scalar', scalar: 'int' } }], changes: ['total'], output: [], access: 'authenticated' });
+    expect(shape.operations[0]).toEqual({ kind: 'operation', name: 'applyCoupon', on: 'Cart', input: [{ name: 'percent', type: { kind: 'scalar', scalar: 'int' } }], changes: ['total'], output: [], access: 'authenticated' });
   });
 
   test('reads public access, standalone operations and requirements', () => {
