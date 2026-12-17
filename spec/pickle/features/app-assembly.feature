@@ -56,22 +56,6 @@ Feature: App assembly
     And the app is the library "names" at version "1.0.0", with 50 property runs
     And no bodies, step definitions or stored examples
 
-  Scenario: an app whose features have different files never writes a path twice
-    Given these bodies:
-      """
-      [
-       {"name":"kebabCase","body":"return name;"}
-      ]
-      """
-    And these step definitions:
-      """
-      [
-       {"feature":"features/names.feature","source":"export const steps = [];"}
-      ]
-      """
-    When the app's files are written
-    Then no two files have the same path
-
   @id:check-files
   Rule: An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree as checked among the app's rule trees against the shape, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each
 
@@ -399,3 +383,19 @@ Feature: App assembly
         | test/value-types.ts          | template |
         | tsconfig.json                | template |
       And the files are its type, logic, surface, test data, check, feature and project files, in that order, sorted by path
+
+    Scenario: an app whose features have different files never writes a path twice
+      Given these bodies:
+        """
+        [
+         {"name":"kebabCase","body":"return name;"}
+        ]
+        """
+      And these step definitions:
+        """
+        [
+         {"feature":"features/names.feature","source":"export const steps = [];"}
+        ]
+        """
+      When the app's files are written
+      Then no two files have the same path

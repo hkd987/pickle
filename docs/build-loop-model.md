@@ -44,9 +44,10 @@ properties. It also tries every first draft, every gate outcome the rules allow 
 | -------------------------- | -------------------------------------- | ------------- | ------ | --------- | ----------- |
 | `MCBuildLoop-perfect`      | three functions, three scenarios, two features | always right  | 5      | 111,138   | about 25 s  |
 | `MCBuildLoopPair-any`      | two functions, two scenarios, two features     | right or wrong | 3     | 7,594     | about 4 s   |
-| `MCBuildLoop-any.full`     | three functions, three scenarios, two features | right or wrong | 3     | millions  | tens of minutes |
+| `MCBuildLoop-any.full`     | three functions, three scenarios, two features | right or wrong | 3     | 1,370,454 | about 30 min |
 
-`bun run check` runs the first two. `bun tools/check-tla.ts --full` adds the third.
+`bun run check` runs the first two. `bun tools/check-tla.ts --full` adds the third. Its first run,
+after both fixes below, found no violation; the time is with all four cores of the machine it ran on.
 
 ## What it found
 

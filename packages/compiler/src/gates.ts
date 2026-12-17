@@ -1,6 +1,5 @@
 import type { Diagnostic, GeneratedFile, Json, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { canonicalJson, featureSlug, filePath, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
-import { joinPath } from './project.ts';
+import { canonicalJson, featureSlug, filePath, joinPath, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
 import type { LogicUnit, Session, StepsUnit } from './session.ts';
 
 export interface GateRun {
@@ -22,13 +21,13 @@ export async function writeApp(session: Session, files: readonly GeneratedFile[]
   const { fs } = session.ports;
   await fs.removeOwned(session.layout.app);
   for (const file of files) {
-    await fs.writeText(joinPath(session.layout.app, file.path), file.content);
+    await fs.writeText(joinPath([session.layout.app, file.path]), file.content);
   }
   for (const [path, content] of library.runtime) {
-    await fs.writeText(joinPath(session.layout.app, 'lib/runtime', path), content);
+    await fs.writeText(joinPath([session.layout.app, 'lib/runtime', path]), content);
   }
   for (const [path, content] of library.profile) {
-    await fs.writeText(joinPath(session.layout.app, 'lib/profile', path), content);
+    await fs.writeText(joinPath([session.layout.app, 'lib/profile', path]), content);
   }
 }
 

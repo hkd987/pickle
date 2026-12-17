@@ -1,0 +1,11 @@
+{
+  "key": "9da9e9206c22484dd98e7e6f96709aefae42205f1bf80ea585ec34d2cc55d181",
+  "restated": "For any call to cache file, the rule's scenarios must pass.",
+  "rule": "cache-file",
+  "text": "The cache file of a unit is its path inside the cache folder: for a rule tree, \"rule-trees/\", the rule's id and \".json\"; for logic, \"logic/\", the name of its function or operation in kebab case and \".json\"; for steps, \"steps/\", the slug of its feature file and \".json\"; and for a rule's stored examples, \"examples/\", the rule's id and \".json\"",
+  "tree": {
+    "assumes": [],
+    "operation": "cacheFile",
+    "rule": "cache-file"
+  }
+}

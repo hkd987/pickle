@@ -46,6 +46,8 @@ export * from './declared/question.ts';
 export * from './declared/build-report.ts';
 export * from './declared/project-counts.ts';
 export * from './declared/check-outcome.ts';
+export * from './declared/layout.ts';
+export * from './declared/cache-kind.ts';
 export * from './declared/scalar-type.ts';
 export * from './declared/field-type.ts';
 export * from './declared/value-type.ts';

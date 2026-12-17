@@ -57,11 +57,6 @@ Feature: App parts
     And the app is the library "names" at version "1.0.0", with 50 property runs
     And no bodies, step definitions or stored examples
 
-  Scenario: a service's type, logic, surface and test data files never share a path
-    Given the app is the service "shop" at version "2.1.0", with 50 property runs
-    When its type, logic, surface and test data files are written
-    Then no two files have the same path
-
   @id:route-files
   Rule: A service's route files are, for each entity in order, the routes file of the entity at the entity-routes path of its name; then the operations file at the operation-routes path; then the routes file at the routes path; a template writes each
 
@@ -227,3 +222,8 @@ Feature: App parts
       And the shape has no declared types
       When its test data files are written
       Then there are no files
+
+    Scenario: a service's type, logic, surface and test data files never share a path
+      Given the app is the service "shop" at version "2.1.0", with 50 property runs
+      When its type, logic, surface and test data files are written
+      Then no two files have the same path

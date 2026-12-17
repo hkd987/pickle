@@ -1,0 +1,8 @@
+{
+  "body": "if (!T.isObject(entry)) {\n  return T.err('There is no cache entry.');\n}\nif (entry['key'] !== key) {\n  return T.err('The cache entry was made for another key.');\n}\nconst value = entry['field' === field ? 'field' : field];\nif (typeof value === 'string') {\n  return T.ok(value);\n}\nreturn T.err('The cache entry has no text ' + field + '.');",
+  "key": "1afa4967668d4c955cb71fbb45f2c5207c2ef9c3a7880a73db1223bbb33d2f45",
+  "operation": "cachedText",
+  "rules": [
+    "cached-text"
+  ]
+}

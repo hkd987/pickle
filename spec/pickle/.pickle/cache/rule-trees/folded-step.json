@@ -1,0 +1,11 @@
+{
+  "key": "af6f137c7cb726131996404543e0de30c5682ca1c36bbbadbb6cc336f251326f",
+  "restated": "For any call to folded steps, the rule's scenarios must pass.",
+  "rule": "folded-step",
+  "text": "The folded steps of the parsed features, given the wordings, are a warning for each step of a scenario inside a rule whose normalized text, in Leadline's wording of the step's text among the wordings, is not exactly the step's text; each warning has the code \"folded-step\", the message 'Step \"', the step's text, '\" is shown to the model as \"', the normalized text and '\", with its white space folded. Write a value whose white space matters in a doc string.', and the feature's file and the step's line as its location; the warnings follow the order of the features, then of their rules, their scenarios and their steps; steps in a background are never folded steps",
+  "tree": {
+    "assumes": [],
+    "operation": "foldedSteps",
+    "rule": "folded-step"
+  }
+}

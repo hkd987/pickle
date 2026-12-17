@@ -1,15 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { build, joinPath, layoutOf, loadProject } from '../src/index.ts';
+import { build, loadProject } from '../src/index.ts';
 import { fakes, FEATURE, passing, projectFiles, ROOT, SHAPE } from './fakes.ts';
 
 const problemCodes = async (files: Map<string, string>): Promise<readonly string[]> => (await loadProject(ROOT, fakes(files).ports)).problems.map((p) => p.code);
 
 describe('loading a project', () => {
-  test('paths and layout', () => {
-    expect(joinPath('/a/', '/b', '', 'c')).toBe('/a/b/c');
-    expect(layoutOf('/p')).toEqual({ root: '/p', cache: '/p/.pickle/cache', build: '/p/.pickle/build', app: '/p/.pickle/build/app', report: '/p/.pickle/build/report.json', rejected: '/p/.pickle/build/rejected', releases: '/p/.pickle/releases' });
-  });
-
   test('loads the pilot', async () => {
     const loaded = await loadProject(ROOT, fakes().ports);
     expect(loaded.problems).toEqual([]);

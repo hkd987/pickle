@@ -1,5 +1,5 @@
 {
-  "key": "9eec07d8993e0d314271a1940076b87951c0404afa463fdbab09ca4ee31711a2",
+  "key": "ede3b23854aedf7eabd2cdd3a68ee960a7001e0371b07196f401788b5484fb15",
   "restated": "For any call to test data files, the rule's scenarios must pass.",
   "rule": "test-data-files",
   "text": "An app's test data files are its calls file at the calls path when its shape has functions, then its value types file at the value-types path when its shape has declared types; a template writes each",

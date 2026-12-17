@@ -14,7 +14,9 @@ writes. The background is in [docs/self-hosting.md](../../../docs/self-hosting.m
 1. **Edit the spec.** A rule and its scenarios go in a feature under `spec/pickle/features`; a new
    function's signature, with its `uses`, goes in `spec/pickle/shape.yaml`. Write the rule so a
    reader with no code can apply it: the model gets the rule and its scenarios, nothing else.
-2. **Check it:** `bun run pickle check --dir spec/pickle`. Fix every problem it lists.
+2. **Check it:** `bun run pickle check --dir spec/pickle`. Fix every problem it lists, warnings
+   too: `bun tools/self-host.ts --check` fails on any. Keep every scenario inside a rule, or its
+   feature's steps see every function and are written again whenever one is added.
 3. **Dev build:** `bun run pickle build --dir spec/pickle`. It asks a model only for what
    `spec/pickle/.pickle/cache` does not hold.
 4. **Read what came back.** Read each regenerated body under `spec/pickle/.pickle/build/app/src/logic`

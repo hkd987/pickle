@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { build, CACHE_FILES } from '../src/index.ts';
+import { cacheFile } from '@pickle/core';
+import { build } from '../src/index.ts';
 import { fakes, FEATURE, LOGIC_REPLY, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
 
 const cachePath = (file: string): string => `${ROOT}/.pickle/cache/${file}`;
@@ -20,7 +21,7 @@ describe('a dev build', () => {
     ]);
     expect(report.units.map((u) => `${u.kind} ${u.status}`)).toEqual(['rule-tree generated', 'rule-tree generated', 'logic generated', 'steps generated']);
     expect(files.some((file) => file.path === 'src/logic/apply-coupon.ts')).toBe(true);
-    for (const file of [CACHE_FILES.ruleTree('never-negative'), CACHE_FILES.ruleTree('percent-off'), CACHE_FILES.logic('applyCoupon'), CACHE_FILES.steps(FEATURE.file)]) {
+    for (const file of [cacheFile('rule-tree', 'never-negative'), cacheFile('rule-tree', 'percent-off'), cacheFile('logic', 'applyCoupon'), cacheFile('steps', FEATURE.file)]) {
       expect(f.files.has(cachePath(file))).toBe(true);
     }
     expect(f.files.get(`${ROOT}/.pickle/build/app/lib/profile/index.ts`)).toContain('bindPorts');
@@ -90,7 +91,7 @@ describe('repair', () => {
     );
     expect(repair?.prompt.user).toContain('return { total: -1 };');
     expect(report.units.find((u) => u.kind === 'logic')?.status).toBe('repaired');
-    expect(f.files.get(cachePath(CACHE_FILES.examples('never-negative')))).toContain('"percent": 5');
+    expect(f.files.get(cachePath(cacheFile('examples', 'never-negative')))).toContain('"percent": 5');
     expect(f.progress).toContain('  repair: logic for applyCoupon: Rule never-negative fails for input {"cart":{"status":"open","total":0},"percent":5}: output.total is -1, below the minimum 0. The rule, as checked: For any call to apply coupon where the percent is a...');
     const rejected = `${ROOT}/.pickle/build/rejected/round-1/src/logic/apply-coupon.ts`;
     expect(f.files.get(rejected)).toContain('return { total: -1 };');
@@ -154,8 +155,8 @@ describe('repair', () => {
     expect(f.calls.filter((c) => c.purpose === 'logic')).toHaveLength(3);
     expect(report.failures[0]).toContain('could not run: import failed');
     expect(report.rules.find((r) => r.id === 'never-negative')?.verdict).toBe('failed');
-    expect(f.files.has(cachePath(CACHE_FILES.logic('applyCoupon')))).toBe(false);
-    expect(f.files.has(cachePath(CACHE_FILES.steps(FEATURE.file)))).toBe(true);
+    expect(f.files.has(cachePath(cacheFile('logic', 'applyCoupon')))).toBe(false);
+    expect(f.files.has(cachePath(cacheFile('steps', FEATURE.file)))).toBe(true);
   });
 
   test('a reply in the wrong format is asked again', async () => {

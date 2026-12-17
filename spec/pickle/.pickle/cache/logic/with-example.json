@@ -1,0 +1,8 @@
+{
+  "body": "const target = canonicalJson(example);\nfor (const item of examples) {\n  if (canonicalJson(item) === target) {\n    return examples;\n  }\n}\nreturn [...examples, example];",
+  "key": "2cb7ddb61d471a3c1a41de8dc2c5f12c91252e78afba395697e7c1626c4e1a94",
+  "operation": "withExample",
+  "rules": [
+    "with-example"
+  ]
+}

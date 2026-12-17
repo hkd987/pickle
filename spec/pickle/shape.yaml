@@ -835,6 +835,35 @@ functions:
     output: text
     uses: [problemLine]
 
+  # Where a build keeps its files in a project (features/project-layout.feature).
+  joinPath:
+    input: { parts: 'text[]' }
+    output: text
+  layoutOf:
+    input: { root: text }
+    output: Layout
+    uses: [joinPath]
+  cacheFile:
+    input: { kind: CacheKind, name: text }
+    output: text
+    uses: [kebabCase, featureSlug]
+  # What a cache entry gives back (features/cache-entries.feature).
+  cachedText:
+    input: { entry: json, key: text, field: text }
+    output: result<text, text>
+  cachedExamples:
+    input: { entry: json, signature: text }
+    output: json[]
+  withExample:
+    input: { examples: 'json[]', example: json }
+    output: json[]
+    uses: [canonicalJson]
+  # Steps the model would be shown with their white space folded (features/folded-steps.feature).
+  foldedSteps:
+    input: { features: 'ParsedFeature[]', wordings: 'Wording[]' }
+    output: Problem[]
+    uses: [wordingOf]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:
@@ -931,6 +960,17 @@ types:
   CheckOutcome:
     problems: Problem[]
     project?: ProjectCounts
+
+  # Where a build keeps its files in a project. The cache is committed; the rest is not.
+  Layout:
+    root: text
+    cache: text
+    build: text
+    app: text
+    report: text
+    rejected: text
+    releases: text
+  CacheKind: [rule-tree, logic, steps, examples]
 
   # The shape file.
   ScalarType: [money, int, text, bool]

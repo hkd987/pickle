@@ -1,0 +1,11 @@
+{
+  "key": "afbfdf92f766a3e66c7017137a88165bfe12a91a54a18def433ec49a1d52e1f0",
+  "restated": "For any call to join path, the rule's scenarios must pass.",
+  "rule": "joined-path",
+  "text": "A joined path is the parts that are not empty, in their order, joined by a slash, with every run of two or more slashes in the result made one slash",
+  "tree": {
+    "assumes": [],
+    "operation": "joinPath",
+    "rule": "joined-path"
+  }
+}

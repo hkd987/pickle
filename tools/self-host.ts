@@ -9,6 +9,15 @@ const check = process.argv.includes('--check');
 const spec = join(REPO, SELF_HOSTED.spec);
 const target = join(REPO, SELF_HOSTED.to);
 
+// Pickle's own spec keeps no warnings. Each costs something later: a scenario outside a rule, for
+// one, lets its feature's steps see every function, so every new function writes them again.
+const checked = await pickle(['check', '--dir', spec]);
+const warnings = `${checked.out}${checked.err}`.split('\n').filter((line) => line.startsWith('warning: '));
+if (checked.code !== 0 || warnings.length > 0) {
+  console.error(`pickle check of ${SELF_HOSTED.spec} must pass with no warnings:\n${warnings.length > 0 ? warnings.join('\n') : `${checked.out}${checked.err}`}`);
+  process.exit(1);
+}
+
 const run = await pickle(['build', '--release', '--dir', spec]);
 if (run.code !== 0) {
   console.error(`The release build of ${SELF_HOSTED.spec} failed:\n${run.out}${run.err}`);

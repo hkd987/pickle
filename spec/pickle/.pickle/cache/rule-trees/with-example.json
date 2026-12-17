@@ -1,0 +1,11 @@
+{
+  "key": "79544895186abbdcc3f0974d482504675cb335d9e0f61b32decf1547dd977029",
+  "restated": "For any call to with example, the rule's scenarios must pass.",
+  "rule": "with-example",
+  "text": "A list of examples with one more example is the list as it is when an example in it has the same canonical text as the new one, and otherwise the list with the new example added at the end",
+  "tree": {
+    "assumes": [],
+    "operation": "withExample",
+    "rule": "with-example"
+  }
+}

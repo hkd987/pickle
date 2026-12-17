@@ -1,0 +1,8 @@
+{
+  "body": "if (!T.isObject(entry)) {\n  return [];\n}\nconst examples = entry['examples'];\nif (entry['signature'] !== signature || !T.isJsonArray(examples)) {\n  return [];\n}\nreturn examples;",
+  "key": "f9144e49be8a9388f9592be7e7470c017d3da728a6a10901c352a796c9305a0a",
+  "operation": "cachedExamples",
+  "rules": [
+    "cached-examples"
+  ]
+}

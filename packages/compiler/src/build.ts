@@ -1,10 +1,9 @@
 import type { BuildMode, BuildReport, GeneratedFile, Json, Problem, PropertyResult, RuleReport, RuleTree, ScenarioResult } from '@pickle/core';
-import { callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, readHashes, restate, ruleOfScenario, treeAsChecked } from '@pickle/core';
+import { cacheFile, cachedExamples, callables, callablesNamed, canonicalJson, filePath, generateApp, operationReads, joinPath, readHashes, restate, ruleOfScenario, treeAsChecked, withExample } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
-import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, Blame, LibraryFiles } from './gates.ts';
 import { attribute, runGates, writeApp } from './gates.ts';
-import { joinPath, loadProject } from './project.ts';
+import { loadProject } from './project.ts';
 import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
 import { openSession } from './session.ts';
 import { emptyRanges } from './ranges.ts';
@@ -30,14 +29,14 @@ async function libraryFiles(session: Session): Promise<LibraryFiles | string> {
     const profile = await library.profile(source.name);
     return profile === undefined ? `There is no built-in profile named "${source.name}".` : { runtime, profile };
   }
-  const dir = joinPath(session.project.root, source.path);
+  const dir = joinPath([session.project.root, source.path]);
   const names = await fs.glob(dir, '**/*.ts');
   if (names.length === 0) {
     return `The profile folder ${source.path} has no TypeScript files.`;
   }
   const profile = new Map<string, string>();
   for (const name of names.filter((n) => !n.endsWith('.test.ts'))) {
-    profile.set(name, (await fs.readText(joinPath(dir, name))) ?? '');
+    profile.set(name, (await fs.readText(joinPath([dir, name]))) ?? '');
   }
   return { runtime, profile };
 }
@@ -189,12 +188,12 @@ function reaches(uses: ReadonlyMap<string, readonly string[]>, from: string, to:
  * line above the one that broke.
  */
 async function keepRejected(session: Session, round: number, files: readonly GeneratedFile[], path: string, failures: readonly string[]): Promise<void> {
-  const dir = joinPath(session.layout.rejected, `round-${String(round + 1)}`);
+  const dir = joinPath([session.layout.rejected, `round-${String(round + 1)}`]);
   const file = files.find((f) => f.path === path);
   if (file !== undefined) {
-    await session.ports.fs.writeText(joinPath(dir, path), file.content);
+    await session.ports.fs.writeText(joinPath([dir, path]), file.content);
   }
-  await session.ports.fs.writeText(joinPath(dir, `${path}.failures.txt`), `${failures.join('\n\n')}\n`);
+  await session.ports.fs.writeText(joinPath([dir, `${path}.failures.txt`]), `${failures.join('\n\n')}\n`);
 }
 
 /** Why a unit goes back to the model: the first line of its first failure, so the log shows what each repair was for. */
@@ -271,7 +270,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     const tree = trees.get(rule.id);
     const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
     if (operation !== undefined) {
-      examples.set(rule.id, cachedExamples(await session.cache.read(CACHE_FILES.examples(rule.id)), canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes))));
+      examples.set(rule.id, cachedExamples((await session.cache.read(cacheFile('examples', rule.id))) ?? null, canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes))));
     }
   }
   let loop: Loop | undefined;
@@ -300,7 +299,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
       const tree = trees.get(rule);
       const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
       if (list.length > 0 && operation !== undefined) {
-        await session.cache.write(CACHE_FILES.examples(rule), { rule, signature: canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes)), examples: [...list] });
+        await session.cache.write(cacheFile('examples', rule), { rule, signature: canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes)), examples: [...list] });
       }
     }
   }

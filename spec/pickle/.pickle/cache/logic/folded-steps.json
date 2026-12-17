@@ -1,0 +1,8 @@
+{
+  "body": "const out: T.Problem[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    for (const scenario of rule.scenarios) {\n      for (const step of scenario.steps) {\n        const w = wordingOf(step.text, wordings);\n        if (w.normalized !== step.text) {\n          out.push({\n            severity: 'warning',\n            code: 'folded-step',\n            message:\n              'Step \"' +\n              step.text +\n              '\" is shown to the model as \"' +\n              w.normalized +\n              '\", with its white space folded. Write a value whose white space matters in a doc string.',\n            location: { file: feature.file, line: step.line },\n          });\n        }\n      }\n    }\n  }\n}\nreturn out;",
+  "key": "05d0e94ce9e75b1c4102a2ff724c527d72486ef3550404323a606574dcd37314",
+  "operation": "foldedSteps",
+  "rules": [
+    "folded-step"
+  ]
+}

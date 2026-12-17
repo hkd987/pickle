@@ -1,10 +1,9 @@
-import type { BuildMode, Callable, Feature, Json, Result, RuleTree, SpecRule, UnitHash, UnitStatus } from '@pickle/core';
-import { canonicalJson, err, ok, ruleFingerprint, shapeUnits } from '@pickle/core';
+import type { BuildMode, Callable, Feature, Json, Layout, Result, RuleTree, SpecRule, UnitHash, UnitStatus } from '@pickle/core';
+import { canonicalJson, err, layoutOf, ok, ruleFingerprint, shapeUnits } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
 import { cacheStore } from './cache.ts';
-import type { Layout, Project } from './project.ts';
-import { layoutOf } from './project.ts';
+import type { Project } from './project.ts';
 import type { Prompt } from '@pickle/core';
 
 export interface TreeUnit {

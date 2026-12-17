@@ -1,6 +1,8 @@
 import type { Callable, Feature, Helper, Json, Repair, Result, RuleTree, SpecRule } from '@pickle/core';
 import {
   bodyBlock,
+  cacheFile,
+  cachedText,
   codeBlock,
   err,
   decodeRuleTree,
@@ -16,7 +18,6 @@ import {
   stepsPrompt,
   typesText,
 } from '@pickle/core';
-import { CACHE_FILES, cachedText } from './cache.ts';
 import type { LogicUnit, Session, StepsUnit, TreeUnit } from './session.ts';
 import { ask, hashOf, ruleHash } from './session.ts';
 
@@ -43,7 +44,7 @@ export async function ruleTreeUnit(session: Session, rule: SpecRule): Promise<Tr
   const { config, shape } = session.project;
   const key = hashOf(session, ruleTreeKeyInput(ruleHash(session, rule), config.build.model));
   const unit: TreeUnit = { rule, key, status: 'failed', problems: [], questions: [] };
-  const cached = await session.cache.read(CACHE_FILES.ruleTree(rule.id));
+  const cached = await session.cache.read(cacheFile('rule-tree', rule.id));
   if (cached?.['key'] === key) {
     const decoded = decodeRuleTree(cached['tree'] ?? null, rule, shape);
     if (decoded.ok && decoded.value.ambiguities.length === 0) {
@@ -81,7 +82,7 @@ export async function saveRuleTree(session: Session, unit: TreeUnit): Promise<vo
   if (unit.tree === undefined || unit.status === 'reused') {
     return;
   }
-  await session.cache.write(CACHE_FILES.ruleTree(unit.rule.id), {
+  await session.cache.write(cacheFile('rule-tree', unit.rule.id), {
     key: unit.key,
     rule: unit.rule.id,
     text: unit.rule.text,
@@ -114,9 +115,9 @@ export async function writeLogic(session: Session, unit: LogicUnit, trees: Reado
   const { config, shape } = session.project;
   const name = unit.callable.name;
   if (unit.attempts === 0 && failures.length === 0) {
-    const cached = cachedText(await session.cache.read(CACHE_FILES.logic(name)), unit.key, 'body');
-    if (cached !== undefined) {
-      unit.body = cached;
+    const cached = cachedText((await session.cache.read(cacheFile('logic', name))) ?? null, unit.key, 'body');
+    if (cached.ok) {
+      unit.body = cached.value;
       unit.status = 'reused';
       return;
     }
@@ -146,7 +147,7 @@ export async function saveLogic(session: Session, unit: LogicUnit): Promise<void
   if (unit.body === undefined || unit.status === 'reused') {
     return;
   }
-  await session.cache.write(CACHE_FILES.logic(unit.callable.name), {
+  await session.cache.write(cacheFile('logic', unit.callable.name), {
     key: unit.key,
     operation: unit.callable.name,
     rules: unit.rules.map((r) => r.rule.id),
@@ -165,9 +166,9 @@ export function stepsUnit(session: Session, feature: Feature, trees: ReadonlyMap
 export async function writeSteps(session: Session, unit: StepsUnit, api: string, failures: readonly string[]): Promise<void> {
   const { config } = session.project;
   if (unit.attempts === 0 && failures.length === 0) {
-    const cached = cachedText(await session.cache.read(CACHE_FILES.steps(unit.feature.file)), unit.key, 'source');
-    if (cached !== undefined) {
-      unit.source = cached;
+    const cached = cachedText((await session.cache.read(cacheFile('steps', unit.feature.file))) ?? null, unit.key, 'source');
+    if (cached.ok) {
+      unit.source = cached.value;
       unit.status = 'reused';
       return;
     }
@@ -196,7 +197,7 @@ export async function saveSteps(session: Session, unit: StepsUnit): Promise<void
   if (unit.source === undefined || unit.status === 'reused') {
     return;
   }
-  await session.cache.write(CACHE_FILES.steps(unit.feature.file), { key: unit.key, feature: unit.feature.file, source: unit.source });
+  await session.cache.write(cacheFile('steps', unit.feature.file), { key: unit.key, feature: unit.feature.file, source: unit.source });
 }
 
 /** Features that have scenarios, and so need step definitions. */

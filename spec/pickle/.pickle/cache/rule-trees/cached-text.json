@@ -1,0 +1,11 @@
+{
+  "key": "1b2a7ed8ce7a8a4e62442244783767228cb21044abac592eabffdf231194cb14",
+  "restated": "For any call to cached text, the rule's scenarios must pass.",
+  "rule": "cached-text",
+  "text": "The cached text of an entry, for a key and a field, is the entry's value of that field when the entry is an object whose \"key\" is exactly that key and that value is text; otherwise there is none, because \"There is no cache entry.\" when the entry is not an object, \"The cache entry was made for another key.\" when its \"key\" is not exactly that key, and otherwise \"The cache entry has no text \" followed by the field's name and a full stop",
+  "tree": {
+    "assumes": [],
+    "operation": "cachedText",
+    "rule": "cached-text"
+  }
+}

@@ -33,8 +33,8 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 4a part 1 that is 1,303 lines of hand-written logic in 46 named functions, counted over
-`core`, `ports`, `compiler` and `cli`. Pickle builds 9,706 lines of itself: all of `core` but its
+After rung 4a part 2 that is 1,214 lines of hand-written logic in 40 named functions, counted over
+`core`, `ports`, `compiler` and `cli`. Pickle builds 9,878 lines of itself: all of `core` but its
 index.
 
 ## The gap
@@ -1263,6 +1263,27 @@ reports millionths too. The text rounds a half up; the old text rounded the floa
 3. **Differential.** On 80,000 random reports, check outcomes, costs and line counts, the new
    functions agreed with the hand-written ones, given the exact cost and share.
 4. **Stage 2.** The hello and pilot release builds, apps and logs, are identical to HEAD's.
+
+### 4a, part 2: where files go, and what the cache gives back
+
+Three features take over the compiler's file decisions: `project-layout.feature` (`joinPath`,
+`layoutOf` and `cacheFile`, which replaces `CACHE_FILES`), `cache-entries.feature` (`cachedText`,
+`cachedExamples` and `withExample`) and `folded-steps.feature` (the `folded-step` warning).
+`cachedText` gives back a result, with the reason an entry cannot be used, where the hand-written
+one gave back nothing.
+
+1. **Before any model ran**, the 23 table examples and three layouts matched the hand-written code.
+2. **Dev build.** 22 model calls, for $1.30, in two gate rounds. Every body passed the first time;
+   three step files went back for lint findings.
+3. **Differential.** On 130,000 random inputs the seven functions agreed with the hand-written ones.
+4. **Stage 2.** The hello and pilot release builds are identical to HEAD's.
+
+Both parts so far also wrote the step definitions of `app-assembly.feature` and `app-parts.feature`
+again, though neither feature changed. Each had a scenario outside any rule, and a feature with
+one sees every function, so any new function changes what its steps see. `pickle check` had
+warned about both for a long time. Each scenario now sits under the rule it tests, which wrote the
+two rules' bodies again, byte for byte as before, for 7 calls and $0.57. `tools/self-host.ts` now
+fails when `pickle check` finds any warning in `spec/pickle`.
 
 ## Changing a self-hosted module
 
