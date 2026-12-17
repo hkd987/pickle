@@ -1,0 +1,8 @@
+{
+  "body": "const entities = shape.entities;\nconst imports = entities.map(\n  (e) => \"import { \" + entityParam(e.name) + \"Routes } from './\" + kebabCase(e.name) + \".ts';\"\n);\nconst spreads = entities\n  .map((e) => \"...\" + entityParam(e.name) + \"Routes(ports)\")\n  .concat([\"...operationRoutes(ports)\"]);\nconst lines: string[] = [\n  header(\"the shape file\"),\n  \"import type { Command, Ports, Route } from '@pickle/runtime';\",\n  ...imports,\n  \"import { operationCommands, operationRoutes } from './operations.ts';\",\n  \"\",\n  \"export function routes(ports: Ports): readonly Route[] {\",\n  \"  return [\" + spreads.join(\", \") + \"];\",\n  \"}\",\n  \"\",\n  \"export function commands(ports: Ports): readonly Command[] {\",\n  \"  return operationCommands(ports);\",\n  \"}\",\n  \"\",\n];\nreturn lines.join(\"\\n\");",
+  "key": "712e824a491120da612eeb7e9911f90b7041e20bf2d9a2aa29647dd1b097af99",
+  "operation": "routesFile",
+  "rules": [
+    "routes-file"
+  ]
+}

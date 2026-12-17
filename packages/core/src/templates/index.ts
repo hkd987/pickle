@@ -1,10 +1,8 @@
 import type { AppKind, Callable, Feature, Json, RuleTree, Shape, SpecRule } from '../self/index.ts';
-import { architectureFile, callables, callablesNamed, callsFile, canonicalJson, checkFile, codecFile, contractJson, contractMarkdown, declaredTypeFile, functionCheckFile, functionFile, indexFile, leadlineFeature, libraryArchitectureFile, libraryContractJson, libraryContractMarkdown, logicFile, mainFile, needsTypes, prettyJson, reachableTypes, schemaFile, tsconfigFile, typesFile, valueTypesFile } from '../self/index.ts';
+import { architectureFile, callables, callablesNamed, callsFile, canonicalJson, checkFile, codecFile, contractJson, contractMarkdown, declaredTypeFile, entityRoutesFile, functionCheckFile, functionFile, indexFile, leadlineFeature, libraryArchitectureFile, libraryContractJson, libraryContractMarkdown, logicFile, mainFile, needsTypes, operationsFile, prettyJson, reachableTypes, routesFile, schemaFile, tsconfigFile, typesFile, valueTypesFile } from '../self/index.ts';
 import { PATHS } from './common.ts';
-import { routeFiles } from './routes.ts';
 
 export { PATHS } from './common.ts';
-export { routeFiles } from './routes.ts';
 
 /** Who wrote a generated file: a template (deterministic), or the model (checked by the gates). */
 export type Origin = 'template' | 'model';
@@ -77,6 +75,15 @@ export function stepsContract(kind: AppKind, name: string, shape: Shape, feature
 }
 
 /** Every file of the generated app except the copied runtime and profile, in a stable order. */
+/** Every file under `src/http/` except the codec. */
+export function routeFiles(shape: Shape): ReadonlyMap<string, string> {
+  return new Map([
+    ...shape.entities.map((e): [string, string] => [PATHS.entityRoutes(e.name), entityRoutesFile(shape, e)]),
+    [PATHS.operationRoutes, operationsFile(shape)],
+    [PATHS.routes, routesFile(shape)],
+  ]);
+}
+
 export function generateApp(input: AppInput): readonly GeneratedFile[] {
   const { shape, features, trees } = input;
   const files: GeneratedFile[] = [];

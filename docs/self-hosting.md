@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the seventh part of step 3e that is 1,970 lines of hand-written logic in 63 named functions,
+After the eighth part of step 3e that is 1,731 lines of hand-written logic in 59 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-7,543 lines of itself.
+8,131 lines of itself.
 
 ## The gap
 
@@ -172,7 +172,7 @@ committed on its own:
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
 | 3c   | `shape-types`, `declared`, `functions`, `shape` and `config`                   | ✓      |
 | 3d   | `ruletree`, `spec` and `plan`, with the ports as inputs                        | ✓      |
-| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, `prompts` and the templates |        |
+| 3e   | the helpers that write types ✓, names and field code ✓, the contract ✓, the app's own files ✓, the types module ✓, logic files and the codec ✓, value specs and check files ✓, routes ✓, `prompts` and the templates |        |
 
 ### 3a: unions, recursion and names
 
@@ -896,16 +896,16 @@ agreed on 20,000 inputs for each file.
 - The parts are named functions, and the header and examples of a check file are written once for
   both kinds of check.
 
-**A failure that repeated, and the prompt.** The prompt told the model that the functions a body
-uses "may" be called. In this build three bodies each left one of them uncalled, over two rounds:
-`paramsSpec` did not call `assumedRange`, and `functionCheckFile` and `callsFile` did not call
-`paramsSpec`. The template imports every function a body uses, and an import that is never called
-fails the app's type check. The same failure in three bodies is a prompt problem, not a body
-problem, so the prompt now says the body must call each, and a test in core holds that sentence.
-The cache keys do not include the prompt text, so the committed bodies are the ones from before the
-change. To try the new prompt, the three bodies were taken out of a copy of the cache and built
-again: all three passed in the first round, with 3 model calls. That is one sample, not proof that
-the failure cannot come back.
+**A failure that repeated, and the prompt.** In this build three bodies were sent back because an
+import was never used: `assumedRange` in `paramsSpec`, and `paramsSpec` in `functionCheckFile` and
+`callsFile`. The prompt said the functions a body uses "may" be called, so it now says the body
+must call each, and a test in core holds that sentence. With the new prompt, the three bodies,
+taken out of a copy of the cache, passed in the first round.
+
+That diagnosis went only as far as the log's first failure line, and part 8 showed it can be a
+symptom: there the same line came from bodies that called every function, but as `T.name`, and the
+prompt's own wording had led them to (see part 8). The rejected bodies of this part were not kept,
+so which cause it was here is not known.
 
 How it was verified:
 1. Every scenario run was checked against the hand-written module, with its inputs checked against
@@ -920,6 +920,93 @@ How it was verified:
    it, so no input reaches it.
 4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
    243 files in `src/self`.
+5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
+   before it did.
+
+### 3e, part 8: routes
+
+A service's routes decode a request, load the record it is about, call an operation's logic
+between the checks of its assumptions and invariants, and reply. Three features specify the twelve
+functions that write them:
+- `route-parts.feature`, 3 rules: a route's policy, an operation's checked call, and the lines
+  that load an entity's row;
+- `entity-route-files.feature`, 6 rules: an entity's create, list and read routes, the route that
+  moves a machine field, the route of an operation on an entity, and an entity's routes file;
+- `operation-route-files.feature`, 3 rules: an operation's handler, the operations file, and the
+  routes module.
+
+Together they have 12 rules and 27 scenario runs. Pickle builds all twelve, and
+`templates/routes.ts` is deleted. `routeFiles`, which puts each file at its path, stays
+hand-written next to `PATHS`, which is still hand-written.
+
+**A bug, found while reshaping the module.** An operation on an entity that changed no machine
+field left the slot for its transition checks empty, so its route had a line of four spaces. The
+pilot's cart routes had one. A core regression test covers the route, and the pilot's e2e test now
+fails on any line of the built app that ends in white space.
+
+Before the spec was written, the module was changed to fit the shape language. A differential of
+the old module against the new agreed on 20,000 shapes, once the old one's whitespace-only lines
+were dropped.
+- Each route, and each part of a route, is a named function that writes its lines.
+- An operation's checked call takes whether its early replies are promises. A regular expression
+  used to rewrite them.
+- The call names the entity's fields function by the entity's parameter name, as the codec does.
+  That is the camel-case name for every name the reader accepts (checked on 200,000 names).
+- An entity's routes import codec, type and machine names by whole words, and the runtime names
+  in a fixed order.
+
+**Reading what was rejected.** The dev build now keeps every file it sends back to the model under
+`.pickle/build/rejected/round-<n>/`, with all of its failures beside it. The log shows only the
+first failure, and that can mislead. It is the first by line number, and an import is on a line
+above the body.
+
+**The cause, found by reading.** In the build, `createRouteCode` and `transitionRouteCode` were sent
+back with "'collectionPath' is declared but its value is never read" and 10 and 19 more failures.
+The bodies were rebuilt from a copy of the cache, failed the same way, and were kept. Both called
+every helper, but as `T.collectionPath(...)`, and `T` holds only the types. The prompt had said to
+"write T.<name> for each of its types and helpers", meaning the types module's own helpers such as
+`T.isObject`, and a few lines on it called the imported functions helpers too. Now the types module
+is for "the names declared in it below", and the imported functions are called "by their bare name,
+as words(...), never as T.words(...)". Tests in core hold both sentences. Before the change the two
+bodies failed this way in both of two builds. After it, they passed in the first round in both of
+two builds.
+
+**Hedges, and a lint against them.** `entityRoutesFile` was blamed in that round too, because the
+helpers it calls threw. Its repair wrapped every helper call in a `try` and fell back to a copy of
+its own. That was about 150 lines that never ran (coverage 42%), with a pluralizer of its own in place
+of `collectionPath`. An older body, `needsTypes`, did the same on a smaller scale: it returned
+false whenever a function it calls threw. The gates now:
+- **Reject `try` in a logic body.** A pure function has nothing to recover from, and a catch hides
+  the failure the checks must see. A test in adapters covers the lint.
+- **Hold back a caller.** A function that fails in a round in which a function it uses also failed
+  is not sent back that round. The log says `wait: logic for <name> until <names> pass`, and a
+  compiler test covers it.
+
+Both bodies were generated afresh, in one round with 2 model calls. The new `needsTypes` agrees with
+the old on 50,000 shapes.
+
+**A known limit.** A rule's text is Leadline's normalized wording of its name, which folds runs of
+white space into one space. So a rule that quotes `"  method: 'POST',"` reaches the model, the
+logic file's header and the contract as `" method: 'POST',"`. Only the scenarios show the two
+spaces. The models got them right from the examples, and the gates check the examples, but a rule
+should describe indentation in words where it matters.
+
+How it was verified:
+1. Every scenario run was checked against the hand-written module, with its inputs checked against
+   pickle's declared types, before any model ran, and a changed line in each scenario's expected
+   output was caught.
+2. The dev build passed in 2 rounds, with 31 model calls, for $1.34. Every rule went to the
+   function it was written for, and the steps were written once and pass every value through as
+   written.
+3. **Differential.** The generated functions agreed with the hand-written ones on 50,000 random
+   inputs in each of twelve checks. Names had quotes, line breaks, surrogates and `${x}`, fields
+   named machines the shape lacks, and operations were on entities it lacks. Operation names were
+   kept unique in Pascal case, as the codec's names are made from them. With two that agree, the
+   hand-written module imported each codec name twice, which the type checker rejects. Every line
+   of the twelve functions ran but one: a branch for fields that are not machine fields, after a
+   filter that keeps only machine fields.
+4. **Stage 1.** The e2e test `rung 3e` checks the release build, and the fixed point holds for all
+   255 files in `src/self`.
 5. **Stage 2.** The pickle on the generated module builds the pilot byte for byte as the pickle
    before it did.
 
@@ -941,6 +1028,10 @@ imports something `src/self` does not define yet. So generate first, and import 
   byte.
 
 `self-host.ts` says so when its build fails this way.
+
+When a dev build sends the same kind of body back more than once, read the rejected files under
+`.pickle/build/rejected/` before changing a prompt or a template: the log's line is only the first
+failure, by line number.
 
 `bun tools/self-host.ts --check` reports any difference without writing. Neither the repository's
 style lint nor core's line coverage applies to `src/self`: pickle's own gates check that code on

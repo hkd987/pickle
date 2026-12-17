@@ -1,0 +1,8 @@
+{
+  "body": "if (access === 'public') {\n  return \"{ access: 'public', reason: 'declared public in the shape file' }\";\n}\nreturn \"{ access: 'authenticated' }\";",
+  "key": "a825b40e18f0669cb2d14d41f621d267dddc6379134e844e3697caf19fadc498",
+  "operation": "routePolicy",
+  "rules": [
+    "route-policy"
+  ]
+}

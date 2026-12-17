@@ -1,0 +1,11 @@
+{
+  "key": "4a56ce29101b1d182e29ea7b91e5b1cb0beaf7fc411f2612ca171f2e307befe3",
+  "restated": "For any call to create route code, the rule's scenarios must pass.",
+  "rule": "create-route-code",
+  "text": "An entity's create route is these lines, joined by line breaks: \"{\"; \" method: 'POST',\"; \" path: '/\", its collection path, \"',\"; \" policy: \", the policy for its access, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const fields = decode\", its name in Pascal case, \"Create(request.body, problems);\"; \" if (fields === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const id = await ports.store.insert(TABLE, \", its parameter name, \"Row(fields));\"; \" return reply(201, { ...fields, id });\"; \" },\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "createRouteCode",
+    "rule": "create-route-code"
+  }
+}

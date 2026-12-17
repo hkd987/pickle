@@ -1,0 +1,11 @@
+{
+  "key": "2f70267aa2510ff22f507bee91638051f6816f35eae2ab3f441b96629a81ccb0",
+  "restated": "For any call to route policy, the rule's scenarios must pass.",
+  "rule": "route-policy",
+  "text": "A route's policy is \"{ access: 'public', reason: 'declared public in the shape file' }\" for public access, and \"{ access: 'authenticated' }\" otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "routePolicy",
+    "rule": "route-policy"
+  }
+}

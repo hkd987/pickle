@@ -7,7 +7,7 @@ const problemCodes = async (files: Map<string, string>): Promise<readonly string
 describe('loading a project', () => {
   test('paths and layout', () => {
     expect(joinPath('/a/', '/b', '', 'c')).toBe('/a/b/c');
-    expect(layoutOf('/p')).toEqual({ root: '/p', cache: '/p/.pickle/cache', build: '/p/.pickle/build', app: '/p/.pickle/build/app', report: '/p/.pickle/build/report.json', releases: '/p/.pickle/releases' });
+    expect(layoutOf('/p')).toEqual({ root: '/p', cache: '/p/.pickle/cache', build: '/p/.pickle/build', app: '/p/.pickle/build/app', report: '/p/.pickle/build/report.json', rejected: '/p/.pickle/build/rejected', releases: '/p/.pickle/releases' });
   });
 
   test('loads the pilot', async () => {

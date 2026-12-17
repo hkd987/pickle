@@ -627,6 +627,56 @@ functions:
     output: text
     uses: [header, typeImports, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, callArrow]
 
+  # A service's routes (features/route-parts.feature, entity-route-files.feature and
+  # operation-route-files.feature).
+  routePolicy:
+    input: { access: Access }
+    output: text
+  checkedCallLines:
+    input: { shape: Shape, operation: Operation, promised: bool }
+    output: text[]
+    uses: [pascalCase, entityParam, inputType, quote]
+  loadRowLines:
+    input: { entity: Entity }
+    output: text[]
+    uses: [entityParam, pascalCase]
+  createRouteCode:
+    input: { entity: Entity }
+    output: text
+    uses: [collectionPath, routePolicy, pascalCase, entityParam]
+  listRouteCode:
+    input: { entity: Entity }
+    output: text
+    uses: [collectionPath, routePolicy, pascalCase]
+  readRouteCode:
+    input: { entity: Entity }
+    output: text
+    uses: [collectionPath, routePolicy, loadRowLines, entityParam]
+  transitionRouteCode:
+    input: { entity: Entity, field: Field, machine: Machine }
+    output: text
+    uses: [entityParam, collectionPath, kebabCase, routePolicy, valuesConst, loadRowLines, transitionsConst, pascalCase]
+  entityOperationRouteCode:
+    input: { shape: Shape, entity: Entity, operation: Operation }
+    output: text
+    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines]
+  entityRoutesFile:
+    input: { shape: Shape, entity: Entity }
+    output: text
+    uses: [pascalCase, entityParam, createRouteCode, listRouteCode, readRouteCode, fieldMachine, transitionRouteCode, entityOperationRouteCode, indent, wordsIn, inputType, valuesConst, transitionsConst, header, kebabCase, tableName]
+  operationHandlerCode:
+    input: { shape: Shape, operation: Operation }
+    output: text
+    uses: [outputFields, pascalCase, checkedCallLines]
+  operationsFile:
+    input: { shape: Shape }
+    output: text
+    uses: [pascalCase, header, kebabCase, inputType, operationHandlerCode, routePolicy, quote]
+  routesFile:
+    input: { shape: Shape }
+    output: text
+    uses: [header, entityParam, kebabCase]
+
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
   Diagnostic:

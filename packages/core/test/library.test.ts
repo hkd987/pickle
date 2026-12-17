@@ -378,10 +378,11 @@ describe('prompts for a library', () => {
       helpers: [{ fn: words, rules: [rule('words-split')] }],
     });
     expect(prompt.user).toContain('export function kebabCase(name: string): string {');
-    // The prompt used to say the model "may" call them. Three bodies in one build left one uncalled,
-    // and its unused import failed the type check, each costing a repair round.
+    // The prompt told the model to write T.<name> for the types module's "types and helpers", and
+    // called these functions helpers too, so bodies called them as T.name: each call failed, and its
+    // import, never used, failed the type check on a line above, which the log showed first.
     expect(prompt.user).toContain(
-      'These functions are already imported, and the body must call each of them: an import it never calls fails the type check. Each satisfies its rules:\n- words(name: string): readonly string[]\n    words-split: Rule words-split',
+      'These functions are already imported by name, and are not in the types module: call each by its bare name, as words(...), never as T.words(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:\n- words(name: string): readonly string[]\n    words-split: Rule words-split',
     );
     expect(prompt.user).toContain('- Return a value of type string.');
     expect(prompt.user).not.toContain('These types are already defined');

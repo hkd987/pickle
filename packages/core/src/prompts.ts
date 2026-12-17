@@ -144,8 +144,9 @@ function helperLines(task: LogicTask): readonly string[] {
   if (helpers.length === 0) {
     return [];
   }
+  const example = helpers[0]?.fn.name ?? '';
   return [
-    'These functions are already imported, and the body must call each of them: an import it never calls fails the type check. Each satisfies its rules:',
+    `These functions are already imported by name, and are not in the types module: call each by its bare name, as ${example}(...), never as T.${example}(...). The body must call every one of them: an import it never calls fails the type check. Each satisfies its rules:`,
     ...helpers.flatMap(({ fn, rules }) => [`- ${functionSignature(fn)}`, ...rules.map((r) => `    ${r.id}: ${r.text}`)]),
     '',
   ];
@@ -169,7 +170,7 @@ export function logicPrompt(task: LogicTask, repair?: Repair): Prompt {
     ? ['These types are already defined in the types module (do not redeclare or import anything):', '```ts', task.types.trim(), '```', '']
     : withModule
       ? [
-          "The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> for each of its types and helpers, and import nothing else. It holds:",
+          "The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:",
           '```ts',
           typesText(functionView(task.shape, o)).trim(),
           '```',

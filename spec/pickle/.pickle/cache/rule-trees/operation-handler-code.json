@@ -1,0 +1,11 @@
+{
+  "key": "4228c02df07c2cdc67d5bff7e0a31164105af6b281adef2054dd4a7c1b51aead",
+  "restated": "For any call to operation handler code, the rule's scenarios must pass.",
+  "rule": "operation-handler-code",
+  "text": "An operation's handler is these lines, joined by line breaks: \"/** \", its name, \": \", the names of its input fields separated by \", \", or \"no input\" when that is empty, \" to \", the names of its output fields separated by \", \", and \". */\"; \"function \", its name, \"Handler(ports: Ports): (raw: RouteRequest) => Promise<Reply> {\"; \" return (raw) => {\"; \" const problems: string[] = [];\"; \" const request = decode\", its name in Pascal case, \"Request(raw.body, problems);\"; \" if (request === undefined) {\"; \" return Promise.resolve(invalid(problems));\"; \" }\"; its checked call with replies promised, each line after four spaces; \" return Promise.resolve(reply(200, { \", each of its output fields as its name, \": output.\" and its name, separated by \", \", \" }));\"; \" };\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "operationHandlerCode",
+    "rule": "operation-handler-code"
+  }
+}

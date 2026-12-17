@@ -92,6 +92,9 @@ describe('repair', () => {
     expect(report.units.find((u) => u.kind === 'logic')?.status).toBe('repaired');
     expect(f.files.get(cachePath(CACHE_FILES.examples('never-negative')))).toContain('"percent": 5');
     expect(f.progress).toContain('  repair: logic for applyCoupon: Rule never-negative fails for input {"cart":{"status":"open","total":0},"percent":5}: output.total is -1, below the minimum 0. The rule, as checked: For any call to apply coupon where the percent is a...');
+    const rejected = `${ROOT}/.pickle/build/rejected/round-1/src/logic/apply-coupon.ts`;
+    expect(f.files.get(rejected)).toContain('return { total: -1 };');
+    expect(f.files.get(`${rejected}.failures.txt`)).toStartWith('Rule never-negative fails for input {"cart":{"status":"open","total":0},"percent":5}');
   });
 
   test('a failing scenario blames the logic first, then the steps', async () => {
@@ -168,5 +171,55 @@ describe('repair', () => {
     // The JSON that does not parse is named in the second request, so the model can fix exactly that.
     const retried = f.calls.filter((c) => c.unit === 'never-negative')[1];
     expect(retried?.prompt.user).toContain('The json block does not parse: ');
+  });
+});
+
+describe('a library build', () => {
+  // A function failed only because a function it calls threw. It was sent back to the model in the
+  // same round as the function it calls, and its repair caught what that function threw and fell
+  // back to a copy of its own, which the checks never ran once the called function was fixed.
+  test('holds back a function whose used functions failed, until they pass', async () => {
+    const feature = {
+      file: 'features/words.feature',
+      source: 'Feature: Words\n',
+      name: 'Words',
+      tags: [],
+      background: [],
+      rules: [
+        { name: 'Words split on spaces', line: 3, tags: [{ name: '@id:words-split', line: 2 }], description: '', scenarios: [{ name: 'two words', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it splits', line: 6 }] }] },
+        { name: 'Kebab case joins words', line: 8, tags: [{ name: '@id:kebab-joins', line: 7 }], description: '', scenarios: [{ name: 'joined', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it joins', line: 11 }] }] },
+      ],
+      scenarios: [],
+    };
+    const files = new Map([
+      [`${ROOT}/pickle.json`, JSON.stringify({ schemaVersion: 1, name: 'words', kind: 'library', build: { repairRetries: 2 } })],
+      [`${ROOT}/shape.yaml`, JSON.stringify({ functions: { words: { input: { name: 'text' }, output: 'text[]' }, kebabCase: { input: { name: 'text' }, output: 'text', uses: ['words'] } } })],
+      [`${ROOT}/features/words.feature`, feature.source],
+    ]);
+    const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
+    const failed = (rule: string, fn: string) => ({ rule, operation: fn, status: 'failed' as const, runs: 1, counterexample: { name: 'a b' }, message: `${fn} threw` });
+    const passed = (rule: string, fn: string) => ({ rule, operation: fn, status: 'passed' as const, runs: 100 });
+    const program = {
+      replies: new Map([
+        ['rule-tree:words-split', [tree('words')]],
+        ['rule-tree:kebab-joins', [tree('kebabCase')]],
+        ['logic:words', ['```ts\nreturn [];\n```', '```ts\nreturn name.split(" ");\n```']],
+        ['logic:kebabCase', ['```ts\nreturn words(name).join("-");\n```']],
+        ['steps:features/words.feature', [STEPS_REPLY]],
+      ]),
+      diagnostics: [[]],
+      properties: [[failed('words-split', 'words'), failed('kebab-joins', 'kebabCase')], [passed('words-split', 'words'), passed('kebab-joins', 'kebabCase')]],
+      scenarios: [[
+        { feature: 'features/words.feature', scenario: 'two words', line: 5, status: 'passed' as const },
+        { feature: 'features/words.feature', scenario: 'joined', line: 10, status: 'passed' as const },
+      ]],
+    };
+    const f = fakes(files, program, [feature]);
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.problems).toEqual([]);
+    expect({ ok: report.ok, rounds: report.rounds }).toEqual({ ok: true, rounds: 2 });
+    expect(f.progress).toContain('  wait: logic for kebabCase until words pass');
+    expect(f.calls.filter((c) => c.purpose === 'logic').map((c) => c.unit)).toEqual(['words', 'kebabCase', 'words']);
+    expect(report.units.filter((u) => u.kind === 'logic').map((u) => `${u.name} ${u.status}`)).toEqual(['words repaired', 'kebabCase generated']);
   });
 });

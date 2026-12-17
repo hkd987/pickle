@@ -1,0 +1,11 @@
+{
+  "key": "0781cacffb748dd8a63bcd71b91c6d3207c61727cd6aba03007dd263abbed2e4",
+  "restated": "For any call to routes file, the rule's scenarios must pass.",
+  "rule": "routes-file",
+  "text": "The routes module is the header of a file generated from \"the shape file\"; \"import type { Command, Ports, Route } from '@pickle/runtime';\"; for each entity, \"import { \", its parameter name, \"Routes } from './\", its name in kebab case, \".ts';\"; \"import { operationCommands, operationRoutes } from './operations.ts';\"; an empty line; \"export function routes(ports: Ports): readonly Route[] {\"; \" return [\", for each entity \"...\", its parameter name and \"Routes(ports)\", then \"...operationRoutes(ports)\", all separated by \", \", and \"];\"; \"}\"; an empty line; \"export function commands(ports: Ports): readonly Command[] {\"; \" return operationCommands(ports);\"; \"}\"; and an empty line; all joined by line breaks",
+  "tree": {
+    "assumes": [],
+    "operation": "routesFile",
+    "rule": "routes-file"
+  }
+}

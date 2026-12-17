@@ -310,7 +310,9 @@ describe('templates for declared types', () => {
   test('the logic prompt shows only the types the function works with, reached through T', () => {
     const prompt = logicPrompt({ operation: fn('decode'), shape: reports, types: typesText(reports), rules: [{ rule: rule('decodes'), tree: tree('decodes', 'decode') }] });
     expect(prompt.user).toContain('export function decode(value: T.Json): T.Result<readonly T.Report[], string> {');
-    expect(prompt.user).toContain("The types module is already imported as T (`import * as T from '../types/index.ts'`)");
+    // It used to say to write T.<name> for the module's "types and helpers", and bodies then called
+    // the imported functions, which the prompt also calls helpers, as T.name.
+    expect(prompt.user).toContain("The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else.");
     expect(prompt.user).toContain('export type Report = {');
     expect(prompt.user).toContain('export type Step = {');
     expect(prompt.user).toContain('export type Light =');

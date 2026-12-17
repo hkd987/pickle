@@ -22,6 +22,8 @@ export interface Layout {
   readonly build: string;
   readonly app: string;
   readonly report: string;
+  /** Not committed: each file a dev build sent back to the model, and why, by round. */
+  readonly rejected: string;
   /** Not committed: release binaries and their manifests. */
   readonly releases: string;
 }
@@ -33,6 +35,7 @@ export function layoutOf(root: string): Layout {
     build: joinPath(root, '.pickle/build'),
     app: joinPath(root, '.pickle/build/app'),
     report: joinPath(root, '.pickle/build/report.json'),
+    rejected: joinPath(root, '.pickle/build/rejected'),
     releases: joinPath(root, '.pickle/releases'),
   };
 }

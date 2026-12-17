@@ -1,0 +1,8 @@
+{
+  "body": "const name = entity.name;\nconst param = entityParam(name);\nconst pascal = pascalCase(name);\nconst lower = name.toLowerCase();\nconst idRef = '$' + '{id}';\nconst lines: readonly string[] = [\n  'const row = await tx.get(TABLE, id);',\n  'if (row === undefined) {',\n  '  return notFound(`No ' + lower + ' has id ' + idRef + '.`);',\n  '}',\n  'const ' + param + ' = decode' + pascal + 'Row(row, problems);',\n  'if (' + param + ' === undefined) {',\n  \"  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\",\n  '  return internalError();',\n  '}',\n];\nreturn lines;",
+  "key": "f3bc1f86b516d4098a3d8105060aac3b8b65fe39c60b389baeb54950b6adc886",
+  "operation": "loadRowLines",
+  "rules": [
+    "load-row-lines"
+  ]
+}

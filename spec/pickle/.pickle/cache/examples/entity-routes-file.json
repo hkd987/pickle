@@ -1,0 +1,20 @@
+{
+  "examples": [
+    {
+      "entity": {
+        "access": "authenticated",
+        "fields": [],
+        "name": ""
+      },
+      "shape": {
+        "entities": [],
+        "functions": [],
+        "machines": [],
+        "operations": [],
+        "types": []
+      }
+    }
+  ],
+  "rule": "entity-routes-file",
+  "signature": "{\"function:createRouteCode\":\"1695de10391e7dc7ef4ed5b25b32391e20fb48551093129ff179cd0eed19c900\",\"function:entityOperationRouteCode\":\"099116d2bdd6e0b9831865e9cec1b0720a975e1d0e98c6284f9d93f2762bb883\",\"function:entityParam\":\"6082a52d2a2920480e9cb8e1f1ba8ad140e268e050862beffaeff191650bdd3c\",\"function:entityRoutesFile\":\"7df9f446a3dfeca11cb9e23f1b006046dafa54815a37b6050747b0070aba42b1\",\"function:fieldMachine\":\"2bbbe9445bb700fb2a368da0b5bb078aef55c4a7cea1b523f268bf2c3339add5\",\"function:header\":\"6a98f8cd9bba110d75b10669cc62c9258b07ec83319b273d9af27e5840c2a3b6\",\"function:indent\":\"5429b5e41a7c67f23bdf74f944569e107d51a3cfb1cae0b0f6295bcf3ab8789b\",\"function:inputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:kebabCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:listRouteCode\":\"0cdbef29b806e96d0adf466699960175d8f1912a875d49c0fe72eb12230766b0\",\"function:pascalCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:readRouteCode\":\"d45ecf4ffc2323882c5165e9355df463d2a727863998c2bc36b500c8ccc55aa9\",\"function:tableName\":\"56666e84dc8ff08d11aa16dcc91eebf34e8340084c1e79d20b346b7b425c0d12\",\"function:transitionRouteCode\":\"102c9039d81be0acd5bfd3dbe77cef179b7b94e03414ac3ebf32c02bde439f9d\",\"function:transitionsConst\":\"ae0c974f58cfb39aa6233861a770badd0fbf4ac5284e240b36f952a692e4a1ac\",\"function:valuesConst\":\"ae0c974f58cfb39aa6233861a770badd0fbf4ac5284e240b36f952a692e4a1ac\",\"function:wordsIn\":\"6d49a4b5a4ace18aa56e3186fc886a7f2ca27adecf84cca4c692ba973badea9e\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Entity\":\"f3ebb658515999fa47a016c84540b236f202528a07c03d1c00d6f76862804a67\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldType\":\"686a92557d6ca633bd34eb71de1d17e2acea53f14d6fd783ec8fdece4b4298e4\",\"type:Fn\":\"521af3fd2f32ee828085416d5592704283d30a859d11211e6e823d4d06b99b25\",\"type:Machine\":\"db373380671ae2ae82ab95b8ba66b441d0446445ebc179110bae54d32ebc845b\",\"type:Operation\":\"60bda07301c047bb1dcca054d40339a93472ee8809ed4422dc41f80b38bd3cde\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:RecordField\":\"cdf68824dae9b820d583ec708f0f7083ff9f9255b4137dfa05cd01953d75091c\",\"type:Requirement\":\"0fa55adc839f37bd3a91766d4e4403b8441143ec207afaaa42ae4d946970bd7c\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Shape\":\"fa5b6811628bec5af76662a900361ae20f33c5449388e9cef6c91e714ddd05cd\",\"type:Transition\":\"f2e7d68fb11854b339dc46c62cee11dd5d941a31000294cc41d0179376456803\",\"type:TypeDecl\":\"70f7fdbb8fecd4f8a2020c9ebec586870de464043173c37b5b2dffe249d6911a\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\",\"type:Variant\":\"fa170f5cbf6e769687370a31902bd476d6029d877fa03c7a8c577d9ea9140cc2\"}"
+}

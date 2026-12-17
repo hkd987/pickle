@@ -123,6 +123,23 @@ describe('lintLogic', () => {
     ]);
   });
 
+  // Two bodies caught what the functions they call threw and fell back to code of their own: one
+  // returned false whatever went wrong, and one kept a second, never-run copy of every route.
+  test('flags catching an exception, which hides failures from the checks', () => {
+    const diagnostics = logic(
+      'export function f(): number {',
+      '  try {',
+      '    return g();',
+      '  } catch {',
+      '    return 0;',
+      '  }',
+      '}',
+      'const g = (): number => 1;',
+    );
+    expect(found(diagnostics)).toEqual([[2, 'Catches an exception: a pure function has nothing to recover from, and a catch hides the failure the checks must see. Fix what throws instead.']]);
+    expect(steps('export const s = (): number => {', '  try {', '    return 1;', '  } finally {', '    void 0;', '  }', '};')).toEqual([]);
+  });
+
   test('flags Math.random but not other Math functions', () => {
     expect(found(logic('export const r = Math.random();', 'export const m = Math.floor(1.5);'))).toEqual([[1, 'Uses Math.random: results must depend only on the input.']]);
   });

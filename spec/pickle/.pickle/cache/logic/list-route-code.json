@@ -1,0 +1,8 @@
+{
+  "body": "const lines: string[] = [\n  \"{\",\n  \"  method: 'GET',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"',\",\n  \"  policy: \" + routePolicy(entity.access) + \",\",\n  \"  handle: async () => {\",\n  \"    const problems: string[] = [];\",\n  \"    const rows = await ports.store.list(TABLE, LIST_LIMIT);\",\n  \"    const items = rows.flatMap((row) => {\",\n  \"      const record = decode\" + pascalCase(entity.name) + \"Row(row, problems);\",\n  \"      return record === undefined ? [] : [record];\",\n  \"    });\",\n  \"    if (problems.length > 0) {\",\n  \"      ports.logger.error('stored-record-invalid', { table: TABLE, problems });\",\n  \"      return internalError();\",\n  \"    }\",\n  \"    return reply(200, { items });\",\n  \"  },\",\n  \"}\",\n];\nreturn lines.join(\"\\n\");",
+  "key": "0a9fda82ec05382fb97497e17d8eb8d1fa965b263cd42e65a9ef38b0337e90c3",
+  "operation": "listRouteCode",
+  "rules": [
+    "list-route-code"
+  ]
+}

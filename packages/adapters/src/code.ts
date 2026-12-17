@@ -33,6 +33,8 @@ interface LintRules {
   /** Whether `import * as T` from `importFrom` is allowed: how a library's function reaches its types module. */
   readonly allowTypesNamespace: boolean;
   readonly allowThrow: boolean;
+  /** Whether try statements are allowed: a pure body has nothing to recover from, and a catch there hid a failure. */
+  readonly allowCatch: boolean;
   readonly allowAsync: boolean;
   readonly allowClasses: boolean;
 }
@@ -138,6 +140,8 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
       report(node, 'Uses a non-null assertion (`!`): handle the missing case.');
     } else if (ts.isThrowStatement(node) && !rules.allowThrow) {
       report(node, 'Throws: handle every input and return a result.');
+    } else if (ts.isTryStatement(node) && !rules.allowCatch) {
+      report(node, 'Catches an exception: a pure function has nothing to recover from, and a catch hides the failure the checks must see. Fix what throws instead.');
     } else if ((ts.isClassDeclaration(node) || ts.isClassExpression(node)) && !rules.allowClasses) {
       report(node, 'Declares a class: use plain functions and objects.');
     } else if (ts.isAwaitExpression(node) && !rules.allowAsync) {
@@ -183,10 +187,10 @@ export function typescriptChecker(options: { readonly typeRoots: readonly string
       );
     },
     lintLogic(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowAsync: false, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: false, allowClasses: false });
     },
     lintSteps(file, source) {
-      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowAsync: true, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowCatch: true, allowAsync: true, allowClasses: false });
     },
   };
 }

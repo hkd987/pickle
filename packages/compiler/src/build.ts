@@ -1,5 +1,5 @@
 import type { GeneratedFile, Json, Problem, PropertyResult, RuleTree, ScenarioResult } from '@pickle/core';
-import { callables, callablesNamed, canonicalJson, generateApp, operationReads, readHashes, restate, ruleOfScenario } from '@pickle/core';
+import { callables, callablesNamed, canonicalJson, generateApp, operationReads, PATHS, readHashes, restate, ruleOfScenario } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
 import { CACHE_FILES, cachedExamples, withExample } from './cache.ts';
 import type { Attribution, LibraryFiles } from './gates.ts';
@@ -123,6 +123,7 @@ async function gateLoop(
   const { config, shape, features } = session.project;
   const blame = new Map<string, number>();
   const api = testingApi(library);
+  await session.ports.fs.removeOwned(session.layout.rejected);
   for (let round = 0; ; round += 1) {
     const files = generateApp({
       name: config.name,
@@ -153,19 +154,39 @@ async function gateLoop(
     if (clean || last.internal.length > 0 || session.mode === 'release' || round >= config.build.repairRetries) {
       return { files, last, properties: run.properties, scenarios: run.scenarios, rounds: round + 1 };
     }
+    const failing = new Set(logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name));
     for (const u of logic) {
-      if (u.failures.length > 0) {
+      const waits = u.callable.kind === 'function' ? u.callable.uses.filter((name) => failing.has(name)) : [];
+      if (u.failures.length > 0 && waits.length > 0) {
+        session.ports.reporter.progress(`  wait: logic for ${u.callable.name} until ${waits.join(', ')} pass`);
+      } else if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
+        await keepRejected(session, round, files, PATHS.logic(u.callable.name), u.failures);
         await writeLogic(session, u, trees, u.failures);
       }
     }
     for (const u of steps) {
       if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
+        await keepRejected(session, round, files, PATHS.steps(u.feature.file), u.failures);
         await writeSteps(session, u, api, u.failures);
       }
     }
   }
+}
+
+/**
+ * A file going back to the model stays under `.pickle/build/rejected/round-<n>/`, with every failure
+ * beside it: the log names only the first, which can be a symptom, such as an unused import on a
+ * line above the one that broke.
+ */
+async function keepRejected(session: Session, round: number, files: readonly GeneratedFile[], path: string, failures: readonly string[]): Promise<void> {
+  const dir = joinPath(session.layout.rejected, `round-${String(round + 1)}`);
+  const file = files.find((f) => f.path === path);
+  if (file !== undefined) {
+    await session.ports.fs.writeText(joinPath(dir, path), file.content);
+  }
+  await session.ports.fs.writeText(joinPath(dir, `${path}.failures.txt`), `${failures.join('\n\n')}\n`);
 }
 
 /** Why a unit goes back to the model: the first line of its first failure, so the log shows what each repair was for. */

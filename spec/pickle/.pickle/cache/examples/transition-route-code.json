@@ -1,0 +1,27 @@
+{
+  "examples": [
+    {
+      "entity": {
+        "access": "authenticated",
+        "fields": [],
+        "name": ""
+      },
+      "field": {
+        "name": "",
+        "type": {
+          "kind": "scalar",
+          "scalar": "money"
+        }
+      },
+      "machine": {
+        "initial": "",
+        "name": "",
+        "requires": [],
+        "states": [],
+        "transitions": []
+      }
+    }
+  ],
+  "rule": "transition-route-code",
+  "signature": "{\"function:collectionPath\":\"fe8ec9d71b50a5ced8c0a00b1da893017fd590bcf60faa0bf89554e69dc06472\",\"function:entityParam\":\"6082a52d2a2920480e9cb8e1f1ba8ad140e268e050862beffaeff191650bdd3c\",\"function:kebabCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:loadRowLines\":\"b2bb3b059936480ab9b073073a8b76a24f6294f57f0ef9240f7ca0cf75df27f6\",\"function:pascalCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:routePolicy\":\"f00dfc6f83bbb6ae585440d22f3927034c8e8c79f9c9ae01662b3883f4d09f0f\",\"function:transitionRouteCode\":\"102c9039d81be0acd5bfd3dbe77cef179b7b94e03414ac3ebf32c02bde439f9d\",\"function:transitionsConst\":\"ae0c974f58cfb39aa6233861a770badd0fbf4ac5284e240b36f952a692e4a1ac\",\"function:valuesConst\":\"ae0c974f58cfb39aa6233861a770badd0fbf4ac5284e240b36f952a692e4a1ac\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Entity\":\"f3ebb658515999fa47a016c84540b236f202528a07c03d1c00d6f76862804a67\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldType\":\"686a92557d6ca633bd34eb71de1d17e2acea53f14d6fd783ec8fdece4b4298e4\",\"type:Machine\":\"db373380671ae2ae82ab95b8ba66b441d0446445ebc179110bae54d32ebc845b\",\"type:Requirement\":\"0fa55adc839f37bd3a91766d4e4403b8441143ec207afaaa42ae4d946970bd7c\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Transition\":\"f2e7d68fb11854b339dc46c62cee11dd5d941a31000294cc41d0179376456803\"}"
+}

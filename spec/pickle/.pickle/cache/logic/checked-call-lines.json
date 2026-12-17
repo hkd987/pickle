@@ -1,0 +1,8 @@
+{
+  "body": "const pascal = pascalCase(operation.name);\nconst entries: string[] = [];\nconst onName = operation.on;\nif (onName !== undefined) {\n  const found = shape.entities.some((e) => e.name === onName);\n  if (found) {\n    const param = entityParam(onName);\n    entries.push(param + ': ' + param + 'Fields(' + param + ')');\n  }\n}\nfor (const field of operation.input) {\n  entries.push(field.name + ': request.' + field.name);\n}\nconst early = (call: string): string =>\n  promised ? 'return Promise.resolve(' + call + ');' : 'return ' + call + ';';\nreturn [\n  'const input: ' + inputType(operation.name) + ' = { ' + entries.join(', ') + ' };',\n  'const unmet = unmet' + pascal + 'Assumptions(input);',\n  'if (unmet.length > 0) {',\n  '  ' + early('preconditionFailed(unmet)'),\n  '}',\n  'const output = ' + operation.name + '(input);',\n  'const broken = broken' + pascal + 'Invariants(input, output);',\n  'if (broken.length > 0) {',\n  \"  ports.logger.error('invariant-broken', { operation: \" + quote(operation.name) + ', broken });',\n  '  ' + early('internalError()'),\n  '}',\n];",
+  "key": "072c6dacc8fe436d2070719533e95399e3e2011f13c7f00639a7f7104e1e78db",
+  "operation": "checkedCallLines",
+  "rules": [
+    "checked-call-lines"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "125d9ddc795f96471a69b05b856133c0ea3a7eebacdb21824a1c97a5ee489fc0",
+  "restated": "For any call to list route code, the rule's scenarios must pass.",
+  "rule": "list-route-code",
+  "text": "An entity's list route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"',\"; \" policy: \", the policy for its access, \",\"; \" handle: async () => {\"; \" const problems: string[] = [];\"; \" const rows = await ports.store.list(TABLE, LIST_LIMIT);\"; \" const items = rows.flatMap((row) => {\"; \" const record = decode\", its name in Pascal case, \"Row(row, problems);\"; \" return record === undefined ? [] : [record];\"; \" });\"; \" if (problems.length > 0) {\"; \" ports.logger.error('stored-record-invalid', { table: TABLE, problems });\"; \" return internalError();\"; \" }\"; \" return reply(200, { items });\"; \" },\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "listRouteCode",
+    "rule": "list-route-code"
+  }
+}

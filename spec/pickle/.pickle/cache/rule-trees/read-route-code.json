@@ -1,0 +1,11 @@
+{
+  "key": "34b3f4db3472c58c214bfb0b3ce5b890736b582b624d7c317d75de187868cd04",
+  "restated": "For any call to read route code, the rule's scenarios must pass.",
+  "rule": "read-route-code",
+  "text": "An entity's read route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"/:id',\"; \" policy: \", the policy for its access, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const id = readId(request.params, problems);\"; \" if (id === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const tx = ports.store;\"; the lines that load its row, each after four spaces; \" return reply(200, \", its parameter name, \");\"; \" },\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readRouteCode",
+    "rule": "read-route-code"
+  }
+}

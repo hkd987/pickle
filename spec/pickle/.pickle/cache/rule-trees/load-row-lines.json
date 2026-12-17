@@ -1,0 +1,11 @@
+{
+  "key": "6df697c7ff67d913eacfcd126c5838ea68eaef5a0ff12811b558c8a203088c51",
+  "restated": "For any call to load row lines, the rule's scenarios must pass.",
+  "rule": "load-row-lines",
+  "text": "The lines that load an entity's row are \"const row = await tx.get(TABLE, id);\"; \"if (row === undefined) {\"; \" return notFound(`No \", its name in lower case, \" has id ${id}.`);\"; \"}\"; \"const \", its parameter name, \" = decode\", its name in Pascal case, \"Row(row, problems);\"; \"if (\", its parameter name, \" === undefined) {\"; \" ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\"; \" return internalError();\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "loadRowLines",
+    "rule": "load-row-lines"
+  }
+}
