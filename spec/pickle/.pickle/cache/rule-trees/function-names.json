@@ -1,0 +1,11 @@
+{
+  "key": "a7957edb7914b85938ede65155472e5d5bf04b62208ab038c23687f6dbf6fe41",
+  "restated": "For any call to read function, the rule's scenarios must pass.",
+  "rule": "function-names",
+  "text": "A function's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Function \" and the name; check, calls, ok, err, isObject and isJsonArray are names the generated library uses itself, and a function with one of them is a reserved-name problem with the message 'Function \"', the name, '\" has a name the generated library uses itself; choose another name.', after the name's own problems; a function whose name has problems is still read",
+  "tree": {
+    "assumes": [],
+    "operation": "readFunction",
+    "rule": "function-names"
+  }
+}

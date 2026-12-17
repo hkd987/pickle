@@ -1,0 +1,8 @@
+{
+  "body": "const problems: T.Problem[] = [];\nswitch (kind) {\n  case 'library': {\n    if (shape.entities.length > 0 || shape.operations.length > 0) {\n      problems.push({\n        severity: 'error',\n        code: 'not-a-library',\n        message:\n          'A library has functions, types and machines only; entities and operations belong to a service. Set \"kind\": \"service\" in pickle.json, or remove them.',\n      });\n    }\n    if (shape.functions.length === 0) {\n      problems.push({\n        severity: 'error',\n        code: 'empty-library',\n        message: 'A library needs at least one function under \"functions\".',\n      });\n    }\n    break;\n  }\n  case 'service': {\n    if (shape.functions.length > 0) {\n      problems.push({\n        severity: 'error',\n        code: 'functions-in-service',\n        message:\n          'Functions are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"functions\".',\n      });\n    }\n    if (shape.types.length > 0) {\n      problems.push({\n        severity: 'error',\n        code: 'types-in-service',\n        message:\n          'Declared types are used by functions, which are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"types\".',\n      });\n    }\n    break;\n  }\n}\nreturn problems;",
+  "key": "1c18d96feeef836f208fcd82f26a1d81f49b72b9ed2d8a3dcbde2b01b5711178",
+  "operation": "kindProblems",
+  "rules": [
+    "kind-problems"
+  ]
+}

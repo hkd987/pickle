@@ -1,0 +1,11 @@
+{
+  "key": "22c1764e4638d858a10f7061ed4e86be1163242ebbc86fc5c769bcd617079587",
+  "restated": "For any call to read function, the rule's scenarios must pass.",
+  "rule": "function-keys",
+  "text": "A function is a mapping; anything else is refused as bad-function, with the message where it is (\"functions.\" and its name), then \" must give its input and output.\", and declares nothing; keys other than input, output, uses and internal are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; a function with no output is a no-output problem with the message where it is, then \" must declare its output type.\", declares nothing, and has its uses and internal left unchecked; a function's problems come in this order: its name's, its keys', its input's, its output's, its uses', its internal's",
+  "tree": {
+    "assumes": [],
+    "operation": "readFunction",
+    "rule": "function-keys"
+  }
+}

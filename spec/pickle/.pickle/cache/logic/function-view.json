@@ -1,0 +1,8 @@
+{
+  "body": "const types = functionTypes(shape, fn);\nconst names = new Set<string>();\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    names.add(m);\n  }\n}\nfor (const decl of types) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      names.add(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => names.has(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name)\n);\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types,\n};",
+  "key": "bc5928257654090879abc2541fa378d6a834fbce0c7a7ea37c51bb217dcaa579",
+  "operation": "functionView",
+  "rules": [
+    "function-view"
+  ]
+}

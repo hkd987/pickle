@@ -1,10 +1,7 @@
 import type { Access, Callable, Entity, Field, Fn, Json, JsonObject, Machine, Operation, Param, Problem, RecordField, Shape, Transition, TypeDecl } from './self/index.ts';
-import { camelCase, checkName, isObject, isStateName, readFields, readTypes, typeText } from './self/index.ts';
+import { camelCase, checkName, checkUses, isObject, isStateName, readFields, readFunction, readTypes, typeText } from './self/index.ts';
 import { isStringArray } from './lists.ts';
-import { checkUses, readFunction } from './functions.ts';
 import { entries, problem } from './shape-types.ts';
-
-export { kindProblems } from './functions.ts';
 
 export interface ShapeReading {
   readonly shape?: Shape;
@@ -202,15 +199,16 @@ export function readShape(value: unknown): ShapeReading {
   const types = typesRead.types;
   const functions: Fn[] = [];
   for (const [name, fnValue] of entries(value['functions'])) {
-    const fn = readFunction(name, fnValue, scope, problems);
-    if (fn !== undefined) {
-      functions.push(fn);
+    const read = readFunction(name, fnValue, scope);
+    problems.push(...read.problems);
+    if (read.fn !== undefined) {
+      functions.push(read.fn);
     }
     if (operations.some((o) => o.name === name)) {
       problems.push(problem('name-clash', `"${name}" is both an operation and a function.`));
     }
   }
-  checkUses(functions, problems);
+  problems.push(...checkUses(functions));
   const publicValue = value['public'] ?? [];
   const publicNames = new Set<string>();
   if (!isStringArray(publicValue)) {

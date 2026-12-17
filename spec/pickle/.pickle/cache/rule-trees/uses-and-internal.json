@@ -1,0 +1,11 @@
+{
+  "key": "42593f835f7ff5f8d4b5f61bae049dd1ba6d1b23d4afbf3b6abc1171a527677d",
+  "restated": "For any call to read function, the rule's scenarios must pass.",
+  "rule": "uses-and-internal",
+  "text": "A function's uses list, as text, the other functions it may call, and its internal says whether the library keeps it to itself; uses left out or null are none, and internal left out or null is false; uses that are not a list of text are a bad-uses problem with the message where the function is, then \".uses must list other functions by name.\", and are none; an internal that is not true or false is a bad-internal problem with the message where the function is, then \".internal must be true or false.\", and is false; uses are kept as listed",
+  "tree": {
+    "assumes": [],
+    "operation": "readFunction",
+    "rule": "uses-and-internal"
+  }
+}

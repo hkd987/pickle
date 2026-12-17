@@ -68,15 +68,16 @@ describe('rung 3c: pickle builds the readers of names and types in the shape fil
     expect(helpers).not.toMatch(/export function (typeText|readValueType|readType|readFields|checkForm|checkName)\b/u);
   });
 
-  test('the build has the readers of declared types, and core no longer defines them by hand', async () => {
+  test('the build has the readers of declared types and functions, whose hand-written modules stay deleted', async () => {
     const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
-    const readers = ['read-enum-values', 'read-record-fields', 'read-variants', 'tag-records', 'read-decl', 'named-in', 'machines-in', 'decl-fields', 'type-uses', 'cycle-from', 'finite-types', 'check-finite', 'read-types', 'reachable-types'];
-    for (const fn of readers) {
+    const declared = ['read-enum-values', 'read-record-fields', 'read-variants', 'tag-records', 'read-decl', 'named-in', 'machines-in', 'decl-fields', 'type-uses', 'cycle-from', 'finite-types', 'check-finite', 'read-types', 'reachable-types'];
+    const functions = ['read-function', 'check-uses', 'kind-problems', 'signature-types', 'function-types', 'function-view'];
+    for (const fn of [...declared, ...functions]) {
       expect([...built.keys()]).toContain(`logic/${fn}.ts`);
     }
-    const declared = await Bun.file(join(REPO, 'packages', 'core', 'src', 'declared.ts')).text();
-    const names = readers.map((fn) => fn.replace(/-(\w)/gu, (_, c: string) => c.toUpperCase()));
-    expect(declared).not.toMatch(new RegExp(`export function (${names.join('|')})\\b`, 'u'));
+    for (const path of ['packages/core/src/declared.ts', 'packages/core/src/functions.ts']) {
+      expect(REPLACED_BY_SELF_HOSTING).toContain(path);
+    }
   });
 });
 

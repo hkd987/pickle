@@ -1,0 +1,14 @@
+{
+  "examples": [
+    {
+      "name": "",
+      "scope": {
+        "machines": [],
+        "types": []
+      },
+      "value": null
+    }
+  ],
+  "rule": "function-parameters",
+  "signature": "{\"function:checkForm\":\"63792bebc5112142b0b3b4ed821e283db909fb0ffe0909c75eb9e3c647f93f1b\",\"function:checkName\":\"6e8974b28dae3eb8c392a68f3e125ead7470df138737f4744d43f27b6d6920df\",\"function:isKeyword\":\"be9300776b3794fe6c8b210e5822ff1ee5d0c55d868b40f693b9d31acf7766d0\",\"function:readFunction\":\"55daa0d76ff9b03188a34a76c363e59ad233a61f7ac410b9c17a40509e2ca6d2\",\"function:readValueType\":\"fcc6d98d3e3812725341ab433d74c44cdd87775ba01ef68c8445f32d52444abf\",\"type:Fn\":\"521af3fd2f32ee828085416d5592704283d30a859d11211e6e823d4d06b99b25\",\"type:FnRead\":\"db27f19bb9644114b044298cab87dccbcb18bba411ba9e4039ba0b779ab090e6\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:TypeScope\":\"046ea73be35c32e646c97e7a6ef535f9bc02c8386bff0089a7f7086a68c9befc\",\"type:ValueType\":\"c8c7d8ba022797af72dc01fb495ea814e4574126be3ebfef2b689ad9800605d2\"}"
+}

@@ -1,0 +1,11 @@
+{
+  "key": "9ac535db8c98050ae1aeddcaaf13d342b3d211e6cfd8fce86e790df78a776b4b",
+  "restated": "For any call to signature types, the rule's scenarios must pass.",
+  "rule": "signature-types",
+  "text": "The types in a function's signature are the types of its parameters, in order, then its output, followed by those of each function of the shape whose name it uses, in the order the shape declares them; a name it uses that no function has adds nothing, and a function it uses twice adds its types once",
+  "tree": {
+    "assumes": [],
+    "operation": "signatureTypes",
+    "rule": "signature-types"
+  }
+}

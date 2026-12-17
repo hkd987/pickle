@@ -12,6 +12,13 @@ const target = join(REPO, SELF_HOSTED.to);
 const run = await pickle(['build', '--release', '--dir', spec]);
 if (run.code !== 0) {
   console.error(`The release build of ${SELF_HOSTED.spec} failed:\n${run.out}${run.err}`);
+  const missing = /Export named '([^']+)' not found in module '[^']*\/self\/index\.ts'/u.exec(`${run.out}${run.err}`);
+  if (missing !== null) {
+    console.error(
+      `Hand-written code imports ${missing[1] ?? ''} from ${SELF_HOSTED.to}, which does not define it yet, so this pickle cannot start. ` +
+        'Generate it before code imports it: see "Changing a self-hosted module" in docs/self-hosting.md.',
+    );
+  }
   process.exit(1);
 }
 const built = await tree(join(spec, '.pickle', 'build', 'app', SELF_HOSTED.from));

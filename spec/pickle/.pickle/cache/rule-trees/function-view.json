@@ -1,0 +1,11 @@
+{
+  "key": "30ea02fce0a18eab6fdb8369b4e793f5b07a9e2d203f6ecff6a29a57fcbc1b71",
+  "restated": "For any call to function view, the rule's scenarios must pass.",
+  "rule": "function-view",
+  "text": "The view of the shape a function's body works with has no entities and no operations; its machines are the shape's machines, in order, that the types in the function's signature name, or the fields of the declared types it works with; its functions are the shape's functions, in order, that are the function or that it uses; and its types are the declared types it works with",
+  "tree": {
+    "assumes": [],
+    "operation": "functionView",
+    "rule": "function-view"
+  }
+}

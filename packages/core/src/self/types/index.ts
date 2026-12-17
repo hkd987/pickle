@@ -217,6 +217,14 @@ export type TypesRead = {
   readonly problems: readonly Problem[];
 };
 
+export type FnRead = {
+  readonly fn?: Fn;
+  readonly problems: readonly Problem[];
+};
+
+export const APP_KIND_VALUES = ['service', 'library'] as const;
+export type AppKind = (typeof APP_KIND_VALUES)[number];
+
 export const PATTERN_VALUES = ['bounds', 'conservation', 'round-trip', 'idempotent', 'monotonic', 'total'] as const;
 export type Pattern = (typeof PATTERN_VALUES)[number];
 

@@ -1,5 +1,5 @@
-import type { Json, Result } from './self/index.ts';
-import { err, isObject, ok } from './self/index.ts';
+import type { AppKind, Json, Result } from './self/index.ts';
+import { APP_KIND_VALUES, err, isObject, ok } from './self/index.ts';
 import { isStringArray } from './lists.ts';
 import { TECHNOLOGY_WORDS } from './spec.ts';
 
@@ -22,13 +22,6 @@ export interface BuildSettings {
   /** bun build --compile targets for release binaries. */
   readonly targets: readonly string[];
 }
-
-/**
- * What a project builds: a service (entities and operations behind HTTP routes, over a profile) or
- * a library (functions, exported from one module, with no profile and no I/O).
- */
-export const APP_KINDS = ['service', 'library'] as const;
-export type AppKind = (typeof APP_KINDS)[number];
 
 export interface Config {
   readonly schemaVersion: 1;
@@ -177,9 +170,9 @@ export function decodeConfig(value: unknown): Result<Config, readonly string[]> 
     errors.push('shape: must be the path of the shape file');
   }
   const kindValue = value['kind'] ?? 'service';
-  const kind = APP_KINDS.find((k) => k === kindValue);
+  const kind = APP_KIND_VALUES.find((k) => k === kindValue);
   if (kind === undefined) {
-    errors.push(`kind: must be one of ${APP_KINDS.join(', ')}`);
+    errors.push(`kind: must be one of ${APP_KIND_VALUES.join(', ')}`);
   } else if (kind === 'library' && value['profile'] !== undefined) {
     errors.push('profile: a library has no profile, because it does no I/O; leave "profile" out');
   }

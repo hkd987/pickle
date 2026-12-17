@@ -33,9 +33,9 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After the second part of step 3c that is 4,427 lines of hand-written logic in 190 named functions,
+After the third part of step 3c that is 4,268 lines of hand-written logic in 184 named functions,
 counted over `core`, `ports`, `compiler` and `cli`, and it grows with each milestone. Pickle builds
-1,768 lines of itself.
+2,116 lines of itself.
 
 ## The gap
 
@@ -170,7 +170,7 @@ committed on its own:
 | ---- | ------------------------------------------------------------------------------ | ------ |
 | 3a   | the shape language gains tagged unions and recursive types; `isKeyword`        | ✓      |
 | 3b   | `core/model`: pickle's own types are declared in `spec/pickle` and generated    | ✓      |
-| 3c   | `shape-types` ✓, `declared` ✓, `config`, `functions` and `shape`               |        |
+| 3c   | `shape-types` ✓, `declared` ✓, `functions` ✓, `config` and `shape`             |        |
 | 3d   | `spec`, `ruletree` and `plan`, with the rule identity and the hasher as inputs  |        |
 | 3e   | `prompts` and the templates                                                    |        |
 
@@ -288,7 +288,7 @@ from it:
 - `cycleFrom`, `finiteTypes` and `checkFinite`, which find the types no finite value can have;
 - `reachableTypes`, which finds the types some types reach.
 
-`signatureTypes`, `functionTypes` and `functionView` stay in `declared.ts` and move with the
+`signatureTypes`, `functionTypes` and `functionView` stayed in `declared.ts` and moved with the
 functions in part 3.
 
 Before the spec was written, `declared.ts` became pure functions with the signatures the spec
@@ -322,6 +322,34 @@ How it was verified:
 5. **Stage 2.** The pickle on the generated readers builds the pilot byte for byte as the pickle
    before it did.
 
+### 3c, part 3: functions
+
+`features/functions.feature` specifies how pickle reads a function in the shape file, checks how
+functions use each other, and checks what the shape declares for the kind of app it builds. It also
+specifies the part of the shape a function's body works with, which the logic prompt shows and the
+cache key reads. It has 10 rules and 67 scenario runs. Pickle builds 6 functions from it:
+`readFunction`, `checkUses`, `kindProblems`, `signatureTypes`, `functionTypes` and `functionView`.
+`functions.ts` and `declared.ts` are deleted. `AppKind` is now declared in `spec/pickle`, so the
+generated `kindProblems` can take it.
+
+Before the spec was written, `readFunction` and `checkUses` became pure: they return what they read
+with their problems, instead of pushing to a list.
+
+How it was verified:
+1. Every one of the 67 scenario runs was checked against the hand-written functions before any
+   model ran. All matched the first time.
+2. The dev build passed in three gate rounds, with `readFunction` and one steps file repaired. It
+   made 20 model calls and cost $0.79.
+3. **Differential.** On 50,000 random inputs per function, the generated functions agreed with the
+   hand-written ones. The inputs were functions with any keys and values; names the library uses,
+   reserved names and keywords; lists of functions that use themselves, each other and undeclared
+   names; and shapes with random functions, machines and declared types. Every line ran, except a
+   guard for a value no JSON object can hold.
+4. **Stage 1.** The e2e test `rung 3c` checks the release build, and the fixed point holds for all
+   48 files in `src/self`.
+5. **Stage 2.** The pickle on the generated functions builds the pilot byte for byte as the pickle
+   before it did.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.
@@ -329,10 +357,17 @@ How it was verified:
 3. Commit its `.pickle/cache`.
 4. Run `bun tools/self-host.ts`.
 
-`self-host.ts` builds with the pickle in the working tree. If core already imports a function that
-only the new build defines, that pickle cannot start. Copy the dev build's `src` to
-`packages/core/src/self` first, then run `bun tools/self-host.ts --check`: it proves that a release
-build reproduces the copy byte for byte.
+Both builds run the pickle in the working tree, and that pickle cannot start while hand-written code
+imports something `src/self` does not define yet. So generate first, and import after:
+- **A new type or enum.** Declare it in `shape.yaml` and run `bun tools/self-host.ts`. A release
+  build needs no model for types. Hold back functions that are not in the cache yet. Only then
+  change the hand-written code to use the type.
+- **A new function.** Write its feature, run the dev build, and copy the build's `src` to
+  `packages/core/src/self`. Then point the hand-written code at it, and run
+  `bun tools/self-host.ts --check`: it proves that a release build reproduces the copy byte for
+  byte.
+
+`self-host.ts` says so when its build fails this way.
 
 `bun tools/self-host.ts --check` reports any difference without writing. Neither the repository's
 style lint nor core's line coverage applies to `src/self`: pickle's own gates check that code on

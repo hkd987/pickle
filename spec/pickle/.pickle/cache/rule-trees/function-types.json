@@ -1,0 +1,11 @@
+{
+  "key": "7e7e6cc1262c184f94882562934575b083c383857688630c7e2d98b1e656bf65",
+  "restated": "For any call to function types, the rule's scenarios must pass.",
+  "rule": "function-types",
+  "text": "The declared types a function's body works with are the types reached from the types in its signature, in the order the shape declares them",
+  "tree": {
+    "assumes": [],
+    "operation": "functionTypes",
+    "rule": "function-types"
+  }
+}

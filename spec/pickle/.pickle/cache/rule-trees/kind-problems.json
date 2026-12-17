@@ -1,0 +1,11 @@
+{
+  "key": "8e579a0e01398d3da0a238dcf76987545a93c653288ba8c5e349f15c625a07ea",
+  "restated": "For any call to kind problems, the rule's scenarios must pass.",
+  "rule": "kind-problems",
+  "text": "A library declares functions, types and machines only: entities or operations are a not-a-library problem with the message 'A library has functions, types and machines only; entities and operations belong to a service. Set \"kind\": \"service\" in pickle.json, or remove them.', and no functions are an empty-library problem with the message 'A library needs at least one function under \"functions\".'; a service declares no functions and no types for now: functions are a functions-in-service problem with the message 'Functions are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"functions\".', and types a types-in-service problem with the message 'Declared types are used by functions, which are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"types\".'; the problems come in that order",
+  "tree": {
+    "assumes": [],
+    "operation": "kindProblems",
+    "rule": "kind-problems"
+  }
+}

@@ -149,6 +149,27 @@ functions:
     input: { types: 'TypeDecl[]', from: 'ValueType[]' }
     output: TypeDecl[]
     uses: [namedIn, typeUses]
+  readFunction:
+    input: { name: text, value: json, scope: TypeScope }
+    output: FnRead
+    uses: [checkName, checkForm, isKeyword, readValueType]
+  checkUses:
+    input: { functions: 'Fn[]' }
+    output: Problem[]
+  kindProblems:
+    input: { shape: Shape, kind: AppKind }
+    output: Problem[]
+  signatureTypes:
+    input: { shape: Shape, fn: Fn }
+    output: ValueType[]
+  functionTypes:
+    input: { shape: Shape, fn: Fn }
+    output: TypeDecl[]
+    uses: [signatureTypes, reachableTypes]
+  functionView:
+    input: { shape: Shape, fn: Fn }
+    output: Shape
+    uses: [functionTypes, signatureTypes, declFields, machinesIn]
 
 types:
   # A finding of the type gate or a lint, attributed to a file of the generated app.
@@ -342,6 +363,13 @@ types:
   TypesRead:
     types: TypeDecl[]
     problems: Problem[]
+  # A function in the shape file (none when it has no readable output), with what was wrong.
+  FnRead:
+    fn?: Fn
+    problems: Problem[]
+  # What a project builds: a service (entities and operations behind HTTP routes, over a profile)
+  # or a library (functions, exported from one module, with no profile and no I/O).
+  AppKind: [service, library]
 
   # Feature files. Pattern is Leadline's rule catalog: a rule tagged for proof needs one.
   Pattern: [bounds, conservation, round-trip, idempotent, monotonic, total]
