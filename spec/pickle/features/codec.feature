@@ -40,7 +40,7 @@ Feature: The codec
       """
 
   @id:entity-codec
-  Rule: An entity's codec lines are, in order: "/** A stored ", its name, ", read back and checked. */"; "export function decode", its name in Pascal case, "Row(row: Row, problems: string[]): ", its name in Pascal case, " | undefined {"; "  const id = rowId(row);"; for each field, "  const ", its name, " = ", the call that reads it from "row" as stored, and ";"; "  if (", the conditions that id and each field is undefined, as "<name> === undefined", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", "id" and the field names, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Row(fields: ", its fields type, "): Row {"; "  return { ", each field as its name, ": " and the expression that stores "fields." and its name, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Fields(record: ", its name in Pascal case, "): ", its fields type, " {"; "  return { ", each field as its name, ": record." and its name, separated by ", ", " };"; "}"; an empty line; "/** The body of a request that creates a ", its name, ". ", each of its fields that is not sent, in order, as its name, " starts as " and its starting value, separated by "; ", " */"; "export function decode", its name in Pascal case, "Create(body: JsonValue | undefined, problems: string[]): ", its fields type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", the names of its fields that are sent, quoted and separated by ", ", "], problems);"; for each of those fields, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each of those fields is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", each field, as its name when it is sent, and otherwise as its name, ": " and its starting value, separated by ", ", " };"; "}"; and an empty line; a field is sent unless it is a machine field or the entity's closed list names it; the starting value of a machine field is its type's initial value, and of any other field false for a bool and otherwise its type's initial value
+  Rule: An entity's codec lines are, in order: "/** A stored ", its name, ", read back and checked. */"; "export function decode", its name in Pascal case, "Row(row: Row, problems: string[]): ", its name in Pascal case, " | undefined {"; "  const id = rowId(row);"; for each field, "  const ", its name, " = ", the call that reads it from "row" as stored, and ";"; "  if (", the conditions that id and each field is undefined, as "<name> === undefined", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", "id" and the field names, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Row(fields: ", its fields type, "): Row {"; "  return { ", each field as its name, ": " and the expression that stores "fields." and its name, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Fields(record: ", its name in Pascal case, "): ", its fields type, " {"; "  return { ", each field as its name, ": record." and its name, separated by ", ", " };"; "}"; an empty line; "/** The body of a request that creates a ", its name, ". ", each of its fields that is not sent, in order, as its name, " starts as " and its starting value, separated by "; ", " */"; "export function decode", its name in Pascal case, "Create(body: JsonValue | undefined, problems: string[]): ", its fields type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", the names of its fields that are sent, quoted and separated by ", ", "], problems);"; for each of those fields, "  const ", its name, " = ", its create read, and ";"; for each of those fields, its create checks; "  if (", the conditions that each of those fields is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", each field, as its name when it is sent, and otherwise as its name, ": " and its starting value, separated by ", ", " };"; "}"; and an empty line; a field is sent unless it is a machine field or the entity's closed list names it; the starting value of a machine field is its type's initial value, and of any other field false for a bool and otherwise its type's initial value
 
     Scenario: the codec lines of an entity with a machine field
       When the codec lines of the entity "Cart" are written
@@ -134,6 +134,70 @@ Feature: The codec
          "    return undefined;",
          "  }",
          "  return { fee: 0, days, status: 'out', note: '', late: false };",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: the codec lines of an entity with field settings
+      Given this shape:
+        """
+        {"machines": [{"name":"ToolStatus","states":["shelf","lent"],"initial":"shelf","transitions":[{"from":"shelf","to":"lent"}],"requires":[]}],
+         "entities": [
+          {"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"status","type":{"kind":"machine","machine":"ToolStatus"}}],"access":"authenticated","settings":[{"field":"name","notBlank":true},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","start":1,"atLeast":1,"atMost":9},{"field":"spare","start":false}]}
+         ],
+         "operations": [], "functions": [], "types": []}
+        """
+      When the codec lines of the entity "Tool" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Tool, read back and checked. */",
+         "export function decodeToolRow(row: Row, problems: string[]): Tool | undefined {",
+         "  const id = rowId(row);",
+         "  const name = readText(row, 'name', problems);",
+         "  const deposit = readMoney(row, 'deposit', problems);",
+         "  const copies = readInt(row, 'copies', problems);",
+         "  const spare = readFlag(row, 'spare', problems);",
+         "  const owner = readInt(row, 'owner', problems);",
+         "  const status = readEnum(row, 'status', TOOL_STATUS_VALUES, problems);",
+         "  if (id === undefined || name === undefined || deposit === undefined || copies === undefined || spare === undefined || owner === undefined || status === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, name, deposit, copies, spare, owner, status };",
+         "}",
+         "",
+         "export function toolRow(fields: ToolFields): Row {",
+         "  return { name: fields.name, deposit: fields.deposit, copies: fields.copies, spare: flag(fields.spare), owner: fields.owner, status: fields.status };",
+         "}",
+         "",
+         "export function toolFields(record: Tool): ToolFields {",
+         "  return { name: record.name, deposit: record.deposit, copies: record.copies, spare: record.spare, owner: record.owner, status: record.status };",
+         "}",
+         "",
+         "/** The body of a request that creates a Tool. status starts as 'shelf' */",
+         "export function decodeToolCreate(body: JsonValue | undefined, problems: string[]): ToolFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['name', 'deposit', 'copies', 'spare', 'owner'], problems);",
+         "  const name = readText(source, 'name', problems);",
+         "  const deposit = source['deposit'] === undefined ? 0 : readMoney(source, 'deposit', problems);",
+         "  const copies = source['copies'] === undefined ? 1 : readInt(source, 'copies', problems);",
+         "  const spare = source['spare'] === undefined ? false : readBool(source, 'spare', problems);",
+         "  const owner = readInt(source, 'owner', problems);",
+         "  if (name !== undefined && name.trim() === '') {",
+         "    problems.push('\"name\" must not be blank.');",
+         "  }",
+         "  if (deposit !== undefined && deposit < 0) {",
+         "    problems.push('\"deposit\" must be 0 or more.');",
+         "  }",
+         "  if (copies !== undefined && (copies < 1 || copies > 9)) {",
+         "    problems.push('\"copies\" must be from 1 to 9.');",
+         "  }",
+         "  if (name === undefined || deposit === undefined || copies === undefined || spare === undefined || owner === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { name, deposit, copies, spare, owner, status: 'shelf' };",
          "}",
          ""
         ]

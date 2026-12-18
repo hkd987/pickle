@@ -1,0 +1,11 @@
+{
+  "key": "5955b156c8a3c8c72d836febf35b2b8d106d4eb0316007544bfd661007bcc89e",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "shape-fields",
+  "text": "The shape file's fields is read, as null when left out, with the entities as reading limits gives them back and the operations as reading roles gives them back; in the shape, the entities are those reading fields gives back",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "shape-fields"
+  }
+}

@@ -34,6 +34,9 @@ Then a person added what only the code knows, reading the functions each route r
 - `limits` holds the lend's two checks: a tool is out on one loan at a time, and a member has at
   most three tools out. Every write that could break one checks it in its transaction, as the
   old service's row locks do.
+- `fields` holds what the old service checks when it makes a record: a name must not be blank, a
+  tool's deposit is 0 when the request leaves it out and never below 0, and a loan is for 1 to 28
+  days.
 
 The build took one round and five model calls, with no repairs.
 
@@ -42,7 +45,7 @@ The build took one round and five model calls, with no repairs.
 | File | What it says | Where it came from |
 | --- | --- | --- |
 | `schema.lock.json` | The old tables | `pickle schema`, from the old service's database |
-| `shape.yaml` | Entities, the machine, `giveBack`, limits, the tables they adopt | `pickle reverse`, then a person |
+| `shape.yaml` | Entities, the machine, `giveBack`, limits, fields, the tables they adopt | `pickle reverse`, then a person |
 | `routes.lock.json` | The old routes, and what each runs | `pickle routes`, from the old service's code |
 | `features/returning.feature` | The rules of `giveBack` | A person, from the old `giveBack` function |
 
@@ -63,9 +66,8 @@ entry is removed.
 
 | Name | The old service | The new one | What pickle needs |
 | --- | --- | --- | --- |
-| create-checks | Refuses a blank name, a deposit below zero, and days outside 1 to 28 | Takes them | Rules that check a record before it is made |
-| create-defaults | Makes a tool with no deposit, at 0 | Refuses a tool with no deposit | A field the create route may leave out, with its starting value |
 | nullable-columns | Keeps a member's email | Has no field for it | A field that may hold nothing |
+| value-bounds | Takes a name of any length, and a deposit up to 2^53 cents | Refuses a text over 10,000 characters, and money over 9,999,999,999,999 cents | Bounds of a field's own, past its type's |
 
 Closed so far:
 - **operation-only-fields**: the new service took the late fee a lend gave. `allow: Loan.lateFee:
@@ -75,3 +77,11 @@ Closed so far:
   Neither stores the fee, and the test checks both. The rebuild took three gate rounds and two
   model calls: the step definitions still sent a late fee when they made a loan, and the build
   took it out.
+- **create-checks** and **create-defaults**: the new service took a blank name, a deposit below
+  zero and a loan for 0 or 29 days, and refused a tool with no deposit. The shape's `fields` now
+  says what the old service checks, and the codec checks it before anything is written. The
+  scripted day sends each of these to both services, and the random asks send them now and then;
+  both take and refuse the same ones and leave the same rows. Four mutants of the old service
+  each fail the test: one that takes a blank name, one whose deposit defaults to 1.00, one that
+  takes deposits down to -0.05, and one that lends for 0 days. The rebuild asked no model: the codec
+  and the contract are written from the shape, and the step definitions were carried forward.

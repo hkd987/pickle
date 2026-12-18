@@ -565,6 +565,22 @@ functions:
   limitsChanging:
     input: { entity: Entity, fields: 'text[]' }
     output: Limit[]
+  # What a new record may be given, and how the codec and the contract say it
+  # (features/fields.feature).
+  readFieldSettings:
+    input: { value: json, entities: 'Entity[]', operations: 'Operation[]' }
+    output: FieldSettingsRead
+  createRead:
+    input: { entity: Entity, field: Field }
+    output: text
+    uses: [readCall]
+  createChecks:
+    input: { entity: Entity, field: Field }
+    output: text[]
+    uses: [quote]
+  settingWords:
+    input: { entity: Entity, field: Field }
+    output: text
   # The links a service may not have (features/links.feature).
   linkProblems:
     input: { entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
@@ -581,7 +597,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, readLimits, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, readLimits, readFieldSettings, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -815,7 +831,7 @@ functions:
   entityRoutes:
     input: { shape: Shape, entity: Entity }
     output: ContractRoute[]
-    uses: [collectionPath, typeWords, limitReply]
+    uses: [collectionPath, typeWords, limitReply, settingWords]
   transitionRoutes:
     input: { shape: Shape, entity: Entity }
     output: ContractRoute[]
@@ -974,7 +990,7 @@ functions:
   entityCodec:
     input: { shape: Shape, entity: Entity }
     output: text[]
-    uses: [pascalCase, readCall, entityParam, fieldsType, storeExpr, initialValue, quote]
+    uses: [pascalCase, readCall, entityParam, fieldsType, storeExpr, initialValue, quote, createRead, createChecks]
   boundText:
     input: { bound: Bound }
     output: text
@@ -1629,7 +1645,9 @@ types:
   # each at its type's zero, and only operations change it; it is left out when there are none.
   # adopts is the table that already holds its records (features/tables.feature), left out when
   # pickle keeps them. limits are how many of its records may link to one record
-  # (features/limits.feature), left out when it has none.
+  # (features/limits.feature), left out when it has none. settings are what a new record may be
+  # given in its fields (features/fields.feature), in the order of its fields, left out when it
+  # has none.
   Entity:
     name: text
     fields: Field[]
@@ -1640,6 +1658,17 @@ types:
     closed?: text[]
     adopts?: Adoption
     limits?: Limit[]
+    settings?: FieldSetting[]
+  # What a new record may be given in one field (features/fields.feature): start, what the field
+  # holds when the body that creates the record leaves it out, and the checks on what the body
+  # gives: atLeast and atMost for a whole number or money, notBlank for a text. Each is left out
+  # when the shape file does not give it.
+  FieldSetting:
+    field: text
+    start?: json
+    atLeast?: int
+    atMost?: int
+    notBlank?: bool
   # A limit on an entity's records (features/limits.feature): at most atMost of them may name one
   # record in their field link. counting is left out when every record counts, and otherwise names
   # the machine field whose states make a record count.
@@ -1846,6 +1875,10 @@ types:
     problems: Problem[]
   # The shape file's entities with the limits limits gives them, with what was wrong.
   LimitsRead:
+    entities: Entity[]
+    problems: Problem[]
+  # The shape file's entities with the settings fields gives them, with what was wrong.
+  FieldSettingsRead:
     entities: Entity[]
     problems: Problem[]
   ShapeRead:

@@ -1,0 +1,9 @@
+{
+  "basis": "3f1edfe73db15f40a2885c77bacdf6c8264e06ae09a695361ac34b6baecb8506",
+  "body": "const setting = (entity.settings ?? []).find((s) => s.field === field.name);\nconst call = readCall(field, 'source', false);\nif (setting === undefined || setting.start === undefined) {\n  return call;\n}\nreturn \"source['\" + field.name + \"'] === undefined ? \" + JSON.stringify(setting.start) + ' : ' + call;",
+  "key": "e3e8f2cccc5c50a8c1e6bcfc2319afd16eab65f8df64d9addf11e4d60a943361",
+  "operation": "createRead",
+  "rules": [
+    "create-read"
+  ]
+}

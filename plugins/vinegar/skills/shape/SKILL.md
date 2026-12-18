@@ -184,7 +184,7 @@ jobs:
   one database run each scheduled time once between them. A job on `enters` retries a record that
   fails up to five times, then keeps it as failed.
 
-## Owned records, links, roles, adopted tables and limits
+## Owned records, links, roles, adopted tables, limits and fields
 
 A service's shape file can also say:
 - `owned`: the entities whose records each belong to the person who created them. Nobody else
@@ -197,6 +197,8 @@ A service's shape file can also say:
   service reads and writes that table and never changes how it is built.
 - `limits`: how many records may name one record in a link, such as at most 3 open loans for
   each member. The service refuses a write that would break one.
+- `fields`: what a new record may be given: a default for a field the body leaves out, bounds on
+  a number, and a text that must not be blank. The service refuses a body that breaks one.
 
 Each, with what pickle refuses, is in [records.md](records.md).
 

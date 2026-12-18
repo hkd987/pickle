@@ -1,0 +1,11 @@
+{
+  "key": "da221ae2fdc3cae0ea0c608d8aace8bf7336e0aa659b9d521e74bf9575db5277",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "fields-map",
+  "text": "fields maps names to settings, and fields left out or null sets nothing; fields that is not a mapping is a bad-field-map problem with the message '\"fields\" must map fields to what a new record may be given, such as Tool.deposit: {default: 0, atLeast: 0}.', and sets nothing; a name is an entity's name, a dot, and the name of one of that entity's fields, which is the field it sets; any other name is an unknown-setting problem with the message '\"fields\" names \"', the name, '\", which is not a field such as Tool.deposit.', and sets nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "fields-map"
+  }
+}

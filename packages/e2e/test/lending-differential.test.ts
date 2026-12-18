@@ -105,10 +105,10 @@ const ask = {
     new: ['POST', '/members', { name }],
     gives: 'Member',
   }),
-  addTool: (name: string, deposit: number): Ask => ({
-    says: `add the tool ${JSON.stringify(name)} with a deposit of ${String(deposit)} cents`,
-    old: ['POST', '/tools', { name, deposit_cents: deposit }],
-    new: ['POST', '/tools', { name, deposit }],
+  addTool: (name: string, deposit?: number): Ask => ({
+    says: `add the tool ${JSON.stringify(name)} ${deposit === undefined ? 'with no deposit' : `with a deposit of ${String(deposit)} cents`}`,
+    old: ['POST', '/tools', { name, ...(deposit === undefined ? {} : { deposit_cents: deposit }) }],
+    new: ['POST', '/tools', { name, ...(deposit === undefined ? {} : { deposit }) }],
     gives: 'Tool',
   }),
   lend: (member: number, tool: number, days: number): Ask => ({
@@ -267,10 +267,21 @@ describe('the new lending service beside the old one', () => {
       ask.lend(1, 5, 2),
       ask.read('Loan', 2),
       ask.loansOf(1),
+      // What a record is made with: a blank name, a deposit below zero, a tool with no deposit,
+      // which starts at 0, and a loan for 0, 29 and 28 days.
+      ask.addMember('   '),
+      ask.addMember(''),
+      ask.addTool(' ', 100),
+      ask.addTool('file', -1),
+      ask.addTool('tape'),
+      ask.read('Tool', 6),
+      ask.lend(2, 6, 0),
+      ask.lend(2, 6, 29),
+      ask.lend(2, 6, 28),
     ];
     const result = await run(day);
     expect(result.differences).toEqual([]);
-    expect(result.taken).toBe(24);
+    expect(result.taken).toBe(27);
     expect(await rows('new')).toEqual(await rows('old'));
   }, 60_000);
 
@@ -281,6 +292,12 @@ describe('the new lending service beside the old one', () => {
       return Math.floor(seed / 65_536) % n;
     };
     const names = ['Cy', 'Di', 'Ed', 'Flo', 'hammer', 'level', 'wrench', 'pliers'];
+    // Now and then a blank name, a deposit below zero or left out, or days outside 1 to 28.
+    const name = (from: number): string => (draw(10) === 0 ? (['', ' ', '  \t'][draw(3)] ?? '') : (names[from + draw(4)] ?? 'Cy'));
+    const deposit = (): number | undefined => {
+      const roll = draw(10);
+      return roll === 0 ? undefined : roll === 1 ? -1 - draw(100) : draw(5000);
+    };
     const differences: string[] = [];
     let took = 0;
     for (let i = 0; i < 400; i += 1) {
@@ -291,11 +308,11 @@ describe('the new lending service beside the old one', () => {
       const roll = draw(20);
       const a =
         roll < 2
-          ? ask.addMember(names[draw(4)] ?? 'Cy')
+          ? ask.addMember(name(0))
           : roll < 4
-            ? ask.addTool(names[4 + draw(4)] ?? 'hammer', draw(5000))
+            ? ask.addTool(name(4), deposit())
             : roll < 11
-              ? ask.lend(id(held.Member), id(held.Tool), 1 + draw(28))
+              ? ask.lend(id(held.Member), id(held.Tool), draw(30))
               : roll < 16
                 ? ask.giveBack(id(held.Loan), draw(61) - 1)
                 : roll < 19
@@ -369,32 +386,11 @@ describe('what the new service does not do yet as the old one does', () => {
     }
     return id;
   };
-  /** A member and a tool new to both services, by each service's own ids. */
-  const fresh = async (): Promise<Record<Side, { readonly member: number; readonly tool: number }>> => {
-    const member = await send(ask.addMember('Nell'));
-    const tool = await send(ask.addTool('awl', 100));
-    return { old: { member: idOf(member.old), tool: idOf(tool.old) }, new: { member: idOf(member.new), tool: idOf(tool.new) } };
-  };
   const statuses = (replies: Outcome): readonly [number, number] => [replies.old.status, replies.new.status];
 
-  test('create-checks: the old service checks what a record is made with; pickle has no rules on create', async () => {
-    expect(statuses(await send(ask.addMember('   ')))).toEqual([400, 201]);
-    expect(statuses(await send(ask.addTool('file', -1)))).toEqual([400, 201]);
-    for (const days of [0, 29]) {
-      const ids = await fresh();
-      const replies = await send({
-        says: `lend a tool for ${String(days)} days`,
-        old: ['POST', '/loans', { member_id: ids.old.member, tool_id: ids.old.tool, days }],
-        new: ['POST', '/loans', { member: ids.new.member, tool: ids.new.tool, days }],
-        gives: 'Loan',
-      });
-      expect(statuses(replies)).toEqual([400, 201]);
-    }
-  }, 60_000);
-
-  test('create-defaults: the old service makes a tool with no deposit; pickle takes every field on create', async () => {
-    const replies = await send({ says: 'add a tool with no deposit', old: ['POST', '/tools', { name: 'tape' }], new: ['POST', '/tools', { name: 'tape' }], gives: 'Tool' });
-    expect([replies.old.status, taken(replies.new)]).toEqual([201, false]);
+  test('value-bounds: the old service takes a name of 10,001 characters and a deposit of 10^13 cents; pickle text and money stop short of them', async () => {
+    expect(statuses(await send(ask.addMember('n'.repeat(10_001))))).toEqual([201, 400]);
+    expect(statuses(await send(ask.addTool('awl', 10_000_000_000_000)))).toEqual([201, 400]);
   }, 60_000);
 
   test("nullable-columns: a member's email is kept by the old service; pickle has no field that holds null", async () => {

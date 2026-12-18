@@ -1,0 +1,11 @@
+{
+  "key": "5e812e177044f1d4cde4b3957b49469ad22ae8fe75346839bff10056e369cf6b",
+  "restated": "For any call to setting words, the rule's scenarios must pass.",
+  "rule": "setting-words",
+  "text": "A field's setting words are empty when the entity has no setting for the field; otherwise they are, in this order, each of these that applies, each after a comma and a space: \"from \", atLeast, \" to \" and atMost when the setting gives both; atLeast and \" or more\" when it gives only atLeast; atMost and \" or less\" when it gives only atMost; \"not blank\" when it is notBlank; and the start written as JSON and \" when left out\" when it gives a start; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name",
+  "tree": {
+    "assumes": [],
+    "operation": "settingWords",
+    "rule": "setting-words"
+  }
+}

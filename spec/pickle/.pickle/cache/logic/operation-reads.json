@@ -1,7 +1,7 @@
 {
   "basis": "e524fd6b25d1038d3e93aa23834d00c61a4009ec8f7cb3c9c0e2ca195be7a400",
   "body": "switch (callable.kind) {\n  case 'operation': {\n    const reads: string[] = ['operation:' + callable.name];\n    const named = new Set<string>();\n    const fields: T.Field[] = [];\n    if (callable.on !== undefined) {\n      reads.push('entity:' + callable.on);\n      for (const entity of shape.entities) {\n        if (entity.name === callable.on) {\n          for (const f of entity.fields) {\n            fields.push(f);\n          }\n        }\n      }\n    }\n    for (const f of callable.input) {\n      fields.push(f);\n    }\n    for (const f of callable.output) {\n      fields.push(f);\n    }\n    for (const f of fields) {\n      for (const m of machinesIn(f.type)) {\n        named.add(m);\n      }\n    }\n    for (const machine of shape.machines) {\n      if (named.has(machine.name)) {\n        reads.push('machine:' + machine.name);\n      }\n    }\n    return reads.sort();\n  }\n  case 'function': {\n    const reads: string[] = ['function:' + callable.name];\n    for (const used of callable.uses) {\n      reads.push('function:' + used);\n    }\n    for (const decl of functionTypes(shape, callable)) {\n      reads.push('type:' + decl.name);\n    }\n    const view = functionView(shape, callable);\n    for (const machine of view.machines) {\n      reads.push('machine:' + machine.name);\n    }\n    for (const port of callable.ports ?? []) {\n      reads.push('port:' + port);\n    }\n    return reads.sort();\n  }\n}",
-  "key": "a35a6e77adc0abbc69235ec458768410eb2a23ab7f98fc9fc3f4b97c0a034708",
+  "key": "dec3d8cf28c8e9608db6704279db308ecb1d639bc2e28fa629e026a1988e471e",
   "operation": "operationReads",
   "rules": [
     "callable-reads"

@@ -1,7 +1,7 @@
 {
   "basis": "0912348c978381b8b7c66465eaa6ecffa2150e25df2de90de5be7e8180fffb09",
   "body": "const first = callablesNamed(shape, tree.operation)[0];\nif (first === undefined || first.kind !== 'operation') {\n  return tree;\n}\nconst all: T.Assumption[] = [];\nfor (const other of trees) {\n  if (other.operation === tree.operation) {\n    for (const a of other.assumes) {\n      all.push(a);\n    }\n  }\n}\nfor (const a of tree.assumes) {\n  all.push(a);\n}\nconst kept: T.Assumption[] = [];\nfor (const a of all) {\n  let seen = false;\n  for (const k of kept) {\n    if (k.on === a.on && k.min === a.min && k.max === a.max) {\n      seen = true;\n      break;\n    }\n  }\n  if (!seen) {\n    kept.push(a);\n  }\n}\nreturn { ...tree, assumes: kept };",
-  "key": "b3f82144a4f9bf824f23547a90d16fc1504eba3c5503e6dc54fcef7c1b9ee5a6",
+  "key": "b409341ad5b0ea55becb3ed2d9292dc7fa45814ea11e299882ce8e4532f5192f",
   "operation": "treeAsChecked",
   "rules": [
     "tree-as-checked"

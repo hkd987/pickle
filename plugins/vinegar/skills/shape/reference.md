@@ -106,6 +106,12 @@ build.
 | `unknown-while`          | a `while` field that is not a machine field of the entity, or a state its machine does not have |
 | `owned-limit`            | a limit on an owned entity; each caller sees only their own records             |
 | `limit-in-job`           | a job whose operation moves a machine field a limit counts by                   |
+| `bad-field-map`          | `fields` that is not a mapping                                                  |
+| `unknown-setting`        | a name in `fields` that is not an entity, a dot and one of its fields           |
+| `unsettable-field`       | a machine field, a link, or a field `allow` closes, in `fields`                 |
+| `bad-setting`            | a setting with a key its field's type does not take, or a value of the wrong type |
+| `setting-clash`          | `atLeast` above `atMost`, or a `default` the setting's own checks refuse        |
+| `check-on-changed`       | a setting that checks a field an operation changes; an operation's result is not checked yet |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

@@ -1,0 +1,11 @@
+{
+  "key": "1877107830f09804bd814272178e00d763b5e38709fd0bba8b2522b4c30b58a5",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "unsettable-field",
+  "text": "A name whose field is a machine field, a link, or a field the entity's closed list names is an unsettable-field problem, in place of any other problem with what fields maps it to, and sets nothing; its message is '\"fields\" names ', the name, ', ' and then, for a machine field, 'a machine field; a new ', the entity's name, ' starts in the initial state of its machine.'; for a link, 'a link, which has no default and no checks.'; and for a field the closed list names, 'which allow closes; a new ', the entity's name, ' starts with its zero, and only operations change it.'",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "unsettable-field"
+  }
+}

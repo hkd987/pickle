@@ -1,6 +1,6 @@
 {
   "basis": "d9707939677e113c83ad8cdbcf25d856675722f74d4d8055a4dc917f2c64331d",
   "feature": "features/checked-ranges.feature",
-  "key": "c8338a5518b036d876cd8b6fe0d3d5aa6860adc5caba1fbd1101ea0414e5fc10",
+  "key": "0eed64a91d0841d6d10e8827a55e2daab9b909563937f0f4528f5905e9f463c7",
   "source": "import type { JsonValue, StepDefinition } from '@pickle/runtime';\n\nfunction parse(text: string): JsonValue {\n  const value: JsonValue = JSON.parse(text);\n  return value;\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'Given',\n    expression: 'this shape:',\n    run: async (world, args) => {\n      world.remember('shape', parse(args.docString ?? ''));\n    },\n  },\n  {\n    keyword: 'When',\n    expression: 'the rule tree {} is taken as checked among these rule trees:',\n    run: async (world, args) => {\n      const tree = parse(args.text(0));\n      const trees = parse(args.docString ?? '');\n      const shape = world.recall('shape');\n      world.remember('checked', world.call('treeAsChecked', [tree, trees, shape]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the rule tree as checked is {}',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('checked'), parse(args.text(0)), 'the rule tree as checked');\n    },\n  },\n];\n"
 }

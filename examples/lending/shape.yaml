@@ -5,7 +5,9 @@
 #   - a loan moves from out to returned, and only giving it back moves it (allow closes the field);
 #   - a loan starts with no late fee, and only giving it back sets one (allow closes that field too);
 #   - giveBack is the old POST /loans/:id/return, with its late fee (features/returning.feature);
-#   - a tool is out on one loan at a time, and a member has at most three tools out (limits).
+#   - a tool is out on one loan at a time, and a member has at most three tools out (limits);
+#   - a name must not be blank, a tool's deposit is 0 when left out and never below 0, and a loan is
+#     for 1 to 28 days (fields).
 #
 # Every record adopts the table the old service keeps, so both services read and write the same
 # rows, and neither changes a table. README.md lists what the new service does not do yet as the
@@ -50,6 +52,12 @@ limits:
     atMost: 3
     while:
       status: [out]
+
+fields:
+  Member.name: {blank: false}
+  Tool.name: {blank: false}
+  Tool.deposit: {default: 0, atLeast: 0}
+  Loan.days: {atLeast: 1, atMost: 28}
 
 tables:
   Loan:

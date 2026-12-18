@@ -1,0 +1,9 @@
+{
+  "basis": "123fd18a5e756986c200ebcb2754e3989abca29df243562bef57aef70099228e",
+  "body": "const setting = (entity.settings ?? []).find((s) => s.field === field.name);\nif (setting === undefined) {\n  return '';\n}\nlet words = '';\nconst lo = setting.atLeast;\nconst hi = setting.atMost;\nif (lo !== undefined && hi !== undefined) {\n  words += ', from ' + String(lo) + ' to ' + String(hi);\n} else if (lo !== undefined) {\n  words += ', ' + String(lo) + ' or more';\n} else if (hi !== undefined) {\n  words += ', ' + String(hi) + ' or less';\n}\nif (setting.notBlank === true) {\n  words += ', not blank';\n}\nif (setting.start !== undefined) {\n  words += ', ' + JSON.stringify(setting.start) + ' when left out';\n}\nreturn words;",
+  "key": "8db53fb40a57a0fa5f45c63ddd40bc506300d852845ca63a3690895f118966c6",
+  "operation": "settingWords",
+  "rules": [
+    "setting-words"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "key": "33e387e6f21afa93bc153dcf4755dc88c1dc07e8e9dc49dedf770b4941fc41a6",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "setting-clash",
+  "text": "A setting whose atLeast is more than its atMost is a setting-clash problem with the message '\"fields.', the name, '\" gives atLeast ', atLeast, ', more than atMost ', atMost, '.'; otherwise a default that is less than atLeast, more than atMost, or blank when blank is false is a setting-clash problem with the message '\"fields.', the name, '\" gives a default that its own checks refuse.'; either sets nothing; numbers are written in decimal, with a minus sign when below zero; a text is blank when it is empty once String.prototype.trim has trimmed it",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "setting-clash"
+  }
+}

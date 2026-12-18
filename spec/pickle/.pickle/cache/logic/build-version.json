@@ -1,7 +1,7 @@
 {
   "basis": "bc1ab4ce946e65868bd98518594c5edd743f39778f51a29e935f7c17e65c103b",
   "body": "const features: T.Json[] = project.features.map((feature): T.Json => [feature.file, feature.source]);\nconst list: T.Json = [project.shapeSource, ...features];\nconst digest = await ports.hash.of(canonicalJson(list));\nreturn '0.0.0+' + digest.slice(0, 12);",
-  "key": "ddabf510125a5fc3d012b2d331be50fe951f782ee9521eda9789ccbc4abcb56b",
+  "key": "b9d7208273331e8767d923ec9548effde5ba03cce08a6791bbf5cb2232cb5045",
   "operation": "buildVersion",
   "rules": [
     "build-version"

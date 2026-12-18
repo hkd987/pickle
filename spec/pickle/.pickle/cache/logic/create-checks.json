@@ -1,0 +1,9 @@
+{
+  "basis": "f49261798e96e16ccf24c39aa7331ee2c3d3caa4af57958c2bbcd20cee4217fb",
+  "body": "const setting = entity.settings?.find((s) => s.field === field.name);\nif (setting === undefined) {\n  return [];\n}\nconst name = field.name;\nconst lines: string[] = [];\nconst atLeast = setting.atLeast;\nconst atMost = setting.atMost;\nlet test: string | undefined;\nlet range = '';\nif (atLeast !== undefined && atMost !== undefined) {\n  test = '(' + name + ' < ' + String(atLeast) + ' || ' + name + ' > ' + String(atMost) + ')';\n  range = 'from ' + String(atLeast) + ' to ' + String(atMost);\n} else if (atLeast !== undefined) {\n  test = name + ' < ' + String(atLeast);\n  range = String(atLeast) + ' or more';\n} else if (atMost !== undefined) {\n  test = name + ' > ' + String(atMost);\n  range = String(atMost) + ' or less';\n}\nif (test !== undefined) {\n  const message = '\"' + name + '\" must be ' + range + '.';\n  lines.push('  if (' + name + ' !== undefined && ' + test + ') {');\n  lines.push('    problems.push(' + quote(message) + ');');\n  lines.push('  }');\n}\nif (setting.notBlank === true) {\n  const message = '\"' + name + '\" must not be blank.';\n  lines.push('  if (' + name + ' !== undefined && ' + name + \".trim() === '') {\");\n  lines.push('    problems.push(' + quote(message) + ');');\n  lines.push('  }');\n}\nreturn lines;",
+  "key": "72c0ef107042919a782170cb407416d5cade408d742a3209528f6b4e1c6c77cb",
+  "operation": "createChecks",
+  "rules": [
+    "create-checks"
+  ]
+}

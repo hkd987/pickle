@@ -1,4 +1,4 @@
-# Records: who owns them, how they link, who may change them, where they are kept, and how many may link to one
+# Records: who owns them, how they link, who may change them, where they are kept, how many may link to one, and what a new one may be given
 
 These go in a service's shape file, beside its entities. They are read after the entities,
 machines and operations, and pickle check reports what cannot work together. Every problem code
@@ -360,6 +360,93 @@ limits:
   count anyone else's.
 - The job `handOverAll` runs `handOver`, which moves `status`, and `Loan.member` counts loans by
   their status (`limit-in-job`). A job cannot check a limit yet.
+
+## What a new record may be given
+
+The body that creates a record gives every field that is not a machine field, and the service
+takes any value of the field's type. Say what else a new record may be given under `fields`:
+
+```yaml shape
+entities:
+  Member:
+    name: text
+  Tool:
+    name: text
+    deposit: money
+    spare: bool
+  Loan:
+    member: Member
+    tool: Tool
+    days: int
+
+fields:
+  Member.name: {blank: false}
+  Tool.name: {blank: false, default: unnamed}
+  Tool.deposit: {default: 0, atLeast: 0}
+  Tool.spare: {default: false}
+  Loan.days: {atLeast: 1, atMost: 28}
+```
+
+- Each name is an entity, a dot, and one of its fields.
+- `default` is what the field holds when the body leaves it out. A body that gives the field
+  still has its value checked.
+- `atLeast` and `atMost` bound an `int` or `money` field, in whole cents for money. Either may be
+  left out.
+- `blank: false` refuses a text that is empty once spaces are trimmed.
+- A body that breaks one is answered 400, with a message for each problem, such as
+  `"days" must be from 1 to 28.`. Nothing is written.
+- The contract says each one in the body's types: `money, 0 or more, 0 when left out`.
+- These are checks on what a request gives. Do not write them as rules in a feature file: no
+  operation runs when a record is created.
+
+The service checks only the body that creates a record. It does not check what an operation
+writes yet, so a field that `fields` checks cannot be one an operation changes. Give such a
+field only a `default`, and put the check in the operation's rules.
+
+pickle refuses settings it could not keep:
+
+```yaml shape wrong unknown-setting unsettable-field bad-setting setting-clash check-on-changed
+entities:
+  Member:
+    name: text
+  Tool:
+    name: text
+    deposit: money
+    spare: bool
+  Loan:
+    member: Member
+    days: int
+    status: LoanStatus
+
+machines:
+  LoanStatus:
+    states: [out, returned]
+    transitions:
+      - out -> returned
+
+operations:
+  extend:
+    on: Loan
+    changes: [days]
+
+fields:
+  Member.email: {blank: false}
+  Loan.member: {default: 1}
+  Loan.status: {default: out}
+  Tool.spare: {blank: false}
+  Tool.deposit: {default: -100, atLeast: 0}
+  Loan.days: {atLeast: 1, atMost: 28}
+```
+
+- `Member` has no field `email` (`unknown-setting`).
+- `Loan.member` is a link, and `Loan.status` a machine field (`unsettable-field`). A new loan is
+  given its member in the body and starts in the machine's initial state. A field `allow` closes
+  is refused the same way: only operations change it.
+- `blank` is only for text, so `Tool.spare` cannot take it (`bad-setting`). A bool takes only
+  `default`, and a value of the wrong type, `null` included, is refused the same way.
+- `Tool.deposit`'s default is below its own `atLeast` (`setting-clash`), as is an `atLeast` above
+  `atMost`.
+- `extend` changes `days`, and `Loan.days` checks it (`check-on-changed`).
 
 ## Roles
 

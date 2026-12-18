@@ -1,0 +1,11 @@
+{
+  "key": "ef440535e13205bbeba9d9d1b39d96e46b59e7ff027de5b8aa5a8c6642f9aeff",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "setting-entry",
+  "text": "What fields maps a field to is a mapping whose keys may be default, atLeast, atMost and blank, each of which may be left out; which keys a field takes, and what each must hold, depend on its type: an int takes default, atLeast and atMost, each a whole number at most 999999999999999 either way from zero; a money field takes the same three, each a whole number of cents at most 9999999999999 either way from zero; a text field takes default, a text of at most 10000 characters, and blank, true or false; and a bool field takes default, true or false; anything else, such as a value that is not a mapping, a key the field does not take, or a key that does not hold what it must, null included, is a bad-setting problem, and sets nothing; its message is '\"fields.', the name, '\" may give ' and then, for an int, 'default, atLeast and atMost, each a whole number at most 999999999999999 either way from zero.'; for money, 'default, atLeast and atMost, each a whole number of cents at most 9999999999999 either way from zero.'; for text, 'default, a text of at most 10000 characters, and blank, true or false.'; and for a bool, 'default, true or false.'",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "setting-entry"
+  }
+}

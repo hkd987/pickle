@@ -223,3 +223,32 @@ differential test is the proof that the path works.
   late fee stores none in either service. They still answer it differently, by design: the old
   service ignores a field it does not read, and pickle's create refuses any field it does not
   take. A mutant of the old service that stores the fee fails the check.
+
+### Closing two gaps: what a new record may be given
+
+- A shape file's `fields` section says what a new record may be given:
+  `Tool.deposit: {default: 0, atLeast: 0}`, `Loan.days: {atLeast: 1, atMost: 28}`,
+  `Member.name: {blank: false}`. A default fills a field the body leaves out. `atLeast` and
+  `atMost` bound an int or money field. `blank: false` refuses a text that is empty once trimmed.
+  The codec checks them before anything is written, and answers 400 with a message for each
+  problem. The contract says them in the body's types (`money, 0 or more, 0 when left out`).
+- Only the body that creates a record is checked. An operation's result is not, so pickle refuses
+  a check on a field an operation changes (`check-on-changed`), rather than let the check read as
+  a rule the service keeps. A default needs no such care. Machine fields, links and closed fields
+  take no settings (`unsettable-field`), and each setting must suit its field's type.
+- The change is a new feature, `features/fields.feature`, with four functions: reading the
+  section, and the read, the checks and the words for one field. It also changed the codec,
+  contract and shape rules that use them. The dev build took two gate rounds and 31 model calls.
+  It wrote the four new bodies and `readShape`, `entityCodec` and `entityRoutes` again, and
+  carried 122 others forward. A rule-tree change also made it write `readLimits` again.
+  Before the build, a reference written apart from the spec agreed with all 148 expected values
+  in the new feature, and mutants of the reference were caught. After it, the new modules agreed
+  with the reference on 20,000 random shape files (7,787 entities with settings). On 40,000
+  shape files and 10,852 limit reads without `fields`, the rewritten `readShape` and
+  `readLimits` agreed with the old ones.
+- `examples/lending` gives the old service's checks and its one default in `fields`. The
+  differential test's create-checks and create-defaults entries are now agreements, in the
+  scripted day and the random asks. Four new mutants of the old service each fail it. Writing
+  the old service's checks down showed one more difference, now listed as value-bounds: the old
+  service takes a text of any length and a deposit up to 2^53 cents, past pickle's bounds for
+  text and money.
