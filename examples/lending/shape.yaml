@@ -1,0 +1,64 @@
+# A tool library's lending service: the same service as examples/legacy-lending, on the same
+# tables, built by pickle. pickle reverse drafted the entities, the machine and the tables below
+# from schema.lock.json; a person added the rest, from the old service's code (routes.lock.json
+# lists the routes it was read from):
+#   - a loan moves from out to returned, and only giving it back moves it (allow closes the field);
+#   - giveBack is the old POST /loans/:id/return, with its late fee (features/returning.feature);
+#   - a tool is out on one loan at a time, and a member has at most three tools out (limits).
+#
+# Every record adopts the table the old service keeps, so both services read and write the same
+# rows, and neither changes a table. README.md lists what the new service does not do yet as the
+# old one does.
+entities:
+  Loan:
+    member: Member
+    tool: Tool
+    days: int
+    status: LoanStatus
+    lateFee: money
+  Member:
+    name: text
+  Tool:
+    name: text
+    deposit: money
+
+machines:
+  LoanStatus:
+    states: [out, returned]
+    transitions:
+      - out -> returned
+
+operations:
+  giveBack:
+    on: Loan
+    input:
+      daysKept: int
+    changes: [status, lateFee]
+    refuses: [alreadyReturned]
+
+allow:
+  Loan.status: []
+
+limits:
+  Loan.tool:
+    atMost: 1
+    while:
+      status: [out]
+  Loan.member:
+    atMost: 3
+    while:
+      status: [out]
+
+tables:
+  Loan:
+    table: loans
+    columns:
+      member: member_id
+      tool: tool_id
+      lateFee: late_fee_cents
+  Member:
+    table: members
+  Tool:
+    table: tools
+    columns:
+      deposit: deposit_cents

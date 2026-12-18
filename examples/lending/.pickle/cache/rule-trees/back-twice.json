@@ -1,0 +1,11 @@
+{
+  "key": "f4fc43906db0c420a05c8d02130b5b62e6504a2c42d0d71a8f8466699dc39bbf",
+  "restated": "For any call to give back, the rule's scenarios must pass.",
+  "rule": "back-twice",
+  "text": "Giving back a loan that is already returned is refused as already returned, and the loan keeps the late fee it was given",
+  "tree": {
+    "assumes": [],
+    "operation": "giveBack",
+    "rule": "back-twice"
+  }
+}

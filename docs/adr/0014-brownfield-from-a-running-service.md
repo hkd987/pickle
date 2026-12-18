@@ -1,6 +1,6 @@
 # 14. Brownfield: from a running service to a pickle project
 
-Status: proposed. To be built in four steps: the schema snapshot, the draft shape, routes and
+Status: accepted. Built in four steps: the schema snapshot, the draft shape, routes and
 rules, and the proof by difference. Each step is recorded below as it is built.
 
 ## Context
@@ -183,3 +183,21 @@ differential test is the proof that the path works.
 - `brownfield.test.ts` runs `pickle routes` on the old service and its draft shape: seven of its
   eight routes are the draft's, and the return of a loan is the one route the shape has no route
   for. That is the operation step 4 adds.
+
+### Step 4: `examples/lending` and the differential test
+
+- `examples/lending` was made with the three commands, then a person added what only the code
+  knows: the loan's one move, the return as `giveBack` with its rules in
+  `features/returning.feature`, and the lend's two checks as limits. Its build took one round and
+  five model calls.
+- `lending-differential.test.ts` runs the old service and the new one, each on a database of its
+  own made from the same `schema.sql`. Each request is said once and sent to each in its own words;
+  the test compares whether each took it, the records each replied with, and at the end the rows of
+  every column the new service knows. A scripted day covers every route and rule of the old
+  service, 400 asks drawn at random follow, and lends sent at once are counted on each. They
+  agree. Four mutants of the old service each fail it.
+- What the old service does that pickle cannot say yet is listed by name in the test and in the
+  example's README, each as both services do it today: checks on a record before it is made,
+  a field the create may leave out with a starting value, a field only operations set, and a field
+  that may hold nothing. These are the next changes to the shape language; each one that lands
+  turns its entry into an agreement.

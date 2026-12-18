@@ -1,0 +1,132 @@
+{
+  "tables": [
+    {
+      "columns": [
+        {
+          "defaulted": true,
+          "name": "id",
+          "nullable": false,
+          "type": "bigint"
+        },
+        {
+          "defaulted": false,
+          "name": "member_id",
+          "nullable": false,
+          "type": "bigint"
+        },
+        {
+          "defaulted": false,
+          "name": "tool_id",
+          "nullable": false,
+          "type": "bigint"
+        },
+        {
+          "defaulted": false,
+          "name": "days",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "defaulted": true,
+          "name": "status",
+          "nullable": false,
+          "type": "text",
+          "values": [
+            "out",
+            "returned"
+          ]
+        },
+        {
+          "defaulted": true,
+          "name": "late_fee_cents",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "links": [
+        {
+          "columns": [
+            "member_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "table": "members"
+        },
+        {
+          "columns": [
+            "tool_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "table": "tools"
+        }
+      ],
+      "name": "loans"
+    },
+    {
+      "columns": [
+        {
+          "defaulted": true,
+          "name": "id",
+          "nullable": false,
+          "type": "bigint"
+        },
+        {
+          "defaulted": false,
+          "name": "name",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "defaulted": false,
+          "name": "email",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "defaulted": true,
+          "name": "joined_at",
+          "nullable": false,
+          "type": "timestamp with time zone"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "links": [],
+      "name": "members"
+    },
+    {
+      "columns": [
+        {
+          "defaulted": true,
+          "name": "id",
+          "nullable": false,
+          "type": "bigint"
+        },
+        {
+          "defaulted": false,
+          "name": "name",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "defaulted": true,
+          "name": "deposit_cents",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "key": [
+        "id"
+      ],
+      "links": [],
+      "name": "tools"
+    }
+  ]
+}

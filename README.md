@@ -36,6 +36,9 @@ start a project or move a task to another one. Its members are the rows of a `st
 existed before the service ([its README](examples/team-tracker/README.md)). `examples/notes` is a library: pure
 functions read a note's title and tags, and workflows index a folder of notes through a `files`
 port that the importing app provides. [Its README](examples/notes/README.md) shows how.
+`examples/legacy-lending` is a lending service written by hand, without pickle, and
+`examples/lending` is the service pickle builds on its tables: a differential test runs both and
+checks that they agree, and names what pickle cannot say yet ([its README](examples/lending/README.md)).
 
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.

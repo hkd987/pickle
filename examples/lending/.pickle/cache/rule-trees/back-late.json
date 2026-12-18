@@ -1,0 +1,16 @@
+{
+  "key": "d8eb7904497647448120a5ee8b2f00193b0aa868e40b76e0e224cb8f2e1450f7",
+  "restated": "For any call to give back where the days kept is at least 0, the rule's scenarios must pass.",
+  "rule": "back-late",
+  "text": "Giving back a loan that is out, kept for more days than the loan's days, makes it returned with a late fee of 0.50 for each day kept past the loan's days",
+  "tree": {
+    "assumes": [
+      {
+        "min": 0,
+        "on": "input.daysKept"
+      }
+    ],
+    "operation": "giveBack",
+    "rule": "back-late"
+  }
+}
