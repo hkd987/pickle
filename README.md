@@ -255,6 +255,8 @@ once, it becomes a check here: a lint rule, a test or a script.
 Passing the gates doesn't prove an app does what was meant, so each example also has a
 hand-written acceptance test that drives its release build as a client would:
 [docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
+[docs/trust.md](docs/trust.md) says in one place what a passing build guarantees, what it
+trusts, and its known holes.
 
 Design decisions are recorded in [docs/adr](docs/adr), and all but one are built:
 - [0001](docs/adr/0001-ports-and-adapters.md) ports and adapters;
