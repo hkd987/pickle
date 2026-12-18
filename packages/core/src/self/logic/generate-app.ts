@@ -22,11 +22,12 @@ export function generateApp(app: T.AppInput): readonly T.GeneratedFile[] {
     ...featureFiles(app),
     ...projectFiles(app.kind, app.name, app.shape),
   ];
-  const sorted = all.slice().sort((a, b) => {
-    if (a.path < b.path) return -1;
-    if (a.path > b.path) return 1;
-    return 0;
+  const indexed = all.map((file, index) => ({ file, index }));
+  indexed.sort((a, b) => {
+    if (a.file.path < b.file.path) return -1;
+    if (a.file.path > b.file.path) return 1;
+    return a.index - b.index;
   });
-  return sorted;
+  return indexed.map((entry) => entry.file);
   // --- end of body ---
 }

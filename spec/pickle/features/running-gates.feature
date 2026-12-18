@@ -12,7 +12,7 @@ Feature: Running the gates
   them, and every lint finds nothing unless a step says what it finds.
 
   @id:library-files
-  Rule: A build's library files are the files the library port gives for the runtime library, asked first, and the profile's files: none for a library, which has no profile and asks for none; for a service with a built-in profile, the files the library port gives for the profile's name, or, when it gives nothing, the reason 'There is no built-in profile named "', the name and '".'; for a service whose profile is a folder in the project, the files the fs port lists in the project's folder joined with the profile's path for the pattern "**/*.ts", in the order listed, leaving out each whose path ends in ".test.ts", each with its path as listed and the text reading the folder joined with that path answers, or empty text when it answers nothing; or, when the folder lists no files at all, the reason "The profile folder ", the profile's path, " has no TypeScript files."
+  Rule: A build's library files are the files the library port gives for the runtime library, asked first, the profile's files, and the UI library's files, which are none for a library, which asks for none, and for a service the files the library port gives for the UI library, asked last, once the profile's files are got; the profile's files are none for a library, which has no profile and asks for none; for a service with a built-in profile, the files the library port gives for the profile's name, or, when it gives nothing, the reason 'There is no built-in profile named "', the name and '".'; for a service whose profile is a folder in the project, the files the fs port lists in the project's folder joined with the profile's path for the pattern "**/*.ts", in the order listed, leaving out each whose path ends in ".test.ts", each with its path as listed and the text reading the folder joined with that path answers, or empty text when it answers nothing; or, when the folder lists no files at all, the reason "The profile folder ", the profile's path, " has no TypeScript files."
 
     Background:
       Given the library port gives these runtime files:
@@ -30,9 +30,10 @@ Feature: Running the gates
       When the library files are got
       Then the library files are:
         """
-        {"runtime": [{"path": "json.ts", "content": "export type Json = unknown;\n"}, {"path": "testing.ts", "content": "export interface World {}\n"}], "profile": []}
+        {"runtime": [{"path": "json.ts", "content": "export type Json = unknown;\n"}, {"path": "testing.ts", "content": "export interface World {}\n"}], "profile": [], "ui": []}
         """
       And the library port was asked for no profile
+      And the library port was asked for no UI library
 
     Scenario: a service with a built-in profile
       Given pickle.json, decoded, is a service's with the built-in profile "bun-service"
@@ -40,10 +41,14 @@ Feature: Running the gates
         """
         [{"path": "main.ts", "content": "start();\n"}]
         """
+      And the library port gives these UI library files:
+        """
+        [{"path": "index.ts", "content": "export {};\n"}, {"path": "plain.ts", "content": "draw();\n"}]
+        """
       When the library files are got
       Then the library files are:
         """
-        {"runtime": [{"path": "json.ts", "content": "export type Json = unknown;\n"}, {"path": "testing.ts", "content": "export interface World {}\n"}], "profile": [{"path": "main.ts", "content": "start();\n"}]}
+        {"runtime": [{"path": "json.ts", "content": "export type Json = unknown;\n"}, {"path": "testing.ts", "content": "export interface World {}\n"}], "profile": [{"path": "main.ts", "content": "start();\n"}], "ui": [{"path": "index.ts", "content": "export {};\n"}, {"path": "plain.ts", "content": "draw();\n"}]}
         """
 
     Scenario: a built-in profile pickle does not have
@@ -53,6 +58,7 @@ Feature: Running the gates
         """
         There is no built-in profile named "deno-service".
         """
+      And the library port was asked for no UI library
 
     Scenario: a profile in a folder of the project
       Given pickle.json, decoded, is a service's with its profile in the folder "profile"
@@ -81,14 +87,14 @@ Feature: Running the gates
         """
 
   @id:write-app
-  Rule: Writing an app into its folder first removes the folder, then writes each generated file at the folder joined with its path, then each of the project's own adapter files at the folder joined with "src/adapters" and its path, then each runtime file at the folder joined with "lib/runtime" and its path, then each profile file at the folder joined with "lib/profile" and its path, each with its content, all in order; it answers how many files it wrote
+  Rule: Writing an app into its folder first removes the folder, then writes each generated file at the folder joined with its path, then each of the project's own adapter files at the folder joined with "src/adapters" and its path, then each runtime file at the folder joined with "lib/runtime" and its path, then each profile file at the folder joined with "lib/profile" and its path, then each UI library file at the folder joined with "lib/ui" and its path, each with its content, all in order; it answers how many files it wrote
 
     Scenario: writing an app with its library and adapters
-      When the app is written with these generated files, the adapter file "logger.ts" holding "log();", the runtime file "json.ts" holding "json();" and the profile file "main.ts" holding "start();":
+      When the app is written with these generated files, the adapter file "logger.ts" holding "log();", the runtime file "json.ts" holding "json();", the profile file "main.ts" holding "start();" and the UI library file "plain.ts" holding "draw();":
         """
         [{"path": "src/types/index.ts", "content": "types();", "origin": "template"}, {"path": "src/logic/double.ts", "content": "double();", "origin": "model"}]
         """
-      Then 5 files were written
+      Then 6 files were written
       And the folder "/p/.pickle/build/app" was removed first
       And these files were written, in order:
         """
@@ -96,7 +102,8 @@ Feature: Running the gates
          ["/p/.pickle/build/app/src/logic/double.ts", "double();"],
          ["/p/.pickle/build/app/src/adapters/logger.ts", "log();"],
          ["/p/.pickle/build/app/lib/runtime/json.ts", "json();"],
-         ["/p/.pickle/build/app/lib/profile/main.ts", "start();"]]
+         ["/p/.pickle/build/app/lib/profile/main.ts", "start();"],
+         ["/p/.pickle/build/app/lib/ui/plain.ts", "draw();"]]
         """
 
   @id:run-gates

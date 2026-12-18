@@ -50,7 +50,7 @@ public: [splitBill]
 
 - **Entities** are records the service stores. Name them in PascalCase. Each field is `money`, `int`,
   `text`, `bool`, the name of a machine, or the name of an entity, which links to one of its
-  records ([below](#links-between-records)). Money is a whole number of cents wherever it is sent or
+  records ([records.md](records.md#links-between-records)). Money is a whole number of cents wherever it is sent or
   stored, and features write it as `50.00`. An entity needs at least one field. A `?` after a
   field's name, as in `email?: text`, says it may hold null
   ([records.md](records.md#a-field-that-may-hold-null)).

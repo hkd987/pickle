@@ -210,6 +210,7 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
       library: {
         runtime: () => Promise.resolve(new Map([['testing.ts', "import type { JsonValue } from './json.ts';\nexport interface World {}\n"], ['json.ts', 'export type JsonValue = string;\n']])),
         profile: (name) => Promise.resolve(name === 'bun-service' ? new Map([['index.ts', 'export const bindPorts = 1;\n']]) : undefined),
+        ui: () => Promise.resolve(new Map([['plain.ts', 'export const plain = 1;\n']])),
       },
       reporter: { progress: (text) => progress.push(text) },
     },

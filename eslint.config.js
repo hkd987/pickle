@@ -11,6 +11,18 @@ const builtins = [...builtinModules.filter((m) => !m.startsWith('_')), ...builti
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
+/**
+ * The third-party packages architecture.json's vendors let a module's tests import: those whose
+ * allowedIn names every package's tests, or this module's own. A pattern such as "@cucumber/*"
+ * covers every package under that scope.
+ */
+function testVendors(module) {
+  const own = `${module.path.replace(/\/src$/, '')}/test/**`;
+  return (architecture.vendors ?? [])
+    .filter((v) => v.allowedIn.some((glob) => glob === 'packages/*/test/**' || glob === own))
+    .flatMap((v) => v.packages.map((name) => `${name.split('*').map(escape).join('[^/]+')}$`));
+}
+
 /** no-restricted-imports options for one module's source (or test) files. */
 function restrictedImports(module, { tests }) {
   const forbidden = modules.filter((m) => m.name !== module.name && !module.dependsOn.includes(m.name)).map((m) => `@pickle/${m.name}`);
@@ -22,7 +34,7 @@ function restrictedImports(module, { tests }) {
     });
   }
   if (!module.thirdParty) {
-    const allowed = ['\\.', '@pickle/', 'node:', 'bun:', 'bun$', ...(tests ? ['fast-check'] : [])];
+    const allowed = ['\\.', '@pickle/', 'node:', 'bun:', 'bun$', ...(tests ? testVendors(module) : [])];
     patterns.push({
       regex: `^(?!(${allowed.join('|')}))(?!(${builtinModules.map(escape).join('|')})$)`,
       message: `architecture.json: module "${module.name}" may not import third-party packages; put them behind a port in adapters.`,

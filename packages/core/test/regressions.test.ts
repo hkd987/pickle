@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Shape } from '../src/index.ts';
-import { shapeOf, specOf } from './fixtures.ts';
-import { bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, jobsFile, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords, wordsIn } from '../src/index.ts';
+import { pilot, shapeOf, specOf } from './fixtures.ts';
+import { generateApp, bodyBlock, canonicalJson, codecFile, contractMarkdown, decodeConfig, filePath, decodePropertyResults, decodeScenarioResults, jobsFile, outputFields, prettyJson, readTypes, routeFiles, signatureFields, technologyWords, wordsIn } from '../src/index.ts';
 
 describe('regressions', () => {
   // Names were found as whole words anywhere in generated code, messages included. An operation
@@ -157,5 +157,46 @@ describe('regressions', () => {
     const route = routeFiles(shape).find((f) => f.path === filePath({ kind: 'entity-routes', entity: 'Cart' }))?.content ?? '';
     expect(route).toContain('const updated: Cart = { ...cart, total: output.total };');
     expect(route.split('\n').filter((line) => /\s$/u.test(line))).toEqual([]);
+  });
+
+  // generateApp used to drop every file under src/ui while main.ts went on importing
+  // ./ui/index.html: the release build verified, because the type check accepts any .html import,
+  // and the service failed to start. Every relative import a generated file makes, and the page's
+  // script, must name a file the build writes (a project's own adapters are copied in, not written).
+  test('every relative import in a generated service names a file the build writes', () => {
+    const { shape, features, trees } = pilot();
+    const files = generateApp({
+      name: 'cart-discounts',
+      kind: 'service',
+      version: '0.0.0+test',
+      shape,
+      features,
+      trees: [...trees.values()],
+      bodies: [{ name: 'applyCoupon', body: 'return { total: input.cart.total };' }],
+      steps: [],
+      examples: [],
+      propertyRuns: 50,
+      adapters: [],
+    });
+    const paths = new Set(files.map((f) => f.path));
+    expect([...paths].filter((p) => p.startsWith('src/ui/'))).toEqual(['src/ui/contract.ts', 'src/ui/index.html', 'src/ui/main.ts']);
+    const resolve = (from: string, target: string): string => {
+      const parts = from.split('/').slice(0, -1);
+      for (const step of target.split('/')) {
+        if (step === '..') {
+          parts.pop();
+        } else if (step !== '.') {
+          parts.push(step);
+        }
+      }
+      return parts.join('/');
+    };
+    const missing = files.flatMap((f) =>
+      [...f.content.matchAll(/(?:from |import |src=)['"](\.{1,2}\/[^'"]+)['"]/gu)]
+        .map((m) => resolve(f.path, m[1] ?? ''))
+        .filter((target) => target.startsWith('src/') && !target.startsWith('src/adapters/') && !paths.has(target))
+        .map((target) => `${f.path} -> ${target}`),
+    );
+    expect(missing).toEqual([]);
   });
 });

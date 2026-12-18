@@ -66,6 +66,7 @@ export function sessionPorts(session: Session): Omit<Ports, 'shell' | 'database'
         const profile = await library.profile(name);
         return profile === undefined ? undefined : files(profile);
       },
+      ui: async () => files(await library.ui()),
     },
   };
 }

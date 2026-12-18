@@ -1,7 +1,7 @@
 # 5. Who may call what: sign-in is a port, ownership is declared and the database enforces it
 
-Status: accepted. Ownership, row-level security and identity-provider sign-in are built. Roles
-(`allow`) are not yet built.
+Status: accepted, and built: ownership, row-level security, identity-provider sign-in, and roles
+(`allow`, built as part of [ADR 0012](0012-links-paging-roles-adopted-tables.md)).
 
 ## Context
 

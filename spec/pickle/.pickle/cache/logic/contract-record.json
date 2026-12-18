@@ -1,7 +1,7 @@
 {
   "basis": "dc1d46b4a9ce7b917b8f3b9b33771527d31946a69c8a77f440fc58edbf76b849",
   "body": "const idField: T.ContractField = {\n  name: 'id',\n  type: { kind: 'scalar', scalar: 'int' },\n};\nconst rest: T.ContractField[] = entity.fields.map((f): T.ContractField => {\n  const type = contractType(f.type, shape);\n  if (f.optional === true) {\n    return { name: f.name, type, nullable: true };\n  }\n  return { name: f.name, type };\n});\nreturn {\n  name: entity.name,\n  fields: [idField, ...rest],\n};",
-  "key": "274412e187c87a449a020171daf453a3c39d486ceff2b7061976b1ecd8e0ab79",
+  "key": "354c142ead38b82f0e8b03770b6ac9ded97e559dd4ec3b69af1e1fa1d0ea80da",
   "operation": "contractRecord",
   "rules": [
     "contract-record"

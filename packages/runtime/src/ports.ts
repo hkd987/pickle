@@ -3,10 +3,11 @@ import type { JsonValue } from './json.ts';
 /**
  * The ports generated code calls. Generated business logic imports none of them: it is pure. The
  * template-generated request handlers use them, and a profile binds each to an adapter.
- * Version 2 of the port contract; a change here is a major profile change. Version 2 gave every
- * store transaction a scope, and made `authenticate` return a promise.
+ * Version 3 of the port contract; a change here is a major profile change. Version 2 gave every
+ * store transaction a scope, and made `authenticate` return a promise; version 3 has the HTTP
+ * server serve a service's pages.
  */
-export const PORT_CONTRACT_VERSION = 2;
+export const PORT_CONTRACT_VERSION = 3;
 
 /** A stored value: integers, text and null. Booleans are stored as 0 and 1. */
 export type RowValue = string | number | null;
@@ -148,8 +149,17 @@ export interface Listening {
   stop(): Promise<void>;
 }
 
+/** A page a service serves, as an HTML import gives it: the HTTP server bundles it with its scripts. */
+export interface Page {
+  readonly index: string;
+}
+
+/** The pages a service serves beside its routes, by path, such as its screens at /ui/. */
+export type Pages = Readonly<Record<string, Page>>;
+
 export interface HttpServer {
-  listen(handler: Handler, port: number): Promise<Listening>;
+  /** Serves the pages at their paths, and every other request through the handler. */
+  listen(handler: Handler, port: number, pages: Pages): Promise<Listening>;
 }
 
 /** The adapters a profile binds, one for each port. */

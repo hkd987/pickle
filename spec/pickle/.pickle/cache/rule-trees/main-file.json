@@ -1,8 +1,8 @@
 {
-  "key": "599c6e4607084cda080bb264d3eb1985fbe4c35ffbef07d51cb35029bed209bd",
+  "key": "25650cebe41be9127b65c7c7d7489f8ba0a472abaa56f94d8788432c714990a7",
   "restated": "For any call to main file, the rule's scenarios must pass.",
   "rule": "main-file",
-  "text": "A service's main file is the header of a file generated from \"pickle.json\", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break; when the project binds ports itself, the main file imports each, in the order auth, logger, secrets, with the line \"import { \", the port, \" } from './adapters/\", the port, \".ts';\", after the profile's import, and hands them to the profile with the line \" own: { \", those ports in that order joined by a comma and a space, and \" },\", after \" bind: bindPorts,\"",
+  "text": "A service's main file is the header of a file generated from \"pickle.json\", an empty line, and the lines shown below, which start the service with its name and its version, each quoted, and its routes, commands, tables and jobs, each line followed by a line break; when the project binds any of auth, logger and secrets itself, the main file imports each it binds, in that order, with the line \"import { \", the port, \" } from './adapters/\", the port, \".ts';\", after the profile's import, and hands them to the profile with the line \" own: { \", those ports in that order joined by a comma and a space, and \" },\", after \" bind: bindPorts,\"; a design is drawn in the browser, so the main file never imports one; when the service has pages, the main file imports them with the line \"import ui from './ui/index.html';\" after the schema's import, and serves them with the line \" pages: { '/ui/': ui },\", after \" jobs,\"",
   "tree": {
     "assumes": [],
     "operation": "mainFile",

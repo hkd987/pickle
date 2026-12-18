@@ -204,8 +204,8 @@ tables:
   acceptance tests did, but it sees only the first page.
 - Templates do all of it. The model still writes logic, rule trees and step definitions only, and
   a link is a number to it.
-- An adopted table's columns must hold their field's kind and never hold null, and its id must be
-  a whole number. A table keyed by a UUID, or with nullable columns the service would read, cannot
-  be adopted yet.
+- An adopted table's columns must hold their field's kind, and its id must be a whole number. A
+  table keyed by a UUID cannot be adopted yet. (A nullable column was refused too, until optional
+  fields, `email?: text`, let one hold null.)
 - Records shared by a group, and roles that depend on the record (a lead of this project only), are
   not part of this decision. Group ownership is the next step for both.

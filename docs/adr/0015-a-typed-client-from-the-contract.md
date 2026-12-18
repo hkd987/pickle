@@ -1,6 +1,6 @@
 # 15. A typed client from a service's contract
 
-Status: accepted. The first step toward a UI: a design-library profile comes later.
+Status: accepted. The first step toward a UI; the screens and their design library are [ADR 0016](0016-a-design-library-for-a-service-s-screens.md).
 
 ## Context
 
@@ -68,5 +68,7 @@ service.
 - The client trusts the service's replies as the contract types them. The service's codec checks
   every record it stores and sends, so a reply that breaks its type is a bug in the service,
   which its own gates look for. Checking replies in the client is left for later.
-- The contract's settings (`atLeast`, `atMost`, `blank`, `limit`) and its limits are still words
-  only. A form in a UI will want them as data, with the design-library profile.
+- The contract's settings (`atLeast`, `atMost`, `blank`, `limit`) were words only at first. They
+  are now data on each create call's input fields, as `limit`, `start`, `atLeast`, `atMost` and
+  `notBlank`, with a transition call's `moves` (ADR 16), so the screens can check a form before
+  they send it.

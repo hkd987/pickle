@@ -1,7 +1,8 @@
 # pickle
 
 Pickle is a compiler. You give it Gherkin feature files and a shape file. It gives back a working,
-verified TypeScript service on Bun, or a library of pure functions. CLIs come later.
+verified TypeScript service on Bun, with screens a person can use, or a library of functions that
+can also run as a command line. pickle builds itself this way.
 
 The model writes only three things:
 - the bodies of the business-logic functions,
@@ -18,6 +19,13 @@ commit build the same app byte for byte.
 
 ## Quick start
 
+You need [Bun](https://bun.sh) 1.4.4. `bun run check` also needs PostgreSQL's server programs
+(`initdb` and `pg_ctl`, found under `/usr/lib/postgresql` or in `PICKLE_PG_BIN`) to start a
+throwaway database; Playwright's Chromium for the screens' tests (`bunx playwright install
+chromium` in `packages/e2e`); and Java for the TLA+ model check, which it skips when Java is
+missing. A dev build needs a model:
+the `claude` command, or an `ANTHROPIC_API_KEY` (see below). A release build needs none.
+
 ```sh
 bun tools/fetch-deps.ts        # pinned dependencies (Leadline, the TLA+ tools) into .deps/
 bun install
@@ -25,6 +33,8 @@ bun run pickle build --release --dir examples/hello   # rebuild hello from its c
 bun examples/hello/.pickle/build/app/src/main.ts serve --port 8080
 curl -X POST localhost:8080/operations/greet -H 'content-type: application/json' -d '{"name":"Ada"}'
 ```
+
+Then open http://localhost:8080/ui/ for the same operation on a screen.
 
 `examples/hello` is the smallest service: one operation that needs no sign-in, and one rule.
 `examples/pilot` adds an entity, a state machine, money and a proved rule. `examples/todo` is a
@@ -62,6 +72,35 @@ throws: it gives back the value, or the error and the reason the service gave. `
 --from <contract.json> --to <file>` writes the same client from a contract alone, for a caller
 who has the contract but not the project.
 
+Every service with at least one call also serves screens at `/ui/`
+([ADR 0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md)). Each entity gets a list,
+a form and a page for one record. Each operation gets a form, and there is a box to sign in with a
+token when a call needs a signed-in caller. pickle's UI library (`packages/ui`) draws them from the
+contract. They call the service through the typed client, check each form against the fields'
+settings before they send it, and show a refusal in the service's own words. A project changes how
+they look by binding its own design: `"adapters": ["design"]` in pickle.json, and
+`adapters/design.ts` exporting a `Design`. [examples/todo](examples/todo) has one.
+
+## Running a service
+
+A built service runs with `bun <app>/src/main.ts serve`, and reads its settings from the
+environment:
+
+| variable | what it sets |
+| --- | --- |
+| `PICKLE_PORT` | the port, when `--port` is not given; 8080 when neither is |
+| `PICKLE_DATABASE_URL` | a Postgres database to keep the records in, with row-level security for owned records |
+| `PICKLE_DATABASE` | without `PICKLE_DATABASE_URL`, the SQLite file to keep them in; `data.sqlite` when not set |
+| `PICKLE_API_TOKENS` | bearer tokens, as `name=token` pairs separated by commas; `ada:lead+member=token` gives ada two roles |
+| `PICKLE_AUTH_ISSUER` | sign-in with an identity provider's signed tokens (OpenID Connect) instead of `PICKLE_API_TOKENS`; setting both is refused |
+| `PICKLE_AUTH_AUDIENCE` | the audience its tokens must name; needed with `PICKLE_AUTH_ISSUER` |
+| `PICKLE_AUTH_JWKS_URL` | where its keys are, when not where its discovery document says |
+| `PICKLE_AUTH_ROLES_CLAIM` | the claim that holds a caller's roles; `roles` when not set |
+| `PICKLE_LOG` | `silent` writes no log |
+
+With neither tokens nor an issuer set, nobody is signed in, and only the calls open to everyone
+answer.
+
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
 
@@ -71,7 +110,8 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 | `anthropic`          | the Messages API; needs `ANTHROPIC_API_KEY`                         |
 | `none`               | no model: anything not in the cache fails                           |
 
-Commit `.pickle/cache` after a dev build. A release build reads only that folder.
+`PICKLE_CLAUDE_COMMAND` names another command to run in place of `claude`. Commit `.pickle/cache`
+after a dev build. A release build reads only that folder.
 
 ## vinegar: a Claude Code plugin
 
@@ -91,10 +131,10 @@ codes are pickle's own.
 ## A project
 
 ```
-pickle.json        name, kind (service or library), features, shape file, adapters, subject words, build settings
+pickle.json        name, kind (service or library), features, shape file, profile, adapters, subject words, build settings
 shape.yaml         a service's entities, state machines, operations and jobs, or a library's functions
 features/*.feature rules and scenarios: what must be true
-adapters/*.ts      a service's own logger, sign-in or secrets module, when pickle.json names one
+adapters/*.ts      a service's own logger, sign-in, secrets or design module, when pickle.json names one
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
 ```
@@ -137,7 +177,7 @@ types:
     union:
       num: { value: int }
       add: { left: Expr, right: Expr }
-      sum: { terms: Expr[] }
+      sum: { terms: 'Expr[]' }   # quoted: inside { }, a bare [ starts a list
       zero: {}
 ```
 
@@ -152,13 +192,17 @@ they are only read as properties. A function may not be named `check`, `calls`, 
 with its function or a function it uses.
 
 A function can also list the other functions it may call (`uses`) and be marked `internal`, which
-keeps it out of the library's exports. Scenarios call functions through `world.call`. A Scenario Outline's Examples
-table is a list of golden cases, and the model sees every row. `spec/pickle` is a library: pickle's
-own spec.
+keeps it out of the library's exports. A function may also be a workflow: it runs over the ports
+the shape declares, which the importing app provides ([ADR 0009](docs/adr/0009-workflows-over-ports.md)).
+A library with workflows can be run from a shell: its shape's `command` names each command and the
+workflow it runs ([ADR 0010](docs/adr/0010-command-lines.md)). Scenarios call functions through
+`world.call`. A Scenario Outline's Examples table is a list of golden cases, and the model sees
+every row. `spec/pickle` is a library: pickle's own spec, whose command line is pickle's.
 
 Feature files describe behaviour, so technology words such as JSON or HTTP are refused in them. A
 project whose subject is a technology lists those words in `subjectWords` in `pickle.json`. Pickle
-lists json, typescript and javascript, because it reads JSON and writes TypeScript.
+lists json, typescript, javascript, yaml, bun, http and database, because its subject is a compiler
+that reads JSON and YAML and writes TypeScript services for Bun.
 
 Write the tags on the line above `Rule:`. Put the rule's `Assumes:` lines in its description. For
 example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is
@@ -178,9 +222,10 @@ source of truth for which module may import what:
 | `ports`               | the interfaces the compiler needs from the outside world                               |
 | `compiler`            | the build: units, the gate loop, repair and the cache, over ports only                 |
 | `adapters`            | ports bound to real things: files, Gherkin, the model, the TypeScript checker, Bun      |
-| `cli`                 | argument parsing and wiring                                                            |
+| `cli`                 | binds pickle's own command line, which pickle builds, to the adapters                  |
 | `runtime`             | the request pipeline every generated app runs; copied into each build                  |
-| `profile-bun-service` | the default adapters for a generated app: SQLite, tokens, logging, Bun.serve           |
+| `profile-bun-service` | the default adapters for a generated app: SQLite or Postgres, tokens or an identity provider, logging, Bun.serve and its screens |
+| `ui`                  | the screens of a service and their default design; copied into each service build     |
 | `testkit`             | property checks (fast-check) and the scenario runner for generated apps                |
 | `e2e`                 | milestone exit gates, run against the CLI as a separate process                        |
 
@@ -207,10 +252,26 @@ Passing the gates doesn't prove an app does what was meant, so each example also
 hand-written acceptance test that drives its release build as a client would:
 [docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
 
-Design decisions are recorded in [docs/adr](docs/adr). [Jobs and queues](docs/adr/0007-jobs-and-queues.md),
-[records that belong to one person](docs/adr/0005-authorization.md) and
-[adapters a project plugs in](docs/adr/0008-adapters-a-project-plugs-in.md) are built. One is a
-proposal, not yet built: [SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md).
+Design decisions are recorded in [docs/adr](docs/adr), and all but one are built:
+- [0001](docs/adr/0001-ports-and-adapters.md) ports and adapters;
+  [0002](docs/adr/0002-model-writes-three-things.md) the model writes three things;
+  [0003](docs/adr/0003-release-builds-call-no-model.md) release builds call no model;
+  [0004](docs/adr/0004-runtime-copied-into-each-build.md) the runtime is copied into each build;
+- [0005](docs/adr/0005-authorization.md) records that belong to one person, sign-in and roles;
+  [0007](docs/adr/0007-jobs-and-queues.md) jobs and queues;
+  [0008](docs/adr/0008-adapters-a-project-plugs-in.md) adapters a project plugs in;
+- [0009](docs/adr/0009-workflows-over-ports.md) workflows over ports;
+  [0010](docs/adr/0010-command-lines.md) command lines;
+  [0011](docs/adr/0011-carrying-bodies-forward.md) carrying bodies forward;
+- [0012](docs/adr/0012-links-paging-roles-adopted-tables.md) links, paging, roles and adopted tables;
+  [0013](docs/adr/0013-refusals-reads-guarded-machines-limits.md) refusals, reads, guarded machines
+  and limits;
+- [0014](docs/adr/0014-brownfield-from-a-running-service.md) starting from a running service;
+  [0015](docs/adr/0015-a-typed-client-from-the-contract.md) a typed client;
+  [0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md) screens and a design library.
+
+[0006, SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md), is a proposal, not yet
+built.
 
 ## Done means pickle builds pickle
 
@@ -218,8 +279,10 @@ The compiler is complete when pickle can build itself from its own spec. [docs/s
 defines that check, what may stay hand-written, and the ladder of rungs toward it. Each rung is
 registered in `packages/e2e/test/self-host.test.ts` and shows as a todo until it passes.
 
-Rungs 1 to 3 pass: pickle builds `packages/core/src/self`, which is all of `core` but a one-line
-index, from `spec/pickle`. Never edit that folder. Change `spec/pickle`, run a dev build there,
+Rungs 1 to 4 pass: pickle builds `packages/core/src/self`, which is all of `core` but a one-line
+index, from `spec/pickle`, and that includes the compiler's build loop and pickle's command line.
+What stays hand-written in `compiler` and `cli` only binds ports to adapters. Rung 5, the fixed
+point run as a single binary, is still a todo: pickle does not build one yet. Never edit that folder. Change `spec/pickle`, run a dev build there,
 then run `bun tools/self-host.ts` to rebuild the folder with no model. The e2e test fails whenever
 the folder differs from what pickle builds. The `change-self-hosted` skill in `.claude/skills` walks
 through the whole loop.

@@ -1,7 +1,7 @@
 {
   "basis": "609fd977d5c902eccb25868826d415cc43668330b9cd38547ae3d29394108005",
   "body": "const result: T.ContractCall[] = [];\nfor (const entity of shape.entities) {\n  for (const call of entityCalls(shape, entity)) {\n    result.push(call);\n  }\n  for (const call of transitionCalls(shape, entity)) {\n    result.push(call);\n  }\n}\nfor (const operation of shape.operations) {\n  result.push(operationCall(shape, operation));\n}\nreturn result;",
-  "key": "09ea2b385c57a8b81f05b70b118a8c305d64bc228f4eb8136c2b58bf955c9c83",
+  "key": "43690ceda6fbacd7424eaee7d31eea5cd460d40b3655df19c2bde67971300231",
   "operation": "shapeCalls",
   "rules": [
     "shape-calls"

@@ -11,7 +11,7 @@ itself refuses anyone else's rows. Three jobs run without anyone asking:
   for the owner of the todo.
 
 It logs through a logger module of its own, as an enterprise would plug in the logger it already
-runs.
+runs, and draws its screens with a design of its own, as it would with its design library.
 
 It is also the example to read for a project with more than one feature file. Four features
 describe four operations, and one shape file ties them together.
@@ -19,13 +19,14 @@ describe four operations, and one shape file ties them together.
 ## How the files connect
 
 ```
-pickle.json         features: features/**/*.feature     shape: shape.yaml     adapters: [logger]
+pickle.json         features: features/**/*.feature     shape: shape.yaml     adapters: [logger, design]
                                      │                            │                     │
 shape.yaml  ─────────────────────────┼────────────────────────────┘                     │
   entities    Todo, Digest, Notice   │  the records, their tables and their routes      │
   owned       Todo, Digest, Notice   │  each record belongs to the person who made it   │
                                      │                                                  │
-adapters/logger.ts ◄─────────────────┼──────────────────────────────────────────────────┘
+adapters/logger.ts ◄─────────────────┼──────────────────────────────────────────────────┤
+adapters/design.ts ◄─────────────────┼──────────────────────────────────────────────────┘
   machines    TodoStatus             │  open → done → archived, and done → open
   operations  rename ◄───────────────┼── features/renaming.feature    (a person calls it)
               archive ◄──────────────┼── features/archiving.feature   (run by archiveFinished)
@@ -84,6 +85,16 @@ passwords. The token's subject is the person. The logger in `adapters/logger.ts`
 profile's: every line the service writes, a refused sign-in included, goes through it, and no
 token is ever written. [docs/adr/0008-adapters-a-project-plugs-in.md](../../docs/adr/0008-adapters-a-project-plugs-in.md)
 explains how a project plugs in its own logger, sign-in or secrets.
+
+## Its screens
+
+The service serves its screens at `/ui/`, drawn from its contract by pickle's UI library
+([ADR 0016](../../docs/adr/0016-a-design-library-for-a-service-s-screens.md)). `adapters/design.ts`
+draws them its own way: a green bar across the top in place of a side panel, todos as cards in
+place of table rows, and its own type. It decides only how they look; what each screen shows, and
+what each button does, stays pickle's. `packages/e2e/test/ui-acceptance.test.ts` drives them in a
+browser: a todo made, renamed, marked done and archived, each stored as its owner's, and nothing of
+it seen by anyone else.
 
 ## How the jobs behave
 

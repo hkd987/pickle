@@ -61,6 +61,9 @@ describe('generateApp', () => {
       'src/main.ts',
       'src/schema.ts',
       'src/types/index.ts',
+      'src/ui/contract.ts',
+      'src/ui/index.html',
+      'src/ui/main.ts',
       'test/checks/a-coupon-takes-its-percent-off-the-cart-total.check.ts',
       'test/checks/discount-never-negative.check.ts',
       'test/steps/discounts.steps.ts',
@@ -163,7 +166,10 @@ describe('the rich shape', () => {
     expect(md).toContain('`POST /accounts/:id/state`: Move state to another state. Allowed: active -> suspended, suspended -> active, active -> closed.');
     expect(md).toContain('"account": the updated Account, "message": text, "state": one of active | suspended | closed');
     expect(JSON.stringify(contractJson('bank', rich))).toContain('"money":"whole cents"');
-    expect(JSON.parse(tsconfigFile())).toHaveProperty('compilerOptions.paths');
+    expect(JSON.parse(tsconfigFile('library'))).toHaveProperty('compilerOptions.paths');
+    expect(JSON.parse(tsconfigFile('library'))).not.toHaveProperty(['compilerOptions', 'paths', '@pickle/ui']);
+    expect(JSON.parse(tsconfigFile('service'))).toHaveProperty(['compilerOptions', 'paths', '@pickle/ui'], ['./lib/ui/index.ts']);
+    expect(JSON.parse(tsconfigFile('service'))).toHaveProperty('compilerOptions.lib', ['dom', 'es2023']);
     expect(architectureFile(false)).toContain('"importableBy": [\n        "main"\n      ]');
     expect(architectureFile(false)).not.toContain('"src/client"');
     expect(architectureFile(true)).toContain('"path": "src/client"');

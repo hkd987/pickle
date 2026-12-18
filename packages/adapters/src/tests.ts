@@ -178,7 +178,7 @@ async function readTree(dir: string): Promise<ReadonlyMap<string, string> | unde
 }
 
 /** The runtime and built-in profiles, read from their source folders. */
-export function folderLibrary(options: { readonly runtimeDir: string; readonly profiles: Readonly<Record<string, string>> }): Library {
+export function folderLibrary(options: { readonly runtimeDir: string; readonly profiles: Readonly<Record<string, string>>; readonly uiDir: string }): Library {
   return {
     async runtime() {
       return (await readTree(options.runtimeDir)) ?? new Map<string, string>();
@@ -186,6 +186,9 @@ export function folderLibrary(options: { readonly runtimeDir: string; readonly p
     async profile(name) {
       const dir = options.profiles[name];
       return dir === undefined ? undefined : readTree(dir);
+    },
+    async ui() {
+      return (await readTree(options.uiDir)) ?? new Map<string, string>();
     },
   };
 }

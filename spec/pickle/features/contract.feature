@@ -470,11 +470,12 @@ Feature: A service's public surface
   @id:contract-data
   Rule: A service's contract as data is an object with "service", the service's name, "money", "whole cents", "routes", the shape's routes in order, each an object with its "method", "path", "access", "summary", "body" and "reply", and then its "roles" when it has roles, where a GET route's body is null and any other route's body is a list of objects, each with a field's "name" and "type"; and then "records" and "calls", the records and the calls of the service's client contract, in order, each object with its keys in the order its type lists its fields, and a field its type may leave out written only when it is given
 
-    Scenario: a service's contract as data
+    Scenario: a service's contract as data, with what a new record may be given and the moves of a machine
       Given this shape:
         """
         {"machines": [{"name": "CartStatus", "states": ["open", "paid"], "initial": "open", "transitions": [{"from": "open", "to": "paid"}], "requires": []}],
-         "entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}], "access": "public"}],
+         "entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "note", "type": {"kind": "scalar", "scalar": "text"}, "optional": true, "limit": 20000}], "access": "public",
+                       "settings": [{"field": "total", "start": 0, "atLeast": 0, "atMost": 100}, {"field": "note", "notBlank": true}]}],
          "operations": [
           {"kind": "operation", "name": "splitBill", "input": [{"name": "ways", "type": {"kind": "scalar", "scalar": "int"}}], "changes": [], "output": [{"name": "share", "type": {"kind": "scalar", "scalar": "money"}}], "access": "authenticated", "roles": ["lead"]},
           {"kind": "operation", "name": "ping", "input": [], "changes": [], "output": [], "access": "public"}
@@ -485,21 +486,21 @@ Feature: A service's public surface
       Then the contract is, with the keys of every object in this order:
         """
         {"service": "shop", "money": "whole cents", "routes": [
-         {"method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","body":[{"name":"total","type":"money"}],"reply":"201 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid}"},
+         {"method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","body":[{"name":"total","type":"money, from 0 to 100, 0 when left out"},{"name":"note","type":"text or null, at most 20000 characters, not blank, null when left out"}],"reply":"201 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid, \"note\": text or null}"},
          {"method":"GET","path":"/carts","access":"public","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":null,"reply":"200 with {\"items\": [Cart, ...], \"next\": int or null}"},
-         {"method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","body":null,"reply":"200 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid}; 404 when there is none"},
+         {"method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","body":null,"reply":"200 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid, \"note\": text or null}; 404 when there is none"},
          {"method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","body":[{"name":"to","type":"one of open | paid"}],"reply":"200 with the updated Cart; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
          {"method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","body":[{"name":"ways","type":"int"}],"reply":"200 with {\"share\": money}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold","roles":["lead"]},
          {"method":"POST","path":"/operations/ping","access":"public","summary":"Operation ping.","body":[],"reply":"200 with {}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
         ],
         "records": [
-         {"name":"Cart","fields":[{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"state","states":["open","paid"]}}]}
+         {"name":"Cart","fields":[{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"state","states":["open","paid"]}},{"name":"note","type":{"kind":"scalar","scalar":"text"},"nullable":true}]}
         ],
         "calls": [
-         {"group":"carts","name":"create","method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","query":[],"input":[{"name":"total","type":{"kind":"scalar","scalar":"money"}}],"status":201,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
+         {"group":"carts","name":"create","method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","query":[],"input":[{"name":"total","type":{"kind":"scalar","scalar":"money"},"optional":true,"start":0,"atLeast":0,"atMost":100},{"name":"note","type":{"kind":"scalar","scalar":"text"},"nullable":true,"optional":true,"limit":20000,"notBlank":true}],"status":201,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
          {"group":"carts","name":"list","method":"GET","path":"/carts","access":"public","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","query":[{"name":"limit","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"after","type":{"kind":"scalar","scalar":"int"},"optional":true}],"input":[],"status":200,"reply":{"kind":"page","entity":"Cart"},"reasons":[]},
          {"group":"carts","name":"get","method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","query":[],"input":[],"status":200,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
-         {"group":"carts","name":"moveStatus","method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","query":[],"input":[{"name":"to","type":{"kind":"state","states":["open","paid"]}}],"status":200,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
+         {"group":"carts","name":"moveStatus","method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","query":[],"input":[{"name":"to","type":{"kind":"state","states":["open","paid"]}}],"status":200,"reply":{"kind":"record","entity":"Cart"},"reasons":[],"moves":[{"from":"open","to":"paid"}]},
          {"group":"operations","name":"splitBill","method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","roles":["lead"],"query":[],"input":[{"name":"ways","type":{"kind":"scalar","scalar":"int"}}],"status":200,"reply":{"kind":"fields","fields":[{"name":"share","type":{"kind":"scalar","scalar":"money"}}]},"reasons":[]},
          {"group":"operations","name":"ping","method":"POST","path":"/operations/ping","access":"public","summary":"Operation ping.","query":[],"input":[],"status":200,"reply":{"kind":"fields","fields":[]},"reasons":[]}
         ]}

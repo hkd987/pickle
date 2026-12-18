@@ -46,6 +46,11 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # The UI acceptance tests drive Chromium through the Playwright version e2e pins.
+      - name: Browser
+        working-directory: packages/e2e
+        run: bunx playwright install --with-deps chromium
+
       # Lint, typecheck and tests of every package (the e2e exit gates included), then the
       # architecture, vinegar and TLA+ checks, root typecheck and lint, and unslop. No model is called
       # anywhere.

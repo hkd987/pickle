@@ -22,4 +22,7 @@ export type AppFile =
   | { readonly kind: 'contract-md' }
   | { readonly kind: 'tsconfig' }
   | { readonly kind: 'architecture' }
-  | { readonly kind: 'client' };
+  | { readonly kind: 'client' }
+  | { readonly kind: 'page' }
+  | { readonly kind: 'screens' }
+  | { readonly kind: 'screens-contract' };

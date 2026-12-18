@@ -1,0 +1,9 @@
+{
+  "basis": "a44bf31847cbb39edb827bcae95cfa57afe17ea26460ba1eb30a00ee0bb30063",
+  "body": "const data: Record<string, T.Json> = {};\nif (T.isObject(contract)) {\n  const keys = ['service', 'records', 'calls'];\n  for (const key of keys) {\n    const value = contract[key];\n    if (value !== undefined) {\n      data[key] = value;\n    }\n  }\n}\nconst pretty = prettyJson(data);\nconst trimmed = pretty.endsWith('\\n') ? pretty.slice(0, -1) : pretty;\nreturn (\n  header('the shape file') +\n  '\\n' +\n  \"import type { UiContract } from '@pickle/ui';\\n\" +\n  '\\n' +\n  'export const contract: UiContract = ' +\n  trimmed +\n  ';\\n'\n);",
+  "key": "95d285908d06ea79e5961eb5fa52e7b8182d9d8272a25ba751e08e90506ecac8",
+  "operation": "screensContractFile",
+  "rules": [
+    "screens-contract-file"
+  ]
+}

@@ -33,41 +33,46 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 4c, pickle builds 14,722 lines of itself: all of `core` but its index, with the
-project loader, the build loop and the command line. The hand-written code left in `compiler` and
-`cli` is 277 lines. All of it binds ports to adapters, which is the profile's job:
+After rung 4c, pickle builds all of `core` but its index, with the project loader, the build loop
+and the command line. What stays hand-written in `compiler` and `cli` binds ports to adapters,
+which is the profile's job:
 - `compiler` turns the adapters' answers into the promises the workflows take, and counts what the
   model was asked.
 - `cli` chooses the model provider and binds the shell.
 
-`ports` keeps 105 lines of interfaces, which the adapters implement. The ports the workflows take
-are declared in `spec/pickle/shape.yaml`.
+`ports` keeps the interfaces the adapters implement. The ports the workflows take are declared in
+`spec/pickle/shape.yaml`. To see the split, count the lines in `packages/core/src/self`, which
+pickle builds, and in `packages/compiler/src` and `packages/cli/src`, which it does not.
 
 ## The gap
 
-Each missing capability below becomes part of pickle, and then part of pickle's own spec.
+When this work began, pickle described far less than pickle is. Each missing capability became part
+of pickle, and then part of pickle's own spec:
 
-| Pickle today describes                                    | Pickle itself is                                                         |
+| Pickle described                                          | Pickle itself is                                                         |
 | --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| one kind of app: an HTTP service over SQLite              | a CLI                                                                    |
+| one kind of app: an HTTP service over SQLite              | a command line                                                           |
 | entities with flat money, int, text and bool fields, plus state machines | nested and recursive data: shapes, features, rule trees, JSON, results |
-| operations on one entity, with flat inputs; pure, synchronous logic | about 170 functions over text and trees: parsers, printers, planners |
+| operations on one entity, with flat inputs; pure, synchronous logic | hundreds of functions over text and trees: parsers, printers, planners |
 | numeric properties (bounds, monotonic, conservation …) and HTTP scenarios | properties over text and trees: round trips, idempotence, exact output |
 | no I/O in logic                                           | an asynchronous build loop over files, a model, a type checker and processes |
 | built-in profiles only                                    | third-party adapters: Gherkin, the TypeScript compiler API, fast-check   |
 
-The missing capabilities:
-1. **Value types.** Records, lists, optional fields, maps, tagged unions and recursive types.
-2. **Functions.** Pure operations that belong to no entity and no route, built into a library module.
-3. **Checks for text and trees.**
+The capabilities, and where each stands:
+1. **Value types.** Records, lists, optional fields, maps, tagged unions and recursive types. Built.
+2. **Functions.** Pure operations that belong to no entity and no route, built into a library
+   module. Built.
+3. **Checks for text and trees.** Built:
    - golden examples (this input gives exactly this output);
    - round trips (parse after print);
    - idempotence and determinism;
    - scenarios that call functions directly instead of over HTTP.
-4. **CLI apps.** Commands with arguments, exit codes and output, plus scenarios that run the binary.
-5. **Workflows.** Asynchronous operations that may use declared ports and nothing else.
-6. **Project profiles.** A project brings adapters for the ports its shape declares.
-7. **A single binary** (milestone M2), so stage 1 is a real executable.
+4. **Command lines.** Commands with arguments, exit codes and output, plus scenarios that run them.
+   Built ([ADR 0010](adr/0010-command-lines.md)).
+5. **Workflows.** Asynchronous operations that may use declared ports and nothing else. Built
+   ([ADR 0009](adr/0009-workflows-over-ports.md)).
+6. **Project profiles.** A project brings adapters for the ports its shape declares. Built.
+7. **A single binary** (milestone M2), so stage 1 is a real executable. Not built.
 
 ## The ladder
 

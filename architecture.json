@@ -66,6 +66,15 @@
       "reason": "The default profile: hand-written adapters for the runtime ports on Bun, its policies and hygiene suites. Copied into every build that uses it."
     },
     {
+      "name": "ui",
+      "path": "packages/ui/src",
+      "dependsOn": [],
+      "thirdParty": false,
+      "builtins": false,
+      "pure": false,
+      "reason": "The screens a service serves at /ui/, drawn from its contract through the design port, and plain, the default design. Browser code: copied into every service build, so it has no dependencies."
+    },
+    {
       "name": "testkit",
       "path": "packages/testkit/src",
       "dependsOn": ["runtime"],
@@ -104,6 +113,11 @@
       "packages": ["typescript"],
       "allowedIn": ["packages/adapters/src/**"],
       "reason": "The type gate and the logic lint use the TypeScript compiler behind the CodeChecker port."
+    },
+    {
+      "packages": ["playwright"],
+      "allowedIn": ["packages/e2e/test/**"],
+      "reason": "The UI acceptance tests drive a real browser through the screens a service serves at /ui/. Only tests use it; no build or app does."
     }
   ]
 }

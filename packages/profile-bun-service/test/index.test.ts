@@ -9,7 +9,7 @@ function parseLine(line: string | undefined): unknown {
 
 describe('profile identity', () => {
   test('implements the runtime port contract', () => {
-    expect(PROFILE).toEqual({ name: 'bun-service', version: '0.1.0', portContract: PORT_CONTRACT_VERSION });
+    expect(PROFILE).toEqual({ name: 'bun-service', version: '0.2.0', portContract: PORT_CONTRACT_VERSION });
   });
 
   test('re-exports the store and auth adapters', async () => {

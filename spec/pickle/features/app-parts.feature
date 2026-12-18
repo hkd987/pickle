@@ -153,7 +153,7 @@ Feature: App parts
       And the file "src/logic/title.ts" is the function file of "title" with its rules and the missing body
 
   @id:surface-files
-  Rule: A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each
+  Rule: A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version, the ports it binds itself, and whether it has pages, at the main path; then, when it has pages, its page file, of the app's name, at the page path, its screens file, drawn with its own design when it binds design itself, at the screens path, and its screens contract file, of its contract as data, of the app's name and its shape, at the screens-contract path; a service has pages when the client contract of the app's name and its shape has calls; a template writes each
 
     Scenario: the surface of a library that needs a types module
       When its surface files are written
@@ -199,6 +199,9 @@ Feature: App parts
         | src/http/routes.ts     | template |
         | src/schema.ts          | template |
         | src/main.ts            | template |
+        | src/ui/index.html      | template |
+        | src/ui/main.ts         | template |
+        | src/ui/contract.ts     | template |
       And the file "src/http/codec.ts" is the codec file of the shape and the rule trees
       And the file "src/http/cart.ts" is the routes file of the entity "Cart"
       And the file "src/http/line-item.ts" is the routes file of the entity "LineItem"
@@ -206,13 +209,37 @@ Feature: App parts
       And the file "src/http/jobs.ts" is the jobs file
       And the file "src/http/routes.ts" is the routes file
       And the file "src/schema.ts" is the schema file
-      And the file "src/main.ts" is the main file of "shop" at version "2.1.0"
+      And the file "src/main.ts" is the main file of "shop" at version "2.1.0", with pages
+      And the file "src/ui/index.html" is the page file of "shop"
+      And the file "src/ui/main.ts" is the screens file drawn with the UI library's design
+      And the file "src/ui/contract.ts" is the screens contract file of the contract of "shop" as data
 
     Scenario: the main file of a service that binds its own logger
       Given the app is the service "shop" at version "2.1.0", with 50 property runs
       And the app binds its own logger
       When its surface files are written
-      Then the file "src/main.ts" is the main file of "shop" at version "2.1.0", which binds its logger itself
+      Then the file "src/main.ts" is the main file of "shop" at version "2.1.0", with pages, which binds its logger itself
+
+    Scenario: the pages of a service that binds its own design
+      Given the app is the service "shop" at version "2.1.0", with 50 property runs
+      And the app binds its own design
+      When its surface files are written
+      Then the file "src/main.ts" is the main file of "shop" at version "2.1.0", with pages
+      And the file "src/ui/main.ts" is the screens file drawn with the project's own design
+
+    Scenario: a service with no calls has no pages
+      Given the app is the service "shop" at version "2.1.0", with 50 property runs
+      And the shape has no entities and no operations
+      When its surface files are written
+      Then the files are, by path and origin:
+        | path                   | origin   |
+        | src/http/codec.ts      | template |
+        | src/http/operations.ts | template |
+        | src/http/jobs.ts       | template |
+        | src/http/routes.ts     | template |
+        | src/schema.ts          | template |
+        | src/main.ts            | template |
+      And the file "src/main.ts" is the main file of "shop" at version "2.1.0", with no pages
 
   @id:test-data-files
   Rule: An app's test data files are its calls file at the calls path when its shape has functions, then its value types file at the value-types path when its shape has declared types; a template writes each

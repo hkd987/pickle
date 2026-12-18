@@ -103,6 +103,9 @@ ports:
     profile:
       input: { name: text }
       output?: TextFile[]
+    # Every file of the UI library, by its path in it.
+    ui:
+      output: TextFile[]
   # What the person running pickle sees.
   reporter:
     # A line of progress.
@@ -983,10 +986,11 @@ functions:
     output: text
     uses: [header, quote, tableName, columnKind, initialValue]
   mainFile:
-    input: { name: text, version: text, adapters: 'OwnPort[]' }
+    input: { name: text, version: text, adapters: 'OwnPort[]', ui: bool }
     output: text
     uses: [header, quote]
   tsconfigFile:
+    input: { kind: AppKind }
     output: text
     uses: [prettyJson]
   architectureFile:
@@ -996,6 +1000,20 @@ functions:
   libraryArchitectureFile:
     output: text
     uses: [prettyJson]
+
+  # A service's pages (features/ui-files.feature): the page the service serves at /ui/, the script
+  # that draws its screens, and the contract they are drawn from.
+  pageFile:
+    input: { name: text }
+    output: text
+  screensFile:
+    input: { design: bool }
+    output: text
+    uses: [header]
+  screensContractFile:
+    input: { contract: json }
+    output: text
+    uses: [header, prettyJson]
   leadlineFeature:
     input: { source: text, proved: 'ProvedRule[]' }
     output: text
@@ -1297,7 +1315,7 @@ functions:
   surfaceFiles:
     input: { app: AppInput }
     output: GeneratedFile[]
-    uses: [needsTypes, filePath, indexFile, commandFile, codecFile, routeFiles, schemaFile, mainFile]
+    uses: [needsTypes, filePath, indexFile, commandFile, codecFile, routeFiles, schemaFile, mainFile, clientContract, contractJson, pageFile, screensFile, screensContractFile]
   testDataFiles:
     input: { shape: Shape }
     output: GeneratedFile[]
@@ -2100,7 +2118,7 @@ types:
   # or a library (functions, exported from one module, with no profile and no I/O).
   AppKind: [service, library]
   # A port a project may bind with a module of its own, in its adapters folder (ADR 8).
-  OwnPort: [auth, logger, secrets]
+  OwnPort: [auth, design, logger, secrets]
   # pickle.json, read: what the project is called and what kind of app it builds, where its
   # feature files and shape file are, where its profile comes from, its settings, the technology
   # words its feature files may use, and how pickle builds it.
@@ -2335,12 +2353,20 @@ types:
       record:
         entity: text
   # A field of a record, a query or an input: nullable is true when it may hold null, and optional
-  # when a request may leave it out; each is left out when it is not so.
+  # when a request may leave it out; each is left out when it is not so. A create call's input
+  # fields also say what the service checks (features/fields.feature): the field's own limit, and
+  # the start, atLeast, atMost and notBlank of the entity's setting for it, each left out when
+  # there is none.
   ContractField:
     name: text
     type: ContractType
     nullable?: bool
     optional?: bool
+    limit?: int
+    start?: json
+    atLeast?: int
+    atMost?: int
+    notBlank?: bool
   # An entity's record: its id, and then its fields.
   ContractRecord:
     name: text
@@ -2356,7 +2382,8 @@ types:
         fields: ContractField[]
   # One call of a typed client, made from a route: the group and name a client calls it by, the
   # route's method, path, access, summary and roles, the fields of its query and of its input, the
-  # status it answers with, what it gives back, and the reasons it may refuse for.
+  # status it answers with, what it gives back, and the reasons it may refuse for. A transition
+  # call has moves, the transitions its machine allows; other calls leave them out.
   ContractCall:
     group: text
     name: text
@@ -2370,6 +2397,7 @@ types:
     status: int
     reply: CallReply
     reasons: text[]
+    moves?: Transition[]
   # A service's contract as types: its name, the record of each entity, and a call for each route.
   ClientContract:
     service: text
@@ -2420,6 +2448,9 @@ types:
       tsconfig: {}
       architecture: {}
       client: {}
+      page: {}
+      screens: {}
+      screens-contract: {}
   # The body of an operation or a function, as the model wrote it.
   Body:
     name: text
@@ -2586,10 +2617,11 @@ types:
   Built:
     report: BuildReport
     files: GeneratedFile[]
-  # The files every build carries: the runtime library's, and the profile's.
+  # The files every build carries: the runtime library's, the profile's, and the UI library's.
   LibraryFiles:
     runtime: TextFile[]
     profile: TextFile[]
+    ui: TextFile[]
   # A feature file of a built app and the file of its step definitions, by their paths in the app.
   FeatureSteps:
     feature: text
@@ -2634,6 +2666,9 @@ fields:
   RecordField.limit: {limit: 9007199254740991}
   FieldSetting.atLeast: {limit: 9007199254740991}
   FieldSetting.atMost: {limit: 9007199254740991}
+  ContractField.limit: {limit: 9007199254740991}
+  ContractField.atLeast: {limit: 9007199254740991}
+  ContractField.atMost: {limit: 9007199254740991}
 
 # pickle's own command line. pickle writes it into packages/core/src/self/command.ts, and
 # packages/cli only binds the ports: which adapter serves each, and the model for a dev build.

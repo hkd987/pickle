@@ -1,8 +1,8 @@
 {
-  "key": "1053cbd44a7adbfead5aacb870d202b3bea9ae91ef6402bd8b22765aac7dd89c",
+  "key": "83b6c4c653a6d6f79d946c8ac90e9d65d2d833d8e125666224ea24ae32fc7d91",
   "restated": "For any call to architecture file, the rule's scenarios must pass.",
   "rule": "service-boundaries",
-  "text": "A service's module boundaries file is version 1, the seven modules shown in the first scenario below with the path of each, the modules it may depend on, the files it makes public, the modules that alone may import it, and why, and no vendors, written as pretty JSON; a service with a client has an eighth module, client, after main, as the second scenario shows",
+  "text": "A service's module boundaries file is version 1, the nine modules shown in the first scenario below with the path of each, the modules it may depend on, the files it makes public, the modules that alone may import it, and why, and no vendors, written as pretty JSON; a service with a client has two more modules, client and then screens, after main, and its main depends on screens too, as the second scenario shows",
   "tree": {
     "assumes": [],
     "operation": "architectureFile",

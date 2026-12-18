@@ -4,7 +4,7 @@ Feature: App file paths
   writes one.
 
   @id:file-path
-  Rule: A file's path in the app folder is, by its kind: types, "src/types/index.ts"; declared-type, "src/types/declared/", its name in kebab case and ".ts"; logic, "src/logic/", its name in kebab case and ".ts"; index, "src/index.ts"; calls, "test/calls.ts"; value-types, "test/value-types.ts"; codec, "src/http/codec.ts"; entity-routes, "src/http/", its entity in kebab case and ".ts"; operation-routes, "src/http/operations.ts"; jobs, "src/http/jobs.ts"; routes, "src/http/routes.ts"; schema, "src/schema.ts"; main, "src/main.ts"; command, "src/command.ts"; check, "test/checks/", its rule and ".check.ts"; steps, "test/steps/", its feature's slug and ".steps.ts"; feature, "features/" and its file, less one leading "features/"; contract-json, "contract.json"; contract-md, "contract.md"; tsconfig, "tsconfig.json"; architecture, "architecture.json"; and client, "src/client/index.ts"
+  Rule: A file's path in the app folder is, by its kind: types, "src/types/index.ts"; declared-type, "src/types/declared/", its name in kebab case and ".ts"; logic, "src/logic/", its name in kebab case and ".ts"; index, "src/index.ts"; calls, "test/calls.ts"; value-types, "test/value-types.ts"; codec, "src/http/codec.ts"; entity-routes, "src/http/", its entity in kebab case and ".ts"; operation-routes, "src/http/operations.ts"; jobs, "src/http/jobs.ts"; routes, "src/http/routes.ts"; schema, "src/schema.ts"; main, "src/main.ts"; command, "src/command.ts"; check, "test/checks/", its rule and ".check.ts"; steps, "test/steps/", its feature's slug and ".steps.ts"; feature, "features/" and its file, less one leading "features/"; contract-json, "contract.json"; contract-md, "contract.md"; tsconfig, "tsconfig.json"; architecture, "architecture.json"; client, "src/client/index.ts"; page, "src/ui/index.html"; screens, "src/ui/main.ts"; and screens-contract, "src/ui/contract.ts"
 
     Scenario Outline: the path of a file of a kind with nothing more to it
       When the path of the "<kind>" file is written
@@ -28,6 +28,9 @@ Feature: App file paths
         | tsconfig         | tsconfig.json          |
         | architecture     | architecture.json      |
         | client           | src/client/index.ts    |
+        | page             | src/ui/index.html      |
+        | screens          | src/ui/main.ts         |
+        | screens-contract | src/ui/contract.ts     |
 
     Scenario Outline: the path of a file of a kind with a name, an entity, a rule, a feature or a file
       When the path of the "<kind>" file with <field> "<value>" is written

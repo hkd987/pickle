@@ -280,6 +280,7 @@ export interface Tests {
 export interface Library {
   runtime(): Promise<readonly TextFile[]>;
   profile(name: string): Promise<readonly TextFile[] | undefined>;
+  ui(): Promise<readonly TextFile[]>;
 }
 
 /** The port reporter: the code that imports the library provides it. */

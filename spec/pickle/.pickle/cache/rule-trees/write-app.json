@@ -1,8 +1,8 @@
 {
-  "key": "92f3da10a8d04c4bddf969cdd399f4947bf6b8d53830db6faea56b476d021ec7",
+  "key": "4a43db5e76b7f71b16f939ace0717bf1194021c694d0108f769016f7ac9f7fc7",
   "restated": "For any call to write app, the rule's scenarios must pass.",
   "rule": "write-app",
-  "text": "Writing an app into its folder first removes the folder, then writes each generated file at the folder joined with its path, then each of the project's own adapter files at the folder joined with \"src/adapters\" and its path, then each runtime file at the folder joined with \"lib/runtime\" and its path, then each profile file at the folder joined with \"lib/profile\" and its path, each with its content, all in order; it answers how many files it wrote",
+  "text": "Writing an app into its folder first removes the folder, then writes each generated file at the folder joined with its path, then each of the project's own adapter files at the folder joined with \"src/adapters\" and its path, then each runtime file at the folder joined with \"lib/runtime\" and its path, then each profile file at the folder joined with \"lib/profile\" and its path, then each UI library file at the folder joined with \"lib/ui\" and its path, each with its content, all in order; it answers how many files it wrote",
   "tree": {
     "assumes": [],
     "operation": "writeApp",

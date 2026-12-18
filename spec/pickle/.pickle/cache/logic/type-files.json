@@ -1,7 +1,7 @@
 {
   "basis": "2ad8a20e802891d62430c9c59f2900b71de5adb866ea239d7281d4cf829e9cff",
   "body": "const needs = needsTypes(shape);\nconst wanted = kind === 'service' || needs;\nif (!wanted) {\n  return [];\n}\nconst files: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'types' }),\n    content: typesFile(shape),\n    origin: 'template',\n  },\n];\nfor (const decl of shape.types) {\n  files.push({\n    path: filePath({ kind: 'declared-type', name: decl.name }),\n    content: declaredTypeFile(decl),\n    origin: 'template',\n  });\n}\nreturn files;",
-  "key": "0c946de0cf34cca81e17877e58b803c4edc5a87b4c4848df37da8e144b17eb81",
+  "key": "9dd7bcbdd0ece188f41d7533f801793f94abc79a8a3adba6337f77de8f715b19",
   "operation": "typeFiles",
   "rules": [
     "type-files"

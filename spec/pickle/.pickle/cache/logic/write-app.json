@@ -1,7 +1,7 @@
 {
-  "basis": "c597870b07cf08b3e469eb6843c36b873cea9f149b158afd5cf5aa79488c9f69",
-  "body": "await ports.fs.removeOwned(app);\nlet count = 0;\nfor (const f of files) {\n  await ports.fs.writeText(joinPath([app, f.path]), f.content);\n  count += 1;\n}\nfor (const f of adapters) {\n  await ports.fs.writeText(joinPath([app, 'src/adapters', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.runtime) {\n  await ports.fs.writeText(joinPath([app, 'lib/runtime', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.profile) {\n  await ports.fs.writeText(joinPath([app, 'lib/profile', f.path]), f.content);\n  count += 1;\n}\nreturn count;",
-  "key": "299745d36eb64f13aaacf8205248f46d1e47da445643be4dd7d41270934d385d",
+  "basis": "5e8d51f6e2db4c03ac6cd0c23fbd51e21c8cdf85bc04c7bc406e1e99c2264786",
+  "body": "await ports.fs.removeOwned(app);\nlet count = 0;\nfor (const f of files) {\n  await ports.fs.writeText(joinPath([app, f.path]), f.content);\n  count += 1;\n}\nfor (const f of adapters) {\n  await ports.fs.writeText(joinPath([app, 'src/adapters', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.runtime) {\n  await ports.fs.writeText(joinPath([app, 'lib/runtime', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.profile) {\n  await ports.fs.writeText(joinPath([app, 'lib/profile', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.ui) {\n  await ports.fs.writeText(joinPath([app, 'lib/ui', f.path]), f.content);\n  count += 1;\n}\nreturn count;",
+  "key": "bdd5de2e101d60f5645af109cee1f222e71ad4822d9699e4f19d192f1c7d81cb",
   "operation": "writeApp",
   "rules": [
     "write-app"

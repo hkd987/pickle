@@ -80,6 +80,8 @@ export interface Library {
   runtime(): Promise<ReadonlyMap<string, string>>;
   /** Every file of a built-in profile, or undefined when there is no such profile. */
   profile(name: string): Promise<ReadonlyMap<string, string> | undefined>;
+  /** Every file of the UI library a service's screens are drawn with (ADR 16), by path relative to its folder. */
+  ui(): Promise<ReadonlyMap<string, string>>;
 }
 
 export interface Reporter {

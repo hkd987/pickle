@@ -1,8 +1,8 @@
 {
-  "key": "7cde91b2031271433304265268d085cd912b410ce6a7bd2a659ac70139fc11ac",
+  "key": "9459e1f36f69c9f60803e067710003b6b02ec3ad8f4801dcc4221ad25ad1d243",
   "restated": "For any call to project files, the rule's scenarios must pass.",
   "rule": "project-files",
-  "text": "An app's project files are the same four files for a library and a service, which differ only in what two of them hold, and then, for a service with a client, a fifth: its contract as pretty JSON at the contract-json path, which is the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file at the tsconfig path; the module boundaries file at the architecture path, which is that of a library for a library, and that of a service for a service, with a client when the client contract of its name and shape has calls; and, for a service with a client, the client file of that client contract at the client path; a template writes each",
+  "text": "An app's project files are the same four files for a library and a service, which differ only in what three of them hold, and then, for a service with a client, a fifth: its contract as pretty JSON at the contract-json path, which is the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file of its kind at the tsconfig path; the module boundaries file at the architecture path, which is that of a library for a library, and that of a service for a service, with a client when the client contract of its name and shape has calls; and, for a service with a client, the client file of that client contract at the client path; a template writes each",
   "tree": {
     "assumes": [],
     "operation": "projectFiles",

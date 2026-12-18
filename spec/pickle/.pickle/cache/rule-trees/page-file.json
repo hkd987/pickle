@@ -1,0 +1,11 @@
+{
+  "key": "14293cf03a64e6041de8065d163ef0e7113dd78d48a14bb033db4953246c1622",
+  "restated": "For any call to page file, the rule's scenarios must pass.",
+  "rule": "page-file",
+  "text": "A service's page file is the lines shown below, each followed by a line break, with the service's name as the page's title, each \"&\" in it written as \"&amp;\", each \"<\" as \"&lt;\" and each \">\" as \"&gt;\"",
+  "tree": {
+    "assumes": [],
+    "operation": "pageFile",
+    "rule": "page-file"
+  }
+}

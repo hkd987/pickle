@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Ports, Route } from '@pickle/runtime';
@@ -18,7 +18,7 @@ describe('bunHttp', () => {
     const listening = await bunHttp().listen((request) => {
       seen.push(`${request.method} ${new URL(request.url).pathname}`);
       return Promise.resolve(new Response('hello', { status: 203, headers: { 'x-test': 'yes' } }));
-    }, 0);
+    }, 0, {});
     expect(listening.port).toBeGreaterThan(0);
     const base = `http://127.0.0.1:${listening.port}`;
     const response = await fetch(`${base}/greet?x=1`, { method: 'POST', body: '{}' });
@@ -34,6 +34,40 @@ describe('bunHttp', () => {
       refused = true;
     }
     expect(refused).toBe(true);
+  });
+});
+
+describe('bunHttp pages', () => {
+  test('serves a page with its script bundled, reaches it without its slash, and leaves the rest to the handler', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-page-'));
+    dirs.push(dir);
+    await writeFile(join(dir, 'index.html'), '<!doctype html>\n<html><head><title>shop</title></head><body><script type="module" src="./main.ts"></script></body></html>\n');
+    await writeFile(join(dir, 'main.ts'), "const greeting: string = 'drawn by the page';\ndocument.body.append(greeting);\n");
+    const imported: unknown = await import(join(dir, 'index.html'));
+    const page: unknown = typeof imported === 'object' && imported !== null ? Object.getOwnPropertyDescriptor(imported, 'default')?.value : undefined;
+    expect(typeof page === 'object' && page !== null && 'index' in page).toBe(true);
+    const listening = await bunHttp().listen(() => Promise.resolve(new Response('from the handler', { status: 404 })), 0, { '/ui/': page as { readonly index: string } });
+    const base = `http://127.0.0.1:${listening.port}`;
+    try {
+      const html = await fetch(`${base}/ui/`);
+      expect(html.status).toBe(200);
+      expect(html.headers.get('content-type')).toContain('text/html');
+      const text = await html.text();
+      expect(text).toContain('<title>shop</title>');
+      const script = /<script[^>]+src="([^"]+)"/u.exec(text)?.[1];
+      expect(script).toBeDefined();
+      const bundled = await (await fetch(new URL(script ?? '', `${base}/ui/`))).text();
+      expect(bundled).toContain('drawn by the page');
+      expect(bundled).not.toContain(': string');
+      const bare = await fetch(`${base}/ui`, { redirect: 'manual' });
+      expect(bare.status).toBe(308);
+      expect(new URL(bare.headers.get('location') ?? '', base).pathname).toBe('/ui/');
+      const other = await fetch(`${base}/notes`);
+      expect(other.status).toBe(404);
+      expect(await other.text()).toBe('from the handler');
+    } finally {
+      await listening.stop();
+    }
   });
 });
 
@@ -74,7 +108,7 @@ describe('bindPorts', () => {
       },
     ];
     const app = buildApp(routes, adapters);
-    const listening = await adapters.http.listen((request) => app.handle(request), 0);
+    const listening = await adapters.http.listen((request) => app.handle(request), 0, {});
     const base = `http://127.0.0.1:${listening.port}`;
     try {
       const anonymous = await fetch(`${base}/notes`, { method: 'POST', body: '{"text":"hi"}' });

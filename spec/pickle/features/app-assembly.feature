@@ -280,7 +280,7 @@ Feature: App assembly
       And the file "test/steps/cart-discounts.steps.ts" is "export const steps = [1];"
 
   @id:project-files
-  Rule: An app's project files are the same four files for a library and a service, which differ only in what two of them hold, and then, for a service with a client, a fifth: its contract as pretty JSON at the contract-json path, which is the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file at the tsconfig path; the module boundaries file at the architecture path, which is that of a library for a library, and that of a service for a service, with a client when the client contract of its name and shape has calls; and, for a service with a client, the client file of that client contract at the client path; a template writes each
+  Rule: An app's project files are the same four files for a library and a service, which differ only in what three of them hold, and then, for a service with a client, a fifth: its contract as pretty JSON at the contract-json path, which is the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file of its kind at the tsconfig path; the module boundaries file at the architecture path, which is that of a library for a library, and that of a service for a service, with a client when the client contract of its name and shape has calls; and, for a service with a client, the client file of that client contract at the client path; a template writes each
 
     Scenario: the project files of a library
       When its project files are written
@@ -292,7 +292,7 @@ Feature: App assembly
         | architecture.json | template |
       And the file "contract.json" is the library contract of "names" as pretty JSON
       And the file "contract.md" is the library contract in words of "names"
-      And the file "tsconfig.json" is the compiler settings file
+      And the file "tsconfig.json" is the compiler settings file of a library
       And the file "architecture.json" is the module boundaries file of a library
 
     Scenario: the project files of a service
@@ -307,7 +307,7 @@ Feature: App assembly
         | src/client/index.ts | template |
       And the file "contract.json" is the service contract of "shop" as pretty JSON
       And the file "contract.md" is the service contract in words of "shop"
-      And the file "tsconfig.json" is the compiler settings file
+      And the file "tsconfig.json" is the compiler settings file of a service
       And the file "architecture.json" is the module boundaries file of a service with a client
       And the file "src/client/index.ts" is the client file of the client contract of "shop"
 
@@ -401,6 +401,9 @@ Feature: App assembly
         | src/main.ts                                  | template |
         | src/schema.ts                                | template |
         | src/types/index.ts                           | template |
+        | src/ui/contract.ts                           | template |
+        | src/ui/index.html                            | template |
+        | src/ui/main.ts                               | template |
         | test/checks/discount-never-negative.check.ts | template |
         | tsconfig.json                                | template |
       And the files are its type, logic, surface, test data, check, feature and project files, in that order, sorted by path

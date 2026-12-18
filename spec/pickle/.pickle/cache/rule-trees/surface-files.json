@@ -1,8 +1,8 @@
 {
-  "key": "1a91d531f56606f266a6dcb0bdb27982891507c2774a38a7ca692188c405bad6",
+  "key": "f77b2ad646fc7f6212747b8a7f2fe6aa3085bd66864678d7a86a1dde825a65bd",
   "restated": "For any call to surface files, the rule's scenarios must pass.",
   "rule": "surface-files",
-  "text": "A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each",
+  "text": "A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version, the ports it binds itself, and whether it has pages, at the main path; then, when it has pages, its page file, of the app's name, at the page path, its screens file, drawn with its own design when it binds design itself, at the screens path, and its screens contract file, of its contract as data, of the app's name and its shape, at the screens-contract path; a service has pages when the client contract of the app's name and its shape has calls; a template writes each",
   "tree": {
     "assumes": [],
     "operation": "surfaceFiles",

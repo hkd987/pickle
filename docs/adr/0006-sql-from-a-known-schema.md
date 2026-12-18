@@ -1,12 +1,15 @@
 # 6. SQL from a known schema: imported, declared, compiled by templates
 
-Status: proposed
+Status: proposed, and partly built. Pulling the schema (`pickle schema`, ADR 14), mapping
+entities onto tables (`tables:` in the shape, ADR 12), checking the mapping when a service starts,
+and never changing an adopted table are built. The query language and the queries behind a port
+are not.
 
 ## Context
 
-Today pickle owns its storage. The shape's entities become tables, templates write every
-statement, and `packages/profile-bun-service` runs them on SQLite, adding a column when an entity
-gains a field. No model writes SQL.
+When this was written, pickle owned its storage. The shape's entities became tables, templates
+wrote every statement, and `packages/profile-bun-service` ran them on SQLite, adding a column when
+an entity gained a field. No model writes SQL, and that has not changed.
 
 Many users already have a database. They want a service over its tables, and they want queries
 beyond "get one by id" and "list". If pickle knows the database and can read its schema, can it

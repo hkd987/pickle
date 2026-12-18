@@ -1,7 +1,7 @@
 {
   "basis": "aeb2ecc28bb5d2faa3127ba12f901ac3a26fed1cea0c46e1fc93d662d04004b1",
   "body": "const folder = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(folder);\nconst mode: T.BuildMode = release ? 'release' : 'dev';\nconst built = await runBuild(ports, root, mode);\nawait ports.shell.write(buildSummary(built.report));\nreturn built.report.ok ? 0 : 1;",
-  "key": "ee498c51e58a6e2350f927dc595bdbb2060e8091857f40c5878f69a85f762089",
+  "key": "bc99352aeeb750e7e67d833155c2f5e4d88ffd2f35ad08ac87280ea4011de93f",
   "operation": "buildCommand",
   "rules": [
     "build-command"

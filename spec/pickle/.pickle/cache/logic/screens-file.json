@@ -1,0 +1,9 @@
+{
+  "basis": "c2df8d850f143c0f643680f581019525b6d7c96155d4e8cd2808927a967c5177",
+  "body": "const head = header(\"the shape file\");\nconst uiImport = design\n  ? \"import { mountUi, tabSession } from '@pickle/ui';\"\n  : \"import { mountUi, plain, tabSession } from '@pickle/ui';\";\nconst lines: string[] = [uiImport];\nif (design) {\n  lines.push(\"import { design } from '../adapters/design.ts';\");\n}\nlines.push(\n  \"import { createClient } from '../client/index.ts';\",\n  \"import { contract } from './contract.ts';\",\n  \"\",\n  \"const session = tabSession(contract.service);\",\n  \"mountUi({\",\n  \"  contract,\",\n  \"  client: createClient({ url: location.origin, token: session.token }),\",\n  design ? \"  design,\" : \"  design: plain,\",\n  \"  session,\",\n  \"  root: document.body,\",\n  \"});\"\n);\nreturn head + \"\\n\" + lines.map((l) => l + \"\\n\").join(\"\");",
+  "key": "104f0d83cf5f1b951e041f2fbc030d1cc88b3bebe9dd536e6e16bae45ab018cf",
+  "operation": "screensFile",
+  "rules": [
+    "screens-file"
+  ]
+}

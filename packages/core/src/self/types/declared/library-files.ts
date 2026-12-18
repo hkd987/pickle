@@ -5,4 +5,5 @@ import type { TextFile } from '../index.ts';
 export type LibraryFiles = {
   readonly runtime: readonly TextFile[];
   readonly profile: readonly TextFile[];
+  readonly ui: readonly TextFile[];
 };

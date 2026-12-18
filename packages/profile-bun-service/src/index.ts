@@ -1,4 +1,4 @@
-import type { Adapters, Auth, Clock, EntityStore, HttpServer, LogFields, Logger, OwnAdapters, Random, Secrets, Settings } from '@pickle/runtime';
+import type { Adapters, Auth, Clock, EntityStore, HttpServer, LogFields, Logger, OwnAdapters, Page, Random, Secrets, Settings } from '@pickle/runtime';
 import { tokenAuth } from './auth.ts';
 import { oidcAuth } from './oidc.ts';
 import { postgresStore } from './postgres.ts';
@@ -10,7 +10,7 @@ export { postgresStore } from './postgres.ts';
 export { sqliteStore } from './store.ts';
 
 /** The profile's identity and the port contract version it implements. */
-export const PROFILE = { name: 'bun-service', version: '0.1.0', portContract: 2 } as const;
+export const PROFILE = { name: 'bun-service', version: '0.2.0', portContract: 3 } as const;
 
 export function systemClock(): Clock {
   return { now: () => Date.now() };
@@ -37,8 +37,14 @@ export function jsonLogger(clock: Clock, write: (line: string) => void): Logger 
 
 export function bunHttp(): HttpServer {
   return {
-    listen(handler, port) {
-      const server = Bun.serve({ port, fetch: handler });
+    listen(handler, port, pages) {
+      // Each page is bundled once, on its first request, and served as built: never rebuilt or hot
+      // reloaded. A page at a path that ends in a slash is also reached from that path without it.
+      const served = Object.entries(pages).flatMap(([path, page]): (readonly [string, Page | Response])[] =>
+        path.length > 1 && path.endsWith('/') ? [[path, page], [path.slice(0, -1), Response.redirect(path, 308)]] : [[path, page]],
+      );
+      const routes: Record<string, Page | Response> = Object.fromEntries(served);
+      const server = Bun.serve({ port, development: false, routes, fetch: handler });
       return Promise.resolve({
         port: server.port ?? port,
         stop: async () => {

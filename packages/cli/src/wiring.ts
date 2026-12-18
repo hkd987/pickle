@@ -57,6 +57,7 @@ export function realPorts(model: ModelProvider, progress: (text: string) => void
     library: folderLibrary({
       runtimeDir: join(PACKAGES, 'runtime', 'src'),
       profiles: { 'bun-service': join(PACKAGES, 'profile-bun-service', 'src') },
+      uiDir: join(PACKAGES, 'ui', 'src'),
     }),
     reporter: consoleReporter(progress),
   };

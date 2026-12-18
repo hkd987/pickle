@@ -1,0 +1,11 @@
+{
+  "key": "180987f496116ebf6020648a68668fee9554c5c62cac0f7aff669fd832d383b3",
+  "restated": "For any call to screens file, the rule's scenarios must pass.",
+  "rule": "screens-file",
+  "text": "A service's screens file is the header of a file generated from \"the shape file\", an empty line, and the lines shown below, each followed by a line break; when the project binds its own design, the screens file imports neither plain from the UI library nor draws with it, but imports design from the project's adapter with the line \"import { design } from '../adapters/design.ts';\" after the UI library's import, and draws with it, as the second scenario shows",
+  "tree": {
+    "assumes": [],
+    "operation": "screensFile",
+    "rule": "screens-file"
+  }
+}

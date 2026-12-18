@@ -56,9 +56,9 @@ A library, which has no profile because it does no input or output of its own:
 | `features`     | globs of feature files; by default `["features/**/*.feature"]`                      |
 | `shape`        | the shape file; by default `shape.yaml`                                             |
 | `profile`      | a service's adapters: `{ "source": "builtin:bun-service" }`, the default, or `"path:<folder>"` |
-| `adapters`     | the ports a service binds with its own modules: any of `"auth"`, `"logger"` and `"secrets"`, each once |
+| `adapters`     | the ports a service binds with its own modules: any of `"auth"`, `"design"`, `"logger"` and `"secrets"`, each once |
 | `subjectWords` | technology words the project's subject needs, such as `["json"]` for a library that reads JSON |
-| `settings`     | names mapped to text, for the profile                                               |
+| `settings`     | names mapped to text; checked, but no build uses them yet: a service reads its settings from the environment |
 | `build`        | `repairRetries` (0 to 10, default 3), `propertyRuns` (10 to 100000, default 200), `model` and `testModel` (default `sonnet`), `targets` |
 
 A service that plugs in its own logger, as an enterprise does to ship its logs its own way,
@@ -78,8 +78,12 @@ export function logger(settings: Settings, bound: Adapters): Logger {
 }
 ```
 
-`auth` and `secrets` work the same way. The build copies the `adapters` folder into the app as it
-is, and the model never sees it. pickle refuses a port named that has no module (`no-adapter`). The project's
+`auth` and `secrets` work the same way. `design` changes how the service's screens at `/ui/` look:
+`adapters/design.ts` exports `design`, a `Design` from `@pickle/ui`, with one function for each
+part a screen shows (a frame, a table, a form, a button and so on), each giving back a DOM element.
+The screens still decide what is shown and what each control does. pickle's own
+`examples/todo/adapters/design.ts` is a whole one. The build copies the `adapters` folder into the
+app as it is, and the model never sees it. pickle refuses a port named that has no module (`no-adapter`). The project's
 own tests prove its modules: the scenarios a build runs use the profile's.
 
 ## 3. The shape file

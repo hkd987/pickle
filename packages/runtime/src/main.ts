@@ -3,7 +3,7 @@ import type { Reply, Route } from './http.ts';
 import { buildApp, internalError, toJson } from './http.ts';
 import type { Job, JobOptions, Running, ScheduledJob } from './jobs.ts';
 import { JOB_DEFAULTS, JOB_TABLES, JobFailure, runScheduled, startJobs, watchStore } from './jobs.ts';
-import type { Adapters, BindPorts, OwnAdapters, Ports, Settings, TableSpec } from './ports.ts';
+import type { Adapters, BindPorts, OwnAdapters, Pages, Ports, Settings, TableSpec } from './ports.ts';
 import { NONE, portsFor } from './scope.ts';
 
 /** A standalone operation run from the command line: `<binary> run <name> '<json>'`. */
@@ -26,6 +26,8 @@ export interface MainOptions {
   readonly tables: readonly TableSpec[];
   /** The jobs `serve` runs on their schedules and queues; `run <job>` runs a scheduled one now. */
   readonly jobs: readonly Job[];
+  /** The pages `serve` serves beside the routes: the service's screens at /ui/, when it has them. */
+  readonly pages?: Pages;
   readonly out: (text: string) => void;
   /** How the jobs sleep and poll; the defaults suit a service. */
   readonly jobOptions?: JobOptions;
@@ -128,7 +130,7 @@ export async function runMain(options: MainOptions): Promise<number> {
       return 1;
     }
     const app = buildApp(options.routes, adapters);
-    const listening = await adapters.http.listen((request) => app.handle(request), port);
+    const listening = await adapters.http.listen((request) => app.handle(request), port, options.pages ?? {});
     adapters.logger.info('listening', { port: listening.port, service: options.name, version: options.version });
     if (options.jobs.length > 0) {
       const running = startJobs(options.jobs, adapters, options.jobOptions ?? JOB_DEFAULTS);

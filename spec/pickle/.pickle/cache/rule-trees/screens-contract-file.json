@@ -1,0 +1,11 @@
+{
+  "key": "41db15f4b0893b8142437150cc6869e6820dd8008e4ea092e3cdd5badd7b438f",
+  "restated": "For any call to screens contract file, the rule's scenarios must pass.",
+  "rule": "screens-contract-file",
+  "text": "A service's screens contract file is the header of a file generated from \"the shape file\", an empty line, \"import type { UiContract } from '@pickle/ui';\", an empty line, and then \"export const contract: UiContract = \", the pretty JSON of an object with the \"service\", \"records\" and \"calls\" of the service's contract as data, each that it has, less the pretty JSON's last line break, and \";\", followed by a line break; keys of the contract other than these are left out",
+  "tree": {
+    "assumes": [],
+    "operation": "screensContractFile",
+    "rule": "screens-contract-file"
+  }
+}
