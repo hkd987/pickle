@@ -1,0 +1,11 @@
+{
+  "key": "b9ec46558b8499541df311c7801a2af5349085d9d0a8dcb934153ca1efa1a8c3",
+  "restated": "For any call to index command, the rule's scenarios must pass.",
+  "rule": "index-command",
+  "text": "Running the index command for a folder, \".\" when the folder is empty text, writes the folder's index and shows \"Indexed \", the number of notes written, \" note\" when that number is 1 and \" notes\" otherwise, \" in \", the folder, \"/index.md\" and \".\"; with dry run it writes nothing and shows \"Would index \", the number of notes in the folder's index, \" note\" or \" notes\" in the same way, \" in \", the folder, \"/index.md\" and \".\"; either way the exit code is 0",
+  "tree": {
+    "assumes": [],
+    "operation": "indexCommand",
+    "rule": "index-command"
+  }
+}

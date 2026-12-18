@@ -1,9 +1,11 @@
 // Acceptance tests for examples/notes. They are written by hand from what its feature files and
 // shape file mean, not from the code pickle generated, and they never use the model-written steps:
-// they import the release build as a library and give its workflows real files, as an app would.
+// they import the release build as a library and give its workflows real files, as an app would,
+// and they run its command line as a process, as a shell would.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { Run } from '../src/index.ts';
 import { REPO, releaseBuild, scratch } from '../src/index.ts';
 
 /** The files port as the shape declares it. */
@@ -27,7 +29,7 @@ interface NotesLibrary {
   writeIndex(ports: { readonly files: Files }, dir: string): Promise<number>;
 }
 
-const EXPORTS = ['noteTitle', 'noteTags', 'indexNotes', 'writeIndex'];
+const EXPORTS = ['noteTitle', 'noteTags', 'indexNotes', 'writeIndex', 'indexCommand', 'listCommand', 'parseCommandLine', 'runCommandLine'];
 
 function isNotesLibrary(value: unknown): value is NotesLibrary {
   if (typeof value !== 'object' || value === null) {
@@ -88,6 +90,7 @@ function recorded(files: Files): { readonly files: Files; readonly calls: string
 
 let root: Awaited<ReturnType<typeof scratch>>;
 let notes: NotesLibrary;
+let bin: string;
 let folders = 0;
 
 /** A fresh folder holding these files. */
@@ -105,6 +108,8 @@ beforeAll(async () => {
   root = await scratch();
   const app = await releaseBuild(join(REPO, 'examples', 'notes'), join(root.dir, 'notes'));
   notes = await load(app);
+  bin = join(root.dir, 'notes-bin.ts');
+  await writeFile(bin, binFile(app));
 }, 180_000);
 
 afterAll(async () => {
@@ -228,5 +233,110 @@ describe('writing the index file', () => {
     const port = recorded(realFiles);
     await notes.writeIndex({ files: port.files }, dir);
     expect(port.calls).toEqual([`list ${dir}`, `read ${dir}/a.md`, `write ${dir}/index.md`]);
+  });
+});
+
+/**
+ * The bin file a user of the library writes, as the README shows it: real files, a terminal that
+ * prints each text on a line, and the library's command line.
+ */
+function binFile(app: string): string {
+  return [
+    "import { readFile, readdir, writeFile } from 'node:fs/promises';",
+    `import { runCommandLine } from ${JSON.stringify(join(app, 'src', 'index.ts'))};`,
+    'const files = {',
+    '  list: async (dir: string) => (await readdir(dir, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name),',
+    "  readText: (path: string) => readFile(path, 'utf8').catch(() => undefined),",
+    '  writeText: (path: string, content: string) => writeFile(path, content),',
+    '};',
+    'const terminal = {',
+    '  show: async (text: string) => {',
+    '    process.stdout.write(`${text}\\n`);',
+    '  },',
+    '};',
+    'process.exitCode = await runCommandLine(',
+    '  process.argv.slice(2),',
+    '  async () => ({ ok: true, value: { files, terminal } }),',
+    '  { out: (text: string) => process.stdout.write(text), err: (text: string) => process.stderr.write(text) },',
+    ');',
+    '',
+  ].join('\n');
+}
+
+/** Runs `notes <args>` in a folder, with only the environment given, as a shell would. */
+async function notesCommand(cwd: string, args: readonly string[]): Promise<Run> {
+  const child = Bun.spawn([process.execPath, bin, ...args], {
+    cwd,
+    stdout: 'pipe',
+    stderr: 'pipe',
+    env: { PATH: process.env['PATH'] ?? '', HOME: process.env['HOME'] ?? '' },
+  });
+  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  return { code, out, err };
+}
+
+/** The help, as the shape file's command says it should read. */
+const USAGE = [
+  'notes: keeps an index of a folder of Markdown notes.',
+  '',
+  'Usage:',
+  '  notes index [--dir <folder>] [--dry-run]    Write the folder\'s index.md',
+  '  notes list [--dir <folder>] [--tag <tag>]   Show each note\'s title and tags',
+  '  notes help                                  Show this help',
+  '',
+  'A folder left out is the current folder.',
+  '',
+].join('\n');
+
+describe('the notes command line, run as a process', () => {
+  test('help shows the usage, and nothing at all shows it as a mistake', async () => {
+    const dir = await folder({});
+    expect(await notesCommand(dir, ['help'])).toEqual({ code: 0, out: USAGE, err: '' });
+    expect(await notesCommand(dir, ['--help'])).toEqual({ code: 0, out: USAGE, err: '' });
+    expect(await notesCommand(dir, [])).toEqual({ code: 2, out: '', err: USAGE });
+  });
+
+  test('index writes the folder index and says how many notes it lists', async () => {
+    const dir = await folder({ 'b.md': 'bananas #fruit #Yellow\n', 'a.md': '# Apples\nCrisp. #fruit\n', 'photo.png': 'x' });
+    expect(await notesCommand(root.dir, ['index', '--dir', dir])).toEqual({ code: 0, out: `Indexed 2 notes in ${dir}/index.md.\n`, err: '' });
+    expect(await readFile(join(dir, 'index.md'), 'utf8')).toBe('# Index\n\n- [Apples](a.md) #fruit\n- [b](b.md) #fruit #yellow\n');
+  });
+
+  test('index --dry-run writes nothing, and one note is a note', async () => {
+    const dir = await folder({ 'a.md': '# Apples\n' });
+    expect(await notesCommand(root.dir, ['index', '--dry-run', '--dir', dir])).toEqual({ code: 0, out: `Would index 1 note in ${dir}/index.md.\n`, err: '' });
+    expect(await readdir(dir)).toEqual(['a.md']);
+  });
+
+  test('index with no folder indexes the folder it runs in', async () => {
+    const dir = await folder({ 'a.md': '# A\n' });
+    expect(await notesCommand(dir, ['index'])).toEqual({ code: 0, out: 'Indexed 1 note in ./index.md.\n', err: '' });
+    expect(await readFile(join(dir, 'index.md'), 'utf8')).toBe('# Index\n\n- [A](a.md)\n');
+  });
+
+  test('list shows each note, or those with a tag, and writes nothing', async () => {
+    const dir = await folder({ 'b.md': 'bananas #fruit #yellow\n', 'a.md': '# Apples\nCrisp. #fruit\n', 'c.md': 'plain\n' });
+    expect(await notesCommand(root.dir, ['list', '--dir', dir])).toEqual({
+      code: 0,
+      out: `${dir}/a.md: Apples #fruit\n${dir}/b.md: b #fruit #yellow\n${dir}/c.md: c\n`,
+      err: '',
+    });
+    expect(await notesCommand(root.dir, ['list', '--tag', 'yellow', '--dir', dir])).toEqual({ code: 0, out: `${dir}/b.md: b #fruit #yellow\n`, err: '' });
+    expect(await notesCommand(root.dir, ['list', '--dir', dir, '--tag', 'red'])).toEqual({ code: 1, out: 'No notes.\n', err: '' });
+    expect((await readdir(dir)).sort()).toEqual(['a.md', 'b.md', 'c.md']);
+  });
+
+  test('a mistake on the command line is exit code 2, and runs nothing', async () => {
+    const dir = await folder({ 'a.md': '# A\n' });
+    for (const [args, err] of [
+      [['deploy'], `Unknown command "deploy".\n\n${USAGE}`],
+      [['index', '--force'], 'notes index: unknown option "--force".\n'],
+      [['index', '--dir'], 'notes index: --dir needs a <folder>.\n'],
+      [['list', 'notes'], 'notes list: unexpected argument "notes".\n'],
+      [['index', '--tag', 'x'], 'notes index: unknown option "--tag".\n'],
+    ] as const) {
+      expect(await notesCommand(dir, args)).toEqual({ code: 2, out: '', err });
+    }
+    expect(await readdir(dir)).toEqual(['a.md']);
   });
 });

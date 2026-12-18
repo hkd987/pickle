@@ -15,7 +15,13 @@ export function checkFiles(app: T.AppInput): readonly T.GeneratedFile[] {
   const files: T.GeneratedFile[] = [];
   for (const feature of app.features) {
     for (const rule of feature.rules) {
-      const tree = app.trees.find((t) => t.rule === rule.id);
+      let tree: T.RuleTree | undefined = undefined;
+      for (const candidate of app.trees) {
+        if (candidate.rule === rule.id) {
+          tree = candidate;
+          break;
+        }
+      }
       if (tree === undefined) {
         continue;
       }
@@ -23,30 +29,35 @@ export function checkFiles(app: T.AppInput): readonly T.GeneratedFile[] {
       if (callable === undefined) {
         continue;
       }
-      const settings: T.CheckSettings = { seed: seedOf(rule.id), runs: app.propertyRuns };
-      const stored = app.examples.find((e) => e.rule === rule.id);
-      const examples: readonly T.Json[] = stored === undefined ? [] : stored.examples;
+      let examples: readonly T.Json[] = [];
+      for (const stored of app.examples) {
+        if (stored.rule === rule.id) {
+          examples = stored.examples;
+          break;
+        }
+      }
+      const settings: T.CheckSettings = {
+        seed: seedOf(rule.id),
+        runs: app.propertyRuns,
+      };
       const checked = treeAsChecked(tree, app.trees, app.shape);
-      const path = filePath({ kind: 'check', rule: rule.id });
+      let content = '';
       switch (callable.kind) {
         case 'function':
           if (callable.ports !== undefined && callable.ports.length > 0) {
-            break;
+            continue;
           }
-          files.push({
-            path,
-            content: functionCheckFile(rule, checked, app.shape, callable, settings, examples),
-            origin: 'template',
-          });
+          content = functionCheckFile(rule, checked, app.shape, callable, settings, examples);
           break;
         case 'operation':
-          files.push({
-            path,
-            content: checkFile(rule, checked, app.shape, callable, settings, examples),
-            origin: 'template',
-          });
+          content = checkFile(rule, checked, app.shape, callable, settings, examples);
           break;
       }
+      files.push({
+        path: filePath({ kind: 'check', rule: rule.id }),
+        content,
+        origin: 'template',
+      });
     }
   }
   return files;

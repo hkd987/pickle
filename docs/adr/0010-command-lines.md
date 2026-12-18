@@ -50,24 +50,31 @@ command line is read into the project, next to the shape, not into the shape. Th
 function that reads a shape as it is.
 
 **The generated code.** A library with a command line gets `src/command.ts`, written by a
-template:
+template (`features/command-files.feature` in `spec/pickle`), and its public module exports it:
 - `CommandCall`, a union with one member per command: its name and its options, typed.
+- `CommandPorts`, the ports the commands' workflows list, and `CommandBinding`, those ports or a
+  reason there are none.
 - `commandUsage`, the help text: the name and summary, a usage line for each command and for
   `help`, with the help lines in a column, then the notes.
-- `readCommandLine(argv)`, which gives the call, or the text to show and the exit code: the
-  usage and 0 for `help` or `--help`, the usage and 2 for nothing at all, and a message, the
-  usage and 2 for an unknown command, an unknown option, an option without its value, or any
-  other argument.
+- `parseCommandLine(argv)`, which gives the call, or the text to show and the exit code: the
+  usage and 0 for `help` or `--help`, the usage and 2 for nothing at all, the message and usage
+  and 2 for an unknown command, and a message and 2 for an unknown option, an option without its
+  value, or any other argument. It is not called `readCommandLine` because pickle's own spec
+  already has a function by that name: the one that reads a shape file's `command`.
 - `runCommandLine(argv, bind, io)`, which reads the command line, asks `bind` for the ports for
   that call, and runs the command's workflow with them. `bind` may refuse with a message, and the
   command line then exits with 2.
+
+The file imports nothing but the library's own types and workflows. Reading arguments is plain
+enough to write out in full, and a library may have no dependencies: `packages/core`, which
+pickle's own command line will come from, depends on nothing.
 
 Binding the ports is the project's own code, because it chooses adapters: pickle binds a model
 only for a dev build. It gets the whole call, so it can bind differently for each command and
 option.
 
-**Scenarios.** `World.command(argv)` runs the command line on the scenario's fake ports and gives
-its exit code and what the command line itself wrote. What the command writes through its ports
+**Scenarios.** `World.command(args)` runs the command line on the scenario's fake ports and gives
+its exit code and what the command line itself wrote (`CommandRun`: `exit`, `out` and `err`). What the command writes through its ports
 is in `World.calls`, as for any workflow.
 
 ## Consequences
@@ -78,5 +85,8 @@ is in `World.calls`, as for any workflow.
 - The help text is written by a template, so its layout is the same for every library.
 - The command line is not part of the shape's units, so changing its help or notes asks the
   model for nothing. Changing a command's workflow does, as before.
-- Not decided here: positional arguments, short options, options given more than once, and
-  options with defaults. A workflow that needs a default treats empty text as the default.
+- Not decided here: positional arguments, short options, and options with defaults. A workflow
+  that needs a default treats empty text as the default. An option given twice keeps its last
+  value.
+- The generated names (`CommandCall`, `parseCommandLine` and the rest) are exported with the
+  library's own. A library that declares a function or type of the same name fails the type gate.

@@ -1,7 +1,7 @@
-import type { FunctionCall, HttpReply, JsonValue, PortSpec, World, WorkflowCall } from '@pickle/runtime';
+import type { CommandRun, FunctionCall, HttpReply, JsonValue, PortSpec, World, WorkflowCall } from '@pickle/runtime';
 import { isFields, isJsonList, toJson } from '@pickle/runtime';
 import type { FakePort } from './ports.ts';
-import { createFakePorts, runWorkflow } from './ports.ts';
+import { BrokenFake, createFakePorts, runWorkflow } from './ports.ts';
 import { describeError } from './properties.ts';
 import { canonical, nonconformance } from './values.ts';
 
@@ -9,6 +9,16 @@ import { canonical, nonconformance } from './values.ts';
 export class AssertionFailure extends Error {
   override readonly name = 'AssertionFailure';
 }
+
+/**
+ * A library's `runCommandLine`, from its src/command.ts, as the scenario runner calls it: every call
+ * is bound to the scenario's fake ports.
+ */
+export type CommandLineUnderTest = (
+  argv: readonly string[],
+  bind: () => Promise<{ readonly ok: true; readonly value: Readonly<Record<string, FakePort>> }>,
+  io: { readonly out: (text: string) => void; readonly err: (text: string) => void },
+) => Promise<number>;
 
 /** The app under test, as the scenario runner sees it: a request handler, and a library's functions. */
 export interface ServiceUnderTest {
@@ -20,6 +30,35 @@ export interface ServiceUnderTest {
   readonly workflows?: readonly WorkflowCall<JsonValue, JsonValue, Readonly<Record<string, FakePort>>>[];
   /** A library's ports, which each scenario fakes afresh. */
   readonly ports?: readonly PortSpec[];
+  /** A library's command line, which steps run through `World.command`, when its shape file declares one. */
+  readonly command?: CommandLineUnderTest;
+}
+
+/** Runs a library's command line on fake ports: a fake used wrongly is the test's fault, a throw the code's. */
+async function runCommand(command: CommandLineUnderTest | undefined, ports: Readonly<Record<string, FakePort>>, args: readonly string[]): Promise<CommandRun> {
+  if (command === undefined) {
+    throw new Error('This library has no command line: its shape file declares no command.');
+  }
+  let out = '';
+  let err = '';
+  const io = {
+    out: (text: string) => {
+      out += text;
+    },
+    err: (text: string) => {
+      err += text;
+    },
+  };
+  let exit: number;
+  try {
+    exit = await command(args, () => Promise.resolve({ ok: true, value: ports }), io);
+  } catch (error) {
+    if (error instanceof BrokenFake) {
+      throw error;
+    }
+    throw new AssertionFailure(`The command line threw: ${describeError(error)}`);
+  }
+  return { exit, out, err };
 }
 
 /** Calls one function the way a step asks: arguments checked first (the test's fault), then the result (the code's). */
@@ -143,6 +182,7 @@ export function createWorld(service: ServiceUnderTest, token: string): World {
     answer: (port, method, output, args) => {
       fakes.answer(port, method, output, args);
     },
+    command: (args) => runCommand(service.command, fakes.portsFor((service.ports ?? []).map((port) => port.name)), args),
     calls: (port, method) => fakes.calls(port, method),
     expectEqual: (actual, expected, what) => {
       if (canonical(actual) !== canonical(expected)) {

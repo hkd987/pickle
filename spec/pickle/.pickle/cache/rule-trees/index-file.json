@@ -1,8 +1,8 @@
 {
-  "key": "cf435681a062eba35740b9da8a2101fa092045661b39aab5f96d1662b798f7c2",
+  "key": "f5e6bcb46c3c6ce173e712de07c6706f176ebf9586eaa748304a4eb546c0ffe0",
   "restated": "For any call to index file, the rule's scenarios must pass.",
   "rule": "index-file",
-  "text": "A library's public module is the header of a file generated from \"the shape file\"; for each function that is not internal, \"export { \", its name, \" } from './logic/\", its name in kebab case and \".ts';\"; \"export * from './types/index.ts';\" when the module exports the types too; and an empty line; all joined by line breaks",
+  "text": "A library's public module is the header of a file generated from \"the shape file\"; for each function that is not internal, \"export { \", its name, \" } from './logic/\", its name in kebab case and \".ts';\"; \"export * from './types/index.ts';\" when the module exports the types too; \"export * from './command.ts';\" when the library has a command line; and an empty line; all joined by line breaks",
   "tree": {
     "assumes": [],
     "operation": "indexFile",

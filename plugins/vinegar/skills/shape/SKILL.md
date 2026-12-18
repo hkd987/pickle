@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Write or fix the shape file (shape.yaml) of a pickle project, which declares a service's entities, state machines, operations and jobs, or a library's functions and types. Use when a pickle project needs new data, a new operation or function, a state machine, a scheduled or triggered job, or declared types, or when pickle check reports a problem in the shape file.
+description: Write or fix the shape file (shape.yaml) of a pickle project, which declares a service's entities, state machines, operations and jobs, or a library's functions, types, ports and command line. Use when a pickle project needs new data, a new operation or function, a state machine, a scheduled or triggered job, declared types, a port, or a command to run from a shell, or when pickle check reports a problem in the shape file.
 ---
 
 # Writing a pickle shape file
@@ -325,6 +325,63 @@ types:
 - **Rules about a workflow** are checked by their scenarios only, so they take no `@pattern:`.
   Keep the logic in pure functions, which get property checks, and let workflows move data.
 - `examples/notes` in the pickle repository is this library, with its features and an app's use of it.
+
+## A library run as a command
+
+A library with workflows can also be run from a shell. Its shape file's `command` names the command
+line, and each of its commands runs one workflow:
+
+```yaml shape library
+ports:
+  files:
+    list:
+      input: { dir: text }
+      output: text[]
+  terminal:
+    show:
+      input: { text: text }
+
+functions:
+  countCommand:
+    input: { dir: text, hidden: bool }
+    output: int
+    ports: [files, terminal]
+
+command:
+  name: count
+  summary: counts the files in a folder.
+  notes:
+    - A folder left out is the current folder.
+  commands:
+    files:
+      help: Show how many files the folder has
+      runs: countCommand
+      options:
+        dir: <folder>
+        hidden: flag
+```
+
+- **`command`** has a `name` in kebab case, a one-line `summary`, `notes` for the end of the help
+  if it has any, and at least one command. A command's name is in kebab case, and `help` is taken:
+  every command line has it.
+- **A command runs a workflow** (`runs`) whose parameters are its options, in order and with the
+  same names. A `flag` is a `bool`; an option with a placeholder such as `<folder>` is `text`. The
+  workflow gives an `int`, the exit code. A command that does not fit its workflow is
+  `command-mismatch`.
+- **On the command line** an option is `--` and its name in kebab case: `count files --dir docs
+  --hidden`. A flag left out is false and an option left out is empty text, so a workflow's rules
+  say what empty text means, such as "the current folder when the folder is empty text".
+- **What a command shows** goes through a port, like any other output: here `terminal.show`, which
+  the code running the command line prints. pickle writes the help and the mistakes itself.
+- **pickle writes `src/command.ts`** with a template: `runCommandLine(argv, bind, io)` reads the
+  arguments, exits with 2 on an unknown command or option, and runs the command's workflow with the
+  ports `bind` gives for the call. The project's bin file chooses those ports.
+- **Scenarios run the command line** on fake ports, as a shell would: write steps such as
+  `When the command line is run with "files --dir docs"` and `Then it exits with 0`, and check what
+  it showed through the port's calls. Keep each scenario inside the rule of the workflow it runs.
+- A service may not declare a command: it has `serve` and `run` already.
+- `examples/notes` in the pickle repository has a command line, and its acceptance test runs it as
+  a process.
 
 ## Limits today
 

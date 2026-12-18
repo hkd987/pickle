@@ -1,6 +1,7 @@
 # A notes library. Its pure functions read a note's title and tags from its text; its workflows
 # reach a folder of Markdown notes only through the files port, which the code that imports the
-# library provides: real files in an app, fakes in the scenarios.
+# library provides: real files in an app, fakes in the scenarios. It can also be run as the command
+# `notes`: see `command` at the end.
 ports:
   files:
     # The names of the files in a folder, in any order.
@@ -14,6 +15,10 @@ ports:
     # Writes a file's text, replacing what it held.
     writeText:
       input: { path: text, content: text }
+  # What a command shows the person who ran it: each text is a line of its own.
+  terminal:
+    show:
+      input: { text: text }
 
 functions:
   noteTitle:
@@ -32,9 +37,42 @@ functions:
     output: int
     uses: [indexNotes]
     ports: [files]
+  # The workflows the commands run: their parameters are the commands' options, and their result
+  # is the exit code.
+  indexCommand:
+    input: { dir: text, dryRun: bool }
+    output: int
+    uses: [indexNotes, writeIndex]
+    ports: [files, terminal]
+  listCommand:
+    input: { dir: text, tag: text }
+    output: int
+    uses: [indexNotes]
+    ports: [files, terminal]
 
 types:
   Note:
     path: text
     title: text
     tags: text[]
+
+# The command line. pickle writes src/command.ts from this: it reads `notes index --dir notes
+# --dry-run` into a call of indexCommand, writes the help and the mistakes, and runs the workflow.
+command:
+  name: notes
+  summary: keeps an index of a folder of Markdown notes.
+  notes:
+    - A folder left out is the current folder.
+  commands:
+    index:
+      help: Write the folder's index.md
+      runs: indexCommand
+      options:
+        dir: <folder>
+        dryRun: flag
+    list:
+      help: Show each note's title and tags
+      runs: listCommand
+      options:
+        dir: <folder>
+        tag: <tag>

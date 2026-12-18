@@ -14,6 +14,7 @@ export type AppFile =
   | { readonly kind: 'routes' }
   | { readonly kind: 'schema' }
   | { readonly kind: 'main' }
+  | { readonly kind: 'command' }
   | { readonly kind: 'check'; readonly rule: string }
   | { readonly kind: 'steps'; readonly feature: string }
   | { readonly kind: 'feature'; readonly file: string }

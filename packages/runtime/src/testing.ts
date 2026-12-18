@@ -112,6 +112,15 @@ export interface HttpReply {
   readonly body: JsonValue;
 }
 
+/** A run of a library's command line: its exit code, and what the command line wrote itself. */
+export interface CommandRun {
+  readonly exit: number;
+  /** What it wrote to standard output: its help, when asked for. */
+  readonly out: string;
+  /** What it wrote to standard error: its mistakes, such as an unknown command or option. */
+  readonly err: string;
+}
+
 export interface StepArgs {
   /** The argument at `index` as a whole number ({int}). */
   int(index: number): number;
@@ -156,6 +165,12 @@ export interface World {
    * method that may answer nothing, null answers nothing. An answer of the wrong type is a broken test.
    */
   answer(port: string, method: string, output: JsonValue, args?: readonly JsonValue[]): void;
+  /**
+   * Runs a library's command line with these arguments, as a shell would pass them, without the
+   * command line's own name: `['index', '--dir', 'notes', '--dry-run']`. Its workflows run on the
+   * scenario's fake ports. What a command shows through its ports is in `calls`, like any workflow's.
+   */
+  command(args: readonly string[]): Promise<CommandRun>;
   /** The arguments of each call the workflows made to a port's method, in order. */
   calls(port: string, method: string): readonly (readonly JsonValue[])[];
   expectEqual(actual: JsonValue, expected: JsonValue, what: string): void;

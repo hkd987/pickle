@@ -1,6 +1,6 @@
 {
-  "body": "const files: T.GeneratedFile[] = [];\nfor (const entity of shape.entities) {\n  files.push({\n    path: filePath({ kind: 'entity-routes', entity: entity.name }),\n    content: entityRoutesFile(shape, entity),\n    origin: 'template',\n  });\n}\nfiles.push({\n  path: filePath({ kind: 'operation-routes' }),\n  content: operationsFile(shape),\n  origin: 'template',\n});\nfiles.push({\n  path: filePath({ kind: 'jobs' }),\n  content: jobsFile(shape),\n  origin: 'template',\n});\nfiles.push({\n  path: filePath({ kind: 'routes' }),\n  content: routesFile(shape),\n  origin: 'template',\n});\nreturn files;",
-  "key": "17ea3fb57a35c5dd0daddb706c3ce43e772f15978c94f5d18fd94407a4241b97",
+  "body": "const entityFiles: T.GeneratedFile[] = shape.entities.map((entity) => ({\n  path: filePath({ kind: 'entity-routes', entity: entity.name }),\n  content: entityRoutesFile(shape, entity),\n  origin: 'template',\n}));\nconst rest: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'operation-routes' }),\n    content: operationsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'jobs' }),\n    content: jobsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'routes' }),\n    content: routesFile(shape),\n    origin: 'template',\n  },\n];\nreturn [...entityFiles, ...rest];",
+  "key": "8f5bd37947af1e303006eaa865e2b52ab71e2872034b647f24a105426b893049",
   "operation": "routeFiles",
   "rules": [
     "route-files"

@@ -1,6 +1,6 @@
 {
-  "body": "const render = (callable: T.Callable, rules: readonly T.SpecRule[], body: string): string => {\n  switch (callable.kind) {\n    case 'operation':\n      return logicFile(callable, rules, body);\n    case 'function':\n      return functionFile(callable, rules, body);\n  }\n};\n\nconst files: T.GeneratedFile[] = [];\nfor (const callable of callables(app.shape)) {\n  const found = app.bodies.find((candidate) => candidate.name === callable.name);\n  const body = found === undefined ? missingBody() : found.body;\n  const rules = rulesOf(callable, app.features, app.trees);\n  files.push({\n    path: filePath({ kind: 'logic', name: callable.name }),\n    content: render(callable, rules, body),\n    origin: found === undefined ? 'template' : 'model',\n  });\n}\nreturn files;",
-  "key": "3498c1ed8cb8a61c960f7d1145664668fe87d0c56697c1d18ba0b94d260187c6",
+  "body": "const files: T.GeneratedFile[] = [];\nfor (const callable of callables(app.shape)) {\n  const found = app.bodies.find((b) => b.name === callable.name);\n  const body = found === undefined ? missingBody() : found.body;\n  const origin: T.Origin = found === undefined ? 'template' : 'model';\n  const rules = rulesOf(callable, app.features, app.trees);\n  const path = filePath({ kind: 'logic', name: callable.name });\n  if (callable.kind === 'operation') {\n    files.push({ path, content: logicFile(callable, rules, body), origin });\n  } else {\n    files.push({ path, content: functionFile(callable, rules, body), origin });\n  }\n}\nreturn files;",
+  "key": "f159bb6a348f6437cce23d33f833e97f84ba0b346a5cd83a3e587e7163cb51a4",
   "operation": "logicFiles",
   "rules": [
     "logic-files"

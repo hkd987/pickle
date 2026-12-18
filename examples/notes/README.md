@@ -1,4 +1,4 @@
-# notes: a library with workflows
+# notes: a library with workflows and a command line
 
 A small library that keeps an index of a folder of Markdown notes. It shows how a library reaches
 the outside world: through a **port** that the code importing the library provides, and
@@ -10,9 +10,12 @@ the outside world: through a **port** that the code importing the library provid
 
 - the port `files`, with three methods: `list` (the names in a folder), `readText` (a file's text,
   or nothing when there is no such file: `output?`) and `writeText` (no output);
+- the port `terminal`, with one method, `show`, for what a command shows;
 - two pure functions, `noteTitle` and `noteTags`, which read a note's title and tags from its text;
 - two workflows, `indexNotes` and `writeIndex`, which list `ports: [files]`;
-- the record `Note`.
+- two more workflows, `indexCommand` and `listCommand`, which the command line runs;
+- the record `Note`;
+- the command line `notes`, with the commands `index` and `list`.
 
 A function becomes a workflow by listing ports. A workflow may use pure functions, and workflows
 whose ports it has too: `indexNotes` uses `noteTitle` and `noteTags`, and `writeIndex` uses
@@ -28,6 +31,7 @@ Each feature file is about one part of the shape, and its rules name what they a
 | `features/tags.feature`      | `tags-in-order`                               | `noteTags`   |
 | `features/index.feature`     | `index-lists-notes`, `index-writes-nothing`   | `indexNotes` |
 | `features/index-file.feature`| `index-file`                                  | `writeIndex` |
+| `features/commands.feature`  | `index-command`, `list-command`               | `indexCommand`, `listCommand` |
 
 The rules build on each other the way the functions do. `index-lists-notes` says a note's title
 and tags "are those of the text that reading its path answers": it leans on the title and tag rules
@@ -57,5 +61,49 @@ const files = {
 await writeIndex({ files }, 'notes');
 ```
 
-`packages/e2e/test/notes-acceptance.test.ts` does this against real folders, by hand and without
-the model-written steps, to prove the library does what its features say.
+## Running it as a command
+
+The shape file's `command` turns the library into a command line as well:
+
+```yaml
+command:
+  name: notes
+  summary: keeps an index of a folder of Markdown notes.
+  commands:
+    index:
+      help: Write the folder's index.md
+      runs: indexCommand
+      options:
+        dir: <folder>
+        dryRun: flag
+```
+
+Each command runs one workflow. The workflow's parameters are the command's options, in order and
+with the same names: a `flag` is a `bool`, and an option with a placeholder such as `<folder>` is
+`text`. On the command line they are `--dry-run` and `--dir notes`. A flag left out is false, and an
+option left out is empty text, so `indexCommand` treats an empty folder as the current one. The
+workflow's result is the exit code, and it shows what it did through the `terminal` port.
+
+pickle writes `src/command.ts` from this with a template, not the model. It reads the arguments,
+writes the help for `notes help`, refuses an unknown command or option with exit code 2, and runs
+the command's workflow. Its `runCommandLine(argv, bind, io)` asks `bind` for the ports of each
+call, so the code that runs the command line chooses the adapters. A bin file of a few lines does
+it:
+
+```ts
+import { runCommandLine } from './notes/src/index.ts';
+
+const terminal = { show: async (text: string) => { process.stdout.write(`${text}\n`); } };
+process.exitCode = await runCommandLine(
+  process.argv.slice(2),
+  async () => ({ ok: true, value: { files, terminal } }),
+  { out: (text) => process.stdout.write(text), err: (text) => process.stderr.write(text) },
+);
+```
+
+The scenarios in `features/commands.feature` run the command line the same way, with
+`world.command(['index', '--dir', 'notes'])`, on fake ports.
+
+`packages/e2e/test/notes-acceptance.test.ts` does all of this against real folders, by hand and
+without the model-written steps, to prove the library does what its features say. It runs the
+command line as a process, as a shell would.

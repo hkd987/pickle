@@ -1,8 +1,8 @@
 {
-  "key": "5945a6d8396ddb11aed4a075d9dd98570c90a88c9187bab7327d1d56befe33fc",
+  "key": "cab31a19e0e1e6b8b97a38326c27fc943674e5dd16d7382a7181666e4849e799",
   "restated": "For any call to file path, the rule's scenarios must pass.",
   "rule": "file-path",
-  "text": "A file's path in the app folder is, by its kind: types, \"src/types/index.ts\"; declared-type, \"src/types/declared/\", its name in kebab case and \".ts\"; logic, \"src/logic/\", its name in kebab case and \".ts\"; index, \"src/index.ts\"; calls, \"test/calls.ts\"; value-types, \"test/value-types.ts\"; codec, \"src/http/codec.ts\"; entity-routes, \"src/http/\", its entity in kebab case and \".ts\"; operation-routes, \"src/http/operations.ts\"; jobs, \"src/http/jobs.ts\"; routes, \"src/http/routes.ts\"; schema, \"src/schema.ts\"; main, \"src/main.ts\"; check, \"test/checks/\", its rule and \".check.ts\"; steps, \"test/steps/\", its feature's slug and \".steps.ts\"; feature, \"features/\" and its file, less one leading \"features/\"; contract-json, \"contract.json\"; contract-md, \"contract.md\"; tsconfig, \"tsconfig.json\"; and architecture, \"architecture.json\"",
+  "text": "A file's path in the app folder is, by its kind: types, \"src/types/index.ts\"; declared-type, \"src/types/declared/\", its name in kebab case and \".ts\"; logic, \"src/logic/\", its name in kebab case and \".ts\"; index, \"src/index.ts\"; calls, \"test/calls.ts\"; value-types, \"test/value-types.ts\"; codec, \"src/http/codec.ts\"; entity-routes, \"src/http/\", its entity in kebab case and \".ts\"; operation-routes, \"src/http/operations.ts\"; jobs, \"src/http/jobs.ts\"; routes, \"src/http/routes.ts\"; schema, \"src/schema.ts\"; main, \"src/main.ts\"; command, \"src/command.ts\"; check, \"test/checks/\", its rule and \".check.ts\"; steps, \"test/steps/\", its feature's slug and \".steps.ts\"; feature, \"features/\" and its file, less one leading \"features/\"; contract-json, \"contract.json\"; contract-md, \"contract.md\"; tsconfig, \"tsconfig.json\"; and architecture, \"architecture.json\"",
   "tree": {
     "assumes": [],
     "operation": "filePath",

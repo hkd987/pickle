@@ -1,0 +1,8 @@
+{
+  "body": "const prefix = '  ' + commandLine.name;\nconst entries: { usage: string; text: string }[] = [];\nfor (const command of commandLine.commands) {\n  let usage = prefix + ' ' + command.name;\n  for (const option of command.options) {\n    usage += ' [--' + kebabCase(option.name);\n    if (option.value !== undefined) {\n      usage += ' <' + option.value + '>';\n    }\n    usage += ']';\n  }\n  entries.push({ usage, text: command.help });\n}\nentries.push({ usage: prefix + ' help', text: 'Show this help' });\n\nlet longest = 0;\nfor (const entry of entries) {\n  if (entry.usage.length > longest) {\n    longest = entry.usage.length;\n  }\n}\nconst width = longest + 3;\n\nconst lines: string[] = [\n  commandLine.name + ': ' + commandLine.summary,\n  '',\n  'Usage:',\n];\nfor (const entry of entries) {\n  lines.push(entry.usage + ' '.repeat(width - entry.usage.length) + entry.text);\n}\nif (commandLine.notes.length > 0) {\n  lines.push('');\n  for (const note of commandLine.notes) {\n    lines.push(note);\n  }\n}\nreturn lines;",
+  "key": "a9715eb9c7ccf5b3d7523091c76212167e8850e7756ff124f6829e7f6dc803dc",
+  "operation": "commandHelp",
+  "rules": [
+    "command-help"
+  ]
+}

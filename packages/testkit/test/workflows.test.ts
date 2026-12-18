@@ -3,7 +3,7 @@ import type { JsonValue, PortSpec, WorkflowCall } from '@pickle/runtime';
 import { isFields, isJsonList } from '@pickle/runtime';
 import type { FakePort } from '../src/ports.ts';
 import { BrokenFake } from '../src/ports.ts';
-import type { ServiceUnderTest } from '../src/world.ts';
+import type { CommandLineUnderTest, ServiceUnderTest } from '../src/world.ts';
 import { AssertionFailure, createWorld } from '../src/world.ts';
 import { rejection, thrown } from './helpers.ts';
 
@@ -181,5 +181,44 @@ describe('running a workflow on fake ports', () => {
     expect(messageOf(thrown(() => {
       world.answer('files', 'list', []);
     }))).toBe('There are no ports here, so none named "files".');
+  });
+});
+
+/** A command line like the one a template writes: `gather --dir <folder>` runs gather; `boom` throws. */
+const commandLine: CommandLineUnderTest = async (argv, bind, io) => {
+  if (argv[0] === 'boom') {
+    throw new Error('exploded');
+  }
+  if (argv[0] !== 'gather') {
+    io.err(`Unknown command "${argv[0] ?? ''}".\n`);
+    return 2;
+  }
+  const bound = await bind();
+  const names = await method(bound.value, 'files', 'list')(argv[2] ?? '');
+  io.out(`${isJsonList(names) ? names.length : 0} files\n`);
+  return 0;
+};
+
+describe('running a command line on fake ports', () => {
+  test('it gives the exit code and what the command line wrote, and its calls are recorded', async () => {
+    const world = createWorld({ ...library, command: commandLine }, 't');
+    world.answer('files', 'list', ['a.md', 'b.md']);
+    expect(await world.command(['gather', '--dir', 'notes'])).toEqual({ exit: 0, out: '2 files\n', err: '' });
+    expect(world.calls('files', 'list')).toEqual([['notes']]);
+    expect(await world.command(['deploy'])).toEqual({ exit: 2, out: '', err: 'Unknown command "deploy".\n' });
+  });
+
+  test('a fake used wrongly is a broken test, and a throw fails the scenario', async () => {
+    const world = createWorld({ ...library, command: commandLine }, 't');
+    expect(await rejection(world.command(['gather', '--dir', 'notes']))).toBeInstanceOf(BrokenFake);
+    const threw = await rejection(world.command(['boom']));
+    expect(threw).toBeInstanceOf(AssertionFailure);
+    expect(messageOf(threw)).toBe('The command line threw: exploded');
+  });
+
+  test('a library with no command line says so', async () => {
+    const error = await rejection(createWorld(library, 't').command(['gather']));
+    expect(error).not.toBeInstanceOf(AssertionFailure);
+    expect(messageOf(error)).toBe('This library has no command line: its shape file declares no command.');
   });
 });

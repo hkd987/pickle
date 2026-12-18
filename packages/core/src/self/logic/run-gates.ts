@@ -35,6 +35,7 @@ export async function runGates(ports: Pick<T.Ports, 'code' | 'tests'>, app: stri
   }
 
   const harness: string[] = [];
+
   let properties: readonly T.PropertyResult[] = [];
   const checkPaths: string[] = [];
   for (const file of files) {
@@ -52,17 +53,17 @@ export async function runGates(ports: Pick<T.Ports, 'code' | 'tests'>, app: stri
   }
 
   let scenarios: readonly T.ScenarioResult[] = [];
-  const featureSteps: T.FeatureSteps[] = [];
+  const features: T.FeatureSteps[] = [];
   for (const unit of steps) {
     if (unit.source !== undefined) {
-      featureSteps.push({
+      features.push({
         feature: filePath({ kind: 'feature', file: unit.feature.file }),
         steps: filePath({ kind: 'steps', feature: unit.feature.file }),
       });
     }
   }
-  if (featureSteps.length > 0) {
-    const result = await ports.tests.scenarios(app, featureSteps, kind);
+  if (features.length > 0) {
+    const result = await ports.tests.scenarios(app, features, kind);
     if (result.ok) {
       scenarios = result.value;
     } else {

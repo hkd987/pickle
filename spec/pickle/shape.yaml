@@ -828,9 +828,19 @@ functions:
     output: text
     uses: [usesTypesModule, kebabCase, logicHeader, functionSignature, bodyLines]
   indexFile:
-    input: { shape: Shape, withTypes: bool }
+    input: { shape: Shape, withTypes: bool, withCommand: bool }
     output: text
     uses: [header, kebabCase]
+
+  # A library's command line (features/command-files.feature).
+  commandHelp:
+    input: { commandLine: CommandLine }
+    output: text[]
+    uses: [kebabCase]
+  commandFile:
+    input: { commandLine: CommandLine, shape: Shape }
+    output: text
+    uses: [header, quote, kebabCase, commandHelp]
 
   # A service's codec (features/codec.feature).
   entityCodec:
@@ -1031,7 +1041,7 @@ functions:
   surfaceFiles:
     input: { app: AppInput }
     output: GeneratedFile[]
-    uses: [needsTypes, filePath, indexFile, codecFile, routeFiles, schemaFile, mainFile]
+    uses: [needsTypes, filePath, indexFile, commandFile, codecFile, routeFiles, schemaFile, mainFile]
   testDataFiles:
     input: { shape: Shape }
     output: GeneratedFile[]
@@ -1913,6 +1923,7 @@ types:
       routes: {}
       schema: {}
       main: {}
+      command: {}
       check:
         rule: text
       steps:
@@ -1948,6 +1959,8 @@ types:
     examples: RuleExamples[]
     propertyRuns: int
     adapters: OwnPort[]
+    # A library's command line, when its shape file declares one (features/command-files.feature).
+    commandLine?: CommandLine
 
   # The prompts. One request to the model: fixed instructions, and the task.
   Prompt:
@@ -2038,6 +2051,7 @@ types:
     layout: Layout
     mode: BuildMode
     version: text
+    commandLine?: CommandLine
   # What the gate loop ends with: the last round's files and units, the examples gathered, the last
   # round's attribution and check results, and how many rounds ran.
   Loop:

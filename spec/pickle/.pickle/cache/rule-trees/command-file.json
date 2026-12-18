@@ -1,0 +1,11 @@
+{
+  "key": "642e47a9cff6e34368bd58197d15ae0832163a50a702a65a709d684e83b879a2",
+  "restated": "For any call to command file, the rule's scenarios must pass.",
+  "rule": "command-file",
+  "text": "A command file, for a command line and the shape, is the header of a file generated from \"the shape file\", an empty line, \"import type * as T from './types/index.ts';\", and for each workflow the commands run, once, in the order of the commands, \"import { \", its name, \" } from './logic/\", its name in kebab case and \".ts';\"; then the lines shown below, each followed by a line break, in which: the command call has a member for each command, in order, with the command's name, quoted, as its command, and each of its options, in order, as a boolean for a flag and a string for any other; the command ports pick, joined by \" | \", each port the commands' workflows list, quoted, once, in the order of the commands and of the ports each workflow lists; the usage holds each line of the command line's help, quoted, and then an empty text; the command name is the command line's name, quoted; each command has an entry with its name, quoted, its options, each with its name, its flag (\"--\" and its name in kebab case) and, when it takes a value, the name of its value, each quoted, or \"options: [],\" when it has none, and a call that gives its member of the command call, reading a flag with flag and any other option with text, and that takes no values when the command has no options; and running a call has a case for each command, in order, which runs its workflow with the ports and the call's options, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "commandFile",
+    "rule": "command-file"
+  }
+}

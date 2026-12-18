@@ -1578,6 +1578,42 @@ new field there would have changed all their cache keys.
   `buildReport`, `buildProject` and `runBuild`. Stage 2 shows the same apps, reports and logs for
   all four examples.
 
+### 4c, part 2: writing a command line
+
+A library with a command line now gets `src/command.ts`, written by two templates in
+`features/command-files.feature`. `commandHelp` lays out the help. `commandFile` writes the rest:
+- a typed `CommandCall` per command;
+- the ports the commands' workflows take;
+- a table of the commands and their options;
+- `parseCommandLine` and `runCommandLine`;
+- a `switch` that runs each command's workflow with its options in order.
+
+The public module exports it. `AppInput` and `LoopTask` carry the command line from the project to
+`surfaceFiles`.
+
+The file imports nothing but the library's own types and workflows. A library may have no
+dependencies: `packages/core` depends on nothing, and pickle's own command line will be built into
+it. So the reading of arguments is written out in full, the same in every app.
+
+`World.command(args)` runs the command line in a scenario on the fake ports and gives
+`{ exit, out, err }`. The testkit binds every call to the scenario's fakes. The harness passes a
+library's `runCommandLine` to the testkit when the app has `src/command.ts`. `examples/notes` now
+has a command line with `index` and `list`. Its scenarios run them through `world.command`, and
+its acceptance test runs the built command line as a process, as a shell would.
+
+- **Prove the expected file before writing it into a scenario.** The command file's scenarios show
+  the whole generated file. Before they went into the feature, the expected text for both
+  scenarios was written into a scratch library, type-checked under the app's `tsconfig`, and run
+  on a dozen command lines. Once the model's template reproduced that text, the result was code
+  already known to work.
+- **A type that many bodies read costs a rebuild of each.** Adding `commandLine` to `AppInput`,
+  `LoopTask` and the `AppFile` union regenerated 18 bodies, among them the gate loop's. Release
+  builds never repair, so stage 2 does not exercise the repair path. `gateLoop`, `repairRound` and
+  `attribute` were read line by line instead: they came back with new names and the same steps.
+- **Stage 2 differs where it should.** Every example copies the runtime's `testing.ts`, which has
+  `World.command` now. Notes also gains `src/command.ts` and its export. HEAD's pickle cannot build
+  notes, because its `World` has no `command`. The logs of hello, pilot and todo are identical.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

@@ -14,7 +14,7 @@ Feature: The gate loop
   double-it and twice-it, in features/double.feature, are about them. The loop's task holds the
   project's settings below, the shape, that feature, its rules, a tree for each rule, no adapters of
   the project's own, a runtime library and profile with no files, the layout of "/p", the build's
-  mode and the version "0.0.0+abc". Each logic unit starts with the body a step gives, the status
+  mode and the version "0.0.0+abc", and no command line unless a scenario gives one. Each logic unit starts with the body a step gives, the status
   generated, one attempt and no failures; the steps unit of the feature starts with the source
   "export const steps = [];" and a line break, likewise. The type check and every lint find
   nothing, the scenarios all pass, and the property checks give what a step says, round by round.
@@ -58,7 +58,7 @@ Feature: The gate loop
       Then it is the testing types made from "" and ""
 
   @id:app-input
-  Rule: An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, and the ports the project's settings say it binds itself
+  Rule: An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, the ports the project's settings say it binds itself, and the task's command line when it has one
 
     Scenario: the input of a round
       Given twice has no body
@@ -67,6 +67,18 @@ Feature: The gate loop
       And its bodies are [{"name": "double", "body": "return n * 2;"}]
       And its step definitions are [{"feature": "features/double.feature", "source": "export const steps = [];\n"}]
       And its examples are [{"rule": "double-it", "examples": [{"n": 3}]}]
+      And it has no command line
+
+    Scenario: the input of a library with a command line
+      Given the task's command line is:
+        """
+        {"name": "doubler", "summary": "doubles numbers.", "notes": [], "commands": [{"name": "go", "help": "Double a number", "runs": "double", "options": []}]}
+        """
+      When the app's input is made for a dev build with the examples []
+      Then the app's input has the command line:
+        """
+        {"name": "doubler", "summary": "doubles numbers.", "notes": [], "commands": [{"name": "go", "help": "Double a number", "runs": "double", "options": []}]}
+        """
 
   @id:with-counterexamples
   Rule: Adding counterexamples to the examples adds each counterexample, in order, to the examples of its rule, as a list of examples gets one more example; a rule with no examples yet is added after the rules already there, with that one example

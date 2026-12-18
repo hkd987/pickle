@@ -1,0 +1,8 @@
+{
+  "body": "const folder = dir === '' ? '.' : dir;\nconst notes = await indexNotes(ports, folder);\nconst lines: string[] = [];\nfor (const note of notes) {\n  if (tag === '' || note.tags.includes(tag)) {\n    let line = note.path + ': ' + note.title;\n    for (const t of note.tags) {\n      line += ' #' + t;\n    }\n    lines.push(line);\n  }\n}\nif (lines.length === 0) {\n  await ports.terminal.show('No notes.');\n  return 1;\n}\nfor (const line of lines) {\n  await ports.terminal.show(line);\n}\nreturn 0;",
+  "key": "222aa5e8da051a60e82308fed63e1b0626350a71dc04baad7b481f48506d925c",
+  "operation": "listCommand",
+  "rules": [
+    "list-command"
+  ]
+}

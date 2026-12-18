@@ -1,0 +1,11 @@
+{
+  "key": "21e24131051edfbe83686f0197c7432c164ec495a0d099a5a15b48bcc130002a",
+  "restated": "For any call to command help, the rule's scenarios must pass.",
+  "rule": "command-help",
+  "text": "A command line's help is the lines: its name, \": \" and its summary; an empty line; \"Usage:\"; the usage of each command, in order, followed by its help; the usage of help followed by \"Show this help\"; and, when it has notes, an empty line and each note, in order. A command's usage is two spaces, the command line's name, a space and the command's name, then for each of its options, in order, \" [--\", the option's name in kebab case, \" <\", the name of its value and \">\" when it takes a value, and \"]\"; the usage of help is two spaces, the command line's name and \" help\"; every usage is padded with spaces to three more than the length of the longest usage, help's included, before what follows it",
+  "tree": {
+    "assumes": [],
+    "operation": "commandHelp",
+    "rule": "command-help"
+  }
+}

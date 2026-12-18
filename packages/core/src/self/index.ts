@@ -178,6 +178,8 @@ export { bodyLines } from './logic/body-lines.ts';
 export { logicFile } from './logic/logic-file.ts';
 export { functionFile } from './logic/function-file.ts';
 export { indexFile } from './logic/index-file.ts';
+export { commandHelp } from './logic/command-help.ts';
+export { commandFile } from './logic/command-file.ts';
 export { entityCodec } from './logic/entity-codec.ts';
 export { boundText } from './logic/bound-text.ts';
 export { outputChecks } from './logic/output-checks.ts';

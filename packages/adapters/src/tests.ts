@@ -37,13 +37,19 @@ function propertiesHarness(testkit: string, appDir: string, checks: readonly str
 function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly imports: readonly string[]; readonly newService: readonly string[] } {
   if (kind === 'library') {
     return {
-      imports: [`import * as registry from ${lit(join(appDir, 'test/calls.ts'))};`],
+      imports: [
+        `import * as registry from ${lit(join(appDir, 'test/calls.ts'))};`,
+        // A library with a command line has src/command.ts; World.command runs its runCommandLine.
+        `const commandFile = ${lit(join(appDir, 'src/command.ts'))};`,
+        'const commandLine = (await Bun.file(commandFile).exists()) ? (await import(commandFile)).runCommandLine : undefined;',
+      ],
       newService: [
         '  newService: async () => ({',
         '    handle: async () => new Response(null, { status: 404 }),',
         '    close: async () => {},',
         '    calls: registry.calls,',
         "    ...('workflows' in registry ? { workflows: registry.workflows, ports: registry.ports } : {}),",
+        '    ...(commandLine === undefined ? {} : { command: commandLine }),',
         '  }),',
       ],
     };

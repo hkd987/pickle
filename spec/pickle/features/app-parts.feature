@@ -11,7 +11,7 @@ Feature: App parts
   with a rule about title; and cart/discounts.feature, with a rule about applyCoupon, a rule with no
   tree, a rule about an operation the shape does not have, and a rule about kebabCase. One more rule
   tree names title for a rule no feature has. Unless a scenario says otherwise, the app is the library "names" at version
-  "1.0.0", with 50 property runs, and there are no bodies, step definitions or stored examples.
+  "1.0.0", with 50 property runs, there are no bodies, step definitions or stored examples, and the app has no command line.
 
   Background:
     Given this shape:
@@ -153,7 +153,7 @@ Feature: App parts
       And the file "src/logic/title.ts" is the function file of "title" with its rules and the missing body
 
   @id:surface-files
-  Rule: A library's surface file is its index file, with a types module when it needs one, at the index path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each
+  Rule: A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version and the ports it binds itself, at the main path; a template writes each
 
     Scenario: the surface of a library that needs a types module
       When its surface files are written
@@ -171,6 +171,20 @@ Feature: App parts
         | path         | origin   |
         | src/index.ts | template |
       And the file "src/index.ts" is the index file without a types module
+
+    Scenario: the surface of a library with a command line
+      Given the app has this command line:
+        """
+        {"name": "names", "summary": "writes names in kebab case.", "notes": [],
+         "commands": [{"name": "kebab", "help": "Write a name in kebab case", "runs": "kebabCase", "options": [{"name": "name", "value": "name"}]}]}
+        """
+      When its surface files are written
+      Then the files are, by path and origin:
+        | path           | origin   |
+        | src/index.ts   | template |
+        | src/command.ts | template |
+      And the file "src/index.ts" is the index file with a types module and the command line
+      And the file "src/command.ts" is the command file of the app's command line
 
     Scenario: the surface of a service
       Given the app is the service "shop" at version "2.1.0", with 50 property runs
