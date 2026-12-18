@@ -1,7 +1,7 @@
 {
   "basis": "99c9a403a355289ff9d1385a32af4d45370b81e9152cbdcb6483b37db3fb76c4",
   "body": "if (fn.params.length === 0) {\n  return \"{ kind: 'object', fields: {} }\";\n}\nconst lines: string[] = [];\nfor (const p of fn.params) {\n  const range = assumedRange(assumes, 'input.' + p.name);\n  lines.push(pad + '  ' + p.name + ': ' + valueSpec(p.type, shape, range) + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
-  "key": "f700f94bf5ec1593130007c249c746f1b9e1842b841374e194a890a18d830103",
+  "key": "fc15bed62e92102f0d6c7b87a7c2dac76ebb799deed892fa873c1e0a5a3e5374",
   "operation": "paramsSpec",
   "rules": [
     "params-spec"

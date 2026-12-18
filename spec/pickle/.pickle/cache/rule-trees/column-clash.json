@@ -1,0 +1,11 @@
+{
+  "key": "db5d48847632991b70757b42d1aab1a16b318c9e9d7ccf98b0acfafea3d700e9",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "column-clash",
+  "text": "Each field of an adopted entity is held in one column, the one columns maps it to or else the one of its own name; two or more fields held in the same column are a column-clash problem with the message '\"tables.', the entity's name, '\" puts the fields \"', the first field's name, '\" and \"', the second's, '\" in the column \"', the second's column, '\".', for the first two such fields in the order the entity declares its fields; a field held in the same column as id is a column-clash problem with the message '\"tables.', the entity's name, '\" puts the field \"', the field's name, '\" in the column \"', its column, '\", which holds the id of each record.'; these come after the entity's other problems, each clash of fields in the order the entity declares the first of the two, then each field held in id, in the order the entity declares them; an entity with a clash adopts nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "column-clash"
+  }
+}

@@ -85,6 +85,14 @@ build.
 | `unknown-allow`          | `allow` naming no entity, operation or entity's machine field (`Task.status`)   |
 | `unknown-role`           | `allow` giving a role that `roles` does not list                                |
 | `allow-public`           | `allow` naming something that needs no sign-in                                  |
+| `bad-tables`             | `tables` that is not a mapping                                                  |
+| `unknown-tables`         | `tables` naming something that is not an entity                                 |
+| `bad-table`              | an entry in `tables` without a valid `table`, or with keys other than `columns` |
+| `unknown-column`         | `columns` naming something that is not a field of the entity                    |
+| `bad-column`             | a column that is not letters, digits and underscores, starting with no digit    |
+| `column-clash`           | two fields in one column, or a field in the `id` column                         |
+| `table-clash`            | two entities in one table, adopted or made by the service                       |
+| `owned-adopted`          | an owned entity in `tables`; the service cannot add an owner column             |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

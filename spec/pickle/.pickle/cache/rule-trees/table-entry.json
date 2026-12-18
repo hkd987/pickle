@@ -1,0 +1,11 @@
+{
+  "key": "9d8c66c0dd1b6a0b86f844b388296831db5869abe92a26d87883d5fbffa1bf45",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "table-entry",
+  "text": "What tables maps an entity to is a mapping with the key table, whose value is a table name, and the key columns, whose value is a mapping or null, which may be left out; anything else, such as a value that is not a mapping, table left out or not a table name, columns that is neither a mapping nor null, or a key other than table and columns, is a bad-table problem with the message '\"tables.', the entity's name, '\" must name the table it adopts, such as {table: staff, columns: {name: full_name}}.', and the entity adopts nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "table-entry"
+  }
+}

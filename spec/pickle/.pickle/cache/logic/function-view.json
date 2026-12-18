@@ -1,7 +1,7 @@
 {
   "basis": "095240acbb3a0688903b785d28965951fc4a5eb45b89c2d8ca23c65066dadca9",
   "body": "const machineNames = new Set<string>();\nfor (const t of signatureTypes(shape, fn)) {\n  for (const m of machinesIn(t)) {\n    machineNames.add(m);\n  }\n}\nconst decls = functionTypes(shape, fn);\nfor (const decl of decls) {\n  for (const f of declFields(decl)) {\n    for (const m of machinesIn(f.type)) {\n      machineNames.add(m);\n    }\n  }\n}\nconst machines = shape.machines.filter((m) => machineNames.has(m.name));\nconst functions = shape.functions.filter(\n  (f) => f.name === fn.name || fn.uses.includes(f.name),\n);\nconst listed = fn.ports;\nif (listed === undefined || listed.length === 0) {\n  return {\n    entities: [],\n    machines,\n    operations: [],\n    functions,\n    types: decls,\n  };\n}\nconst ports = (shape.ports ?? []).filter((p) => listed.includes(p.name));\nreturn {\n  entities: [],\n  machines,\n  operations: [],\n  functions,\n  types: decls,\n  ports,\n};",
-  "key": "92b5f3bce936b476be61181fcfa77cfca0f724970a4af64251f94a37a59ca5aa",
+  "key": "cdf65c7d5f60c540d2e23dee8fa1120c33d75a10f58c05f54a4c08cff20d2cf4",
   "operation": "functionView",
   "rules": [
     "function-view"

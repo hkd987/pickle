@@ -1,0 +1,11 @@
+{
+  "key": "fcb050e14d331631b1ce59bcb126cefd0ccc7a29aa6d4567980b9bb6a7b65983",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "table-columns",
+  "text": "columns maps fields of the entity to the columns that hold them in the table it adopts; a name columns maps that is not the name of one of the entity's fields is an unknown-column problem with the message '\"tables.', the entity's name, '.columns\" names \"', the name, '\", which is not a field of ', the entity's name, '.'; a value that is not text naming a column by the rule for table names is a bad-column problem with the message '\"tables.', the entity's name, '.columns.', the name, '\" must name a column: letters, digits and underscores, not starting with a digit.'; these come in the order columns maps the names, and a name with either problem maps no column",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "table-columns"
+  }
+}

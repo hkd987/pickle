@@ -118,7 +118,15 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out(`${adapters.refused}\n`);
       return 2;
     }
-    await adapters.store.migrate(tablesOf(options));
+    try {
+      await adapters.store.migrate(tablesOf(options));
+    } catch (error) {
+      // The store cannot hold the service's records, as when an adopted table lacks a column: the
+      // service stops before it listens, and the log says why in one line.
+      adapters.logger.error('migrate-failed', { message: error instanceof Error ? error.message : String(error) });
+      await adapters.store.close();
+      return 1;
+    }
     const app = buildApp(options.routes, adapters);
     const listening = await adapters.http.listen((request) => app.handle(request), port);
     adapters.logger.info('listening', { port: listening.port, service: options.name, version: options.version });

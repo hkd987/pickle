@@ -1,7 +1,7 @@
 {
   "basis": "017a4bc7b0825142bbb81dd2c61abfadc62b66f26f865599aa5d95a07f35d951",
   "body": "const name = operation.name;\nconst inType = inputType(name);\nconst outType = outputType(name);\nconst fieldLines = outputFields(shape, operation).map(\n  (f) => '    ' + f.name + ': ' + valueSpec(f.type, shape, {}) + ','\n);\nconst lines: string[] = [\n  ...checkHeader(rule, tree, shape),\n  \"import type { RuleCheck } from '@pickle/runtime';\",\n  'import { ' + name + \" } from '../../src/logic/\" + kebabCase(name) + \".ts';\",\n  'import type { ' + inType + ', ' + outType + \" } from '../../src/types/index.ts';\",\n  '',\n  'export const check: RuleCheck<' + inType + ', ' + outType + '> = {',\n  '  rule: ' + quote(rule.id) + ',',\n  '  text: ' + quote(rule.text) + ',',\n  '  operation: ' + quote(name) + ',',\n  '  seed: ' + String(settings.seed) + ',',\n  '  runs: ' + String(settings.runs) + ',',\n  '  input: ' + inputSpec(shape, operation, tree.assumes) + ',',\n  \"  output: { kind: 'object', fields: {\\n\" + fieldLines.join('\\n') + '\\n  } },',\n  '  property: ' + propertySpec(tree, operation) + ',',\n  '  examples: ' + examplesText(examples) + ',',\n  '  call: ' + name + ',',\n  '};',\n  '',\n];\nreturn lines.join('\\n');",
-  "key": "38fbd3a8dd20d392c7ac0116f0306deb7cdaa6da750c5ae369b8650c50ca2cda",
+  "key": "4400187f237d4020e09d2442d6fdce69d2b1514d6ed58080657865a919bac917",
   "operation": "checkFile",
   "rules": [
     "check-file"

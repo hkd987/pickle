@@ -32,7 +32,8 @@ todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set, 
 and a queue job. Its four feature files share one shape file, and
 [its README](examples/todo/README.md) shows how they connect. `examples/team-tracker` keeps projects, members, tasks and comments that link to each other: the
 service refuses a link that names no record, each list filters by its links, and only a lead may
-start a project or move a task to another one ([its README](examples/team-tracker/README.md)). `examples/notes` is a library: pure
+start a project or move a task to another one. Its members are the rows of a `staff` table that
+existed before the service ([its README](examples/team-tracker/README.md)). `examples/notes` is a library: pure
 functions read a note's title and tags, and workflows index a folder of notes through a `files`
 port that the importing app provides. [Its README](examples/notes/README.md) shows how.
 

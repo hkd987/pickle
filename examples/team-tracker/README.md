@@ -13,6 +13,8 @@ the comments on each task. It is the example to read for records that link to ea
   takes a link as its input and changes a link.
 - Some callers are leads and some are members. Only a lead starts a project, archives one or moves
   a task to another project; a lead or a member moves a task along. Anyone signed in does the rest.
+- Members are the company's staff, whom the people team already keeps in a `staff` table. The
+  service uses that table rather than making one of its own.
 
 ## How the files connect
 
@@ -64,6 +66,27 @@ allow:
 - **A scenario can sign in with fewer roles.** `features/moving.feature` has a member who is not a
   lead try to move a task, and checks the 403 and that the task stays in its project.
 
+## Members kept in the staff table
+
+```yaml
+tables:
+  Member:
+    table: staff
+    columns:
+      name: full_name
+```
+
+- **The staff already there are members.** `GET /members` lists the `staff` rows, each with its id
+  and its `full_name` as `name`, and nothing else the table holds.
+- **A member made through the service is a staff row.** `POST /members` writes `full_name`, and the
+  table's own defaults fill in its other columns.
+- **The service never changes the table.** It makes no `member` table and adds no column to
+  `staff`. When it starts, it checks that `staff` has a whole-number `id` that fills itself in and a
+  `full_name` that holds text and never null, and that every other column has a default or may be
+  null. If not, it logs `migrate-failed` with everything in the way and exits 1.
+- **Scenarios don't need the table.** The scenario runner makes a stand-in `staff` table with only
+  `id` and `full_name`. The acceptance test uses one with rows and other columns already in it.
+
 ## What the service does with a link
 
 | Request | Reply |
@@ -82,9 +105,8 @@ route deletes a record, so a record a link names does not go away through the se
 
 `packages/e2e/test/team-tracker-acceptance.test.ts` builds the release, runs it on a Postgres
 database of its own, signs callers in with roles through an identity provider on the same machine,
-and checks all of the above over HTTP, reading the rows back from Postgres.
-[docs/acceptance.md](../../docs/acceptance.md) says what it found.
-
-Adopting a `staff` table that already exists comes next;
+and checks all of the above over HTTP, reading the rows back from Postgres. It makes the `staff`
+table, with two people in it, before the service first starts.
+[docs/acceptance.md](../../docs/acceptance.md) says what it found, and
 [docs/adr/0012-links-paging-roles-adopted-tables.md](../../docs/adr/0012-links-paging-roles-adopted-tables.md)
-describes it.
+why it works this way.

@@ -1,4 +1,4 @@
-# Records: who owns them, how they link, and who may change them
+# Records: who owns them, how they link, who may change them, and where they are kept
 
 These go in a service's shape file, beside its entities. They are read after the entities,
 machines and operations, and pickle check reports what cannot work together. Every problem code
@@ -261,3 +261,79 @@ allow:
 - `rename` needs `owner`, which `roles` does not list (`unknown-role`).
 - `Task.status` lists no role (`bad-allow`). Leave it out to let anyone signed in move it.
 - `Page` needs no sign-in, and a caller who has not signed in holds no roles (`allow-public`).
+
+## Tables another system keeps
+
+`tables` names an entity whose records are already in a table another system keeps, and the
+columns of that table that hold its fields:
+
+```yaml shape
+entities:
+  Member:
+    name: text
+    email: text
+  Shift:
+    day: text
+    member: Member
+
+tables:
+  Member:
+    table: staff
+    columns:
+      name: full_name
+      email: email_address
+```
+
+- A field `columns` leaves out is kept in the column of its own name. Here the service reads and
+  writes `staff`'s `full_name` and `email_address`, and nothing else: other columns keep their own
+  defaults, and its rows are never shown with them.
+- The service never makes, changes or secures an adopted table. When it starts, it checks that
+  the table exists and can hold the records, and refuses to start with a message naming what is
+  in the way:
+  - an `id` column of whole numbers that fills itself in (an identity, a serial or a default);
+  - for each field, a column that holds its kind (text for text and machine fields, whole numbers
+    for the rest) and never holds null;
+  - every other column has a default, or may hold null, since the service never fills it in.
+- Other entities may link to an adopted one, as `Shift` links to `Member`: a link holds the
+  `staff` row's id.
+- Scenarios run against a stand-in for the table with only the columns the service uses. The
+  service's own acceptance test should run against the real table, with rows already in it.
+
+pickle refuses tables it could not keep:
+
+```yaml shape wrong owned-adopted unknown-tables unknown-column column-clash table-clash bad-table
+entities:
+  Note:
+    text: text
+  Member:
+    name: text
+    email: text
+  Badge:
+    code: text
+  Team:
+    name: text
+
+owned: [Note]
+
+tables:
+  Note:
+    table: notes
+  Staff:
+    table: staff
+  Member:
+    table: staff
+    columns:
+      name: email
+      phone: phone_number
+  Badge:
+    table: team
+  Team: staff
+```
+
+- `Note`'s records are owned, and the service cannot add an owner column to a table it does not
+  keep (`owned-adopted`).
+- `Staff` is not an entity (`unknown-tables`).
+- `Member` has no field `phone` (`unknown-column`), and `name` is put in `email`, where `email`
+  is already kept (`column-clash`).
+- `Badge` is put in `team`, the table the service makes for `Team` (`table-clash`).
+- `Team` names a table without `table:` (`bad-table`). Write `Team: {table: staff}`.

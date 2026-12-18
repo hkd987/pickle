@@ -1,7 +1,7 @@
 {
   "basis": "3271c011c44544eec70e4270d5df74a4252bedf47c5c2e0685d96d038c9c62c2",
   "body": "const machines = shape.machines ?? [];\nconst types = shape.types ?? [];\nconst ports = shape.ports ?? [];\nconst names = typeImports(libraryTypes(shape));\nreturn machines.length > 0 || types.length > 0 || ports.length > 0 || names.length > 0;",
-  "key": "7a618fd44c5b0baf7635039b181a69a75b70a078eb2f26e2407419ea59d4bd9f",
+  "key": "18a8abe50d1c25b46b26001944499dc636523cabb7056a5955b43806fc49dba8",
   "operation": "needsTypes",
   "rules": [
     "needs-types"

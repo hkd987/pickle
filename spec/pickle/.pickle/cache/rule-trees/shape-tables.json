@@ -1,0 +1,11 @@
+{
+  "key": "fb850710543c4cb74fe2dd2d01238762fe1061a1c8b94c454e34d21ce0f4be98",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "shape-tables",
+  "text": "The shape file's tables is read, as null when left out, with the entities as reading roles gives them back; in the shape, the entities are those reading tables gives back",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "shape-tables"
+  }
+}

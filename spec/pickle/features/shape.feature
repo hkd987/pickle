@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, roles, allow, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, roles, allow, tables, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -59,6 +59,8 @@ Feature: The shape file
         | {"command": {"name": "notes"}}                                                 |
         | {"roles": [], "allow": {}}                                                     |
         | {"roles": null, "allow": null}                                                 |
+        | {"tables": {}}                                                                 |
+        | {"tables": null}                                                               |
 
   @id:shape-entities
   Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
@@ -217,8 +219,42 @@ Feature: The shape file
         | {"entities": {"Note": {"text": "text"}, "Pin": {"note": "Note"}}, "owned": ["Note"], "roles": ["Lead"]} | [{"severity": "error", "code": "link-to-owned", "message": "Entity Pin links to Note in its field note, but Note is owned and Pin is not: anyone could see which record it names."}, {"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}] |
         | {"entities": {"Todo": {"title": "text"}}, "allow": {"Todo": ["lead"]}} | [{"severity": "error", "code": "unknown-role", "message": "\"allow.Todo\" names the role \"lead\", which \"roles\" does not list."}] |
 
+  @id:shape-tables
+  Rule: The shape file's tables is read, as null when left out, with the entities as reading roles gives them back; in the shape, the entities are those reading tables gives back
+
+    Scenario: reading a shape file with tables
+      When this shape file is read:
+        """
+        {"entities": {"Member": {"name": "text", "age": "int"}, "Task": {"title": "text", "assignee": "Member"}}, "roles": ["lead"], "allow": {"Member": ["lead"]}, "tables": {"Member": {"table": "staff", "columns": {"name": "full_name"}}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Member", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "age", "type": {"kind": "scalar", "scalar": "int"}}], "access": "authenticated", "createRoles": ["lead"], "adopts": {"table": "staff", "columns": [{"field": "name", "column": "full_name"}]}}, {"name": "Task", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "assignee", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}], "access": "authenticated"}], "machines": [], "operations": [], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario Outline: checking tables against the rest of the shape file
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"entities": {"Note": {"text": "text"}}, "owned": ["Note"], "tables": {"Note": {"table": "notes"}}} | [{"severity": "error", "code": "owned-adopted", "message": "\"tables\" names Note, whose records are owned; pickle cannot add an owner to a table it adopts."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "roles": ["Lead"], "tables": {"Todo": {"table": "todos"}, "Gone": {"table": "gone"}}} | [{"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}, {"severity": "error", "code": "unknown-tables", "message": "\"tables\" names \"Gone\", which is not an entity."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "tables": "todos"} | [{"severity": "error", "code": "bad-tables", "message": "\"tables\" must map entities to the tables they adopt, such as Member: {table: staff}."}] |
+
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, and its roles'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', and its tables'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:

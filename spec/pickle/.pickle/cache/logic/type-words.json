@@ -1,7 +1,7 @@
 {
   "basis": "ac6ac3ab5f2ce5726448f22a53b53b0ceb95bb027d67537225f1d6027d3b6272",
   "body": "switch (type.kind) {\n  case 'scalar': {\n    if (type.link !== undefined) {\n      return 'id of a ' + type.link;\n    }\n    return type.scalar;\n  }\n  case 'machine': {\n    const found = shape.machines.find((m) => m.name === type.machine);\n    const states = found === undefined ? [] : found.states;\n    return 'one of ' + states.join(' | ');\n  }\n  case 'list':\n    return 'list of ' + typeWords(type.of, shape);\n  case 'json':\n    return 'json';\n  case 'named':\n    return type.name;\n  case 'result':\n    return 'result<' + typeWords(type.value, shape) + ', ' + typeWords(type.error, shape) + '>';\n}",
-  "key": "d99aae3150f30ee85158a232998bc5494c10e545ab1c2d3b5af1ca244cce1f36",
+  "key": "9929d025e5804560811b7d1469586c97480dee8e1dcdd4cd9a3dccc7d3e78719",
   "operation": "typeWords",
   "rules": [
     "type-words"

@@ -1,0 +1,11 @@
+{
+  "key": "7af6cd334f5bc01107a49440f05ca010cafb018c5e831f6cf68370d0650e2674",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "owned-adopted",
+  "text": "An owned entity that tables maps is an owned-adopted problem with the message '\"tables\" names ', the entity's name, ', whose records are owned; pickle cannot add an owner to a table it adopts.', in place of any other problem with what tables maps it to, and adopts nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "owned-adopted"
+  }
+}

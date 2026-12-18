@@ -1,0 +1,11 @@
+{
+  "key": "894c12768f7900d7c1e28ba06d3937750be792d6194fd0c4d54ecf3bab346ece",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "tables-given",
+  "text": "The entities come back in the order they were given, each as it was given, with adopts when tables maps it with no problem: the table it adopts, and columns, one for each of its fields that columns maps to a column of another name, in the order the entity declares its fields, with the field's name and the column; problems come in the order tables maps the entities, each entity's own problems together, and then the table-clash problems",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "tables-given"
+  }
+}

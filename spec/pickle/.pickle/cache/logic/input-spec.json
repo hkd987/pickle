@@ -1,7 +1,7 @@
 {
   "basis": "a09638135d75d8363fc51eb4917355c83fd016212abf10f52bf0035f72025a81",
   "body": "const parts: string[] = [];\nconst entity = shape.entities.find((e) => e.name === operation.on);\nif (entity !== undefined) {\n  const param = entityParam(entity.name);\n  parts.push(\n    \"    \" + param + \": \" + objectSpec(entity.fields, \"input.\" + param, shape, assumes, \"    \") + \",\"\n  );\n}\nfor (const field of operation.input) {\n  const range = assumedRange(assumes, \"input.\" + field.name);\n  parts.push(\"    \" + field.name + \": \" + valueSpec(field.type, shape, range) + \",\");\n}\nreturn \"{ kind: 'object', fields: {\\n\" + parts.join(\"\\n\") + \"\\n  } }\";",
-  "key": "0d926563673a05edf027878855101f3fa00c0e8dad90085d0319606c5abebc2e",
+  "key": "42803ce8e6085a5b8ee1351791b7a75a34f2a805ea75a994a78bb0679cef3a8c",
   "operation": "inputSpec",
   "rules": [
     "input-spec"

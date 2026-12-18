@@ -1,0 +1,11 @@
+{
+  "key": "2e683a86a767e298ac5d5b9f3586c1ed3e1370ba833fe345e63ad57c923838e4",
+  "restated": "For any call to read tables, the rule's scenarios must pass.",
+  "rule": "tables-map",
+  "text": "tables maps the names of entities to the tables they adopt, and tables left out or null adopts none; tables that is not a mapping is a bad-tables problem with the message '\"tables\" must map entities to the tables they adopt, such as Member: {table: staff}.', and adopts none; a name tables maps that is not an entity's name is an unknown-tables problem with the message '\"tables\" names \"', the name, '\", which is not an entity.', and adopts nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readTables",
+    "rule": "tables-map"
+  }
+}

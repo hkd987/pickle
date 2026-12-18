@@ -1,7 +1,7 @@
 {
   "basis": "95ee1cec30f0566c209fbdb91e424b99d8c0898876686b690be49af92d742dc2",
   "body": "const fields = fieldsType(entity.name);\nconst lines: string[] = [`export type ${fields} = {`];\nfor (const field of entity.fields) {\n  lines.push(`  readonly ${field.name}: ${tsType(field.type, '')};`);\n}\nlines.push('};');\nlines.push(`export type ${pascalCase(entity.name)} = ${fields} & { readonly id: number };`);\nlines.push('');\nreturn lines;",
-  "key": "b9572bcbe7302a7720d6314e3c1178bafb6a20b92129092b3edd7892cdd434df",
+  "key": "b6d9eabb80e1cdf08de1883fe5eb813248e2bbd9889d56ea730bb181c5ecd62e",
   "operation": "entityTypeLines",
   "rules": [
     "entity-type-lines"

@@ -1,7 +1,7 @@
 {
   "basis": "50f163cf9bc3d463aec965132fef3f7c617fd76717d9ff77c89a54e9d4145d48",
   "body": "const hashed: T.HashedRule[] = [];\nfor (const check of rules) {\n  const hash = await ports.hash.of(canonicalJson(ruleFingerprint(check.rule)));\n  hashed.push({ id: check.rule.id, hash, tree: check.tree });\n}\nconst keyInput = logicKeyInput(shape, callable, hashed, hashes, model);\nconst key = await ports.hash.of(canonicalJson(keyInput));\nlet basisInput: T.Json = keyInput;\nif (T.isObject(keyInput)) {\n  const rest: Record<string, T.Json> = {};\n  for (const [name, value] of Object.entries(keyInput)) {\n    if (name !== 'reads') {\n      rest[name] = value;\n    }\n  }\n  basisInput = rest;\n}\nconst basis = await ports.hash.of(canonicalJson(basisInput));\nreturn {\n  callable,\n  rules,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
-  "key": "33d19a409ea8d30253f3f0c5877e27101a14bad20ed7426f9271570ad5b9fa53",
+  "key": "5a540ed3b8be3d4655db45e803962f9867b0bb82d6a68bb6b0bc0c65e04ef25d",
   "operation": "logicUnit",
   "rules": [
     "logic-unit"

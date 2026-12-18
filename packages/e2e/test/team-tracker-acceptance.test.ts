@@ -1,5 +1,6 @@
 // Acceptance tests for examples/team-tracker on Postgres: projects, members, tasks and comments that
-// link to each other, and roles that decide who may start a project or move a task. They are
+// link to each other, roles that decide who may start a project or move a task, and members kept
+// in a staff table the people team made before the service existed. They are
 // written by hand from what its feature and shape files mean, not from the code pickle generated,
 // and they never use the model-written steps: they start the release build against a database of
 // their own, sign callers in with roles through an identity provider on this machine, use the
@@ -18,6 +19,19 @@ const AUDIENCE = 'team-tracker-api';
 const ROLES_CLAIM = 'groups';
 const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
 const database = `team_tracker_acceptance_${crypto.randomUUID().replaceAll('-', '')}`;
+
+/**
+ * The staff table as the people team keeps it, before the service first starts: a serial id, the
+ * full name the service calls a member's name, and columns the service never names.
+ */
+const STAFF_TABLE = `CREATE TABLE staff (
+  id serial PRIMARY KEY,
+  full_name text NOT NULL,
+  email text,
+  department text NOT NULL DEFAULT 'engineering',
+  hired_on date NOT NULL DEFAULT current_date
+)`;
+const STAFF_COLUMNS = ['id', 'full_name', 'email', 'department', 'hired_on'];
 
 let root: Awaited<ReturnType<typeof scratch>>;
 let app: string;
@@ -88,6 +102,8 @@ beforeAll(async () => {
   parsed.pathname = `/${database}`;
   url = parsed.toString();
   db = new SQL({ url, max: 2 });
+  await db.unsafe(STAFF_TABLE);
+  await db.unsafe("INSERT INTO staff (full_name, email, department) VALUES ('Grace Hopper', 'grace@example.com', 'research'), ('Alan Turing', NULL, 'research')");
   idp = await identityProvider(AUDIENCE);
   call = client(() => service, await idp.tokenFor('ada', { [ROLES_CLAIM]: ['lead', 'member'] }));
   asMember = await idp.tokenFor('bo', { [ROLES_CLAIM]: 'member' });
@@ -492,5 +508,79 @@ describe('roles decide who may start a project, archive one, or move a task', ()
       ['/tasks/:id/status', ['lead', 'member']],
       ['/tasks/:id/move', ['lead']],
     ]);
+  });
+});
+
+/** A staff row as Postgres holds it, with the columns the people team reads. */
+async function staffRow(id: number): Promise<unknown> {
+  const rows: unknown[] = await db.unsafe('SELECT id, full_name, email, department FROM staff WHERE id = $1', [id]);
+  return rows[0];
+}
+
+describe('members are the rows of the staff table the people team already keeps', () => {
+  test('the staff already there are members, each shown with its id and name and nothing else', async () => {
+    const page = await pageAt('/members?limit=2');
+    expect(page.items).toEqual([
+      { id: 1, name: 'Grace Hopper' },
+      { id: 2, name: 'Alan Turing' },
+    ]);
+    expect((await call('GET', '/members/2')).body).toEqual({ id: 2, name: 'Alan Turing' });
+  });
+
+  test('a member made through the service is a staff row, whose other columns the people team fills in', async () => {
+    const katherine = await member('Katherine Johnson');
+    expect(katherine).toEqual({ id: katherine.id, name: 'Katherine Johnson' });
+    expect(await staffRow(katherine.id)).toEqual({ id: katherine.id, full_name: 'Katherine Johnson', email: null, department: 'engineering' });
+  });
+
+  test('a task links to a staff row, whether the people team or the service made it', async () => {
+    const launch = await project('Launch');
+    const forGrace = await task(launch, 'Review the compiler', { id: 1 });
+    expect(await stored('task', forGrace.id)).toMatchObject({ assignee: 1 });
+    const [added] = await db.unsafe<{ id: number }[]>("INSERT INTO staff (full_name, department) VALUES ('Dorothy Vaughan', 'computing') RETURNING id");
+    const dorothy = added?.id ?? -1;
+    expect((await call('GET', `/members/${dorothy}`)).body).toEqual({ id: dorothy, name: 'Dorothy Vaughan' });
+    expect((await call('POST', `/tasks/${forGrace.id}/assign`, { member: dorothy })).status).toBe(200);
+    expect(await stored('task', forGrace.id)).toMatchObject({ assignee: dorothy });
+    await db.unsafe("UPDATE staff SET full_name = 'Dorothy J. Vaughan' WHERE id = $1", [dorothy]);
+    expect((await call('GET', `/members/${dorothy}`)).body).toEqual({ id: dorothy, name: 'Dorothy J. Vaughan' });
+  });
+
+  test('the service made no member table and left staff as the people team built it, with no owner or policy', async () => {
+    const columns: { column_name: string }[] = await db.unsafe("SELECT column_name FROM information_schema.columns WHERE table_name = 'staff' ORDER BY ordinal_position");
+    expect(columns.map((c) => c.column_name)).toEqual(STAFF_COLUMNS);
+    expect(await db.unsafe("SELECT to_regclass('member') IS NULL AS missing")).toEqual([{ missing: true }]);
+    expect(await db.unsafe("SELECT relrowsecurity FROM pg_class WHERE relname = 'staff'")).toEqual([{ relrowsecurity: false }]);
+    expect(await db.unsafe("SELECT count(*)::int AS policies FROM pg_policies WHERE tablename = 'staff'")).toEqual([{ policies: 0 }]);
+  });
+
+  test('a service whose staff table cannot hold members refuses to start, naming what is in the way, and changes nothing', async () => {
+    const other = `team_tracker_refused_${crypto.randomUUID().replaceAll('-', '')}`;
+    const admin = new SQL(server);
+    await admin.unsafe(`CREATE DATABASE ${other}`);
+    const parsed = new URL(server);
+    parsed.pathname = `/${other}`;
+    const otherDb = new SQL({ url: parsed.toString(), max: 1 });
+    try {
+      await otherDb.unsafe('CREATE TABLE staff (id serial PRIMARY KEY, name text NOT NULL, badge text NOT NULL)');
+      const refused = await serve(app, { PICKLE_DATABASE_URL: parsed.toString(), PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE }).then(
+        async (started) => {
+          await started.stop();
+          return 'started';
+        },
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+      expect(refused).toContain('"event":"migrate-failed"');
+      expect(refused).toContain(
+        'The table staff, adopted for member records, cannot hold them: it has no column full_name for the field name; its column name needs a value, and no field fills it in: give it a default, or let it hold null; its column badge needs a value, and no field fills it in: give it a default, or let it hold null.',
+      );
+      expect(refused).not.toContain('checkAdoption');
+      const columns: { column_name: string }[] = await otherDb.unsafe("SELECT column_name FROM information_schema.columns WHERE table_name = 'staff' ORDER BY ordinal_position");
+      expect(columns.map((c) => c.column_name)).toEqual(['id', 'name', 'badge']);
+    } finally {
+      await otherDb.close();
+      await admin.unsafe(`DROP DATABASE IF EXISTS ${other} WITH (FORCE)`);
+      await admin.close();
+    }
   });
 });

@@ -1,6 +1,6 @@
 # 12. Links between entities, paged lists, roles, and tables a service adopts
 
-Status: accepted. Built in four steps: paging (built), links (built), roles (built), adopted tables. Each
+Status: accepted. Built in four steps: paging (built), links (built), roles (built), adopted tables (built). Each
 step lists what it changed when it lands, under "Built". `examples/team-tracker` uses all four,
 and its acceptance test proves them on Postgres.
 
@@ -107,14 +107,17 @@ tables:
 ```
 
 - `tables` maps an entity to a table that already exists, and its fields to that table's columns. A
-  field it does not map keeps its own name as its column.
+  field it does not map keeps its own name as its column. Two fields in one column, a field in the
+  `id` column, and two entities in one table are refused (`column-clash`, `table-clash`).
 - `migrate` never creates, alters or secures an adopted table. It checks that the table exists, that
-  it has an integer `id` column and a column for each field, and that each column's kind fits its
-  field. It refuses to start with a message that names what is missing.
+  its `id` column holds whole numbers and fills itself in, that each field has a column of its kind
+  that never holds null, and that every other column fills itself in or may hold null. It refuses
+  to start with a message that names everything in the way.
 - An owned entity cannot be adopted (`owned-adopted`): pickle would have to add an owner column to
   a table it does not own.
-- Rows are read and written by column, so the codec maps fields to columns. Generated code above the
-  codec sees field names only.
+- The store maps fields to columns. It selects only the columns the entity uses, named as its
+  fields, and writes through them, so generated code and the codec see field names only and the
+  templates did not change for it.
 
 ## Built
 
@@ -175,11 +178,34 @@ tables:
   acceptance test signs callers in through an identity provider with a `groups` claim and proves
   each refusal on Postgres ([acceptance](../acceptance.md#what-roles-found)).
 
+### Step 4: adopted tables
+
+- **Shape.** `readTables` reads `tables` after the roles, against the entities, and gives each it
+  maps `adopts`: the table and the columns of the fields named otherwise. It refuses `bad-tables`,
+  `unknown-tables`, `bad-table`, `unknown-column`, `bad-column`, `column-clash`, `table-clash` and
+  `owned-adopted`. Two names are the same when they differ only in the case of ASCII letters, since
+  SQLite ignores it.
+- **Template.** The schema file writes `adopts` on the table and `column` on each field mapped to a
+  column of another name. No other template changed.
+- **Stores.** `TableSpec.adopts` and `ColumnSpec.column` tell both stores where the records are.
+  They select the id and the mapped columns, named as fields, and write through them; a column the
+  spec does not name can be neither matched nor written. `migrate` checks the table and refuses
+  with every problem in one message; on Postgres the reduced role is granted the id's sequence.
+- **Runtime.** `serve` logs `migrate-failed` and exits 1 when the store cannot hold the records.
+- **Scenarios.** The harness migrates a stand-in for each adopted table, with the columns the
+  service uses, before the service's own tables.
+- **Acceptance.** `examples/team-tracker` keeps members in a `staff` table made by hand, with rows
+  already in it, and proves reads, writes, links and the refusal on Postgres
+  ([acceptance](../acceptance.md#what-adopting-a-table-found)).
+
 ## Consequences
 
 - Each list reply gains `next`. A client that reads only `items` keeps working, as the examples'
   acceptance tests did, but it sees only the first page.
 - Templates do all of it. The model still writes logic, rule trees and step definitions only, and
   a link is a number to it.
+- An adopted table's columns must hold their field's kind and never hold null, and its id must be
+  a whole number. A table keyed by a UUID, or with nullable columns the service would read, cannot
+  be adopted yet.
 - Records shared by a group, and roles that depend on the record (a lead of this project only), are
   not part of this decision. Group ownership is the next step for both.

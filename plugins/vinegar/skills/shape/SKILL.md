@@ -156,7 +156,7 @@ jobs:
   one database run each scheduled time once between them. A job on `enters` retries a record that
   fails up to five times, then keeps it as failed.
 
-## Owned records, links and roles
+## Owned records, links, roles and adopted tables
 
 A service's shape file can also say:
 - `owned`: the entities whose records each belong to the person who created them. Nobody else
@@ -165,6 +165,8 @@ A service's shape file can also say:
   checks the link before it stores it, and each list filters by its links.
 - `roles` and `allow`: which signed-in callers may create an entity's records, call an
   operation or move a machine field.
+- `tables`: an entity whose records another system already keeps in a table of its own. The
+  service reads and writes that table and never changes how it is built.
 
 Each, with what pickle refuses, is in [records.md](records.md).
 

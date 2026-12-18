@@ -1,7 +1,7 @@
 {
   "basis": "2be3a17bf401ab8580a50e10b6f8268e53803335946ffc6627d5ff3c43c652fb",
   "body": "const allRulesTreed = feature.rules.every((rule) => trees.some((tree) => tree.rule === rule.id));\nconst seesAll = feature.scenarios.length > 0 || !allRulesTreed;\n\nconst named = new Set<string>();\nfor (const rule of feature.rules) {\n  const tree = trees.find((t) => t.rule === rule.id);\n  if (tree !== undefined) {\n    named.add(tree.operation);\n  }\n}\n\nconst functions = shape.functions.filter((fn) => seesAll || named.has(fn.name));\n\nconst portNames = new Set<string>();\nfor (const fn of functions) {\n  for (const p of fn.ports ?? []) {\n    portNames.add(p);\n  }\n}\nconst ports = (shape.ports ?? []).filter((p) => portNames.has(p.name));\n\nconst from: T.ValueType[] = [];\nfor (const fn of functions) {\n  for (const param of fn.params) {\n    from.push(param.type);\n  }\n  from.push(fn.output);\n}\nfor (const port of ports) {\n  for (const method of port.methods) {\n    for (const param of method.params) {\n      from.push(param.type);\n    }\n    if (method.output !== undefined) {\n      from.push(method.output);\n    }\n  }\n}\n\nconst types = reachableTypes(shape.types, from);\n\nswitch (kind) {\n  case 'service':\n    return contractText(kind, name, shape);\n  case 'library':\n    return contractText(kind, name, { ...shape, functions, ports, types });\n}",
-  "key": "38c4ef1f9ef02fb10e50cc60bf3c2a12d2f14ef3f66749dd90277672f812a3bc",
+  "key": "9b04514f0c7e3805b1a6e2c8906421ed62fe41eb005455e69e7421d49d66239f",
   "operation": "stepsContract",
   "rules": [
     "steps-contract"

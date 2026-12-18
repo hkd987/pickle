@@ -34,7 +34,8 @@ function fakePorts(r: Recorder): Adapters {
       migrate: (specs) => {
         r.events.push('migrate');
         r.migrated.push(specs);
-        return Promise.resolve();
+        // A binding given FAIL_MIGRATE stands for a store that cannot hold the records.
+        return r.binds.at(-1)?.['FAIL_MIGRATE'] === undefined ? Promise.resolve() : Promise.reject(new Error('The table staff cannot hold them.'));
       },
       close: () => {
         r.events.push('close');
@@ -164,6 +165,14 @@ describe('serve', () => {
       expect(r.binds).toHaveLength(0);
     },
   );
+
+  test('a store that cannot hold the records stops the service before it listens, logging why, and exits 1', async () => {
+    const { code, r, text } = await main(['serve'], { FAIL_MIGRATE: 'yes' });
+    expect(code).toBe(1);
+    expect(r.events).toEqual(['migrate', 'close']);
+    expect(r.logs).toEqual([{ event: 'migrate-failed', fields: { message: 'The table staff cannot hold them.' } }]);
+    expect(text).toBe('');
+  });
 
   test('refuses a PICKLE_PORT that is not a number', async () => {
     expect((await main(['serve'], { PICKLE_PORT: 'http' })).code).toBe(2);
