@@ -134,8 +134,13 @@ export interface StepArgs {
 
 /** What step definitions use to drive the service or library through its public surface, and nothing else. */
 export interface World {
-  /** Calls the service as a signed-in user. */
+  /** Calls the service as a signed-in user, holding every role the service's routes need. */
   request(method: 'GET' | 'POST', path: string, body?: JsonValue): Promise<HttpReply>;
+  /**
+   * Calls the service as the same signed-in user, holding only `roles`, none when it is empty. A
+   * role that no route needs is left out.
+   */
+  requestWithRoles(roles: readonly string[], method: 'GET' | 'POST', path: string, body?: JsonValue): Promise<HttpReply>;
   /** Calls the service with no credentials. */
   requestAnonymously(method: 'GET' | 'POST', path: string, body?: JsonValue): Promise<HttpReply>;
   /** The reply to the last request, or a failure when there was none. */

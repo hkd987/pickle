@@ -30,8 +30,10 @@ export interface ScenarioRun {
   readonly features: readonly FeatureUnderTest[];
   /** A new service with an empty store, for each scenario. */
   readonly newService: () => Promise<ServiceUnderTest>;
-  /** A token the service accepts. */
+  /** A token the service accepts, for a user holding every role its routes need. */
   readonly token: string;
+  /** A token for the same user holding only these roles. Without it, every token is `token`. */
+  readonly tokenFor?: (roles: readonly string[]) => string;
   readonly stepTimeoutMs?: number;
 }
 
@@ -136,7 +138,7 @@ async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIn
   } catch (error) {
     return { ...base, status: 'errored', message: `The service could not start: ${describeError(error)}` };
   }
-  const world = createWorld(service, run.token);
+  const world = createWorld(service, run.token, run.tokenFor);
   try {
     for (const step of pickle.steps) {
       const ast = index.steps.get(step.astNodeIds[0] ?? '');

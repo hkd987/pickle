@@ -94,13 +94,13 @@ interface Logged {
 }
 
 /** An adapter for the provider, a clock the test moves, and what it logged. */
-function signIn(settings: { readonly jwksUrl?: string; readonly audience?: string } = {}) {
+function signIn(settings: { readonly jwksUrl?: string; readonly audience?: string; readonly rolesClaim?: string } = {}) {
   const clock = { now: 1_800_000_000_000 };
   const logs: Logged[] = [];
   const log = (event: string, fields?: LogFields): void => {
     logs.push({ event, fields });
   };
-  const auth = oidcAuth({ issuer: idp.issuer, audience: settings.audience ?? AUDIENCE, ...(settings.jwksUrl === undefined ? {} : { jwksUrl: settings.jwksUrl }) }, { clock: { now: () => clock.now }, logger: { info: log, warn: log, error: log } });
+  const auth = oidcAuth({ issuer: idp.issuer, audience: settings.audience ?? AUDIENCE, ...(settings.jwksUrl === undefined ? {} : { jwksUrl: settings.jwksUrl }), ...(settings.rolesClaim === undefined ? {} : { rolesClaim: settings.rolesClaim }) }, { clock: { now: () => clock.now }, logger: { info: log, warn: log, error: log } });
   const seconds = (): number => Math.floor(clock.now / 1000);
   const claims = (extra: Readonly<Record<string, unknown>> = {}) => ({ iss: idp.issuer, aud: AUDIENCE, sub: 'user-123', iat: seconds(), exp: seconds() + 300, ...extra });
   const refusals = (): readonly unknown[] => logs.filter((l) => l.event === 'sign-in-refused').map((l) => l.fields?.['reason']);
@@ -130,6 +130,37 @@ describe('a valid token', () => {
     expect(await auth.authenticate(`Bearer ${await sign(rsa, claims({ exp: seconds() - LEEWAY_SECONDS + 1 }))}`)).toEqual({ subject: 'user-123' });
     expect(await auth.authenticate(`Bearer ${await sign(rsa, claims({ exp: seconds() - LEEWAY_SECONDS }))}`)).toBeUndefined();
     expect(refusals()).toEqual(['expired']);
+  });
+});
+
+describe('roles', () => {
+  test('the roles claim lists the roles the caller holds, as a list or as names separated by spaces', async () => {
+    const { auth, claims } = signIn();
+    const roles = async (claim: unknown) => auth.authenticate(`Bearer ${await sign(rsa, claims({ roles: claim }))}`);
+    expect(await roles(['lead', 'member'])).toEqual({ subject: 'user-123', roles: ['lead', 'member'] });
+    expect(await roles('lead  member\tlead')).toEqual({ subject: 'user-123', roles: ['lead', 'member'] });
+    expect(await roles(['lead', 7, null, { name: 'admin' }, ['admin'], ''])).toEqual({ subject: 'user-123', roles: ['lead'] });
+    for (const none of [[], '', '   ', 3, true, { lead: true }, null]) {
+      expect(await roles(none)).toEqual({ subject: 'user-123' });
+    }
+    expect(await auth.authenticate(`Bearer ${await sign(rsa, claims())}`)).toEqual({ subject: 'user-123' });
+  });
+
+  test('PICKLE_AUTH_ROLES_CLAIM names another claim, read by its exact name, and then the roles claim gives nothing', async () => {
+    const { auth, claims } = signIn({ rolesClaim: 'https://team.example/roles' });
+    const token = await sign(rsa, claims({ 'https://team.example/roles': ['lead'], roles: ['member'] }));
+    expect(await auth.authenticate(`Bearer ${token}`)).toEqual({ subject: 'user-123', roles: ['lead'] });
+    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_AUTH_ROLES_CLAIM: 'groups' });
+    const now = Math.floor(Date.now() / 1000);
+    const grouped = await sign(rsa, { iss: idp.issuer, aud: AUDIENCE, sub: 'user-9', exp: now + 300, groups: 'lead', roles: ['member'] });
+    expect(await adapters.auth.authenticate(`Bearer ${grouped}`)).toEqual({ subject: 'user-9', roles: ['lead'] });
+    await adapters.store.close();
+  });
+
+  test('roles in a token that fails any check grant nothing', async () => {
+    const { auth, claims, seconds } = signIn();
+    expect(await auth.authenticate(`Bearer ${await sign(rsa, claims({ roles: ['lead'], exp: seconds() - 3600 }))}`)).toBeUndefined();
+    expect(await auth.authenticate(`Bearer ${await sign(rsa, claims({ roles: ['lead'], aud: 'billing' }))}`)).toBeUndefined();
   });
 });
 

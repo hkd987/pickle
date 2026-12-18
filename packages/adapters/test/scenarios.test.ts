@@ -133,6 +133,82 @@ describe('bunTestRunner.scenarios', () => {
   }, 30_000);
 });
 
+/**
+ * A stand-in for a service whose contract names the roles lead and member. Its app reads the
+ * harness's PICKLE_API_TOKENS as the token adapter does, `name:role+role=token`, and answers
+ * GET /whoami with the roles of the caller the token names.
+ */
+const STUB_ROLES_APP: Readonly<Record<string, string>> = {
+  ...STUB_APP,
+  'contract.json': JSON.stringify({
+    service: 'roles',
+    routes: [
+      { method: 'POST', path: '/projects', access: 'authenticated', roles: ['lead'] },
+      { method: 'POST', path: '/tasks/:id/status', access: 'authenticated', roles: ['member', 'lead'] },
+      { method: 'GET', path: '/whoami', access: 'authenticated' },
+    ],
+  }),
+  'lib/runtime/index.ts': [
+    'export function buildApp(_routes: unknown, ports: { token: string }) {',
+    '  const callers = new Map(ports.token.split(\',\').map((pair) => {',
+    "    const [name = '', token = ''] = pair.split('=');",
+    "    const [subject = '', roles = ''] = name.split(':');",
+    "    return [token, { subject, roles: roles === '' ? [] : roles.split('+') }];",
+    '  }));',
+    '  return {',
+    '    handle: async (request: Request) => {',
+    "      const caller = callers.get((request.headers.get('authorization') ?? '').replace('Bearer ', ''));",
+    "      if (caller === undefined) return Response.json({ error: 'unauthorized' }, { status: 401 });",
+    '      return Response.json(caller);',
+    '    },',
+    '  };',
+    '}',
+  ].join('\n'),
+  'features/roles.feature': [
+    'Feature: Roles',
+    '',
+    '  Scenario: Every role',
+    '    When I ask who I am',
+    '    Then I am "tester" with the roles "lead,member"',
+    '',
+    '  Scenario: One role',
+    '    When I ask who I am with the roles "member"',
+    '    Then I am "tester" with the roles "member"',
+    '',
+    '  Scenario: No role',
+    '    When I ask who I am with the roles ""',
+    '    Then I am "tester" with the roles ""',
+    '',
+    '  Scenario: A role no route needs is left out, and the order does not matter',
+    '    When I ask who I am with the roles "admin,member,lead"',
+    '    Then I am "tester" with the roles "lead,member"',
+    '',
+  ].join('\n'),
+  'test/steps/roles.steps.ts': [
+    "import type { StepDefinition } from '@pickle/runtime';",
+    "const list = (text: string): string[] => (text === '' ? [] : text.split(','));",
+    'export const steps: readonly StepDefinition[] = [',
+    "  { keyword: 'When', expression: 'I ask who I am', run: async (world) => { world.expectStatus(await world.request('GET', '/whoami'), 200); } },",
+    "  { keyword: 'When', expression: 'I ask who I am with the roles {string}', run: async (world, args) => { world.expectStatus(await world.requestWithRoles(list(args.text(0)), 'GET', '/whoami'), 200); } },",
+    "  { keyword: 'Then', expression: 'I am {string} with the roles {string}', run: async (world, args) => { world.expectEqual(world.last().body, { subject: args.text(0), roles: list(args.text(1)) }, 'the caller'); } },",
+    '];',
+  ].join('\n'),
+};
+
+describe('bunTestRunner.scenarios for a service with roles', () => {
+  test('the scenario user holds every role the contract names, and a step may sign in with only some', async () => {
+    const rolesDir = join(await temp.make(), 'app');
+    await writeApp(rolesDir, STUB_ROLES_APP);
+    const verdicts = valueOf(await runner.scenarios(rolesDir, [{ feature: 'features/roles.feature', steps: 'test/steps/roles.steps.ts' }], 'service'));
+    expect(verdicts.map((v) => [v.scenario, v.status, v.message ?? null])).toEqual([
+      ['Every role', 'passed', null],
+      ['One role', 'passed', null],
+      ['No role', 'passed', null],
+      ['A role no route needs is left out, and the order does not matter', 'passed', null],
+    ]);
+  }, 30_000);
+});
+
 /** A hand-written stand-in for a generated library: the calls table and steps that use World.call. */
 const STUB_LIBRARY: Readonly<Record<string, string>> = {
   'test/calls.ts': [

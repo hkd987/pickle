@@ -97,18 +97,18 @@ function callFunction(service: ServiceUnderTest, fn: string, args: readonly Json
 
 
 /** The World step definitions use: the service's public HTTP surface and a scenario's memory. */
-export function createWorld(service: ServiceUnderTest, token: string): World {
+export function createWorld(service: ServiceUnderTest, token: string, tokenFor: (roles: readonly string[]) => string = () => token): World {
   let lastReply: HttpReply | undefined;
   const memory = new Map<string, JsonValue>();
   const workflows = service.workflows ?? [];
   const fakes = createFakePorts(service.ports ?? [], workflows.find((w) => w.types !== undefined)?.types ?? {});
-  const send = async (method: 'GET' | 'POST', path: string, body: JsonValue | undefined, signedIn: boolean): Promise<HttpReply> => {
+  const send = async (method: 'GET' | 'POST', path: string, body: JsonValue | undefined, as: string | null): Promise<HttpReply> => {
     if (!path.startsWith('/')) {
       throw new Error(`A path must start with "/": ${path}`);
     }
     const headers = new Headers({ accept: 'application/json' });
-    if (signedIn) {
-      headers.set('authorization', `Bearer ${token}`);
+    if (as !== null) {
+      headers.set('authorization', `Bearer ${as}`);
     }
     if (body !== undefined) {
       headers.set('content-type', 'application/json');
@@ -143,8 +143,9 @@ export function createWorld(service: ServiceUnderTest, token: string): World {
     return current;
   };
   return {
-    request: (method, path, body) => send(method, path, body, true),
-    requestAnonymously: (method, path, body) => send(method, path, body, false),
+    request: (method, path, body) => send(method, path, body, token),
+    requestWithRoles: (roles, method, path, body) => send(method, path, body, tokenFor(roles)),
+    requestAnonymously: (method, path, body) => send(method, path, body, null),
     last: () => {
       if (lastReply === undefined) {
         throw new Error('No request has been made yet in this scenario.');

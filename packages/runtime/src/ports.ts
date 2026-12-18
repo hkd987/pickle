@@ -95,6 +95,11 @@ export interface Store extends EntityStoreTx {
 
 export interface Principal {
   readonly subject: string;
+  /**
+   * The roles the caller holds, as their sign-in gave them. Left out, or empty, they hold none: a
+   * route that needs a role refuses them.
+   */
+  readonly roles?: readonly string[];
 }
 
 export interface Auth {

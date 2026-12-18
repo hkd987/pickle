@@ -55,15 +55,24 @@ function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly 
     };
   }
   return {
+    // The roles the routes need, from the contract: the scenario user holds them all with `token`,
+    // and each set of them with its own token, so a step can sign in with only some.
     imports: [
       `import { bindPorts } from ${lit(join(appDir, 'lib/profile/index.ts'))};`,
       `import { buildApp } from ${lit(join(appDir, 'lib/runtime/index.ts'))};`,
       `import { routes } from ${lit(join(appDir, 'src/http/routes.ts'))};`,
       `import { tables } from ${lit(join(appDir, 'src/schema.ts'))};`,
+      `const contractFile = Bun.file(${lit(join(appDir, 'contract.json'))});`,
+      'const contract = (await contractFile.exists()) ? await contractFile.json() : { routes: [] };',
+      "const roles = [...new Set(contract.routes.flatMap((route) => route.roles ?? []))].sort();",
+      'const roleSets = roles.reduce((sets, role) => sets.concat(sets.map((set) => [...set, role])), [[]]);',
+      `const tokenFor = (held) => { const kept = roles.filter((role) => held.includes(role)); return kept.length === roles.length ? ${lit(token)} : ${lit(`${token}-`)} + (kept.length === 0 ? 'without-roles' : kept.join('.')); };`,
+      "const apiTokens = roleSets.map((set) => `tester${set.length === 0 ? '' : ':' + set.join('+')}=${tokenFor(set)}`).join(',');",
     ],
     newService: [
+      '  tokenFor,',
       '  newService: async () => {',
-      `    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: ${lit(`tester=${token}`)}, PICKLE_LOG: 'silent' });`,
+      "    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: apiTokens, PICKLE_LOG: 'silent' });",
       '    await adapters.store.migrate(tables);',
       '    const app = buildApp(routes, adapters);',
       '    return { handle: (request) => app.handle(request), close: () => adapters.store.close() };',

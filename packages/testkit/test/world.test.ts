@@ -65,6 +65,26 @@ describe('requests', () => {
     expect(seen).toEqual([{ method: 'GET', url: 'http://service.test/orders?page=2', authorization: null, contentType: null, accept: 'application/json', body: '' }]);
   });
 
+  test('a request with roles carries the token for those roles, and the plain request keeps every role', async () => {
+    const { service, seen } = recordingService();
+    const world = createWorld(service, 'tok-all', (roles) => `tok-${roles.join('+') || 'none'}`);
+    await world.requestWithRoles(['member'], 'POST', '/projects', { name: 'x' });
+    await world.requestWithRoles([], 'GET', '/projects');
+    await world.request('GET', '/projects');
+    expect(seen.map((s) => [s.method, s.authorization, s.body])).toEqual([
+      ['POST', 'Bearer tok-member', '{"name":"x"}'],
+      ['GET', 'Bearer tok-none', ''],
+      ['GET', 'Bearer tok-all', ''],
+    ]);
+    expect(world.last()).toMatchObject({ status: 200 });
+  });
+
+  test('without a token for each set of roles, a request with roles signs in as the plain request does', async () => {
+    const { service, seen } = recordingService();
+    await createWorld(service, 'tok-123').requestWithRoles(['lead'], 'GET', '/projects');
+    expect(seen[0]?.authorization).toBe('Bearer tok-123');
+  });
+
   test('an empty reply reads as null and a non-JSON reply as text', async () => {
     const world = createWorld(recordingService().service, 't');
     expect(await world.request('GET', '/empty')).toEqual({ status: 204, body: null });

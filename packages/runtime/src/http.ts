@@ -6,9 +6,9 @@ export type HttpMethod = 'GET' | 'POST';
 
 /**
  * Who may call a route. It is a required field of every route, so a route without an auth policy
- * does not compile.
+ * does not compile. A signed-in route that lists roles needs a caller holding at least one of them.
  */
-export type RoutePolicy = { readonly access: 'authenticated' } | { readonly access: 'public'; readonly reason: string };
+export type RoutePolicy = { readonly access: 'authenticated'; readonly roles?: readonly string[] } | { readonly access: 'public'; readonly reason: string };
 
 export interface RouteRequest {
   readonly params: Readonly<Record<string, string>>;
@@ -53,6 +53,29 @@ export function transitionNotAllowed(field: string, from: string, to: string): R
 }
 
 /** A link names no record of its entity that the caller can see. */
+/** The reply to a signed-in caller who holds none of the roles a route needs. */
+export function forbidden(roles: readonly string[]): Reply {
+  const last = roles.at(-1) ?? '';
+  const needs = roles.length === 1 ? `the role ${last}` : `one of the roles ${roles.slice(0, -1).join(', ')} or ${last}`;
+  return reply(403, { error: 'forbidden', message: `This needs ${needs}.` });
+}
+
+/**
+ * The reply that refuses `principal` a route with `policy`: 401 when they must sign in and have not,
+ * 403 when they hold none of its roles. Undefined when they may call it.
+ */
+export function refusal(policy: RoutePolicy, principal: Principal | undefined): Reply | undefined {
+  if (policy.access === 'public') {
+    return undefined;
+  }
+  if (principal === undefined) {
+    return reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
+  }
+  const needed = policy.roles ?? [];
+  const held = principal.roles ?? [];
+  return needed.length === 0 || needed.some((role) => held.includes(role)) ? undefined : forbidden(needed);
+}
+
 export function linkNotFound(field: string, entity: string, id: number): Reply {
   return reply(422, { error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
 }
@@ -291,8 +314,9 @@ export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: A
           headers = { allow: match.allowed.join(', ') };
         } else {
           const principal = await adapters.auth.authenticate(request.headers.get('authorization') ?? undefined);
-          if (match.route.policy.access === 'authenticated' && principal === undefined) {
-            result = reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
+          const refused = refusal(match.route.policy, principal);
+          if (refused !== undefined) {
+            result = refused;
           } else {
             const read = await readBody(request);
             const query = readQuery(url);

@@ -55,6 +55,21 @@ describe('tokenAuth settings', () => {
     expect(await auth.authenticate('Bearer tok-d')).toEqual({ subject: 'dave' });
   });
 
+  test('a name may list the roles its caller holds, joined by "+"', async () => {
+    const auth = tokenAuth('ada:lead+member=tok-ada, bo:member=tok-bo, cy=tok-cy, di: lead + =tok-di, ed:=tok-ed');
+    expect(await auth.authenticate('Bearer tok-ada')).toEqual({ subject: 'ada', roles: ['lead', 'member'] });
+    expect(await auth.authenticate('Bearer tok-bo')).toEqual({ subject: 'bo', roles: ['member'] });
+    expect(await auth.authenticate('Bearer tok-cy')).toEqual({ subject: 'cy' });
+    expect(await auth.authenticate('Bearer tok-di')).toEqual({ subject: 'di', roles: ['lead'] });
+    expect(await auth.authenticate('Bearer tok-ed')).toEqual({ subject: 'ed' });
+  });
+
+  test('a name with roles but no subject is ignored', async () => {
+    const auth = tokenAuth(':lead=tok-x, ok=tok-ok');
+    expect(await auth.authenticate('Bearer tok-x')).toBeUndefined();
+    expect(await auth.authenticate('Bearer tok-ok')).toEqual({ subject: 'ok' });
+  });
+
   test('a subject may hold several tokens', async () => {
     const auth = tokenAuth('eve=one,eve=two');
     expect(await auth.authenticate('Bearer one')).toEqual({ subject: 'eve' });

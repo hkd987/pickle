@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { RouteRequest, Route } from '../src/http.ts';
 import { buildApp, reply } from '../src/http.ts';
-import type { Adapters, LogFields, Ports } from '../src/ports.ts';
+import type { Adapters, LogFields, Ports, Principal } from '../src/ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 interface LogLine {
@@ -20,14 +20,24 @@ function notUsed(): Promise<never> {
   return Promise.reject(new Error('not used by these tests'));
 }
 
-/** Ports for the pipeline alone: a stepping clock, counted request ids, one good token and a log recorder. */
+/** The callers the test tokens name: alice holds no role, the others the roles their names say. */
+const PRINCIPALS: Readonly<Record<string, Principal>> = {
+  'Bearer good': { subject: 'alice' },
+  'Bearer lead': { subject: 'lena', roles: ['lead'] },
+  'Bearer member': { subject: 'max', roles: ['member'] },
+  'Bearer both': { subject: 'bea', roles: ['member', 'lead'] },
+  'Bearer none': { subject: 'nia', roles: [] },
+  'Bearer other': { subject: 'oz', roles: ['admin', 'Lead'] },
+};
+
+/** Ports for the pipeline alone: a stepping clock, counted request ids, test tokens and a log recorder. */
 function harness(): Harness {
   const logs: LogLine[] = [];
   let time = 1_000;
   let ids = 0;
   const ports: Adapters = {
     store: { migrate: notUsed, transaction: notUsed, close: notUsed },
-    auth: { authenticate: (header) => Promise.resolve(header === 'Bearer good' ? { subject: 'alice' } : undefined) },
+    auth: { authenticate: (header) => Promise.resolve(header === undefined ? undefined : PRINCIPALS[header]) },
     logger: {
       info: (event, fields) => logs.push({ level: 'info', event, fields }),
       warn: (event, fields) => logs.push({ level: 'warn', event, fields }),
@@ -54,6 +64,10 @@ function routes(seen: RouteRequest[]): readonly Route[] {
   return [
     { method: 'GET', path: '/items/:id', policy: { access: 'public', reason: 'catalog' }, handle: record },
     { method: 'POST', path: '/items', policy: { access: 'authenticated' }, handle: record },
+    { method: 'POST', path: '/projects', policy: { access: 'authenticated', roles: ['lead'] }, handle: record },
+    { method: 'POST', path: '/tasks/:id/status', policy: { access: 'authenticated', roles: ['lead', 'member'] }, handle: record },
+    { method: 'POST', path: '/three', policy: { access: 'authenticated', roles: ['a', 'b', 'c'] }, handle: record },
+    { method: 'POST', path: '/anyone', policy: { access: 'authenticated', roles: [] }, handle: record },
     { method: 'GET', path: '/items', policy: { access: 'public', reason: 'catalog' }, handle: () => Promise.resolve(reply(200, ['listed'])) },
     { method: 'POST', path: '/echo', policy: { access: 'public', reason: 'test' }, handle: record },
     { method: 'POST', path: '/created', policy: { access: 'public', reason: 'test' }, handle: () => Promise.resolve(reply(201, { id: 9 })) },
@@ -170,6 +184,42 @@ describe('auth policy', () => {
   test('a public route serves anonymous callers and still names a signed-in one', async () => {
     expect((await call(harness(), 'POST', '/echo', { body: '{}' })).body).toEqual({ params: {}, body: {}, subject: null });
     expect((await call(harness(), 'POST', '/echo', { body: '{}', authorization: 'Bearer good' })).body).toEqual({ params: {}, body: {}, subject: 'alice' });
+  });
+});
+
+describe('roles', () => {
+  test('a route that needs a role serves a caller holding it, or any one of its roles', async () => {
+    for (const token of ['lead', 'both']) {
+      expect((await call(harness(), 'POST', '/projects', { authorization: `Bearer ${token}`, body: '{}' })).status).toBe(200);
+    }
+    for (const token of ['lead', 'member', 'both']) {
+      expect((await call(harness(), 'POST', '/tasks/1/status', { authorization: `Bearer ${token}`, body: '{}' })).status).toBe(200);
+    }
+  });
+
+  test('a signed-in caller without the role is refused with 403, and the handler never runs', async () => {
+    for (const token of ['member', 'good', 'none', 'other']) {
+      const h = harness();
+      const result = await call(h, 'POST', '/projects', { authorization: `Bearer ${token}`, body: '{"name":"x"}' });
+      expect(result).toMatchObject({ status: 403, body: { error: 'forbidden', message: 'This needs the role lead.' } });
+      expect(h.seen).toHaveLength(0);
+    }
+  });
+
+  test('the refusal names every role that would do', async () => {
+    expect((await call(harness(), 'POST', '/tasks/1/status', { authorization: 'Bearer good', body: '{}' })).body).toEqual({ error: 'forbidden', message: 'This needs one of the roles lead or member.' });
+    expect((await call(harness(), 'POST', '/three', { authorization: 'Bearer lead', body: '{}' })).body).toEqual({ error: 'forbidden', message: 'This needs one of the roles a, b or c.' });
+  });
+
+  test('a caller who has not signed in gets 401 before roles are looked at, and roles come before the body', async () => {
+    expect((await call(harness(), 'POST', '/projects', { body: '{}' })).status).toBe(401);
+    expect((await call(harness(), 'POST', '/projects', { authorization: 'Bearer bad', body: '{}' })).status).toBe(401);
+    expect((await call(harness(), 'POST', '/projects', { authorization: 'Bearer member', body: '{not json' })).status).toBe(403);
+  });
+
+  test('a route with an empty list of roles needs only a sign-in', async () => {
+    expect((await call(harness(), 'POST', '/anyone', { authorization: 'Bearer good', body: '{}' })).status).toBe(200);
+    expect((await call(harness(), 'POST', '/anyone', { body: '{}' })).status).toBe(401);
   });
 });
 

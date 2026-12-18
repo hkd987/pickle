@@ -57,7 +57,8 @@ export function storeFor(settings: Settings): EntityStore {
 
 /**
  * How callers sign in: with an identity provider when PICKLE_AUTH_ISSUER is set (its audience in
- * PICKLE_AUTH_AUDIENCE, its keys at PICKLE_AUTH_JWKS_URL or found through its discovery document),
+ * PICKLE_AUTH_AUDIENCE, its keys at PICKLE_AUTH_JWKS_URL or found through its discovery document,
+ * and the caller's roles in the claim PICKLE_AUTH_ROLES_CLAIM names, `roles` when it is not set),
  * else with the bearer tokens in PICKLE_API_TOKENS. Never both: a token's name could be a
  * provider's subject, and then one caller could act as another.
  */
@@ -75,7 +76,8 @@ export function authFor(settings: Settings, clock: Clock, logger: Logger): Auth 
     throw new Error('PICKLE_AUTH_AUDIENCE must name this service when PICKLE_AUTH_ISSUER is set.');
   }
   const jwksUrl = settings['PICKLE_AUTH_JWKS_URL'] ?? '';
-  return oidcAuth({ issuer, audience, ...(jwksUrl.length === 0 ? {} : { jwksUrl }) }, { clock, logger });
+  const rolesClaim = settings['PICKLE_AUTH_ROLES_CLAIM'] ?? '';
+  return oidcAuth({ issuer, audience, ...(jwksUrl.length === 0 ? {} : { jwksUrl }), ...(rolesClaim.length === 0 ? {} : { rolesClaim }) }, { clock, logger });
 }
 
 /**

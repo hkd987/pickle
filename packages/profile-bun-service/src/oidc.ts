@@ -13,6 +13,8 @@ export interface OidcSettings {
   readonly audience: string;
   /** Where the provider publishes its keys. Without it, the issuer's discovery document says. */
   readonly jwksUrl?: string;
+  /** The claim that lists the caller's roles, read by its exact name; `roles` when left out. */
+  readonly rolesClaim?: string;
 }
 
 export interface OidcOptions {
@@ -224,7 +226,16 @@ function numeric(value: JsonValue | undefined): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-/** The token's claims, checked: issuer, audience, times and subject. */
+/**
+ * The roles a claim lists: a list of names, or one text of names separated by white space. Anything
+ * else, and any item of a list that is not text, gives no role, so a malformed claim never grants more.
+ */
+export function rolesIn(claim: JsonValue | undefined): readonly string[] {
+  const names = typeof claim === 'string' ? claim.split(/\s+/u) : isJsonList(claim) ? claim.filter((item) => typeof item === 'string') : [];
+  return [...new Set(names.filter((name) => name.length > 0))];
+}
+
+/** The token's claims, checked: issuer, audience, times and subject; and the roles it gives. */
 function checkClaims(claims: Fields, settings: OidcSettings, nowSeconds: number): Principal {
   if (claims['iss'] !== settings.issuer) {
     return refuse('issuer');
@@ -251,14 +262,15 @@ function checkClaims(claims: Fields, settings: OidcSettings, nowSeconds: number)
   if (typeof sub !== 'string' || sub.length === 0 || sub.length > MAX_SUBJECT_LENGTH) {
     return refuse('subject');
   }
-  return { subject: sub };
+  const roles = rolesIn(claims[settings.rolesClaim ?? 'roles']);
+  return roles.length === 0 ? { subject: sub } : { subject: sub, roles };
 }
 
 /**
  * Checks a bearer token an identity provider signed: RS256 or ES256 only, with a key the provider
  * publishes; the issuer exactly; this service among the audiences; the expiry, and the not-before
  * and issued-at times when given, with a minute of leeway; and a subject. The subject is the
- * caller. A token that fails any check names nobody, and the log says which check, never the token.
+ * caller, holding the roles its roles claim lists. A token that fails any check names nobody, and the log says which check, never the token.
  */
 export function oidcAuth(settings: OidcSettings, options: OidcOptions): Auth {
   checkedUrl(settings.issuer, 'PICKLE_AUTH_ISSUER');
