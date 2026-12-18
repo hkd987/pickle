@@ -1,0 +1,11 @@
+{
+  "key": "5ecc2d4c8fd7b747553df2ddef08a7f3d26f8f763eba1e24322fe564e991f784",
+  "restated": "For any call to stopped report, the rule's scenarios must pass.",
+  "rule": "stopped-report",
+  "text": "The report of a build that stopped before it got its units, for a service's name, the mode and the problems, has that name as its service, an empty version and the mode; it is not ok and ran 0 rounds; it has no rules, units, failures or questions; it has the problems; and it has 0 model calls, a cost of 0, and 0 template and 0 model lines",
+  "tree": {
+    "assumes": [],
+    "operation": "stoppedReport",
+    "rule": "stopped-report"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "2e3468de37808811071e4a286e9c544fdd1db2de9bfa9ee19e23249e5f837861",
+  "restated": "For any call to shape hashes, the rule's scenarios must pass.",
+  "rule": "shape-hashes",
+  "text": "A shape's hashes are, for each of its units in order, the unit's id and the hash port's answer for the canonical JSON text of the unit, asked in that order",
+  "tree": {
+    "assumes": [],
+    "operation": "shapeHashes",
+    "rule": "shape-hashes"
+  }
+}

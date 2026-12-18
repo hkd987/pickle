@@ -1,0 +1,11 @@
+{
+  "key": "31b1a3cb72c72c8b920806ceed87dfc4d6d8fba6cb685dbf67036ae138932024",
+  "restated": "For any call to build version, the rule's scenarios must pass.",
+  "rule": "build-version",
+  "text": "A build's version is \"0.0.0+\" followed by the first 12 characters of the hash port's answer for the canonical JSON text of a list: the project's shape file text, then, for each feature in order, the list of its file and its text",
+  "tree": {
+    "assumes": [],
+    "operation": "buildVersion",
+    "rule": "build-version"
+  }
+}

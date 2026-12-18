@@ -1,7 +1,8 @@
 // Stage 2: builds examples as releases, once with the committed pickle (HEAD, in a git worktree) and
-// once with the working tree's, then compares the apps they write and their logs. Run it after a
-// change to the compiler, core or templates, before committing. Differences are printed for review;
-// the exit code is 1 only when the working tree's release build fails where HEAD's passed.
+// once with the working tree's, then compares the apps they write, their reports and their logs. Run
+// it after a change to the compiler, core or templates, before committing. Differences are printed
+// for review; the exit code is 1 only when the working tree's release build fails where HEAD's
+// passed.
 //
 //   bun tools/stage2.ts [example ...]     (default: every folder in examples/)
 import { cpSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
@@ -45,6 +46,8 @@ try {
     const logs = [head.out.replaceAll(dirs.head, '<dir>'), tree.out.replaceAll(dirs.tree, '<dir>')];
     console.log(`${name}: HEAD exit ${String(head.code)}, working tree exit ${String(tree.code)}`);
     console.log(apps.code === 0 ? '  app identical' : `  app differs:\n${apps.out.replaceAll(`${work}/`, '').trimEnd().replace(/^/gmu, '    ')}`);
+    const reports = run(['diff', join(dirs.head, '.pickle', 'build', 'report.json'), join(dirs.tree, '.pickle', 'build', 'report.json')], work);
+    console.log(reports.code === 0 ? '  report identical' : `  report differs:\n${reports.out.trimEnd().replace(/^/gmu, '    ')}`);
     if (logs[0] === logs[1]) {
       console.log('  log identical');
     } else {

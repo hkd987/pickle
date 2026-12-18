@@ -1,0 +1,11 @@
+{
+  "key": "5007ef5f654e7ebb1e01fd49f7125d62702e0fbc450fce5f8d1d6c00c88e9eca",
+  "restated": "For any call to run build, the rule's scenarios must pass.",
+  "rule": "run-build",
+  "text": "Running a build of the project in a folder, in a mode, loads the project there; when loading gives no project, the build stops with the report of a build that stopped, for an empty name, the mode and the loading problems, gives no files, and writes no report; otherwise it is the build of the loaded project, for the loading problems and the mode",
+  "tree": {
+    "assumes": [],
+    "operation": "runBuild",
+    "rule": "run-build"
+  }
+}

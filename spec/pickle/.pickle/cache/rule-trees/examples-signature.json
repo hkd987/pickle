@@ -1,0 +1,11 @@
+{
+  "key": "44c2461297916f15fd204bdd88bc1bcbec4a12f605abb0bae04173f48270eea5",
+  "restated": "For any call to examples signature, the rule's scenarios must pass.",
+  "rule": "examples-signature",
+  "text": "The examples signature of a callable, for the shape and the shape's hashes, is the canonical JSON text of the read hashes of what the callable reads in the shape, with those hashes",
+  "tree": {
+    "assumes": [],
+    "operation": "examplesSignature",
+    "rule": "examples-signature"
+  }
+}

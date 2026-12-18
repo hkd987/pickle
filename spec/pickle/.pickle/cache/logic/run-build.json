@@ -1,0 +1,8 @@
+{
+  "body": "const loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  return { report: stoppedReport('', mode, loaded.problems), files: [] };\n}\nreturn await buildProject(ports, project, loaded.problems, mode);",
+  "key": "2fc1af381a2094008e6b47d516781906f631863e48023c7a6fc9d7779283ef5a",
+  "operation": "runBuild",
+  "rules": [
+    "run-build"
+  ]
+}

@@ -39,8 +39,8 @@ writes. The background is in [docs/self-hosting.md](../../../docs/self-hosting.m
 7. **Reproduce it without a model:** `bun tools/self-host.ts --check`. A release build must write
    the same files byte for byte.
 8. **Stage 2:** `bun tools/stage2.ts`. It builds each example as a release with HEAD's pickle and
-   with the working tree's, and prints every difference in the apps they write and in their logs.
-   Each difference must follow from the edit.
+   with the working tree's, and prints every difference in the apps they write, their reports and
+   their logs. Each difference must follow from the edit.
 9. **`bun run check`**, then commit the spec, its `.pickle/cache` and `packages/core/src/self`
    together.
 
@@ -69,5 +69,8 @@ imports something `src/self` does not define yet.
   the hashes of what it reads, and its rules' hashes and trees. It does not hold the prompt's text,
   so rewording a prompt reuses every cached body. To regenerate, change the rule or bump the version
   in `spec/pickle/features/cache-keys.feature`.
+- **Bodies you did not touch are asked again.** A port is a unit that a workflow reads, so a method
+  added to a port changes the key of every workflow that reaches it. Diff each body asked again
+  against `packages/core/src/self` before the swap.
 
 For any other failure, use the `debug-build` skill.

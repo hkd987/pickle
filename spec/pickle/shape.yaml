@@ -57,6 +57,9 @@ ports:
     complete:
       input: { request: ModelRequest }
       output: result<text, text>
+    # How many requests the model has been sent so far, and what they cost.
+    spent:
+      output: Spending
   # Content hashes.
   hash:
     # A text's hash, as lowercase hex.
@@ -105,6 +108,9 @@ ports:
     # A line of progress.
     progress:
       input: { text: text }
+    # Writes a build's report, as JSON, to a file.
+    report:
+      input: { file: text, report: BuildReport }
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -211,6 +217,49 @@ functions:
     output: Loop
     uses: [appInput, generateApp, writeApp, runGates, attribute, withMissing, withCounterexamples, roundEnds, repairRound, blameAfter]
     ports: [fs, code, tests, cache, model, reporter]
+
+  # Building a project (features/building.feature).
+  buildVersion:
+    input: { project: Project }
+    output: text
+    uses: [canonicalJson]
+    ports: [hash]
+  shapeHashes:
+    input: { shape: Shape }
+    output: UnitHash[]
+    uses: [shapeUnits, canonicalJson]
+    ports: [hash]
+  examplesSignature:
+    input: { shape: Shape, callable: Callable, hashes: 'UnitHash[]' }
+    output: text
+    uses: [operationReads, readHashes, canonicalJson]
+  prepareUnits:
+    input: { project: Project, hashes: 'UnitHash[]' }
+    output: Prepared
+    uses: [ruleTreeKey, ruleTreeUnit, callables, callablesNamed, logicUnit, testedFeatures, stepsUnit, examplesSignature, cacheFile, cachedExamples]
+    ports: [hash, cache, model, data]
+  saveUnits:
+    input: { project: Project, hashes: 'UnitHash[]', trees: 'TreeUnit[]', loop: Loop }
+    output: int
+    uses: [saveRuleTree, saveLogic, saveSteps, callablesNamed, examplesSignature, cacheFile]
+    ports: [cache]
+  stoppedReport:
+    input: { service: text, mode: BuildMode, problems: 'Problem[]' }
+    output: BuildReport
+  buildReport:
+    input: { parts: ReportParts }
+    output: BuildReport
+    uses: [ruleReports, failureLines, lineShare]
+  buildProject:
+    input: { project: Project, problems: 'Problem[]', mode: BuildMode }
+    output: Built
+    uses: [libraryFiles, stoppedReport, buildVersion, shapeHashes, prepareUnits, treeProblems, emptyRanges, writeLogic, writeSteps, testingSurface, layoutOf, gateLoop, saveUnits, buildReport]
+    ports: [fs, code, tests, library, hash, cache, model, data, reporter]
+  runBuild:
+    input: { root: text, mode: BuildMode }
+    output: Built
+    uses: [loadProject, stoppedReport, buildProject]
+    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter]
   words:
     input: { name: text }
     output: text[]
@@ -1979,6 +2028,35 @@ types:
     logic: LogicUnit[]
     steps: StepsUnit[]
     sent: text[]
+  # What a build has asked of the model so far: how many requests, and what they cost in whole
+  # millionths of a dollar.
+  Spending:
+    calls: int
+    costMicroUsd: int
+  # A build's units before the gates: each rule's tree, each callable's logic, each tested
+  # feature's steps, and the examples the cache holds for each rule whose tree names a callable.
+  Prepared:
+    trees: TreeUnit[]
+    logic: LogicUnit[]
+    steps: StepsUnit[]
+    examples: RuleExamples[]
+  # What a build's report is made from: the units as prepared, the gate loop's end when the gates
+  # ran, and what the model was asked.
+  ReportParts:
+    project: Project
+    version: text
+    mode: BuildMode
+    units: Prepared
+    loop?: Loop
+    questions: Question[]
+    problems: Problem[]
+    spent: Spending
+    library: LibraryFiles
+  # What a build gives: its report, and the files of the app it wrote, none when it stopped before
+  # the gates.
+  Built:
+    report: BuildReport
+    files: GeneratedFile[]
   # The files every build carries: the runtime library's, and the profile's.
   LibraryFiles:
     runtime: TextFile[]

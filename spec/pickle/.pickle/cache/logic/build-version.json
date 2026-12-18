@@ -1,0 +1,8 @@
+{
+  "body": "const features: T.Json[] = project.features.map((f): T.Json => [f.file, f.source]);\nconst list: T.Json = [project.shapeSource, ...features];\nconst digest = await ports.hash.of(canonicalJson(list));\nreturn '0.0.0+' + digest.slice(0, 12);",
+  "key": "8c8be4f82c710a511e115fae72d485aaf238e0d56fc67f285e25cd3115e44efa",
+  "operation": "buildVersion",
+  "rules": [
+    "build-version"
+  ]
+}

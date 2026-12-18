@@ -1523,6 +1523,34 @@ is 305 lines: `build`, the session and the cache store.
 - **Where the model lives.** `spec/tla/BuildLoop.tla` now names `gateLoop` and `repairRound` in the
   feature, not in `build.ts`.
 
+### 4b, part 2e: the build itself
+
+The build comes from `features/building.feature`. `runBuild` loads a project and either stops with
+`stoppedReport` or hands it to `buildProject`. That workflow gets the library files, takes the
+version and the shape's hashes (`buildVersion`, `shapeHashes`), gets the units (`prepareUnits`),
+runs the gate loop, saves what passed (`saveUnits`) and reports (`buildReport`). The examples
+cache's signature, which used to be written out twice, is now one function, `examplesSignature`.
+
+Two port methods were added: the model port's `spent` gives the calls and their cost, which the
+session still counts, and the reporter port's `report` writes `report.json`. Turning the report into
+JSON is the adapter's job, not a body the model writes.
+
+What stays hand-written in `packages/compiler` is 144 lines of wiring: `build` is
+`runBuild(sessionPorts(openSession(ports, root)), root, mode)`, the session counts model calls, and
+the cache store reads and writes JSON files.
+
+- **A port method changes every workflow that reaches the port.** Adding `spent` and `report`
+  changed the hashes of five workflows that use the model or reporter port, so the dev build asked
+  for their bodies again. They came back byte for byte as before, but read the diff every time: a
+  body asked again can change.
+- **The type gate caught what the scenarios could not.** `buildReport` and `buildProject` first set
+  optional fields to `undefined`, which `exactOptionalPropertyTypes` refuses. The loop held
+  `buildProject` back until `buildReport` passed, then repaired it the same way.
+- **Stage 2 now compares reports.** `report.json` is now written by a port, so `tools/stage2.ts`
+  compares it as well as the apps and the logs. All four examples are identical in all three.
+- **A made-up problem code is caught.** One scenario used a warning code pickle never reports, and
+  the vinegar check failed because no reference explains it. The scenario now uses `no-scenario`.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.
