@@ -160,6 +160,10 @@ A rule has at most one `@pattern:` tag. `@prove` marks a rule for Leadline's pro
 - **Word a check differently from the action it checks.** A step definition is found by its words
   alone, not its keyword, so `When it is assigned to "Bo"` and `Then it is assigned to "Bo"` are
   one step that must both act and check. Write `Then its assignee is "Bo"`.
+- **A role is checked by a caller who lacks it.** The shape's `allow` says who may do what. To
+  check it, write a scenario whose caller holds fewer roles, such as `When a member who is not a
+  lead moves it to the project "Website"`, and expect the refusal and that nothing changed. Other
+  scenarios' callers hold every role.
 - Use a `Scenario Outline:` with an `Examples:` table for a set of cases. The model sees every row.
 - **White space in a value.** The model is shown each step's text with every run of white space
   folded into one space. When a value's spacing matters, such as two spaces or a line break, put the

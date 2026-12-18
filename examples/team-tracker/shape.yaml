@@ -9,6 +9,10 @@
 # refused with 422, in the same transaction as the write. The list of an entity's records filters
 # by its links, so GET /tasks?project=3 is one project's tasks, a page at a time.
 #
+# Callers sign in, and some hold roles. Anyone signed in reads and lists every record, makes
+# members, tasks and comments, and edits a comment; allow names what needs a role. A caller who holds
+# none of the roles it lists gets 403 before the service reads the request.
+#
 # This file is what ties the feature files together. Each feature is about one operation below:
 #   features/assigning.feature  assign  (a task to a member: takes a link and changes one)
 #   features/moving.feature     move    (a task to another project: takes a link and changes one)
@@ -59,3 +63,11 @@ operations:
     input:
       message: text
     changes: [message]
+
+roles: [lead, member]
+
+allow:
+  Project: [lead]             # starting a project
+  Project.status: [lead]      # archiving or reopening one
+  move: [lead]                # moving a task to another project
+  Task.status: [lead, member] # moving a task along: todo, doing, done

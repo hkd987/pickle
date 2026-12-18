@@ -1,8 +1,8 @@
 {
-  "key": "34b3f4db3472c58c214bfb0b3ce5b890736b582b624d7c317d75de187868cd04",
+  "key": "b338f23f9e01d98bb0c56ffbb0bf19987eea315639d3eec3d0c731ae4d911ee8",
   "restated": "For any call to read route code, the rule's scenarios must pass.",
   "rule": "read-route-code",
-  "text": "An entity's read route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"/:id',\"; \" policy: \", the policy for its access, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const id = readId(request.params, problems);\"; \" if (id === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const tx = ports.store;\"; the lines that load its row, each after four spaces; \" return reply(200, \", its parameter name, \");\"; \" },\"; and \"}\"",
+  "text": "An entity's read route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"/:id',\"; \" policy: \", the policy for its access needing no roles, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const id = readId(request.params, problems);\"; \" if (id === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const tx = ports.store;\"; the lines that load its row, each after four spaces; \" return reply(200, \", its parameter name, \");\"; \" },\"; and \"}\"",
   "tree": {
     "assumes": [],
     "operation": "readRouteCode",

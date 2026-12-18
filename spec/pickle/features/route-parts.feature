@@ -2,7 +2,8 @@ Feature: Route parts
   A service answers HTTP requests with routes, which the template writes from the shape file. A
   route decodes the request, loads the record it is about, calls the operation's logic between the
   checks of its assumptions and invariants, and replies. These rules say how the parts that several
-  routes share are written. A line break is a line feed.
+  routes share are written. A line break is a line feed. In a step, roles are written as their
+  names separated by a comma and a space, and no roles as nothing.
 
   Shapes are written as JSON. Unless a scenario says otherwise, the shape has the machines
   CartStatus and light; the entities Cart, which has a CartStatus, Box, which is public, and
@@ -34,16 +35,19 @@ Feature: Route parts
       """
 
   @id:route-policy
-  Rule: A route's policy is "{ access: 'public', reason: 'declared public in the shape file' }" for public access, and "{ access: 'authenticated' }" otherwise
+  Rule: A route's policy is "{ access: 'public', reason: 'declared public in the shape file' }" for public access, whatever roles it is given; for authenticated access, it is "{ access: 'authenticated' }" when it needs no roles, and otherwise "{ access: 'authenticated', roles: [", the roles it needs, each quoted, separated by ", ", and "] }"
 
     Scenario Outline: the policy for an access
-      When the policy for <access> access is written
+      When the policy for <access> access needing the roles "<roles>" is written
       Then the policy is "<policy>"
 
       Examples:
-        | access        | policy                                                            |
-        | public        | { access: 'public', reason: 'declared public in the shape file' } |
-        | authenticated | { access: 'authenticated' }                                       |
+        | access        | roles          | policy                                                            |
+        | public        |                | { access: 'public', reason: 'declared public in the shape file' } |
+        | public        | lead           | { access: 'public', reason: 'declared public in the shape file' } |
+        | authenticated |                | { access: 'authenticated' }                                       |
+        | authenticated | lead           | { access: 'authenticated', roles: ['lead'] }                      |
+        | authenticated | lead, member   | { access: 'authenticated', roles: ['lead', 'member'] }            |
 
   @id:checked-call-lines
   Rule: An operation's checked call is these lines: "const input: ", its input type, " = { ", its input's entries separated by ", ", " };"; "const unmet = unmet", its name in Pascal case, "Assumptions(input);"; "if (unmet.length > 0) {"; two spaces and the early reply of "preconditionFailed(unmet)"; "}"; "const output = ", its name, "(input);"; "const broken = broken", its name in Pascal case, "Invariants(input, output);"; "if (broken.length > 0) {"; "  ports.logger.error('invariant-broken', { operation: ", its name quoted, ", broken });"; two spaces and the early reply of "internalError()"; and "}"; its input's entries are, when the shape has an entity with the name it is on, one entry for that entity: the entity's parameter name, ": ", the parameter name, "Fields(", the parameter name and ")"; then, for each input field, its name, ": request." and its name; the early reply of a call is "return Promise.resolve(", the call and ");" when the replies are promised, and "return ", the call and ";" when they are not

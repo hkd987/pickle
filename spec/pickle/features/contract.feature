@@ -75,7 +75,7 @@ Feature: A service's public surface
       Then the words are "list of one of "
 
   @id:entity-routes
-  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record, then "; " and the link reply when any of its fields is a link; to list them, GET to the same path, with the summary "List ", the name, " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before", then, for each of its fields that is a link, "; ", the field's name, ", the id of a ", the entity it links to, ", for only those that link to it", and then ".", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
+  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record, then "; " and the link reply when any of its fields is a link; to list them, GET to the same path, with the summary "List ", the name, " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before", then, for each of its fields that is a link, "; ", the field's name, ", the id of a ", the entity it links to, ", for only those that link to it", and then ".", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'; the route to create one has roles, the entity's create roles, when it has any, and the others have none
 
     Scenario: the routes of an entity
       When the routes of the entity "Cart" are listed
@@ -136,7 +136,21 @@ Feature: A service's public surface
         """
 
   @id:transition-routes
-  Rule: An entity's transition routes are one for each of its machine fields, in order, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'
+  Rule: An entity's transition routes are one for each of its machine fields, in order, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one
+
+    Scenario: the routes of an entity only some roles may create
+      When the routes of this entity are listed:
+        """
+        {"name": "Project", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated", "createRoles": ["lead", "owner"], "moveRoles": [{"field": "name", "roles": ["member"]}]}
+        """
+      Then the routes are:
+        """
+        [
+         {"method":"POST","path":"/projects","access":"authenticated","summary":"Create a Project.","body":[{"name":"name","type":"text"}],"reply":"201 with the Project {\"id\": int, \"name\": text}","roles":["lead","owner"]},
+         {"method":"GET","path":"/projects","access":"authenticated","summary":"List Project records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":[],"reply":"200 with {\"items\": [Project, ...], \"next\": int or null}"},
+         {"method":"GET","path":"/projects/:id","access":"authenticated","summary":"Read one Project.","body":[],"reply":"200 with the Project {\"id\": int, \"name\": text}; 404 when there is none"}
+        ]
+        """
 
     Scenario: an entity's transition route
       When the transition routes of the entity "Cart" are listed
@@ -144,6 +158,21 @@ Feature: A service's public surface
         """
         [
          {"method":"POST","path":"/carts/:id/status","access":"authenticated","summary":"Move status to another state. Allowed: open -> paid, open -> void. New records start as open.","body":[{"name":"to","type":"one of open | paid | void"}],"reply":"200 with the updated Cart; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"}
+        ]
+        """
+
+    Scenario: transition routes only some roles may use
+      Given the shape also has this entity:
+        """
+        {"name": "Order", "fields": [{"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "chime", "type": {"kind": "machine", "machine": "Bell"}}, {"name": "glow", "type": {"kind": "machine", "machine": "Light"}}], "access": "authenticated", "createRoles": ["admin"], "moveRoles": [{"field": "glow", "roles": ["member"]}, {"field": "status", "roles": ["lead", "member"]}, {"field": "glow", "roles": ["admin"]}]}
+        """
+      When the transition routes of the entity "Order" are listed
+      Then the routes are:
+        """
+        [
+         {"method":"POST","path":"/orders/:id/status","access":"authenticated","summary":"Move status to another state. Allowed: open -> paid, open -> void. New records start as open.","body":[{"name":"to","type":"one of open | paid | void"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed","roles":["lead","member"]},
+         {"method":"POST","path":"/orders/:id/chime","access":"authenticated","summary":"Move chime to another state. Allowed: . New records start as quiet.","body":[{"name":"to","type":"one of quiet"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
+         {"method":"POST","path":"/orders/:id/glow","access":"authenticated","summary":"Move glow to another state. Allowed: off -> on, on -> off. New records start as off.","body":[{"name":"to","type":"one of off | on"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed","roles":["member"]}
         ]
         """
 
@@ -168,7 +197,7 @@ Feature: A service's public surface
         | Box      |
 
   @id:operation-route
-  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
+  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: an operation on an entity
       When the route of the operation "applyCoupon" is found
@@ -199,6 +228,24 @@ Feature: A service's public surface
       Then the route is:
         """
         {"method":"POST","path":"/carts/:id/move","access":"authenticated","summary":"Operation move on one Cart.","body":[{"name":"to","type":"id of a Box"}],"reply":"200 with {\"cart\": the updated Cart}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
+        """
+
+    Scenario: operations only some roles may call
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "annotate", "on": "Cart", "input": [], "changes": ["note"], "output": [], "access": "authenticated", "roles": ["lead"]}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/carts/:id/annotate","access":"authenticated","summary":"Operation annotate on one Cart; it changes note.","body":[],"reply":"200 with {\"cart\": the updated Cart}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold","roles":["lead"]}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "audit", "input": [], "changes": [], "output": [], "access": "authenticated", "roles": ["lead", "member"]}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/operations/audit","access":"authenticated","summary":"Operation audit.","body":[],"reply":"200 with {}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold","roles":["lead","member"]}
         """
 
     Scenario: an operation names its entity's record by the entity's parameter name
@@ -259,7 +306,7 @@ Feature: A service's public surface
       Then there are no routes
 
   @id:contract-data
-  Rule: A service's contract as data is an object with "service", the service's name, "money", "whole cents", and "routes", the shape's routes in order, each an object with its "method", "path", "access", "summary", "body" and "reply", where a GET route's body is null and any other route's body is a list of objects, each with a field's "name" and "type"
+  Rule: A service's contract as data is an object with "service", the service's name, "money", "whole cents", and "routes", the shape's routes in order, each an object with its "method", "path", "access", "summary", "body" and "reply", and then its "roles" when it has roles, where a GET route's body is null and any other route's body is a list of objects, each with a field's "name" and "type"
 
     Scenario: a service's contract as data
       Given this shape:
@@ -267,7 +314,7 @@ Feature: A service's public surface
         {"machines": [{"name": "CartStatus", "states": ["open", "paid"], "initial": "open", "transitions": [{"from": "open", "to": "paid"}], "requires": []}],
          "entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}], "access": "public"}],
          "operations": [
-          {"kind": "operation", "name": "splitBill", "input": [{"name": "ways", "type": {"kind": "scalar", "scalar": "int"}}], "changes": [], "output": [{"name": "share", "type": {"kind": "scalar", "scalar": "money"}}], "access": "authenticated"},
+          {"kind": "operation", "name": "splitBill", "input": [{"name": "ways", "type": {"kind": "scalar", "scalar": "int"}}], "changes": [], "output": [{"name": "share", "type": {"kind": "scalar", "scalar": "money"}}], "access": "authenticated", "roles": ["lead"]},
           {"kind": "operation", "name": "ping", "input": [], "changes": [], "output": [], "access": "public"}
          ],
          "functions": [], "types": []}
@@ -280,13 +327,13 @@ Feature: A service's public surface
          {"method":"GET","path":"/carts","access":"public","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":null,"reply":"200 with {\"items\": [Cart, ...], \"next\": int or null}"},
          {"method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","body":null,"reply":"200 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid}; 404 when there is none"},
          {"method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","body":[{"name":"to","type":"one of open | paid"}],"reply":"200 with the updated Cart; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
-         {"method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","body":[{"name":"ways","type":"int"}],"reply":"200 with {\"share\": money}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"},
+         {"method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","body":[{"name":"ways","type":"int"}],"reply":"200 with {\"share\": money}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold","roles":["lead"]},
          {"method":"POST","path":"/operations/ping","access":"public","summary":"Operation ping.","body":[],"reply":"200 with {}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
         ]}
         """
 
   @id:contract-words
-  Rule: A service's contract in words is "# ", the service's name and ": public surface", an empty line, the five lines of the preamble shown below, an empty line, "## Routes", an empty line, and then a line for each of the shape's routes, in order, each line followed by a line break; a route's line is "- ", a backtick, its method, a space, its path and a backtick, then " (public)" when its access is public, ": " and its summary, then, when it is not a GET route, " Body: {", each field of its body as a quote, its name, a quote, ": " and its type, separated by ", ", and "}.", and then " Reply: ", its reply and "."
+  Rule: A service's contract in words is "# ", the service's name and ": public surface", an empty line, the five lines of the preamble shown below, an empty line, "## Routes", an empty line, and then a line for each of the shape's routes, in order, each line followed by a line break; a route's line is "- ", a backtick, its method, a space, its path and a backtick, then " (public)" when its access is public, ": " and its summary, then, when it has roles, " Roles: ", its roles separated by ", ", and '; 403 {"error": "forbidden"} for a caller who holds none of them.', then, when it is not a GET route, " Body: {", each field of its body as a quote, its name, a quote, ": " and its type, separated by ", ", and "}.", and then " Reply: ", its reply and "."
 
     Scenario: a service's contract in words
       When the contract of the service "shop" is written in words
@@ -322,6 +369,34 @@ Feature: A service's public surface
         - `POST /http-servers/:id/reset` (public): Operation reset on one HTTPServer. Body: {}. Reply: 200 with {"httpServer": the updated HTTPServer, "ok": bool, "mode": one of off | on}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         - `POST /operations/split-bill` (public): Operation splitBill. Body: {"total": money, "ways": int}. Reply: 200 with {"share": money, "remainder": money}; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         - `POST /operations/ping`: Operation ping. Body: {}. Reply: 200 with {}; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
+        """
+
+    Scenario: a service whose routes need roles
+      Given this shape:
+        """
+        {"machines": [{"name": "TaskStatus", "states": ["todo", "done"], "initial": "todo", "transitions": [{"from": "todo", "to": "done"}], "requires": []}],
+         "entities": [{"name": "Task", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "status", "type": {"kind": "machine", "machine": "TaskStatus"}}], "access": "authenticated", "createRoles": ["lead"], "moveRoles": [{"field": "status", "roles": ["lead", "member"]}]}],
+         "operations": [{"kind": "operation", "name": "rename", "on": "Task", "input": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["title"], "output": [], "access": "authenticated", "roles": ["member"]}],
+         "functions": [], "types": []}
+        """
+      When the contract of the service "tracker" is written in words
+      Then the text is these lines, each followed by a line break:
+        """
+        # tracker: public surface
+
+        Every request and reply body is a JSON object. Money is always a whole number of cents: 10 dollars is 1000.
+        Every route needs a signed-in caller unless it is marked public.
+        Errors: 400 {"error": "invalid-request", "problems": [...]}, 401 {"error": "unauthenticated"}, 404 {"error": "not-found"},
+        409 {"error": "transition-not-allowed", "field", "from", "to"}, 422 {"error": "precondition-failed", "unmet": [...]}.
+        Record ids are positive whole numbers assigned by the service; read them from the reply that created the record.
+
+        ## Routes
+
+        - `POST /tasks`: Create a Task. Roles: lead; 403 {"error": "forbidden"} for a caller who holds none of them. Body: {"title": text}. Reply: 201 with the Task {"id": int, "title": text, "status": one of todo | done}.
+        - `GET /tasks`: List Task records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Task, ...], "next": int or null}.
+        - `GET /tasks/:id`: Read one Task. Reply: 200 with the Task {"id": int, "title": text, "status": one of todo | done}; 404 when there is none.
+        - `POST /tasks/:id/status`: Move status to another state. Allowed: todo -> done. New records start as todo. Roles: lead, member; 403 {"error": "forbidden"} for a caller who holds none of them. Body: {"to": one of todo | done}. Reply: 200 with the updated Task; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
+        - `POST /tasks/:id/rename`: Operation rename on one Task; it changes title. Roles: member; 403 {"error": "forbidden"} for a caller who holds none of them. Body: {"title": text}. Reply: 200 with {"task": the updated Task}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         """
 
     Scenario: a service with no routes

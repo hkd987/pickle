@@ -1,0 +1,11 @@
+{
+  "key": "c8924fca623172836e716c8ddfbd9211caac332ec5c3c7c54cb7559d00fdf91e",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "roles-given",
+  "text": "The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them; an entity or operation that needs no role leaves those out",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "roles-given"
+  }
+}

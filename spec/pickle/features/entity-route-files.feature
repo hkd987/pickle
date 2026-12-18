@@ -34,7 +34,7 @@ Feature: Entity route files
       """
 
   @id:create-route-code
-  Rule: An entity's create route is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const fields = decode", its name in Pascal case, "Create(request.body, problems);"; "    if (fields === undefined) {"; "      return invalid(problems);"; "    }"; then, when none of its fields is a link, "    const id = await ports.store.insert(TABLE, ", its parameter name, "Row(fields));" and "    return reply(201, { ...fields, id });"; and otherwise "    return ports.store.transaction(async (tx) => {"; each after six spaces, the link checks named "missing" on its fields from "fields"; "      const id = await tx.insert(TABLE, ", its parameter name, "Row(fields));"; "      return reply(201, { ...fields, id });"; and "    });"; then "  },"; and "}"
+  Rule: An entity's create route is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing its create roles, or no roles when it has none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const fields = decode", its name in Pascal case, "Create(request.body, problems);"; "    if (fields === undefined) {"; "      return invalid(problems);"; "    }"; then, when none of its fields is a link, "    const id = await ports.store.insert(TABLE, ", its parameter name, "Row(fields));" and "    return reply(201, { ...fields, id });"; and otherwise "    return ports.store.transaction(async (tx) => {"; each after six spaces, the link checks named "missing" on its fields from "fields"; "      const id = await tx.insert(TABLE, ", its parameter name, "Row(fields));"; "      return reply(201, { ...fields, id });"; and "    });"; then "  },"; and "}"
 
     Scenario: the route that creates a cart
       When the create route of the entity "Cart" is written
@@ -108,6 +108,30 @@ Feature: Entity route files
         }
         """
 
+    Scenario: the route that creates a record only some roles may create
+      Given the shape also has these entities:
+        """
+        [{"name":"Project","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated","createRoles":["lead","owner"]}]
+        """
+      When the create route of the entity "Project" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/projects',
+          policy: { access: 'authenticated', roles: ['lead', 'owner'] },
+          handle: async (request) => {
+            const problems: string[] = [];
+            const fields = decodeProjectCreate(request.body, problems);
+            if (fields === undefined) {
+              return invalid(problems);
+            }
+            const id = await ports.store.insert(TABLE, projectRow(fields));
+            return reply(201, { ...fields, id });
+          },
+        }
+        """
+
   @id:link-check-lines
   Rule: The link checks named N on some fields from a source S are no lines when none of the fields is a link, and otherwise these four lines: "const ", N, " = await missingLink(tx, [", then, for each field that is a link, in order, "{ field: '", its name, "', entity: '", the entity it links to, "', table: '", that entity's table name, "', id: ", S, ".", its name, " }", separated by ", ", and then "]);"; "if (", N, " !== undefined) {"; "  return ", N, ";"; and "}"
 
@@ -132,7 +156,7 @@ Feature: Entity route files
         """
 
   @id:list-route-code
-  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const list = readList(request.query, [", the names of its fields that are links, each between single quotes, separated by ", ", "], problems);"; "    if (list === undefined) {"; "      return invalid(problems);"; "    }"; "    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);"; "    const items = rows.slice(0, list.limit).flatMap((row) => {"; "      const record = decode", its name in Pascal case, "Row(row, problems);"; "      return record === undefined ? [] : [record];"; "    });"; "    if (problems.length > 0) {"; "      ports.logger.error('stored-record-invalid', { table: TABLE, problems });"; "      return internalError();"; "    }"; "    return reply(200, { items, next: nextAfter(rows, list.limit) });"; "  },"; and "}"
+  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing no roles, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const list = readList(request.query, [", the names of its fields that are links, each between single quotes, separated by ", ", "], problems);"; "    if (list === undefined) {"; "      return invalid(problems);"; "    }"; "    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);"; "    const items = rows.slice(0, list.limit).flatMap((row) => {"; "      const record = decode", its name in Pascal case, "Row(row, problems);"; "      return record === undefined ? [] : [record];"; "    });"; "    if (problems.length > 0) {"; "      ports.logger.error('stored-record-invalid', { table: TABLE, problems });"; "      return internalError();"; "    }"; "    return reply(200, { items, next: nextAfter(rows, list.limit) });"; "  },"; and "}"
 
     Scenario: the route that lists carts
       When the list route of the entity "Cart" is written
@@ -225,7 +249,7 @@ Feature: Entity route files
         """
 
   @id:read-route-code
-  Rule: An entity's read route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "/:id',"; "  policy: ", the policy for its access, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    if (id === undefined) {"; "      return invalid(problems);"; "    }"; "    const tx = ports.store;"; the lines that load its row, each after four spaces; "    return reply(200, ", its parameter name, ");"; "  },"; and "}"
+  Rule: An entity's read route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "/:id',"; "  policy: ", the policy for its access needing no roles, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    if (id === undefined) {"; "      return invalid(problems);"; "    }"; "    const tx = ports.store;"; the lines that load its row, each after four spaces; "    return reply(200, ", its parameter name, ");"; "  },"; and "}"
 
     Scenario: the route that reads a box
       When the read route of the entity "Box" is written
@@ -257,7 +281,7 @@ Feature: Entity route files
         """
 
   @id:transition-route-code
-  Rule: The route that moves an entity's machine field is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the field's name in kebab case, "',"; "  policy: ", the policy for the entity's access, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    const body = readObject(request.body, problems);"; "    onlyKeys(body, ['to'], problems);"; "    const to = readEnum(body, 'to', ", the machine's values constant, ", problems);"; "    if (id === undefined || to === undefined || problems.length > 0) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; the lines that load the entity's row, each after six spaces; "      if (!canTransition(", the machine's transitions constant, ", ", P, ".", F, ", to)) {"; "        return transitionNotAllowed('", F, "', ", P, ".", F, ", to);"; "      }"; "      const updated: ", the entity's name in Pascal case, " = { ...", P, ", ", F, ": to };"; "      await tx.update(TABLE, id, ", P, "Row(updated));"; "      return reply(200, updated);"; "    });"; "  },"; and "}"; where P is the entity's parameter name and F the field's name
+  Rule: The route that moves an entity's machine field is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the field's name in kebab case, "',"; "  policy: ", the policy for the entity's access needing the roles of the first of the entity's move roles whose field is the field's name, or no roles when there is none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    const body = readObject(request.body, problems);"; "    onlyKeys(body, ['to'], problems);"; "    const to = readEnum(body, 'to', ", the machine's values constant, ", problems);"; "    if (id === undefined || to === undefined || problems.length > 0) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; the lines that load the entity's row, each after six spaces; "      if (!canTransition(", the machine's transitions constant, ", ", P, ".", F, ", to)) {"; "        return transitionNotAllowed('", F, "', ", P, ".", F, ", to);"; "      }"; "      const updated: ", the entity's name in Pascal case, " = { ...", P, ", ", F, ": to };"; "      await tx.update(TABLE, id, ", P, "Row(updated));"; "      return reply(200, updated);"; "    });"; "  },"; and "}"; where P is the entity's parameter name and F the field's name
 
     Scenario: the route that moves a cart's status
       When the route that moves the field "status" of the entity "Cart" with the machine "CartStatus" is written
@@ -296,6 +320,56 @@ Feature: Entity route files
           },
         }
         """
+
+    Scenario: the route that moves a field only some roles may move
+      Given the shape also has these entities:
+        """
+        [{"name":"Order","fields":[{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated","createRoles":["admin"],"moveRoles":[{"field":"glow","roles":["admin"]},{"field":"status","roles":["lead","member"]}]}]
+        """
+      When the route that moves the field "status" of the entity "Order" with the machine "CartStatus" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/orders/:id/status',
+          policy: { access: 'authenticated', roles: ['lead', 'member'] },
+          handle: async (request) => {
+            const problems: string[] = [];
+            const id = readId(request.params, problems);
+            const body = readObject(request.body, problems);
+            onlyKeys(body, ['to'], problems);
+            const to = readEnum(body, 'to', CART_STATUS_VALUES, problems);
+            if (id === undefined || to === undefined || problems.length > 0) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const row = await tx.get(TABLE, id);
+              if (row === undefined) {
+                return notFound(`No order has id ${id}.`);
+              }
+              const order = decodeOrderRow(row, problems);
+              if (order === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                return internalError();
+              }
+              if (!canTransition(CART_STATUS_TRANSITIONS, order.status, to)) {
+                return transitionNotAllowed('status', order.status, to);
+              }
+              const updated: Order = { ...order, status: to };
+              await tx.update(TABLE, id, orderRow(updated));
+              return reply(200, updated);
+            });
+          },
+        }
+        """
+
+    Scenario: the route that moves a field no role is needed for, on an entity that needs roles for others
+      Given the shape also has these entities:
+        """
+        [{"name":"Order","fields":[{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated","createRoles":["admin"],"moveRoles":[{"field":"status","roles":["lead"]}]}]
+        """
+      When the route that moves the field "glow" of the entity "Order" with the machine "light" is written
+      Then one of the code's lines, with its spaces trimmed, is "policy: { access: 'authenticated' },"
 
     Scenario: the route that moves a field whose machine has a name in lower case
       When the route that moves the field "glow" of the entity "LineItem" with the machine "light" is written
@@ -336,7 +410,7 @@ Feature: Entity route files
         """
 
   @id:entity-operation-route-code
-  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
+  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access needing its roles, or no roles when it has none, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
 
     Scenario: an operation that changes no machine field has no transition checks
       When the route of the operation "applyCoupon" on the entity "Cart" is written
@@ -439,6 +513,54 @@ Feature: Entity route files
               const updated: Task = { ...task, assignee: output.assignee };
               await tx.update(TABLE, id, taskRow(updated));
               return reply(200, { task: updated });
+            });
+          },
+        }
+        """
+
+    Scenario: an operation only some roles may call
+      Given the shape also has this operation:
+        """
+        {"kind":"operation","name":"annotate","on":"Cart","input":[{"name":"text","type":{"kind":"scalar","scalar":"text"}}],"changes":["note"],"output":[],"access":"authenticated","roles":["lead"]}
+        """
+      When the route of the operation "annotate" on the entity "Cart" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/carts/:id/annotate',
+          policy: { access: 'authenticated', roles: ['lead'] },
+          handle: async (raw) => {
+            const problems: string[] = [];
+            const id = readId(raw.params, problems);
+            const request = decodeAnnotateRequest(raw.body, problems);
+            if (id === undefined || request === undefined) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const row = await tx.get(TABLE, id);
+              if (row === undefined) {
+                return notFound(`No cart has id ${id}.`);
+              }
+              const cart = decodeCartRow(row, problems);
+              if (cart === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                return internalError();
+              }
+              const input: AnnotateInput = { cart: cartFields(cart), text: request.text };
+              const unmet = unmetAnnotateAssumptions(input);
+              if (unmet.length > 0) {
+                return preconditionFailed(unmet);
+              }
+              const output = annotate(input);
+              const broken = brokenAnnotateInvariants(input, output);
+              if (broken.length > 0) {
+                ports.logger.error('invariant-broken', { operation: 'annotate', broken });
+                return internalError();
+              }
+              const updated: Cart = { ...cart, note: output.note };
+              await tx.update(TABLE, id, cartRow(updated));
+              return reply(200, { cart: updated });
             });
           },
         }

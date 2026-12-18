@@ -1,0 +1,11 @@
+{
+  "key": "03f3c181ec9f4c979887c63b2c566ba7333705e17be4e64aee8e9910e354c5b9",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "roles-list",
+  "text": "roles lists, as text, the roles a signed-in caller may hold, and roles left out or null lists none; roles that is not a list of text is a bad-roles problem with the message '\"roles\" must list role names, such as [lead, member].', and lists none; a role that is not a state name is a bad-role problem with the message '\"roles\" names \"', the role, '\"; a role is lowercase letters, digits and underscores, starting with a letter.', and is not listed; a role listed again is a duplicate-role problem with the message '\"roles\" lists \"', the role, '\" twice.', and is listed once; the roles are listed in the order roles first names them",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "roles-list"
+  }
+}

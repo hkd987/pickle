@@ -1,7 +1,7 @@
 {
   "basis": "6323f9a3aecd84e9d6aa5d8154491807711ff6d61c74a02b0c4ebb052e6084fe",
   "body": "const entries: string[] = [];\nfor (const tag of tags) {\n  entries.push(\"kind: { kind: 'enum', values: [\" + quote(tag) + \"] }\");\n}\nfor (const field of fields) {\n  entries.push(field.name + \": \" + valueSpec(field.type, shape, {}));\n}\nconst optionalNames: string[] = [];\nfor (const field of fields) {\n  if (field.optional) {\n    optionalNames.push(quote(field.name));\n  }\n}\nlet result = \"{ kind: 'object', fields: {\";\nif (entries.length > 0) {\n  result += \" \" + entries.join(\", \") + \" \";\n}\nresult += \"}\";\nif (optionalNames.length > 0) {\n  result += \", optional: [\" + optionalNames.join(\", \") + \"]\";\n}\nresult += \" }\";\nreturn result;",
-  "key": "95086a5ba0fcaab86b9a18819a4cf583e5abb177edd2c6910391ab0d64fa7031",
+  "key": "f112273605ffd4040838b36786a9f505a0e432993fc9b8c3e0b83fa20b039050",
   "operation": "recordSpec",
   "rules": [
     "record-spec"

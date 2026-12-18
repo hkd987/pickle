@@ -1,7 +1,7 @@
 {
   "basis": "96710cfeee673309719ad44589c9d7200b3c9496837b54a92ef325684a2365de",
   "body": "const op = task.operation;\nif (op.kind === 'operation') {\n  const names = outputFields(task.shape, op).map((f) => f.name);\n  return ['- Return an object literal with exactly these fields: ' + names.join(', ') + '.'];\n}\nconst ns = usesTypesModule(op) ? 'T.' : '';\nconst lines: string[] = ['- Return a value of type ' + tsType(op.output, ns) + '.'];\nconst needed = typeImports(signatureTypes(task.shape, op));\nif (needed.includes('Json')) {\n  lines.push(\n    \"- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof.\"\n  );\n}\nif (needed.includes('Result')) {\n  lines.push('- Build results with T.ok(value) and T.err(error).');\n}\nconst view = functionView(task.shape, op);\nif (view.types.some((t) => t.kind === 'union')) {\n  lines.push(\"- Tell a union's variants apart with a switch on its kind field, and handle every variant.\");\n}\nreturn lines;",
-  "key": "bbbdc763a62c38b7bd27c3876623db48949562f5146be5b08f2cbaa5f2a0b904",
+  "key": "5e56fd29a7ed3e44b8898011a34a6dc4d7464bb030ce53734fa4fcdd6070026b",
   "operation": "logicResultLines",
   "rules": [
     "logic-result-lines"

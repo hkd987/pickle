@@ -1,0 +1,11 @@
+{
+  "key": "35868b18ead429a19b0393702adac650c09cb723bf4cad0e1f1b5ab090e1b8b8",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "shape-roles",
+  "text": "The shape file's roles and allow are read, each read as null when left out, with the entities as owned marks them and the operations, each with the access public gives it; in the shape, the entities and the operations are those reading roles gives back",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "shape-roles"
+  }
+}

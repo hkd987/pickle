@@ -1,7 +1,7 @@
 {
   "basis": "dc92050fb351b498eb084fc91a0ac46374868dc27d5a5593a14d7e798d6c23c3",
   "body": "const from = signatureTypes(shape, fn);\nreturn reachableTypes(shape.types, from);",
-  "key": "ebbcaa7dbd905d5d7e0e44cc0f2aca39e195e7cbde4617d2304ff22ceba1253d",
+  "key": "7fd88cc4c4791dfc76454bddf08f6ff6eaa39d2017250229911c53e56d251015",
   "operation": "functionTypes",
   "rules": [
     "function-types"

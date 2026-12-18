@@ -1,0 +1,11 @@
+{
+  "key": "ec9e6f75b7253d16849073abf3c8183f4e6d9a2e29cd27c674f0430bbd507c9b",
+  "restated": "For any call to move, the rule's scenarios must pass.",
+  "rule": "only-a-lead-moves",
+  "text": "Moving a task needs the role lead: the service refuses a caller who is not a lead before the move is considered, and the task stays in its project",
+  "tree": {
+    "assumes": [],
+    "operation": "move",
+    "rule": "only-a-lead-moves"
+  }
+}

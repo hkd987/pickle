@@ -1,6 +1,6 @@
 # 12. Links between entities, paged lists, roles, and tables a service adopts
 
-Status: accepted. Built in four steps: paging (built), links (built), roles, adopted tables. Each
+Status: accepted. Built in four steps: paging (built), links (built), roles (built), adopted tables. Each
 step lists what it changed when it lands, under "Built". `examples/team-tracker` uses all four,
 and its acceptance test proves them on Postgres.
 
@@ -92,7 +92,7 @@ allow:
   not list.
 - `Principal` gains `roles`. The token adapter reads them from `PICKLE_API_TOKENS`, as
   `name:lead+member=token`. The identity-provider adapter reads the `roles` claim, or the claim
-  `PICKLE_OIDC_ROLES_CLAIM` names. That claim is a list of names or one text of names separated by
+  `PICKLE_AUTH_ROLES_CLAIM` names. That claim is a list of names or one text of names separated by
   spaces. A role the shape does not list is ignored.
 - Scenarios sign in with roles through the testing world, so a rule such as "only a lead may close
   a project" is checked like any other.
@@ -150,6 +150,30 @@ tables:
   and a list's summary names each filter.
 - **Acceptance.** `examples/team-tracker` (projects, members, tasks and comments) proves the
   links on Postgres ([acceptance](../acceptance.md#what-links-found)).
+
+### Step 3: roles
+
+- **Shape.** `readRoles` reads `roles` and `allow` after the links are checked, and gives each
+  entity `createRoles` and `moveRoles` and each operation `roles`, left out where no role is
+  needed. It refuses `bad-roles`, `bad-role`, `duplicate-role`, `bad-allow`, `unknown-allow`,
+  `unknown-role` and `allow-public`. A role is a state name: lowercase letters, digits and
+  underscores. Reading and listing never need a role, so `allow` has no way to name them.
+- **Runtime.** A route's policy may list roles. The pipeline refuses a caller who holds none of
+  them with 403 `forbidden` before it reads the body, after the 401 for a caller who has not
+  signed in. The token adapter reads `name:lead+member=token`, and the identity-provider adapter
+  reads the claim `PICKLE_AUTH_ROLES_CLAIM` names, as a list or as names separated by white space.
+- **Templates.** `routePolicy` takes the roles a route needs. The create route uses the entity's
+  `createRoles`, a transition route the roles for its field, and an operation's route its `roles`.
+- **Contract.** A route that needs roles carries `roles` in `contract.json`, and its line in
+  `contract.md` says `Roles: lead, member; 403 {"error": "forbidden"} for a caller who holds none of
+  them.` The preamble did not change, so a service with no roles keeps the contract text its cached
+  steps were written against.
+- **Scenarios.** The testing world's `requestWithRoles` calls the service holding only some roles.
+  The harness reads the roles from `contract.json` and issues a token for every set of them.
+- **Acceptance.** `examples/team-tracker` gives leads alone the right to start or archive a project
+  and to move a task to another project, and lets leads and members move a task along. Its
+  acceptance test signs callers in through an identity provider with a `groups` claim and proves
+  each refusal on Postgres ([acceptance](../acceptance.md#what-roles-found)).
 
 ## Consequences
 

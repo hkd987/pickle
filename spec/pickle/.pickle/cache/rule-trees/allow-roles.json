@@ -1,0 +1,11 @@
+{
+  "key": "0aa552dad5c5f0fa0efd4483cff1c2c0f0acd7b9341784846e5d0c5a740cff2c",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "allow-roles",
+  "text": "A role a name's list names that roles does not list is an unknown-role problem with the message '\"allow.', the name, '\" names the role \"', the role, '\", which \"roles\" does not list.', once for each such role, in the order the list first names them; a name with an unknown role needs no role",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "allow-roles"
+  }
+}

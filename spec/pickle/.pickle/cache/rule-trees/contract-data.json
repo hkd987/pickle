@@ -1,8 +1,8 @@
 {
-  "key": "c6ed5567303d75ad86ca0d338a2307eac2b52461f2ccf4c4ce933568d5f070f9",
+  "key": "74da490fd66a4074b50ec7a76ee025c6b7db8d73221c9095905a6575bf21b6ef",
   "restated": "For any call to contract json, the rule's scenarios must pass.",
   "rule": "contract-data",
-  "text": "A service's contract as data is an object with \"service\", the service's name, \"money\", \"whole cents\", and \"routes\", the shape's routes in order, each an object with its \"method\", \"path\", \"access\", \"summary\", \"body\" and \"reply\", where a GET route's body is null and any other route's body is a list of objects, each with a field's \"name\" and \"type\"",
+  "text": "A service's contract as data is an object with \"service\", the service's name, \"money\", \"whole cents\", and \"routes\", the shape's routes in order, each an object with its \"method\", \"path\", \"access\", \"summary\", \"body\" and \"reply\", and then its \"roles\" when it has roles, where a GET route's body is null and any other route's body is a list of objects, each with a field's \"name\" and \"type\"",
   "tree": {
     "assumes": [],
     "operation": "contractJson",

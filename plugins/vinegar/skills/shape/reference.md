@@ -78,6 +78,13 @@ build.
 | `filter-clash`           | a link named `limit` or `after`, which would filter its list by a name paging takes |
 | `link-off-record`        | a link in the input of an operation with no `on`; nothing would check it        |
 | `link-in-job`            | a job that makes records with links, or runs an operation that changes a link   |
+| `bad-roles`              | `roles` that is not a list of names                                             |
+| `bad-role`               | a role that is not lowercase letters, digits and underscores                    |
+| `duplicate-role`         | a role listed twice under `roles`                                               |
+| `bad-allow`              | `allow` that is not a mapping, or a name in it that lists no role               |
+| `unknown-allow`          | `allow` naming no entity, operation or entity's machine field (`Task.status`)   |
+| `unknown-role`           | `allow` giving a role that `roles` does not list                                |
+| `allow-public`           | `allow` naming something that needs no sign-in                                  |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

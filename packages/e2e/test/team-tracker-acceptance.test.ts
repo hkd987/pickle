@@ -1,9 +1,10 @@
 // Acceptance tests for examples/team-tracker on Postgres: projects, members, tasks and comments that
-// link to each other. They are written by hand from what its feature and shape files mean, not from
-// the code pickle generated, and they never use the model-written steps: they start the release
-// build against a database of their own, sign in through an identity provider on this machine, use
-// the service over HTTP as a client would, and read the rows it keeps straight from Postgres. They
-// need PICKLE_TEST_POSTGRES_URL, which `bun tools/with-postgres.ts` sets (and `bun run check` uses).
+// link to each other, and roles that decide who may start a project or move a task. They are
+// written by hand from what its feature and shape files mean, not from the code pickle generated,
+// and they never use the model-written steps: they start the release build against a database of
+// their own, sign callers in with roles through an identity provider on this machine, use the
+// service over HTTP as a client would, and read the rows it keeps straight from Postgres. They need
+// PICKLE_TEST_POSTGRES_URL, which `bun tools/with-postgres.ts` sets (and `bun run check` uses).
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import { join } from 'node:path';
@@ -13,6 +14,8 @@ import type { Call, Reply, Service } from '../src/index.ts';
 import { REPO, client, releaseBuild, scratch, serve } from '../src/index.ts';
 
 const AUDIENCE = 'team-tracker-api';
+/** The claim the service is told to read roles from; identity providers name it differently. */
+const ROLES_CLAIM = 'groups';
 const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
 const database = `team_tracker_acceptance_${crypto.randomUUID().replaceAll('-', '')}`;
 
@@ -23,6 +26,9 @@ let db: SQL;
 let service: Service;
 let idp: IdentityProvider;
 let call: Call;
+/** Tokens for callers who hold some roles, or none. ada, whom `call` signs in as, is a lead and a member. */
+let asMember = '';
+let asNobody = '';
 
 type Fields = Readonly<Record<string, string | number>>;
 /** A record as the service replies with it: its id and its fields. */
@@ -83,10 +89,12 @@ beforeAll(async () => {
   url = parsed.toString();
   db = new SQL({ url, max: 2 });
   idp = await identityProvider(AUDIENCE);
-  call = client(() => service, await idp.tokenFor('ada'));
+  call = client(() => service, await idp.tokenFor('ada', { [ROLES_CLAIM]: ['lead', 'member'] }));
+  asMember = await idp.tokenFor('bo', { [ROLES_CLAIM]: 'member' });
+  asNobody = await idp.tokenFor('cy');
   root = await scratch();
   app = await releaseBuild(join(REPO, 'examples', 'team-tracker'), join(root.dir, 'team-tracker'));
-  service = await serve(app, { PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE });
+  service = await serve(app, { PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_AUTH_ROLES_CLAIM: ROLES_CLAIM });
 }, 180_000);
 
 afterAll(async () => {
@@ -388,5 +396,101 @@ describe('the contract says which fields are links', () => {
     expect(contract).toContain('"project": id of a Project');
     expect(contract).toContain('project, the id of a Project, for only those that link to it');
     expect(contract).toContain('422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record');
+  });
+});
+
+/** The reply a caller gets who holds none of the roles a route needs. */
+function forbidden(reply: Reply, message: string): void {
+  expect(reply).toEqual({ status: 403, body: { error: 'forbidden', message } });
+}
+
+describe('roles decide who may start a project, archive one, or move a task', () => {
+  test('only a lead starts a project; nothing is stored for anyone else', async () => {
+    const before = await count('project');
+    forbidden(await call('POST', '/projects', { name: 'Side project' }, asMember), 'This needs the role lead.');
+    forbidden(await call('POST', '/projects', { name: 'Side project' }, asNobody), 'This needs the role lead.');
+    expect(await count('project')).toBe(before);
+    expect((await call('POST', '/projects', { name: 'Side project' })).status).toBe(201);
+    expect(await count('project')).toBe(before + 1);
+  });
+
+  test('a caller is refused before the request is read, and a caller who has not signed in is not signed in', async () => {
+    forbidden(await call('POST', '/projects', { nope: true }, asMember), 'This needs the role lead.');
+    forbidden(await call('POST', '/projects', 'not json', asNobody), 'This needs the role lead.');
+    expect((await call('POST', '/projects', { name: 'Ghost' }, null)).status).toBe(401);
+  });
+
+  test('anyone signed in reads, lists, and makes members, tasks and comments, with no role at all', async () => {
+    const home = await project('Home');
+    const nobody = client(() => service, asNobody);
+    expect((await nobody('GET', `/projects/${home.id}`)).status).toBe(200);
+    expect((await nobody('GET', '/projects')).status).toBe(200);
+    const made = await nobody('POST', '/members', { name: 'Cy' });
+    expect(made.status).toBe(201);
+    const cy = recordOf(made.body);
+    const chore = await nobody('POST', '/tasks', { project: home.id, title: 'Dishes', assignee: cy.id });
+    expect(chore.status).toBe(201);
+    const note = await nobody('POST', '/comments', { task: recordOf(chore.body).id, author: cy.id, message: 'On it' });
+    expect(note.status).toBe(201);
+    expect((await nobody('POST', `/comments/${recordOf(note.body).id}/edit`, { message: 'Done soon' })).status).toBe(200);
+    expect((await nobody('POST', `/tasks/${recordOf(chore.body).id}/assign`, { member: cy.id })).status).toBe(200);
+  });
+
+  test('a lead or a member moves a task along; a caller with neither is refused, and Postgres keeps its status', async () => {
+    const launch = await project('Launch');
+    const task1 = await task(launch, 'Write copy', await member('Bo'));
+    forbidden(await call('POST', `/tasks/${task1.id}/status`, { to: 'doing' }, asNobody), 'This needs one of the roles lead or member.');
+    expect(await stored('task', task1.id)).toMatchObject({ status: 'todo' });
+    expect((await call('POST', `/tasks/${task1.id}/status`, { to: 'doing' }, asMember)).status).toBe(200);
+    expect(await stored('task', task1.id)).toMatchObject({ status: 'doing' });
+    expect((await call('POST', `/tasks/${task1.id}/status`, { to: 'done' })).status).toBe(200);
+    expect(await stored('task', task1.id)).toMatchObject({ status: 'done' });
+  });
+
+  test('only a lead archives a project or moves a task to another project', async () => {
+    const launch = await project('Launch');
+    const website = await project('Website');
+    const draft = await task(launch, 'Draft', await member('Ann'));
+    forbidden(await call('POST', `/projects/${launch.id}/status`, { to: 'archived' }, asMember), 'This needs the role lead.');
+    forbidden(await call('POST', `/tasks/${draft.id}/move`, { to: website.id }, asMember), 'This needs the role lead.');
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'active' });
+    expect(await stored('task', draft.id)).toMatchObject({ project: launch.id });
+    expect((await call('POST', `/projects/${launch.id}/status`, { to: 'archived' })).status).toBe(200);
+    expect((await call('POST', `/tasks/${draft.id}/move`, { to: website.id })).status).toBe(200);
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'archived' });
+    expect(await stored('task', draft.id)).toMatchObject({ project: website.id });
+  });
+
+  test('roles come from the claim the service is told to read, by their exact names', async () => {
+    const tries = [
+      await idp.tokenFor('ed', { roles: ['lead'] }),
+      await idp.tokenFor('ed', { [ROLES_CLAIM]: ['Lead', 'admin'] }),
+      await idp.tokenFor('ed', { [ROLES_CLAIM]: 'leads' }),
+      await idp.tokenFor('ed', { [ROLES_CLAIM]: { lead: true } }),
+    ];
+    for (const token of tries) {
+      forbidden(await call('POST', '/projects', { name: 'Nope' }, token), 'This needs the role lead.');
+    }
+    const spaced = await idp.tokenFor('ed', { [ROLES_CLAIM]: 'member  lead' });
+    expect((await call('POST', '/projects', { name: 'Ed project' }, spaced)).status).toBe(201);
+  });
+
+  test('the contract names the roles each route needs, and only those routes', async () => {
+    const contract = await Bun.file(join(app, 'contract.md')).text();
+    const needs = contract.split('\n').filter((line) => line.includes(' Roles: ')).map((line) => line.slice(0, line.indexOf('`', 3) + 1));
+    expect(needs).toEqual(['- `POST /projects`', '- `POST /projects/:id/status`', '- `POST /tasks/:id/status`', '- `POST /tasks/:id/move`']);
+    expect(contract).toContain('Roles: lead, member; 403 {"error": "forbidden"} for a caller who holds none of them.');
+    const json: unknown = JSON.parse(await Bun.file(join(app, 'contract.json')).text());
+    expect(json).toMatchObject({ service: 'team-tracker' });
+    const routes = typeof json === 'object' && json !== null && 'routes' in json && Array.isArray(json.routes) ? json.routes : [];
+    const withRoles = routes.flatMap((route: unknown) =>
+      typeof route === 'object' && route !== null && 'roles' in route && 'path' in route ? [[route.path, route.roles]] : [],
+    );
+    expect(withRoles).toEqual([
+      ['/projects', ['lead']],
+      ['/projects/:id/status', ['lead']],
+      ['/tasks/:id/status', ['lead', 'member']],
+      ['/tasks/:id/move', ['lead']],
+    ]);
   });
 });

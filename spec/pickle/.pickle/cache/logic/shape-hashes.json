@@ -1,7 +1,7 @@
 {
   "basis": "abca069a7363911329c25a716320d8170e0b96e469d569660a9783ce26c5340e",
   "body": "const units = shapeUnits(shape);\nconst result: T.UnitHash[] = [];\nfor (const u of units) {\n  const text = canonicalJson(u.unit);\n  const hash = await ports.hash.of(text);\n  result.push({ unit: u.id, hash });\n}\nreturn result;",
-  "key": "4673e451749c289352175caafd003db3e942072808ab99c72b17aacc0143d445",
+  "key": "cc7acb00ff5db7bcb8e770d87b43c7a8c8d51e0b41cc2571039290bbb7101a68",
   "operation": "shapeHashes",
   "rules": [
     "shape-hashes"

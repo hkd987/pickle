@@ -9,4 +9,5 @@ export type ContractRoute = {
   readonly summary: string;
   readonly body: readonly BodyField[];
   readonly reply: string;
+  readonly roles?: readonly string[];
 };

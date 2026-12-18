@@ -11,6 +11,8 @@ the comments on each task. It is the example to read for records that link to ea
   assigned to that member, a page at a time.
 - Handing a task to someone else and moving it to another project are ordinary operations. Each
   takes a link as its input and changes a link.
+- Some callers are leads and some are members. Only a lead starts a project, archives one or moves
+  a task to another project; a lead or a member moves a task along. Anyone signed in does the rest.
 
 ## How the files connect
 
@@ -24,8 +26,9 @@ shape.yaml  ──────────────────────�
   machines    ProjectStatus          │  active ⇄ archived
               TaskStatus             │  todo ⇄ doing ⇄ done
   operations  assign ◄───────────────┼── features/assigning.feature   (input member: Member, changes assignee)
-              move ◄─────────────────┼── features/moving.feature      (input to: Project, changes project)
+              move ◄─────────────────┼── features/moving.feature      (input to: Project, changes project; leads only)
               edit ◄─────────────────┴── features/comments.feature    (a comment's message)
+  roles       lead, member              allow: who may start a project, archive one, move a task
 ```
 
 - **The shape file declares every link.** A field whose type is an entity's name holds the id of
@@ -38,6 +41,28 @@ shape.yaml  ──────────────────────�
 - **A scenario makes the records it links to.** `Given a task to do, assigned to "Ada"` makes a
   project, a member named Ada and the task, and remembers their ids. `Then it is assigned to "Ada"`
   compares the task's assignee with the id it remembered for Ada.
+
+## Roles
+
+```yaml
+roles: [lead, member]
+allow:
+  Project: [lead]             # starting a project
+  Project.status: [lead]      # archiving or reopening one
+  move: [lead]                # moving a task to another project
+  Task.status: [lead, member] # moving a task along
+```
+
+- **The shape file says who may do what.** `allow` names an entity (creating one), an operation
+  (calling it) or an entity's machine field (moving it), and the roles that may. Whatever it leaves
+  out is open to anyone signed in, and reading and listing always are.
+- **The service refuses before it reads the request.** A caller who holds none of the roles gets
+  403 `{"error": "forbidden", "message": "This needs the role lead."}`, and nothing is stored.
+- **The sign-in says which roles a caller holds.** The identity provider's token lists them in the
+  claim `PICKLE_AUTH_ROLES_CLAIM` names (`roles` when it is not set), as a list or as names
+  separated by spaces. With `PICKLE_API_TOKENS`, a token is `ada:lead+member=<token>`.
+- **A scenario can sign in with fewer roles.** `features/moving.feature` has a member who is not a
+  lead try to move a task, and checks the 403 and that the task stays in its project.
 
 ## What the service does with a link
 
@@ -56,9 +81,10 @@ route deletes a record, so a record a link names does not go away through the se
 ## Proof
 
 `packages/e2e/test/team-tracker-acceptance.test.ts` builds the release, runs it on a Postgres
-database of its own, and checks all of the above over HTTP, reading the rows back from Postgres.
+database of its own, signs callers in with roles through an identity provider on the same machine,
+and checks all of the above over HTTP, reading the rows back from Postgres.
 [docs/acceptance.md](../../docs/acceptance.md) says what it found.
 
-Roles (a lead who may do what a member may not) and adopting a `staff` table that already exists
-come next; [docs/adr/0012-links-paging-roles-adopted-tables.md](../../docs/adr/0012-links-paging-roles-adopted-tables.md)
-describes them.
+Adopting a `staff` table that already exists comes next;
+[docs/adr/0012-links-paging-roles-adopted-tables.md](../../docs/adr/0012-links-paging-roles-adopted-tables.md)
+describes it.

@@ -83,6 +83,7 @@ export { readOperation } from './logic/read-operation.ts';
 export { readSchedule } from './logic/read-schedule.ts';
 export { readJob } from './logic/read-job.ts';
 export { readOwned } from './logic/read-owned.ts';
+export { readRoles } from './logic/read-roles.ts';
 export { linkProblems } from './logic/link-problems.ts';
 export { readCommandLine } from './logic/read-command-line.ts';
 export { readShape } from './logic/read-shape.ts';

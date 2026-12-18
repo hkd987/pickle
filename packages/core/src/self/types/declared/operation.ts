@@ -10,4 +10,5 @@ export type Operation = {
   readonly changes: readonly string[];
   readonly output: readonly Field[];
   readonly access: Access;
+  readonly roles?: readonly string[];
 };

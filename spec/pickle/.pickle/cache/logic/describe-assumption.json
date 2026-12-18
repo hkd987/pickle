@@ -1,7 +1,7 @@
 {
   "basis": "aaf89833b9ca25b70ea6a96daaea52f99cf6dc8b775310bebad8bb290cf438c7",
   "body": "const fields = signatureFields(shape, callable);\nlet label = assumption.on;\nlet isMoney = false;\nfor (const f of fields) {\n  if (f.path === assumption.on) {\n    label = f.words;\n    switch (f.type.kind) {\n      case 'scalar':\n        isMoney = f.type.scalar === 'money';\n        break;\n      case 'machine':\n      case 'list':\n      case 'json':\n      case 'named':\n      case 'result':\n        isMoney = false;\n        break;\n    }\n    break;\n  }\n}\nconst write = (n: number): string => {\n  if (!isMoney || !Number.isFinite(n)) {\n    return String(n);\n  }\n  const negative = n < 0;\n  const total = Math.round(Math.abs(n));\n  const whole = Math.floor(total / 100);\n  const cents = total - whole * 100;\n  const centsText = cents < 10 ? '0' + String(cents) : String(cents);\n  return (negative ? '-' : '') + String(whole) + '.' + centsText;\n};\nconst parts: string[] = [];\nif (assumption.min !== undefined) {\n  parts.push('at least ' + write(assumption.min));\n}\nif (assumption.max !== undefined) {\n  parts.push('at most ' + write(assumption.max));\n}\nreturn label + ' is ' + parts.join(' and ');",
-  "key": "4d475d722c8571c4ddee9b26d39c343a0ca0e5883d4ed102b1cc7fba14c74150",
+  "key": "be4bcf452ebfe3d049fd86c9ca8b71a62263a7333620cae82c0f1a223407a6f0",
   "operation": "describeAssumption",
   "rules": [
     "restate-amounts",

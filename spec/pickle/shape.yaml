@@ -478,6 +478,11 @@ functions:
   readOwned:
     input: { value: json, entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
     output: OwnedRead
+  # The roles a service knows, and what needs one (features/roles.feature).
+  readRoles:
+    input: { roles: json, allow: json, entities: 'Entity[]', operations: 'Operation[]' }
+    output: RolesRead
+    uses: [isStateName]
   # The links a service may not have (features/links.feature).
   linkProblems:
     input: { entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
@@ -490,7 +495,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -969,8 +974,9 @@ functions:
   # A service's routes (features/route-parts.feature, entity-route-files.feature and
   # operation-route-files.feature).
   routePolicy:
-    input: { access: Access }
+    input: { access: Access, roles: 'text[]' }
     output: text
+    uses: [quote]
   checkedCallLines:
     input: { shape: Shape, operation: Operation, promised: bool }
     output: text[]
@@ -1511,11 +1517,19 @@ types:
   Access: [authenticated, public]
   # An entity of a service. An owned entity's records each belong to the user who created them
   # (features/ownership.feature): owned is true, and left out for an entity that is not owned.
+  # createRoles are the roles that may create one, and moveRoles the roles that may move each of its
+  # machine fields (features/roles.feature); each is left out when no role is needed.
   Entity:
     name: text
     fields: Field[]
     access: Access
     owned?: bool
+    createRoles?: text[]
+    moveRoles?: FieldRoles[]
+  # The roles that may move a machine field: a signed-in caller who holds one of them.
+  FieldRoles:
+    field: text
+    roles: text[]
   Transition:
     from: text
     to: text
@@ -1534,7 +1548,8 @@ types:
   # writes a body and never chooses inputs or outputs.
   # - on: the entity it acts on, if any; the logic receives the entity's current fields;
   # - changes: the entity fields it may change, which are its output and are saved after the call;
-  # - output: further results returned to the caller and not stored.
+  # - output: further results returned to the caller and not stored;
+  # - roles: the roles that may call it, left out when any signed-in caller may.
   Operation:
     name: text
     on?: text
@@ -1542,6 +1557,7 @@ types:
     changes: text[]
     output: Field[]
     access: Access
+    roles?: text[]
   Param:
     name: text
     type: ValueType
@@ -1673,6 +1689,13 @@ types:
   # The entities the shape file's owned names, with what was wrong.
   OwnedRead:
     owned: text[]
+    problems: Problem[]
+  # The roles the shape file lists, and its entities and operations with the roles allow gives
+  # them, with what was wrong.
+  RolesRead:
+    roles: text[]
+    entities: Entity[]
+    operations: Operation[]
     problems: Problem[]
   ShapeRead:
     shape?: Shape
@@ -1918,7 +1941,8 @@ types:
     name: text
     type: text
   # One route of a service's public surface, as the test generator and the hygiene suites see it.
-  # A GET route's body is empty.
+  # A GET route's body is empty. roles are the roles a caller needs one of, left out when any
+  # signed-in caller may use it.
   ContractRoute:
     method: HttpMethod
     path: text
@@ -1926,6 +1950,7 @@ types:
     summary: text
     body: BodyField[]
     reply: text
+    roles?: text[]
 
   # The generated app's own files. A rule marked for proof: the line of its Rule: keyword, and the
   # operation its evidence is about.

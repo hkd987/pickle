@@ -1,7 +1,7 @@
 {
   "basis": "4048e244fbc1f60b4654afdf41c6c11de033a959c579773e60a11cc75df0c00a",
   "body": "const body = unit.body;\nif (body === undefined || unit.status === 'reused') {\n  return false;\n}\nconst name = unit.callable.name;\nawait ports.cache.write(cacheFile('logic', name), {\n  key: unit.key,\n  basis: unit.basis,\n  operation: name,\n  rules: unit.rules.map((check) => check.rule.id),\n  body: body,\n});\nreturn true;",
-  "key": "8853da5d956e401f3132c8f6d9b1f084a4d2ce39fd72a65ea7cfd43add3aac90",
+  "key": "ffee2ab01084cf61f1fc841d04848cbcf4b8decdd0bae85392b8dfff14c87303",
   "operation": "saveLogic",
   "rules": [
     "save-logic"

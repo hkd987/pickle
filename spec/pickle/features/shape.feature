@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, roles, allow, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -57,6 +57,8 @@ Feature: The shape file
         | {"jobs": {}}                                                                   |
         | {"jobs": null}                                                                 |
         | {"command": {"name": "notes"}}                                                 |
+        | {"roles": [], "allow": {}}                                                     |
+        | {"roles": null, "allow": null}                                                 |
 
   @id:shape-entities
   Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
@@ -181,8 +183,42 @@ Feature: The shape file
         | {"entities": {"Todo": {"title": "text"}}, "operations": {"peek": {"on": "Todo", "output": {"title": "text"}}}, "public": ["peek"], "owned": ["Todo"]} | [{"severity": "error", "code": "owned-public", "message": "Operation peek needs no sign-in but acts on Todo, which is owned; a caller who has not signed in owns no records."}] |
         | {"entities": {"Todo": {"title": "text"}, "Digest": {"open": "int"}}, "operations": {"tally": {"on": "Digest", "changes": ["open"]}}, "jobs": {"summarize": {"each": "Todo", "schedule": "0 * * * *", "into": "Digest", "run": "tally"}}, "owned": ["Todo"]} | [{"severity": "error", "code": "job-ownership", "message": "jobs.summarize reads Todo and stores Digest; both must be owned, or neither."}] |
 
+  @id:shape-roles
+  Rule: The shape file's roles and allow are read, each read as null when left out, with the entities as owned marks them and the operations, each with the access public gives it; in the shape, the entities and the operations are those reading roles gives back
+
+    Scenario: reading a shape file with roles
+      When this shape file is read:
+        """
+        {"machines": {"TaskStatus": {"states": ["todo", "done"], "transitions": ["todo -> done"]}}, "entities": {"Project": {"name": "text"}, "Task": {"title": "text", "status": "TaskStatus"}}, "operations": {"close": {"on": "Task", "changes": ["status"]}, "rename": {"on": "Task", "input": {"title": "text"}, "changes": ["title"]}}, "owned": ["Project"], "roles": ["lead", "member"], "allow": {"Project": ["lead"], "Task.status": ["lead", "member"], "close": ["lead"]}}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Project", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated", "owned": true, "createRoles": ["lead"]}, {"name": "Task", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "status", "type": {"kind": "machine", "machine": "TaskStatus"}}], "access": "authenticated", "moveRoles": [{"field": "status", "roles": ["lead", "member"]}]}], "machines": [{"name": "TaskStatus", "states": ["todo", "done"], "initial": "todo", "transitions": [{"from": "todo", "to": "done"}], "requires": []}], "operations": [{"kind": "operation", "name": "close", "on": "Task", "input": [], "changes": ["status"], "output": [], "access": "authenticated", "roles": ["lead"]}, {"kind": "operation", "name": "rename", "on": "Task", "input": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["title"], "output": [], "access": "authenticated"}], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario Outline: checking roles against the rest of the shape file
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"entities": {"Page": {"title": "text"}}, "public": ["Page"], "roles": ["lead"], "allow": {"Page": ["lead"], "Gone": ["lead"]}} | [{"severity": "error", "code": "allow-public", "message": "\"allow\" names \"Page\", which needs no sign-in; a caller who has not signed in holds no roles."}, {"severity": "error", "code": "unknown-allow", "message": "\"allow\" names \"Gone\", which is neither an entity, an operation nor a machine field such as Task.status."}] |
+        | {"entities": {"Note": {"text": "text"}, "Pin": {"note": "Note"}}, "owned": ["Note"], "roles": ["Lead"]} | [{"severity": "error", "code": "link-to-owned", "message": "Entity Pin links to Note in its field note, but Note is owned and Pin is not: anyone could see which record it names."}, {"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "allow": {"Todo": ["lead"]}} | [{"severity": "error", "code": "unknown-role", "message": "\"allow.Todo\" names the role \"lead\", which \"roles\" does not list."}] |
+
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, and its links', checked on its entities as its owned marks them, its operations and its jobs; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, and its roles'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:

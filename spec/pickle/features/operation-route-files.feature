@@ -6,7 +6,8 @@ Feature: Operation route files
   Shapes are written as JSON. Unless a scenario says otherwise, the shape has the machines
   CartStatus and light; the entities Cart, which has a CartStatus, Box, which is public, and
   LineItem, which has a light; the operations applyCoupon and pay on Cart, recount on LineItem,
-  splitBill and ping on no entity, and touch, on an entity the shape does not have.
+  splitBill and ping on no entity, and touch, on an entity the shape does not have; only a
+  caller with the role lead or member may call ping.
 
   Background:
     Given this shape:
@@ -25,7 +26,7 @@ Feature: Operation route files
         {"kind":"operation","name":"pay","on":"Cart","input":[],"changes":["status","note"],"output":[{"name":"receipt","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
         {"kind":"operation","name":"recount","on":"LineItem","input":[{"name":"by","type":{"kind":"scalar","scalar":"int"}}],"changes":["qty","glow"],"output":[],"access":"public"},
         {"kind":"operation","name":"splitBill","input":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"ways","type":{"kind":"scalar","scalar":"int"}}],"changes":[],"output":[{"name":"share","type":{"kind":"scalar","scalar":"money"}}],"access":"public"},
-        {"kind":"operation","name":"ping","input":[],"changes":[],"output":[{"name":"ok","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated"},
+        {"kind":"operation","name":"ping","input":[],"changes":[],"output":[{"name":"ok","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated","roles":["lead","member"]},
         {"kind":"operation","name":"touch","on":"Ghost","input":[],"changes":["seen"],"output":[],"access":"public"}
        ],
        "functions": [],
@@ -92,7 +93,7 @@ Feature: Operation route files
         """
 
   @id:operations-file
-  Rule: The operations file is the header of a file generated from "the shape file"; then, when any operation is on no entity, "import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';", "import { internalError, invalid, preconditionFailed, reply } from '@pickle/runtime';", for each of those operations "import { ", its name, " } from '../logic/", its name in kebab case, ".ts';", then "import type { ", their input types separated by ", ", " } from '../types/index.ts';" and "import { ", their codec names sorted in order of their UTF-16 code units and separated by ", ", " } from './codec.ts';", and otherwise "import type { Command, Ports, Route } from '@pickle/runtime';"; an empty line; for each of those operations, its handler and an empty line; "export function operationRoutes(", P, ": Ports): readonly Route[] {"; "  return ["; for each of those operations, "    { method: 'POST', path: '/operations/", its name in kebab case, "', policy: ", the policy for its access, ", handle: ", its name, "Handler(ports) },"; "  ];"; "}"; an empty line; "export function operationCommands(", P, ": Ports): readonly Command[] {"; "  return ["; for each of those operations, "    { name: '", its name in kebab case, "', summary: ", its summary quoted, ", run: (input) => ", its name, "Handler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },"; "  ];"; "}"; and an empty line; all joined by line breaks; P is "ports" when any operation is on no entity and "_ports" otherwise; an operation's codec names are "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants"; its summary is its name, ": " and the names of its input fields separated by ", ", or "no input" when it has no input fields
+  Rule: The operations file is the header of a file generated from "the shape file"; then, when any operation is on no entity, "import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';", "import { internalError, invalid, preconditionFailed, reply } from '@pickle/runtime';", for each of those operations "import { ", its name, " } from '../logic/", its name in kebab case, ".ts';", then "import type { ", their input types separated by ", ", " } from '../types/index.ts';" and "import { ", their codec names sorted in order of their UTF-16 code units and separated by ", ", " } from './codec.ts';", and otherwise "import type { Command, Ports, Route } from '@pickle/runtime';"; an empty line; for each of those operations, its handler and an empty line; "export function operationRoutes(", P, ": Ports): readonly Route[] {"; "  return ["; for each of those operations, "    { method: 'POST', path: '/operations/", its name in kebab case, "', policy: ", the policy for its access needing its roles, or no roles when it has none, ", handle: ", its name, "Handler(ports) },"; "  ];"; "}"; an empty line; "export function operationCommands(", P, ": Ports): readonly Command[] {"; "  return ["; for each of those operations, "    { name: '", its name in kebab case, "', summary: ", its summary quoted, ", run: (input) => ", its name, "Handler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },"; "  ];"; "}"; and an empty line; all joined by line breaks; P is "ports" when any operation is on no entity and "_ports" otherwise; an operation's codec names are "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants"; its summary is its name, ": " and the names of its input fields separated by ", ", or "no input" when it has no input fields
 
     Scenario: the operations file of a shape with operations of its own
       When the operations file is written
@@ -156,7 +157,7 @@ Feature: Operation route files
         export function operationRoutes(ports: Ports): readonly Route[] {
           return [
             { method: 'POST', path: '/operations/split-bill', policy: { access: 'public', reason: 'declared public in the shape file' }, handle: splitBillHandler(ports) },
-            { method: 'POST', path: '/operations/ping', policy: { access: 'authenticated' }, handle: pingHandler(ports) },
+            { method: 'POST', path: '/operations/ping', policy: { access: 'authenticated', roles: ['lead', 'member'] }, handle: pingHandler(ports) },
           ];
         }
 

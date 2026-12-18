@@ -1,6 +1,8 @@
 Feature: Moving tasks between projects
   A task belongs to one project, and moves to another while nobody has started it. The project is
-  a link: the service refuses a project that does not exist before any of these rules run.
+  a link: the service refuses a project that does not exist before any of these rules run. Only a
+  lead moves tasks: the shape file's allow says so, and the service refuses anyone else before it
+  looks at the task.
 
   @id:move-task-to-do
   Rule: Moving a task that is still to do puts it in the project named
@@ -22,3 +24,12 @@ Feature: Moving tasks between projects
       Given a done task in the project "Launch"
       When it is moved to the project "Website"
       Then it is in the project "Launch"
+
+  @id:only-a-lead-moves
+  Rule: Moving a task needs the role lead: the service refuses a caller who is not a lead before the move is considered, and the task stays in its project
+
+    Scenario: a member who is not a lead
+      Given a task to do in the project "Launch"
+      When a member who is not a lead moves it to the project "Website"
+      Then the move is refused because it needs the role lead
+      And it is in the project "Launch"

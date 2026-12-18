@@ -1,7 +1,7 @@
 {
   "basis": "d3b6eb766754e5dc51e09c7227b1c880dfdf29f44431236b9982b78eed2d0144",
   "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const failed: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(failed));\n  return 1;\n}\nconst kind = project.config.kind;\nconst callables = kind === 'library' ? project.shape.functions.length : project.shape.operations.length;\nconst outcome: T.CheckOutcome = {\n  problems: loaded.problems,\n  project: {\n    name: project.config.name,\n    kind,\n    features: project.features.length,\n    rules: project.rules.length,\n    callables,\n  },\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn 0;",
-  "key": "9e0f3757b9ca60161913ae1c8ec822bd84b710bc254590a990cb6472d197d215",
+  "key": "e951d34503f99d56ef4abc790e50f4e389f1a804dc26946a709f20ba1a77f920",
   "operation": "checkCommand",
   "rules": [
     "check-command"

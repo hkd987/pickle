@@ -1,0 +1,11 @@
+{
+  "key": "fc9c7126c260616d5b68e01d7146c465be02167ba94db769a8babbee4e8b2dc7",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "allow-names",
+  "text": "A name allow maps is an entity's name, for creating one; an operation's name, for calling it; or an entity's name, \".\" and the name of one of that entity's machine fields, for moving that field; any other name is an unknown-allow problem with the message '\"allow\" names \"', the name, '\", which is neither an entity, an operation nor a machine field such as Task.status.', and needs no role",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "allow-names"
+  }
+}
