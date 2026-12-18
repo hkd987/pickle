@@ -31,6 +31,8 @@ export { buildProject } from './logic/build-project.ts';
 export { runBuild } from './logic/run-build.ts';
 export { checkCommand } from './logic/check-command.ts';
 export { buildCommand } from './logic/build-command.ts';
+export { schemaCommand } from './logic/schema-command.ts';
+export { readSnapshot } from './logic/read-snapshot.ts';
 export { camelCase } from './logic/camel-case.ts';
 export { pascalCase } from './logic/pascal-case.ts';
 export { kebabCase } from './logic/kebab-case.ts';

@@ -21,7 +21,8 @@ not from a model.
 **Import the schema once, and commit it.** `pickle schema pull --dir <project>` reads the live
 schema through a database adapter (SQLite's `PRAGMA table_info`, Postgres' `information_schema`)
 and writes `schema.lock.json`: tables, columns, types, nullability, keys and indexes. Builds read
-only that file. Pulling again is a reviewed change, like a cache update.
+only that file. Pulling again is a reviewed change, like a cache update. (Built for Postgres as
+`pickle schema`, without indexes: see [ADR 0014](0014-brownfield-from-a-running-service.md).)
 
 **Map entities onto tables in the shape.** `table: orders` on an entity, and `column: total_cents`
 on a field whose column has another name. `pickle check` compares each mapping with the snapshot:

@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
-import { noModel } from '@pickle/adapters';
+import type { DatabaseSchema } from '@pickle/adapters';
+import { noModel, postgresSchema } from '@pickle/adapters';
 import type { CommandBinding, CommandCall } from '@pickle/core';
-import { runCommandLine } from '@pickle/core';
+import { err, runCommandLine } from '@pickle/core';
 import { openSession, sessionPorts } from '@pickle/compiler';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import type { Env } from './wiring.ts';
@@ -15,19 +16,37 @@ export interface CliIo {
   readonly err: (text: string) => void;
   /** Replaces the real ports, for tests. */
   readonly ports?: (model: ModelProvider, progress: (text: string) => void) => CompilerPorts;
+  /** Replaces the Postgres schema reader, for tests. */
+  readonly database?: (url: string) => DatabaseSchema;
+}
+
+/** Only `pickle schema` reads a database; every other command is given this. */
+const NO_DATABASE: DatabaseSchema = { schema: () => Promise.resolve(err('only pickle schema reads a database')) };
+
+/** The database `pickle schema` reads: the one PICKLE_DATABASE_URL names, read from the environment so its password stays off the command line. */
+function database(io: CliIo, call: CommandCall): DatabaseSchema | string {
+  if (call.command !== 'schema') {
+    return NO_DATABASE;
+  }
+  const url = io.env['PICKLE_DATABASE_URL'] ?? '';
+  return url === '' ? 'pickle schema reads the database PICKLE_DATABASE_URL names, and it is not set.' : (io.database ?? postgresSchema)(url);
 }
 
 /**
  * Binds the ports for one call of pickle's command line. Everything else about the command line,
  * its commands, help, mistakes and what each command does, pickle builds from spec/pickle into
  * @pickle/core. What stays here is the choice of adapters: a model only for a dev build, the
- * project's cache, and the shell this process runs in.
+ * project's cache, the shell this process runs in, and a database only for `pickle schema`.
  */
 function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
   return (call) => {
     const model = call.command === 'build' ? modelProvider(call.release ? 'release' : 'dev', io.env) : noModel;
     if (typeof model === 'string') {
       return Promise.resolve({ ok: false, error: model });
+    }
+    const schema = database(io, call);
+    if (typeof schema === 'string') {
+      return Promise.resolve({ ok: false, error: schema });
     }
     const ports = (io.ports ?? realPorts)(model, io.err);
     const shell = {
@@ -39,7 +58,7 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     };
     // The cache is the project's own, in the folder the command names: the same folder the
     // command's workflow asks the shell for, since resolving "" and "." both give the cwd.
-    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, call.dir))), shell } });
+    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, call.dir))), shell, database: schema } });
   };
 }
 

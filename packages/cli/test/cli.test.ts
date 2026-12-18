@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BuildReport } from '@pickle/core';
 import { buildSummary, commandUsage } from '@pickle/core';
+import type { DatabaseSchema } from '@pickle/adapters';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
 import type { CliIo } from '../src/index.ts';
@@ -17,7 +18,10 @@ interface Captured {
   readonly err: string[];
 }
 
-function capture(argv: readonly string[], options: { readonly env?: Readonly<Record<string, string>>; readonly cwd?: string; readonly ports?: CliIo['ports'] } = {}): Captured {
+function capture(
+  argv: readonly string[],
+  options: { readonly env?: Readonly<Record<string, string>>; readonly cwd?: string; readonly ports?: CliIo['ports']; readonly database?: CliIo['database'] } = {},
+): Captured {
   const out: string[] = [];
   const err: string[] = [];
   const io: CliIo = {
@@ -31,6 +35,7 @@ function capture(argv: readonly string[], options: { readonly env?: Readonly<Rec
       err.push(text);
     },
     ...(options.ports === undefined ? {} : { ports: options.ports }),
+    ...(options.database === undefined ? {} : { database: options.database }),
   };
   return { io, out, err };
 }
@@ -254,6 +259,50 @@ describe('pickle build', () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 120_000);
+});
+
+describe('pickle schema', () => {
+  test('reads the database PICKLE_DATABASE_URL names into schema.lock.json in the folder', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-schema-'));
+    try {
+      const urls: string[] = [];
+      const database = (url: string): DatabaseSchema => {
+        urls.push(url);
+        return { schema: () => Promise.resolve({ ok: true, value: { tables: [{ name: 'tools', columns: [], key: ['id'], links: [] }] } }) };
+      };
+      const c = capture(['schema', '--dir', 'lending'], { cwd: dir, env: { PICKLE_DATABASE_URL: 'postgres://db/lending' }, database });
+      expect(await runCli(c.io)).toBe(0);
+      expect(urls).toEqual(['postgres://db/lending']);
+      const file = join(dir, 'lending', 'schema.lock.json');
+      expect(c.out.join('')).toBe(`wrote ${file}: 1 table\n`);
+      expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ tables: [{ columns: [], key: ['id'], links: [], name: 'tools' }] });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('without PICKLE_DATABASE_URL it reads nothing and says why', async () => {
+    const urls: string[] = [];
+    const database = (url: string): DatabaseSchema => {
+      urls.push(url);
+      return { schema: () => Promise.resolve({ ok: true, value: { tables: [] } }) };
+    };
+    const c = capture(['schema'], { database });
+    expect(await runCli(c.io)).toBe(2);
+    expect(c.err.join('')).toBe('pickle schema reads the database PICKLE_DATABASE_URL names, and it is not set.\n');
+    expect(urls).toEqual([]);
+  });
+
+  test('no other command connects to a database', async () => {
+    const urls: string[] = [];
+    const database = (url: string): DatabaseSchema => {
+      urls.push(url);
+      return { schema: () => Promise.resolve({ ok: true, value: { tables: [] } }) };
+    };
+    const c = capture(['check', '--dir', HELLO], { env: { PICKLE_MODEL_PROVIDER: 'none', PICKLE_DATABASE_URL: 'postgres://db/x' }, database });
+    expect(await runCli(c.io)).toBe(0);
+    expect(urls).toEqual([]);
+  });
 });
 
 describe('realPorts', () => {

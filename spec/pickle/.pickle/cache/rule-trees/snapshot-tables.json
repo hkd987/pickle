@@ -1,0 +1,11 @@
+{
+  "key": "2cd87e27b5f86ff2614dbc8e83af225f4b108425d73c6dd2d8f9598a7251ac48",
+  "restated": "For any call to read snapshot, the rule's scenarios must pass.",
+  "rule": "snapshot-tables",
+  "text": "A snapshot is read from an object whose tables is a list, with each item of the list read as a table at the path \"tables[\" and its position \"]\"; the snapshot has the tables in that order; a value that is not such an object fails with \"the snapshot must be an object with a list of tables\", and the first table that fails, in order, fails the snapshot with its error",
+  "tree": {
+    "assumes": [],
+    "operation": "readSnapshot",
+    "rule": "snapshot-tables"
+  }
+}

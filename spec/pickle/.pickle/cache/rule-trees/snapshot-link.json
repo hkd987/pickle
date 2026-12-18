@@ -1,0 +1,11 @@
+{
+  "key": "754bee48c4dff5e82ab09f384bc55a4607129faae3a5e8510a97e38062ad60bb",
+  "restated": "For any call to read snapshot, the rule's scenarios must pass.",
+  "rule": "snapshot-link",
+  "text": "A foreign key at a path P is read from an object with columns that are a list of texts, a table that is text, and references that are a list of texts with one text for each of its columns, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".columns must be a list of texts\", P and \".table must be text\", or P and \".references must be a list of texts, one for each column\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readSnapshot",
+    "rule": "snapshot-link"
+  }
+}

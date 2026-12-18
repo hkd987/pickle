@@ -24,13 +24,14 @@ Three constraints from earlier decisions hold here:
 
 ### Step 1: the schema snapshot
 
-`pickle schema pull --dir <project> --database <url>` reads the live schema through a new
-`database` port and writes `schema.lock.json` in the project, as ADR 0006 proposed. For each table,
-the snapshot holds its columns (name, type as the database names it, whether it may hold null, and
-whether it has a default), its primary key, its foreign keys, and the values a CHECK constraint
-lists for a text column (`status IN ('out', 'returned')`). The Postgres adapter reads
-`information_schema` and `pg_constraint`. The snapshot is committed, and pulling again is a change a
-person reviews.
+`pickle schema --dir <project>` reads the live schema of the database `PICKLE_DATABASE_URL` names
+through a new `database` port, and writes `schema.lock.json` in the project, as ADR 0006 proposed.
+The url comes from the environment so that its password stays off the command line and out of
+shell history. For each table, the snapshot holds its columns (name, type as the database names it,
+whether it may hold null, and whether it has a default), its primary key, its foreign keys, and the
+values a column may hold when the database lists them: an enum type's labels, or a CHECK constraint
+that the column is one of a list (`status IN ('out', 'returned')`). The snapshot is committed, and
+reading it again is a change a person reviews.
 
 ### Step 2: the draft shape
 
@@ -117,3 +118,19 @@ differential test is the proof that the path works.
   own, and that lends sent at once never lend a tool twice or leave a member four tools out. Four
   mutants each fail it: a wrong fee, no check that a tool is out, refusing only past three tools,
   and no row locks.
+
+### Step 1: `pickle schema`
+
+- The `database` port, the `Snapshot` types, `readSnapshot` and the `schema` command are in
+  `spec/pickle` (`features/schema-snapshot.feature`), built by pickle like the rest of its command
+  line. The command checks the database's answer against the snapshot's types before it writes, so
+  a reader that answers something else is refused, not written.
+- The Postgres reader is an adapter (`packages/adapters/src/database.ts`). It reads `pg_catalog`
+  for the tables of the connection's current schema (`public` unless the url sets another), leaves
+  views out, and keeps a CHECK constraint's values only
+  when the whole check says one column is one of a list; any other check is the service's own rule
+  and is left to step 3. Its test runs against a real Postgres with the lending schema, an enum, a
+  varchar check, an identity column, and a key and a foreign key of two columns.
+- `brownfield.test.ts` runs `pickle schema` as a person would, against a database made from
+  `examples/legacy-lending/schema.sql`, and checks the file it writes, that a second run writes the
+  same bytes, and that a database it cannot reach writes nothing.

@@ -4,6 +4,6 @@
   "kind": "library",
   "features": ["features/**/*.feature"],
   "shape": "shape.yaml",
-  "subjectWords": ["json", "typescript", "javascript", "yaml", "bun", "http"],
+  "subjectWords": ["json", "typescript", "javascript", "yaml", "bun", "http", "database"],
   "build": { "propertyRuns": 300 }
 }

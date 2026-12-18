@@ -120,6 +120,13 @@ ports:
     absolute:
       input: { path: text }
       output: text
+  # A live database, for pickle schema (docs/adr/0014-brownfield-from-a-running-service.md). The
+  # command line binds it to the database PICKLE_DATABASE_URL names.
+  database:
+    # The database's tables, as JSON a snapshot is read from (features/schema-snapshot.feature),
+    # or why they could not be read.
+    schema:
+      output: result<json, text>
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -281,6 +288,16 @@ functions:
     output: int
     uses: [runBuild, buildSummary]
     ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, shell]
+  schemaCommand:
+    input: { dir: text }
+    output: int
+    uses: [readSnapshot, prettyJson, joinPath]
+    ports: [database, fs, shell]
+
+  # A database's schema, kept in a project's schema.lock.json (features/schema-snapshot.feature).
+  readSnapshot:
+    input: { value: json }
+    output: result<Snapshot, text>
   words:
     input: { name: text }
     output: text[]
@@ -1799,6 +1816,30 @@ types:
   CommandLineRead:
     commandLine?: CommandLine
     problems: Problem[]
+  # A database's schema (features/schema-snapshot.feature): its tables, in order of their names.
+  Snapshot:
+    tables: SnapshotTable[]
+  # A table: its name, its columns in their order, the columns of its primary key, and its
+  # foreign keys.
+  SnapshotTable:
+    name: text
+    columns: SnapshotColumn[]
+    key: text[]
+    links: SnapshotLink[]
+  # A column: its name, its type as the database names it, whether it may hold null, whether the
+  # database fills it in when an insert leaves it out, and the only values it may hold, when a
+  # check or an enum lists them.
+  SnapshotColumn:
+    name: text
+    type: text
+    nullable: bool
+    defaulted: bool
+    values?: text[]
+  # A foreign key: its columns, and the table and columns they refer to, in the same order.
+  SnapshotLink:
+    columns: text[]
+    table: text
+    references: text[]
   # One entry of the shape that a hash is computed over: its id, such as entity:Cart, and what the
   # hash reads.
   ShapeUnit:
@@ -2287,6 +2328,7 @@ command:
   notes:
     - A dev build asks the model for what is not in .pickle/cache; a release build asks no model.
     - "Environment: PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none (dev builds; default claude-cli)."
+    - "Environment: PICKLE_DATABASE_URL=<postgres url> (schema)."
   commands:
     check:
       help: Find every problem in the project, without building or asking a model
@@ -2298,4 +2340,9 @@ command:
       runs: buildCommand
       options:
         release: flag
+        dir: <folder>
+    schema:
+      help: Read the schema of the database PICKLE_DATABASE_URL names into the project's schema.lock.json
+      runs: schemaCommand
+      options:
         dir: <folder>

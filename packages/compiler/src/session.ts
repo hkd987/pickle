@@ -31,11 +31,11 @@ export async function ask(session: Session, purpose: ModelPurpose, unit: string,
 }
 
 /**
- * Every port the workflows built from spec/pickle reach, over the session's, but the shell, which
- * only pickle's own commands take and the CLI binds. Their methods answer with a promise; the
- * compiler's parsers, hash and lints answer at once, so they are wrapped.
+ * Every port the workflows built from spec/pickle reach, over the session's, but the shell and the
+ * database, which only pickle's own commands take and the CLI binds. Their methods answer with a
+ * promise; the compiler's parsers, hash and lints answer at once, so they are wrapped.
  */
-export function sessionPorts(session: Session): Omit<Ports, 'shell'> {
+export function sessionPorts(session: Session): Omit<Ports, 'shell' | 'database'> {
   const { code, tests, library, fs } = session.ports;
   const files = (map: ReadonlyMap<string, string>): readonly TextFile[] => [...map].map(([path, content]) => ({ path, content }));
   return {

@@ -126,6 +126,10 @@ export * from './declared/command-line.ts';
 export * from './declared/command.ts';
 export * from './declared/command-option.ts';
 export * from './declared/command-line-read.ts';
+export * from './declared/snapshot.ts';
+export * from './declared/snapshot-table.ts';
+export * from './declared/snapshot-column.ts';
+export * from './declared/snapshot-link.ts';
 export * from './declared/shape-unit.ts';
 export * from './declared/app-kind.ts';
 export * from './declared/own-port.ts';
@@ -274,6 +278,11 @@ export interface Shell {
   absolute(path: string): Promise<string>;
 }
 
+/** The port database: the code that imports the library provides it. */
+export interface Database {
+  schema(): Promise<Result<Json, string>>;
+}
+
 /** Every port of the library: a workflow is given the ports it lists. */
 export interface Ports {
   readonly fs: Fs;
@@ -288,4 +297,5 @@ export interface Ports {
   readonly library: Library;
   readonly reporter: Reporter;
   readonly shell: Shell;
+  readonly database: Database;
 }

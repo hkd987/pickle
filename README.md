@@ -40,6 +40,10 @@ port that the importing app provides. [Its README](examples/notes/README.md) sho
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.
 
+`pickle schema --dir <project>` reads the tables, keys and foreign keys of the Postgres database
+`PICKLE_DATABASE_URL` names into the project's `schema.lock.json`. It is the first step of
+[starting from a service you already run](docs/adr/0014-brownfield-from-a-running-service.md).
+
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
 
