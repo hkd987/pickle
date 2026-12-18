@@ -42,7 +42,7 @@ Feature: Reading a client contract back
         | {"service": "tools", "records": [], "calls": [{"group": "operations", "name": "ping", "method": "POST", "path": "/operations/ping", "access": "public", "summary": "Operation ping.", "query": [], "input": [], "status": 200, "reply": {"kind": "fields", "fields": []}, "reasons": []}, {"group": "operations", "name": "ping", "method": "POST", "path": "/operations/ping", "access": "public", "summary": "Operation ping.", "query": [], "input": [], "status": 200, "reply": {"kind": "fields", "fields": []}, "reasons": []}]} | {"ok": false, "error": "calls[1] has the group and the name of an earlier call"} |
 
   @id:contract-read-record
-  Rule: A contract record at a path P, with the names of the contract's records, is read from an object whose name is a name in Pascal case other than ClientFetch, ClientOptions, ClientPage, ClientReply, Promise, Record, ReturnType and ServiceClient, which the client uses itself, and whose fields are read as contract fields at P and ".fields", with those names, in that order; the first that is wrong fails it: P and " must be an object", P and ".name must be a name in Pascal case that the client does not use itself", or the error of its fields; the record has its name and its fields
+  Rule: A contract record at a path P, with the names of the contract's records, is read from an object whose name is a name in Pascal case other than CheckField, CheckReply, CheckType, ClientFetch, ClientOptions, ClientPage, ClientReply, Promise, Record, ReturnType and ServiceClient, which the client uses itself, and whose fields are read as contract fields at P and ".fields", with those names, in that order; the first that is wrong fails it: P and " must be an object", P and ".name must be a name in Pascal case that the client does not use itself", or the error of its fields; the record has its name and its fields
 
     Scenario Outline: reading a record
       When a contract is read from {"service": "tools", "records": [<record>], "calls": []}
@@ -59,6 +59,7 @@ Feature: Reading a client contract back
         | {"name": "ClientPage", "fields": []} | {"ok": false, "error": "records[0].name must be a name in Pascal case that the client does not use itself"} |
         | {"name": "Promise", "fields": []} | {"ok": false, "error": "records[0].name must be a name in Pascal case that the client does not use itself"} |
         | {"name": "Record", "fields": []} | {"ok": false, "error": "records[0].name must be a name in Pascal case that the client does not use itself"} |
+        | {"name": "CheckType", "fields": []} | {"ok": false, "error": "records[0].name must be a name in Pascal case that the client does not use itself"} |
         | {"name": "Tool"} | {"ok": false, "error": "records[0].fields must be a list"} |
         | {"name": "Tool", "fields": {"id": "int"}} | {"ok": false, "error": "records[0].fields must be a list"} |
 

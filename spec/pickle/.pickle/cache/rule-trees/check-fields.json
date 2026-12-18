@@ -1,0 +1,11 @@
+{
+  "key": "b09e9479bc82b37e0fbb6b527fe4ace988d158f4683b8195b37a5c4f1fe185b4",
+  "restated": "For any call to check fields, the rule's scenarios must pass.",
+  "rule": "check-fields",
+  "text": "A list of contract fields as check data is a list with an object for each field, in order, with the field's \"name\", its \"type\" as check data, \"nullable\", true, when the field is nullable, and \"optional\", true, when it is optional, each left out otherwise; a contract type as check data is an object with its \"kind\" and then, for a scalar, its \"scalar\"; for a link or a record, its \"entity\"; and for a state, its \"states\" in order; a field's limit, start, atLeast, atMost and notBlank are not check data",
+  "tree": {
+    "assumes": [],
+    "operation": "checkFields",
+    "rule": "check-fields"
+  }
+}

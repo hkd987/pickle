@@ -68,7 +68,9 @@ Every service build also writes a typed client, `src/client/index.ts`, from the 
 ([ADR 0015](docs/adr/0015-a-typed-client-from-the-contract.md)). It imports nothing, so a UI or
 another service can copy it. `createClient({ url, token })` gives a group of calls for each entity
 and `operations` for the operations of their own, typed as the shape says, and a call never
-throws: it gives back the value, or the error and the reason the service gave. `pickle client
+throws: it gives back the value, or the error and the reason the service gave. It checks each
+reply against the call's types before giving it back, so a reply that does not fit, from a proxy
+or another version of the service, is the error `unexpected-reply`. `pickle client
 --from <contract.json> --to <file>` writes the same client from a contract alone, for a caller
 who has the contract but not the project.
 

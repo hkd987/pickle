@@ -1,0 +1,9 @@
+{
+  "basis": "bfed63e38fcb88edceb31fc59772345282f2bfda619e398c4739bd887f730751",
+  "body": "switch (reply.kind) {\n  case 'record':\n    return { kind: 'record', entity: reply.entity };\n  case 'page':\n    return { kind: 'page', entity: reply.entity };\n  case 'fields':\n    return { kind: 'fields', fields: checkFields(reply.fields) };\n}",
+  "key": "eac51c37c054dec9e32f904be58c4ff48233aaa2fbde9fd553a546fa149772b3",
+  "operation": "checkReply",
+  "rules": [
+    "check-reply"
+  ]
+}

@@ -63,70 +63,78 @@ export interface Comment {
   readonly message: string;
 }
 
+/** The fields of each record, as data, to check what the service gives back. */
+const RECORDS = new Map<string, readonly CheckField[]>([
+  ['Project', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"status","type":{"kind":"state","states":["active","archived"]}}]],
+  ['Member', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"name","type":{"kind":"scalar","scalar":"text"}}]],
+  ['Task', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"project","type":{"entity":"Project","kind":"link"}},{"name":"title","type":{"kind":"scalar","scalar":"text"}},{"name":"assignee","type":{"entity":"Member","kind":"link"}},{"name":"status","type":{"kind":"state","states":["todo","doing","done"]}}]],
+  ['Comment', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"task","type":{"entity":"Task","kind":"link"}},{"name":"author","type":{"entity":"Member","kind":"link"}},{"name":"message","type":{"kind":"scalar","scalar":"text"}}]],
+]);
+
 /** A client for the service team-tracker: a group of calls for each entity, and operations for the operations of their own. */
 export function createClient(options: ClientOptions) {
   return {
     projects: {
       /** Create a Project. Needs a signed-in caller with one of these roles: lead. */
       create: (input: { readonly name: string }) =>
-        send<Project>(options, { method: 'POST', path: `/projects`, input, authenticated: true, status: 201 }),
+        send<Project>(options, { method: 'POST', path: `/projects`, input, authenticated: true, status: 201, reply: {"entity":"Project","kind":"record"} }),
       /** List Project records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number } = {}) =>
-        send<ClientPage<Project>>(options, { method: 'GET', path: `/projects`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Project>>(options, { method: 'GET', path: `/projects`, query, authenticated: true, status: 200, reply: {"entity":"Project","kind":"page"} }),
       /** Read one Project. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Project>(options, { method: 'GET', path: `/projects/${id}`, authenticated: true, status: 200 }),
+        send<Project>(options, { method: 'GET', path: `/projects/${id}`, authenticated: true, status: 200, reply: {"entity":"Project","kind":"record"} }),
       /** Operation archive on one Project; it changes status. Needs a signed-in caller with one of these roles: lead. */
       archive: (id: number) =>
-        send<{ readonly project: Project }, 'alreadyArchived'>(options, { method: 'POST', path: `/projects/${id}/archive`, input: {}, authenticated: true, status: 200 }),
+        send<{ readonly project: Project }, 'alreadyArchived'>(options, { method: 'POST', path: `/projects/${id}/archive`, input: {}, authenticated: true, status: 200, reply: {"fields":[{"name":"project","type":{"entity":"Project","kind":"record"}}],"kind":"fields"} }),
       /** Operation reopen on one Project; it changes status. Needs a signed-in caller with one of these roles: lead. */
       reopen: (id: number) =>
-        send<{ readonly project: Project }, 'notArchived'>(options, { method: 'POST', path: `/projects/${id}/reopen`, input: {}, authenticated: true, status: 200 }),
+        send<{ readonly project: Project }, 'notArchived'>(options, { method: 'POST', path: `/projects/${id}/reopen`, input: {}, authenticated: true, status: 200, reply: {"fields":[{"name":"project","type":{"entity":"Project","kind":"record"}}],"kind":"fields"} }),
     },
     members: {
       /** Create a Member. Needs a signed-in caller. */
       create: (input: { readonly name: string }) =>
-        send<Member>(options, { method: 'POST', path: `/members`, input, authenticated: true, status: 201 }),
+        send<Member>(options, { method: 'POST', path: `/members`, input, authenticated: true, status: 201, reply: {"entity":"Member","kind":"record"} }),
       /** List Member records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number } = {}) =>
-        send<ClientPage<Member>>(options, { method: 'GET', path: `/members`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Member>>(options, { method: 'GET', path: `/members`, query, authenticated: true, status: 200, reply: {"entity":"Member","kind":"page"} }),
       /** Read one Member. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Member>(options, { method: 'GET', path: `/members/${id}`, authenticated: true, status: 200 }),
+        send<Member>(options, { method: 'GET', path: `/members/${id}`, authenticated: true, status: 200, reply: {"entity":"Member","kind":"record"} }),
     },
     tasks: {
       /** Create a Task. Needs a signed-in caller. */
       create: (input: { readonly project: number; readonly title: string; readonly assignee: number }) =>
-        send<Task>(options, { method: 'POST', path: `/tasks`, input, authenticated: true, status: 201 }),
+        send<Task>(options, { method: 'POST', path: `/tasks`, input, authenticated: true, status: 201, reply: {"entity":"Task","kind":"record"} }),
       /** List Task records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; project, the id of a Project, for only those that link to it; assignee, the id of a Member, for only those that link to it. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number; readonly project?: number; readonly assignee?: number } = {}) =>
-        send<ClientPage<Task>>(options, { method: 'GET', path: `/tasks`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Task>>(options, { method: 'GET', path: `/tasks`, query, authenticated: true, status: 200, reply: {"entity":"Task","kind":"page"} }),
       /** Read one Task. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Task>(options, { method: 'GET', path: `/tasks/${id}`, authenticated: true, status: 200 }),
+        send<Task>(options, { method: 'GET', path: `/tasks/${id}`, authenticated: true, status: 200, reply: {"entity":"Task","kind":"record"} }),
       /** Move status to another state. Allowed: todo -> doing, doing -> todo, doing -> done, done -> doing. New records start as todo. Needs a signed-in caller with one of these roles: lead, member. */
       moveStatus: (id: number, input: { readonly to: 'todo' | 'doing' | 'done' }) =>
-        send<Task>(options, { method: 'POST', path: `/tasks/${id}/status`, input, authenticated: true, status: 200 }),
+        send<Task>(options, { method: 'POST', path: `/tasks/${id}/status`, input, authenticated: true, status: 200, reply: {"entity":"Task","kind":"record"} }),
       /** Operation assign on one Task; it reads project; it changes assignee. Needs a signed-in caller. */
       assign: (id: number, input: { readonly member: number }) =>
-        send<{ readonly task: Task }, 'taskDone' | 'projectArchived'>(options, { method: 'POST', path: `/tasks/${id}/assign`, input, authenticated: true, status: 200 }),
+        send<{ readonly task: Task }, 'taskDone' | 'projectArchived'>(options, { method: 'POST', path: `/tasks/${id}/assign`, input, authenticated: true, status: 200, reply: {"fields":[{"name":"task","type":{"entity":"Task","kind":"record"}}],"kind":"fields"} }),
       /** Operation move on one Task; it reads to; it changes project. Needs a signed-in caller with one of these roles: lead. */
       move: (id: number, input: { readonly to: number }) =>
-        send<{ readonly task: Task }, 'taskStarted' | 'projectArchived'>(options, { method: 'POST', path: `/tasks/${id}/move`, input, authenticated: true, status: 200 }),
+        send<{ readonly task: Task }, 'taskStarted' | 'projectArchived'>(options, { method: 'POST', path: `/tasks/${id}/move`, input, authenticated: true, status: 200, reply: {"fields":[{"name":"task","type":{"entity":"Task","kind":"record"}}],"kind":"fields"} }),
     },
     comments: {
       /** Create a Comment. Needs a signed-in caller. */
       create: (input: { readonly task: number; readonly author: number; readonly message: string }) =>
-        send<Comment>(options, { method: 'POST', path: `/comments`, input, authenticated: true, status: 201 }),
+        send<Comment>(options, { method: 'POST', path: `/comments`, input, authenticated: true, status: 201, reply: {"entity":"Comment","kind":"record"} }),
       /** List Comment records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; task, the id of a Task, for only those that link to it; author, the id of a Member, for only those that link to it. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number; readonly task?: number; readonly author?: number } = {}) =>
-        send<ClientPage<Comment>>(options, { method: 'GET', path: `/comments`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Comment>>(options, { method: 'GET', path: `/comments`, query, authenticated: true, status: 200, reply: {"entity":"Comment","kind":"page"} }),
       /** Read one Comment. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Comment>(options, { method: 'GET', path: `/comments/${id}`, authenticated: true, status: 200 }),
+        send<Comment>(options, { method: 'GET', path: `/comments/${id}`, authenticated: true, status: 200, reply: {"entity":"Comment","kind":"record"} }),
       /** Operation edit on one Comment; it changes message. Needs a signed-in caller. */
       edit: (id: number, input: { readonly message: string }) =>
-        send<{ readonly comment: Comment }>(options, { method: 'POST', path: `/comments/${id}/edit`, input, authenticated: true, status: 200 }),
+        send<{ readonly comment: Comment }>(options, { method: 'POST', path: `/comments/${id}/edit`, input, authenticated: true, status: 200, reply: {"fields":[{"name":"comment","type":{"entity":"Comment","kind":"record"}}],"kind":"fields"} }),
     },
   };
 }
@@ -134,7 +142,7 @@ export function createClient(options: ClientOptions) {
 /** What createClient gives back. */
 export type ServiceClient = ReturnType<typeof createClient>;
 
-/** Sends one call to the service and reads its reply. */
+/** Sends one call to the service, reads its reply, and checks it is what the call gives back. */
 async function send<T, Reason extends string = never>(
   options: ClientOptions,
   call: {
@@ -144,6 +152,7 @@ async function send<T, Reason extends string = never>(
     readonly input?: object;
     readonly authenticated: boolean;
     readonly status: number;
+    readonly reply: CheckReply;
   },
 ): Promise<ClientReply<T, Reason>> {
   const pairs = Object.entries(call.query ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [`${name}=${value}`]));
@@ -169,7 +178,7 @@ async function send<T, Reason extends string = never>(
   }
   const body = parse(text);
   if (status === call.status && body.json) {
-    return { ok: true, status, value: body.value as T };
+    return fits(body.value, call.reply) ? { ok: true, status, value: body.value as T } : { ok: false, status, error: 'unexpected-reply', body: body.value };
   }
   const error = textOf(body.value, 'error');
   const reason = textOf(body.value, 'reason');
@@ -192,11 +201,83 @@ function parse(text: string): { readonly json: boolean; readonly value: unknown 
   }
 }
 
-/** The text a reply gives under a name, when it is an object that gives one. */
-function textOf(body: unknown, name: string): string | undefined {
+/** What an object gives under a name, or undefined when it is not an object or gives nothing under it. */
+function fieldOf(body: unknown, name: string): unknown {
   if (typeof body !== 'object' || body === null) {
     return undefined;
   }
   const value: unknown = Object.getOwnPropertyDescriptor(body, name)?.value;
+  return value;
+}
+
+/** The text a reply gives under a name, when it is an object that gives one. */
+function textOf(body: unknown, name: string): string | undefined {
+  const value = fieldOf(body, name);
   return typeof value === 'string' ? value : undefined;
+}
+
+/** A contract type as check data. */
+type CheckType =
+  | { readonly kind: 'scalar'; readonly scalar: 'int' | 'money' | 'text' | 'bool' }
+  | { readonly kind: 'link'; readonly entity: string }
+  | { readonly kind: 'state'; readonly states: readonly string[] }
+  | { readonly kind: 'record'; readonly entity: string };
+
+/** A field as check data: its name, its type, and whether it may hold null or be left out. */
+interface CheckField {
+  readonly name: string;
+  readonly type: CheckType;
+  readonly nullable?: boolean;
+  readonly optional?: boolean;
+}
+
+/** What a call gives back, as check data: a record of an entity, a page of its records, or an object of fields. */
+type CheckReply =
+  | { readonly kind: 'record'; readonly entity: string }
+  | { readonly kind: 'page'; readonly entity: string }
+  | { readonly kind: 'fields'; readonly fields: readonly CheckField[] };
+
+/** Whether a value is what a call gives back. */
+function fits(value: unknown, reply: CheckReply): boolean {
+  switch (reply.kind) {
+    case 'record':
+      return fitsFields(value, RECORDS.get(reply.entity) ?? []);
+    case 'page': {
+      const items = fieldOf(value, 'items');
+      const next = fieldOf(value, 'next');
+      const fields = RECORDS.get(reply.entity) ?? [];
+      return Array.isArray(items) && items.every((item: unknown) => fitsFields(item, fields)) && (next === null || Number.isInteger(next));
+    }
+    case 'fields':
+      return fitsFields(value, reply.fields);
+  }
+}
+
+/** Whether a value is an object that gives each field, of its type; it may give fields the client does not know. */
+function fitsFields(value: unknown, fields: readonly CheckField[]): boolean {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return fields.every((field) => {
+    const given = Object.getOwnPropertyDescriptor(value, field.name);
+    if (given === undefined) {
+      return field.optional === true;
+    }
+    const held: unknown = given.value;
+    return held === null ? field.nullable === true : fitsType(held, field.type);
+  });
+}
+
+/** Whether a value is of a contract type: a whole number for int, money and a link. */
+function fitsType(value: unknown, type: CheckType): boolean {
+  switch (type.kind) {
+    case 'scalar':
+      return type.scalar === 'text' ? typeof value === 'string' : type.scalar === 'bool' ? typeof value === 'boolean' : Number.isInteger(value);
+    case 'link':
+      return Number.isInteger(value);
+    case 'state':
+      return typeof value === 'string' && type.states.includes(value);
+    case 'record':
+      return fitsFields(value, RECORDS.get(type.entity) ?? []);
+  }
 }

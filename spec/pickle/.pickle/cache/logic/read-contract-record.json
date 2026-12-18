@@ -1,7 +1,7 @@
 {
-  "basis": "32cacac0f4bacb5a622c46c6d7279e358b02d171641d1da7bd4a1e246af6d673",
-  "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst reserved: readonly string[] = [\n  'ClientFetch',\n  'ClientOptions',\n  'ClientPage',\n  'ClientReply',\n  'Promise',\n  'Record',\n  'ReturnType',\n  'ServiceClient',\n];\nconst name = value['name'];\nif (typeof name !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(name) || reserved.includes(name)) {\n  return T.err(path + '.name must be a name in Pascal case that the client does not use itself');\n}\nconst rawFields: T.Json | undefined = value['fields'];\nconst fieldsInput: T.Json = rawFields === undefined ? null : rawFields;\nconst fields = readContractFields(fieldsInput, path + '.fields', records);\nif (!fields.ok) {\n  return T.err(fields.error);\n}\nreturn T.ok({ name, fields: fields.value });",
-  "key": "e71974b6e6eeb012893dd9be580ffdd43880fb858d2871ecf483d0e5312bed1f",
+  "basis": "48395f87af47842d2c3136563f1ef4bbd531188c48c86b3d81a73ffcf75ef3ba",
+  "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst name = value['name'];\nconst reserved: readonly string[] = [\n  'CheckField',\n  'CheckReply',\n  'CheckType',\n  'ClientFetch',\n  'ClientOptions',\n  'ClientPage',\n  'ClientReply',\n  'Promise',\n  'Record',\n  'ReturnType',\n  'ServiceClient',\n];\nif (typeof name !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(name) || reserved.includes(name)) {\n  return T.err(path + '.name must be a name in Pascal case that the client does not use itself');\n}\nconst rawFields = value['fields'];\nconst fields = readContractFields(rawFields === undefined ? null : rawFields, path + '.fields', records);\nif (!fields.ok) {\n  return T.err(fields.error);\n}\nreturn T.ok({ name, fields: fields.value });",
+  "key": "4083a0d632a9c289219d964849bef4eb26a0362e44a3a34ba203eeb174805cec",
   "operation": "readContractRecord",
   "rules": [
     "contract-read-record"

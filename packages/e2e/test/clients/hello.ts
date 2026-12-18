@@ -33,13 +33,17 @@ export interface ClientOptions {
   readonly fetch?: ClientFetch;
 }
 
+/** The fields of each record, as data, to check what the service gives back. */
+const RECORDS = new Map<string, readonly CheckField[]>([
+]);
+
 /** A client for the service hello: a group of calls for each entity, and operations for the operations of their own. */
 export function createClient(options: ClientOptions) {
   return {
     operations: {
       /** Operation greet. */
       greet: (input: { readonly name: string }) =>
-        send<{ readonly message: string }>(options, { method: 'POST', path: `/operations/greet`, input, authenticated: false, status: 200 }),
+        send<{ readonly message: string }>(options, { method: 'POST', path: `/operations/greet`, input, authenticated: false, status: 200, reply: {"fields":[{"name":"message","type":{"kind":"scalar","scalar":"text"}}],"kind":"fields"} }),
     },
   };
 }
@@ -47,7 +51,7 @@ export function createClient(options: ClientOptions) {
 /** What createClient gives back. */
 export type ServiceClient = ReturnType<typeof createClient>;
 
-/** Sends one call to the service and reads its reply. */
+/** Sends one call to the service, reads its reply, and checks it is what the call gives back. */
 async function send<T, Reason extends string = never>(
   options: ClientOptions,
   call: {
@@ -57,6 +61,7 @@ async function send<T, Reason extends string = never>(
     readonly input?: object;
     readonly authenticated: boolean;
     readonly status: number;
+    readonly reply: CheckReply;
   },
 ): Promise<ClientReply<T, Reason>> {
   const pairs = Object.entries(call.query ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [`${name}=${value}`]));
@@ -82,7 +87,7 @@ async function send<T, Reason extends string = never>(
   }
   const body = parse(text);
   if (status === call.status && body.json) {
-    return { ok: true, status, value: body.value as T };
+    return fits(body.value, call.reply) ? { ok: true, status, value: body.value as T } : { ok: false, status, error: 'unexpected-reply', body: body.value };
   }
   const error = textOf(body.value, 'error');
   const reason = textOf(body.value, 'reason');
@@ -105,11 +110,83 @@ function parse(text: string): { readonly json: boolean; readonly value: unknown 
   }
 }
 
-/** The text a reply gives under a name, when it is an object that gives one. */
-function textOf(body: unknown, name: string): string | undefined {
+/** What an object gives under a name, or undefined when it is not an object or gives nothing under it. */
+function fieldOf(body: unknown, name: string): unknown {
   if (typeof body !== 'object' || body === null) {
     return undefined;
   }
   const value: unknown = Object.getOwnPropertyDescriptor(body, name)?.value;
+  return value;
+}
+
+/** The text a reply gives under a name, when it is an object that gives one. */
+function textOf(body: unknown, name: string): string | undefined {
+  const value = fieldOf(body, name);
   return typeof value === 'string' ? value : undefined;
+}
+
+/** A contract type as check data. */
+type CheckType =
+  | { readonly kind: 'scalar'; readonly scalar: 'int' | 'money' | 'text' | 'bool' }
+  | { readonly kind: 'link'; readonly entity: string }
+  | { readonly kind: 'state'; readonly states: readonly string[] }
+  | { readonly kind: 'record'; readonly entity: string };
+
+/** A field as check data: its name, its type, and whether it may hold null or be left out. */
+interface CheckField {
+  readonly name: string;
+  readonly type: CheckType;
+  readonly nullable?: boolean;
+  readonly optional?: boolean;
+}
+
+/** What a call gives back, as check data: a record of an entity, a page of its records, or an object of fields. */
+type CheckReply =
+  | { readonly kind: 'record'; readonly entity: string }
+  | { readonly kind: 'page'; readonly entity: string }
+  | { readonly kind: 'fields'; readonly fields: readonly CheckField[] };
+
+/** Whether a value is what a call gives back. */
+function fits(value: unknown, reply: CheckReply): boolean {
+  switch (reply.kind) {
+    case 'record':
+      return fitsFields(value, RECORDS.get(reply.entity) ?? []);
+    case 'page': {
+      const items = fieldOf(value, 'items');
+      const next = fieldOf(value, 'next');
+      const fields = RECORDS.get(reply.entity) ?? [];
+      return Array.isArray(items) && items.every((item: unknown) => fitsFields(item, fields)) && (next === null || Number.isInteger(next));
+    }
+    case 'fields':
+      return fitsFields(value, reply.fields);
+  }
+}
+
+/** Whether a value is an object that gives each field, of its type; it may give fields the client does not know. */
+function fitsFields(value: unknown, fields: readonly CheckField[]): boolean {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return fields.every((field) => {
+    const given = Object.getOwnPropertyDescriptor(value, field.name);
+    if (given === undefined) {
+      return field.optional === true;
+    }
+    const held: unknown = given.value;
+    return held === null ? field.nullable === true : fitsType(held, field.type);
+  });
+}
+
+/** Whether a value is of a contract type: a whole number for int, money and a link. */
+function fitsType(value: unknown, type: CheckType): boolean {
+  switch (type.kind) {
+    case 'scalar':
+      return type.scalar === 'text' ? typeof value === 'string' : type.scalar === 'bool' ? typeof value === 'boolean' : Number.isInteger(value);
+    case 'link':
+      return Number.isInteger(value);
+    case 'state':
+      return typeof value === 'string' && type.states.includes(value);
+    case 'record':
+      return fitsFields(value, RECORDS.get(type.entity) ?? []);
+  }
 }

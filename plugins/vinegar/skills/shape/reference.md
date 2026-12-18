@@ -16,9 +16,9 @@ generated library uses itself. A parameter may not share a name with its functio
 function it uses. A declared type may not be named `Json`, `JsonObject`, `Money` or `Result`. A
 declared type's fields may be keywords, since they are only read as properties.
 
-An entity may not be named `ClientFetch`, `ClientOptions`, `ClientPage`, `ClientReply`, `Promise`,
-`ReturnType` or `ServiceClient`, which a service's typed client uses itself. The client gives each
-call a name in a group, and no two calls may share one: an entity's calls are `create`, `list`,
+An entity may not be named `CheckField`, `CheckReply`, `CheckType`, `ClientFetch`, `ClientOptions`,
+`ClientPage`, `ClientReply`, `Promise`, `ReturnType` or `ServiceClient`, which a service's typed
+client uses itself. The client gives each call a name in a group, and no two calls may share one: an entity's calls are `create`, `list`,
 `get`, and `move` with each machine field that callers may move (`moveStatus`), grouped by the
 entity (`tasks`), and an operation on an entity joins that group under its own name. An operation
 with no `on` is in the group `operations`.

@@ -57,44 +57,51 @@ export interface Tool {
   readonly deposit: number;
 }
 
+/** The fields of each record, as data, to check what the service gives back. */
+const RECORDS = new Map<string, readonly CheckField[]>([
+  ['Loan', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"member","type":{"entity":"Member","kind":"link"}},{"name":"tool","type":{"entity":"Tool","kind":"link"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"status","type":{"kind":"state","states":["out","returned"]}},{"name":"lateFee","type":{"kind":"scalar","scalar":"money"}}]],
+  ['Member', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"email","nullable":true,"type":{"kind":"scalar","scalar":"text"}}]],
+  ['Tool', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}]],
+]);
+
 /** A client for the service lending: a group of calls for each entity, and operations for the operations of their own. */
 export function createClient(options: ClientOptions) {
   return {
     loans: {
       /** Create a Loan. lateFee starts as 0, and only operations change it. Needs a signed-in caller. */
       create: (input: { readonly member: number; readonly tool: number; readonly days: number }) =>
-        send<Loan>(options, { method: 'POST', path: `/loans`, input, authenticated: true, status: 201 }),
+        send<Loan>(options, { method: 'POST', path: `/loans`, input, authenticated: true, status: 201, reply: {"entity":"Loan","kind":"record"} }),
       /** List Loan records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; member, the id of a Member, for only those that link to it; tool, the id of a Tool, for only those that link to it. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number; readonly member?: number; readonly tool?: number } = {}) =>
-        send<ClientPage<Loan>>(options, { method: 'GET', path: `/loans`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Loan>>(options, { method: 'GET', path: `/loans`, query, authenticated: true, status: 200, reply: {"entity":"Loan","kind":"page"} }),
       /** Read one Loan. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Loan>(options, { method: 'GET', path: `/loans/${id}`, authenticated: true, status: 200 }),
+        send<Loan>(options, { method: 'GET', path: `/loans/${id}`, authenticated: true, status: 200, reply: {"entity":"Loan","kind":"record"} }),
       /** Operation giveBack on one Loan; it changes status, lateFee. Needs a signed-in caller. */
       giveBack: (id: number, input: { readonly daysKept: number }) =>
-        send<{ readonly loan: Loan }, 'alreadyReturned'>(options, { method: 'POST', path: `/loans/${id}/give-back`, input, authenticated: true, status: 200 }),
+        send<{ readonly loan: Loan }, 'alreadyReturned'>(options, { method: 'POST', path: `/loans/${id}/give-back`, input, authenticated: true, status: 200, reply: {"fields":[{"name":"loan","type":{"entity":"Loan","kind":"record"}}],"kind":"fields"} }),
     },
     members: {
       /** Create a Member. Needs a signed-in caller. */
       create: (input: { readonly name: string; readonly email?: string | null }) =>
-        send<Member>(options, { method: 'POST', path: `/members`, input, authenticated: true, status: 201 }),
+        send<Member>(options, { method: 'POST', path: `/members`, input, authenticated: true, status: 201, reply: {"entity":"Member","kind":"record"} }),
       /** List Member records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number } = {}) =>
-        send<ClientPage<Member>>(options, { method: 'GET', path: `/members`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Member>>(options, { method: 'GET', path: `/members`, query, authenticated: true, status: 200, reply: {"entity":"Member","kind":"page"} }),
       /** Read one Member. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Member>(options, { method: 'GET', path: `/members/${id}`, authenticated: true, status: 200 }),
+        send<Member>(options, { method: 'GET', path: `/members/${id}`, authenticated: true, status: 200, reply: {"entity":"Member","kind":"record"} }),
     },
     tools: {
       /** Create a Tool. Needs a signed-in caller. */
       create: (input: { readonly name: string; readonly deposit?: number }) =>
-        send<Tool>(options, { method: 'POST', path: `/tools`, input, authenticated: true, status: 201 }),
+        send<Tool>(options, { method: 'POST', path: `/tools`, input, authenticated: true, status: 201, reply: {"entity":"Tool","kind":"record"} }),
       /** List Tool records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Needs a signed-in caller. */
       list: (query: { readonly limit?: number; readonly after?: number } = {}) =>
-        send<ClientPage<Tool>>(options, { method: 'GET', path: `/tools`, query, authenticated: true, status: 200 }),
+        send<ClientPage<Tool>>(options, { method: 'GET', path: `/tools`, query, authenticated: true, status: 200, reply: {"entity":"Tool","kind":"page"} }),
       /** Read one Tool. Needs a signed-in caller. */
       get: (id: number) =>
-        send<Tool>(options, { method: 'GET', path: `/tools/${id}`, authenticated: true, status: 200 }),
+        send<Tool>(options, { method: 'GET', path: `/tools/${id}`, authenticated: true, status: 200, reply: {"entity":"Tool","kind":"record"} }),
     },
   };
 }
@@ -102,7 +109,7 @@ export function createClient(options: ClientOptions) {
 /** What createClient gives back. */
 export type ServiceClient = ReturnType<typeof createClient>;
 
-/** Sends one call to the service and reads its reply. */
+/** Sends one call to the service, reads its reply, and checks it is what the call gives back. */
 async function send<T, Reason extends string = never>(
   options: ClientOptions,
   call: {
@@ -112,6 +119,7 @@ async function send<T, Reason extends string = never>(
     readonly input?: object;
     readonly authenticated: boolean;
     readonly status: number;
+    readonly reply: CheckReply;
   },
 ): Promise<ClientReply<T, Reason>> {
   const pairs = Object.entries(call.query ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [`${name}=${value}`]));
@@ -137,7 +145,7 @@ async function send<T, Reason extends string = never>(
   }
   const body = parse(text);
   if (status === call.status && body.json) {
-    return { ok: true, status, value: body.value as T };
+    return fits(body.value, call.reply) ? { ok: true, status, value: body.value as T } : { ok: false, status, error: 'unexpected-reply', body: body.value };
   }
   const error = textOf(body.value, 'error');
   const reason = textOf(body.value, 'reason');
@@ -160,11 +168,83 @@ function parse(text: string): { readonly json: boolean; readonly value: unknown 
   }
 }
 
-/** The text a reply gives under a name, when it is an object that gives one. */
-function textOf(body: unknown, name: string): string | undefined {
+/** What an object gives under a name, or undefined when it is not an object or gives nothing under it. */
+function fieldOf(body: unknown, name: string): unknown {
   if (typeof body !== 'object' || body === null) {
     return undefined;
   }
   const value: unknown = Object.getOwnPropertyDescriptor(body, name)?.value;
+  return value;
+}
+
+/** The text a reply gives under a name, when it is an object that gives one. */
+function textOf(body: unknown, name: string): string | undefined {
+  const value = fieldOf(body, name);
   return typeof value === 'string' ? value : undefined;
+}
+
+/** A contract type as check data. */
+type CheckType =
+  | { readonly kind: 'scalar'; readonly scalar: 'int' | 'money' | 'text' | 'bool' }
+  | { readonly kind: 'link'; readonly entity: string }
+  | { readonly kind: 'state'; readonly states: readonly string[] }
+  | { readonly kind: 'record'; readonly entity: string };
+
+/** A field as check data: its name, its type, and whether it may hold null or be left out. */
+interface CheckField {
+  readonly name: string;
+  readonly type: CheckType;
+  readonly nullable?: boolean;
+  readonly optional?: boolean;
+}
+
+/** What a call gives back, as check data: a record of an entity, a page of its records, or an object of fields. */
+type CheckReply =
+  | { readonly kind: 'record'; readonly entity: string }
+  | { readonly kind: 'page'; readonly entity: string }
+  | { readonly kind: 'fields'; readonly fields: readonly CheckField[] };
+
+/** Whether a value is what a call gives back. */
+function fits(value: unknown, reply: CheckReply): boolean {
+  switch (reply.kind) {
+    case 'record':
+      return fitsFields(value, RECORDS.get(reply.entity) ?? []);
+    case 'page': {
+      const items = fieldOf(value, 'items');
+      const next = fieldOf(value, 'next');
+      const fields = RECORDS.get(reply.entity) ?? [];
+      return Array.isArray(items) && items.every((item: unknown) => fitsFields(item, fields)) && (next === null || Number.isInteger(next));
+    }
+    case 'fields':
+      return fitsFields(value, reply.fields);
+  }
+}
+
+/** Whether a value is an object that gives each field, of its type; it may give fields the client does not know. */
+function fitsFields(value: unknown, fields: readonly CheckField[]): boolean {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  return fields.every((field) => {
+    const given = Object.getOwnPropertyDescriptor(value, field.name);
+    if (given === undefined) {
+      return field.optional === true;
+    }
+    const held: unknown = given.value;
+    return held === null ? field.nullable === true : fitsType(held, field.type);
+  });
+}
+
+/** Whether a value is of a contract type: a whole number for int, money and a link. */
+function fitsType(value: unknown, type: CheckType): boolean {
+  switch (type.kind) {
+    case 'scalar':
+      return type.scalar === 'text' ? typeof value === 'string' : type.scalar === 'bool' ? typeof value === 'boolean' : Number.isInteger(value);
+    case 'link':
+      return Number.isInteger(value);
+    case 'state':
+      return typeof value === 'string' && type.states.includes(value);
+    case 'record':
+      return fitsFields(value, RECORDS.get(type.entity) ?? []);
+  }
 }

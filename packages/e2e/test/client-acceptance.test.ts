@@ -14,7 +14,7 @@ import type { Service } from '../src/index.ts';
 import { REPO, pickle, releaseBuild, scratch, serve } from '../src/index.ts';
 import { createClient as helloClient } from './clients/hello.ts';
 import { createClient as lendingClient } from './clients/lending.ts';
-import type { ClientFetch, ClientReply, ServiceClient as TeamTracker } from './clients/team-tracker.ts';
+import type { ClientFetch, ClientReply, Task, ServiceClient as TeamTracker } from './clients/team-tracker.ts';
 import { createClient as teamTrackerClient } from './clients/team-tracker.ts';
 
 const APPS = ['hello', 'lending', 'team-tracker'] as const;
@@ -311,5 +311,61 @@ describe('a call never throws', () => {
     const reply = await helloClient({ url: 'http://example.invalid', fetch: html }).operations.greet({ name: 'Ada' });
     expect(failure(reply)).toEqual({ status: 200, error: 'unexpected-reply' });
     expect(reply.ok ? null : reply.body).toBe('<html>gateway</html>');
+  });
+});
+
+/** A fetch that answers every request with this JSON, as a service, a proxy or a stale build might. */
+function answering(body: unknown, status = 200): ClientFetch {
+  return () => Promise.resolve(new Response(JSON.stringify(body), { status }));
+}
+
+describe('a reply is checked against what the call gives back', () => {
+  const task: Task = { id: 1, project: 2, title: 'Ship it', assignee: 3, status: 'todo' };
+  const unexpected = { status: 200, error: 'unexpected-reply' };
+  const tt = (body: unknown, status = 200): TeamTracker => teamTrackerClient({ url: 'http://example.invalid', fetch: answering(body, status) });
+
+  test('a record of its types is given back, with fields the client does not know let through', async () => {
+    expect(value(await tt(task).tasks.get(1))).toEqual(task);
+    const later: unknown = value(await tt({ ...task, due: '2027-01-04' }).tasks.get(1));
+    expect(later).toEqual({ ...task, due: '2027-01-04' });
+  });
+
+  test('a field of another type, a state its machine does not have, or a missing field answers unexpected-reply, with the body', async () => {
+    const { assignee: _left, ...missing } = task;
+    const wrong = [{ ...task, project: '2' }, { ...task, assignee: 1.5 }, { ...task, status: 'lost' }, { ...task, title: null }, missing, [task], null, 'Ship it'];
+    for (const body of wrong) {
+      const reply = await tt(body).tasks.get(1);
+      expect(failure(reply)).toEqual(unexpected);
+      expect(reply.ok ? null : reply.body).toEqual(body);
+    }
+  });
+
+  test('a page is checked item by item, and its next is a whole number or null', async () => {
+    expect(value(await tt({ items: [task, { ...task, id: 2 }], next: 2 }).tasks.list()).next).toBe(2);
+    expect(value(await tt({ items: [], next: null }).tasks.list()).items).toEqual([]);
+    for (const body of [{ items: [task, { ...task, id: 'two' }], next: null }, { items: [task], next: '1' }, { items: task, next: null }, { next: null }, { items: [task] }]) {
+      expect(failure(await tt(body).tasks.list())).toEqual(unexpected);
+    }
+  });
+
+  test("an operation's fields are checked, and the record among them", async () => {
+    expect(value(await tt({ task }).tasks.assign(1, { member: 3 })).task).toEqual(task);
+    expect(failure(await tt({ task: { ...task, status: 'lost' } }).tasks.assign(1, { member: 3 }))).toEqual(unexpected);
+    expect(failure(await tt({}).tasks.assign(1, { member: 3 }))).toEqual(unexpected);
+    expect(value(await helloClient({ url: 'http://example.invalid', fetch: answering({ message: 'Hello, Ada!' }) }).operations.greet({ name: 'Ada' })).message).toBe('Hello, Ada!');
+    expect(failure(await helloClient({ url: 'http://example.invalid', fetch: answering({ message: 7 }) }).operations.greet({ name: 'Ada' }))).toEqual(unexpected);
+  });
+
+  test('null is let through only where a field may hold it, and money is whole cents', async () => {
+    const lending = (body: unknown): ReturnType<typeof lendingClient> => lendingClient({ url: 'http://example.invalid', fetch: answering(body) });
+    expect(value(await lending({ id: 1, name: 'Ada', email: null }).members.get(1)).email).toBeNull();
+    expect(failure(await lending({ id: 1, name: null, email: null }).members.get(1))).toEqual(unexpected);
+    expect(value(await lending({ id: 1, name: 'Saw', deposit: 1250 }).tools.get(1)).deposit).toBe(1250);
+    expect(failure(await lending({ id: 1, name: 'Saw', deposit: 12.5 }).tools.get(1))).toEqual(unexpected);
+  });
+
+  test('a reply with another status is not checked against the value: its error is the one the service named', async () => {
+    expect(failure(await tt({ error: 'not-found' }, 404).tasks.get(1))).toEqual({ status: 404, error: 'not-found' });
+    expect(failure(await tt({ error: 'refused', reason: 'taskDone' }, 422).tasks.assign(1, { member: 3 }))).toEqual({ status: 422, error: 'refused', reason: 'taskDone' });
   });
 });

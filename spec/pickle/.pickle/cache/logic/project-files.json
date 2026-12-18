@@ -1,7 +1,7 @@
 {
   "basis": "f05bf25be531b26d7c0d52e46f7667867696fffab464ea7906c93b860d5f6ad1",
   "body": "const contractData = kind === 'library' ? libraryContractJson(name, shape) : contractJson(name, shape);\nconst contract = clientContract(name, shape);\nconst hasClient = kind === 'service' && contract.calls.length > 0;\nconst architecture = kind === 'library' ? libraryArchitectureFile() : architectureFile(hasClient);\n\nconst files: T.GeneratedFile[] = [\n  { path: filePath({ kind: 'contract-json' }), content: prettyJson(contractData), origin: 'template' },\n  { path: filePath({ kind: 'contract-md' }), content: contractText(kind, name, shape), origin: 'template' },\n  { path: filePath({ kind: 'tsconfig' }), content: tsconfigFile(kind), origin: 'template' },\n  { path: filePath({ kind: 'architecture' }), content: architecture, origin: 'template' },\n];\n\nif (hasClient) {\n  files.push({ path: filePath({ kind: 'client' }), content: clientFile(contract), origin: 'template' });\n}\n\nreturn files;",
-  "key": "b976835dd96a972abdd990885a78b84d865efbc6893d1f3e5ba0f28291af5369",
+  "key": "90dd7b356be2192a44b2344a787193ca2a5d6d71f7b838f141abc37434417579",
   "operation": "projectFiles",
   "rules": [
     "project-files"

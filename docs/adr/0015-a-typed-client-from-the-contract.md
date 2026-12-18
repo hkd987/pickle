@@ -41,7 +41,8 @@ service.
      code the service gave and, for an operation that refuses, its reason, typed as one of the
      operation's reasons. A call never throws: when no reply comes, or the token cannot be had,
      the status is 0 and the error `unreachable`; a reply with no error code, such as a proxy's
-     page, has the error `unexpected-reply`.
+     page, has the error `unexpected-reply`, and so does a reply with the call's status whose
+     value is not what the call gives back.
 
    A route that needs sign-in sends the token `token()` gives; a public route sends none. A
    service with no calls, with no entities and no operations, gets no client and no `client`
@@ -54,8 +55,8 @@ service.
    is imported, not called, so it has no client. It needs no project, so it takes no `--dir`.
 
 4. **A name the client uses itself, or would use twice, is refused.** An entity may not be named
-   `ClientFetch`, `ClientOptions`, `ClientPage`, `ClientReply`, `Promise`, `ReturnType` or
-   `ServiceClient` (`name-clash`). Two calls with one group and one name are refused with
+   `CheckField`, `CheckReply`, `CheckType`, `ClientFetch`, `ClientOptions`, `ClientPage`,
+   `ClientReply`, `Promise`, `ReturnType` or `ServiceClient` (`name-clash`). Two calls with one group and one name are refused with
    `call-clash`: an operation on an entity named `create`, `list` or `get`, or `move` and one of
    the entity's machine fields that callers may move, and an operation of its own named like a
    call of an entity named `Operation`. The check runs on a shape with no other problems, over the
@@ -65,9 +66,15 @@ service.
 
 - The client is written by template from the shape, as the codec and the contract are: no model
   writes it, and a release build writes the same bytes.
-- The client trusts the service's replies as the contract types them. The service's codec checks
-  every record it stores and sends, so a reply that breaks its type is a bug in the service,
-  which its own gates look for. Checking replies in the client is left for later.
+- The client checks each reply before it gives it back, so a caller never holds a value its
+  types misdescribe. It holds what it checks as data, written from the contract: the fields of
+  each record, and what each call gives back. A value fits when each field the call names is
+  there, of its type, or null where the field may hold null, or missing where it may be left out;
+  a whole number for an int, money or a link, and one of a machine's states for a state. Fields
+  the client does not know are let through, so a service may add one without breaking its old
+  clients. A reply that does not fit is `unexpected-reply`, with the body. The service's codec
+  checks every record it stores and sends, so this catches what lies between: a proxy, a stale
+  contract, or a client written for another version of the service.
 - The contract's settings (`atLeast`, `atMost`, `blank`, `limit`) were words only at first. They
   are now data on each create call's input fields, as `limit`, `start`, `atLeast`, `atMost` and
   `notBlank`, with a transition call's `moves` (ADR 16), so the screens can check a form before

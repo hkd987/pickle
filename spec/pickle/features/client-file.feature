@@ -1,11 +1,14 @@
 Feature: A service's typed client
-  Every service build writes a typed client, src/client/index.ts, from the service's client
-  contract alone: an interface for each record, and createClient, whose result has a group of calls
-  for each entity, named by its collection path in camel case, and operations for the operations of
-  their own. Each call sends one request and gives back a ClientReply: the value when the service
-  did what was asked, or the error it named. A call never throws. The client imports nothing, so it
-  can be copied into any project that has fetch, and pickle client writes the same file from a
-  service's contract.json. These rules say how its text comes from the client contract.
+  Every service build writes a typed client, src/client/index.ts, from the service's client contract
+  alone: an interface for each record, and createClient, whose result has a group of calls for each
+  entity, named by its collection path in camel case, and operations for the operations of their
+  own. Each call sends one request and gives back a ClientReply: the value when the service did what
+  was asked, or the error it named. A call never throws. A reply is checked before it is given back:
+  a value that is not what the call gives back, such as a field of the wrong type, is the error
+  unexpected-reply, so a caller never holds a value its types misdescribe. The client holds what it
+  checks as data: the fields of each record, and what each call gives back. The client imports
+  nothing, so it can be copied into any project that has fetch, and pickle client writes the same
+  file from a service's contract.json. These rules say how its text comes from the client contract.
 
   Contract types, fields, calls and client contracts are written as JSON, as client-contract.feature
   makes them. A call needs a signed-in caller when its access is authenticated.
@@ -149,8 +152,70 @@ Feature: A service's typed client
         ]
         """
 
+  @id:check-fields
+  Rule: A list of contract fields as check data is a list with an object for each field, in order, with the field's "name", its "type" as check data, "nullable", true, when the field is nullable, and "optional", true, when it is optional, each left out otherwise; a contract type as check data is an object with its "kind" and then, for a scalar, its "scalar"; for a link or a record, its "entity"; and for a state, its "states" in order; a field's limit, start, atLeast, atMost and notBlank are not check data
+
+    Scenario: check data for fields of each kind, with each field's settings left out
+      When these contract fields are written as check data:
+        """
+        [
+         {"name":"id","type":{"kind":"scalar","scalar":"int"}},
+         {"name":"status","type":{"kind":"state","states":["open","paid"]}},
+         {"name":"note","type":{"kind":"scalar","scalar":"text"},"nullable":true,"optional":true,"limit":200,"notBlank":true},
+         {"name":"owner","type":{"kind":"link","entity":"Member"},"optional":true},
+         {"name":"total","type":{"kind":"scalar","scalar":"money"},"optional":true,"start":0,"atLeast":0,"atMost":100000},
+         {"name":"cart","type":{"kind":"record","entity":"Cart"}},
+         {"name":"paid","type":{"kind":"scalar","scalar":"bool"},"nullable":false}
+        ]
+        """
+      Then the check data is:
+        """
+        [
+         {"name":"id","type":{"kind":"scalar","scalar":"int"}},
+         {"name":"status","type":{"kind":"state","states":["open","paid"]}},
+         {"name":"note","type":{"kind":"scalar","scalar":"text"},"nullable":true,"optional":true},
+         {"name":"owner","type":{"kind":"link","entity":"Member"},"optional":true},
+         {"name":"total","type":{"kind":"scalar","scalar":"money"},"optional":true},
+         {"name":"cart","type":{"kind":"record","entity":"Cart"}},
+         {"name":"paid","type":{"kind":"scalar","scalar":"bool"}}
+        ]
+        """
+
+    Scenario: no fields are an empty list
+      When these contract fields are written as check data:
+        """
+        []
+        """
+      Then the check data is:
+        """
+        []
+        """
+
+  @id:check-reply
+  Rule: A call's reply as check data is an object with its "kind" and then, for a record or a page, its "entity", and for fields, its "fields" as check data
+
+    Scenario: check data for each kind of reply
+      When each of these replies is written as check data:
+        """
+        [
+         {"kind":"record","entity":"Cart"},
+         {"kind":"page","entity":"Cart"},
+         {"kind":"fields","fields":[]},
+         {"kind":"fields","fields":[{"name":"cart","type":{"kind":"record","entity":"Cart"}},{"name":"discount","type":{"kind":"scalar","scalar":"money"},"limit":5}]}
+        ]
+        """
+      Then the check data is:
+        """
+        [
+         {"kind":"record","entity":"Cart"},
+         {"kind":"page","entity":"Cart"},
+         {"kind":"fields","fields":[]},
+         {"kind":"fields","fields":[{"name":"cart","type":{"kind":"record","entity":"Cart"}},{"name":"discount","type":{"kind":"scalar","scalar":"money"}}]}
+        ]
+        """
+
   @id:client-call
-  Rule: A call's client call is three lines. The first is "/** ", its summary, then, when it needs a signed-in caller, " Needs a signed-in caller." when it lists no role, and otherwise " Needs a signed-in caller with one of these roles: ", its roles separated by ", ", and "."; then " */". The second is its name, ": (", its parameters separated by ", ", and ") =>", where its parameters are "id: number" when its path holds ":id"; then "query: ", the client object of its query and " = {}" when its query has fields; then "input: " and the client object of its input when its input has fields. The third is "  send<", its client value, then, when it has reasons, ", " and its reasons, each quoted, separated by " | ", then ">(options, { ", its parts separated by ", ", and " }),", where its parts are "method: '", its method and "'"; "path: `", its path with each ":id" written "${id}", and "`"; "query" when its query has fields; "input" when its input has fields, or else "input: {}" when its method is POST; "authenticated: true" when it needs a signed-in caller, and otherwise "authenticated: false"; and "status: " and its status
+  Rule: A call's client call is three lines. The first is "/** ", its summary, then, when it needs a signed-in caller, " Needs a signed-in caller." when it lists no role, and otherwise " Needs a signed-in caller with one of these roles: ", its roles separated by ", ", and "."; then " */". The second is its name, ": (", its parameters separated by ", ", and ") =>", where its parameters are "id: number" when its path holds ":id"; then "query: ", the client object of its query and " = {}" when its query has fields; then "input: " and the client object of its input when its input has fields. The third is "  send<", its client value, then, when it has reasons, ", " and its reasons, each quoted, separated by " | ", then ">(options, { ", its parts separated by ", ", and " }),", where its parts are "method: '", its method and "'"; "path: `", its path with each ":id" written "${id}", and "`"; "query" when its query has fields; "input" when its input has fields, or else "input: {}" when its method is POST; "authenticated: true" when it needs a signed-in caller, and otherwise "authenticated: false"; "status: " and its status; and "reply: " and the canonical JSON of its reply as check data
 
     Scenario: creating a record, with fields a request may leave out, for callers with a role
       When the client call of this call is written:
@@ -162,7 +227,7 @@ Feature: A service's typed client
         [
          "/** Create a Cart. Needs a signed-in caller with one of these roles: clerk. */",
          "create: (input: { readonly total?: number; readonly note?: string | null; readonly owner: number }) =>",
-         "  send<Cart>(options, { method: 'POST', path: `/carts`, input, authenticated: true, status: 201 }),"
+         "  send<Cart>(options, { method: 'POST', path: `/carts`, input, authenticated: true, status: 201, reply: {\"entity\":\"Cart\",\"kind\":\"record\"} }),"
         ]
         """
 
@@ -176,7 +241,7 @@ Feature: A service's typed client
         [
          "/** List Cart records, oldest first. Needs a signed-in caller. */",
          "list: (query: { readonly limit?: number; readonly after?: number; readonly owner?: number } = {}) =>",
-         "  send<ClientPage<Cart>>(options, { method: 'GET', path: `/carts`, query, authenticated: true, status: 200 }),"
+         "  send<ClientPage<Cart>>(options, { method: 'GET', path: `/carts`, query, authenticated: true, status: 200, reply: {\"entity\":\"Cart\",\"kind\":\"page\"} }),"
         ]
         """
 
@@ -190,7 +255,7 @@ Feature: A service's typed client
         [
          "/** Read one LineItem. */",
          "get: (id: number) =>",
-         "  send<LineItem>(options, { method: 'GET', path: `/line-items/${id}`, authenticated: false, status: 200 }),"
+         "  send<LineItem>(options, { method: 'GET', path: `/line-items/${id}`, authenticated: false, status: 200, reply: {\"entity\":\"LineItem\",\"kind\":\"record\"} }),"
         ]
         """
 
@@ -204,7 +269,7 @@ Feature: A service's typed client
         [
          "/** Move status to another state. Needs a signed-in caller with one of these roles: clerk, lead. */",
          "moveStatus: (id: number, input: { readonly to: 'open' | 'paid' | 'void' }) =>",
-         "  send<Cart>(options, { method: 'POST', path: `/carts/${id}/status`, input, authenticated: true, status: 200 }),"
+         "  send<Cart>(options, { method: 'POST', path: `/carts/${id}/status`, input, authenticated: true, status: 200, reply: {\"entity\":\"Cart\",\"kind\":\"record\"} }),"
         ]
         """
 
@@ -218,7 +283,7 @@ Feature: A service's typed client
         [
          "/** Operation applyCoupon on one Cart; it changes total. Needs a signed-in caller. */",
          "applyCoupon: (id: number, input: { readonly code: string }) =>",
-         "  send<{ readonly cart: Cart; readonly discount: number }, 'expired' | 'used'>(options, { method: 'POST', path: `/carts/${id}/apply-coupon`, input, authenticated: true, status: 200 }),"
+         "  send<{ readonly cart: Cart; readonly discount: number }, 'expired' | 'used'>(options, { method: 'POST', path: `/carts/${id}/apply-coupon`, input, authenticated: true, status: 200, reply: {\"fields\":[{\"name\":\"cart\",\"type\":{\"entity\":\"Cart\",\"kind\":\"record\"}},{\"name\":\"discount\",\"type\":{\"kind\":\"scalar\",\"scalar\":\"money\"}}],\"kind\":\"fields\"} }),"
         ]
         """
 
@@ -232,7 +297,7 @@ Feature: A service's typed client
         [
          "/** Operation reset on one HTTPServer. */",
          "reset: (id: number) =>",
-         "  send<{ readonly httpServer: HTTPServer; readonly ok: boolean }>(options, { method: 'POST', path: `/http-servers/${id}/reset`, input: {}, authenticated: false, status: 200 }),"
+         "  send<{ readonly httpServer: HTTPServer; readonly ok: boolean }>(options, { method: 'POST', path: `/http-servers/${id}/reset`, input: {}, authenticated: false, status: 200, reply: {\"fields\":[{\"name\":\"httpServer\",\"type\":{\"entity\":\"HTTPServer\",\"kind\":\"record\"}},{\"name\":\"ok\",\"type\":{\"kind\":\"scalar\",\"scalar\":\"bool\"}}],\"kind\":\"fields\"} }),"
         ]
         """
 
@@ -246,7 +311,7 @@ Feature: A service's typed client
         [
          "/** Operation ping. Needs a signed-in caller. */",
          "ping: () =>",
-         "  send<Record<string, never>, 'asleep'>(options, { method: 'POST', path: `/operations/ping`, input: {}, authenticated: true, status: 200 }),"
+         "  send<Record<string, never>, 'asleep'>(options, { method: 'POST', path: `/operations/ping`, input: {}, authenticated: true, status: 200, reply: {\"fields\":[],\"kind\":\"fields\"} }),"
         ]
         """
 
@@ -295,14 +360,14 @@ Feature: A service's typed client
         """
 
   @id:client-helpers
-  Rule: The client helpers are the lines shown below: the functions send, which sends one call and reads its reply, parse and textOf, each with its comment, with an empty line between each two
+  Rule: The client helpers are the lines shown below: the function send, which sends one call, reads its reply and checks it is what the call gives back; parse, fieldOf and textOf, which read a reply; the types CheckType, CheckField and CheckReply, of what a client holds as check data; and fits, fitsFields and fitsType, which check a value against check data; each with its comment, with an empty line between each two
 
     Scenario: the client helpers
       When the client helpers are written
       Then the lines are:
         """
         [
-         "/** Sends one call to the service and reads its reply. */",
+         "/** Sends one call to the service, reads its reply, and checks it is what the call gives back. */",
          "async function send<T, Reason extends string = never>(",
          "  options: ClientOptions,",
          "  call: {",
@@ -312,6 +377,7 @@ Feature: A service's typed client
          "    readonly input?: object;",
          "    readonly authenticated: boolean;",
          "    readonly status: number;",
+         "    readonly reply: CheckReply;",
          "  },",
          "): Promise<ClientReply<T, Reason>> {",
          "  const pairs = Object.entries(call.query ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [`${name}=${value}`]));",
@@ -337,7 +403,7 @@ Feature: A service's typed client
          "  }",
          "  const body = parse(text);",
          "  if (status === call.status && body.json) {",
-         "    return { ok: true, status, value: body.value as T };",
+         "    return fits(body.value, call.reply) ? { ok: true, status, value: body.value as T } : { ok: false, status, error: 'unexpected-reply', body: body.value };",
          "  }",
          "  const error = textOf(body.value, 'error');",
          "  const reason = textOf(body.value, 'reason');",
@@ -360,19 +426,91 @@ Feature: A service's typed client
          "  }",
          "}",
          "",
-         "/** The text a reply gives under a name, when it is an object that gives one. */",
-         "function textOf(body: unknown, name: string): string | undefined {",
+         "/** What an object gives under a name, or undefined when it is not an object or gives nothing under it. */",
+         "function fieldOf(body: unknown, name: string): unknown {",
          "  if (typeof body !== 'object' || body === null) {",
          "    return undefined;",
          "  }",
          "  const value: unknown = Object.getOwnPropertyDescriptor(body, name)?.value;",
+         "  return value;",
+         "}",
+         "",
+         "/** The text a reply gives under a name, when it is an object that gives one. */",
+         "function textOf(body: unknown, name: string): string | undefined {",
+         "  const value = fieldOf(body, name);",
          "  return typeof value === 'string' ? value : undefined;",
+         "}",
+         "",
+         "/** A contract type as check data. */",
+         "type CheckType =",
+         "  | { readonly kind: 'scalar'; readonly scalar: 'int' | 'money' | 'text' | 'bool' }",
+         "  | { readonly kind: 'link'; readonly entity: string }",
+         "  | { readonly kind: 'state'; readonly states: readonly string[] }",
+         "  | { readonly kind: 'record'; readonly entity: string };",
+         "",
+         "/** A field as check data: its name, its type, and whether it may hold null or be left out. */",
+         "interface CheckField {",
+         "  readonly name: string;",
+         "  readonly type: CheckType;",
+         "  readonly nullable?: boolean;",
+         "  readonly optional?: boolean;",
+         "}",
+         "",
+         "/** What a call gives back, as check data: a record of an entity, a page of its records, or an object of fields. */",
+         "type CheckReply =",
+         "  | { readonly kind: 'record'; readonly entity: string }",
+         "  | { readonly kind: 'page'; readonly entity: string }",
+         "  | { readonly kind: 'fields'; readonly fields: readonly CheckField[] };",
+         "",
+         "/** Whether a value is what a call gives back. */",
+         "function fits(value: unknown, reply: CheckReply): boolean {",
+         "  switch (reply.kind) {",
+         "    case 'record':",
+         "      return fitsFields(value, RECORDS.get(reply.entity) ?? []);",
+         "    case 'page': {",
+         "      const items = fieldOf(value, 'items');",
+         "      const next = fieldOf(value, 'next');",
+         "      const fields = RECORDS.get(reply.entity) ?? [];",
+         "      return Array.isArray(items) && items.every((item: unknown) => fitsFields(item, fields)) && (next === null || Number.isInteger(next));",
+         "    }",
+         "    case 'fields':",
+         "      return fitsFields(value, reply.fields);",
+         "  }",
+         "}",
+         "",
+         "/** Whether a value is an object that gives each field, of its type; it may give fields the client does not know. */",
+         "function fitsFields(value: unknown, fields: readonly CheckField[]): boolean {",
+         "  if (typeof value !== 'object' || value === null || Array.isArray(value)) {",
+         "    return false;",
+         "  }",
+         "  return fields.every((field) => {",
+         "    const given = Object.getOwnPropertyDescriptor(value, field.name);",
+         "    if (given === undefined) {",
+         "      return field.optional === true;",
+         "    }",
+         "    const held: unknown = given.value;",
+         "    return held === null ? field.nullable === true : fitsType(held, field.type);",
+         "  });",
+         "}",
+         "",
+         "/** Whether a value is of a contract type: a whole number for int, money and a link. */",
+         "function fitsType(value: unknown, type: CheckType): boolean {",
+         "  switch (type.kind) {",
+         "    case 'scalar':",
+         "      return type.scalar === 'text' ? typeof value === 'string' : type.scalar === 'bool' ? typeof value === 'boolean' : Number.isInteger(value);",
+         "    case 'link':",
+         "      return Number.isInteger(value);",
+         "    case 'state':",
+         "      return typeof value === 'string' && type.states.includes(value);",
+         "    case 'record':",
+         "      return fitsFields(value, RECORDS.get(type.entity) ?? []);",
+         "  }",
          "}"
         ]
         """
 
   @id:client-file
-  Rule: A client file is these lines, each followed by a line break: "// Generated by pickle from the contract of the service ", its service, ". Do not edit: change the service's shape file instead."; an empty line; the lines of the client prelude; for each of its records, in order, the lines of its client record and an empty line; "/** A client for the service ", its service, ": a group of calls for each entity, and operations for the operations of their own. */"; "export function createClient(options: ClientOptions) {"; "  return {"; for each group its calls name, in the order of each group's first call, four spaces, the group and ": {", then each line of the client call of each of its calls, in order, after six spaces, and "    },"; "  };"; "}"; an empty line; "/** What createClient gives back. */"; "export type ServiceClient = ReturnType<typeof createClient>;"; an empty line; and the lines of the client helpers
+  Rule: A client file is these lines, each followed by a line break: "// Generated by pickle from the contract of the service ", its service, ". Do not edit: change the service's shape file instead."; an empty line; the lines of the client prelude; for each of its records, in order, the lines of its client record and an empty line; "/** The fields of each record, as data, to check what the service gives back. */"; "const RECORDS = new Map<string, readonly CheckField[]>(["; for each of its records, in order, two spaces, "[", its name quoted, ", ", the canonical JSON of its fields as check data, and "],"; "]);"; an empty line; "/** A client for the service ", its service, ": a group of calls for each entity, and operations for the operations of their own. */"; "export function createClient(options: ClientOptions) {"; "  return {"; for each group its calls name, in the order of each group's first call, four spaces, the group and ": {", then each line of the client call of each of its calls, in order, after six spaces, and "    },"; "  };"; "}"; an empty line; "/** What createClient gives back. */"; "export type ServiceClient = ReturnType<typeof createClient>;"; an empty line; and the lines of the client helpers
 
     Scenario: the client of a small service, whose operation of its own comes between two calls of one group
       When the client file of this client contract is written:
@@ -390,27 +528,32 @@ Feature: A service's typed client
           readonly name: string;
         }
 
+        /** The fields of each record, as data, to check what the service gives back. */
+        const RECORDS = new Map<string, readonly CheckField[]>([
+          ['Tool', [{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"name","type":{"kind":"scalar","scalar":"text"}}]],
+        ]);
+
         /** A client for the service tools: a group of calls for each entity, and operations for the operations of their own. */
         export function createClient(options: ClientOptions) {
           return {
             tools: {
               /** Create a Tool. */
               create: (input: { readonly name: string }) =>
-                send<Tool>(options, { method: 'POST', path: `/tools`, input, authenticated: false, status: 201 }),
+                send<Tool>(options, { method: 'POST', path: `/tools`, input, authenticated: false, status: 201, reply: {"entity":"Tool","kind":"record"} }),
               /** List Tool records, oldest first. */
               list: (query: { readonly limit?: number; readonly after?: number } = {}) =>
-                send<ClientPage<Tool>>(options, { method: 'GET', path: `/tools`, query, authenticated: false, status: 200 }),
+                send<ClientPage<Tool>>(options, { method: 'GET', path: `/tools`, query, authenticated: false, status: 200, reply: {"entity":"Tool","kind":"page"} }),
               /** Read one Tool. */
               get: (id: number) =>
-                send<Tool>(options, { method: 'GET', path: `/tools/${id}`, authenticated: false, status: 200 }),
+                send<Tool>(options, { method: 'GET', path: `/tools/${id}`, authenticated: false, status: 200, reply: {"entity":"Tool","kind":"record"} }),
               /** Operation sharpen on one Tool. Needs a signed-in caller. */
               sharpen: (id: number) =>
-                send<{ readonly tool: Tool }, 'blunt'>(options, { method: 'POST', path: `/tools/${id}/sharpen`, input: {}, authenticated: true, status: 200 }),
+                send<{ readonly tool: Tool }, 'blunt'>(options, { method: 'POST', path: `/tools/${id}/sharpen`, input: {}, authenticated: true, status: 200, reply: {"fields":[{"name":"tool","type":{"entity":"Tool","kind":"record"}}],"kind":"fields"} }),
             },
             operations: {
               /** Operation ping. */
               ping: () =>
-                send<Record<string, never>>(options, { method: 'POST', path: `/operations/ping`, input: {}, authenticated: false, status: 200 }),
+                send<Record<string, never>>(options, { method: 'POST', path: `/operations/ping`, input: {}, authenticated: false, status: 200, reply: {"fields":[],"kind":"fields"} }),
             },
           };
         }

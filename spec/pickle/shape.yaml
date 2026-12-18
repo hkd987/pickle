@@ -903,10 +903,17 @@ functions:
     input: { record: ContractRecord }
     output: text[]
     uses: [clientField]
+  checkFields:
+    input: { fields: 'ContractField[]' }
+    output: json
+  checkReply:
+    input: { reply: CallReply }
+    output: json
+    uses: [checkFields]
   clientCall:
     input: { call: ContractCall }
     output: text[]
-    uses: [clientObject, clientValue, quote]
+    uses: [clientObject, clientValue, quote, checkReply, canonicalJson]
   clientPrelude:
     output: text[]
   clientHelpers:
@@ -914,7 +921,7 @@ functions:
   clientFile:
     input: { contract: ClientContract }
     output: text
-    uses: [clientPrelude, clientRecord, clientCall, clientHelpers]
+    uses: [clientPrelude, clientRecord, clientCall, clientHelpers, quote, checkFields, canonicalJson]
 
   # A contract.json read back, and pickle client, which writes its client (features/client-read.feature).
   readContractType:

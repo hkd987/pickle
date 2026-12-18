@@ -185,6 +185,8 @@ export { clientField } from './logic/client-field.ts';
 export { clientObject } from './logic/client-object.ts';
 export { clientValue } from './logic/client-value.ts';
 export { clientRecord } from './logic/client-record.ts';
+export { checkFields } from './logic/check-fields.ts';
+export { checkReply } from './logic/check-reply.ts';
 export { clientCall } from './logic/client-call.ts';
 export { clientPrelude } from './logic/client-prelude.ts';
 export { clientHelpers } from './logic/client-helpers.ts';
