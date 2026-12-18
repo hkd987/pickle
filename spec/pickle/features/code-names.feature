@@ -205,3 +205,33 @@ Feature: Names in generated code
         | applyCoupon | ApplyCouponRequest |
         | reprice all | RepriceAllRequest  |
         |             | Request            |
+
+  @id:refusal-type
+  Rule: An operation's refusal type is the operation's name in Pascal case followed by "Refusal"
+
+    Scenario Outline: naming an operation's refusal type
+      When the refusal type of the operation "<operation>" is named
+      Then the name is "<name>"
+
+      Examples:
+        | operation | name          |
+        | redeem    | RedeemRefusal |
+        | hand-over | HandOverRefusal |
+        |           | Refusal       |
+
+  @id:result-type
+  Rule: An operation's result type is its output type, followed, when it refuses, by " | " and its refusal type
+
+    Scenario Outline: naming what an operation's logic gives back
+      When the result type of this operation is named:
+        """
+        <operation>
+        """
+      Then the name is "<name>"
+
+      Examples:
+        | operation | name |
+        | {"kind":"operation","name":"redeem","input":[],"changes":[],"output":[],"refuses":["notEnoughPoints"],"access":"authenticated"} | RedeemOutput \| RedeemRefusal |
+        | {"kind":"operation","name":"redeem","input":[],"changes":[],"output":[],"refuses":["notEnoughPoints","closed"],"access":"authenticated"} | RedeemOutput \| RedeemRefusal |
+        | {"kind":"operation","name":"applyCoupon","input":[],"changes":[],"output":[],"access":"authenticated"} | ApplyCouponOutput |
+        | {"kind":"operation","name":"applyCoupon","input":[],"changes":[],"output":[],"refuses":[],"access":"authenticated"} | ApplyCouponOutput |

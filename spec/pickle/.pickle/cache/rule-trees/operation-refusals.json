@@ -1,0 +1,11 @@
+{
+  "key": "6e7bf628c0010454b0615163740c6e2490f59d42b14d599674b9b63586aaf839",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-refusals",
+  "text": "An operation's refuses lists, as text, the reasons it may refuse a request, and refuses left out or null are none; refuses that are not a list of text are a bad-refuses problem with the message where the operation is, then \".refuses must list the reasons it refuses, such as [notEnoughPoints].\", and are none; otherwise each reason must be a name in camelCase that is neither reserved nor a keyword, checked as where the operation is, \".refuses\" and the reason's position in the list counted from 0 between square brackets, and a reason with problems is left out; a reason that repeats one kept before it is a duplicate-reason problem with the message where the operation is, '.refuses names \"', the reason, '\" twice.', and is left out; an operation that keeps any reason and gives back a name \"refused\" has a refused-field problem with the message where the operation is, ' may refuse, so it cannot give back a field named \"refused\".'",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-refusals"
+  }
+}

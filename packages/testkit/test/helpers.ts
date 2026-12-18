@@ -9,6 +9,7 @@ export interface CheckParts {
   readonly examples?: readonly JsonValue[];
   readonly seed?: number;
   readonly runs?: number;
+  readonly refuses?: readonly string[];
 }
 
 /** A rule check with fixed metadata around the parts a test cares about. */
@@ -23,6 +24,7 @@ export function ruleCheck(parts: CheckParts): RuleCheck<JsonValue, JsonValue> {
     output: parts.output,
     property: parts.property,
     examples: parts.examples ?? [],
+    ...(parts.refuses === undefined ? {} : { refuses: parts.refuses }),
     call(input) {
       return parts.call(input);
     },

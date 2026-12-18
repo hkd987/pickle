@@ -86,6 +86,12 @@ async function moveStatus(on: Stored, ...to: readonly string[]): Promise<void> {
   }
 }
 
+/** The operation's rules said no, for this reason: 422, and the reason the shape lists. */
+function refused(reply: Reply, reason: string): void {
+  expect(reply.status).toBe(422);
+  expect(reply.body).toEqual({ error: 'refused', reason });
+}
+
 function linkNotFound(reply: Reply, field: string, entity: string, id: number): void {
   expect(reply.status).toBe(422);
   expect(reply.body).toEqual({ error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
@@ -207,7 +213,7 @@ describe('a link must name a record that exists, or nothing is stored', () => {
   });
 });
 
-describe('assigning a task that is not done gives it to the member named; a done task stays with its member', () => {
+describe('assigning a task that is not done gives it to the member named; a done task is refused', () => {
   test('a task to do or in progress changes hands, and Postgres holds the new assignee', async () => {
     const [ada, bo] = [await member('Ada'), await member('Bo')];
     const launch = await project('Launch');
@@ -225,13 +231,18 @@ describe('assigning a task that is not done gives it to the member named; a done
     expect(await stored('task', toDo.id)).toMatchObject({ assignee: bo.id });
   });
 
-  test('a done task keeps its assignee', async () => {
+  test('assigning a done task is refused as taskDone, and Postgres keeps the member who did it', async () => {
     const [ada, bo] = [await member('Ada'), await member('Bo')];
     const shipped = await task(await project('Launch'), 'Ship', ada);
     await moveStatus(shipped, 'doing', 'done');
-    const reply = await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id });
-    expect(reply.status).toBe(200);
-    expect(await stored('task', shipped.id)).toMatchObject({ assignee: ada.id, status: 'done' });
+    const row = await stored('task', shipped.id);
+    refused(await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id }), 'taskDone');
+    expect(await stored('task', shipped.id)).toEqual(row);
+    expect(row).toMatchObject({ assignee: ada.id, status: 'done' });
+    // Once the task is reopened, the same request is no longer refused.
+    await moveStatus(shipped, 'doing');
+    expect((await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id })).status).toBe(200);
+    expect(await stored('task', shipped.id)).toMatchObject({ assignee: bo.id, status: 'doing' });
   });
 
   test('a member who does not exist is refused before any rule runs, for any task, and nothing changes', async () => {
@@ -250,7 +261,7 @@ describe('assigning a task that is not done gives it to the member named; a done
   });
 });
 
-describe('a task still to do moves to the project named; one in progress or done stays', () => {
+describe('a task still to do moves to the project named; moving one in progress or done is refused', () => {
   test('moving a task to do changes its project, and the lists of both projects follow', async () => {
     const ada = await member('Ada');
     const [launch, website] = [await project('Launch'), await project('Website')];
@@ -262,7 +273,7 @@ describe('a task still to do moves to the project named; one in progress or done
     expect(await titles(`/tasks?project=${website.id}`)).toEqual(['Draft']);
   });
 
-  test('a task in progress or done stays in its project', async () => {
+  test('moving a task in progress or done is refused as taskStarted, and it stays in its project', async () => {
     const ada = await member('Ada');
     const [launch, website] = [await project('Launch'), await project('Website')];
     const doing = await task(launch, 'Review', ada);
@@ -270,9 +281,18 @@ describe('a task still to do moves to the project named; one in progress or done
     const done = await task(launch, 'Ship', ada);
     await moveStatus(done, 'doing', 'done');
     for (const each of [doing, done]) {
-      expect((await call('POST', `/tasks/${each.id}/move`, { to: website.id })).status).toBe(200);
-      expect(await stored('task', each.id)).toMatchObject({ project: launch.id });
+      const row = await stored('task', each.id);
+      refused(await call('POST', `/tasks/${each.id}/move`, { to: website.id }), 'taskStarted');
+      expect(await stored('task', each.id)).toEqual(row);
     }
+    expect(await titles(`/tasks?project=${website.id}`)).toEqual([]);
+  });
+
+  test('a missing project is found before the logic refuses, so a started task names the missing link', async () => {
+    const ada = await member('Ada');
+    const doing = await task(await project('Launch'), 'Review', ada);
+    await moveStatus(doing, 'doing');
+    linkNotFound(await call('POST', `/tasks/${doing.id}/move`, { to: 99_999_999 }), 'to', 'Project', 99_999_999);
   });
 
   test('a project that does not exist is refused, and the task stays where it was', async () => {

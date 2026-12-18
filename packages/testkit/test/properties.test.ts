@@ -280,3 +280,58 @@ describe('idempotent functions', () => {
     expect(verdict.message).toBe('called again with name = "done", output must be text, got 7');
   });
 });
+
+describe('operations that refuse', () => {
+  const balanceAndCost: ValueSpec = {
+    kind: 'object',
+    fields: { balance: { kind: 'int', min: 0, max: 1000 }, cost: { kind: 'int', min: 1, max: 1000 } },
+  };
+  const balanceOnly: ValueSpec = { kind: 'object', fields: { balance: { kind: 'int' } } };
+  const neverNegative: PropertySpec = { kind: 'bounds', on: ['output', 'balance'], min: { value: 0 } };
+  const redeem = (input: JsonValue): JsonValue => {
+    const balance = numberAt(input, 'balance');
+    const cost = numberAt(input, 'cost');
+    return cost > balance ? { refused: 'notEnoughPoints' } : { balance: balance - cost };
+  };
+
+  test('checks the property only on calls that are not refused', () => {
+    const verdict = runCheck(ruleCheck({ input: balanceAndCost, output: balanceOnly, property: neverNegative, call: redeem, refuses: ['notEnoughPoints'] }));
+    expect(verdict).toEqual({ rule: 'R1', operation: 'checkout', status: 'passed', runs: 100 });
+  });
+
+  test('a refusal is a wrong output when the operation lists no reasons', () => {
+    const verdict = runCheck(ruleCheck({ input: balanceAndCost, output: balanceOnly, property: neverNegative, call: redeem }));
+    expect(verdict.status).toBe('failed');
+    expect(numberAt(verdict.counterexample ?? null, 'cost')).toBeGreaterThan(numberAt(verdict.counterexample ?? null, 'balance'));
+  });
+
+  test('a reason the operation does not list fails, naming the reasons it lists', () => {
+    const madeUp = (input: JsonValue): JsonValue => (numberAt(input, 'cost') > numberAt(input, 'balance') ? { refused: 'tooPoor' } : redeem(input));
+    const example = { balance: 1, cost: 2 };
+    const verdict = runCheck(
+      ruleCheck({ input: balanceAndCost, output: balanceOnly, property: neverNegative, call: madeUp, refuses: ['notEnoughPoints', 'closed'], examples: [example] }),
+    );
+    expect(verdict).toMatchObject({ status: 'failed', counterexample: example, message: 'output.refused must be one of notEnoughPoints, closed, got "tooPoor"' });
+  });
+
+  test('a refusal carries nothing but its reason', () => {
+    const chatty = (input: JsonValue): JsonValue => ({ refused: 'notEnoughPoints', balance: numberAt(input, 'balance') });
+    const verdict = runCheck(ruleCheck({ input: balanceAndCost, output: balanceOnly, property: neverNegative, call: chatty, refuses: ['notEnoughPoints'] }));
+    expect(verdict).toMatchObject({ status: 'failed', message: 'a refusal has unexpected fields: balance' });
+  });
+
+  test('a monotonic check skips a pair where the raised call refuses', () => {
+    const rising: PropertySpec = { kind: 'monotonic', in: ['input', 'cost'], on: ['output', 'balance'], direction: 'decreasing' };
+    const verdict = runCheck(ruleCheck({ input: balanceAndCost, output: balanceOnly, property: rising, call: redeem, refuses: ['notEnoughPoints'] }));
+    expect(verdict.status).toBe('passed');
+  });
+
+  test('an idempotent check holds when the second call refuses', () => {
+    const accountInput: ValueSpec = { kind: 'object', fields: { account: { kind: 'object', fields: { open: { kind: 'bool' } } } } };
+    const closeOnce = (input: JsonValue): JsonValue => (fieldsOf(fieldsOf(input)['account'])['open'] === true ? { open: false } : { refused: 'alreadyClosed' });
+    const once: PropertySpec = { kind: 'idempotent', entity: 'account', changes: ['open'] };
+    const output: ValueSpec = { kind: 'object', fields: { open: { kind: 'bool' } } };
+    const verdict = runCheck(ruleCheck({ input: accountInput, output, property: once, call: closeOnce, refuses: ['alreadyClosed'] }));
+    expect(verdict.status).toBe('passed');
+  });
+});

@@ -12,18 +12,20 @@ Feature: Moving tasks between projects
       When it is moved to the project "Website"
       Then it is in the project "Website"
 
-  @id:started-task-stays
-  Rule: A task that is in progress or done stays in its project when it is moved
+  @id:started-task-refused
+  Rule: Moving a task that is in progress or done is refused as task started, and the task stays in its project
 
     Scenario: a task in progress
       Given a task in progress in the project "Launch"
       When it is moved to the project "Website"
-      Then it is in the project "Launch"
+      Then the move is refused because the task has started
+      And it is in the project "Launch"
 
     Scenario: a done task
       Given a done task in the project "Launch"
       When it is moved to the project "Website"
-      Then it is in the project "Launch"
+      Then the move is refused because the task has started
+      And it is in the project "Launch"
 
   @id:only-a-lead-moves
   Rule: Moving a task needs the role lead: the service refuses a caller who is not a lead before the move is considered, and the task stays in its project

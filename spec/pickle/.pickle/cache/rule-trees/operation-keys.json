@@ -1,8 +1,8 @@
 {
-  "key": "a259c5db0ee585629fb0334dc3419d453cb868f7965274cada58d35e9a352c46",
+  "key": "679f3a00bd5e390f26d2db25fd970f2caa058fe9d59aa34573cbf71566b9901c",
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-keys",
-  "text": "An operation is a mapping; anything else is refused as bad-operation, with the message where it is (\"operations.\" and its name), then \" must describe its input, changes or output.\", and declares nothing; keys other than on, input, changes and output are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"",
+  "text": "An operation is a mapping; anything else is refused as bad-operation, with the message where it is (\"operations.\" and its name), then \" must describe its input, changes or output.\", and declares nothing; keys other than on, input, changes, output and refuses are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"",
   "tree": {
     "assumes": [],
     "operation": "readOperation",

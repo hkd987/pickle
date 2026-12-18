@@ -690,6 +690,14 @@ functions:
     input: { operation: text }
     output: text
     uses: [pascalCase]
+  refusalType:
+    input: { operation: text }
+    output: text
+    uses: [pascalCase]
+  resultType:
+    input: { operation: Operation }
+    output: text
+    uses: [outputType, refusalType]
 
   # Fields in generated code (features/field-code.feature).
   readCall:
@@ -824,7 +832,7 @@ functions:
   operationTypeLines:
     input: { shape: Shape, operation: Operation }
     output: text[]
-    uses: [entityParam, fieldsType, inputType, requestType, outputType, outputFields, tsType]
+    uses: [entityParam, fieldsType, inputType, requestType, outputType, refusalType, outputFields, tsType]
   portLines:
     input: { port: Port }
     output: text[]
@@ -857,7 +865,7 @@ functions:
   logicFile:
     input: { operation: Operation, rules: 'SpecRule[]', body: text }
     output: text
-    uses: [logicHeader, inputType, outputType, bodyLines]
+    uses: [logicHeader, inputType, outputType, refusalType, resultType, bodyLines]
   functionFile:
     input: { fn: Fn, rules: 'SpecRule[]', body: text }
     output: text
@@ -962,7 +970,7 @@ functions:
   checkFile:
     input: { rule: SpecRule, tree: RuleTree, shape: Shape, operation: Operation, settings: CheckSettings, examples: 'json[]' }
     output: text
-    uses: [checkHeader, kebabCase, inputType, outputType, quote, inputSpec, outputFields, valueSpec, propertySpec, examplesText]
+    uses: [checkHeader, kebabCase, inputType, outputType, refusalType, resultType, quote, inputSpec, outputFields, valueSpec, propertySpec, examplesText]
   functionCheckFile:
     input: { rule: SpecRule, tree: RuleTree, shape: Shape, fn: Fn, settings: CheckSettings, examples: 'json[]' }
     output: text
@@ -1163,7 +1171,7 @@ functions:
   logicPrompt:
     input: { task: LogicTask }
     output: Prompt
-    uses: [functionSignature, inputType, outputType, logicTypesLines, helperLines, logicRuleLines, logicResultLines, repairLines]
+    uses: [functionSignature, inputType, outputType, resultType, logicTypesLines, helperLines, logicRuleLines, logicResultLines, repairLines]
   # The prompt for a feature's step definitions.
   stepsSurface:
     input: { kind: AppKind }
@@ -1564,6 +1572,7 @@ types:
   # - on: the entity it acts on, if any; the logic receives the entity's current fields;
   # - changes: the entity fields it may change, which are its output and are saved after the call;
   # - output: further results returned to the caller and not stored;
+  # - refuses: the reasons its logic may give for refusing a request, left out when it refuses none;
   # - roles: the roles that may call it, left out when any signed-in caller may.
   Operation:
     name: text
@@ -1571,6 +1580,7 @@ types:
     input: Field[]
     changes: text[]
     output: Field[]
+    refuses?: text[]
     access: Access
     roles?: text[]
   Param:

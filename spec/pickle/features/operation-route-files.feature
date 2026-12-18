@@ -93,7 +93,7 @@ Feature: Operation route files
         """
 
   @id:operations-file
-  Rule: The operations file is the header of a file generated from "the shape file"; then, when any operation is on no entity, "import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';", "import { internalError, invalid, preconditionFailed, reply } from '@pickle/runtime';", for each of those operations "import { ", its name, " } from '../logic/", its name in kebab case, ".ts';", then "import type { ", their input types separated by ", ", " } from '../types/index.ts';" and "import { ", their codec names sorted in order of their UTF-16 code units and separated by ", ", " } from './codec.ts';", and otherwise "import type { Command, Ports, Route } from '@pickle/runtime';"; an empty line; for each of those operations, its handler and an empty line; "export function operationRoutes(", P, ": Ports): readonly Route[] {"; "  return ["; for each of those operations, "    { method: 'POST', path: '/operations/", its name in kebab case, "', policy: ", the policy for its access needing its roles, or no roles when it has none, ", handle: ", its name, "Handler(ports) },"; "  ];"; "}"; an empty line; "export function operationCommands(", P, ": Ports): readonly Command[] {"; "  return ["; for each of those operations, "    { name: '", its name in kebab case, "', summary: ", its summary quoted, ", run: (input) => ", its name, "Handler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },"; "  ];"; "}"; and an empty line; all joined by line breaks; P is "ports" when any operation is on no entity and "_ports" otherwise; an operation's codec names are "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants"; its summary is its name, ": " and the names of its input fields separated by ", ", or "no input" when it has no input fields
+  Rule: The operations file is the header of a file generated from "the shape file"; then, when any operation is on no entity, "import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';", "import { internalError, invalid, preconditionFailed, ", then "refused, " when any of those operations refuses, "reply } from '@pickle/runtime';", for each of those operations "import { ", its name, " } from '../logic/", its name in kebab case, ".ts';", then "import type { ", their input types separated by ", ", " } from '../types/index.ts';" and "import { ", their codec names sorted in order of their UTF-16 code units and separated by ", ", " } from './codec.ts';", and otherwise "import type { Command, Ports, Route } from '@pickle/runtime';"; an empty line; for each of those operations, its handler and an empty line; "export function operationRoutes(", P, ": Ports): readonly Route[] {"; "  return ["; for each of those operations, "    { method: 'POST', path: '/operations/", its name in kebab case, "', policy: ", the policy for its access needing its roles, or no roles when it has none, ", handle: ", its name, "Handler(ports) },"; "  ];"; "}"; an empty line; "export function operationCommands(", P, ": Ports): readonly Command[] {"; "  return ["; for each of those operations, "    { name: '", its name in kebab case, "', summary: ", its summary quoted, ", run: (input) => ", its name, "Handler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },"; "  ];"; "}"; and an empty line; all joined by line breaks; P is "ports" when any operation is on no entity and "_ports" otherwise; an operation's codec names are "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants"; its summary is its name, ": " and the names of its input fields separated by ", ", or "no input" when it has no input fields
 
     Scenario: the operations file of a shape with operations of its own
       When the operations file is written
@@ -165,6 +165,64 @@ Feature: Operation route files
           return [
             { name: 'split-bill', summary: 'splitBill: total, ways', run: (input) => splitBillHandler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },
             { name: 'ping', summary: 'ping: no input', run: (input) => pingHandler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },
+          ];
+        }
+        """
+
+    Scenario: the operations file of a shape with an operation that may refuse
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Account","fields":[{"name":"balance","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}],
+         "operations": [{"kind":"operation","name":"redeem","on":"Account","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":["balance"],"output":[],"refuses":["notEnoughPoints"],"access":"authenticated"},
+                        {"kind":"operation","name":"quote","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":[],"output":[{"name":"points","type":{"kind":"scalar","scalar":"int"}}],"refuses":["tooSmall"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the operations file is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        import type { Command, Ports, Reply, Route, RouteRequest } from '@pickle/runtime';
+        import { internalError, invalid, preconditionFailed, refused, reply } from '@pickle/runtime';
+        import { quote } from '../logic/quote.ts';
+        import type { QuoteInput } from '../types/index.ts';
+        import { brokenQuoteInvariants, decodeQuoteRequest, unmetQuoteAssumptions } from './codec.ts';
+
+        /** quote: cost to points. */
+        function quoteHandler(ports: Ports): (raw: RouteRequest) => Promise<Reply> {
+          return (raw) => {
+            const problems: string[] = [];
+            const request = decodeQuoteRequest(raw.body, problems);
+            if (request === undefined) {
+              return Promise.resolve(invalid(problems));
+            }
+            const input: QuoteInput = { cost: request.cost };
+            const unmet = unmetQuoteAssumptions(input);
+            if (unmet.length > 0) {
+              return Promise.resolve(preconditionFailed(unmet));
+            }
+            const output = quote(input);
+            if ('refused' in output) {
+              return Promise.resolve(refused(output.refused));
+            }
+            const broken = brokenQuoteInvariants(input, output);
+            if (broken.length > 0) {
+              ports.logger.error('invariant-broken', { operation: 'quote', broken });
+              return Promise.resolve(internalError());
+            }
+            return Promise.resolve(reply(200, { points: output.points }));
+          };
+        }
+
+        export function operationRoutes(ports: Ports): readonly Route[] {
+          return [
+            { method: 'POST', path: '/operations/quote', policy: { access: 'authenticated' }, handle: quoteHandler(ports) },
+          ];
+        }
+
+        export function operationCommands(ports: Ports): readonly Command[] {
+          return [
+            { name: 'quote', summary: 'quote: cost', run: (input) => quoteHandler(ports)({ params: {}, query: {}, body: input, principal: undefined }) },
           ];
         }
         """

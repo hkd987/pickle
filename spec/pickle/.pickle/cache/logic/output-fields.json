@@ -1,7 +1,7 @@
 {
   "basis": "b36322519c2285e862b10a1a69dac90580c7875a2d4eaf78307e1160deba324e",
   "body": "const entity = shape.entities.find((e) => e.name === operation.on);\nconst result: T.Field[] = [];\nif (entity !== undefined) {\n  for (const change of operation.changes) {\n    const field = entity.fields.find((f) => f.name === change);\n    if (field !== undefined) {\n      result.push(field);\n    }\n  }\n}\nfor (const f of operation.output) {\n  result.push(f);\n}\nreturn result;",
-  "key": "549d53bdc94abb40c57dd6183cbcb34ca9df5db7b9ff42b97f703c85fe68d6b3",
+  "key": "233cbd999595955ea015f992b45171b523704cf758ac06ede712049779ca0c82",
   "operation": "outputFields",
   "rules": [
     "output-fields"

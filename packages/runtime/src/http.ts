@@ -52,7 +52,11 @@ export function transitionNotAllowed(field: string, from: string, to: string): R
   return reply(409, { error: 'transition-not-allowed', field, from, to });
 }
 
-/** A link names no record of its entity that the caller can see. */
+/** An operation's logic said no, for one of the reasons the operation lists; nothing was written. */
+export function refused(reason: string): Reply {
+  return reply(422, { error: 'refused', reason });
+}
+
 /** The reply to a signed-in caller who holds none of the roles a route needs. */
 export function forbidden(roles: readonly string[]): Reply {
   const last = roles.at(-1) ?? '';
@@ -76,6 +80,7 @@ export function refusal(policy: RoutePolicy, principal: Principal | undefined): 
   return needed.length === 0 || needed.some((role) => held.includes(role)) ? undefined : forbidden(needed);
 }
 
+/** A link names no record of its entity that the caller can see. */
 export function linkNotFound(field: string, entity: string, id: number): Reply {
   return reply(422, { error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
 }

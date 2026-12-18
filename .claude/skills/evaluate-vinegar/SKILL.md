@@ -10,29 +10,32 @@ cannot show that an agent writes better projects with the skills. An A/B run can
 
 ## Set up
 
-Work in the scratchpad, never in the repository.
-1. Two throwaway Claude config folders, set with `CLAUDE_CONFIG_DIR`. Each must reach a model the
-   way your own `claude` command does. Never copy anything from them into the repository.
-2. In the first, install the plugin from this checkout:
-   `claude plugin marketplace add <path to this checkout>`, then `claude plugin install vinegar@pickle`.
-   Leave the second bare.
-3. The installed plugin is a copy. After changing a skill, refresh it:
-   `claude plugin uninstall vinegar@pickle`, `claude plugin marketplace update pickle`, then
-   `claude plugin install vinegar@pickle`.
+Work in the scratchpad, never in the repository. Use your own `claude` command and its own
+settings for both arms; never copy credentials or a config folder to make another.
+1. **Load vinegar for one arm only**, from this checkout: `--plugin-dir <checkout>/plugins/vinegar`
+   loads it for that run alone, and always the skills as they are in the working tree. The other
+   arm runs without the flag.
+2. **Give each run a clean environment.** A `claude` started from inside a Claude Code session
+   inherits that session's variables and could report into it. Unset every variable whose name
+   starts with `CLAUDE` or `CCR_`, and keep the rest, the proxy settings among them:
+   `UNSET=$(env | cut -d= -f1 | grep -E '^(CLAUDE|CCR_)' | sed 's/^/-u /' | tr '\n' ' ')`.
+3. **Give both arms the same `pickle` command**: a script on `PATH` that runs
+   `bun <checkout>/packages/cli/src/bin.ts "$@"`, so neither has to find the CLI.
 
 ## Run
 
-Write one realistic task to a file: a small service in plain words, where the user's numbers and
-edge cases matter (rounding, limits, who may call it). End it with "Make sure pickle's own check of
-the project passes. Do not run a build." Then, in an empty folder per run:
+Write one realistic task to a file: a small service or library in plain words, where the user's
+numbers and edge cases matter (rounding, limits, who may call it). Say that the `pickle` command is
+installed, and end with "Make sure pickle's own check of the project passes. Do not run a build."
+Then, in an empty folder per run:
 
 ```sh
-CLAUDE_CONFIG_DIR=<config> timeout 900 claude -p "$(cat <task file>)" \
-  --allowedTools "Bash Read Write Edit Glob Grep Skill" > <run>.log 2>&1
+timeout 900 env $UNSET claude -p "$(cat <task file>)" \
+  --allowedTools "Bash Read Write Edit Glob Grep Skill" [--plugin-dir <checkout>/plugins/vinegar] \
+  > <run>.log 2>&1
 ```
 
-Run the bare config once and the plugin config at least twice, in parallel: one run is not a
-result.
+Run the bare arm once and the vinegar arm at least twice, in parallel: one run is not a result.
 
 ## Grade by what pickle says
 

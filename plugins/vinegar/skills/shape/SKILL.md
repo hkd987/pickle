@@ -37,6 +37,7 @@ operations:
     input:
       percent: int
     changes: [total]
+    refuses: [cartNotOpen]
   splitBill:
     input:
       total: money
@@ -63,10 +64,35 @@ public: [splitBill]
   - `input` lists the fields a caller sends.
   - `changes` lists the fields of its entity that it may change.
   - `output` lists what it gives back besides the record.
+  - `refuses` lists the reasons its logic may say no, in camelCase. Use it when the answer depends
+    on the record or on two values together: not enough points, a loan that is not out, a cart that
+    is not open. Write a rule for each reason that says when the request is refused, with scenarios
+    that show it. A refused request changes nothing, and its reply is 422 with
+    `{"error": "refused", "reason": "cartNotOpen"}`. A bound on one input number, such as a percent
+    from 0 to 100, is an `Assumes:` line instead (see the `features` skill).
   - An operation must change a field or give an output. One with no `on` acts on no stored record,
     so it may not list `changes`.
 - **public** lists the entities and operations that need no sign-in. Everything else needs a signed-in
   caller.
+
+A reason is a name in camelCase, listed once, and an operation that may refuse cannot give back a
+field named `refused`. pickle refuses this one three times:
+
+```yaml shape wrong bad-name duplicate-reason refused-field
+entities:
+  Account:
+    balance: int
+
+operations:
+  redeem:
+    on: Account
+    input:
+      cost: int
+    changes: [balance]
+    output:
+      refused: bool
+    refuses: [notEnoughPoints, NotOpen, notEnoughPoints]
+```
 
 From this shape, pickle writes these routes: `POST /carts`, `GET /carts`, `GET /carts/:id`,
 `POST /carts/:id/status` to move a machine field, `POST /carts/:id/apply-coupon`, and

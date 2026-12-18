@@ -36,8 +36,10 @@ shape.yaml  ──────────────────────�
 - **The shape file declares every link.** A field whose type is an entity's name holds the id of
   one of that entity's records. Nothing in a feature declares one.
 - **A rule never checks a link.** The service refuses a link that names no record before any rule
-  runs, so the rules in `assigning.feature` say only whether a task changes hands, and to whom. A
-  done task stays with the member who did it.
+  runs, so the rules in `assigning.feature` say only whether a task changes hands, and to whom.
+- **A rule can say no.** Assigning a done task, or moving a task that has started, is refused. The
+  shape lists each reason under the operation's `refuses`, the logic gives it, and the service
+  answers 422 `{"error": "refused", "reason": "taskDone"}` and changes nothing.
 - **The logic sees a link as a number.** `assign` gets the task and the id of the member named, and
   gives back the assignee's id. It never reads the member itself.
 - **A scenario makes the records it links to.** `Given a task to do, assigned to "Ada"` makes a
@@ -94,6 +96,7 @@ tables:
 | `POST /tasks` with `{"project": 7, "title": "Plan", "assignee": 2}` and no project 7 | 422 `{"error": "link-not-found", "field": "project", "entity": "Project", "id": 7, "message": "No Project has id 7."}` |
 | the same, and no member 2 either | the same: the first link that names nothing, in the shape file's order |
 | `POST /tasks/4/assign` with `{"member": 9}` and no member 9 | 422 for the field `member`, before the rules run, even for a done task |
+| `POST /tasks/4/assign` with `{"member": 2}`, task 4 done | 422 `{"error": "refused", "reason": "taskDone"}`: the rule said no, and nothing changed |
 | `POST /tasks` with `{"project": "7", ...}` | 400: a link is a whole number |
 | `GET /tasks?project=7` and no project 7 | 200 with no items |
 | `GET /tasks?project=abc`, `?project=0`, `?title=Plan` | 400: only the links filter, by ids from 1 |

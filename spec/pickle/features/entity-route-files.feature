@@ -661,7 +661,7 @@ Feature: Entity route files
         """
 
   @id:entity-routes-file
-  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields whose machine the shape has, the route that moves it with that machine, then the route of each operation on it. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field, preconditionFailed when any operation is on it, readEnum when it has a machine field, readId, readList, readObject when it has a machine field, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants", sorted in order of their UTF-16 code units
+  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields whose machine the shape has, the route that moves it with that machine, then the route of each operation on it. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field, preconditionFailed when any operation is on it, readEnum when it has a machine field, readId, readList, readObject when it has a machine field, refused when any operation on it refuses, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants", sorted in order of their UTF-16 code units
 
     Scenario: the routes of an entity with a machine field and operations
       When the routes file of the entity "Cart" is written
@@ -1165,6 +1165,133 @@ Feature: Entity route files
                   const updated: LineItem = { ...lineItem, qty: output.qty, glow: output.glow };
                   await tx.update(TABLE, id, lineItemRow(updated));
                   return reply(200, { lineItem: updated });
+                });
+              },
+            },
+          ];
+        }
+        """
+
+    Scenario: the routes of an entity with an operation that may refuse
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Account","fields":[{"name":"balance","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}],
+         "operations": [{"kind":"operation","name":"redeem","on":"Account","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":["balance"],"output":[],"refuses":["notEnoughPoints"],"access":"authenticated"},
+                        {"kind":"operation","name":"quote","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":[],"output":[{"name":"points","type":{"kind":"scalar","scalar":"int"}}],"refuses":["tooSmall"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the routes file of the entity "Account" is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        import type { Ports, Route } from '@pickle/runtime';
+        import { internalError, invalid, nextAfter, notFound, preconditionFailed, readId, readList, refused, reply } from '@pickle/runtime';
+        import { redeem } from '../logic/redeem.ts';
+        import type { Account, RedeemInput } from '../types/index.ts';
+        import { accountFields, accountRow, brokenRedeemInvariants, decodeAccountCreate, decodeAccountRow, decodeRedeemRequest, unmetRedeemAssumptions } from './codec.ts';
+
+        const TABLE = 'account';
+
+        export function accountRoutes(ports: Ports): readonly Route[] {
+          return [
+            {
+              method: 'POST',
+              path: '/accounts',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const fields = decodeAccountCreate(request.body, problems);
+                if (fields === undefined) {
+                  return invalid(problems);
+                }
+                const id = await ports.store.insert(TABLE, accountRow(fields));
+                return reply(201, { ...fields, id });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/accounts',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const list = readList(request.query, [], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
+                  const record = decodeAccountRow(row, problems);
+                  return record === undefined ? [] : [record];
+                });
+                if (problems.length > 0) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
+                  return internalError();
+                }
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/accounts/:id',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const id = readId(request.params, problems);
+                if (id === undefined) {
+                  return invalid(problems);
+                }
+                const tx = ports.store;
+                const row = await tx.get(TABLE, id);
+                if (row === undefined) {
+                  return notFound(`No account has id ${id}.`);
+                }
+                const account = decodeAccountRow(row, problems);
+                if (account === undefined) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                  return internalError();
+                }
+                return reply(200, account);
+              },
+            },
+            {
+              method: 'POST',
+              path: '/accounts/:id/redeem',
+              policy: { access: 'authenticated' },
+              handle: async (raw) => {
+                const problems: string[] = [];
+                const id = readId(raw.params, problems);
+                const request = decodeRedeemRequest(raw.body, problems);
+                if (id === undefined || request === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const row = await tx.get(TABLE, id);
+                  if (row === undefined) {
+                    return notFound(`No account has id ${id}.`);
+                  }
+                  const account = decodeAccountRow(row, problems);
+                  if (account === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                    return internalError();
+                  }
+                  const input: RedeemInput = { account: accountFields(account), cost: request.cost };
+                  const unmet = unmetRedeemAssumptions(input);
+                  if (unmet.length > 0) {
+                    return preconditionFailed(unmet);
+                  }
+                  const output = redeem(input);
+                  if ('refused' in output) {
+                    return refused(output.refused);
+                  }
+                  const broken = brokenRedeemInvariants(input, output);
+                  if (broken.length > 0) {
+                    ports.logger.error('invariant-broken', { operation: 'redeem', broken });
+                    return internalError();
+                  }
+                  const updated: Account = { ...account, balance: output.balance };
+                  await tx.update(TABLE, id, accountRow(updated));
+                  return reply(200, { account: updated });
                 });
               },
             },

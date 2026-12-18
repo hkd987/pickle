@@ -46,15 +46,44 @@ function withValue(root: JsonFields, path: PathRef, value: JsonValue): JsonField
 
 type Call = (input: JsonValue) => JsonValue;
 
-/** Calls the logic and checks the declared output type. Returns the output, or why it is wrong. */
-function callChecked(call: Call, outputSpec: ValueSpec, types: ValueTypes, input: JsonValue): { readonly output: JsonValue } | { readonly problem: string } {
+/** What a call's output is checked against: its declared type, and the reasons it may refuse. */
+interface Checking {
+  readonly output: ValueSpec;
+  readonly types: ValueTypes;
+  readonly refuses: readonly string[];
+}
+
+type Called = { readonly output: JsonValue } | { readonly refused: string } | { readonly problem: string };
+
+/**
+ * The reason an output refuses, or why it is a malformed refusal; undefined when it is not a
+ * refusal. Only an operation that lists reasons can refuse.
+ */
+function refusalOf(output: JsonValue, refuses: readonly string[]): { readonly refused: string } | { readonly problem: string } | undefined {
+  if (refuses.length === 0 || !isFields(output) || !Object.hasOwn(output, 'refused')) {
+    return undefined;
+  }
+  const reason = output['refused'];
+  if (typeof reason !== 'string' || !refuses.includes(reason)) {
+    return { problem: `output.refused must be one of ${refuses.join(', ')}, got ${JSON.stringify(reason ?? null)}` };
+  }
+  const extra = Object.keys(output).filter((key) => key !== 'refused');
+  return extra.length > 0 ? { problem: `a refusal has unexpected fields: ${extra.join(', ')}` } : { refused: reason };
+}
+
+/** Calls the logic and checks the declared output type. Returns the output, the reason it refused, or why it is wrong. */
+function callChecked(call: Call, checking: Checking, input: JsonValue): Called {
   let output: JsonValue;
   try {
     output = call(input);
   } catch (error) {
     return { problem: `the function threw: ${describeError(error)}` };
   }
-  const problem = nonconformance(outputSpec, output, 'output', types);
+  const refusal = refusalOf(output, checking.refuses);
+  if (refusal !== undefined) {
+    return refusal;
+  }
+  const problem = nonconformance(checking.output, output, 'output', checking.types);
   return problem === undefined ? { output } : { problem };
 }
 
@@ -66,12 +95,18 @@ function fieldsOf(value: JsonValue): JsonFields {
   return isFields(value) ? value : {};
 }
 
-/** Why the property fails for one generated case, or undefined when it holds. */
-function violation(property: PropertySpec, outputSpec: ValueSpec, types: ValueTypes, call: Call, sample: JsonValue): string | undefined {
+/**
+ * Why the property fails for one generated case, or undefined when it holds. A refused call changes
+ * nothing, so no property can fail on it.
+ */
+function violation(property: PropertySpec, checking: Checking, call: Call, sample: JsonValue): string | undefined {
   const input = monotonicInput(property, sample);
-  const first = callChecked(call, outputSpec, types, input);
+  const first = callChecked(call, checking, input);
   if ('problem' in first) {
     return first.problem;
+  }
+  if ('refused' in first) {
+    return undefined;
   }
   const scope: JsonFields = { input: inputFields(input), output: first.output };
   switch (property.kind) {
@@ -102,18 +137,25 @@ function violation(property: PropertySpec, outputSpec: ValueSpec, types: ValueTy
         ...(isFields(before) ? before : {}),
         ...Object.fromEntries(property.changes.map((field) => [field, firstOut[field] ?? null])),
       };
-      const second = callChecked(call, outputSpec, types, { ...inputFields(input), [property.entity]: changed });
+      const second = callChecked(call, checking, { ...inputFields(input), [property.entity]: changed });
       if ('problem' in second) {
         return `on the second call, ${second.problem}`;
+      }
+      if ('refused' in second) {
+        // Refusing the second time leaves the record as the first call left it.
+        return undefined;
       }
       const secondOut = fieldsOf(second.output);
       const differs = property.changes.find((f) => canonical(secondOut[f]) !== canonical(firstOut[f]));
       return differs === undefined ? undefined : `a second call changed ${differs} again: ${canonical(firstOut[differs])} then ${canonical(secondOut[differs])}`;
     }
     case 'idempotent-function': {
-      const second = callChecked(call, outputSpec, types, { ...inputFields(input), [property.param]: first.output });
+      const second = callChecked(call, checking, { ...inputFields(input), [property.param]: first.output });
       if ('problem' in second) {
         return `called again with ${property.param} = ${canonical(first.output)}, ${second.problem}`;
+      }
+      if ('refused' in second) {
+        return `called again with ${property.param} = ${canonical(first.output)}, it refused`;
       }
       return canonical(second.output) === canonical(first.output)
         ? undefined
@@ -129,9 +171,12 @@ function violation(property: PropertySpec, outputSpec: ValueSpec, types: ValueTy
       }
       const raised = withValue(scope, property.in, higher);
       const raisedInput = raised['input'] ?? null;
-      const secondCall = callChecked(call, outputSpec, types, raisedInput);
+      const secondCall = callChecked(call, checking, raisedInput);
       if ('problem' in secondCall) {
         return secondCall.problem;
+      }
+      if ('refused' in secondCall) {
+        return undefined;
       }
       const lowOut = numberAt(scope, property.on);
       const highOut = numberAt({ input: inputFields(raisedInput), output: secondCall.output }, property.on);
@@ -175,15 +220,16 @@ function sampleArbitrary(check: RuleCheck<JsonValue, JsonValue>): Arbitrary<Json
 export function runCheck(check: RuleCheck<JsonValue, JsonValue>): PropertyVerdict {
   const base = { rule: check.rule, operation: check.operation };
   const call: Call = (input) => check.call(input);
+  const checking: Checking = { output: check.output, types: check.types ?? {}, refuses: check.refuses ?? [] };
   try {
     for (const example of check.examples) {
-      const problem = violation(check.property, check.output, check.types ?? {}, call, example);
+      const problem = violation(check.property, checking, call, example);
       if (problem !== undefined) {
         return { ...base, status: 'failed', runs: 0, counterexample: example, message: problem };
       }
     }
     const details = fc.check(
-      fc.property(sampleArbitrary(check), (sample) => violation(check.property, check.output, check.types ?? {}, call, sample) === undefined),
+      fc.property(sampleArbitrary(check), (sample) => violation(check.property, checking, call, sample) === undefined),
       { seed: check.seed, numRuns: check.runs },
     );
     if (!details.failed) {
@@ -198,7 +244,7 @@ export function runCheck(check: RuleCheck<JsonValue, JsonValue>): PropertyVerdic
       status: 'failed',
       runs: details.numRuns,
       counterexample,
-      message: violation(check.property, check.output, check.types ?? {}, call, counterexample) ?? 'the check failed',
+      message: violation(check.property, checking, call, counterexample) ?? 'the check failed',
     };
   } catch (error) {
     return { ...base, status: 'errored', runs: 0, message: describeError(error) };

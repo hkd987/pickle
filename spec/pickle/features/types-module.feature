@@ -288,7 +288,7 @@ Feature: The types module
         """
 
   @id:operation-type-lines
-  Rule: An operation's type lines are "/** What ", its name and " receives", then, for an operation on an entity, ": the ", the entity's parameter name and " as it is, and the request's fields", then ". */"; "export type ", its input type and " = {", then, for an operation on an entity, "  readonly ", the entity's parameter name, ": ", the entity's fields type and ";", then a line for each input field, and "};"; "export type ", its request type and " = {", a line for each input field, and "};"; "/** What ", its name and " returns", then ": the new " and its changes separated by ", " when it changes any, then ". */"; "export type ", its output type and " = {", a line for each of its output fields, and "};"; and an empty line; a field's line is "  readonly ", its name, ": ", its type in TypeScript with no prefix and ";"
+  Rule: An operation's type lines are "/** What ", its name and " receives", then, for an operation on an entity, ": the ", the entity's parameter name and " as it is, and the request's fields", then ". */"; "export type ", its input type and " = {", then, for an operation on an entity, "  readonly ", the entity's parameter name, ": ", the entity's fields type and ";", then a line for each input field, and "};"; "export type ", its request type and " = {", a line for each input field, and "};"; "/** What ", its name and " returns", then ": the new " and its changes separated by ", " when it changes any, then ". */"; "export type ", its output type and " = {", a line for each of its output fields, and "};"; when it refuses, "/** Why ", its name, " may refuse a request: its logic gives back one of these in place of what it returns. */" and "export type ", its refusal type, " = { readonly refused: ", each of its reasons between single quotes, joined by " | ", " };"; and an empty line; a field's line is "  readonly ", its name, ": ", its type in TypeScript with no prefix and ";"
 
     Scenario: the type lines of an operation on an entity
       When the type lines of the operation "applyCoupon" are written
@@ -349,6 +349,35 @@ Feature: The types module
          "/** What touch returns: the new seen. */",
          "export type TouchOutput = {",
          "};",
+         ""
+        ]
+        """
+
+    Scenario: the type lines of an operation that may refuse
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Account","fields":[{"name":"balance","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}],
+         "operations": [{"kind":"operation","name":"redeem","on":"Account","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":["balance"],"output":[],"refuses":["notEnoughPoints","closed"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the type lines of the operation "redeem" are written
+      Then the lines are:
+        """
+        [
+         "/** What redeem receives: the account as it is, and the request's fields. */",
+         "export type RedeemInput = {",
+         "  readonly account: AccountFields;",
+         "  readonly cost: number;",
+         "};",
+         "export type RedeemRequest = {",
+         "  readonly cost: number;",
+         "};",
+         "/** What redeem returns: the new balance. */",
+         "export type RedeemOutput = {",
+         "  readonly balance: number;",
+         "};",
+         "/** Why redeem may refuse a request: its logic gives back one of these in place of what it returns. */",
+         "export type RedeemRefusal = { readonly refused: 'notEnoughPoints' | 'closed' };",
          ""
         ]
         """

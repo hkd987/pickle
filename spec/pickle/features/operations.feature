@@ -1,7 +1,7 @@
 Feature: Operations in the shape file
   A service's shape file declares its operations under operations. An operation may act on one
   entity; it has an input and an output, each a mapping of field names to field types, and it may
-  list the fields of its entity that it changes. Pickle reads each operation against the entities
+  list the fields of its entity that it changes and the reasons it may refuse a request. Pickle reads each operation against the entities
   and machines the shape declares, and reports what is wrong with it in plain words.
 
   A problem is an object with a severity, a code and a message; every problem here has the severity
@@ -39,7 +39,7 @@ Feature: Operations in the shape file
         | default     | [{"severity": "error", "code": "reserved-name", "message": "Operation default \"default\" uses a reserved word; choose another name."}]           |
 
   @id:operation-keys
-  Rule: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes and output are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
+  Rule: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes, output and refuses are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
 
     Scenario Outline: refusing an operation that is not a mapping
       When the operation "pay" is read from:
@@ -156,6 +156,48 @@ Feature: Operations in the shape file
         | {"changes": ["total"], "output": {"ok": "bool"}}               | []                    | [{"severity": "error", "code": "changes-without-entity", "message": "operations.pay lists changes but acts on no entity; add \"on\"."}] |
         | {"changes": [], "output": {"ok": "bool"}}                      | []                    | []       |
 
+  @id:operation-refusals
+  Rule: An operation's refuses lists, as text, the reasons it may refuse a request, and refuses left out or null are none; refuses that are not a list of text are a bad-refuses problem with the message where the operation is, then ".refuses must list the reasons it refuses, such as [notEnoughPoints].", and are none; otherwise each reason must be a name in camelCase that is neither reserved nor a keyword, checked as where the operation is, ".refuses" and the reason's position in the list counted from 0 between square brackets, and a reason with problems is left out; a reason that repeats one kept before it is a duplicate-reason problem with the message where the operation is, '.refuses names "', the reason, '" twice.', and is left out; an operation that keeps any reason and gives back a name "refused" has a refused-field problem with the message where the operation is, ' may refuse, so it cannot give back a field named "refused".'
+
+    Scenario Outline: reading the reasons an operation refuses
+      When the operation "redeem" is read from:
+        """
+        <value>
+        """
+      Then the operation refuses <kept>
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | kept | problems |
+        | {"on": "Cart", "changes": ["total"], "refuses": ["notEnoughPoints", "closed"]} | ["notEnoughPoints", "closed"] | [] |
+        | {"on": "Cart", "changes": ["total"]} | [] | [] |
+        | {"on": "Cart", "changes": ["total"], "refuses": null} | [] | [] |
+        | {"on": "Cart", "changes": ["total"], "refuses": []} | [] | [] |
+        | {"on": "Cart", "changes": ["total"], "refuses": "closed"} | [] | [{"severity": "error", "code": "bad-refuses", "message": "operations.redeem.refuses must list the reasons it refuses, such as [notEnoughPoints]."}] |
+        | {"on": "Cart", "changes": ["total"], "refuses": ["closed", 3]} | [] | [{"severity": "error", "code": "bad-refuses", "message": "operations.redeem.refuses must list the reasons it refuses, such as [notEnoughPoints]."}] |
+        | {"on": "Cart", "changes": ["total"], "refuses": ["Closed", "closed", "default"]} | ["closed"] | [{"severity": "error", "code": "bad-name", "message": "operations.redeem.refuses[0] \"Closed\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "reserved-name", "message": "operations.redeem.refuses[2] \"default\" uses a reserved word; choose another name."}] |
+        | {"on": "Cart", "changes": ["total"], "refuses": ["closed", "empty", "closed", "empty"]} | ["closed", "empty"] | [{"severity": "error", "code": "duplicate-reason", "message": "operations.redeem.refuses names \"closed\" twice."}, {"severity": "error", "code": "duplicate-reason", "message": "operations.redeem.refuses names \"empty\" twice."}] |
+
+    Scenario Outline: a field named refused, in an operation that may refuse
+      When the operation "redeem" is read from:
+        """
+        <value>
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"on": "Cart", "changes": ["total"], "output": {"refused": "bool"}, "refuses": ["closed"]} | [{"severity": "error", "code": "refused-field", "message": "operations.redeem may refuse, so it cannot give back a field named \"refused\"."}] |
+        | {"on": "Cart", "changes": ["total"], "output": {"refused": "bool"}} | [] |
+        | {"on": "Cart", "changes": ["total"], "output": {"refused": "bool"}, "refuses": ["Closed"]} | [{"severity": "error", "code": "bad-name", "message": "operations.redeem.refuses[0] \"Closed\" must be written in camelCase, starting with a lowercase letter."}] |
+        | {"on": "Cart", "input": {"refused": "bool"}, "changes": ["total"], "refuses": ["closed"]} | [] |
+
   @id:operation-names-used
   Rule: The names an operation takes in are its entity's name in camelCase, when it acts on one, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name "', the first name that repeats one before it, and '" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then " must change an entity field or declare an output."
 
@@ -179,20 +221,20 @@ Feature: Operations in the shape file
         | {} | [{"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
 
   @id:operation-problems
-  Rule: An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its names', and no-output; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, and the access authenticated
+  Rule: An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its refuses', its names', no-output, and refused-field; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, the reasons kept when it keeps any, and the access authenticated
 
     Scenario: an operation with something wrong everywhere
       When the operation "Pay" is read from:
         """
-        {"verb": "POST", "on": "Cart", "input": {"code": "float"}, "output": {"lines": "int[]"}, "changes": ["owner"]}
+        {"verb": "POST", "on": "Cart", "input": {"code": "float"}, "output": {"lines": "int[]"}, "changes": ["owner"], "refuses": ["closed", "Closed", "closed"]}
         """
       Then the operation is:
         """
-        {"kind": "operation", "name": "Pay", "on": "Cart", "input": [], "changes": [], "output": [], "access": "authenticated"}
+        {"kind": "operation", "name": "Pay", "on": "Cart", "input": [], "changes": [], "output": [], "refuses": ["closed"], "access": "authenticated"}
         """
       And the problems are:
         """
-        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
+        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "bad-name", "message": "operations.Pay.refuses[1] \"Closed\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "duplicate-reason", "message": "operations.Pay.refuses names \"closed\" twice."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
         """
 
     Scenario: an operation on an entity the shape does not declare, when the shape declares none

@@ -59,6 +59,11 @@ export interface RuleCheck<I, O> {
   readonly examples: readonly JsonValue[];
   /** The declared types that `ref` specs in `input` and `output` name. */
   readonly types?: ValueTypes;
+  /**
+   * The reasons the operation may refuse. A call may then give back `{ refused: reason }` in place
+   * of `output`, and a refused call changes nothing, so the property is not checked on it.
+   */
+  readonly refuses?: readonly string[];
   call(input: I): O;
 }
 

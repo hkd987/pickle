@@ -1,8 +1,8 @@
 {
-  "key": "dc4228f45ec1e092355ca1a0171fe0b8a85d0efbdef8180c6d70855701e61696",
+  "key": "96cef87372b486f443289d1d101b2419f65b2e3e9c54f52d4324112a918ae6f6",
   "restated": "For any call to logic file, the rule's scenarios must pass.",
   "rule": "logic-file",
-  "text": "An operation's logic file is the header of a logic file for \"operation\" and the operation's name, with the rules; \"import type { \", its input type, \", \", its output type, \" } from '../types/index.ts';\"; an empty line; \"export function \", its name, \"(input: \", its input type, \"): \", its output type, \" {\"; the body's lines; \"}\"; and an empty line; all joined by line breaks",
+  "text": "An operation's logic file is the header of a logic file for \"operation\" and the operation's name, with the rules; \"import type { \", its input type, \", \", its output type, then, when it refuses, \", \" and its refusal type, \" } from '../types/index.ts';\"; an empty line; \"export function \", its name, \"(input: \", its input type, \"): \", its result type, \" {\"; the body's lines; \"}\"; and an empty line; all joined by line breaks",
   "tree": {
     "assumes": [],
     "operation": "logicFile",

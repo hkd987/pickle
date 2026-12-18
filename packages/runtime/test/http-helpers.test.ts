@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { internalError, invalid, linkNotFound, matchPath, missingLink, notFound, preconditionFailed, reply, toJson, transitionNotAllowed } from '../src/http.ts';
+import { internalError, invalid, linkNotFound, matchPath, missingLink, notFound, preconditionFailed, refused, reply, toJson, transitionNotAllowed } from '../src/http.ts';
 import { memoryStore } from './memory-store.ts';
 
 describe('links', () => {
@@ -60,6 +60,11 @@ describe('reply helpers', () => {
 
   test('preconditionFailed is a 422 listing unmet assumptions', () => {
     expect(preconditionFailed(['cart is open'])).toEqual({ status: 422, body: { error: 'precondition-failed', unmet: ['cart is open'] } });
+  });
+
+  test('refused is a 422 naming the reason, with the status of a broken assumption', () => {
+    expect(refused('notEnoughPoints')).toEqual({ status: 422, body: { error: 'refused', reason: 'notEnoughPoints' } });
+    expect(refused('x').status).toBe(preconditionFailed([]).status);
   });
 
   test('transitionNotAllowed is a 409 naming the field and states', () => {

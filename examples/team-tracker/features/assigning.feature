@@ -21,10 +21,11 @@ Feature: Assigning tasks
       When it is assigned to "Ada"
       Then its assignee is "Ada"
 
-  @id:done-task-keeps-assignee
-  Rule: A done task stays with the member who did it when it is assigned
+  @id:done-task-refused
+  Rule: Assigning a task that is done is refused as task done, and the task stays with the member who did it
 
     Scenario: a done task
       Given a done task, assigned to "Ada"
       When it is assigned to "Bo"
-      Then its assignee is "Ada"
+      Then the assignment is refused because the task is done
+      And its assignee is "Ada"

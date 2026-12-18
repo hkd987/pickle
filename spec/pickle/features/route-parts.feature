@@ -50,7 +50,7 @@ Feature: Route parts
         | authenticated | lead, member   | { access: 'authenticated', roles: ['lead', 'member'] }            |
 
   @id:checked-call-lines
-  Rule: An operation's checked call is these lines: "const input: ", its input type, " = { ", its input's entries separated by ", ", " };"; "const unmet = unmet", its name in Pascal case, "Assumptions(input);"; "if (unmet.length > 0) {"; two spaces and the early reply of "preconditionFailed(unmet)"; "}"; "const output = ", its name, "(input);"; "const broken = broken", its name in Pascal case, "Invariants(input, output);"; "if (broken.length > 0) {"; "  ports.logger.error('invariant-broken', { operation: ", its name quoted, ", broken });"; two spaces and the early reply of "internalError()"; and "}"; its input's entries are, when the shape has an entity with the name it is on, one entry for that entity: the entity's parameter name, ": ", the parameter name, "Fields(", the parameter name and ")"; then, for each input field, its name, ": request." and its name; the early reply of a call is "return Promise.resolve(", the call and ");" when the replies are promised, and "return ", the call and ";" when they are not
+  Rule: An operation's checked call is these lines: "const input: ", its input type, " = { ", its input's entries separated by ", ", " };"; "const unmet = unmet", its name in Pascal case, "Assumptions(input);"; "if (unmet.length > 0) {"; two spaces and the early reply of "preconditionFailed(unmet)"; "}"; "const output = ", its name, "(input);"; when it refuses, "if ('refused' in output) {", two spaces and the early reply of "refused(output.refused)", and "}"; "const broken = broken", its name in Pascal case, "Invariants(input, output);"; "if (broken.length > 0) {"; "  ports.logger.error('invariant-broken', { operation: ", its name quoted, ", broken });"; two spaces and the early reply of "internalError()"; and "}"; its input's entries are, when the shape has an entity with the name it is on, one entry for that entity: the entity's parameter name, ": ", the parameter name, "Fields(", the parameter name and ")"; then, for each input field, its name, ": request." and its name; the early reply of a call is "return Promise.resolve(", the call and ");" when the replies are promised, and "return ", the call and ";" when they are not
 
     Scenario: an operation on an entity, whose replies are not promised
       When the checked call of the operation "applyCoupon" is written, with replies not promised
@@ -124,6 +124,34 @@ Feature: Route parts
          "if (broken.length > 0) {",
          "  ports.logger.error('invariant-broken', { operation: 'touch', broken });",
          "  return internalError();",
+         "}"
+        ]
+        """
+
+    Scenario: an operation that may refuse, whose replies are promised
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Account","fields":[{"name":"balance","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}],
+         "operations": [{"kind":"operation","name":"redeem","on":"Account","input":[{"name":"cost","type":{"kind":"scalar","scalar":"int"}}],"changes":["balance"],"output":[],"refuses":["notEnoughPoints"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the checked call of the operation "redeem" is written, with replies promised
+      Then the lines are:
+        """
+        [
+         "const input: RedeemInput = { account: accountFields(account), cost: request.cost };",
+         "const unmet = unmetRedeemAssumptions(input);",
+         "if (unmet.length > 0) {",
+         "  return Promise.resolve(preconditionFailed(unmet));",
+         "}",
+         "const output = redeem(input);",
+         "if ('refused' in output) {",
+         "  return Promise.resolve(refused(output.refused));",
+         "}",
+         "const broken = brokenRedeemInvariants(input, output);",
+         "if (broken.length > 0) {",
+         "  ports.logger.error('invariant-broken', { operation: 'redeem', broken });",
+         "  return Promise.resolve(internalError());",
          "}"
         ]
         """

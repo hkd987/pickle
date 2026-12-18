@@ -1,0 +1,11 @@
+{
+  "key": "2bbacf93dbf485295cc538347ef975ef515f10dd77e6803bdc1a2fba8513dff3",
+  "restated": "For any call to refusal type, the rule's scenarios must pass.",
+  "rule": "refusal-type",
+  "text": "An operation's refusal type is the operation's name in Pascal case followed by \"Refusal\"",
+  "tree": {
+    "assumes": [],
+    "operation": "refusalType",
+    "rule": "refusal-type"
+  }
+}

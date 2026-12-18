@@ -1,7 +1,7 @@
 {
   "basis": "28f4d1c675678552e582d0909883b2d4c526ad95e7915a54772c31ab0ec250df",
   "body": "const routes: T.Json[] = contractRoutes(shape).map((route): T.Json => {\n  const body: T.Json =\n    route.method === 'GET'\n      ? null\n      : route.body.map((field): T.Json => ({ name: field.name, type: field.type }));\n  const base: T.JsonObject = {\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    body: body,\n    reply: route.reply,\n  };\n  if (route.roles !== undefined && route.roles.length > 0) {\n    return { ...base, roles: [...route.roles] };\n  }\n  return base;\n});\nreturn {\n  service: name,\n  money: 'whole cents',\n  routes: routes,\n};",
-  "key": "6a4e5c2385da4e5b53b1b571d7da85f5b73cdaeb1760017fe405721b211c88cd",
+  "key": "8381bd911699c5794302dc10909174351f2a817acc27583dddcca9a4546003eb",
   "operation": "contractJson",
   "rules": [
     "contract-data"

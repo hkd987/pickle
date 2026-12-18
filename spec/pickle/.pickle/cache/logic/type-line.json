@@ -1,7 +1,7 @@
 {
   "basis": "554dd54604008f5657d565f7f32c0fc6e805f162253f96812f0a293e91c4abad",
   "body": "const objectInWords = (kind: string | undefined, fields: readonly T.RecordField[]): string => {\n  const parts: string[] = [];\n  if (kind !== undefined) {\n    parts.push('\"kind\": ' + JSON.stringify(kind));\n  }\n  for (const f of fields) {\n    parts.push('\"' + f.name + '\"' + (f.optional ? '?' : '') + ': ' + typeWords(f.type, shape));\n  }\n  return '{' + parts.join(', ') + '}';\n};\n\nconst head = '- `' + type.name + '` is ';\nlet body: string;\nswitch (type.kind) {\n  case 'enum':\n    body = head + 'one of ' + type.values.map((v) => JSON.stringify(v)).join(', ') + '.';\n    break;\n  case 'record':\n    body = head + 'an object ' + objectInWords(type.tag, type.fields) + '.';\n    break;\n  case 'union':\n    body =\n      head +\n      'an object whose \"kind\" says which of these it is: ' +\n      type.variants.map((v) => objectInWords(v.name, v.fields)).join(' or ') +\n      '.';\n    break;\n}\nconst anyOptional = declFields(type).some((f) => f.optional);\nreturn anyOptional ? body + ' A field marked ? may be left out.' : body;",
-  "key": "45a639900682f741eae3ae29d6652c5315772f30adfd35f3a41cc40b86376371",
+  "key": "abce0d4fd6951c45a4f479fc895c0c4e730a15386c4a7945d03d35a35b121c77",
   "operation": "typeLine",
   "rules": [
     "type-line"

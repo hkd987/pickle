@@ -1,0 +1,182 @@
+# 13. Operations that refuse, read linked records, own their machine fields, and limits across records
+
+Status: accepted. Built in four steps: refusals, reads, machine fields only operations move, limits. Each step
+lists what it changed when it lands, under "Built".
+
+## Context
+
+Three product briefs went through the vinegar evaluation (the `evaluate-vinegar` skill). Each was
+written in plain words by someone who had never seen pickle's shape language:
+- **a**, a tool library: deposits, a late fee of 1.50 a day past a 7-day due day capped at the
+  deposit, at most 3 open loans per member, a staff role, paged lists.
+- **b**, loyalty points on a customers table the shop already keeps: a point per whole 1.00, gold
+  customers earn double, refuse a purchase of 0.00 or less or over 5000.00, rewards, a balance
+  that never goes below zero.
+- **c**, a shipping-quote library: half-kilo steps by zone, a free or half-price threshold, a 30 kg
+  limit.
+
+Each brief was run three times: once by an agent with no plugin, and twice by agents with vinegar.
+All nine projects passed `pickle check`. Their dev builds:
+
+| run     | build    | gate rounds | repairs | model calls | cost  | why it failed                                        |
+| ------- | -------- | ----------- | ------- | ----------- | ----- | ---------------------------------------------------- |
+| a-bare1 | failed   | 0           | 0       | 13          | $0.13 | the refused range written as `Assumes:` lines        |
+| a-vin1  | failed   | 4           | 8       | 25          | $0.64 | the logic could not refuse a loan in the wrong state |
+| a-vin2  | verified | 3           | 4       | 20          | $0.40 |                                                      |
+| b-bare1 | verified | 1           | 0       | 20          | $0.33 |                                                      |
+| b-vin1  | failed   | 4           | 8       | 26          | $0.54 | the logic could not refuse a purchase or redemption  |
+| b-vin2  | failed   | 4           | 9       | 28          | $0.68 | the logic could not refuse; it threw instead         |
+| c-bare1 | verified | 2           | 1       | 17          | $0.26 |                                                      |
+| c-vin1  | verified | 1           | 0       | 15          | $0.20 |                                                      |
+| c-vin2  | failed   | 0           | 0       | 10          | $0.08 | a question: a rule used a word another rule defined  |
+
+The library brief went well. The two service briefs found four things the shape language cannot
+say, and every service run either failed on them or worked around them:
+
+1. **An operation cannot refuse.** A service refuses a request before its logic runs: a bad body
+   (400), a missing link (422), a broken assumption (422), a role (403). After the logic, only the
+   state machine can refuse (409). Yet "not enough points", "the loan is not out" and "a fourth
+   open loan" are the business saying no, and they depend on the record. The logic must give back
+   a result, so it cannot say no. Three runs failed here. The two that passed changed the meaning:
+   b-bare1 answers 200 with `"redeemed": false`, and a-vin2 leaves a cancelled loan as it was and
+   answers 200.
+2. **An operation cannot read a linked record.** Handing over a loan needs the tool's deposit;
+   recording a purchase needs the customer's tier; redeeming needs the reward's cost. The logic
+   sees only its own record and its input, so all six service runs asked the caller to send the
+   deposit, the tier or the cost, and trusted it. A caller could send a lower deposit or claim to
+   be gold.
+3. **A plain transition route skips an operation's logic.** Every machine field gets
+   `POST /<entities>/:id/<field>`. When an operation moves the same field and works something out
+   on the way, such as `markReturned` working out the late fee, the plain route moves a loan from
+   out to returned with no fee. The agents noticed, and limited the plain route to staff.
+4. **No limit across records.** "A member has at most 3 loans that are requested or out" counts
+   other records. No operation sees them, and creating a record runs no logic. Two runs left the
+   limit out and said so. One kept a counter on the member that nothing ties to the loans.
+
+Two findings were about the projects, not pickle: a-bare1 wrote the refused range as an
+`Assumes:` line, which vinegar already teaches against, and c-vin2 wrote a rule that leaned on a
+word another rule defined. The model reads one rule at a time, so it asked what the word meant.
+
+## Decision
+
+### Refusals
+
+An operation may list the reasons it refuses:
+
+```yaml
+operations:
+  redeem:
+    on: Account
+    input:
+      reward: Reward
+    changes: [balance]
+    refuses: [notEnoughPoints]
+```
+
+Each reason is a name in camelCase. The logic gives back either its usual result or
+`{ refused: "<reason>" }`, with one of the listed reasons. Its type says so, so the logic cannot
+make up a reason. When the logic refuses, the route writes nothing and answers 422 with
+`{ "error": "refused", "reason": "notEnoughPoints" }`. That is the same status as a broken
+assumption, so a scenario's "Then the redemption is refused" reads one status whichever refused it.
+
+- Rules say when a request is refused, and their scenarios show it. The logic prompt names the
+  reasons and the result's form.
+- The properties are checked only on calls that are not refused: a refused call changes nothing,
+  so no bound, sum or order can break. A refusal with a reason the operation does not list fails
+  every property of the operation.
+- The invariants checked at run time are skipped on a refusal, for the same reason.
+- `contract.json` lists each operation's reasons, so steps and clients know them.
+- An operation that refuses cannot change or give back a field named `refused`.
+- `Assumes:` lines stay. They bound a single input number and are checked before the logic, with no
+  model involved. A refusal is for what depends on the record or on two numbers together, such as
+  a cost more than the balance.
+
+### Reads
+
+An operation may read the records that links point at:
+
+```yaml
+operations:
+  handOver:
+    on: Loan
+    reads: [tool]
+    changes: [status, deposit]
+```
+
+Each name in `reads` is a link: a field of the operation's entity, or of its input, whose type is
+an entity. The logic gets the linked record's fields, as it does the entity's:
+- A read field of the entity, such as `tool`, arrives as `input.tool` with the tool's fields, so a
+  rule can say "the tool's deposit". The name must not clash with the entity's name or an input
+  field.
+- A read input field, such as `reward`, arrives as the reward's fields in place of its id.
+
+The route reads each record in the same transaction as the write, after it checks the links. A
+link of the entity that names no record is answered like a missing link, 422.
+
+### Machine fields only operations move
+
+`allow` may give a machine field no roles at all:
+
+```yaml
+allow:
+  Loan.status: []   # nobody moves a loan directly: only handOver, markReturned and cancel
+```
+
+Nobody may then move the field by itself, so it gets no plain transition route, and the operations
+that change it are the only way to move it. Their logic always runs. An empty list stays a
+`bad-allow` problem for an entity or an operation.
+
+A plain route stays the default, because a field can need both. In `examples/todo`, people move a
+todo along its states themselves, and the `archive` operation moves done todos to archived. Taking
+the route away whenever an operation changes the field would break that.
+
+### Limits across records
+
+The shape may limit how many records link to one record:
+
+```yaml
+limits:
+  Loan.member:
+    atMost: 3
+    while:
+      status: [requested, out]
+```
+
+This reads: at most 3 loans link to one member while their status is requested or out. A write
+that would break a limit is refused with 422 and `{ "error": "limit-reached", ... }`. The check
+runs in the write's transaction, after the write, on every route that can create such a record,
+move its link, or move its status into the listed states. A refused write is rolled back. Two
+writes at once for the same member must not both pass, so the check first locks the member's row.
+
+## Consequences
+
+- The logic's result type changes for operations that refuse, and the property runner learns the
+  refused form. Operations that refuse nothing are unchanged, byte for byte.
+- Reads widen the logic's input, so cached logic bodies for operations with reads are written
+  again. Operations without reads keep their cache keys.
+- `allow` with an empty list for a machine field was a problem before, so no shape that passed
+  `pickle check` changes meaning.
+- Limits need a lock in the store port, which is a port contract change.
+- The two project findings go into vinegar: when to write an `Assumes:` line and when to refuse,
+  and that each rule must define the words it uses.
+
+## Built
+
+### Step 1: refusals
+
+- The shape reader takes `refuses` and reports `bad-refuses`, a reason that is not camelCase,
+  `duplicate-reason` and `refused-field` (`spec/pickle/features/operations.feature`).
+- The types module writes `<Operation>Refusal`, and the logic file, the logic prompt and each check
+  file give the logic the result type `<Operation>Output | <Operation>Refusal`.
+- The checked call in every operation route answers `refused(reason)` before the invariants and
+  before anything is written. The contract lists the reasons.
+- The property runner (`packages/testkit/src/properties.ts`) checks no property on a refused call,
+  and fails a reason the operation does not list, or a refusal that carries anything else.
+- `examples/team-tracker` refuses assigning a done task (`taskDone`) and moving a task that has
+  started (`taskStarted`). Before, both answered 200 and changed nothing, the same silent no-op the
+  briefs fell back on. Its acceptance test checks the 422, the reason and the row Postgres keeps,
+  and that a missing link is still named first. Four mutations of the built app were each caught:
+  a route that ignores the refusal, logic that does not refuse, the wrong reason, and the wrong
+  status.
+- Operations that refuse nothing build byte for byte as before: stage 2 on hello, notes, pilot
+  and todo differs only in the runtime files this step changed.

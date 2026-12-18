@@ -1,11 +1,11 @@
 {
-  "basis": "c6730a4eb7520697879dd7ae7cfaeff38b94475776b75b263f250c7b45675feb",
-  "body": "if (input.task.status === 'todo') {\n  return { project: input.to };\n}\nreturn { project: input.task.project };",
-  "key": "bf7e5ae2cb454b918c8c54bfd700ddbb442d54ad5ea48cea4c5895059156e20b",
+  "basis": "cf0c9c3e6b2e7a6236575a800b1c1c507a8c483eaa1821409f6fe04b577f8630",
+  "body": "if (input.task.status !== 'todo') {\n  return { refused: 'taskStarted' };\n}\nreturn { project: input.to };",
+  "key": "23947094a2c5e14926ed5c8062a8c3fbbe661e20726c582b66ce796d9dc110c0",
   "operation": "move",
   "rules": [
     "move-task-to-do",
-    "started-task-stays",
+    "started-task-refused",
     "only-a-lead-moves"
   ]
 }

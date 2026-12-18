@@ -1,10 +1,10 @@
 {
-  "basis": "af85f8f598631d428fb00e9dc377b41e2c8c34ebd56f680e74afac61ad0764f9",
-  "body": "if (input.task.status === 'done') {\n  return { assignee: input.task.assignee };\n}\nreturn { assignee: input.member };",
-  "key": "3180651f47162ab380637f0c7b5bd57805991a1c8a196278d095ad6acfcddaf0",
+  "basis": "7a1d6381badca471c567c0971312a8f6707bed6e1910af9493b8d0f31c44c2ac",
+  "body": "if (input.task.status === 'done') {\n  return { refused: 'taskDone' };\n}\nreturn { assignee: input.member };",
+  "key": "b0927947e86ddd1e4987d6e257cb07182c567232f4055ff0481850b82994487a",
   "operation": "assign",
   "rules": [
     "assign-unfinished-task",
-    "done-task-keeps-assignee"
+    "done-task-refused"
   ]
 }

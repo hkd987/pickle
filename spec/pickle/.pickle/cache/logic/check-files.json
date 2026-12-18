@@ -1,7 +1,7 @@
 {
   "basis": "138a35b2aa7672c017cfca9dec47c528b05c79c80adf1b482f56c43f01480eb7",
   "body": "const files: T.GeneratedFile[] = [];\nfor (const feature of app.features) {\n  for (const rule of feature.rules) {\n    let tree: T.RuleTree | undefined = undefined;\n    for (const candidate of app.trees) {\n      if (candidate.rule === rule.id) {\n        tree = candidate;\n        break;\n      }\n    }\n    if (tree === undefined) {\n      continue;\n    }\n    const callable = callablesNamed(app.shape, tree.operation)[0];\n    if (callable === undefined) {\n      continue;\n    }\n    let examples: readonly T.Json[] = [];\n    for (const stored of app.examples) {\n      if (stored.rule === rule.id) {\n        examples = stored.examples;\n        break;\n      }\n    }\n    const settings: T.CheckSettings = {\n      seed: seedOf(rule.id),\n      runs: app.propertyRuns,\n    };\n    const checked = treeAsChecked(tree, app.trees, app.shape);\n    let content = '';\n    switch (callable.kind) {\n      case 'function':\n        if (callable.ports !== undefined && callable.ports.length > 0) {\n          continue;\n        }\n        content = functionCheckFile(rule, checked, app.shape, callable, settings, examples);\n        break;\n      case 'operation':\n        content = checkFile(rule, checked, app.shape, callable, settings, examples);\n        break;\n    }\n    files.push({\n      path: filePath({ kind: 'check', rule: rule.id }),\n      content,\n      origin: 'template',\n    });\n  }\n}\nreturn files;",
-  "key": "34728e59b7e6e8c1a15dc4131d17d8645d1ef1b64541d0e1b0d3d21148755bc5",
+  "key": "4370bf953d10e20de79aed95f80575a6366be177cb17b108b16a86ef49c5a0c0",
   "operation": "checkFiles",
   "rules": [
     "check-files"

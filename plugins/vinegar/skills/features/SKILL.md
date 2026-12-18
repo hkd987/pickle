@@ -58,6 +58,10 @@ Feature: Greetings
   "each of its assumptions" was read as one line joined by "and" instead of one line each, and
   "line break" was read to include a carriage return. Write "a line for each", "a line feed".
 - **One behaviour per rule.** A rule that needs "and also" is two rules.
+- **Each rule stands alone.** The model reads one rule and its scenarios at a time to record what
+  the rule claims. A rule that leans on a word another rule defines, such as "each step after the
+  first" when another rule says what a step is, makes the build stop with a question. Say what the
+  word means in the rule that uses it: "each started 500 grams after the first".
 - **Name the subject first.** In a build, the model decides which operation or function each rule
   is about, from the rule's words. A rule that opens with another function's subject can go to that
   function. Open with the thing the rule is about.
@@ -92,14 +96,52 @@ An `Assumes:` line under a rule states a precondition, as a range of a number in
 one `Assumes:` line for each precondition.
 
 - **In a service**, an operation refuses a request outside any assumption that any rule makes about
-  it, before its logic runs. So the property of every rule about that operation draws random
-  inputs inside all of those assumptions, and its `read as:` line lists them all. A rule that says
-  such a request is refused needs no `Assumes:` line of its own: its scenarios show the refusal.
-  Never write the refused range as an `Assumes:` line. The assumptions of all the rules about an
-  operation hold together, and a build stops with `assumptions-leave-no-input` when they leave no
-  request.
+  it, before its logic runs, with 422 and `{"error": "precondition-failed"}`. So the property of
+  every rule about that operation draws random inputs inside all of those assumptions, and its
+  `read as:` line lists them all. The assumptions of all the rules about an operation hold
+  together, and a build stops with `assumptions-leave-no-input` when they leave no request.
 - **In a library**, a function checks no assumptions when it is called. A rule's assumptions bound
   only that rule's random inputs.
+
+## Saying no
+
+A service refuses a request in one of two ways, and both answer 422. A scenario that expects a
+refusal passes only when one of them refuses it; otherwise the operation answers 200.
+
+- **A range of one number**, such as a purchase of 0.00 or less, or over 5000.00: write the range
+  that is *accepted* as an `Assumes:` line on the rules that work the result out, such as
+  `Assumes: the amount is from 0.01 to 5000.00`. A rule that only says the rest is refused needs
+  no `Assumes:` line of its own; its scenarios show the refusal. Never write the refused range as an
+  `Assumes:` line: the rules' assumptions would then leave no request at all.
+- **Anything that depends on the stored record, or on two numbers together**, such as a cost
+  more than the balance, or a loan that is not out: list a reason under the operation's `refuses`
+  in the shape file (see the `shape` skill), and write a rule that says when the request is
+  refused. The logic gives that reason, nothing is saved, and the reply is
+  `{"error": "refused", "reason": "notEnoughPoints"}`. Never answer a refusal with 200 and a field
+  such as `redeemed: false`.
+
+```gherkin
+Feature: Redeeming rewards
+  The checkout spends a customer's points on a reward.
+
+  @id:redeeming-takes-the-cost
+  Rule: Redeeming a reward takes its cost from the account's balance
+    Assumes: the cost is 1 or greater
+
+    Scenario: enough points
+      Given an account with a balance of 120 points
+      When the checkout redeems a reward that costs 100 points
+      Then the account's balance is 20 points
+
+  @id:redeeming-needs-enough-points
+  Rule: Redeeming a reward that costs more than the account's balance is refused as not enough points, and the balance stays as it was
+
+    Scenario: one point short
+      Given an account with a balance of 99 points
+      When the checkout redeems a reward that costs 100 points
+      Then the redemption is refused as not enough points
+      And the account's balance is 99 points
+```
 
 ## Patterns: properties on random inputs
 

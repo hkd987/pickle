@@ -20,6 +20,9 @@
 # This file is what ties the feature files together. Each feature is about one operation below:
 #   features/assigning.feature  assign  (a task to a member: takes a link and changes one)
 #   features/moving.feature     move    (a task to another project: takes a link and changes one)
+#
+# refuses lists the reasons an operation's rules may give for saying no. A refused request changes
+# nothing, and its reply is 422 with {"error": "refused", "reason": "taskDone"}.
 #   features/comments.feature   edit    (a comment's message)
 entities:
   Project:
@@ -57,11 +60,13 @@ operations:
     input:
       member: Member
     changes: [assignee]
+    refuses: [taskDone]
   move:
     on: Task
     input:
       to: Project
     changes: [project]
+    refuses: [taskStarted]
   edit:
     on: Comment
     input:

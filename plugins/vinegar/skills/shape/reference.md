@@ -50,6 +50,9 @@ build.
 | `unknown-entity`         | an operation's `on` that names no entity                                        |
 | `bad-changes`            | `changes` that is not a list of field names                                     |
 | `changes-without-entity` | `changes` on an operation with no `on`                                          |
+| `bad-refuses`            | `refuses` that is not a list of reasons                                         |
+| `duplicate-reason`       | one reason listed twice under `refuses`                                         |
+| `refused-field`          | an operation that may refuse, and changes or gives back a field named `refused` |
 | `unknown-field`          | a change that names a field the entity does not have                            |
 | `no-output`              | an operation that changes nothing and gives nothing, or a function with no output |
 | `bad-function`           | a function that is not a mapping                                                |

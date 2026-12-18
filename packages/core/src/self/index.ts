@@ -138,6 +138,8 @@ export { tableName } from './logic/table-name.ts';
 export { inputType } from './logic/input-type.ts';
 export { outputType } from './logic/output-type.ts';
 export { requestType } from './logic/request-type.ts';
+export { refusalType } from './logic/refusal-type.ts';
+export { resultType } from './logic/result-type.ts';
 export { readCall } from './logic/read-call.ts';
 export { storeExpr } from './logic/store-expr.ts';
 export { columnKind } from './logic/column-kind.ts';

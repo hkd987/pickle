@@ -324,7 +324,7 @@ Feature: Logic prompts
         """
 
   @id:logic-result-lines
-  Rule: A body's result lines are, for an operation, "- Return an object literal with exactly these fields: ", the names of its output fields separated by ", ", and "."; and for a function, "- Return a value of type ", the TypeScript type of its output, written with the namespace "T." when the function uses the types module and with no namespace when it does not, and "."; then "- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof." when the names its signature's types need from the types module include "Json"; "- Build results with T.ok(value) and T.err(error)." when they include "Result"; and "- Tell a union's variants apart with a switch on its kind field, and handle every variant." when a declared type of the shape as the function views it is a union
+  Rule: A body's result lines are, for an operation, "- Return an object literal with exactly these fields: ", the names of its output fields separated by ", ", and ".", followed, when it refuses, by "- When a rule says the request is refused, return { refused: '", its first reason, "' } in place of those fields, with one of these reasons: ", each of its reasons between single quotes, separated by ", ", ". Nothing is saved for a refused request."; and for a function, "- Return a value of type ", the TypeScript type of its output, written with the namespace "T." when the function uses the types module and with no namespace when it does not, and "."; then "- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof." when the names its signature's types need from the types module include "Json"; "- Build results with T.ok(value) and T.err(error)." when they include "Result"; and "- Tell a union's variants apart with a switch on its kind field, and handle every variant." when a declared type of the shape as the function views it is a union
 
     Scenario: an operation that changes a field
       When the result lines are written for this task:
@@ -359,6 +359,25 @@ Feature: Logic prompts
         """
         [
          "- Return an object literal with exactly these fields: fee, tax."
+        ]
+        """
+
+    Scenario: an operation that may refuse
+      When the result lines are written for this task:
+        """
+        {
+         "operation": {"kind":"operation","name":"redeem","on":"Cart","input":[{"name":"cost","type":{"kind":"scalar","scalar":"money"}}],"changes":["total"],"output":[],"refuses":["notEnoughPoints","cartPaid"],"access":"authenticated"},
+         "shape": {"machines":[{"name":"CartStatus","states":["open","paid"],"initial":"open","transitions":[{"from":"open","to":"paid"}],"requires":[]}],"entities":[{"name":"Cart","fields":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated"}],"operations":[{"kind":"operation","name":"redeem","on":"Cart","input":[{"name":"cost","type":{"kind":"scalar","scalar":"money"}}],"changes":["total"],"output":[],"refuses":["notEnoughPoints","cartPaid"],"access":"authenticated"}],"functions":[],"types":[]},
+         "types": "",
+         "rules": [],
+         "helpers": []
+        }
+        """
+      Then the lines are:
+        """
+        [
+         "- Return an object literal with exactly these fields: total.",
+         "- When a rule says the request is refused, return { refused: 'notEnoughPoints' } in place of those fields, with one of these reasons: 'notEnoughPoints', 'cartPaid'. Nothing is saved for a refused request."
         ]
         """
 
@@ -527,7 +546,7 @@ Feature: Logic prompts
         """
 
   @id:logic-task
-  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export async function " for a workflow, or else "export function ", then the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the four requirements shown below that follow them, which for a workflow are the four shown below for a workflow; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its output type
+  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export async function " for a workflow, or else "export function ", then the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the four requirements shown below that follow them, which for a workflow are the four shown below for a workflow; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its result type
 
     Scenario: a function that may call another
       When the logic prompt is written for this task:
@@ -779,6 +798,51 @@ Feature: Logic prompts
         Requirements:
         - Money is a whole number of cents (50.00 is 5000). Money and int results must be whole numbers: round exactly as the rules say, with Math.floor, Math.ceil or Math.round.
         - Return an object literal with exactly these fields: total.
+        - Handle every input the types allow, and never throw.
+        - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
+        - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
+        """
+
+    Scenario: an operation that may refuse
+      When the logic prompt is written for this task:
+        """
+        {
+         "operation": {"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"refuses":["cartPaid"],"access":"authenticated"},
+         "shape": {"machines":[{"name":"CartStatus","states":["open","paid"],"initial":"open","transitions":[{"from":"open","to":"paid"}],"requires":[]}],"entities":[{"name":"Cart","fields":[{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"machine","machine":"CartStatus"}}],"access":"authenticated"}],"operations":[{"kind":"operation","name":"applyCoupon","on":"Cart","input":[{"name":"percent","type":{"kind":"scalar","scalar":"int"}}],"changes":["total"],"output":[],"refuses":["cartPaid"],"access":"authenticated"}],"functions":[],"types":[]},
+         "types": "\n\nexport type ApplyCouponRefusal = { readonly refused: 'cartPaid' };\n\n",
+         "rules": [{"rule":{"id":"coupon-on-paid-cart","text":"A coupon on a paid cart is refused","assumes":[],"level":"standard","scenarios":[{"name":"a paid cart","line":7,"steps":[{"keyword":"Given","text":"a paid cart","line":8},{"keyword":"When","text":"a coupon for 10 percent is applied","line":9},{"keyword":"Then","text":"the coupon is refused because the cart is paid","line":10}],"examples":[]}],"feature":"features/cart.feature","location":{"file":"features/cart.feature","line":4}},"tree":{"rule":"coupon-on-paid-cart","operation":"applyCoupon","assumes":[]}}],
+         "helpers": []
+        }
+        """
+      Then its task is:
+        """
+        Write the body of:
+
+        ```ts
+        export function applyCoupon(input: ApplyCouponInput): ApplyCouponOutput | ApplyCouponRefusal {
+          // your statements
+        }
+        ```
+
+        These types are already defined in the types module (do not redeclare or import anything):
+        ```ts
+        export type ApplyCouponRefusal = { readonly refused: 'cartPaid' };
+        ```
+
+        The rules the function must satisfy, every one:
+        1. coupon-on-paid-cart: A coupon on a paid cart is refused
+           Checked as: For any call to apply coupon, the rule's scenarios must pass.
+           Examples, run end to end through the service:
+             Scenario: a paid cart
+               Given a paid cart
+               When a coupon for 10 percent is applied
+               Then the coupon is refused because the cart is paid
+
+        Requirements:
+        - Money is a whole number of cents (50.00 is 5000). Money and int results must be whole numbers: round exactly as the rules say, with Math.floor, Math.ceil or Math.round.
+        - Return an object literal with exactly these fields: total.
+        - When a rule says the request is refused, return { refused: 'cartPaid' } in place of those fields, with one of these reasons: 'cartPaid'. Nothing is saved for a refused request.
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.

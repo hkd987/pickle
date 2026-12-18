@@ -1,0 +1,9 @@
+{
+  "basis": "483e1074c5384872f351eb65d01401b7f99ef2cd817ababbc97f06d24d99af02",
+  "body": "const out = outputType(operation.name);\nconst refuses = operation.refuses;\nif (refuses !== undefined && refuses.length > 0) {\n  return out + \" | \" + refusalType(operation.name);\n}\nreturn out;",
+  "key": "212b1d277469954c137804d4b38c8f45a2a3117814cfb6f5fe76acbc6f709de1",
+  "operation": "resultType",
+  "rules": [
+    "result-type"
+  ]
+}

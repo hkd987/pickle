@@ -1,7 +1,7 @@
 {
   "basis": "a3b502c9da4c2ef802b62f3faa9a5575a0dae3c291b0b421360f1399c08e254e",
   "body": "switch (callable.kind) {\n  case 'function':\n    return callable.name + ' (a function)';\n  case 'operation':\n    if (callable.on !== undefined) {\n      return callable.name + ' (acts on one ' + callable.on + ')';\n    }\n    return callable.name;\n}",
-  "key": "a71bc25600a02d2da2f4cecfb35446c2aeb26298b2cb964e420d1c39982ad74a",
+  "key": "54d937ad310a1ed777c5e83b022a409aeeade9f096f4c01df3b7874f7d8aca07",
   "operation": "callableLabel",
   "rules": [
     "callable-label"

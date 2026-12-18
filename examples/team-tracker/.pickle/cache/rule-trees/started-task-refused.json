@@ -1,0 +1,11 @@
+{
+  "key": "cd26ba857f81d36fdffeab6a76c971f8d9b6ad6af928b0bddc2b8246e1b5663f",
+  "restated": "For any call to move, the rule's scenarios must pass.",
+  "rule": "started-task-refused",
+  "text": "Moving a task that is in progress or done is refused as task started, and the task stays in its project",
+  "tree": {
+    "assumes": [],
+    "operation": "move",
+    "rule": "started-task-refused"
+  }
+}

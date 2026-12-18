@@ -197,7 +197,7 @@ Feature: A service's public surface
         | Box      |
 
   @id:operation-route
-  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
+  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link, then "; " and the refused reply when it refuses; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply, then "; " and the refused reply when it refuses; the refused reply is '422 {"error": "refused", "reason": one of ', its reasons separated by " | ", and "} when its rules refuse the request"; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: an operation on an entity
       When the route of the operation "applyCoupon" is found
@@ -267,6 +267,24 @@ Feature: A service's public surface
       Then the route is:
         """
         {"method":"POST","path":"/operations/ping","access":"authenticated","summary":"Operation ping.","body":[],"reply":"200 with {}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
+        """
+
+    Scenario: operations that may refuse
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "redeem", "on": "Cart", "input": [{"name": "to", "type": {"kind": "scalar", "scalar": "int", "link": "Box"}}], "changes": ["total"], "output": [], "refuses": ["notEnoughPoints", "closed"], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/carts/:id/redeem","access":"authenticated","summary":"Operation redeem on one Cart; it changes total.","body":[{"name":"to","type":"id of a Box"}],"reply":"200 with {\"cart\": the updated Cart}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record; 422 {\"error\": \"refused\", \"reason\": one of notEnoughPoints | closed} when its rules refuse the request"}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "quote", "input": [], "changes": [], "output": [{"name": "points", "type": {"kind": "scalar", "scalar": "int"}}], "refuses": ["tooSmall"], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/operations/quote","access":"authenticated","summary":"Operation quote.","body":[],"reply":"200 with {\"points\": int}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"refused\", \"reason\": one of tooSmall} when its rules refuse the request"}
         """
 
   @id:contract-routes
