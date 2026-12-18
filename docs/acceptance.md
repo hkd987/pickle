@@ -15,6 +15,7 @@ that depends on it would import it, and given real ports.
 | `examples/pilot` | `pilot-acceptance.test.ts` | The coupon maths against exact integer arithmetic across the whole money range; rounding when coupons are applied one after another or at the same time; percents out of range refused with nothing changed; a paid cart keeps its total; every state transition; sign-in on every route; bad requests; carts that outlive a restart. |
 | `examples/todo` | `todo-acceptance.test.ts` | On a Postgres database of its own, signed in through a test identity provider: the table the service makes, with each todo's owner; titles stored exactly as given, read back from Postgres without the service; renaming trims the title, an empty title changes nothing, and a done or archived todo keeps its title, with every state transition; bad requests and missing todos, with nothing stored by a refused call; tokens that are missing, malformed, forged, for another audience or issuer, expired or with no subject, all refused. Two people, Ada and Bo: each lists, reads and changes only their own todos, the other's are "not found", and no reply carries an owner or lets a request set one. A connection acting for Bo in the database itself, sending its own SQL, reads, changes and deletes none of Ada's todos and cannot store one for her. Every log line is in the project's own logger's format, a refused sign-in says why, and no token is ever written. Todos outlive a restart; two copies of the service on one database hand out distinct ids and let only one of ten simultaneous moves to done succeed. |
 | `examples/todo` | `todo-jobs-acceptance.test.ts` | Its three jobs, on Postgres, for each person on their own. The digest job makes one digest for each person who has todos, counting their todos past the first hundred, and a run with no todos makes no digest; a todo that belongs to no one is not counted. With two copies of the service running, the schedule itself makes exactly one digest for each person in the next minute, and claims that minute once. Each person reads only their own digests. The archive job archives exactly each person's done todos, past their first hundred records, keeps the titles, and finds nothing on a second run. One person's stored todo it can't read fails the whole run, and no one's changes are kept. The notice job makes a notice for each move into done, owned by the todo's owner, and for no create, rename, other move or refused move. A message sent on behalf of someone who doesn't own the todo is dropped. It cuts titles at 100 characters without splitting an emoji, and stores the longest title and quoted text exactly. With two copies working one queue, each move gets one notice. A message whose todo can't be read is tried five times, then kept as failed and never tried again. A message whose todo is gone is dropped. A message left waiting across a restart is worked when the service starts again. |
+| `examples/team-tracker` | `team-tracker-acceptance.test.ts` | On a Postgres database of its own, signed in: each link is a `bigint` column holding the id it names, and a task and a comment are stored and read back with both their links. A task, a comment or an operation whose link names no record is refused with 422, naming the field, the entity and the id, and nothing is stored or changed. The first missing link in the shape's order is the one named. A link must name a record of its own entity, not any record with that id. A link that is not a whole number is a 400, and a caller who is not signed in gets 401 whether the record exists or not. Assigning gives a task that is not done to the member named, and a done task keeps its assignee; moving puts a task still to do in the project named, and one in progress or done stays; a missing member or project is refused before either rule, even for a done task. Editing a comment trims its message, and a blank one changes nothing. Lists filter by their links: one project's tasks only, oldest first, paged with every task once; filters combine in any order; a filter naming no record gives an empty list; any other name, a repeated filter or a filter that is not an id from 1 is a 400. The contract names each link, its filter and the 422. |
 | `examples/notes` | `notes-acceptance.test.ts` | The built library, imported with a `files` port over real folders. Titles from the first heading, or the file name, in any script, with white space trimmed but kept inside; tags in order, lower case, each once, and what is not one. Indexing lists only Markdown notes other than the index, ordered by UTF-16 code units, reads each once through the port, writes nothing, and leaves out a note deleted between listing and reading; 150 notes. Writing the index gives the exact file and the number of notes, replaces an old index, gives the same file when run again, and writes one file after reading the notes. |
 
 Integer amounts are computed with `BigInt` in the tests, so an oracle never shares the app's
@@ -89,6 +90,25 @@ The todo tests sign in a third person, make 150 todos as them, and check these t
 They found no bug in the built service. The gates found one in pickle before the tests ran: the
 operations file runs each operation as a command by building a request by hand, and it had no
 query parameters. hello's typecheck refused it, and the template now passes an empty query.
+
+## What links found
+
+Records can now link to each other ([ADR 12](adr/0012-links-paging-roles-adopted-tables.md)),
+and `examples/team-tracker` is a service built around them. Its tests passed against the first
+release build, and failed as they should when the runtime's link check was broken for a run: the
+five that refuse a missing link, and the one whose empty list the refused tasks then filled.
+
+The build itself found two things, neither in the service:
+- **A step that is both an action and a check.** The first features said
+  `When it is assigned to "Bo"` and `Then it is assigned to "Bo"`. A step definition is found by
+  its words, not its keyword, so the build found two definitions for one step, and the model then
+  wrote one that acted the first time a scenario used it and checked the second. The feature was
+  at fault, and now says `Then its assignee is "Bo"`. The vinegar features skill says to word a
+  check differently from its action.
+- **A step's mistake charged to the logic first.** A step read a remembered id as if it were a
+  reply's field named `""`, and the scenario failed with `The reply has no ""`. The build asked
+  for the logic of `edit` again before it asked for the steps. The logic it got back did the same
+  thing, so the only cost was a model call.
 
 ## Known gaps
 

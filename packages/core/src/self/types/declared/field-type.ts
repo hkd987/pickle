@@ -3,5 +3,5 @@
 import type { ScalarType } from '../index.ts';
 
 export type FieldType =
-  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
+  | { readonly kind: 'scalar'; readonly scalar: ScalarType; readonly link?: string }
   | { readonly kind: 'machine'; readonly machine: string };

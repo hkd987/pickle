@@ -1,5 +1,5 @@
 import type { JsonValue } from './json.ts';
-import type { Adapters, Ports, Principal } from './ports.ts';
+import type { Adapters, EntityStoreTx, Ports, Principal } from './ports.ts';
 import { NONE, portsFor, scopeOf } from './scope.ts';
 
 export type HttpMethod = 'GET' | 'POST';
@@ -50,6 +50,33 @@ export function preconditionFailed(unmet: readonly string[]): Reply {
 
 export function transitionNotAllowed(field: string, from: string, to: string): Reply {
   return reply(409, { error: 'transition-not-allowed', field, from, to });
+}
+
+/** A link names no record of its entity that the caller can see. */
+export function linkNotFound(field: string, entity: string, id: number): Reply {
+  return reply(422, { error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
+}
+
+/** A field that links to a record: its name, the entity and table it links to, and the id it holds. */
+export interface LinkTo {
+  readonly field: string;
+  readonly entity: string;
+  readonly table: string;
+  readonly id: number;
+}
+
+/**
+ * The reply for the first link that names no record the caller can see, or undefined when every
+ * one names a record. Run it in the transaction that writes the links, so the check and the
+ * write see the same records.
+ */
+export async function missingLink(tx: EntityStoreTx, links: readonly LinkTo[]): Promise<Reply | undefined> {
+  for (const link of links) {
+    if ((await tx.get(link.table, link.id)) === undefined) {
+      return linkNotFound(link.field, link.entity, link.id);
+    }
+  }
+  return undefined;
 }
 
 export function internalError(): Reply {

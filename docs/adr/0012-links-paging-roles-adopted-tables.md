@@ -1,8 +1,8 @@
 # 12. Links between entities, paged lists, roles, and tables a service adopts
 
-Status: accepted. Built in four steps: paging (built), links, roles, adopted tables. Each step lists
-what it changed when it lands, under "Built". `examples/team-tracker` uses all four, and its
-acceptance test proves them on Postgres.
+Status: accepted. Built in four steps: paging (built), links (built), roles, adopted tables. Each
+step lists what it changed when it lands, under "Built". `examples/team-tracker` uses all four,
+and its acceptance test proves them on Postgres.
 
 ## Context
 
@@ -58,8 +58,12 @@ entities:
   lists that project's tasks, paged like any list.
 - An entity that is not owned may not link to one that is (`link-to-owned`). Everyone could
   otherwise see which private record it points at.
-- A job's `into` entity may not have links (`link-in-job`). A job makes those records from initial
-  values, and a link has none.
+- A link may not be named `limit` or `after` (`filter-clash`), the names paging takes.
+- An operation on no entity may not take a link (`link-off-record`). Its route has no transaction
+  to check the link in, and a link it only passed to its logic would be a number nobody checked.
+- A job's `into` entity may not have links, and the operation a job runs may not change one
+  (`link-in-job`). A job makes those records from initial values, and a link has none; a job has
+  no caller to answer 422 to when a link names nothing.
 
 The database does not enforce links yet. No route deletes a record, so a linked record does not
 go away through the service. A foreign key would also have to cope with a link column added to a
@@ -127,6 +131,25 @@ tables:
 - **Contract.** A list route's summary names `limit` and `after`, and its reply names `next`.
 - **Acceptance.** The todo example's tests page through 150 todos on Postgres
   ([acceptance](../acceptance.md#what-paging-found)).
+
+### Step 2: links
+
+- **Shape.** A field type that names an entity reads as an `int` scalar with `link` set to that
+  entity, so a link is a number everywhere the model sees one, and no switch over field types
+  changed. `linkProblems` refuses `link-to-owned`, `filter-clash`, `link-off-record` and
+  `link-in-job`, in that order, after the shape's other problems.
+- **Runtime.** `missingLink(tx, links)` reads each linked record in the writing transaction and
+  answers with the first that is missing, as 422 `link-not-found`. A store scoped to an owner
+  finds only that owner's records, so an owned task cannot link to another person's project.
+- **Templates.** A create route with links runs in a transaction: it checks its links, then
+  inserts. An operation route checks the links in its input after it loads the record and before
+  the logic runs, and the links it changed after the transition checks and before it saves. The
+  list route passes the entity's links to `readList` as its filters. Each routes file imports
+  `missingLink` only when it uses it.
+- **Contract.** A link's type reads "id of a Project". Each route that can refuse a link says so,
+  and a list's summary names each filter.
+- **Acceptance.** `examples/team-tracker` (projects, members, tasks and comments) proves the
+  links on Postgres ([acceptance](../acceptance.md#what-links-found)).
 
 ## Consequences
 

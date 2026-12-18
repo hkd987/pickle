@@ -48,7 +48,8 @@ public: [splitBill]
 ```
 
 - **Entities** are records the service stores. Name them in PascalCase. Each field is `money`, `int`,
-  `text`, `bool` or the name of a machine. Money is a whole number of cents wherever it is sent or
+  `text`, `bool`, the name of a machine, or the name of an entity, which links to one of its
+  records ([below](#links-between-records)). Money is a whole number of cents wherever it is sent or
   stored, and features write it as `50.00`. An entity needs at least one field.
 - **Ranges.** A service refuses money beyond 9,999,999,999,999 cents ($99,999,999,999.99) either
   way from zero, an `int` beyond 999,999,999,999,999, and text in a request longer than 10,000
@@ -237,6 +238,91 @@ owned: [Todo, Page, Account]
   must store owned records when it reads owned ones, and records that are not owned when it reads
   ones that are not.
 
+## Links between records
+
+A field whose type is an entity's name links to a record of that entity:
+
+```yaml shape
+entities:
+  Project:
+    name: text
+  Member:
+    name: text
+  Task:
+    project: Project
+    title: text
+    assignee: Member
+
+operations:
+  assign:
+    on: Task
+    input:
+      member: Member
+    changes: [assignee]
+```
+
+- A link holds the linked record's id, a whole number, in a request, in a reply and in the logic.
+  In a feature, a link is the id of a record the scenario made.
+- Before the service creates a record, it checks that each of its links names a record the caller
+  can see, in the same transaction as the write. An operation on a record checks the links in its
+  input before its logic runs, and the links it changed before it saves. When a link names no
+  record, the reply is 422: `{"error": "link-not-found", "field": "project", "entity": "Project",
+  "id": 7}`.
+- An entity's list route filters by its links: `GET /tasks?project=3&limit=20` gives that
+  project's tasks, a page at a time. Filters combine: `?project=3&assignee=5`.
+- Assigning, moving or re-parenting a record is an ordinary operation that takes a link as input
+  and lists the link in `changes`.
+- The database does not enforce links yet. No route deletes a record, so a linked record does not
+  go away through the service.
+
+pickle refuses links it could not check:
+
+```yaml shape wrong link-to-owned filter-clash link-off-record link-in-job
+entities:
+  Note:
+    text: text
+  Pin:
+    note: Note
+  Box:
+    label: text
+  Shelf:
+    after: Box
+  Notice:
+    box: Box
+    text: text
+
+operations:
+  weigh:
+    input:
+      box: Box
+    output:
+      grams: int
+  post:
+    on: Notice
+    input:
+      label: text
+    changes: [text]
+
+jobs:
+  announce:
+    each: Box
+    schedule: "0 * * * *"
+    into: Notice
+    run: post
+
+owned: [Note]
+```
+
+- `Pin` is not owned but links to `Note`, which is (`link-to-owned`). Anyone could see which
+  private record it names. An owned entity may link to owned and shared entities alike, and only
+  its owner's records count as found.
+- `Shelf.after` would filter the list of shelves by `?after=`, which paging takes (`filter-clash`).
+  So would a link named `limit`.
+- `weigh` takes a link but acts on no record, so nothing would check it (`link-off-record`). Add
+  `on`. A link in an operation's output is fine.
+- `announce` makes `Notice` records, which have a link a job cannot fill in (`link-in-job`). A job
+  may read records with links, but its operation may not change one either.
+
 ## A library
 
 ```yaml shape library
@@ -391,7 +477,7 @@ command:
 
 - A service has no functions, declared types or ports, and a library has no entities or operations.
 - Lists, records and unions appear only in a library's function signatures and declared types. An
-  entity's or operation's fields are scalars and machines.
+  entity's or operation's fields are scalars, machines and links.
 - `externals`, declaring another system by contract, arrives in version 2.
 - Some names are taken: JavaScript keywords; words the generated code uses itself, such as `id`,
   `type`, `input`, `output`, `body` and `row`; the function names `check`, `calls`, `ok`,

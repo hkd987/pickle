@@ -1,5 +1,49 @@
 import { describe, expect, test } from 'bun:test';
-import { internalError, invalid, matchPath, notFound, preconditionFailed, reply, toJson, transitionNotAllowed } from '../src/http.ts';
+import { internalError, invalid, linkNotFound, matchPath, missingLink, notFound, preconditionFailed, reply, toJson, transitionNotAllowed } from '../src/http.ts';
+import { memoryStore } from './memory-store.ts';
+
+describe('links', () => {
+  test('linkNotFound is a 422 naming the field, the entity and the id', () => {
+    expect(linkNotFound('project', 'Project', 7)).toEqual({
+      status: 422,
+      body: { error: 'link-not-found', field: 'project', entity: 'Project', id: 7, message: 'No Project has id 7.' },
+    });
+  });
+
+  async function store() {
+    const port = memoryStore();
+    await port.migrate([
+      { name: 'project', columns: [{ name: 'name', kind: 'text', initial: '' }] },
+      { name: 'note', owned: true, columns: [{ name: 'text', kind: 'text', initial: '' }] },
+    ]);
+    const project = await port.all.insert('project', { name: 'Apollo' });
+    const note = await port.transaction({ kind: 'owner', subject: 'ada' }, (tx) => tx.insert('note', { text: 'mine' }));
+    return { port, project, note };
+  }
+
+  test('missingLink finds nothing missing when every link names a record', async () => {
+    const { port, project } = await store();
+    expect(await port.all.transaction((tx) => missingLink(tx, []))).toBeUndefined();
+    expect(await port.all.transaction((tx) => missingLink(tx, [{ field: 'project', entity: 'Project', table: 'project', id: project }]))).toBeUndefined();
+  });
+
+  test('missingLink replies for the first link that names no record, in order', async () => {
+    const { port, project } = await store();
+    const links = [
+      { field: 'project', entity: 'Project', table: 'project', id: project },
+      { field: 'parent', entity: 'Project', table: 'project', id: 99 },
+      { field: 'other', entity: 'Project', table: 'project', id: 98 },
+    ];
+    expect(await port.all.transaction((tx) => missingLink(tx, links))).toEqual(linkNotFound('parent', 'Project', 99));
+  });
+
+  test("missingLink sees only what the transaction's scope sees: another owner's record is missing", async () => {
+    const { port, note } = await store();
+    const link = [{ field: 'note', entity: 'Note', table: 'note', id: note }];
+    expect(await port.transaction({ kind: 'owner', subject: 'ada' }, (tx) => missingLink(tx, link))).toBeUndefined();
+    expect(await port.transaction({ kind: 'owner', subject: 'bo' }, (tx) => missingLink(tx, link))).toEqual(linkNotFound('note', 'Note', note));
+  });
+});
 
 describe('reply helpers', () => {
   test('reply carries status and body', () => {

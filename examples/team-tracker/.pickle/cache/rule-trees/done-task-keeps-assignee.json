@@ -1,0 +1,11 @@
+{
+  "key": "e07e7883507e5c0b8179e9f5ca50561e9d499e06dded1ffd0e53913af8abac5f",
+  "restated": "For any call to assign, the rule's scenarios must pass.",
+  "rule": "done-task-keeps-assignee",
+  "text": "A done task stays with the member who did it when it is assigned",
+  "tree": {
+    "assumes": [],
+    "operation": "assign",
+    "rule": "done-task-keeps-assignee"
+  }
+}

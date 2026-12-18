@@ -1,0 +1,11 @@
+{
+  "key": "fa36fc4072ffa0101ff3af59587b5d7e66ef7c8af9701751df089dc8d439e749",
+  "restated": "For any call to move, the rule's scenarios must pass.",
+  "rule": "move-task-to-do",
+  "text": "Moving a task that is still to do puts it in the project named",
+  "tree": {
+    "assumes": [],
+    "operation": "move",
+    "rule": "move-task-to-do"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "basis": "560897275ad69866b67acd41b3b0ed89f491644c08c4b140ce2b39f9872ef62d",
   "body": "const lines: string[] = [\n  \"{\",\n  \"  method: 'GET',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"/:id',\",\n  \"  policy: \" + routePolicy(entity.access) + \",\",\n  \"  handle: async (request) => {\",\n  \"    const problems: string[] = [];\",\n  \"    const id = readId(request.params, problems);\",\n  \"    if (id === undefined) {\",\n  \"      return invalid(problems);\",\n  \"    }\",\n  \"    const tx = ports.store;\",\n];\nfor (const line of loadRowLines(entity)) {\n  lines.push(\"    \" + line);\n}\nlines.push(\"    return reply(200, \" + entityParam(entity.name) + \");\");\nlines.push(\"  },\");\nlines.push(\"}\");\nreturn lines.join(\"\\n\");",
-  "key": "8455de03c361227f380847b380f4b0c1bb0b8bc7df4da3af8ed18ba9a41df6af",
+  "key": "35383898a8366d2bcc2a63158cc9f1f0b4fbbbcad35f446a6d6d033c54be2ec6",
   "operation": "readRouteCode",
   "rules": [
     "read-route-code"

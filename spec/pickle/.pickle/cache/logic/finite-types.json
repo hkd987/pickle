@@ -1,7 +1,7 @@
 {
   "basis": "b277e7c42d3ff98b25e105a9e4b17f6de5cef6f213089238b329fa7c003ff05d",
   "body": "const declared = new Set<string>();\nfor (const t of types) {\n  declared.add(t.name);\n}\nconst finite = new Set<string>();\n\nconst typeHas = (v: T.ValueType): boolean => {\n  switch (v.kind) {\n    case 'scalar':\n      return true;\n    case 'machine':\n      return true;\n    case 'json':\n      return true;\n    case 'list':\n      return true;\n    case 'named':\n      return !declared.has(v.name) || finite.has(v.name);\n    case 'result':\n      return typeHas(v.value) || typeHas(v.error);\n  }\n};\n\nconst fieldsOk = (fields: readonly T.RecordField[]): boolean => {\n  for (const f of fields) {\n    if (!f.optional && !typeHas(f.type)) {\n      return false;\n    }\n  }\n  return true;\n};\n\nconst declOk = (t: T.TypeDecl): boolean => {\n  switch (t.kind) {\n    case 'enum':\n      return true;\n    case 'record':\n      return fieldsOk(t.fields);\n    case 'union': {\n      if (t.variants.length === 0) {\n        return true;\n      }\n      for (const v of t.variants) {\n        if (fieldsOk(v.fields)) {\n          return true;\n        }\n      }\n      return false;\n    }\n  }\n};\n\nlet changed = true;\nwhile (changed) {\n  changed = false;\n  for (const t of types) {\n    if (!finite.has(t.name) && declOk(t)) {\n      finite.add(t.name);\n      changed = true;\n    }\n  }\n}\n\nconst out: string[] = [];\nfor (const t of types) {\n  if (finite.has(t.name)) {\n    out.push(t.name);\n  }\n}\nreturn out;",
-  "key": "4e441a3b74b39d363915381839bdee74b3dd74ac9d92afae5d13b7e9223cee18",
+  "key": "01fee7f2dcd5c76fa89b41a29a31f1966019d7fe1a79886038e2d6f915bd7ef1",
   "operation": "finiteTypes",
   "rules": [
     "finite-types"

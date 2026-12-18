@@ -1,0 +1,61 @@
+# A team's work kept in a database: its projects, its members, the tasks of each project and the
+# comments on each task. Records link to each other: a field whose type is an entity's name holds
+# the id of one of that entity's records.
+#
+#   Project ◄── Task.project       Member ◄── Task.assignee
+#   Task    ◄── Comment.task       Member ◄── Comment.author
+#
+# The service checks every link before it stores it: a task whose project does not exist is
+# refused with 422, in the same transaction as the write. The list of an entity's records filters
+# by its links, so GET /tasks?project=3 is one project's tasks, a page at a time.
+#
+# This file is what ties the feature files together. Each feature is about one operation below:
+#   features/assigning.feature  assign  (a task to a member: takes a link and changes one)
+#   features/moving.feature     move    (a task to another project: takes a link and changes one)
+#   features/comments.feature   edit    (a comment's message)
+entities:
+  Project:
+    name: text
+    status: ProjectStatus
+  Member:
+    name: text
+  Task:
+    project: Project
+    title: text
+    assignee: Member
+    status: TaskStatus
+  Comment:
+    task: Task
+    author: Member
+    message: text
+
+machines:
+  ProjectStatus:
+    states: [active, archived]
+    transitions:
+      - active -> archived
+      - archived -> active
+  TaskStatus:
+    states: [todo, doing, done]
+    transitions:
+      - todo -> doing
+      - doing -> todo
+      - doing -> done
+      - done -> doing
+
+operations:
+  assign:
+    on: Task
+    input:
+      member: Member
+    changes: [assignee]
+  move:
+    on: Task
+    input:
+      to: Project
+    changes: [project]
+  edit:
+    on: Comment
+    input:
+      message: text
+    changes: [message]

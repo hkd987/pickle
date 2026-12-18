@@ -1,7 +1,7 @@
 {
   "basis": "dee8cbf10a02f42bd3b1174fd33115ec51aa05e6a5bf6bd74fa18a7f2ca23453",
   "body": "return [...fn.params.map((p) => p.type), fn.output];",
-  "key": "c1244d6d1b79e7d6fbf4c72b31e328fa051cfc911b309aa3d6fa795f9177391e",
+  "key": "c3e474a465119dbf557394fdea23b325b743120682c2c18f83a4d0950b0bf015",
   "operation": "ownSignatureTypes",
   "rules": [
     "own-signature-types"

@@ -33,7 +33,7 @@ build.
 | `bad-fields`             | fields that are not a mapping of names to types                                 |
 | `duplicate-field`        | one name used twice                                                             |
 | `bad-type`               | a type that is not text                                                         |
-| `unknown-type`           | a type that is not a scalar, json, a machine or a declared type                 |
+| `unknown-type`           | a type that is not a scalar, json, a machine, an entity or a declared type      |
 | `list-in-record`         | a list in an entity's or operation's fields; lists are for function signatures  |
 | `bad-result`             | a `result<...>` without exactly two types                                       |
 | `bad-machine`            | a machine that is not a mapping of states and transitions                       |
@@ -74,6 +74,10 @@ build.
 | `owned-public`           | an owned entity that needs no sign-in, or a public operation on one             |
 | `owner-field`            | a field named `owner` on an owned entity                                        |
 | `job-ownership`          | a job that reads owned records and stores records that are not, or the reverse  |
+| `link-to-owned`          | an entity that is not owned linking to one that is; own both, or link the other way |
+| `filter-clash`           | a link named `limit` or `after`, which would filter its list by a name paging takes |
+| `link-off-record`        | a link in the input of an operation with no `on`; nothing would check it        |
+| `link-in-job`            | a job that makes records with links, or runs an operation that changes a link   |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

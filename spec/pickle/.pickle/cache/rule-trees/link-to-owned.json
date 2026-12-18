@@ -1,0 +1,11 @@
+{
+  "key": "4273efcf373fcda59063ab0e1a27c981f36c7925a8b4e011385505257abcdf49",
+  "restated": "For any call to link problems, the rule's scenarios must pass.",
+  "rule": "link-to-owned",
+  "text": "For each entity that is not owned, in order, each of its fields that links to an owned entity, in order, is a link-to-owned problem with the message \"Entity \", the entity's name, \" links to \", the linked entity's name, \" in its field \", the field's name, \", but \", the linked entity's name, \" is owned and \", the entity's name, \" is not: anyone could see which record it names.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "linkProblems",
+    "rule": "link-to-owned"
+  }
+}

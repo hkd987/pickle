@@ -364,7 +364,7 @@ functions:
     output: result<ValueType, Problem[]>
     uses: [splitTopLevel]
   readType:
-    input: { where: text, value: json, machines: 'text[]' }
+    input: { where: text, value: json, machines: 'text[]', entities: 'text[]' }
     output: result<FieldType, Problem>
   checkForm:
     input: { kind: text, name: text, form: NameForm }
@@ -375,7 +375,7 @@ functions:
     output: Problem[]
     uses: [checkForm, isReservedName, isKeyword]
   readFields:
-    input: { where: text, value: json, machines: 'text[]' }
+    input: { where: text, value: json, machines: 'text[]', entities: 'text[]' }
     output: FieldsRead
     uses: [checkName, readType]
   readEnumValues:
@@ -478,6 +478,10 @@ functions:
   readOwned:
     input: { value: json, entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
     output: OwnedRead
+  # The links a service may not have (features/links.feature).
+  linkProblems:
+    input: { entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
+    output: Problem[]
   # A library's command line (features/command-lines.feature, docs/adr/0010-command-lines.md).
   readCommandLine:
     input: { value: json, shape: Shape, kind: AppKind }
@@ -486,7 +490,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -975,10 +979,14 @@ functions:
     input: { entity: Entity }
     output: text[]
     uses: [entityParam, pascalCase]
+  linkCheckLines:
+    input: { name: text, fields: 'Field[]', source: text }
+    output: text[]
+    uses: [tableName]
   createRouteCode:
     input: { entity: Entity }
     output: text
-    uses: [collectionPath, routePolicy, pascalCase, entityParam]
+    uses: [collectionPath, routePolicy, pascalCase, entityParam, linkCheckLines]
   listRouteCode:
     input: { entity: Entity }
     output: text
@@ -994,7 +1002,7 @@ functions:
   entityOperationRouteCode:
     input: { shape: Shape, entity: Entity, operation: Operation }
     output: text
-    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines]
+    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines, linkCheckLines]
   entityRoutesFile:
     input: { shape: Shape, entity: Entity }
     output: text
@@ -1446,6 +1454,8 @@ types:
     union:
       scalar:
         scalar: ScalarType
+        # A link (features/links.feature): an int that holds the id of a record of this entity.
+        link?: text
       machine:
         machine: text
   # The type of a function's parameter or result, or of a declared type's field: a field type, or
@@ -1457,6 +1467,8 @@ types:
     union:
       scalar:
         scalar: ScalarType
+        # A link, as in FieldType: only an entity's or an operation's field has one.
+        link?: text
       machine:
         machine: text
       list:

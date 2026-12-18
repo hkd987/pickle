@@ -1,0 +1,11 @@
+{
+  "key": "1c03e468236f37a9adfe5c86c73831402763342b7e710074b1b40d588140c2c5",
+  "restated": "For any call to assign, the rule's scenarios must pass.",
+  "rule": "assign-unfinished-task",
+  "text": "Assigning a task that is not done gives it to the member named",
+  "tree": {
+    "assumes": [],
+    "operation": "assign",
+    "rule": "assign-unfinished-task"
+  }
+}

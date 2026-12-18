@@ -153,10 +153,11 @@ Feature: Names and types in the shape file
         | types.A.x          | "result<text[ ], Light>" | [{"severity": "error", "code": "unknown-type", "message": "types.A.x has type \"text[ ]\", which is not money, int, text, bool, json, a machine or a declared type."}]                                                                                                  |
 
   @id:field-types
-  Rule: An entity's or operation's field has a field type: text that is exactly a scalar's name, or one of the given machines; a field type that is not text is refused as bad-type with the message where it is, then " must name a type: one of money, int, text, bool or a machine."; text that ends in [] once trimmed is refused as list-in-record with the message where it is, then " is a list; lists are allowed only in function signatures."; any other text is refused as unknown-type with the message where it is, then ' has type "', the text as written, and '", which is neither money, int, text, bool nor a declared machine.'
+  Rule: An entity's or operation's field has a field type: text that is exactly a scalar's name; or else one of the given machines; or else one of the given entities, a link to it, which is an int scalar with the entity as its link; a field type that is not text is refused as bad-type with the message where it is, then " must name a type: one of money, int, text, bool, a machine or an entity."; text that ends in [] once trimmed is refused as list-in-record with the message where it is, then " is a list; lists are allowed only in function signatures."; any other text is refused as unknown-type with the message where it is, then ' has type "', the text as written, and '", which is neither money, int, text, bool, a declared machine nor an entity.'
 
     Scenario Outline: reading a field type
       Given the machines are "Light" and "Door"
+      And the entities are "Project", "Member" and "Door"
       When this field type is read at "entities.Cart.<field>":
         """
         <value>
@@ -173,9 +174,11 @@ Feature: Names and types in the shape file
         | note   | "text"  | {"kind": "scalar", "scalar": "text"}     |
         | open   | "bool"  | {"kind": "scalar", "scalar": "bool"}     |
         | status | "Door"  | {"kind": "machine", "machine": "Door"}   |
+        | owner  | "Member" | {"kind": "scalar", "scalar": "int", "link": "Member"} |
 
     Scenario Outline: refusing a field type
       Given the machines are "Light" and "Door"
+      And the entities are "Project", "Member" and "Door"
       When this field type is read at "entities.Cart.x":
         """
         <value>
@@ -187,20 +190,23 @@ Feature: Names and types in the shape file
 
       Examples:
         | value        | problem                                                                                                                                                          |
-        | 5            | {"severity": "error", "code": "bad-type", "message": "entities.Cart.x must name a type: one of money, int, text, bool or a machine."}                              |
-        | {"t": "int"} | {"severity": "error", "code": "bad-type", "message": "entities.Cart.x must name a type: one of money, int, text, bool or a machine."}                              |
+        | 5            | {"severity": "error", "code": "bad-type", "message": "entities.Cart.x must name a type: one of money, int, text, bool, a machine or an entity."}                              |
+        | {"t": "int"} | {"severity": "error", "code": "bad-type", "message": "entities.Cart.x must name a type: one of money, int, text, bool, a machine or an entity."}                              |
         | "text[]"     | {"severity": "error", "code": "list-in-record", "message": "entities.Cart.x is a list; lists are allowed only in function signatures."}                           |
         | " Light[] "  | {"severity": "error", "code": "list-in-record", "message": "entities.Cart.x is a list; lists are allowed only in function signatures."}                           |
-        | " text"      | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \" text\", which is neither money, int, text, bool nor a declared machine."}     |
-        | "json"       | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"json\", which is neither money, int, text, bool nor a declared machine."}     |
-        | "Report"     | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"Report\", which is neither money, int, text, bool nor a declared machine."}   |
-        | "Money"      | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"Money\", which is neither money, int, text, bool nor a declared machine."}    |
+        | " text"      | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \" text\", which is neither money, int, text, bool, a declared machine nor an entity."}     |
+        | "json"       | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"json\", which is neither money, int, text, bool, a declared machine nor an entity."}     |
+        | "Report"     | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"Report\", which is neither money, int, text, bool, a declared machine nor an entity."}   |
+        | "Money"      | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"Money\", which is neither money, int, text, bool, a declared machine nor an entity."}    |
+        | "project"    | {"severity": "error", "code": "unknown-type", "message": "entities.Cart.x has type \"project\", which is neither money, int, text, bool, a declared machine nor an entity."} |
+        | "Member[]"   | {"severity": "error", "code": "list-in-record", "message": "entities.Cart.x is a list; lists are allowed only in function signatures."}                           |
 
   @id:fields
-  Rule: The fields of an entity, or of an operation's input or output, are a mapping of field names to field types, read in order; a field's name must be a name in camelCase that is neither reserved nor a keyword, checked as "Field " followed by where the fields are, a dot and the name; a field whose type is refused is left out; the problems come field by field, the name's before the type's; fields that are not a mapping are refused as bad-fields with the message where they are, then " must map field names to types.", and there are none
+  Rule: The fields of an entity, or of an operation's input or output, are a mapping of field names to field types, read in order, each type read with the given machines and entities; a field's name must be a name in camelCase that is neither reserved nor a keyword, checked as "Field " followed by where the fields are, a dot and the name; a field whose type is refused is left out; the problems come field by field, the name's before the type's; fields that are not a mapping are refused as bad-fields with the message where they are, then " must map field names to types.", and there are none
 
     Scenario Outline: reading fields
       Given the machines are "Light"
+      And the entities are "Cart"
       When these fields are read at "operations.pay.input":
         """
         <value>
@@ -217,11 +223,12 @@ Feature: Names and types in the shape file
       Examples:
         | value                                           | fields                                                                                                                              | problems                                                                                                                                                                                                                                          |
         | {}                                              | []                                                                                                                                  | []                                                                                                                                                                                                                                                |
+        | {"cart": "Cart", "n": "int"}                    | [{"name": "cart", "type": {"kind": "scalar", "scalar": "int", "link": "Cart"}}, {"name": "n", "type": {"kind": "scalar", "scalar": "int"}}] | [] |
         | {"amount": "money", "light": "Light"}           | [{"name": "amount", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "light", "type": {"kind": "machine", "machine": "Light"}}] | []                                                                                                                                                                                                                                       |
         | {"Amount": "money"}                             | [{"name": "Amount", "type": {"kind": "scalar", "scalar": "money"}}]                                                                 | [{"severity": "error", "code": "bad-name", "message": "Field operations.pay.input.Amount \"Amount\" must be written in camelCase, starting with a lowercase letter."}]                                                                            |
         | {"id": "int"}                                   | [{"name": "id", "type": {"kind": "scalar", "scalar": "int"}}]                                                                       | [{"severity": "error", "code": "reserved-name", "message": "Field operations.pay.input.id \"id\" uses a reserved word; choose another name."}]                                                                                                     |
         | {"delete": "bool", "note": "text[]"}            | [{"name": "delete", "type": {"kind": "scalar", "scalar": "bool"}}]                                                                  | [{"severity": "error", "code": "reserved-name", "message": "Field operations.pay.input.delete \"delete\" uses a reserved word; choose another name."}, {"severity": "error", "code": "list-in-record", "message": "operations.pay.input.note is a list; lists are allowed only in function signatures."}] |
-        | {"Bad_name": 3, "ok": "int"}                    | [{"name": "ok", "type": {"kind": "scalar", "scalar": "int"}}]                                                                       | [{"severity": "error", "code": "bad-name", "message": "Field operations.pay.input.Bad_name \"Bad_name\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "bad-type", "message": "operations.pay.input.Bad_name must name a type: one of money, int, text, bool or a machine."}] |
+        | {"Bad_name": 3, "ok": "int"}                    | [{"name": "ok", "type": {"kind": "scalar", "scalar": "int"}}]                                                                       | [{"severity": "error", "code": "bad-name", "message": "Field operations.pay.input.Bad_name \"Bad_name\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "bad-type", "message": "operations.pay.input.Bad_name must name a type: one of money, int, text, bool, a machine or an entity."}] |
         | []                                              | []                                                                                                                                  | [{"severity": "error", "code": "bad-fields", "message": "operations.pay.input must map field names to types."}]                                                                                                                                   |
         | "amount: money"                                 | []                                                                                                                                  | [{"severity": "error", "code": "bad-fields", "message": "operations.pay.input must map field names to types."}]                                                                                                                                   |
         | null                                            | []                                                                                                                                  | [{"severity": "error", "code": "bad-fields", "message": "operations.pay.input must map field names to types."}]                                                                                                                                   |

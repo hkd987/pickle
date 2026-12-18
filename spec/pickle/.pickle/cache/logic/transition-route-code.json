@@ -1,7 +1,7 @@
 {
   "basis": "eac37161fbc4974e08d2950cf22a02dc630f373d25d769a70b3a973f69a6d560",
   "body": "const P = entityParam(entity.name);\nconst F = field.name;\nconst lines: string[] = [\n  '{',\n  \"  method: 'POST',\",\n  \"  path: '/\" + collectionPath(entity.name) + '/:id/' + kebabCase(F) + \"',\",\n  '  policy: ' + routePolicy(entity.access) + ',',\n  '  handle: async (request) => {',\n  '    const problems: string[] = [];',\n  '    const id = readId(request.params, problems);',\n  '    const body = readObject(request.body, problems);',\n  \"    onlyKeys(body, ['to'], problems);\",\n  \"    const to = readEnum(body, 'to', \" + valuesConst(machine.name) + ', problems);',\n  '    if (id === undefined || to === undefined || problems.length > 0) {',\n  '      return invalid(problems);',\n  '    }',\n  '    return ports.store.transaction(async (tx) => {',\n];\nfor (const line of loadRowLines(entity)) {\n  lines.push('      ' + line);\n}\nlines.push(\n  '      if (!canTransition(' + transitionsConst(machine.name) + ', ' + P + '.' + F + ', to)) {',\n  \"        return transitionNotAllowed('\" + F + \"', \" + P + '.' + F + ', to);',\n  '      }',\n  '      const updated: ' + pascalCase(entity.name) + ' = { ...' + P + ', ' + F + ': to };',\n  '      await tx.update(TABLE, id, ' + P + 'Row(updated));',\n  '      return reply(200, updated);',\n  '    });',\n  '  },',\n  '}'\n);\nreturn lines.join('\\n');",
-  "key": "ca3c5459b99f7589f5dfc3568d608e77ec2c845ed2f6bb3ebfd0e2e7b122bda6",
+  "key": "eb99990e355a34f581915b66ee36c2582c71d21a718cbc7a2aba4eae40a30e1a",
   "operation": "transitionRouteCode",
   "rules": [
     "transition-route-code"

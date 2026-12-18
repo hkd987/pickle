@@ -1,8 +1,8 @@
 {
-  "key": "11adbd277fb3beee77a897c501449dcaa6aeb99aa56f9cdd6926311c7b510db2",
+  "key": "250878ca2174ce175320c6d9895c0778f3a7b34d7de0a0b87b690c138f2f952c",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-entities",
-  "text": "The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as \"Entity \" and the name; an entity with the name of a machine is a name-clash problem with the message '\"', the name, '\" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message \"Entity \", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at \"entities.\" and its name, with the machines; an entity with no fields is an empty-entity problem with the message \"Entity \", the name, and \" needs at least one field.\"; its problems come in that order",
+  "text": "The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as \"Entity \" and the name; an entity with the name of a machine is a name-clash problem with the message '\"', the name, '\" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message \"Entity \", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at \"entities.\" and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message \"Entity \", the name, and \" needs at least one field.\"; its problems come in that order",
   "tree": {
     "assumes": [],
     "operation": "readShape",

@@ -1,0 +1,11 @@
+{
+  "key": "896909b5e025f4994fdae2f0901259ca20a5f69f8177cf16b8a4b59be08308fa",
+  "restated": "For any call to link problems, the rule's scenarios must pass.",
+  "rule": "link-off-record",
+  "text": "For each operation that acts on no entity, in order, each of its input fields that is a link, in order, is a link-off-record problem with the message \"operations.\", the operation's name, \".input.\", the field's name, ' is a link, but the operation acts on no record, so nothing would check the link; add \"on\".'; a link in an operation's output, or in the input of an operation on an entity, is fine",
+  "tree": {
+    "assumes": [],
+    "operation": "linkProblems",
+    "rule": "link-off-record"
+  }
+}

@@ -3,7 +3,7 @@
 import type { ScalarType } from '../index.ts';
 
 export type ValueType =
-  | { readonly kind: 'scalar'; readonly scalar: ScalarType }
+  | { readonly kind: 'scalar'; readonly scalar: ScalarType; readonly link?: string }
   | { readonly kind: 'machine'; readonly machine: string }
   | { readonly kind: 'list'; readonly of: ValueType }
   | { readonly kind: 'json' }

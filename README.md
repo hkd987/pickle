@@ -30,7 +30,9 @@ curl -X POST localhost:8080/operations/greet -H 'content-type: application/json'
 `examples/pilot` adds an entity, a state machine, money and a proved rule. `examples/todo` is a
 todo list that keeps its records in Postgres when `PICKLE_DATABASE_URL` is set, with two cron jobs
 and a queue job. Its four feature files share one shape file, and
-[its README](examples/todo/README.md) shows how they connect. `examples/notes` is a library: pure
+[its README](examples/todo/README.md) shows how they connect. `examples/team-tracker` keeps projects, members, tasks and comments that link to each other: the
+service refuses a link that names no record, and each list filters by its links
+([its README](examples/team-tracker/README.md)). `examples/notes` is a library: pure
 functions read a note's title and tags, and workflows index a folder of notes through a `files`
 port that the importing app provides. [Its README](examples/notes/README.md) shows how.
 

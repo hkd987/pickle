@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "team-tracker",
+  "features": ["features/**/*.feature"],
+  "shape": "shape.yaml",
+  "profile": { "source": "builtin:bun-service" },
+  "build": { "propertyRuns": 200 }
+}

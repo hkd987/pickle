@@ -1,7 +1,7 @@
 {
   "basis": "fb8a7f12d396abcefa394c5d38d2ea3a28026278b74bbc67aeccd2ccbb8c9761",
   "body": "const spread = spreadCall(fn, 'input');\nconst hasPorts = fn.ports !== undefined;\nconst hasParams = fn.params.length > 0;\nif (hasPorts) {\n  return (hasParams ? '(ports, input) => ' : '(ports) => ') + spread;\n}\nreturn (hasParams ? '(input) => ' : '() => ') + spread;",
-  "key": "86b80faf509e4af24899704df5070938d43af76e00c63c0243c384ed9e065671",
+  "key": "6582a40a0a2717587b8ff532637c81c29035ed77c768408811064e7924af4097",
   "operation": "callArrow",
   "rules": [
     "call-arrow"

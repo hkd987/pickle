@@ -1,0 +1,10 @@
+{
+  "basis": "4806c89cc314cb8b03310a6e55bf49353a23a41c932ea9cb90e5048d8d8d1fb2",
+  "body": "const trimmed = input.message.trim();\nconst message = trimmed.length === 0 ? input.comment.message : trimmed;\nreturn { message };",
+  "key": "b7151ab7bf972c093f9ef223e6c94937f0e310ad8b981bf03476248449877f8a",
+  "operation": "edit",
+  "rules": [
+    "edit-trims-message",
+    "edit-needs-words"
+  ]
+}

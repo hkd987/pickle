@@ -1,0 +1,11 @@
+{
+  "key": "27c5715b52db992e4349c8406de7ff2f9b617475887dafbd9389f066e997bb12",
+  "restated": "For any call to link problems, the rule's scenarios must pass.",
+  "rule": "link-problems",
+  "text": "The link problems of a shape's entities, operations and jobs are its links to owned entities', its links named for paging, its operations' links off a record, and its jobs' links, in that order",
+  "tree": {
+    "assumes": [],
+    "operation": "linkProblems",
+    "rule": "link-problems"
+  }
+}

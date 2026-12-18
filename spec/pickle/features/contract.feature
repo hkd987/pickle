@@ -7,7 +7,8 @@ Feature: A service's public surface
   machines: CartStatus; Light; a second Light, which no field reaches because the first has the
   name; and Bell. It has the entities Cart, LineItem, Lamp, whose power field names a machine the
   shape does not have, and Box, which has no fields; and the operations applyCoupon on Cart, reset
-  on an entity the shape does not have, and splitBill and ping on their own.
+  on an entity the shape does not have, and splitBill and ping on their own. A scenario may add
+  entities or operations to it.
 
   Background:
     Given this shape:
@@ -34,7 +35,7 @@ Feature: A service's public surface
       """
 
   @id:type-words
-  Rule: A type in words is, for a machine, "one of " and the states of the first of the shape's machines with its name, separated by " | ", with no states when no machine has that name; for a list, "list of " and its item's type in words; for json, "json"; for a declared type, its name; for a result, "result<", its value's type in words, ", ", its error's type in words and ">"; and for money, int, text and bool, the scalar's name
+  Rule: A type in words is, for a machine, "one of " and the states of the first of the shape's machines with its name, separated by " | ", with no states when no machine has that name; for a list, "list of " and its item's type in words; for json, "json"; for a declared type, its name; for a result, "result<", its value's type in words, ", ", its error's type in words and ">"; for a link, "id of a " and the entity it links to; and otherwise for money, int, text and bool, the scalar's name
 
     Scenario Outline: writing a type in words
       When this type is written in words:
@@ -49,6 +50,7 @@ Feature: A service's public surface
         | {"kind":"scalar","scalar":"int"}                                                                                          | int                              |
         | {"kind":"scalar","scalar":"text"}                                                                                         | text                             |
         | {"kind":"scalar","scalar":"bool"}                                                                                         | bool                             |
+        | {"kind":"scalar","scalar":"int","link":"Project"}                                                                       | id of a Project                  |
         | {"kind":"machine","machine":"CartStatus"}                                                                                 | one of open \| paid \| void      |
         | {"kind":"machine","machine":"Light"}                                                                                      | one of off \| on                 |
         | {"kind":"machine","machine":"Bell"}                                                                                       | one of quiet                     |
@@ -73,7 +75,7 @@ Feature: A service's public surface
       Then the words are "list of one of "
 
   @id:entity-routes
-  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record; to list them, GET to the same path, with the summary "List ", the name and " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"
+  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record, then "; " and the link reply when any of its fields is a link; to list them, GET to the same path, with the summary "List ", the name, " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before", then, for each of its fields that is a link, "; ", the field's name, ", the id of a ", the entity it links to, ", for only those that link to it", and then ".", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: the routes of an entity
       When the routes of the entity "Cart" are listed
@@ -119,6 +121,20 @@ Feature: A service's public surface
         ]
         """
 
+    Scenario: the routes of an entity with links
+      When the routes of this entity are listed:
+        """
+        {"name": "Task", "fields": [{"name": "project", "type": {"kind": "scalar", "scalar": "int", "link": "Project"}}, {"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "assignee", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}], "access": "authenticated"}
+        """
+      Then the routes are:
+        """
+        [
+         {"method":"POST","path":"/tasks","access":"authenticated","summary":"Create a Task.","body":[{"name":"project","type":"id of a Project"},{"name":"title","type":"text"},{"name":"assignee","type":"id of a Member"}],"reply":"201 with the Task {\"id\": int, \"project\": id of a Project, \"title\": text, \"assignee\": id of a Member}; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"},
+         {"method":"GET","path":"/tasks","access":"authenticated","summary":"List Task records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; project, the id of a Project, for only those that link to it; assignee, the id of a Member, for only those that link to it.","body":[],"reply":"200 with {\"items\": [Task, ...], \"next\": int or null}"},
+         {"method":"GET","path":"/tasks/:id","access":"authenticated","summary":"Read one Task.","body":[],"reply":"200 with the Task {\"id\": int, \"project\": id of a Project, \"title\": text, \"assignee\": id of a Member}; 404 when there is none"}
+        ]
+        """
+
   @id:transition-routes
   Rule: An entity's transition routes are one for each of its machine fields, in order, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'
 
@@ -152,13 +168,37 @@ Feature: A service's public surface
         | Box      |
 
   @id:operation-route
-  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'
+  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: an operation on an entity
       When the route of the operation "applyCoupon" is found
       Then the route is:
         """
         {"method":"POST","path":"/carts/:id/apply-coupon","access":"authenticated","summary":"Operation applyCoupon on one Cart; it changes total, note.","body":[{"name":"code","type":"text"}],"reply":"200 with {\"cart\": the updated Cart, \"discount\": money}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
+        """
+
+    Scenario: an operation that takes or changes a link may find no record it links to
+      Given the shape also has this entity:
+        """
+        {"name": "Task", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "assignee", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}], "access": "authenticated"}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "assign", "on": "Task", "input": [{"name": "note", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["assignee"], "output": [], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/tasks/:id/assign","access":"authenticated","summary":"Operation assign on one Task; it changes assignee.","body":[{"name":"note","type":"text"}],"reply":"200 with {\"task\": the updated Task}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
+        """
+
+    Scenario: an operation whose input is a link may find no record it links to
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "move", "on": "Cart", "input": [{"name": "to", "type": {"kind": "scalar", "scalar": "int", "link": "Box"}}], "changes": [], "output": [], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/carts/:id/move","access":"authenticated","summary":"Operation move on one Cart.","body":[{"name":"to","type":"id of a Box"}],"reply":"200 with {\"cart\": the updated Cart}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
         """
 
     Scenario: an operation names its entity's record by the entity's parameter name

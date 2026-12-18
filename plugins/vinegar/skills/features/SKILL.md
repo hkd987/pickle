@@ -157,6 +157,9 @@ A rule has at most one `@pattern:` tag. `@prove` marks a rule for Leadline's pro
   through its public surface: a service's routes, or a library's functions.
 - Say the same action the same way in every scenario. Each distinct wording is its own step
   definition.
+- **Word a check differently from the action it checks.** A step definition is found by its words
+  alone, not its keyword, so `When it is assigned to "Bo"` and `Then it is assigned to "Bo"` are
+  one step that must both act and check. Write `Then its assignee is "Bo"`.
 - Use a `Scenario Outline:` with an `Examples:` table for a set of cases. The model sees every row.
 - **White space in a value.** The model is shown each step's text with every run of white space
   folded into one space. When a value's spacing matters, such as two spaces or a line break, put the

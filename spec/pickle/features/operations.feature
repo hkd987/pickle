@@ -105,7 +105,7 @@ Feature: Operations in the shape file
         """
 
   @id:operation-fields
-  Rule: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares; an input or output left out or null has no fields; the input's problems come before the output's
+  Rule: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; the input's problems come before the output's
 
     Scenario Outline: reading an operation's input and output
       When the operation "quote" is read from:
@@ -128,8 +128,9 @@ Feature: Operations in the shape file
       Examples:
         | input                                 | output                          | in                                                                                                                          | out                                                                          | problems |
         | {"code": "text", "state": "CartStatus"} | {"total": "money"}            | [{"name": "code", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "state", "type": {"kind": "machine", "machine": "CartStatus"}}] | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}] | [] |
+        | {"to": "Cart", "n": "int"}            | {"from": "Cart"}                | [{"name": "to", "type": {"kind": "scalar", "scalar": "int", "link": "Cart"}}, {"name": "n", "type": {"kind": "scalar", "scalar": "int"}}] | [{"name": "from", "type": {"kind": "scalar", "scalar": "int", "link": "Cart"}}] | [] |
         | null                                  | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | []       |
-        | {"code": "float"}                     | {"lines": "text[]", "n": "int"} | []                                                                                                                          | [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}}]                 | [{"severity": "error", "code": "unknown-type", "message": "operations.quote.input.code has type \"float\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "list-in-record", "message": "operations.quote.output.lines is a list; lists are allowed only in function signatures."}] |
+        | {"code": "float"}                     | {"lines": "text[]", "n": "int"} | []                                                                                                                          | [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}}]                 | [{"severity": "error", "code": "unknown-type", "message": "operations.quote.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.quote.output.lines is a list; lists are allowed only in function signatures."}] |
         | ["code"]                              | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | [{"severity": "error", "code": "bad-fields", "message": "operations.quote.input must map field names to types."}] |
 
   @id:operation-changes
@@ -191,7 +192,7 @@ Feature: Operations in the shape file
         """
       And the problems are:
         """
-        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
+        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
         """
 
     Scenario: an operation on an entity the shape does not declare, when the shape declares none

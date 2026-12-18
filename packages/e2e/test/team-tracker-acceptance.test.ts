@@ -1,0 +1,392 @@
+// Acceptance tests for examples/team-tracker on Postgres: projects, members, tasks and comments that
+// link to each other. They are written by hand from what its feature and shape files mean, not from
+// the code pickle generated, and they never use the model-written steps: they start the release
+// build against a database of their own, sign in through an identity provider on this machine, use
+// the service over HTTP as a client would, and read the rows it keeps straight from Postgres. They
+// need PICKLE_TEST_POSTGRES_URL, which `bun tools/with-postgres.ts` sets (and `bun run check` uses).
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { SQL } from 'bun';
+import { join } from 'node:path';
+import type { IdentityProvider } from '../src/identity.ts';
+import { identityProvider } from '../src/identity.ts';
+import type { Call, Reply, Service } from '../src/index.ts';
+import { REPO, client, releaseBuild, scratch, serve } from '../src/index.ts';
+
+const AUDIENCE = 'team-tracker-api';
+const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
+const database = `team_tracker_acceptance_${crypto.randomUUID().replaceAll('-', '')}`;
+
+let root: Awaited<ReturnType<typeof scratch>>;
+let app: string;
+let url = '';
+let db: SQL;
+let service: Service;
+let idp: IdentityProvider;
+let call: Call;
+
+type Fields = Readonly<Record<string, string | number>>;
+/** A record as the service replies with it: its id and its fields. */
+type Stored = Fields & { readonly id: number };
+
+function recordOf(body: unknown): Stored {
+  if (typeof body !== 'object' || body === null || Array.isArray(body) || !('id' in body) || typeof body.id !== 'number') {
+    throw new Error(`Not a record: ${JSON.stringify(body)}`);
+  }
+  const fields = Object.entries(body).filter((entry): entry is [string, string | number] => typeof entry[1] === 'string' || typeof entry[1] === 'number');
+  return { ...Object.fromEntries(fields), id: body.id };
+}
+
+/** Creates a record through the service and returns it as the reply gives it. */
+async function make(collection: string, fields: Fields): Promise<Stored> {
+  const created = await call('POST', `/${collection}`, fields);
+  expect(created.status).toBe(201);
+  return recordOf(created.body);
+}
+
+const project = (name: string): Promise<Stored> => make('projects', { name });
+const member = (name: string): Promise<Stored> => make('members', { name });
+const task = (inProject: Stored, title: string, assignee: Stored): Promise<Stored> => make('tasks', { project: inProject.id, title, assignee: assignee.id });
+const comment = (on: Stored, author: Stored, message: string): Promise<Stored> => make('comments', { task: on.id, author: author.id, message });
+
+/** The row Postgres holds, read without the service, as JSON: each bigint column is a number. */
+async function stored(table: string, id: number): Promise<unknown> {
+  const rows: { row: unknown }[] = await db.unsafe(`SELECT to_jsonb(t) AS row FROM ${table} t WHERE id = $1`, [id]);
+  return rows[0]?.row;
+}
+
+async function count(table: string): Promise<number> {
+  const [row] = await db.unsafe<{ n: string }[]>(`SELECT count(*)::text AS n FROM ${table}`);
+  return Number(row?.n ?? -1);
+}
+
+/** Moves a task's status through its machine, one transition at a time. */
+async function moveStatus(on: Stored, ...to: readonly string[]): Promise<void> {
+  for (const state of to) {
+    expect((await call('POST', `/tasks/${on.id}/status`, { to: state })).status).toBe(200);
+  }
+}
+
+function linkNotFound(reply: Reply, field: string, entity: string, id: number): void {
+  expect(reply.status).toBe(422);
+  expect(reply.body).toEqual({ error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
+}
+
+beforeAll(async () => {
+  if (server.length === 0) {
+    throw new Error('PICKLE_TEST_POSTGRES_URL is not set. Run the tests with `bun tools/with-postgres.ts bun test`, or `bun run check`.');
+  }
+  const admin = new SQL(server);
+  await admin.unsafe(`CREATE DATABASE ${database}`);
+  await admin.close();
+  const parsed = new URL(server);
+  parsed.pathname = `/${database}`;
+  url = parsed.toString();
+  db = new SQL({ url, max: 2 });
+  idp = await identityProvider(AUDIENCE);
+  call = client(() => service, await idp.tokenFor('ada'));
+  root = await scratch();
+  app = await releaseBuild(join(REPO, 'examples', 'team-tracker'), join(root.dir, 'team-tracker'));
+  service = await serve(app, { PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE });
+}, 180_000);
+
+afterAll(async () => {
+  await service.stop();
+  await idp.stop();
+  await db.close();
+  const admin = new SQL(server);
+  await admin.unsafe(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+  await admin.close();
+  await root.cleanup();
+});
+
+describe('linked records are kept in Postgres', () => {
+  test('a link is a whole-number column holding the id of the record it names', async () => {
+    const columns: { table_name: string; column_name: string; data_type: string }[] = await db.unsafe(
+      "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE table_name IN ('task', 'comment') ORDER BY table_name, ordinal_position",
+    );
+    expect(columns.map((c) => [c.table_name, c.column_name, c.data_type])).toEqual([
+      ['comment', 'id', 'bigint'],
+      ['comment', 'task', 'bigint'],
+      ['comment', 'author', 'bigint'],
+      ['comment', 'message', 'text'],
+      ['task', 'id', 'bigint'],
+      ['task', 'project', 'bigint'],
+      ['task', 'title', 'text'],
+      ['task', 'assignee', 'bigint'],
+      ['task', 'status', 'text'],
+    ]);
+  });
+
+  test('a task made in a project, for a member, is stored and read back with both links', async () => {
+    const launch = await project('Launch');
+    const ada = await member('Ada');
+    const made = await task(launch, 'Write the plan', ada);
+    expect(made).toEqual({ id: made.id, project: launch.id, title: 'Write the plan', assignee: ada.id, status: 'todo' });
+    expect(await stored('task', made.id)).toEqual(made);
+    expect((await call('GET', `/tasks/${made.id}`)).body).toEqual(made);
+    const said = await comment(made, ada, 'Started');
+    expect(await stored('comment', said.id)).toEqual({ id: said.id, task: made.id, author: ada.id, message: 'Started' });
+  });
+});
+
+describe('a link must name a record that exists, or nothing is stored', () => {
+  test('a task whose project or assignee does not exist is refused with the first missing link', async () => {
+    const launch = await project('Launch');
+    const ada = await member('Ada');
+    const before = await count('task');
+    linkNotFound(await call('POST', '/tasks', { project: 99_999_999, title: 'x', assignee: ada.id }), 'project', 'Project', 99_999_999);
+    linkNotFound(await call('POST', '/tasks', { project: launch.id, title: 'x', assignee: 99_999_999 }), 'assignee', 'Member', 99_999_999);
+    linkNotFound(await call('POST', '/tasks', { project: 88_888_888, title: 'x', assignee: 99_999_999 }), 'project', 'Project', 88_888_888);
+    for (const id of [0, -1]) {
+      linkNotFound(await call('POST', '/tasks', { project: id, title: 'x', assignee: ada.id }), 'project', 'Project', id);
+    }
+    expect(await count('task')).toBe(before);
+  });
+
+  test('a link names a record of its own entity, not any record with that id', async () => {
+    const launch = await project('Launch');
+    let ada = await member('Ada');
+    const [last] = await db.unsafe<{ n: string }[]>('SELECT max(id)::text AS n FROM project');
+    while (ada.id <= Number(last?.n ?? 0)) {
+      ada = await member('Ada');
+    }
+    const before = await count('task');
+    linkNotFound(await call('POST', '/tasks', { project: ada.id, title: 'x', assignee: ada.id }), 'project', 'Project', ada.id);
+    expect(await count('task')).toBe(before);
+    expect((await call('POST', '/tasks', { project: launch.id, title: 'x', assignee: ada.id })).status).toBe(201);
+  });
+
+  test('a comment on a task that does not exist, or by a member who does not, is refused', async () => {
+    const ada = await member('Ada');
+    const plan = await task(await project('Launch'), 'Plan', ada);
+    const before = await count('comment');
+    linkNotFound(await call('POST', '/comments', { task: 99_999_999, author: ada.id, message: 'x' }), 'task', 'Task', 99_999_999);
+    linkNotFound(await call('POST', '/comments', { task: plan.id, author: 99_999_999, message: 'x' }), 'author', 'Member', 99_999_999);
+    expect(await count('comment')).toBe(before);
+  });
+
+  test('a link that is not a whole number is a bad request, not a missing record', async () => {
+    const ada = await member('Ada');
+    const before = await count('task');
+    for (const link of ['1', 1.5, null, true, [1], { id: 1 }]) {
+      expect((await call('POST', '/tasks', { project: link, title: 'x', assignee: ada.id })).status).toBe(400);
+    }
+    expect((await call('POST', '/tasks', { title: 'x', assignee: ada.id })).status).toBe(400);
+    expect(await count('task')).toBe(before);
+  });
+
+  test('a caller who is not signed in learns nothing about which records exist', async () => {
+    const ada = await member('Ada');
+    for (const link of [ada.id, 99_999_999]) {
+      expect((await call('POST', '/tasks', { project: link, title: 'x', assignee: ada.id }, null)).status).toBe(401);
+    }
+  });
+});
+
+describe('assigning a task that is not done gives it to the member named; a done task stays with its member', () => {
+  test('a task to do or in progress changes hands, and Postgres holds the new assignee', async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const launch = await project('Launch');
+    const toDo = await task(launch, 'Draft', ada);
+    const doing = await task(launch, 'Review', ada);
+    await moveStatus(doing, 'doing');
+    for (const each of [toDo, doing]) {
+      const reply = await call('POST', `/tasks/${each.id}/assign`, { member: bo.id });
+      expect(reply.status).toBe(200);
+      expect(await stored('task', each.id)).toEqual({ ...each, assignee: bo.id, status: each === doing ? 'doing' : 'todo' });
+      expect(reply.body).toEqual({ task: await stored('task', each.id) });
+    }
+    // Assigning a task to the member who has it keeps it with them.
+    expect((await call('POST', `/tasks/${toDo.id}/assign`, { member: bo.id })).status).toBe(200);
+    expect(await stored('task', toDo.id)).toMatchObject({ assignee: bo.id });
+  });
+
+  test('a done task keeps its assignee', async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const shipped = await task(await project('Launch'), 'Ship', ada);
+    await moveStatus(shipped, 'doing', 'done');
+    const reply = await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id });
+    expect(reply.status).toBe(200);
+    expect(await stored('task', shipped.id)).toMatchObject({ assignee: ada.id, status: 'done' });
+  });
+
+  test('a member who does not exist is refused before any rule runs, for any task, and nothing changes', async () => {
+    const ada = await member('Ada');
+    const launch = await project('Launch');
+    const toDo = await task(launch, 'Draft', ada);
+    const done = await task(launch, 'Ship', ada);
+    await moveStatus(done, 'doing', 'done');
+    for (const each of [toDo, done]) {
+      const row = await stored('task', each.id);
+      linkNotFound(await call('POST', `/tasks/${each.id}/assign`, { member: 99_999_999 }), 'member', 'Member', 99_999_999);
+      expect(await stored('task', each.id)).toEqual(row);
+    }
+    expect((await call('POST', '/tasks/99999999/assign', { member: ada.id })).status).toBe(404);
+    expect((await call('POST', `/tasks/${toDo.id}/assign`, { member: '2' })).status).toBe(400);
+  });
+});
+
+describe('a task still to do moves to the project named; one in progress or done stays', () => {
+  test('moving a task to do changes its project, and the lists of both projects follow', async () => {
+    const ada = await member('Ada');
+    const [launch, website] = [await project('Launch'), await project('Website')];
+    const draft = await task(launch, 'Draft', ada);
+    const reply = await call('POST', `/tasks/${draft.id}/move`, { to: website.id });
+    expect(reply.status).toBe(200);
+    expect(await stored('task', draft.id)).toMatchObject({ project: website.id });
+    expect(await titles(`/tasks?project=${launch.id}`)).toEqual([]);
+    expect(await titles(`/tasks?project=${website.id}`)).toEqual(['Draft']);
+  });
+
+  test('a task in progress or done stays in its project', async () => {
+    const ada = await member('Ada');
+    const [launch, website] = [await project('Launch'), await project('Website')];
+    const doing = await task(launch, 'Review', ada);
+    await moveStatus(doing, 'doing');
+    const done = await task(launch, 'Ship', ada);
+    await moveStatus(done, 'doing', 'done');
+    for (const each of [doing, done]) {
+      expect((await call('POST', `/tasks/${each.id}/move`, { to: website.id })).status).toBe(200);
+      expect(await stored('task', each.id)).toMatchObject({ project: launch.id });
+    }
+  });
+
+  test('a project that does not exist is refused, and the task stays where it was', async () => {
+    const ada = await member('Ada');
+    const launch = await project('Launch');
+    const draft = await task(launch, 'Draft', ada);
+    linkNotFound(await call('POST', `/tasks/${draft.id}/move`, { to: 99_999_999 }), 'to', 'Project', 99_999_999);
+    expect(await stored('task', draft.id)).toMatchObject({ project: launch.id });
+  });
+});
+
+describe('editing a comment gives it the new message, trimmed; an empty one changes nothing', () => {
+  test('the message is trimmed, and a blank one leaves the comment as it was', async () => {
+    const ada = await member('Ada');
+    const said = await comment(await task(await project('Launch'), 'Plan', ada), ada, 'Shipped on Monday');
+    expect((await call('POST', `/comments/${said.id}/edit`, { message: '  Shipped on Tuesday \n' })).status).toBe(200);
+    expect(await stored('comment', said.id)).toMatchObject({ message: 'Shipped on Tuesday' });
+    for (const message of ['', '   ', '\n\t']) {
+      expect((await call('POST', `/comments/${said.id}/edit`, { message })).status).toBe(200);
+      expect(await stored('comment', said.id)).toMatchObject({ message: 'Shipped on Tuesday', task: said['task'], author: ada.id });
+    }
+  });
+});
+
+/** The titles of every task a list gives, page after page, in order. */
+async function titles(path: string): Promise<readonly string[]> {
+  return (await pages(path)).flatMap((page) => page.items.map((item) => String(item['title'])));
+}
+
+interface Page {
+  readonly items: readonly Stored[];
+  readonly next: number | null;
+}
+
+async function pageAt(path: string): Promise<Page> {
+  const reply = await call('GET', path);
+  expect(reply.status).toBe(200);
+  const body = reply.body;
+  if (typeof body !== 'object' || body === null || !('items' in body) || !Array.isArray(body.items) || !('next' in body)) {
+    throw new Error(`Not a page: ${JSON.stringify(body)}`);
+  }
+  const next = body.next;
+  if (next !== null && typeof next !== 'number') {
+    throw new Error(`Not a page: ${JSON.stringify(body)}`);
+  }
+  return { items: body.items.map(recordOf), next };
+}
+
+/** Every page of a list, following each page's next. */
+async function pages(path: string): Promise<readonly Page[]> {
+  const all: Page[] = [];
+  let after: number | null = 0;
+  while (after !== null && all.length < 100) {
+    const page = await pageAt(after === 0 ? path : `${path}${path.includes('?') ? '&' : '?'}after=${after}`);
+    all.push(page);
+    after = page.next;
+  }
+  return all;
+}
+
+describe('a list filters by its links, a page at a time', () => {
+  let alpha: Stored;
+  let beta: Stored;
+  let ada: Stored;
+  let bo: Stored;
+  const inAlpha: Stored[] = [];
+
+  beforeAll(async () => {
+    [alpha, beta] = [await project('Alpha'), await project('Beta')];
+    [ada, bo] = [await member('Ada'), await member('Bo')];
+    for (let n = 0; n < 25; n += 1) {
+      inAlpha.push(await task(alpha, `alpha ${n}`, n % 3 === 0 ? bo : ada));
+      if (n % 5 === 0) {
+        await task(beta, `beta ${n}`, ada);
+      }
+    }
+  });
+
+  test("a project's tasks are only its own, oldest first", async () => {
+    const [page] = await pages(`/tasks?project=${alpha.id}`);
+    expect(page?.next).toBeNull();
+    expect(page?.items).toEqual(inAlpha);
+    expect(await titles(`/tasks?project=${beta.id}`)).toEqual(['beta 0', 'beta 5', 'beta 10', 'beta 15', 'beta 20']);
+  });
+
+  test('a filtered list pages: every task once, in order, and next is null on the last page only', async () => {
+    const read = await pages(`/tasks?project=${alpha.id}&limit=10`);
+    expect(read.map((page) => page.items.length)).toEqual([10, 10, 5]);
+    expect(read.flatMap((page) => page.items)).toEqual(inAlpha);
+    expect(read.map((page) => page.next)).toEqual([inAlpha[9]?.id ?? -1, inAlpha[19]?.id ?? -1, null]);
+  });
+
+  test('filters combine, and the order of the query does not matter', async () => {
+    const bos = inAlpha.filter((t) => t['assignee'] === bo.id);
+    expect(bos.length).toBe(9);
+    expect((await pages(`/tasks?project=${alpha.id}&assignee=${bo.id}`)).flatMap((p) => p.items)).toEqual(bos);
+    expect((await pages(`/tasks?assignee=${bo.id}&limit=4&project=${alpha.id}`)).flatMap((p) => p.items)).toEqual(bos);
+    expect(await titles(`/tasks?project=${beta.id}&assignee=${bo.id}`)).toEqual([]);
+  });
+
+  test('a filter naming a record that does not exist gives an empty list', async () => {
+    expect(await pageAt('/tasks?project=99999999')).toEqual({ items: [], next: null });
+  });
+
+  test('a comment list filters by task and by author', async () => {
+    const [first, second] = [inAlpha[0], inAlpha[1]];
+    if (first === undefined || second === undefined) {
+      throw new Error('no tasks');
+    }
+    const said: readonly [Stored, Stored, Stored] = [await comment(first, ada, 'one'), await comment(second, bo, 'two'), await comment(first, bo, 'three')];
+    expect((await pageAt(`/comments?task=${first.id}`)).items).toEqual([said[0], said[2]]);
+    expect((await pageAt(`/comments?task=${first.id}&author=${bo.id}`)).items).toEqual([said[2]]);
+  });
+
+  test('only the links of an entity filter its list; anything else is a bad request', async () => {
+    for (const path of [
+      '/tasks?project=abc',
+      '/tasks?project=0',
+      '/tasks?project=-3',
+      '/tasks?project=1.5',
+      '/tasks?project=',
+      `/tasks?project=${alpha.id}&project=${beta.id}`,
+      '/tasks?title=alpha%201',
+      '/tasks?status=todo',
+      '/projects?project=1',
+      '/members?assignee=1',
+      '/comments?project=1',
+    ]) {
+      expect((await call('GET', path)).status).toBe(400);
+    }
+  });
+});
+
+describe('the contract says which fields are links', () => {
+  test('the routes name each link, its filter and the reply when it names no record', async () => {
+    const contract = await Bun.file(join(app, 'contract.md')).text();
+    expect(contract).toContain('"project": id of a Project');
+    expect(contract).toContain('project, the id of a Project, for only those that link to it');
+    expect(contract).toContain('422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record');
+  });
+});

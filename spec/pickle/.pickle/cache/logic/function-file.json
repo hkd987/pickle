@@ -1,7 +1,7 @@
 {
   "basis": "5881dcd83710e76628a3a6d91accb5cff3909313312013adac4967a85ef8d45e",
   "body": "const isWorkflow = fn.ports !== undefined && fn.ports.length > 0;\nconst header = logicHeader(isWorkflow ? 'workflow' : 'function', fn.name, rules);\nconst imports: string[] = [];\nif (usesTypesModule(fn)) {\n  imports.push(\"import * as T from '../types/index.ts';\");\n}\nfor (const used of fn.uses) {\n  imports.push(\"import { \" + used + \" } from './\" + kebabCase(used) + \".ts';\");\n}\nconst spacer: string[] = imports.length > 0 ? [''] : [];\nconst opener = (isWorkflow ? 'export async function ' : 'export function ') + functionSignature(fn) + ' {';\nconst lines: string[] = [\n  ...header,\n  ...imports,\n  ...spacer,\n  opener,\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
-  "key": "02d35a96c9b8c7651de3d6fef8c9ec760ac081a49a6352b38baebceb91b3fb82",
+  "key": "b83e6b1ae80bcf04611a47a01394b46a0d5fd6329c264bb9ecd75044c995f452",
   "operation": "functionFile",
   "rules": [
     "function-file"

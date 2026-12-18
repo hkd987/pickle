@@ -1,7 +1,7 @@
 {
   "basis": "fbaa7da57638fec759b45ee517facfa3e4b6c2c5104b8487504146004bdb782f",
   "body": "const routes: T.ContractRoute[] = [];\nfor (const field of entity.fields) {\n  const ft = field.type;\n  switch (ft.kind) {\n    case 'machine': {\n      const machine = shape.machines.find((m) => m.name === ft.machine);\n      const allowed = machine\n        ? machine.transitions.map((t) => t.from + ' -> ' + t.to).join(', ')\n        : '';\n      const initial = machine ? machine.initial : '?';\n      routes.push({\n        method: 'POST',\n        path: '/' + collectionPath(entity.name) + '/:id/' + kebabCase(field.name),\n        access: entity.access,\n        summary:\n          'Move ' + field.name + ' to another state. Allowed: ' + allowed +\n          '. New records start as ' + initial + '.',\n        body: [{ name: 'to', type: typeWords(ft, shape) }],\n        reply:\n          '200 with the updated ' + entity.name +\n          '; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed',\n      });\n      break;\n    }\n    case 'scalar':\n      break;\n  }\n}\nreturn routes;",
-  "key": "d6c7089bb4c23a9e43cf01b86515b570adf7346f87bbf0433b9766bce8ba1cb7",
+  "key": "c455de24e8b7d5d30b56d4bc87edb9dcdb94a3419c987a0166fb28a7a0497204",
   "operation": "transitionRoutes",
   "rules": [
     "transition-routes"

@@ -1,0 +1,11 @@
+{
+  "key": "8aa140ffb869c95e5aeada57569c1433bf9ab3d2e0ba7ca9e5ba46cddaf42334",
+  "restated": "For any call to link problems, the rule's scenarios must pass.",
+  "rule": "link-filter-names",
+  "text": "For each entity, in order, each of its fields, in order, that is a link and is named limit or after is a filter-clash problem with the message \"entities.\", the entity's name, \".\", the field's name, \" is a link, so it would filter the list of \", the entity's name, ' records by name, but \"', the field's name, '\" is taken by paging; choose another name.'",
+  "tree": {
+    "assumes": [],
+    "operation": "linkProblems",
+    "rule": "link-filter-names"
+  }
+}

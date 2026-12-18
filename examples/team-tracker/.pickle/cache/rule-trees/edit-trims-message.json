@@ -1,0 +1,11 @@
+{
+  "key": "e0cf6645074fc2f1bc0ebba104726ea9375872bdd19c329ad3e74ac1581aae93",
+  "restated": "For any call to edit, the rule's scenarios must pass.",
+  "rule": "edit-trims-message",
+  "text": "Editing a comment gives it the new message, with the white space at both ends removed",
+  "tree": {
+    "assumes": [],
+    "operation": "edit",
+    "rule": "edit-trims-message"
+  }
+}

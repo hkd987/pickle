@@ -4,7 +4,8 @@
 //   ```json pickle block a pickle.json, each read by pickle's own loader, which must find exactly
 //   the problem codes the block lists after "wrong" (none when it lists none); a ```ts adapter
 //   <port> block is a project's own adapter module, type-checked against the runtime's ports;
-// - every route a skill names is one pickle writes for that skill's example shapes;
+// - every route a skill names is one pickle writes for that skill's example shapes, with only the
+//   query names that route takes;
 // - the reserved and technology word lists, and every problem code in a reference table, are
 //   pickle's own, and every problem code pickle reports is in a reference;
 // - `claude plugin validate --strict`, when the claude command is installed.
@@ -187,8 +188,8 @@ async function checkBlock(block: Block): Promise<string | undefined> {
 
 const ROUTE = /`(GET|POST|PUT|PATCH|DELETE) (\/[^`\s]*)`/gu;
 
-/** The routes pickle writes for a service shape, read from the contract it generates. */
-async function routesOf(shapeSource: string): Promise<string[]> {
+/** The routes pickle writes for a service shape, read from the contract it generates, each with the query names it takes. */
+async function routesOf(shapeSource: string): Promise<(readonly [string, readonly string[]])[]> {
   const ports = realPorts(noModel, () => undefined);
   const dir = await mkdtemp(join(tmpdir(), 'vinegar-'));
   try {
@@ -200,7 +201,15 @@ async function routesOf(shapeSource: string): Promise<string[]> {
     if (loaded.project === undefined) return [];
     const files = generateApp({ name: 'example', kind: 'service', version: '0', shape: loaded.project.shape, features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [] });
     const contract = files.find((f) => f.path === 'contract.md')?.content ?? '';
-    return [...contract.matchAll(ROUTE)].map((m) => `${m[1] ?? ''} ${m[2] ?? ''}`);
+    return contract.split('\n').flatMap((line) => {
+      const m = /^- `(GET|POST|PUT|PATCH|DELETE) (\/[^`\s]*)`/u.exec(line);
+      if (m === null) return [];
+      // "Query: limit, 1 to 100 (default 100); after, ...; project, the id of a Project, ..." names
+      // each query parameter first in its part.
+      const query = /Query: (.*?)\. Reply:/u.exec(line)?.[1] ?? '';
+      const names = query === '' ? [] : query.split('; ').map((part) => part.split(',')[0]?.trim() ?? '');
+      return [[`${m[1] ?? ''} ${m[2] ?? ''}`, names] as const];
+    });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -276,9 +285,20 @@ async function checkLinksAndExamples(): Promise<void> {
     }
     const named = [...source.matchAll(ROUTE)].map((m) => `${m[1] ?? ''} ${m[2] ?? ''}`);
     if (named.length > 0) {
-      const written = new Set((await Promise.all(shapes.map(routesOf))).flat());
+      const written = new Map((await Promise.all(shapes.map(routesOf))).flat());
       counted.routes += named.length;
-      for (const route of named.filter((r) => !written.has(r))) fail(file, `names the route ${route}, which pickle does not write for any of the file's example shapes`);
+      for (const route of named) {
+        // A route may be named with a query, such as GET /tasks?project=3; each name in it must be
+        // one the route takes.
+        const [path = '', query] = route.split('?');
+        const takes = written.get(path);
+        if (takes === undefined) {
+          fail(file, `names the route ${route}, which pickle does not write for any of the file's example shapes`);
+        } else if (query !== undefined) {
+          const unknown = [...new URLSearchParams(query).keys()].filter((name) => !takes.includes(name));
+          if (unknown.length > 0) fail(file, `names the route ${route}, but ${path} takes no query parameter ${unknown.join(', ')}; it takes ${takes.length === 0 ? 'none' : takes.join(', ')}`);
+        }
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "basis": "689ed598251d3db441e9e253060f18fa0d4ce3f1de972c77e2fbca657271f4c8",
   "body": "switch (type.kind) {\n  case 'machine':\n    return [type.machine];\n  case 'list':\n    return machinesIn(type.of);\n  case 'result':\n    return [...machinesIn(type.value), ...machinesIn(type.error)];\n  case 'scalar':\n    return [];\n  case 'json':\n    return [];\n  case 'named':\n    return [];\n}",
-  "key": "f58841eb15e2eeec87a8cba8a199f504766abbc1d0ea93b283203e4ba0674758",
+  "key": "282c1fb5d47cb8fc82a8e930b2ab7b6c5e12faff59de379a7e54eb4d50ffbbed",
   "operation": "machinesIn",
   "rules": [
     "machines-in"

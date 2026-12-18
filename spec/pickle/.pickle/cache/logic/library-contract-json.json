@@ -1,7 +1,7 @@
 {
   "basis": "05806fec12759bd68b09b496a2edc7b7d0863c066a42559c79d472fd078ddd2a",
   "body": "const mapParams = (params: readonly T.Param[]): T.Json =>\n  params.map((p): T.Json => ({\n    name: p.name,\n    type: typeWords(p.type, shape),\n  }));\n\nconst functions: T.Json = shape.functions.map((fn): T.Json => {\n  const base = {\n    name: fn.name,\n    params: mapParams(fn.params),\n    output: typeWords(fn.output, shape),\n    exported: !fn.internal,\n  };\n  if (fn.ports !== undefined) {\n    return { ...base, ports: [...fn.ports] };\n  }\n  return base;\n});\n\nconst portList = shape.ports === undefined ? [] : shape.ports;\nconst ports: T.Json = portList.map((port): T.Json => ({\n  name: port.name,\n  methods: port.methods.map((m): T.Json => ({\n    name: m.name,\n    params: mapParams(m.params),\n    output: m.output === undefined ? null : typeWords(m.output, shape),\n    optional: m.optional,\n  })),\n}));\n\nconst types: T.Json = shape.types.map((t) => typeEntry(t, shape));\n\nreturn {\n  library: name,\n  money: 'whole cents',\n  functions,\n  ...(portList.length > 0 ? { ports } : {}),\n  ...(shape.types.length > 0 ? { types } : {}),\n};",
-  "key": "a7e3456447766affba2371c04fe5ea0cfd246e2bcf0a37a7363c12290aafee8f",
+  "key": "fe20f2af371359258ffbc1ee05e2750631e8c676e68c7e43659b91c966c1fda2",
   "operation": "libraryContractJson",
   "rules": [
     "library-contract-data"

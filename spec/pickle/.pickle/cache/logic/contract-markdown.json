@@ -1,7 +1,7 @@
 {
   "basis": "0e82f67b5cbedf3a6f72fc37fbaf09580cbaa126166650916fdf755359d4360b",
   "body": "const preamble = [\n  'Every request and reply body is a JSON object. Money is always a whole number of cents: 10 dollars is 1000.',\n  'Every route needs a signed-in caller unless it is marked public.',\n  'Errors: 400 {\"error\": \"invalid-request\", \"problems\": [...]}, 401 {\"error\": \"unauthenticated\"}, 404 {\"error\": \"not-found\"},',\n  '409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"}, 422 {\"error\": \"precondition-failed\", \"unmet\": [...]}.',\n  'Record ids are positive whole numbers assigned by the service; read them from the reply that created the record.',\n];\nlet out = '# ' + name + ': public surface\\n\\n';\nfor (const line of preamble) {\n  out += line + '\\n';\n}\nout += '\\n## Routes\\n\\n';\nconst routes = contractRoutes(shape);\nfor (const r of routes) {\n  let line = '- `' + r.method + ' ' + r.path + '`';\n  if (r.access === 'public') {\n    line += ' (public)';\n  }\n  line += ': ' + r.summary;\n  if (r.method !== 'GET') {\n    const fields = r.body.map((f) => '\"' + f.name + '\": ' + f.type);\n    line += ' Body: {' + fields.join(', ') + '}.';\n  }\n  line += ' Reply: ' + r.reply + '.';\n  out += line + '\\n';\n}\nreturn out;",
-  "key": "0a1b8bcdc81e0ed6bc443d56bb439876987170df1ed0eef9722404b86067afc5",
+  "key": "472c5f9937b5b7eddf17ede4fef11a353b9ceed3f0912baa300a6261a22d1687",
   "operation": "contractMarkdown",
   "rules": [
     "contract-words"

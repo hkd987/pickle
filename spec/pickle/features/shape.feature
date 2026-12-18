@@ -59,7 +59,7 @@ Feature: The shape file
         | {"command": {"name": "notes"}}                                                 |
 
   @id:shape-entities
-  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
+  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
 
     Scenario Outline: checking a shape file's entities
       When this shape file is read:
@@ -77,8 +77,9 @@ Feature: The shape file
         | {"machines": {"Cart": {"states": ["open"]}}, "entities": {"Cart": {"total": "money"}}} | [{"severity": "error", "code": "name-clash", "message": "\"Cart\" is both an entity and a machine."}] |
         | {"entities": {"Jobs": {"total": "money"}, "Routes": {"n": "int"}, "Codec": {"n": "int"}, "Operations": {"n": "int"}}} | [{"severity": "error", "code": "file-clash", "message": "Entity Jobs would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Routes would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Codec would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Operations would have a routes file named like one pickle writes for the whole service; choose another name."}] |
         | {"entities": {"Job": {"n": "int"}, "JobRoutes": {"n": "int"}, "CodecFile": {"n": "int"}}} | [] |
+        | {"entities": {"Task": {"project": "Project", "parent": "Task"}, "Project": {"name": "text"}}} | [] |
         | {"entities": {"line": {}, "Order": "total"}} | [{"severity": "error", "code": "bad-name", "message": "Entity line \"line\" must be written in PascalCase."}, {"severity": "error", "code": "empty-entity", "message": "Entity line needs at least one field."}, {"severity": "error", "code": "bad-fields", "message": "entities.Order must map field names to types."}, {"severity": "error", "code": "empty-entity", "message": "Entity Order needs at least one field."}] |
-        | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool nor a declared machine."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
+        | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
 
   @id:shape-names
   Rule: Every name under machines is a machine for the rest of the shape file, whether or not its machine could be read, and every name under types is a declared type; entities, operations, types, ports and functions are read with those names; operations are read with every entity, functions with the operations that could be read, and a function with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a function.', after the function's own problems; then how the functions use each other is checked; then the ports of the functions are checked against the ports that were read, where ports left out or null are none; then the jobs are read with the entities, the machines and the operations that could be read, and a job with the name of an operation is a name-clash problem with the message '"', the name, '" is both an operation and a job.', after the job's own problems; jobs left out or null are none, and jobs that are not a mapping are a bad-jobs problem with the message '"jobs" must map job names to jobs.'
@@ -181,7 +182,7 @@ Feature: The shape file
         | {"entities": {"Todo": {"title": "text"}, "Digest": {"open": "int"}}, "operations": {"tally": {"on": "Digest", "changes": ["open"]}}, "jobs": {"summarize": {"each": "Todo", "schedule": "0 * * * *", "into": "Digest", "run": "tally"}}, "owned": ["Todo"]} | [{"severity": "error", "code": "job-ownership", "message": "jobs.summarize reads Todo and stores Digest; both must be owned, or neither."}] |
 
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, and its owned's; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, and its links', checked on its entities as its owned marks them, its operations and its jobs; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:
@@ -259,6 +260,31 @@ Feature: The shape file
       And the problems are:
         """
         []
+        """
+
+    Scenario: reading a service's shape file with links
+      When this shape file is read:
+        """
+        {"entities": {"Project": {"name": "text"}, "Task": {"project": "Project", "title": "text"}}, "operations": {"move": {"on": "Task", "input": {"to": "Project"}, "changes": ["project"]}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Project", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated"}, {"name": "Task", "fields": [{"name": "project", "type": {"kind": "scalar", "scalar": "int", "link": "Project"}}, {"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated"}], "machines": [], "operations": [{"kind": "operation", "name": "move", "on": "Task", "input": [{"name": "to", "type": {"kind": "scalar", "scalar": "int", "link": "Project"}}], "changes": ["project"], "output": [], "access": "authenticated"}], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: a link the shape may not have declares no shape
+      When this shape file is read:
+        """
+        {"entities": {"Note": {"text": "text"}, "Pin": {"note": "Note"}}, "owned": ["Note"]}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "link-to-owned", "message": "Entity Pin links to Note in its field note, but Note is owned and Pin is not: anyone could see which record it names."}]
         """
 
     Scenario: a types section that is not a mapping

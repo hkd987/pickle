@@ -1,0 +1,10 @@
+{
+  "basis": "b2cf15167576b44b8955fb53c78e37a78744d5a792baee57c42727aa305f34f6",
+  "body": "if (input.task.status === 'todo') {\n  return { project: input.to };\n}\nreturn { project: input.task.project };",
+  "key": "ddcdf925d47615537ba458f4c79d881020bc3d0c2bc00042d1e3ecc541b691c4",
+  "operation": "move",
+  "rules": [
+    "move-task-to-do",
+    "started-task-stays"
+  ]
+}

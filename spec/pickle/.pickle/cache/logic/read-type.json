@@ -1,7 +1,7 @@
 {
-  "basis": "91d936f9017ca74528eef42293563c4a0380278375f104d3d24de8469c24599d",
-  "body": "if (typeof value !== 'string') {\n  return T.err({\n    severity: 'error',\n    code: 'bad-type',\n    message: where + ' must name a type: one of money, int, text, bool or a machine.',\n  });\n}\nfor (const s of T.SCALAR_TYPE_VALUES) {\n  if (value === s) {\n    return T.ok({ kind: 'scalar', scalar: s });\n  }\n}\nif (machines.includes(value)) {\n  return T.ok({ kind: 'machine', machine: value });\n}\nif (value.trim().endsWith('[]')) {\n  return T.err({\n    severity: 'error',\n    code: 'list-in-record',\n    message: where + ' is a list; lists are allowed only in function signatures.',\n  });\n}\nreturn T.err({\n  severity: 'error',\n  code: 'unknown-type',\n  message: where + ' has type \"' + value + '\", which is neither money, int, text, bool nor a declared machine.',\n});",
-  "key": "6b330cc763bea2ace324e7e1d859471e6097186b195c103fdbbf8eaddcc6415d",
+  "basis": "78d5d510a027a21ff0adf0a72758ae2fff05afb26aad2fc7a648aa74f6d9ca1b",
+  "body": "if (typeof value !== 'string') {\n  return T.err({\n    severity: 'error',\n    code: 'bad-type',\n    message: where + ' must name a type: one of money, int, text, bool, a machine or an entity.',\n  });\n}\nfor (const s of T.SCALAR_TYPE_VALUES) {\n  if (s === value) {\n    return T.ok({ kind: 'scalar', scalar: s });\n  }\n}\nif (machines.includes(value)) {\n  return T.ok({ kind: 'machine', machine: value });\n}\nif (entities.includes(value)) {\n  return T.ok({ kind: 'scalar', scalar: 'int', link: value });\n}\nif (value.trim().endsWith('[]')) {\n  return T.err({\n    severity: 'error',\n    code: 'list-in-record',\n    message: where + ' is a list; lists are allowed only in function signatures.',\n  });\n}\nreturn T.err({\n  severity: 'error',\n  code: 'unknown-type',\n  message: where + ' has type \"' + value + '\", which is neither money, int, text, bool, a declared machine nor an entity.',\n});",
+  "key": "659e4affe3842f68fd75e9ad90241184e2b2f7715b42c51190b1bf6a54df19a4",
   "operation": "readType",
   "rules": [
     "field-types"

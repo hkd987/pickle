@@ -1,7 +1,7 @@
 {
   "basis": "3399469461b81ddb6df769dbdd7d8fba0dc88f6b887be3e2d34a62a23a11d5d7",
   "body": "switch (type.kind) {\n  case 'scalar':\n    return [];\n  case 'machine': {\n    const name = type.machine;\n    for (const m of shape.machines) {\n      if (m.name === name) {\n        return [m];\n      }\n    }\n    return [];\n  }\n}",
-  "key": "e38483bc1eeefd039f9934a9602a682688aa4dbd0009ba5f989aebd3ffea3501",
+  "key": "71fa394b3bfd57d89050bc68db14a6f44a623c2496c098fa878c3235cda5d7ed",
   "operation": "fieldMachine",
   "rules": [
     "field-machine"

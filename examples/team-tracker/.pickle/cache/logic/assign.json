@@ -1,0 +1,10 @@
+{
+  "basis": "af85f8f598631d428fb00e9dc377b41e2c8c34ebd56f680e74afac61ad0764f9",
+  "body": "if (input.task.status === 'done') {\n  return { assignee: input.task.assignee };\n}\nreturn { assignee: input.member };",
+  "key": "3180651f47162ab380637f0c7b5bd57805991a1c8a196278d095ad6acfcddaf0",
+  "operation": "assign",
+  "rules": [
+    "assign-unfinished-task",
+    "done-task-keeps-assignee"
+  ]
+}

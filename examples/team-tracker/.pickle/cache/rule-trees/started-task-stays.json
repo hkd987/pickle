@@ -1,0 +1,11 @@
+{
+  "key": "b409390d7c9706f58199635c7f7062270e8e46d8f641d247c2254c5ce6c34e59",
+  "restated": "For any call to move, the rule's scenarios must pass.",
+  "rule": "started-task-stays",
+  "text": "A task that is in progress or done stays in its project when it is moved",
+  "tree": {
+    "assumes": [],
+    "operation": "move",
+    "rule": "started-task-stays"
+  }
+}

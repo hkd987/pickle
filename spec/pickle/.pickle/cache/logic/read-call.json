@@ -1,7 +1,7 @@
 {
   "basis": "c01dcfd54d8e29e529a988a846ab97ecb17c8ab1309e4c7991e04ee03d32c8c1",
   "body": "switch (field.type.kind) {\n  case 'machine':\n    return \"readEnum(\" + source + \", '\" + field.name + \"', \" + valuesConst(field.type.machine) + \", problems)\";\n  case 'scalar': {\n    let reader: string;\n    switch (field.type.scalar) {\n      case 'money':\n        reader = 'readMoney';\n        break;\n      case 'int':\n        reader = 'readInt';\n        break;\n      case 'text':\n        reader = 'readText';\n        break;\n      case 'bool':\n        reader = stored ? 'readFlag' : 'readBool';\n        break;\n    }\n    return reader + \"(\" + source + \", '\" + field.name + \"', problems)\";\n  }\n}",
-  "key": "7fd517c848b798eda8595b7fb98a36ba13c6e1db97a1eb267ab90d003cfa17ca",
+  "key": "16656376eb28de27b1a72c1552f255770b27f2cfd7997b423dfcb90948cd2c15",
   "operation": "readCall",
   "rules": [
     "read-call"

@@ -1,7 +1,7 @@
 {
-  "basis": "c3ebc2f340fa34628ca0f13ed2d57e774827d4a1790946d7d1d928215de27905",
-  "body": "if (!T.isObject(value)) {\n  return {\n    fields: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-fields',\n        message: where + ' must map field names to types.',\n      },\n    ],\n  };\n}\nconst fields: T.Field[] = [];\nconst problems: T.Problem[] = [];\nfor (const name of Object.keys(value)) {\n  const nameProblems = checkName('Field ' + where + '.' + name, name, 'camel');\n  for (const p of nameProblems) {\n    problems.push(p);\n  }\n  const fieldValue = value[name];\n  const typeResult = readType(where + '.' + name, fieldValue === undefined ? null : fieldValue, machines);\n  if (typeResult.ok) {\n    fields.push({ name, type: typeResult.value });\n  } else {\n    problems.push(typeResult.error);\n  }\n}\nreturn { fields, problems };",
-  "key": "fe915c0b6c2a7df09946b2a19279202ae6615c7520a016628c29b12e515f8ad9",
+  "basis": "f7d6feb7e9de52bd82db6498b537e3aae1b19dd8a477fed7db32e321061ca9c3",
+  "body": "if (!T.isObject(value)) {\n  return {\n    fields: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-fields',\n        message: where + ' must map field names to types.',\n      },\n    ],\n  };\n}\nconst fields: T.Field[] = [];\nconst problems: T.Problem[] = [];\nfor (const name of Object.keys(value)) {\n  const path = where + '.' + name;\n  for (const p of checkName('Field ' + path, name, 'camel')) {\n    problems.push(p);\n  }\n  const typeValue = value[name];\n  if (typeValue === undefined) {\n    continue;\n  }\n  const result = readType(path, typeValue, machines, entities);\n  if (result.ok) {\n    fields.push({ name, type: result.value });\n  } else {\n    problems.push(result.error);\n  }\n}\nreturn { fields, problems };",
+  "key": "9790f95ab60dd4d81e3f7183ccbb40e839875e73a2ded3124708074dc7ef7213",
   "operation": "readFields",
   "rules": [
     "fields"

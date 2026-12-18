@@ -1,7 +1,7 @@
 {
-  "basis": "1a8a605cd12dff64f87ea738d75b5651c93af888006af41241cfc76f6f4e80ec",
-  "body": "const describe = (t: T.ValueType): string => {\n  switch (t.kind) {\n    case 'scalar':\n      return t.scalar;\n    case 'machine': {\n      const name = t.machine;\n      const found = shape.machines.find((m) => m.name === name);\n      const states = found === undefined ? [] : found.states;\n      return 'one of ' + states.join(' | ');\n    }\n    case 'list':\n      return 'list of ' + describe(t.of);\n    case 'json':\n      return 'json';\n    case 'named':\n      return t.name;\n    case 'result':\n      return 'result<' + describe(t.value) + ', ' + describe(t.error) + '>';\n  }\n};\nreturn describe(type);",
-  "key": "b597d28d27ed8ff3fc94722de8eed444cae8b88915e3d4f8f8985882aec694bf",
+  "basis": "ac6ac3ab5f2ce5726448f22a53b53b0ceb95bb027d67537225f1d6027d3b6272",
+  "body": "switch (type.kind) {\n  case 'scalar': {\n    if (type.link !== undefined) {\n      return 'id of a ' + type.link;\n    }\n    return type.scalar;\n  }\n  case 'machine': {\n    const found = shape.machines.find((m) => m.name === type.machine);\n    const states = found === undefined ? [] : found.states;\n    return 'one of ' + states.join(' | ');\n  }\n  case 'list':\n    return 'list of ' + typeWords(type.of, shape);\n  case 'json':\n    return 'json';\n  case 'named':\n    return type.name;\n  case 'result':\n    return 'result<' + typeWords(type.value, shape) + ', ' + typeWords(type.error, shape) + '>';\n}",
+  "key": "6fcaed899c3bca5ae097ca335e16ad17483e3c911f9b1328c2b1af893aeeaa1f",
   "operation": "typeWords",
   "rules": [
     "type-words"
