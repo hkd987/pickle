@@ -1,0 +1,8 @@
+{
+  "body": "const folder = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(folder);\nconst mode: T.BuildMode = release ? 'release' : 'dev';\nconst built = await runBuild(ports, root, mode);\nconst summary = buildSummary(built.report);\nconst lines = summary.split('\\n');\nif (lines.length > 0 && lines[lines.length - 1] === '') {\n  lines.pop();\n}\nfor (const line of lines) {\n  await ports.shell.write(line + '\\n');\n}\nreturn built.report.ok ? 0 : 1;",
+  "key": "16ff69f1f52ede7f436eb629834e08488e8e2280c653518af4b51247987f449e",
+  "operation": "buildCommand",
+  "rules": [
+    "build-command"
+  ]
+}

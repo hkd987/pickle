@@ -111,6 +111,15 @@ ports:
     # Writes a build's report, as JSON, to a file.
     report:
       input: { file: text, report: BuildReport }
+  # The shell pickle's own commands run in.
+  shell:
+    # Writes a text to standard output, as it is.
+    write:
+      input: { text: text }
+    # A path made absolute, against the folder the command runs in.
+    absolute:
+      input: { path: text }
+      output: text
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -260,6 +269,18 @@ functions:
     output: Built
     uses: [loadProject, stoppedReport, buildProject]
     ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter]
+
+  # pickle's own commands, which its command line runs (see command at the end of this file).
+  checkCommand:
+    input: { dir: text }
+    output: int
+    uses: [loadProject, checkSummary]
+    ports: [fs, data, gherkin, identity, shell]
+  buildCommand:
+    input: { release: bool, dir: text }
+    output: int
+    uses: [runBuild, buildSummary]
+    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, shell]
   words:
     input: { name: text }
     output: text[]
@@ -2136,3 +2157,24 @@ types:
     contract: text
     example: text[]
     requirements: text[]
+
+# pickle's own command line. pickle writes it into packages/core/src/self/command.ts, and
+# packages/cli only binds the ports: which adapter serves each, and the model for a dev build.
+command:
+  name: pickle
+  summary: feature files and a shape file in, a verified app out.
+  notes:
+    - A dev build asks the model for what is not in .pickle/cache; a release build asks no model.
+    - "Environment: PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none (dev builds; default claude-cli)."
+  commands:
+    check:
+      help: Find every problem in the project, without building or asking a model
+      runs: checkCommand
+      options:
+        dir: <folder>
+    build:
+      help: Build and verify the project; --release asks no model
+      runs: buildCommand
+      options:
+        release: flag
+        dir: <folder>

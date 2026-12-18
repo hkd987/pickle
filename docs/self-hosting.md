@@ -33,9 +33,15 @@ Everything else must be generated from `spec/pickle`:
 - `compiler`: the build loop, repair and the cache;
 - `cli`.
 
-After rung 4a part 3 that is 1,025 lines of hand-written logic in 32 named functions, counted over
-`core`, `ports`, `compiler` and `cli`. Pickle builds 11,525 lines of itself: all of `core` but its
-index.
+After rung 4c, pickle builds 14,722 lines of itself: all of `core` but its index, with the
+project loader, the build loop and the command line. The hand-written code left in `compiler` and
+`cli` is 277 lines. All of it binds ports to adapters, which is the profile's job:
+- `compiler` turns the adapters' answers into the promises the workflows take, and counts what the
+  model was asked.
+- `cli` chooses the model provider and binds the shell.
+
+`ports` keeps 105 lines of interfaces, which the adapters implement. The ports the workflows take
+are declared in `spec/pickle/shape.yaml`.
 
 ## The gap
 
@@ -73,7 +79,7 @@ pass yet is a `test.todo`, so every test run shows how far self-hosting has come
 | 1 ✓  | `core/names`: identifier casing and reserved names                             | 1, 2, 3 |
 | 2 ✓  | `core/json`, `result`, `reply` and the gate-report decoders                    | json, results, records, enums |
 | 3 ✓  | `core/shape`, `spec`, `config`, `ruletree`, `plan`, `prompts` and the templates | tagged unions, recursive types, golden examples at scale |
-| 4    | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
+| 4 ✓  | `compiler` and `cli`, over pickle's adapters as a profile                      | 4, 5, 6 |
 | 5    | the fixed point: all four parts of the check above                             | 7       |
 
 ## How a module moves over
@@ -1613,6 +1619,51 @@ its acceptance test runs the built command line as a process, as a shell would.
 - **Stage 2 differs where it should.** Every example copies the runtime's `testing.ts`, which has
   `World.command` now. Notes also gains `src/command.ts` and its export. HEAD's pickle cannot build
   notes, because its `World` has no `command`. The logs of hello, pilot and todo are identical.
+
+### 4c, part 3: pickle's own command line
+
+`pickle check` and `pickle build` are now commands that pickle writes. `spec/pickle/shape.yaml` has
+a `command` section and two workflows:
+- `checkCommand`, in `features/load-project.feature` (rule `check-command`);
+- `buildCommand`, in `features/building.feature` (rule `build-command`).
+
+Both reach the process through a new port, `shell`. It writes text to standard output and makes a
+path absolute against the folder the command runs in. pickle builds `src/command.ts` for itself, and
+`@pickle/core` exports it. `runCli` is now a binding of 49 lines: it chooses a model only for a
+build without `--release`, opens the compiler's session for the folder, and binds the shell to the
+process. The help, the reading of arguments, the mistakes and what each command does are generated.
+A misconfigured model provider is a binding refusal, so it still exits with 2 before any work.
+
+Three things changed for anyone who runs `pickle`:
+- With no command, it writes the help to standard error, not standard output, as every generated
+  command line does.
+- An option the command does not take is refused. `pickle check --release` used to be ignored.
+- The first line of the help says "a verified app out", since pickle builds libraries too.
+
+- **A new port costs no rebuild of the old bodies.** Writing through `fs` or `reporter` would have
+  added a method to a port that dozens of workflows take, and changed every one of their cache keys.
+  The shell is a port of its own, so the dev build generated only the two workflows, their rule
+  trees and two step files: 7 model calls. The shell is not one of the compiler's ports
+  (`CompilerPorts`, `PORT_NAMES`): only the commands take it, and the CLI binds it. `sessionPorts`
+  gives every port but the shell.
+- **What a scenario cannot show, a test of the binding does.** A scenario runs a command on fake
+  ports, so its builds stop at loading, and there a release build looks like a dev build. A CLI test
+  copies `examples/hello` with its cache, builds it with `--release` and then without, and reads the
+  mode from each report. Neither build gets a model, although the environment names the Claude CLI:
+  a release build never asks for one, and the dev build finds every unit in the cache.
+- **One step text should have one meaning.** Both features check the output with "the shell was
+  given these lines to write, each followed by a line feed". The step definitions for
+  `load-project.feature` joined the writes. The ones for `building.feature` compared them one by one,
+  so the first `buildCommand`, which wrote the summary in one piece, was repaired to write a line at
+  a time. Standard output is the same either way. Step definitions are written per feature, so a
+  step text shared across features can mean two things. Word a step by what it checks: "the shell
+  wrote this text" would have had one reading.
+
+The rung 4 test in `packages/e2e/test/self-host.test.ts` checks two things:
+- The release build of a fresh checkout has `src/command.ts` and every workflow the commands run.
+- The pickle that ran that build prints exactly the help in the `command.ts` it just built.
+
+That closes rung 4. Rung 5 still needs a single binary.
 
 ## Changing a self-hosted module
 

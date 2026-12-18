@@ -259,6 +259,12 @@ export interface Reporter {
   report(file: string, report: BuildReport): Promise<void>;
 }
 
+/** The port shell: the code that imports the library provides it. */
+export interface Shell {
+  write(text: string): Promise<void>;
+  absolute(path: string): Promise<string>;
+}
+
 /** Every port of the library: a workflow is given the ports it lists. */
 export interface Ports {
   readonly fs: Fs;
@@ -272,4 +278,5 @@ export interface Ports {
   readonly tests: Tests;
   readonly library: Library;
   readonly reporter: Reporter;
+  readonly shell: Shell;
 }

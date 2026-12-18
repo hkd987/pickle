@@ -67,7 +67,7 @@ template (`features/command-files.feature` in `spec/pickle`), and its public mod
 
 The file imports nothing but the library's own types and workflows. Reading arguments is plain
 enough to write out in full, and a library may have no dependencies: `packages/core`, which
-pickle's own command line will come from, depends on nothing.
+pickle's own command line comes from, depends on nothing.
 
 Binding the ports is the project's own code, because it chooses adapters: pickle binds a model
 only for a dev build. It gets the whole call, so it can bind differently for each command and
@@ -79,9 +79,11 @@ is in `World.calls`, as for any workflow.
 
 ## Consequences
 
-- pickle's own `check` and `build` become commands of `spec/pickle`, run by workflows. What is
-  left in `packages/cli` is the binary and the binding: which adapter serves each port, and the
-  model provider for a dev build.
+- pickle's own `check` and `build` are commands of `spec/pickle`, run by the workflows
+  `checkCommand` and `buildCommand` through a `shell` port. What is left in `packages/cli` is the
+  binary and the binding: which adapter serves each port, and the model provider for a dev build.
+  With no command, `pickle` now writes its help to standard error, and it refuses an option a
+  command does not take.
 - The help text is written by a template, so its layout is the same for every library.
 - The command line is not part of the shape's units, so changing its help or notes asks the
   model for nothing. Changing a command's workflow does, as before.

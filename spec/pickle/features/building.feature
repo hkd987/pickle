@@ -5,7 +5,9 @@ Feature: Building a project
   a rule's tree has an error, or when the model asked a question instead of giving a tree.
 
   A build reaches every port the workflows it runs reach, and two more methods: the model port says
-  what the model has been sent so far, and the reporter port writes the finished report.
+  what the model has been sent so far, and the reporter port writes the finished report. pickle's
+  build command runs a build too: it asks the shell port for the folder's absolute path and writes
+  the build's summary through it.
 
   In these scenarios the project is the library doubler, in the folder "/p", with the functions
   double and twice, where twice uses double; each takes an int n and gives an int. The rules
@@ -342,3 +344,29 @@ Feature: Building a project
          "modelCalls": 0, "costMicroUsd": 0, "templateLines": 0, "modelLines": 0}
         """
       And the build gives no files, and the reporter port wrote no report
+
+  @id:build-command
+  Rule: Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise
+
+    Scenario: a build from the command line, in a folder with no pickle.json
+      Given the shell gives "/q" as the absolute path of "work", where no file is
+      When the command line is run with "build --dir work"
+      Then it exits with 1
+      And the shell was given these lines to write, each followed by a line feed:
+        """
+        error: pickle.json:1: There is no pickle.json here. Run pickle in the project's folder.
+        build failed
+        """
+      And the files read are:
+        """
+        ["/q/pickle.json"]
+        """
+
+    Scenario: a release build of the folder the command runs in
+      Given the shell gives "/q" as the absolute path of ".", where no file is
+      When the command line is run with "build --release"
+      Then it exits with 1
+      And the files read are:
+        """
+        ["/q/pickle.json"]
+        """

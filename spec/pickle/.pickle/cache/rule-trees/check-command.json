@@ -1,0 +1,11 @@
+{
+  "key": "c29e90bcbbef4fd504615c5fb9e98adbf6185f8e7d06e7d5119d3f512b26438a",
+  "restated": "For any call to check command, the rule's scenarios must pass.",
+  "rule": "check-command",
+  "text": "Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the exit code is 0 when loading gave a project, and 1 otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "checkCommand",
+    "rule": "check-command"
+  }
+}

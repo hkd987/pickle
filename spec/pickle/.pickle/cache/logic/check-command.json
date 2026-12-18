@@ -1,0 +1,8 @@
+{
+  "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const failed: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(failed));\n  return 1;\n}\nconst kind = project.config.kind;\nconst callables = kind === 'library' ? project.shape.functions.length : project.shape.operations.length;\nconst outcome: T.CheckOutcome = {\n  problems: loaded.problems,\n  project: {\n    name: project.config.name,\n    kind,\n    features: project.features.length,\n    rules: project.rules.length,\n    callables,\n  },\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn 0;",
+  "key": "cce8e7708ae4db1705ecf2032840d6fed88233a5380ef1f8aa9d1cc658902c11",
+  "operation": "checkCommand",
+  "rules": [
+    "check-command"
+  ]
+}

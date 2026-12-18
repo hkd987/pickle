@@ -5,7 +5,8 @@ Feature: Loading a project
 
   Loading is a workflow. It reaches the project's folder only through the fs port, reads JSON and
   YAML through the data port, parses feature files through the gherkin port, and asks Leadline how
-  to word each text of a feature file through the identity port. A path is the project's folder and
+  to word each text of a feature file through the identity port. pickle's check command loads a project
+  too: it asks the shell port for the folder's absolute path and writes what it found through it. A path is the project's folder and
   the file's path in it, joined as paths are joined.
 
   In these scenarios the project's folder is "/p". A path holds a file only when a step gives it
@@ -457,3 +458,58 @@ Feature: Loading a project
          {"severity": "warning", "code": "no-scenario", "message": "Rule \"totals are never negative\" has no scenario, so no end-to-end test checks it.", "location": {"file": "features/totals.feature", "line": 3}}]
         """
       And there is no project
+
+  @id:check-command
+  Rule: Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the exit code is 0 when loading gave a project, and 1 otherwise
+
+    Background:
+      Given the file "/p/features/totals.feature" holds the source of this feature, which the gherkin port gives for it:
+        """
+        {"file": "features/totals.feature", "source": "Feature: Totals\n  @id:never-negative\n  Rule: Totals are never negative\n", "name": "Totals",
+         "tags": [], "background": [], "scenarios": [],
+         "rules": [{"name": "Totals are never negative", "line": 3, "tags": [{"name": "@id:never-negative", "line": 2}], "description": "", "scenarios": []}]}
+        """
+      And the identity port words these texts:
+        """
+        [{"text": "Totals", "normalized": "totals", "slug": "totals", "isRuleId": false, "assumes": []},
+         {"text": "Totals are never negative", "normalized": "totals are never negative", "slug": "totals-are-never-negative", "isRuleId": false, "assumes": []},
+         {"text": "", "normalized": "", "slug": "", "isRuleId": false, "assumes": []},
+         {"text": "never-negative", "normalized": "never-negative", "slug": "never-negative", "isRuleId": true, "assumes": []}]
+        """
+
+    Scenario: checking a project from the command line
+      Given the shell gives "/p" as the absolute path of "shop"
+      And the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
+        """
+        ["features/totals.feature"]
+        """
+      When the command line is run with "check --dir shop"
+      Then it exits with 0
+      And the shell was given these lines to write, each followed by a line feed:
+        """
+        warning: features/totals.feature:3: Rule "totals are never negative" has no scenario, so no end-to-end test checks it.
+        shop: 1 feature file, 1 rule, 1 operation
+        check passed
+        """
+
+    Scenario: checking the folder the command runs in, which has no pickle.json
+      Given the shell gives "/p" as the absolute path of "."
+      When the command line is run with "check"
+      Then it exits with 1
+      And the shell was given these lines to write, each followed by a line feed:
+        """
+        error: pickle.json:1: There is no pickle.json here. Run pickle in the project's folder.
+        check failed
+        """
+      And the files read are:
+        """
+        ["/p/pickle.json"]
+        """

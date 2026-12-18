@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BuildReport } from '@pickle/core';
-import { buildSummary } from '@pickle/core';
+import { buildSummary, commandUsage } from '@pickle/core';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
 import type { CliIo } from '../src/index.ts';
@@ -116,16 +116,30 @@ describe('modelProvider', () => {
 });
 
 describe('runCli', () => {
-  test('help is shown on request and when no command is given', async () => {
+  test('help is shown on request, and as a mistake when no command is given', async () => {
     const asked = capture(['help']);
     expect(await runCli(asked.io)).toBe(0);
     expect(asked.out.join('')).toContain('pickle build [--release] [--dir <folder>]');
     expect(asked.out.join('')).toContain('pickle check [--dir <folder>]');
+    expect(asked.out.join('')).toContain('PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none');
     const flag = capture(['--help']);
     expect(await runCli(flag.io)).toBe(0);
     const bare = capture([]);
     expect(await runCli(bare.io)).toBe(2);
-    expect(bare.out.join('')).toContain('Usage:');
+    expect(bare.out).toEqual([]);
+    expect(bare.err.join('')).toContain('Usage:');
+  });
+
+  test('the help is the one pickle builds from the command section of spec/pickle/shape.yaml', async () => {
+    const asked = capture(['help']);
+    expect(await runCli(asked.io)).toBe(0);
+    expect(asked.out.join('')).toBe(commandUsage);
+  });
+
+  test('an option the command does not take is refused', async () => {
+    const c = capture(['check', '--release']);
+    expect(await runCli(c.io)).toBe(2);
+    expect(c.err.join('')).toBe('pickle check: unknown option "--release".\n');
   });
 
   test('an unknown command is refused with the usage', async () => {
@@ -212,6 +226,34 @@ describe('pickle check', () => {
     expect(c.out.join('')).toBe('error: pickle.json:1: There is no pickle.json here. Run pickle in the project\'s folder.\ncheck failed\n');
     expect(seen).toEqual(['none']);
   });
+});
+
+describe('pickle build', () => {
+  test('--release makes a release build, which asks no model; without it the build is a dev build', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-build-'));
+    try {
+      const project = join(dir, 'hello');
+      for (const part of ['pickle.json', 'shape.yaml', 'features', join('.pickle', 'cache')]) {
+        await cp(join(HELLO, part), join(project, part), { recursive: true });
+      }
+      const modeOf = async (): Promise<unknown> => (JSON.parse(await readFile(join(project, '.pickle', 'build', 'report.json'), 'utf8')) as { mode?: unknown }).mode;
+      const seen: string[] = [];
+      const ports = (model: ModelProvider, progress: (text: string) => void): CompilerPorts => {
+        seen.push(model.name);
+        return realPorts(model, progress);
+      };
+      const release = capture(['build', '--release', '--dir', 'hello'], { cwd: dir, env: { PICKLE_MODEL_PROVIDER: 'claude-cli' }, ports });
+      expect(await runCli(release.io)).toBe(0);
+      expect(release.out.join('')).toContain('build verified');
+      expect(await modeOf()).toBe('release');
+      const dev = capture(['build', '--dir', 'hello'], { cwd: dir, ports });
+      expect(await runCli(dev.io)).toBe(0);
+      expect(await modeOf()).toBe('dev');
+      expect(seen).toEqual(['none', 'none']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 120_000);
 });
 
 describe('realPorts', () => {

@@ -235,5 +235,27 @@ test('the hand-written modules that pickle now builds stay deleted', () => {
   expect(REPLACED_BY_SELF_HOSTING.filter((path) => existsSync(join(REPO, path)))).toEqual([]);
 });
 
-test.todo('rung 4: pickle builds compiler and cli, over its adapters as a profile');
+describe('rung 4: pickle builds its compiler and its command line, over its adapters', () => {
+  test('the build has the command line and every workflow its commands run, from loading a project to the report', async () => {
+    const built = await tree(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from));
+    expect([...built.keys()]).toContain('command.ts');
+    const fns = ['check-command', 'build-command', 'load-project', 'check-summary', 'run-build', 'build-project', 'prepare-units', 'gate-loop', 'repair-round', 'save-units'];
+    for (const fn of [...fns, 'build-report', 'build-summary']) {
+      expect([...built.keys()]).toContain(`logic/${fn}.ts`);
+    }
+  });
+
+  test('the pickle that ran the build answers with the command line the build just wrote', async () => {
+    const command: unknown = await import(join(project, '.pickle', 'build', 'app', SELF_HOSTED.from, 'command.ts'));
+    const usage = typeof command === 'object' && command !== null ? new Map<string, unknown>(Object.entries(command)).get('commandUsage') : undefined;
+    expect(typeof usage).toBe('string');
+    const help = await pickle(['help']);
+    expect(help.code).toBe(0);
+    expect(help.out).toBe(String(usage));
+    const bare = await pickle([]);
+    expect(bare.code).toBe(2);
+    expect(bare.err).toBe(String(usage));
+  });
+});
+
 test.todo('rung 5: fixed point — rebuilt pickle reproduces the committed modules byte for byte and builds the pilot identically');
