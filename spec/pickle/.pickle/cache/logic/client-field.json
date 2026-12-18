@@ -1,0 +1,9 @@
+{
+  "basis": "31f9ef5bb24c47f3e9da55e4ad0134273ae95fdbd8dc8c25efc6841469499424",
+  "body": "const optionalMark = field.optional === true ? '?' : '';\nconst nullableSuffix = field.nullable === true ? ' | null' : '';\nreturn 'readonly ' + field.name + optionalMark + ': ' + clientType(field.type) + nullableSuffix;",
+  "key": "d650d36bc84af3cabd4ef6c355d32f149fdb687e6434c435922128f1cd6ce11e",
+  "operation": "clientField",
+  "rules": [
+    "client-field"
+  ]
+}

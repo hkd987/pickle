@@ -21,4 +21,5 @@ export type AppFile =
   | { readonly kind: 'contract-json' }
   | { readonly kind: 'contract-md' }
   | { readonly kind: 'tsconfig' }
-  | { readonly kind: 'architecture' };
+  | { readonly kind: 'architecture' }
+  | { readonly kind: 'client' };

@@ -1,7 +1,7 @@
 {
   "basis": "75c3eaf3b907440e245d88bd9e0af2d54db9cd073e19419a4020217cf5ba4881",
   "body": "const entityFiles: T.GeneratedFile[] = shape.entities.map((entity) => ({\n  path: filePath({ kind: 'entity-routes', entity: entity.name }),\n  content: entityRoutesFile(shape, entity),\n  origin: 'template',\n}));\nconst rest: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'operation-routes' }),\n    content: operationsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'jobs' }),\n    content: jobsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'routes' }),\n    content: routesFile(shape),\n    origin: 'template',\n  },\n];\nreturn [...entityFiles, ...rest];",
-  "key": "5960730e80e266337394d643ca20fc67fd58f7afebcf6f6ef95f835a40b37360",
+  "key": "95ada2a884d40104a9c59732444099617b21200a0f1fa3419bd771836a186d00",
   "operation": "routeFiles",
   "rules": [
     "route-files"

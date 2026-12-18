@@ -1,0 +1,11 @@
+{
+  "key": "e814a86edb30915ef2d8e7ab48ff8a534fd9095e70f7b9ab54f8be77cdee51dc",
+  "restated": "For any call to client field, the rule's scenarios must pass.",
+  "rule": "client-field",
+  "text": "A contract field's client field is \"readonly \", its name, \"?\" when it is optional, \": \", its client type, and \" | null\" when it is nullable",
+  "tree": {
+    "assumes": [],
+    "operation": "clientField",
+    "rule": "client-field"
+  }
+}

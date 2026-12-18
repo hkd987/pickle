@@ -597,7 +597,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, readLimits, readFieldSettings, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, readLimits, readFieldSettings, kebabCase, shapeCalls]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -878,6 +878,40 @@ functions:
     input: { name: text, shape: Shape }
     output: ClientContract
     uses: [contractRecord, shapeCalls]
+
+  # The typed client a service build writes (features/client-file.feature).
+  clientType:
+    input: { type: ContractType }
+    output: text
+    uses: [quote]
+  clientField:
+    input: { field: ContractField }
+    output: text
+    uses: [clientType]
+  clientObject:
+    input: { fields: 'ContractField[]' }
+    output: text
+    uses: [clientField]
+  clientValue:
+    input: { reply: CallReply }
+    output: text
+    uses: [clientObject]
+  clientRecord:
+    input: { record: ContractRecord }
+    output: text[]
+    uses: [clientField]
+  clientCall:
+    input: { call: ContractCall }
+    output: text[]
+    uses: [clientObject, clientValue, quote]
+  clientPrelude:
+    output: text[]
+  clientHelpers:
+    output: text[]
+  clientFile:
+    input: { contract: ClientContract }
+    output: text
+    uses: [clientPrelude, clientRecord, clientCall, clientHelpers]
   contractMarkdown:
     input: { name: text, shape: Shape }
     output: text
@@ -922,6 +956,7 @@ functions:
     output: text
     uses: [prettyJson]
   architectureFile:
+    input: { client: bool }
     output: text
     uses: [prettyJson]
   libraryArchitectureFile:
@@ -1244,7 +1279,7 @@ functions:
   projectFiles:
     input: { kind: AppKind, name: text, shape: Shape }
     output: GeneratedFile[]
-    uses: [filePath, prettyJson, libraryContractJson, contractJson, contractText, tsconfigFile, libraryArchitectureFile, architectureFile]
+    uses: [filePath, prettyJson, libraryContractJson, contractJson, contractText, tsconfigFile, libraryArchitectureFile, architectureFile, clientContract, clientFile]
   generateApp:
     input: { app: AppInput }
     output: GeneratedFile[]
@@ -2350,6 +2385,7 @@ types:
       contract-md: {}
       tsconfig: {}
       architecture: {}
+      client: {}
   # The body of an operation or a function, as the model wrote it.
   Body:
     name: text

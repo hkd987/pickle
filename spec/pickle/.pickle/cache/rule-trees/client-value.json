@@ -1,0 +1,11 @@
+{
+  "key": "633055e9349b0e86c9c45c9ccceaac9e5b46902cf13c41586c17bb1e89450f7b",
+  "restated": "For any call to client value, the rule's scenarios must pass.",
+  "rule": "client-value",
+  "text": "A call's client value, the type of what it gives back, is, by the kind of its reply: a record, its entity's name; a page, \"ClientPage<\", its entity's name and \">\"; and fields, the client object of its fields",
+  "tree": {
+    "assumes": [],
+    "operation": "clientValue",
+    "rule": "client-value"
+  }
+}

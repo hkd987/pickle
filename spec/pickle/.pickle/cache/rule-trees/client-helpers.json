@@ -1,0 +1,11 @@
+{
+  "key": "29cc61cb047de3927947531f8bfce98277c770e83f5d78b28e872a8a4fffb8b9",
+  "restated": "For any call to client helpers, the rule's scenarios must pass.",
+  "rule": "client-helpers",
+  "text": "The client helpers are the lines shown below: the functions send, which sends one call and reads its reply, parse and textOf, each with its comment, with an empty line between each two",
+  "tree": {
+    "assumes": [],
+    "operation": "clientHelpers",
+    "rule": "client-helpers"
+  }
+}

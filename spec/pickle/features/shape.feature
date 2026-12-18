@@ -63,7 +63,7 @@ Feature: The shape file
         | {"tables": null}                                                               |
 
   @id:shape-entities
-  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
+  Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; ClientFetch, ClientOptions, ClientPage, ClientReply, Promise, ReturnType and ServiceClient are names the typed client uses itself, and an entity with one of them is a name-clash problem with the message '"', the name, '" is a name the typed client uses itself; choose another name.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines and the names of all its entities; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order
 
     Scenario Outline: checking a shape file's entities
       When this shape file is read:
@@ -81,6 +81,9 @@ Feature: The shape file
         | {"machines": {"Cart": {"states": ["open"]}}, "entities": {"Cart": {"total": "money"}}} | [{"severity": "error", "code": "name-clash", "message": "\"Cart\" is both an entity and a machine."}] |
         | {"entities": {"Jobs": {"total": "money"}, "Routes": {"n": "int"}, "Codec": {"n": "int"}, "Operations": {"n": "int"}}} | [{"severity": "error", "code": "file-clash", "message": "Entity Jobs would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Routes would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Codec would have a routes file named like one pickle writes for the whole service; choose another name."}, {"severity": "error", "code": "file-clash", "message": "Entity Operations would have a routes file named like one pickle writes for the whole service; choose another name."}] |
         | {"entities": {"Job": {"n": "int"}, "JobRoutes": {"n": "int"}, "CodecFile": {"n": "int"}}} | [] |
+        | {"entities": {"ClientPage": {"n": "int"}, "Client": {"n": "int"}, "Page": {"n": "int"}, "Reply": {"n": "int"}, "Promise": {"n": "int"}}} | [{"severity": "error", "code": "name-clash", "message": "\"ClientPage\" is a name the typed client uses itself; choose another name."}, {"severity": "error", "code": "name-clash", "message": "\"Promise\" is a name the typed client uses itself; choose another name."}] |
+        | {"entities": {"ClientFetch": {"n": "int"}, "ClientOptions": {"n": "int"}, "ClientReply": {"n": "int"}, "ReturnType": {"n": "int"}, "ServiceClient": {"n": "int"}}} | [{"severity": "error", "code": "name-clash", "message": "\"ClientFetch\" is a name the typed client uses itself; choose another name."}, {"severity": "error", "code": "name-clash", "message": "\"ClientOptions\" is a name the typed client uses itself; choose another name."}, {"severity": "error", "code": "name-clash", "message": "\"ClientReply\" is a name the typed client uses itself; choose another name."}, {"severity": "error", "code": "name-clash", "message": "\"ReturnType\" is a name the typed client uses itself; choose another name."}, {"severity": "error", "code": "name-clash", "message": "\"ServiceClient\" is a name the typed client uses itself; choose another name."}] |
+        | {"machines": {"Promise": {"states": ["kept"]}}, "entities": {"Promise": {"n": "int"}}} | [{"severity": "error", "code": "name-clash", "message": "\"Promise\" is both an entity and a machine."}, {"severity": "error", "code": "name-clash", "message": "\"Promise\" is a name the typed client uses itself; choose another name."}] |
         | {"entities": {"Task": {"project": "Project", "parent": "Task"}, "Project": {"name": "text"}}} | [] |
         | {"entities": {"line": {}, "Order": "total"}} | [{"severity": "error", "code": "bad-name", "message": "Entity line \"line\" must be written in PascalCase."}, {"severity": "error", "code": "empty-entity", "message": "Entity line needs at least one field."}, {"severity": "error", "code": "bad-fields", "message": "entities.Order must map field names to types."}, {"severity": "error", "code": "empty-entity", "message": "Entity Order needs at least one field."}] |
         | {"entities": {"Cart": {"total": "Money"}}} | [{"severity": "error", "code": "unknown-type", "message": "entities.Cart.total has type \"Money\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "empty-entity", "message": "Entity Cart needs at least one field."}] |
@@ -337,7 +340,7 @@ Feature: The shape file
         | {"types": {"Reading": {"at": "int"}}, "fields": {"Reading.at": {"limit": 9007199254740991, "default": 0}}} | [{"severity": "error", "code": "unsettable-field", "message": "\"fields\" names Reading.at, a field of the type Reading, which may give only limit."}] |
 
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', its tables', its limits', and its fields'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', its tables', its limits', and its fields'; when there are none, the shape's calls are checked, and a call with the group and the name of an earlier call is a call-clash problem with the message 'The typed client would have two calls named ', its group, '.', its name, '; choose another name for the operation.'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:
@@ -451,6 +454,39 @@ Feature: The shape file
       And the problems are:
         """
         [{"severity": "error", "code": "bad-types", "message": "\"types\" must map type names to records or enums."}]
+        """
+
+    Scenario: operations the typed client would call by the name of another call declare no shape
+      When this shape file is read:
+        """
+        {"machines": {"CartStatus": {"states": ["open", "paid"], "transitions": ["open -> paid"]}}, "entities": {"Cart": {"total": "money", "status": "CartStatus"}, "Operation": {"n": "int"}}, "operations": {"create": {"on": "Cart", "changes": ["total"]}, "moveStatus": {"on": "Cart", "changes": ["total"]}, "list": {"output": {"ok": "bool"}}, "get": {"on": "Operation", "changes": ["n"]}, "moveTotal": {"on": "Cart", "changes": ["total"]}}}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "call-clash", "message": "The typed client would have two calls named carts.create; choose another name for the operation."}, {"severity": "error", "code": "call-clash", "message": "The typed client would have two calls named carts.moveStatus; choose another name for the operation."}, {"severity": "error", "code": "call-clash", "message": "The typed client would have two calls named operations.list; choose another name for the operation."}, {"severity": "error", "code": "call-clash", "message": "The typed client would have two calls named operations.get; choose another name for the operation."}]
+        """
+
+    Scenario: a machine field that only operations move has no call, so an operation may take its move name
+      When this shape file is read:
+        """
+        {"machines": {"CartStatus": {"states": ["open", "paid"], "transitions": ["open -> paid"]}}, "entities": {"Cart": {"total": "money", "status": "CartStatus"}}, "operations": {"moveStatus": {"on": "Cart", "changes": ["status"]}}, "allow": {"Cart.status": []}}
+        """
+      Then a shape is declared
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: calls are checked only when the shape file has no other problem
+      When this shape file is read:
+        """
+        {"machines": {"CartStatus": {"states": ["open", "paid"], "transitions": ["open -> paid"]}}, "entities": {"Cart": {"total": "money", "status": "CartStatus"}, "Operation": {"n": "int"}}, "operations": {"create": {"on": "Cart", "changes": ["total"]}, "moveStatus": {"on": "Cart", "changes": ["total"]}, "list": {"output": {"ok": "bool"}}, "get": {"on": "Operation", "changes": ["n"]}, "moveTotal": {"on": "Cart", "changes": ["total"]}}, "public": ["Nope"]}
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        [{"severity": "error", "code": "unknown-public", "message": "\"public\" names \"Nope\", which is not a declared entity or operation."}]
         """
 
   @id:shape-units

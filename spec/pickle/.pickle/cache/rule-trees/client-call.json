@@ -1,0 +1,11 @@
+{
+  "key": "6e447e66763cd2e06664068841a377409e58f63621dc9b9b44fdcadce4cfee68",
+  "restated": "For any call to client call, the rule's scenarios must pass.",
+  "rule": "client-call",
+  "text": "A call's client call is three lines. The first is \"/** \", its summary, then, when it needs a signed-in caller, \" Needs a signed-in caller.\" when it lists no role, and otherwise \" Needs a signed-in caller with one of these roles: \", its roles separated by \", \", and \".\"; then \" */\". The second is its name, \": (\", its parameters separated by \", \", and \") =>\", where its parameters are \"id: number\" when its path holds \":id\"; then \"query: \", the client object of its query and \" = {}\" when its query has fields; then \"input: \" and the client object of its input when its input has fields. The third is \" send<\", its client value, then, when it has reasons, \", \" and its reasons, each quoted, separated by \" | \", then \">(options, { \", its parts separated by \", \", and \" }),\", where its parts are \"method: '\", its method and \"'\"; \"path: `\", its path with each \":id\" written \"${id}\", and \"`\"; \"query\" when its query has fields; \"input\" when its input has fields, or else \"input: {}\" when its method is POST; \"authenticated: true\" when it needs a signed-in caller, and otherwise \"authenticated: false\"; and \"status: \" and its status",
+  "tree": {
+    "assumes": [],
+    "operation": "clientCall",
+    "rule": "client-call"
+  }
+}

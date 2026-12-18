@@ -51,6 +51,7 @@ describe('generateApp', () => {
       'contract.json',
       'contract.md',
       'features/discounts.feature',
+      'src/client/index.ts',
       'src/http/cart.ts',
       'src/http/codec.ts',
       'src/http/jobs.ts',
@@ -163,7 +164,9 @@ describe('the rich shape', () => {
     expect(md).toContain('"account": the updated Account, "message": text, "state": one of active | suspended | closed');
     expect(JSON.stringify(contractJson('bank', rich))).toContain('"money":"whole cents"');
     expect(JSON.parse(tsconfigFile())).toHaveProperty('compilerOptions.paths');
-    expect(architectureFile()).toContain('"importableBy": [\n        "main"\n      ]');
+    expect(architectureFile(false)).toContain('"importableBy": [\n        "main"\n      ]');
+    expect(architectureFile(false)).not.toContain('"src/client"');
+    expect(architectureFile(true)).toContain('"path": "src/client"');
   });
 
   test('property checks for every pattern kind and field type', () => {

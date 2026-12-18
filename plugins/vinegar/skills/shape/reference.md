@@ -16,6 +16,13 @@ generated library uses itself. A parameter may not share a name with its functio
 function it uses. A declared type may not be named `Json`, `JsonObject`, `Money` or `Result`. A
 declared type's fields may be keywords, since they are only read as properties.
 
+An entity may not be named `ClientFetch`, `ClientOptions`, `ClientPage`, `ClientReply`, `Promise`,
+`ReturnType` or `ServiceClient`, which a service's typed client uses itself. The client gives each
+call a name in a group, and no two calls may share one: an entity's calls are `create`, `list`,
+`get`, and `move` with each machine field that callers may move (`moveStatus`), grouped by the
+entity (`tasks`), and an operation on an entity joins that group under its own name. An operation
+with no `on` is in the group `operations`.
+
 ## Problems
 
 `pickle check` prints each problem with the shape file's name. Any error in the shape file stops the
@@ -28,7 +35,7 @@ build.
 | `externals-unsupported`  | `externals` arrives in version 2; remove it                                      |
 | `bad-name`               | a name not in its form: PascalCase for entities, machines and types, camelCase for fields, operations, functions and parameters |
 | `reserved-name`          | a taken name; choose another                                                    |
-| `name-clash`             | two things with one name, such as an entity and a machine                       |
+| `name-clash`             | two things with one name, such as an entity and a machine, or an entity with a name the typed client uses |
 | `empty-entity`           | an entity with no fields                                                        |
 | `bad-fields`             | fields that are not a mapping of names to types                                 |
 | `duplicate-field`        | one name used twice                                                             |
@@ -145,3 +152,4 @@ build.
 | `bad-option`             | an option that is neither `flag` nor a placeholder such as `<folder>`            |
 | `command-mismatch`       | a command whose workflow does not take its options in order, a flag as `bool` and any other as `text`, or does not give an `int` |
 | `file-clash`             | an entity named codec, jobs, operations or routes, whose files would clash with the service's own |
+| `call-clash`             | two calls the typed client would name alike, such as an operation `create` on an entity, which has its own `create`; rename the operation |

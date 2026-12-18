@@ -26,30 +26,39 @@ service.
    null, or is a list's paging or filter). A call gives back a record, a page of records, or an
    object of fields.
 
-2. **Every service build writes a typed client**, `src/client/index.ts`, from that data alone. It
-   imports nothing and needs only `fetch`, so a browser, Bun or Node can use it, and the build's
-   type check checks it like the rest of the app. It has:
-   - an interface for each record, and `Page<T>`;
+2. **Every service with at least one call gets a typed client**, `src/client/index.ts`, written
+   from that data alone. It imports nothing and needs only `fetch`, so a browser, Bun or Node can
+   use it, and the build's type check checks it like the rest of the app. The app's
+   `architecture.json` gains a module `client`, after `main`, that depends on nothing. It has:
+   - an interface for each record, and `ClientPage<T>`;
    - `createClient({ url, token, fetch })`, whose result has a group for each entity, named by
      its collection path in camel case (`loans`, `lineItems`), and `operations` for operations
-     on their own;
+     on their own; `ServiceClient` is its type;
    - in each group, `create(input)`, `list(query)`, `get(id)`, `move<Field>(id, { to })` for each
      machine field a route moves, and each operation by its name: `giveBack(id, input)`;
-   - a `Reply<T, Reason>` for every call: `{ ok: true, status, value }` when the service took it,
-     and `{ ok: false, status, error, reason?, body }` when it did not, with the error code the
-     service gave and, for an operation that refuses, its reason, typed as one of the operation's
-     reasons. A call never throws for an answer the service gave.
+   - a `ClientReply<T, Reason>` for every call: `{ ok: true, status, value }` when the service
+     took it, and `{ ok: false, status, error, reason?, body }` when it did not, with the error
+     code the service gave and, for an operation that refuses, its reason, typed as one of the
+     operation's reasons. A call never throws: when no reply comes, or the token cannot be had,
+     the status is 0 and the error `unreachable`; a reply with no error code, such as a proxy's
+     page, has the error `unexpected-reply`.
 
-   A route that needs sign-in sends the token `token()` gives; a public route sends none.
+   A route that needs sign-in sends the token `token()` gives; a public route sends none. A
+   service with no calls, with no entities and no operations, gets no client and no `client`
+   module, since its helpers would be unused.
 
 3. **`pickle client --from <contract.json> --to <file>`** writes the same client from a contract
    alone, for a caller who has the contract but not the project. It reads the contract's data
    back, says what is wrong with one that is not a contract pickle wrote, and writes the same
-   bytes the build does.
+   bytes the build does. It refuses a contract with no calls.
 
-4. **A name a client would call twice is refused.** An operation on an entity named `create`,
-   `list` or `get`, or `move` and one of the entity's machine fields, would be a second method of
-   that name in the entity's group: the shape file is refused with `call-clash`.
+4. **A name the client uses itself, or would use twice, is refused.** An entity may not be named
+   `ClientFetch`, `ClientOptions`, `ClientPage`, `ClientReply`, `Promise`, `ReturnType` or
+   `ServiceClient` (`name-clash`). Two calls with one group and one name are refused with
+   `call-clash`: an operation on an entity named `create`, `list` or `get`, or `move` and one of
+   the entity's machine fields that callers may move, and an operation of its own named like a
+   call of an entity named `Operation`. The check runs on a shape with no other problems, over the
+   calls the contract would list.
 
 ## Consequences
 

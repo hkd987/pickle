@@ -1,0 +1,11 @@
+{
+  "key": "a7dc4ae2a22d2ba7a0107a076a85d55b1fea456c294e07d054a82d8b4e7c5c64",
+  "restated": "For any call to client object, the rule's scenarios must pass.",
+  "rule": "client-object",
+  "text": "The client object of a list of contract fields is \"Record<string, never>\" when the list is empty, and otherwise \"{ \", the client field of each, in order, separated by \"; \", and \" }\"",
+  "tree": {
+    "assumes": [],
+    "operation": "clientObject",
+    "rule": "client-object"
+  }
+}

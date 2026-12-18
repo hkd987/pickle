@@ -1,7 +1,7 @@
 {
   "basis": "b73e22988c84503f3da1e708641c033817e4276db614881c0eb98a480816426d",
   "body": "const shape = app.shape;\nswitch (app.kind) {\n  case 'library': {\n    const commandLine = app.commandLine;\n    const withCommand = commandLine !== undefined;\n    const files: T.GeneratedFile[] = [\n      {\n        path: filePath({ kind: 'index' }),\n        content: indexFile(shape, needsTypes(shape), withCommand),\n        origin: 'template',\n      },\n    ];\n    if (commandLine !== undefined) {\n      files.push({\n        path: filePath({ kind: 'command' }),\n        content: commandFile(commandLine, shape),\n        origin: 'template',\n      });\n    }\n    return files;\n  }\n  case 'service': {\n    const files: T.GeneratedFile[] = [\n      {\n        path: filePath({ kind: 'codec' }),\n        content: codecFile(shape, app.trees),\n        origin: 'template',\n      },\n    ];\n    for (const route of routeFiles(shape)) {\n      files.push(route);\n    }\n    files.push({\n      path: filePath({ kind: 'schema' }),\n      content: schemaFile(shape),\n      origin: 'template',\n    });\n    files.push({\n      path: filePath({ kind: 'main' }),\n      content: mainFile(app.name, app.version, app.adapters),\n      origin: 'template',\n    });\n    return files;\n  }\n}",
-  "key": "b071632a67af9d5d84cf40a9b3248954dcab852aebeba45884fd99a25d47fe42",
+  "key": "35e8df9953686da1d1cddb53935e0b76cb7b1176c36487b736fb712ebb30d7f3",
   "operation": "surfaceFiles",
   "rules": [
     "surface-files"

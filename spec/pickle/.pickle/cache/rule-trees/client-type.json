@@ -1,0 +1,11 @@
+{
+  "key": "5e8aacb4beee3811d1ca1392827c35bd9a9df5c369fc1368afd37085544338a2",
+  "restated": "For any call to client type, the rule's scenarios must pass.",
+  "rule": "client-type",
+  "text": "A contract type's client type is its type in TypeScript, by its kind: a scalar is \"string\" for text, \"boolean\" for bool, and \"number\" for int and money; a link is \"number\", the id of the record it names; a state is each of its states quoted, separated by \" | \"; and a record is its entity's name",
+  "tree": {
+    "assumes": [],
+    "operation": "clientType",
+    "rule": "client-type"
+  }
+}

@@ -105,6 +105,31 @@ From this shape, pickle writes these routes: `POST /carts`, `GET /carts`, `GET /
 `POST /operations/split-bill`. After a build, `.pickle/build/app/contract.md` describes every route,
 body and reply.
 
+A build also writes a typed client for these routes, `.pickle/build/app/src/client/index.ts`. It
+imports nothing, so another project can copy it. `createClient({ url, token })` gives a group of
+calls for each entity, `carts.create(input)`, `carts.list(query)`, `carts.get(id)`,
+`carts.moveStatus(id, input)` and `carts.applyCoupon(id, input)`, and `operations.splitBill(input)`
+for an operation of its own. A call never throws: it gives `{ok: true, status, value}` or
+`{ok: false, status, error, reason, body}`. Each call needs its own name in its group, so an
+operation on an entity may not be named like one of the entity's own calls:
+
+```yaml shape wrong call-clash
+machines:
+  CartStatus:
+    states: [open, paid]
+    transitions: [open -> paid]
+
+entities:
+  Cart:
+    total: money
+    status: CartStatus
+
+operations:
+  get:
+    on: Cart
+    changes: [total]
+```
+
 A list route gives a page at a time, oldest first: `{"items": [...], "next": 42}`. `?limit=` takes 1
 to 100 (100 when absent). Pass a page's `next` as `?after=` to get the page after it; `next` is
 `null` on the last page. A scenario about many records pages the same way.
@@ -367,7 +392,9 @@ command:
 - `externals`, declaring another system by contract, arrives in version 2.
 - Some names are taken: JavaScript keywords; words the generated code uses itself, such as `id`,
   `type`, `input`, `output`, `body` and `row`; the function names `check`, `calls`, `ok`,
-  `err`, `isObject` and `isJsonArray`; and the type names `Json`, `JsonObject`, `Money` and `Result`.
-  The full list is in [reference.md](reference.md).
+  `err`, `isObject` and `isJsonArray`; the type names `Json`, `JsonObject`, `Money` and `Result`;
+  and the entity names the typed client uses, such as `ClientPage` and `Promise`. An operation on an
+  entity may not take the name of one of the entity's own calls: `create`, `list`, `get`, or `move`
+  and a machine field that callers may move. The full list is in [reference.md](reference.md).
 
 Every problem code is in [reference.md](reference.md).

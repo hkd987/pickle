@@ -1,0 +1,9 @@
+{
+  "basis": "aac71ea5ae9cce7e4852b8f2892fe7c9242fbd670ad9023bc39ebda4ca720403",
+  "body": "if (fields.length === 0) {\n  return 'Record<string, never>';\n}\nreturn '{ ' + fields.map((f) => clientField(f)).join('; ') + ' }';",
+  "key": "c8247c1cde40d15168a39a6aba5bd88ba7664f67a79199dd03258eb0b27772be",
+  "operation": "clientObject",
+  "rules": [
+    "client-object"
+  ]
+}

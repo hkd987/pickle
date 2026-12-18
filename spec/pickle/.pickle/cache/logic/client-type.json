@@ -1,0 +1,9 @@
+{
+  "basis": "9823a578c8941476f4600f4fa9c3cf646279f221d6f04f1258cf20795684002d",
+  "body": "switch (type.kind) {\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return 'string';\n      case 'bool':\n        return 'boolean';\n      case 'int':\n      case 'money':\n        return 'number';\n    }\n    return 'number';\n  }\n  case 'link':\n    return 'number';\n  case 'state':\n    return type.states.map((s) => quote(s)).join(' | ');\n  case 'record':\n    return type.entity;\n}",
+  "key": "78f8f36d21f459833df5a9112269945e99016d42e3bff1caebfc54545313fe6c",
+  "operation": "clientType",
+  "rules": [
+    "client-type"
+  ]
+}

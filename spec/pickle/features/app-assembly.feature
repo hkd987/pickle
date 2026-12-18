@@ -280,7 +280,7 @@ Feature: App assembly
       And the file "test/steps/cart-discounts.steps.ts" is "export const steps = [1];"
 
   @id:project-files
-  Rule: An app's project files are its contract as pretty JSON at the contract-json path: the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file at the tsconfig path; and the module boundaries file of a library or of a service at the architecture path; a template writes each
+  Rule: An app's project files are the same four files for a library and a service, which differ only in what two of them hold, and then, for a service with a client, a fifth: its contract as pretty JSON at the contract-json path, which is the library contract of its name and shape for a library, and the service contract of its name and shape for a service; its contract in words at the contract-md path; the compiler settings file at the tsconfig path; the module boundaries file at the architecture path, which is that of a library for a library, and that of a service for a service, with a client when the client contract of its name and shape has calls; and, for a service with a client, the client file of that client contract at the client path; a template writes each
 
     Scenario: the project files of a library
       When its project files are written
@@ -299,15 +299,29 @@ Feature: App assembly
       Given the app is the service "shop" at version "2.1.0", with 50 property runs
       When its project files are written
       Then the files are, by path and origin:
+        | path                | origin   |
+        | contract.json       | template |
+        | contract.md         | template |
+        | tsconfig.json       | template |
+        | architecture.json   | template |
+        | src/client/index.ts | template |
+      And the file "contract.json" is the service contract of "shop" as pretty JSON
+      And the file "contract.md" is the service contract in words of "shop"
+      And the file "tsconfig.json" is the compiler settings file
+      And the file "architecture.json" is the module boundaries file of a service with a client
+      And the file "src/client/index.ts" is the client file of the client contract of "shop"
+
+    Scenario: the project files of a service with no calls, which has no client
+      Given the app is the service "tick" at version "1.0.0", with 50 property runs
+      And the shape has no entities and no operations
+      When its project files are written
+      Then the files are, by path and origin:
         | path              | origin   |
         | contract.json     | template |
         | contract.md       | template |
         | tsconfig.json     | template |
         | architecture.json | template |
-      And the file "contract.json" is the service contract of "shop" as pretty JSON
-      And the file "contract.md" is the service contract in words of "shop"
-      And the file "tsconfig.json" is the compiler settings file
-      And the file "architecture.json" is the module boundaries file of a service
+      And the file "architecture.json" is the module boundaries file of a service with no client
 
   @id:generate-app
   Rule: An app's files are its type files, logic files, surface files, test data files, check files, feature files and project files, in that order, then sorted by path, comparing UTF-16 code units, files with the same path keeping their order
@@ -376,6 +390,7 @@ Feature: App assembly
         | features/cart/discounts.feature              | template |
         | features/names.feature                       | template |
         | features/reports.feature                     | template |
+        | src/client/index.ts                          | template |
         | src/http/cart.ts                             | template |
         | src/http/codec.ts                            | template |
         | src/http/jobs.ts                             | template |

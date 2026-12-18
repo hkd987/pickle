@@ -1,0 +1,11 @@
+{
+  "key": "6b941ed5a94f69663f504677b615d44bed7c146a3cee1a15d0f325574649cba0",
+  "restated": "For any call to client record, the rule's scenarios must pass.",
+  "rule": "client-record",
+  "text": "A contract record's client record is these lines: \"/** A \", its name, \", as the service gives it back. */\"; \"export interface \", its name, \" {\"; for each of its fields, in order, two spaces, its client field and \";\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "clientRecord",
+    "rule": "client-record"
+  }
+}

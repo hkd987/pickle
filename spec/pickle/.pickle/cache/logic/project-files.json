@@ -1,7 +1,7 @@
 {
-  "basis": "9a8da03db26a781049f41dc2a7da9c96ee44929e57b75377b24f5d2370a275b2",
-  "body": "let contractData: T.Json;\nlet boundaries: string;\nswitch (kind) {\n  case 'library':\n    contractData = libraryContractJson(name, shape);\n    boundaries = libraryArchitectureFile();\n    break;\n  case 'service':\n    contractData = contractJson(name, shape);\n    boundaries = architectureFile();\n    break;\n}\nreturn [\n  {\n    path: filePath({ kind: 'contract-json' }),\n    content: prettyJson(contractData),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'contract-md' }),\n    content: contractText(kind, name, shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'tsconfig' }),\n    content: tsconfigFile(),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'architecture' }),\n    content: boundaries,\n    origin: 'template',\n  },\n];",
-  "key": "09523ab60797978edb66bb7c5021a8e5f503178ff23d4f92cbcea07b9a26cba0",
+  "basis": "9e50202d58db9dcb6a4149b8d657d437a42a9c97eef7537c468edaa7015de51c",
+  "body": "const isLibrary = kind === 'library';\nconst contract = clientContract(name, shape);\nconst hasClient = !isLibrary && contract.calls.length > 0;\n\nconst files: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'contract-json' }),\n    content: prettyJson(isLibrary ? libraryContractJson(name, shape) : contractJson(name, shape)),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'contract-md' }),\n    content: contractText(kind, name, shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'tsconfig' }),\n    content: tsconfigFile(),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'architecture' }),\n    content: isLibrary ? libraryArchitectureFile() : architectureFile(hasClient),\n    origin: 'template',\n  },\n];\n\nif (hasClient) {\n  files.push({\n    path: filePath({ kind: 'client' }),\n    content: clientFile(contract),\n    origin: 'template',\n  });\n}\n\nreturn files;",
+  "key": "3b300fe344978e376ece5aa5a554c2f8b612a4d71b987eafdee5208f5b1386ee",
   "operation": "projectFiles",
   "rules": [
     "project-files"
