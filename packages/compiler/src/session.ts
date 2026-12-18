@@ -1,4 +1,4 @@
-import type { BuildMode, Layout, Ports, Prompt, Result, UnitHash } from '@pickle/core';
+import type { BuildMode, Layout, Ports, Prompt, Result, TextFile, UnitHash } from '@pickle/core';
 import { canonicalJson, err, layoutOf, ok, shapeUnits } from '@pickle/core';
 import type { CompilerPorts, ModelPurpose } from '@pickle/ports';
 import type { CacheStore } from './cache.ts';
@@ -48,14 +48,31 @@ export async function ask(session: Session, purpose: ModelPurpose, unit: string,
   return ok(reply.value.text);
 }
 
-/** The ports the unit workflows reach (spec/pickle/features/build-units.feature), over the session's. */
-export type UnitPorts = Pick<Ports, 'cache' | 'model' | 'hash' | 'data'>;
-
-export function unitPorts(session: Session): UnitPorts {
+/**
+ * Every port the workflows built from spec/pickle reach, over the session's. Their methods answer
+ * with a promise; the compiler's parsers, hash and lints answer at once, so they are wrapped.
+ */
+export function sessionPorts(session: Session): Ports {
+  const { code, tests, library } = session.ports;
+  const files = (map: ReadonlyMap<string, string>): readonly TextFile[] => [...map].map(([path, content]) => ({ path, content }));
   return {
+    ...loaderPorts(session.ports),
     cache: session.cache,
     model: { complete: (request) => ask(session, request.purpose, request.unit, request.model, request.prompt) },
     hash: { of: (source) => Promise.resolve(session.ports.hash(source)) },
-    data: loaderPorts(session.ports).data,
+    code: {
+      typeCheck: (app) => code.typeCheck(app),
+      lintLogic: (file, source) => Promise.resolve(code.lintLogic(file, source)),
+      lintWorkflow: (file, source) => Promise.resolve(code.lintWorkflow(file, source)),
+      lintSteps: (file, source) => Promise.resolve(code.lintSteps(file, source)),
+    },
+    tests,
+    library: {
+      runtime: async () => files(await library.runtime()),
+      profile: async (name) => {
+        const profile = await library.profile(name);
+        return profile === undefined ? undefined : files(profile);
+      },
+    },
   };
 }

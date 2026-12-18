@@ -26,7 +26,7 @@ export async function projectAdapters(ports: Pick<T.Ports, 'fs'>, root: string, 
   }
   const listed = await ports.fs.glob(dir, '**/*');
   for (const path of listed) {
-    const content = await ports.fs.readText(joinPath([root, 'adapters', path]));
+    const content = await ports.fs.readText(joinPath([dir, path]));
     if (content !== undefined) {
       files.push({ path, content });
     }

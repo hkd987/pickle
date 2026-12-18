@@ -1,4 +1,4 @@
-import type { Attribution, BlameEntry, BuildMode, BuildReport, GeneratedFile, Json, LogicUnit, Problem, PropertyResult, RuleTree, ScenarioResult, StepsUnit, TreeUnit, UnitFailures, UnitOutcome } from '@pickle/core';
+import type { Attribution, BlameEntry, BuildMode, BuildReport, GeneratedFile, Json, LibraryFiles, LogicUnit, Ports, Problem, PropertyResult, RuleTree, ScenarioResult, StepsUnit, TreeUnit, UnitFailures, UnitOutcome } from '@pickle/core';
 import {
   attribute,
   blameAfter,
@@ -11,13 +11,15 @@ import {
   failureLines,
   filePath,
   generateApp,
-  joinPath,
+  keepRejected,
+  libraryFiles,
   lineShare,
   logicUnit,
   operationReads,
   readHashes,
   repairLine,
   roundEnds,
+  runGates,
   ruleReports,
   ruleTreeKey,
   ruleTreeUnit,
@@ -32,47 +34,24 @@ import {
   waitsFor,
   withExample,
   withMissing,
+  writeApp,
   writeLogic,
   writeSteps,
 } from '@pickle/core';
 import type { CompilerPorts } from '@pickle/ports';
-import type { LibraryFiles } from './gates.ts';
-import { runGates, writeApp } from './gates.ts';
 import { loadProject } from './project.ts';
-import type { Session, UnitPorts } from './session.ts';
-import { openSession, unitPorts } from './session.ts';
+import type { Session } from './session.ts';
+import { openSession, sessionPorts } from './session.ts';
 
 export interface BuildResult {
   readonly report: BuildReport;
   readonly files: readonly GeneratedFile[];
 }
 
-async function libraryFiles(session: Session): Promise<LibraryFiles | string> {
-  const { library, fs } = session.ports;
-  const runtime = await library.runtime();
-  if (session.project.config.kind === 'library') {
-    return { runtime, profile: new Map() };
-  }
-  const source = session.project.config.profile;
-  if (source.kind === 'builtin') {
-    const profile = await library.profile(source.name);
-    return profile === undefined ? `There is no built-in profile named "${source.name}".` : { runtime, profile };
-  }
-  const dir = joinPath([session.project.root, source.path]);
-  const names = await fs.glob(dir, '**/*.ts');
-  if (names.length === 0) {
-    return `The profile folder ${source.path} has no TypeScript files.`;
-  }
-  const profile = new Map<string, string>();
-  for (const name of names.filter((n) => !n.endsWith('.test.ts'))) {
-    profile.set(name, (await fs.readText(joinPath([dir, name]))) ?? '');
-  }
-  return { runtime, profile };
-}
-
 /** The testing surface step definitions are written against, from the runtime the build ships. */
 function apiOf(library: LibraryFiles): string {
-  return testingApi(library.runtime.get('json.ts') ?? '', library.runtime.get('testing.ts') ?? '');
+  const text = (path: string): string => library.runtime.find((f) => f.path === path)?.content ?? '';
+  return testingApi(text('json.ts'), text('testing.ts'));
 }
 
 function emptyReport(service: string, mode: BuildMode, problems: readonly Problem[]): BuildReport {
@@ -112,7 +91,7 @@ async function gateLoop(
   examples: Map<string, readonly Json[]>,
 ): Promise<Loop> {
   const { config, shape, features, rules } = session.project;
-  const ports = unitPorts(session);
+  const ports = sessionPorts(session);
   let { logic, steps } = written;
   let blame: readonly BlameEntry[] = [];
   const api = apiOf(library);
@@ -131,9 +110,9 @@ async function gateLoop(
       propertyRuns: config.build.propertyRuns,
       adapters: config.adapters,
     });
-    await writeApp(session, files, library);
+    await writeApp(ports, session.layout.app, files, session.project.adapters, library);
     session.ports.reporter.progress(`  gates: round ${round + 1}`);
-    const run = await runGates(session, files, steps);
+    const run = await runGates(ports, session.layout.app, files, steps, shape, config.kind);
     const attributed = attribute(run, logic.map((u) => u.callable.name), steps.map((u) => u.feature.file), [...trees.values()], features, shape, blame);
     const last = withMissing(
       attributed,
@@ -159,7 +138,7 @@ async function gateLoop(
         repairedLogic.push(u);
       } else if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
-        await keepRejected(session, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
+        await keepRejected(ports, session.layout.rejected, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
         repairedLogic.push(await writeLogic(ports, u, shape, rules, [...trees.values()], u.failures, config.build.model));
         sent.push(u.callable.name);
       } else {
@@ -172,7 +151,7 @@ async function gateLoop(
     for (const u of steps) {
       if (u.failures.length > 0) {
         session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
-        await keepRejected(session, round, files, filePath({ kind: 'steps', feature: u.feature.file }), u.failures);
+        await keepRejected(ports, session.layout.rejected, round, files, filePath({ kind: 'steps', feature: u.feature.file }), u.failures);
         repairedSteps.push(await writeSteps(ports, u, config.kind, api, u.failures, config.build.testModel));
       } else {
         repairedSteps.push(u);
@@ -183,27 +162,13 @@ async function gateLoop(
 }
 
 /** Each rule's tree: from the cache when its key is unchanged, otherwise from the model. */
-async function ruleTreesOf(ports: UnitPorts, session: Session): Promise<TreeUnit[]> {
+async function ruleTreesOf(ports: Ports, session: Session): Promise<TreeUnit[]> {
   const { config, shape, rules } = session.project;
   const units: TreeUnit[] = [];
   for (const rule of rules) {
     units.push(await ruleTreeUnit(ports, rule, shape, await ruleTreeKey(ports, rule, config.build.model), config.build.model));
   }
   return units;
-}
-
-/**
- * A file going back to the model stays under `.pickle/build/rejected/round-<n>/`, with every failure
- * beside it: the log names only the first, which can be a symptom, such as an unused import on a
- * line above the one that broke.
- */
-async function keepRejected(session: Session, round: number, files: readonly GeneratedFile[], path: string, failures: readonly string[]): Promise<void> {
-  const dir = joinPath([session.layout.rejected, `round-${String(round + 1)}`]);
-  const file = files.find((f) => f.path === path);
-  if (file !== undefined) {
-    await session.ports.fs.writeText(joinPath([dir, path]), file.content);
-  }
-  await session.ports.fs.writeText(joinPath([dir, `${path}.failures.txt`]), `${failures.join('\n\n')}\n`);
 }
 
 /**
@@ -220,11 +185,12 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
   const { project } = session;
   const counted = project.config.kind === 'library' ? `${project.shape.functions.length} functions` : `${project.shape.operations.length} operations`;
   ports.reporter.progress(`pickle ${mode} build: ${project.config.name} (${project.rules.length} rules, ${counted})`);
-  const library = await libraryFiles(session);
-  if (typeof library === 'string') {
-    return { report: emptyReport(project.config.name, mode, [...loaded.problems, { severity: 'error', code: 'no-profile', message: library }]), files: [] };
+  const units = sessionPorts(session);
+  const read = await libraryFiles(units, project.root, project.config);
+  if (!read.ok) {
+    return { report: emptyReport(project.config.name, mode, [...loaded.problems, { severity: 'error', code: 'no-profile', message: read.error }]), files: [] };
   }
-  const units = unitPorts(session);
+  const library = read.value;
   const { build: settings } = project.config;
   const ruleTrees = await ruleTreesOf(units, session);
   const treeOf = new Map(ruleTrees.flatMap((u) => (u.tree === undefined ? [] : [[u.rule.id, u.tree] as const])));
@@ -286,7 +252,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     }
   }
   const failures = loop === undefined ? [] : failureLines(loop.last);
-  const lines = lineShare(loop?.files ?? [], [...library.runtime.values(), ...library.profile.values()]);
+  const lines = lineShare(loop?.files ?? [], [...library.runtime, ...library.profile].map((f) => f.content));
   const gates = loop === undefined ? {} : { gates: { properties: loop.properties, scenarios: loop.scenarios, failing: loop.last.logic.map((u) => u.unit) } };
   const report: BuildReport = {
     service: project.config.name,

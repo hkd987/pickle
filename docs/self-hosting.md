@@ -1481,6 +1481,27 @@ change them in place.
   without its final line break, and the model trimmed the block to fit. The skill now says to print
   the outcomes a differential reached, and to take every expected value from the hand-written code.
 
+### 4b, part 2c: the gates
+
+Four more workflows come from `features/running-gates.feature`:
+- `libraryFiles` gets the runtime library and the profile;
+- `writeApp` writes the app into its folder;
+- `runGates` runs the type check, the lints, the property checks and the scenarios;
+- `keepRejected` keeps a file the gates send back, with its failures.
+
+They reach the build through new ports: the fs port's `writeText` and `removeOwned`, plus `code`,
+`tests` and `library`. `sessionPorts` in `session.ts` gives every workflow port over the session's.
+`packages/compiler/src/gates.ts` is gone. The hand-written compiler is now 415 lines: the gate loop
+and `build`, the session and the cache store.
+
+- **Two bodies the scenarios first let through.** runGates named the steps file after the feature's
+  name instead of its file, because the scenario's feature had the same name as its file. It also
+  linted a function with an empty ports list as plain logic. The scenarios now pin both, and the
+  rule says so.
+- **Differential.** The old and new runGates agree on 4,000 random runs, which reached 146 different
+  outcomes: diagnostics, results and harness failures, and the calls to the code and tests ports.
+  The compiler's own tests cover the profile, rejected-file and harness paths through `build`.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

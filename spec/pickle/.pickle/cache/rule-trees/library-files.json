@@ -1,0 +1,11 @@
+{
+  "key": "c9b4251bf77166df7e88b3f781f36baee1217ef166ca2937bd5d205b77b3568a",
+  "restated": "For any call to library files, the rule's scenarios must pass.",
+  "rule": "library-files",
+  "text": "A build's library files are the files the library port gives for the runtime library, asked first, and the profile's files: none for a library, which has no profile and asks for none; for a service with a built-in profile, the files the library port gives for the profile's name, or, when it gives nothing, the reason 'There is no built-in profile named \"', the name and '\".'; for a service whose profile is a folder in the project, the files the fs port lists in the project's folder joined with the profile's path for the pattern \"**/*.ts\", in the order listed, leaving out each whose path ends in \".test.ts\", each with its path as listed and the text reading the folder joined with that path answers, or empty text when it answers nothing; or, when the folder lists no files at all, the reason \"The profile folder \", the profile's path, \" has no TypeScript files.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "libraryFiles",
+    "rule": "library-files"
+  }
+}

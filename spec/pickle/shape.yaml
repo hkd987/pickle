@@ -17,6 +17,12 @@ ports:
     glob:
       input: { dir: text, pattern: text }
       output: text[]
+    # Writes a file's text, creating missing folders and replacing what it held.
+    writeText:
+      input: { path: text, content: text }
+    # Removes a folder pickle owns: only a path inside a .pickle folder is accepted.
+    removeOwned:
+      input: { path: text }
   # YAML and JSON text, read as JSON values.
   data:
     yaml:
@@ -57,6 +63,43 @@ ports:
     of:
       input: { source: text }
       output: text
+  # The type gate and the lints over generated TypeScript.
+  code:
+    # Type-checks the whole app in a folder, with its own settings.
+    typeCheck:
+      input: { app: text }
+      output: Diagnostic[]
+    # The purity lint of a logic file: nothing but the types module and its helpers, no I/O.
+    lintLogic:
+      input: { file: text, source: text }
+      output: Diagnostic[]
+    # The logic lint of a workflow's file, which may also await the ports it is given.
+    lintWorkflow:
+      input: { file: text, source: text }
+      output: Diagnostic[]
+    # The lint of a step definitions file.
+    lintSteps:
+      input: { file: text, source: text }
+      output: Diagnostic[]
+  # Runs an app's generated checks in a separate process.
+  tests:
+    # The property checks in the given files.
+    properties:
+      input: { app: text, checks: 'text[]' }
+      output: result<PropertyResult[], text>
+    # The scenarios of each feature, with its step definitions, against a fresh app each.
+    scenarios:
+      input: { app: text, features: 'FeatureSteps[]', kind: AppKind }
+      output: result<ScenarioResult[], text>
+  # The hand-written library every build carries.
+  library:
+    # Every file of the runtime library, by its path in it.
+    runtime:
+      output: TextFile[]
+    # Every file of a built-in profile; nothing when there is no profile by that name.
+    profile:
+      input: { name: text }
+      output?: TextFile[]
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -117,6 +160,29 @@ functions:
     output: bool
     uses: [cacheFile]
     ports: [cache]
+
+  # Running the gates (features/running-gates.feature): workflows over the file system, the code
+  # checker, the test runner and the runtime library.
+  libraryFiles:
+    input: { root: text, config: Config }
+    output: result<LibraryFiles, text>
+    uses: [joinPath]
+    ports: [library, fs]
+  writeApp:
+    input: { app: text, files: 'GeneratedFile[]', adapters: 'TextFile[]', library: LibraryFiles }
+    output: int
+    uses: [joinPath]
+    ports: [fs]
+  runGates:
+    input: { app: text, files: 'GeneratedFile[]', steps: 'StepsUnit[]', shape: Shape, kind: AppKind }
+    output: GateRun
+    uses: [filePath]
+    ports: [code, tests]
+  keepRejected:
+    input: { rejected: text, round: int, files: 'GeneratedFile[]', path: text, failures: 'text[]' }
+    output: bool
+    uses: [joinPath]
+    ports: [fs]
   words:
     input: { name: text }
     output: text[]
@@ -1857,6 +1923,14 @@ types:
     status: UnitStatus
     attempts: int
     failures: text[]
+  # The files every build carries: the runtime library's, and the profile's.
+  LibraryFiles:
+    runtime: TextFile[]
+    profile: TextFile[]
+  # A feature file of a built app and the file of its step definitions, by their paths in the app.
+  FeatureSteps:
+    feature: text
+    steps: text
   # A file's path and its text.
   TextFile:
     path: text
