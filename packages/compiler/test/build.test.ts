@@ -274,7 +274,8 @@ describe('assumptions that leave no input', () => {
   test('stop the build before any gate, naming the rules, and ask for no logic', async () => {
     const program = passing();
     program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "applyCoupon", "pattern": null, "assumes": [{"on": "input.percent", "min": 101}], "ambiguities": []}\n```']);
-    const f = fakes(projectFiles(), program);
+    const rules = FEATURE.rules.map((rule) => (rule.name === 'A coupon takes its percent off' ? { ...rule, description: '    Assumes: the percent is more than 100' } : rule));
+    const f = fakes(projectFiles(), program, [{ ...FEATURE, rules }]);
     const { report } = await build(f.ports, ROOT, 'dev');
     expect(report.ok).toBe(false);
     expect(report.rounds).toBe(0);
@@ -295,8 +296,8 @@ describe('assumptions that leave no input', () => {
       tags: [],
       background: [],
       rules: [
-        { name: 'A score is never negative', line: 3, tags: [{ name: '@id:low', line: 2 }], description: '', scenarios: [{ name: 'zero', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it is 0', line: 6 }] }] },
-        { name: 'A score is small', line: 8, tags: [{ name: '@id:high', line: 7 }], description: '', scenarios: [{ name: 'one', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it is 1', line: 11 }] }] },
+        { name: 'A score is never negative', line: 3, tags: [{ name: '@id:low', line: 2 }], description: '    Assumes: there are at least 5 hits', scenarios: [{ name: 'zero', line: 5, tags: [], steps: [{ keyword: 'Then ', text: 'it is 0', line: 6 }] }] },
+        { name: 'A score is small', line: 8, tags: [{ name: '@id:high', line: 7 }], description: '    Assumes: there are at most 3 hits\n    Assumes: there are at least 4 hits', scenarios: [{ name: 'one', line: 10, tags: [], steps: [{ keyword: 'Then ', text: 'it is 1', line: 11 }] }] },
       ],
       scenarios: [],
     };

@@ -1,5 +1,5 @@
 {
-  "key": "4576e783ec5e86aeb7fe8089e5fcdd1d9ba316e8543995db84aed220ab003d80",
+  "key": "d9ccf268ad04a7fa79de60ee21bdcb71b88ca882483f547df5c57a82bfa454f9",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-fields",
   "text": "Where a rule tree names a numeric field, it must name one of the paths of the signature whose type is money or int, on the side that place asks for: the input, the output, or either; anything else is the problem where in the tree it is, \" must be one of \", the paths that place may name, in the signature's order, joined by a comma and a space, or \"(no numeric field)\" when there are none, then \"; got \", the value written as JSON, null when it is left out, and \".\"",

@@ -180,3 +180,31 @@ writes at once for the same member must not both pass, so the check first locks 
   status.
 - Operations that refuse nothing build byte for byte as before: stage 2 on hello, notes, pilot
   and todo differs only in the runtime files this step changed.
+
+### After step 1: the failed runs again
+
+The runs that failed were run again with fresh agents, and a bare one besides:
+
+| run     | build    | gate rounds | repairs | model calls | cost  | why it failed                                        |
+| ------- | -------- | ----------- | ------- | ----------- | ----- | ---------------------------------------------------- |
+| a-bare2 | verified | 1           | 0       | 15          | $0.27 |                                                      |
+| a-vin3  | verified | 1           | 0       | 16          | $0.32 |                                                      |
+| a-vin4  | failed   | 0           | 0       | 14          | $0.14 | trees assumed what no `Assumes:` line said           |
+| b-vin3  | verified | 3           | 2       | 19          | $0.37 |                                                      |
+| b-vin4  | verified | 1           | 0       | 20          | $0.34 |                                                      |
+| c-vin3  | verified | 1           | 0       | 15          | $0.21 |                                                      |
+
+Every run that needed to say no used `refuses`, and every generated body returns the refusal
+before it computes anything. Two findings are new:
+- **a-vin4: a tree assumed what the rule did not.** Its rules had no `Assumes:` lines, but the
+  model read "for a member with fewer than 3 open loans" in one rule and "with 3 or more" in the
+  next as assumptions, so together they left no input. The prompt already says the assumes come
+  from `Assumes:` lines only; a tree for a rule with none now assumes nothing, whatever the model
+  wrote, as a tree's pattern is read only for a rule with a `@pattern` tag.
+- **a-bare2: fields only operations should set are sent on create.** A loan's `lateFee`, `daysOut`
+  and `deposit` are written by operations, but the create route takes them from the caller like
+  any other field. This is the same gap as machine fields only operations move, for fields that
+  are not machines.
+
+a-bare2 had no plugin, but it found pickle's design notes and read this ADR, so it is not a blind
+run.

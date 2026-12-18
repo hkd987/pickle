@@ -75,11 +75,13 @@ describe('decodeRuleTree', () => {
     expect(errorsOf({ operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'input.percent', min: { value: 0 } } }, proved)).toContain('pattern.on must be one of output.total');
     expect(errorsOf({ operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', min: { value: 1.5 } } }, proved)).toContain('pattern.min must be');
     expect(errorsOf({ operation: 'applyCoupon', pattern: { kind: 'bounds', on: 'output.total', max: { ref: 'input.cart.status' } } }, proved)).toContain('pattern.max.ref');
-    expect(errorsOf({ operation: 'applyCoupon', assumes: 'x' }, plain)).toContain('"assumes" must be a list');
-    expect(errorsOf({ operation: 'applyCoupon', assumes: [1] }, plain)).toContain('assumes[0] must be an object');
-    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'input.percent' }] }, plain)).toContain('needs an integer');
-    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'input.percent', min: 5, max: 1 }] }, plain)).toContain('above max');
-    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'output.total', min: 0 }] }, plain)).toContain('assumes[0].on');
+    expect(errorsOf({ operation: 'applyCoupon', assumes: 'x' }, proved)).toContain('"assumes" must be a list');
+    expect(errorsOf({ operation: 'applyCoupon', assumes: [1] }, proved)).toContain('assumes[0] must be an object');
+    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'input.percent' }] }, proved)).toContain('needs an integer');
+    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'input.percent', min: 5, max: 1 }] }, proved)).toContain('above max');
+    expect(errorsOf({ operation: 'applyCoupon', assumes: [{ on: 'output.total', min: 0 }] }, proved)).toContain('assumes[0].on');
+    // A rule with no Assumes: lines assumes nothing, so its tree's assumes are not read at all.
+    expect(decodeRuleTree({ operation: 'applyCoupon', assumes: 'x' }, plain, shape)).toMatchObject({ ok: true, value: { tree: { assumes: [] } } });
   });
 
   test('every pattern kind', () => {

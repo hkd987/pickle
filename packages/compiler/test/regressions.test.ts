@@ -4,6 +4,21 @@ import { build } from '../src/index.ts';
 import { fakes, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
 
 describe('regressions', () => {
+  // The model wrote assumptions for rules that had no Assumes: lines: it read "a member with fewer
+  // than 3 open loans" in one rule and "with 3 or more" in the next as ranges. Together they left no
+  // input, and the build stopped before any gate. A tree now assumes only what the rule's Assumes:
+  // lines say.
+  test('a tree assumes nothing for a rule with no Assumes: lines, whatever the model wrote', async () => {
+    const program = passing();
+    program.replies.set('rule-tree:percent-off', ['```json\n{"operation": "applyCoupon", "pattern": null, "assumes": [{"on": "input.percent", "min": 101}], "ambiguities": []}\n```']);
+    const { report } = await build(fakes(projectFiles(), program).ports, ROOT, 'dev');
+    expect(report.problems).toEqual([]);
+    expect(report.ok).toBe(true);
+    expect(report.rules.find((r) => r.id === 'percent-off')?.restated).toBe(
+      "For any call to apply coupon where the percent is at least 0 and at most 100, the rule's scenarios must pass.",
+    );
+  });
+
   // A rule with no assumptions of its own was checked on any input, though a service refuses a
   // request outside any rule's assumptions about its operation before the logic runs. A rule that
   // says such a request is refused fed the logic requests it never sees, so the model had to invent

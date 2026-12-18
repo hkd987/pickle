@@ -15,10 +15,21 @@ export function encodeRuleTree(tree: T.RuleTree): T.Json {
     }
   };
 
+  const encodeAssumption = (a: T.Assumption): T.Json => {
+    const out: { [key: string]: T.Json } = { on: a.on };
+    if (a.min !== undefined) {
+      out['min'] = a.min;
+    }
+    if (a.max !== undefined) {
+      out['max'] = a.max;
+    }
+    return out;
+  };
+
   const encodePattern = (p: T.PatternSpec): T.Json => {
     switch (p.kind) {
       case 'bounds': {
-        const out: Record<string, T.Json> = { kind: 'bounds', on: p.on };
+        const out: { [key: string]: T.Json } = { kind: 'bounds', on: p.on };
         if (p.min !== undefined) {
           out['min'] = encodeBound(p.min);
         }
@@ -38,18 +49,7 @@ export function encodeRuleTree(tree: T.RuleTree): T.Json {
     }
   };
 
-  const encodeAssumption = (a: T.Assumption): T.Json => {
-    const out: Record<string, T.Json> = { on: a.on };
-    if (a.min !== undefined) {
-      out['min'] = a.min;
-    }
-    if (a.max !== undefined) {
-      out['max'] = a.max;
-    }
-    return out;
-  };
-
-  const result: Record<string, T.Json> = {
+  const result: { [key: string]: T.Json } = {
     rule: tree.rule,
     operation: tree.operation,
   };

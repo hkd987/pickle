@@ -74,7 +74,7 @@ Feature: Rule trees
         """
 
     Scenario: null bounds and limits
-      Given the rule "r" with the pattern bounds
+      Given the rule "r" with the pattern bounds and the assumption "The percent is at most 100"
       When the model's rule tree is read:
         """
         {"operation": "applyCoupon", "pattern": {"kind": "bounds", "on": "output.total", "min": {"value": 0}, "max": null}, "assumes": [{"on": "input.percent", "min": null, "max": 100}]}
@@ -195,7 +195,7 @@ Feature: Rule trees
   Rule: Where a rule tree names a numeric field, it must name one of the paths of the signature whose type is money or int, on the side that place asks for: the input, the output, or either; anything else is the problem where in the tree it is, " must be one of ", the paths that place may name, in the signature's order, joined by a comma and a space, or "(no numeric field)" when there are none, then "; got ", the value written as JSON, null when it is left out, and "."
 
     Scenario Outline: refusing a field an assumption names
-      Given the rule "r" with no pattern
+      Given the rule "r" with no pattern and the assumption "It is at least 0"
       When the model's rule tree is read:
         """
         {"operation": "<operation>", "assumes": [{"on": <on>, "min": 0}]}
@@ -503,10 +503,27 @@ Feature: Rule trees
         """
 
   @id:tree-assumptions
-  Rule: A rule tree's assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order
+  Rule: A rule tree's assumes are read only for a rule with Assumes: lines, since a rule assumes only what those lines say; for such a rule, the assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order; for a rule with no Assumes: lines, a tree's assumes are ignored, and it assumes nothing
+
+    Scenario Outline: ignoring the assumptions of a rule with no Assumes: lines
+      Given the rule "r" with no pattern
+      When the model's rule tree is read:
+        """
+        {"operation": "applyCoupon", "assumes": <assumes>}
+        """
+      Then the rule tree is:
+        """
+        {"rule": "r", "operation": "applyCoupon", "assumes": []}
+        """
+
+      Examples:
+        | assumes                                                          |
+        | [{"on": "input.percent", "max": 2}, {"on": "input.percent", "min": 3}] |
+        | "x"                                                              |
+        | [{"on": "output.total", "min": 5, "max": 1}]                     |
 
     Scenario Outline: reading assumptions
-      Given the rule "r" with no pattern
+      Given the rule "r" with no pattern and the assumption "The percent is between 0 and 100"
       When the model's rule tree is read:
         """
         {"operation": "applyCoupon", "assumes": <assumes>}
@@ -525,7 +542,7 @@ Feature: Rule trees
         | []                                                                        | []                                                                    |
 
     Scenario Outline: refusing assumptions
-      Given the rule "r" with no pattern
+      Given the rule "r" with no pattern and the assumption "The percent is between 0 and 100"
       When the model's rule tree is read:
         """
         {"operation": "applyCoupon", "assumes": <assumes>}
@@ -553,7 +570,7 @@ Feature: Rule trees
   Rule: A rule tree's problems come in this order: its ambiguities', its operation's, its pattern's, then its assumptions'; a rule tree with any problem is refused with all of them
 
     Scenario: refusing a rule tree with many problems
-      Given the rule "r" with the pattern bounds
+      Given the rule "r" with the pattern bounds and the assumption "The code is at most one letter long"
       When the model's rule tree is read:
         """
         {"assumes": [{"on": "input.code", "max": 1}], "pattern": {"kind": "bounds", "on": "output.total"}, "operation": "applyCoupon", "ambiguities": "Up?"}
@@ -564,10 +581,10 @@ Feature: Rule trees
         """
 
   @id:tree-read
-  Rule: A rule tree with no problems is read as the rule's id, the name of the operation or function it names, its pattern when the rule has a @pattern tag, and its assumptions, with the questions kept from its ambiguities; anything else the tree holds is ignored
+  Rule: A rule tree with no problems is read as the rule's id, the name of the operation or function it names, its pattern when the rule has a @pattern tag, and its assumptions when the rule has Assumes: lines, with the questions kept from its ambiguities; anything else the tree holds is ignored
 
     Scenario: reading a whole rule tree
-      Given the rule "discount-never-negative" with the pattern bounds
+      Given the rule "discount-never-negative" with the pattern bounds and the assumption "The percent is between 0 and 100"
       When the model's rule tree is read:
         """
         {"rule": "another-rule", "operation": "applyCoupon", "pattern": {"kind": "bounds", "on": "output.total", "min": {"value": 0}, "max": {"ref": "input.cart.total"}}, "assumes": [{"on": "input.cart.total", "min": 0}, {"on": "input.percent", "min": 0, "max": 100}], "ambiguities": ["  "], "confidence": "high"}
@@ -585,7 +602,7 @@ Feature: Rule trees
   Rule: A rule tree is written as JSON as its rule, its operation, its pattern when it has one, and its assumptions, as it holds them, except that a bounds pattern writes each bound it has as the model writes it: a value as {"value": the value} and a reference as {"ref": the path}; reading the JSON back for the same rule gives the same tree
 
     Scenario Outline: writing a rule tree as JSON
-      Given the rule "r" with the pattern <pattern>
+      Given the rule "r" with the pattern <pattern> and the assumption "The inputs are in range"
       When the rule tree is written as JSON:
         """
         <tree>
