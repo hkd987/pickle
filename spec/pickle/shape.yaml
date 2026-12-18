@@ -912,6 +912,40 @@ functions:
     input: { contract: ClientContract }
     output: text
     uses: [clientPrelude, clientRecord, clientCall, clientHelpers]
+
+  # A contract.json read back, and pickle client, which writes its client (features/client-read.feature).
+  readContractType:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<ContractType, text>
+  readContractField:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<ContractField, text>
+    uses: [readContractType]
+  readContractFields:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<ContractField[], text>
+    uses: [readContractField]
+  readContractRecord:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<ContractRecord, text>
+    uses: [readContractFields]
+  readContractReply:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<CallReply, text>
+    uses: [readContractFields]
+  readContractCall:
+    input: { value: json, path: text, records: 'text[]' }
+    output: result<ContractCall, text>
+    uses: [readContractFields, readContractReply]
+  readContract:
+    input: { value: json }
+    output: result<ClientContract, text>
+    uses: [readContractRecord, readContractCall]
+  clientCommand:
+    input: { from: text, to: text }
+    output: int
+    uses: [readContract, clientFile]
+    ports: [fs, data, shell]
   contractMarkdown:
     input: { name: text, shape: Shape }
     output: text
@@ -2638,3 +2672,9 @@ command:
       options:
         dir: <folder>
         from: <file>
+    client:
+      help: Write a typed client for a service from its contract.json, without the project or a model
+      runs: clientCommand
+      options:
+        from: <file>
+        to: <file>

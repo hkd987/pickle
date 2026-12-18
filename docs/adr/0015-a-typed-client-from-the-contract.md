@@ -50,7 +50,8 @@ service.
 3. **`pickle client --from <contract.json> --to <file>`** writes the same client from a contract
    alone, for a caller who has the contract but not the project. It reads the contract's data
    back, says what is wrong with one that is not a contract pickle wrote, and writes the same
-   bytes the build does. It refuses a contract with no calls.
+   bytes the build does. It refuses a contract with no calls, and a library's contract: a library
+   is imported, not called, so it has no client. It needs no project, so it takes no `--dir`.
 
 4. **A name the client uses itself, or would use twice, is refused.** An entity may not be named
    `ClientFetch`, `ClientOptions`, `ClientPage`, `ClientReply`, `Promise`, `ReturnType` or

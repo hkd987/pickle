@@ -54,6 +54,14 @@ from its syntax tree, running nothing in it, into `routes.lock.json`, with the b
 fields each handler reads and the functions it calls. It lists each one beside the route the shape
 gives it, or says the shape has none: those are the operations left to write.
 
+Every service build also writes a typed client, `src/client/index.ts`, from the service's contract
+([ADR 0015](docs/adr/0015-a-typed-client-from-the-contract.md)). It imports nothing, so a UI or
+another service can copy it. `createClient({ url, token })` gives a group of calls for each entity
+and `operations` for the operations of their own, typed as the shape says, and a call never
+throws: it gives back the value, or the error and the reason the service gave. `pickle client
+--from <contract.json> --to <file>` writes the same client from a contract alone, for a caller
+who has the contract but not the project.
+
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
 

@@ -1,0 +1,9 @@
+{
+  "basis": "de61ca3927f94ce04947305db48bea03645c1cb10158d8f2780a9f9b7857f863",
+  "body": "if (from === '' || to === '') {\n  await ports.shell.write(\"pickle: pickle client needs --from, a service's contract.json, and --to, the file to write the client to\\n\");\n  return 1;\n}\nconst path = await ports.shell.absolute(from);\nconst text = await ports.fs.readText(path);\nif (text === undefined) {\n  await ports.shell.write('pickle: there is no file ' + path + '\\n');\n  return 1;\n}\nconst parsed = await ports.data.json(text);\nif (!parsed.ok) {\n  await ports.shell.write('pickle: ' + path + ' is not JSON: ' + parsed.error + '\\n');\n  return 1;\n}\nconst json = parsed.value;\nif (T.isObject(json) && json['library'] !== undefined) {\n  await ports.shell.write('pickle: ' + path + \" is a library's contract; a library is imported, not called, so it has no client\\n\");\n  return 1;\n}\nconst read = readContract(json);\nif (!read.ok) {\n  await ports.shell.write('pickle: ' + path + ' is not a contract pickle can read: ' + read.error + '\\n');\n  return 1;\n}\nconst contract = read.value;\nconst count = contract.calls.length;\nif (count === 0) {\n  await ports.shell.write('pickle: ' + path + ' has no calls, so there is nothing for a client to call\\n');\n  return 1;\n}\nconst target = await ports.shell.absolute(to);\nawait ports.fs.writeText(target, clientFile(contract));\nawait ports.shell.write('wrote ' + target + ': ' + String(count) + (count === 1 ? ' call' : ' calls') + '\\n');\nreturn 0;",
+  "key": "592be8803b813106448591f2f316e40dd5f15276228f600fd3d485ebcef173a6",
+  "operation": "clientCommand",
+  "rules": [
+    "client-command"
+  ]
+}

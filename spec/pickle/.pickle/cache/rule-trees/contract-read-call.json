@@ -1,0 +1,11 @@
+{
+  "key": "4fd83f8c2e2feed13ac83c5f40697b9b8532dfa5ce666b1ef22c4bee1e9aaa4b",
+  "restated": "For any call to read contract call, the rule's scenarios must pass.",
+  "rule": "contract-read-call",
+  "text": "A contract call at a path P, with the names of the contract's records, is read from an object with, in this order: a group and a name, each a name in camel case; a method, \"GET\" or \"POST\"; a path of one or more parts, each a slash and then \":id\" or one or more lowercase letters, digits and hyphens; an access, \"authenticated\" or \"public\"; a summary, text with no line break and no \"*/\"; roles, only when they are there, a list of roles, each like a state; a query, read as contract fields at P and \".query\", with those names, each of which must be optional, may not be nullable, and must be a link or the scalar int; an input, read as contract fields at P and \".input\", with those names; a status, a whole number from 100 to 599; a reply, read as a contract reply at P and \".reply\", with those names; and reasons, a list of names in camel case; the first that is wrong fails it, with P and \" must be an object\", \".group must be a name in camel case\", \".name must be a name in camel case\", \".method must be GET or POST\", \".path must be one or more parts, each a slash and then :id or lowercase letters, digits and hyphens\", \".access must be authenticated or public\", \".summary must be text with no line break and no */\", or \".roles must be a list of role names: lowercase letters, digits and underscores, starting with a letter\"; the error of its query, then, for the first of its query's fields that is not as it must be, P, \".query[\", its position and \"] must be optional and a whole number or a link, which never holds null\"; the error of its input; P and \".status must be a whole number from 100 to 599\"; the error of its reply; or P and \".reasons must be a list of names in camel case\"; the call has each of these, and roles only when they are there",
+  "tree": {
+    "assumes": [],
+    "operation": "readContractCall",
+    "rule": "contract-read-call"
+  }
+}

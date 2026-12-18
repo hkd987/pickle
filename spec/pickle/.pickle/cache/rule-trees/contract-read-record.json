@@ -1,0 +1,11 @@
+{
+  "key": "7096beb6b44ef4f21cdba98e03ba3e211a9bec51e56b1e33a92efb0b98c0b7b3",
+  "restated": "For any call to read contract record, the rule's scenarios must pass.",
+  "rule": "contract-read-record",
+  "text": "A contract record at a path P, with the names of the contract's records, is read from an object whose name is a name in Pascal case other than ClientFetch, ClientOptions, ClientPage, ClientReply, Promise, Record, ReturnType and ServiceClient, which the client uses itself, and whose fields are read as contract fields at P and \".fields\", with those names, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".name must be a name in Pascal case that the client does not use itself\", or the error of its fields; the record has its name and its fields",
+  "tree": {
+    "assumes": [],
+    "operation": "readContractRecord",
+    "rule": "contract-read-record"
+  }
+}

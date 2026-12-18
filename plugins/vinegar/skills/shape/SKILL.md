@@ -110,7 +110,8 @@ imports nothing, so another project can copy it. `createClient({ url, token })` 
 calls for each entity, `carts.create(input)`, `carts.list(query)`, `carts.get(id)`,
 `carts.moveStatus(id, input)` and `carts.applyCoupon(id, input)`, and `operations.splitBill(input)`
 for an operation of its own. A call never throws: it gives `{ok: true, status, value}` or
-`{ok: false, status, error, reason, body}`. Each call needs its own name in its group, so an
+`{ok: false, status, error, reason, body}`. `pickle client --from contract.json --to <file>` writes
+the same client from a service's contract alone. Each call needs its own name in its group, so an
 operation on an entity may not be named like one of the entity's own calls:
 
 ```yaml shape wrong call-clash

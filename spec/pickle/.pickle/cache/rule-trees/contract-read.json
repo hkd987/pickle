@@ -1,0 +1,11 @@
+{
+  "key": "f132a156190d9a480a8e66b873d2efa73810bbd029feb113a2e3e18d0c27c438",
+  "restated": "For any call to read contract, the rule's scenarios must pass.",
+  "rule": "contract-read",
+  "text": "Reading a contract gives a client contract from an object, in this order: its service, which must be text with no line break and no \"*/\"; then, when it has neither records nor calls, it fails with \"the contract has no records or calls; build the service again with this pickle, which writes them\"; its records, which must be a list, each item read in order as a contract record at the path \"records[\", its position and \"]\", with the names of the contract's records, which are the names that are text of its items that are objects, and a record with the name of an earlier record fails with its path and \" has the name of an earlier record\"; and its calls, which must be a list, each item read in order as a contract call at the path \"calls[\", its position and \"]\", with the same names, and a call with the group and the name of an earlier call fails with its path and \" has the group and the name of an earlier call\"; the first that is wrong fails the contract: \"the contract must be an object\", \"service must be text with no line break and no */\", that the contract has no records or calls, \"records must be a list\", the first record's error, \"calls must be a list\", or the first call's error; the contract has its service, records and calls",
+  "tree": {
+    "assumes": [],
+    "operation": "readContract",
+    "rule": "contract-read"
+  }
+}

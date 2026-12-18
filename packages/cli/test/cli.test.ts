@@ -3,7 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BuildReport } from '@pickle/core';
-import { buildSummary, commandUsage } from '@pickle/core';
+import { buildSummary, clientFile, commandUsage, readContract } from '@pickle/core';
 import type { DatabaseSchema } from '@pickle/adapters';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
@@ -349,6 +349,60 @@ describe('pickle routes', () => {
       expect(await runCli(c.io)).toBe(1);
       expect(c.out.join('')).toBe(`pickle: cannot read the routes of ${join(dir, 'missing.ts')}: there is no file ${join(dir, 'missing.ts')}\n`);
       expect(await Bun.file(join(dir, 'routes.lock.json')).exists()).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('pickle client', () => {
+  /** hello's contract, as its build writes it. */
+  const HELLO_CONTRACT = {
+    service: 'hello',
+    money: 'whole cents',
+    routes: [],
+    records: [],
+    calls: [
+      {
+        group: 'operations',
+        name: 'greet',
+        method: 'POST',
+        path: '/operations/greet',
+        access: 'public',
+        summary: 'Operation greet.',
+        query: [],
+        input: [{ name: 'name', type: { kind: 'scalar', scalar: 'text' } }],
+        status: 200,
+        reply: { kind: 'fields', fields: [{ name: 'message', type: { kind: 'scalar', scalar: 'text' } }] },
+        reasons: [],
+      },
+    ],
+  };
+
+  test("writes the client a service build writes, from the service's contract alone, in a folder with no project", async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-client-'));
+    try {
+      await writeFile(join(dir, 'contract.json'), JSON.stringify(HELLO_CONTRACT));
+      const c = capture(['client', '--from', 'contract.json', '--to', 'hello-client.ts'], { cwd: dir });
+      expect(await runCli(c.io)).toBe(0);
+      const file = join(dir, 'hello-client.ts');
+      expect(c.out.join('')).toBe(`wrote ${file}: 1 call\n`);
+      const contract = readContract(HELLO_CONTRACT);
+      expect(contract.ok).toBe(true);
+      expect(await readFile(file, 'utf8')).toBe(contract.ok ? clientFile(contract.value) : '');
+      expect(await Bun.file(join(dir, '.pickle')).exists()).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('without both files it prints its usage and writes nothing', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-client-'));
+    try {
+      const c = capture(['client', '--to', 'client.ts'], { cwd: dir });
+      expect(await runCli(c.io)).toBe(1);
+      expect(c.out.join('')).toBe("pickle: pickle client needs --from, a service's contract.json, and --to, the file to write the client to\n");
+      expect(await Bun.file(join(dir, 'client.ts')).exists()).toBe(false);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

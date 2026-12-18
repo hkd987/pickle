@@ -6,6 +6,7 @@ import { buildCommand } from './logic/build-command.ts';
 import { schemaCommand } from './logic/schema-command.ts';
 import { reverseCommand } from './logic/reverse-command.ts';
 import { routesCommand } from './logic/routes-command.ts';
+import { clientCommand } from './logic/client-command.ts';
 
 /** A call of the command line: the command and its options. */
 export type CommandCall =
@@ -13,7 +14,8 @@ export type CommandCall =
   | { readonly command: 'build'; readonly release: boolean; readonly dir: string }
   | { readonly command: 'schema'; readonly dir: string }
   | { readonly command: 'reverse'; readonly dir: string }
-  | { readonly command: 'routes'; readonly dir: string; readonly from: string };
+  | { readonly command: 'routes'; readonly dir: string; readonly from: string }
+  | { readonly command: 'client'; readonly from: string; readonly to: string };
 
 /** The ports the commands' workflows take, which the code that runs the command line binds. */
 export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'shell' | 'code' | 'tests' | 'library' | 'hash' | 'cache' | 'model' | 'reporter' | 'database' | 'codebase'>;
@@ -44,6 +46,7 @@ export const commandUsage = [
   '  pickle schema [--dir <folder>]                   Read the schema of the database PICKLE_DATABASE_URL names into the project\'s schema.lock.json',
   '  pickle reverse [--dir <folder>]                  Draft the project\'s shape file from its schema.lock.json, without a database or a model',
   '  pickle routes [--dir <folder>] [--from <file>]   Read the routes a TypeScript file declares into the project\'s routes.lock.json, and compare them with its shape',
+  '  pickle client [--from <file>] [--to <file>]      Write a typed client for a service from its contract.json, without the project or a model',
   '  pickle help                                      Show this help',
   '',
   'A dev build asks the model for what is not in .pickle/cache; a release build asks no model.',
@@ -108,6 +111,14 @@ const commands: readonly CommandEntry[] = [
       { name: 'from', flag: '--from', value: 'file' },
     ],
     call: (values) => ({ command: 'routes', dir: values.text('dir'), from: values.text('from') }),
+  },
+  {
+    name: 'client',
+    options: [
+      { name: 'from', flag: '--from', value: 'file' },
+      { name: 'to', flag: '--to', value: 'file' },
+    ],
+    call: (values) => ({ command: 'client', from: values.text('from'), to: values.text('to') }),
   },
 ];
 
@@ -186,5 +197,7 @@ function runCall(call: CommandCall, ports: CommandPorts): Promise<number> {
       return reverseCommand(ports, call.dir);
     case 'routes':
       return routesCommand(ports, call.dir, call.from);
+    case 'client':
+      return clientCommand(ports, call.from, call.to);
   }
 }

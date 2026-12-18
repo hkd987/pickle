@@ -1,0 +1,11 @@
+{
+  "key": "c58c4dbb83313af689ebbb28d5d6d5b7f4be85d5d3b8fdbf8bf4070ba365bb0b",
+  "restated": "For any call to read contract fields, the rule's scenarios must pass.",
+  "rule": "contract-read-fields",
+  "text": "Contract fields at a path P, with the names of the contract's records, are read from a list, each item read in order, with those names, as a contract field at P, \"[\", its position and \"]\"; the first item that fails fails them with its error, and a field with the name of an earlier field fails them with its path and \" has the name of an earlier field\"; a value that is not a list fails with P and \" must be a list\"; the fields are the fields read, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "readContractFields",
+    "rule": "contract-read-fields"
+  }
+}

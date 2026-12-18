@@ -1,0 +1,9 @@
+{
+  "basis": "055f7884bbfd9ba71a83a866c8ca07ab9ec36044e94b2ec28e3dce4541c6a31d",
+  "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst name = value['name'];\nif (typeof name !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(name)) {\n  return T.err(path + '.name must be a name in camel case');\n}\nconst rawType = value['type'];\nconst typeValue: T.Json = rawType === undefined ? null : rawType;\nconst typeResult = readContractType(typeValue, path + '.type', records);\nif (!typeResult.ok) {\n  return T.err(typeResult.error);\n}\nconst nullable = value['nullable'];\nif (nullable !== undefined && typeof nullable !== 'boolean') {\n  return T.err(path + '.nullable must be true or false');\n}\nconst optional = value['optional'];\nif (optional !== undefined && typeof optional !== 'boolean') {\n  return T.err(path + '.optional must be true or false');\n}\nconst field: T.ContractField = {\n  name,\n  type: typeResult.value,\n  ...(nullable !== undefined ? { nullable } : {}),\n  ...(optional !== undefined ? { optional } : {}),\n};\nreturn T.ok(field);",
+  "key": "7e9edcfa84cc4f96ace3b8f98d1207c597f7b5e496bd2d502f6068bd6c3f3a5a",
+  "operation": "readContractField",
+  "rules": [
+    "contract-read-field"
+  ]
+}

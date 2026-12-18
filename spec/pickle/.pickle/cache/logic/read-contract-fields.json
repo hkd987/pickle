@@ -1,0 +1,9 @@
+{
+  "basis": "8b2d6066cc26032609af3cbc385089a1fbaa128634b7c07a094e2e8882f0e8de",
+  "body": "if (!T.isJsonArray(value)) {\n  return T.err(path + ' must be a list');\n}\nconst fields: T.ContractField[] = [];\nconst seen: string[] = [];\nfor (let i = 0; i < value.length; i++) {\n  const item = value[i];\n  if (item === undefined) {\n    return T.err(path + '[' + i + '] must be an object');\n  }\n  const itemPath = path + '[' + i + ']';\n  const read = readContractField(item, itemPath, records);\n  if (!read.ok) {\n    return T.err(read.error);\n  }\n  if (seen.includes(read.value.name)) {\n    return T.err(itemPath + ' has the name of an earlier field');\n  }\n  seen.push(read.value.name);\n  fields.push(read.value);\n}\nreturn T.ok(fields);",
+  "key": "49084fd967b7a6a31b21fc822e5e9d487edfed6038b135149afee3d782a3f0ef",
+  "operation": "readContractFields",
+  "rules": [
+    "contract-read-fields"
+  ]
+}

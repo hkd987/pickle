@@ -67,6 +67,13 @@ imports something `src/self` does not define yet.
   folder (one folder per round, with every failure) before you change anything else: the log line
   shows only the first failure. Then fix the rule, or the template or prompt in the spec. Do not add
   repair rounds.
+- **The log asks for logic of a function you did not touch** (`model: logic for readType`). A rule
+  is read as the function its words sound like, and neither its scenarios nor its subject overrule
+  that: "A type at a path P is read from..." went to `readType`, and so did "Reading a contract
+  reads a type at a path P from...". Stop the build before it rewrites that function. Give each
+  such rule a function of its own, named for exactly what it reads (`readContractType` for "A
+  contract type at a path P is read from..."), used by the function the scenarios call. Check the
+  `read as:` lines once it passes.
 - **A body keeps failing the same way across functions.** The prompt or a template is at fault.
   Prompts are built from the `prompt` features in `spec/pickle/features`; change them there and go
   round the loop again.

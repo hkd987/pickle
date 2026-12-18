@@ -92,3 +92,6 @@ bun <project>/.pickle/build/app/src/main.ts serve --port 8080
 - `PICKLE_LOG=silent` turns logging off.
 
 `.pickle/build/app/contract.md` lists every route, with its body, its reply and its errors.
+`.pickle/build/app/src/client/index.ts` is a typed client for those routes, which a UI or another
+service can copy: it imports nothing. `pickle client --from <contract.json> --to <file>` writes the
+same client from the service's `contract.json` alone, with no project and no model.

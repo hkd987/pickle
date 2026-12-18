@@ -1,0 +1,11 @@
+{
+  "key": "2f1f8afacbe7ea9347715e957261be98cc03bdaadf252883e78848477abe3933",
+  "restated": "For any call to read contract field, the rule's scenarios must pass.",
+  "rule": "contract-read-field",
+  "text": "A contract field at a path P, with the names of the contract's records, is read from an object whose name is a name in camel case, whose type is read as a contract type at P and \".type\", with those names, and whose nullable and optional, each only when it is there, are true or false, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".name must be a name in camel case\", the error of its type, P and \".nullable must be true or false\", or P and \".optional must be true or false\"; the field has its name and type, and nullable and optional only when they are there, as they are",
+  "tree": {
+    "assumes": [],
+    "operation": "readContractField",
+    "rule": "contract-read-field"
+  }
+}

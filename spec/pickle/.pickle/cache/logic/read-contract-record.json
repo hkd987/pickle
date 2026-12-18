@@ -1,0 +1,9 @@
+{
+  "basis": "32cacac0f4bacb5a622c46c6d7279e358b02d171641d1da7bd4a1e246af6d673",
+  "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst reserved: readonly string[] = [\n  'ClientFetch',\n  'ClientOptions',\n  'ClientPage',\n  'ClientReply',\n  'Promise',\n  'Record',\n  'ReturnType',\n  'ServiceClient',\n];\nconst name = value['name'];\nif (typeof name !== 'string' || !/^[A-Z][A-Za-z0-9]*$/.test(name) || reserved.includes(name)) {\n  return T.err(path + '.name must be a name in Pascal case that the client does not use itself');\n}\nconst rawFields: T.Json | undefined = value['fields'];\nconst fieldsInput: T.Json = rawFields === undefined ? null : rawFields;\nconst fields = readContractFields(fieldsInput, path + '.fields', records);\nif (!fields.ok) {\n  return T.err(fields.error);\n}\nreturn T.ok({ name, fields: fields.value });",
+  "key": "0fd8521c33f80e02379a553afe024cc6f3a11877d7690e95425dc06ff913d201",
+  "operation": "readContractRecord",
+  "rules": [
+    "contract-read-record"
+  ]
+}

@@ -61,7 +61,9 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     };
     // The cache is the project's own, in the folder the command names: the same folder the
     // command's workflow asks the shell for, since resolving "" and "." both give the cwd.
-    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, call.dir))), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
+    // `pickle client` names no project and reads no cache, so it is given the cwd's, untouched.
+    const project = 'dir' in call ? call.dir : '';
+    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, project))), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
   };
 }
 
