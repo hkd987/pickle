@@ -1,0 +1,11 @@
+{
+  "key": "932fd4f889eb704a9468c7c3e6bff67e6a2228dee596407ef0132baf838c4ddf",
+  "restated": "For any call to routes command, the rule's scenarios must pass.",
+  "rule": "routes-command",
+  "text": "Running the routes command for a folder and a file, when the file is empty text, writes through the shell port the line \"pickle: pickle routes needs --from and the source file to read\" and exits with 1; otherwise it asks the codebase port for the routes of the absolute path the shell port gives for the file; when the port answers an error, it writes the line \"pickle: cannot read the routes of \", that path, \": \" and the error, and exits with 1; when reading routes from its answer fails, the line \"pickle: the routes of \", that path, \" are not ones pickle can read: \" and the error, and exits with 1; otherwise, in the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text: when there is no file shape.yaml there, it writes the line of each route, in order; when the data port reads that file's text as YAML, and reading a shape from what it reads gives a shape and no problem whose severity is error, it writes the lines of comparing the routes with the contract routes of that shape; and otherwise it writes the line of each route, in order, and then the line \"pickle: \", the shape file's path, \" has problems, so the routes were not compared with it; run pickle check\"; then it writes the pretty JSON of the codebase port's answer to the file routes.lock.json in that path, writes the line \"wrote \", that file's path, \": \", the number of routes and \" route\", or \" routes\" when the number is not 1, and exits with 0; it writes no file when it exits with 1",
+  "tree": {
+    "assumes": [],
+    "operation": "routesCommand",
+    "rule": "routes-command"
+  }
+}

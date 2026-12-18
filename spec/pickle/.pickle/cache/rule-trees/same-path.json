@@ -1,0 +1,11 @@
+{
+  "key": "c318e2cf5191837617bbf66450304909a20c9cd620153dcbe868a360ae45767e",
+  "restated": "For any call to same path, the rule's scenarios must pass.",
+  "rule": "same-path",
+  "text": "Two paths name the same route when, split at each \"/\", they have the same number of parts, and each part of one is the same text as the part of the other at that position, or both parts start with \":\"",
+  "tree": {
+    "assumes": [],
+    "operation": "samePath",
+    "rule": "same-path"
+  }
+}

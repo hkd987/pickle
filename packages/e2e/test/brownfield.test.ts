@@ -156,6 +156,56 @@ describe('pickle reverse', () => {
   }, 60_000);
 });
 
+describe('pickle routes', () => {
+  test("reads the old service's routes from its syntax tree, and shows the one the draft has no route for", async () => {
+    const main = join(REPO, 'examples', 'legacy-lending', 'src', 'main.ts');
+    const lines = (await readFile(main, 'utf8')).split('\n');
+    const at = (path: string): number => lines.findIndex((line) => line.includes(`'${path}': {`)) + 1;
+    const file = join(project(), 'routes.lock.json');
+    const run = await pickle(['routes', '--dir', project(), '--from', main]);
+    expect(run).toEqual({
+      code: 0,
+      out: [
+        `POST /members (line ${at('/members')}), body: name, email`,
+        '  the shape: Create a Member.',
+        `GET /members/:id (line ${at('/members/:id')})`,
+        '  the shape: Read one Member.',
+        `POST /tools (line ${at('/tools')}), body: name, deposit_cents`,
+        '  the shape: Create a Tool.',
+        `GET /tools/:id (line ${at('/tools/:id')})`,
+        '  the shape: Read one Tool.',
+        `POST /loans (line ${at('/loans')}), body: member_id, tool_id, days`,
+        '  the shape: Create a Loan.',
+        `GET /loans (line ${at('/loans')}), query: member_id`,
+        '  the shape: List Loan records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; member, the id of a Member, for only those that link to it; tool, the id of a Tool, for only those that link to it.',
+        `GET /loans/:id (line ${at('/loans/:id')})`,
+        '  the shape: Read one Loan.',
+        `POST /loans/:id/return (line ${at('/loans/:id/return')}), body: days_kept`,
+        '  the shape has no route for it',
+        'only the shape has: POST /loans/:id/status',
+        'only the shape has: GET /members',
+        'only the shape has: GET /tools',
+        `wrote ${file}: 8 routes`,
+        '',
+      ].join('\n'),
+      err: '',
+    });
+    const lock = JSON.parse(await readFile(file, 'utf8')) as { routes: { method: string; path: string; reaches: { name: string }[] }[] };
+    expect(lock.routes.map((route) => `${route.method} ${route.path}`)).toEqual([
+      'POST /members',
+      'GET /members/:id',
+      'POST /tools',
+      'GET /tools/:id',
+      'POST /loans',
+      'GET /loans',
+      'GET /loans/:id',
+      'POST /loans/:id/return',
+    ]);
+    // What the return runs: the handler and the functions it calls, for whoever writes its rules.
+    expect(lock.routes[7]?.reaches.map((f) => f.name)).toEqual(['handle', 'giveBack', 'id', 'send', 'readBody', 'whole', 'plain']);
+  }, 60_000);
+});
+
 describe('a service built from the draft, beside the old one', () => {
   test('reads and writes the rows the old service keeps, and changes no table', async () => {
     await writeFile(join(project(), 'pickle.json'), JSON.stringify({ schemaVersion: 1, name: 'lending', profile: { source: 'builtin:bun-service' } }));

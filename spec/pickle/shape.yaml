@@ -127,6 +127,14 @@ ports:
     # or why they could not be read.
     schema:
       output: result<json, text>
+  # An existing service's code, for pickle routes (docs/adr/0014-brownfield-from-a-running-service.md).
+  # The command line binds it to a reader of TypeScript's syntax tree, which runs nothing in a file.
+  codebase:
+    # The routes a source file declares, as JSON routes are read from (features/routes.feature), or
+    # why they could not be read.
+    routes:
+      input: { path: text }
+      output: result<json, text>
 
 functions:
   # Loading a project (features/load-project.feature): workflows over the ports above.
@@ -298,11 +306,32 @@ functions:
     output: int
     uses: [readSnapshot, draftShape, draftText, problemLine, joinPath]
     ports: [fs, data, shell]
+  routesCommand:
+    input: { dir: text, from: text }
+    output: int
+    uses: [readRoutes, routeLine, compareRoutes, readShape, contractRoutes, prettyJson, joinPath]
+    ports: [codebase, fs, data, shell]
 
   # A database's schema, kept in a project's schema.lock.json (features/schema-snapshot.feature).
   readSnapshot:
     input: { value: json }
     output: result<Snapshot, text>
+
+  # The routes of an existing service, read from its source and compared with a shape's
+  # (features/routes.feature).
+  readRoutes:
+    input: { value: json }
+    output: result<SourceRoute[], text>
+  routeLine:
+    input: { route: SourceRoute }
+    output: text
+  samePath:
+    input: { a: text, b: text }
+    output: bool
+  compareRoutes:
+    input: { routes: 'SourceRoute[]', served: 'ContractRoute[]' }
+    output: text[]
+    uses: [routeLine, samePath]
 
   # A draft shape made from a snapshot, with no database and no model (features/reverse.feature).
   singular:
@@ -1893,6 +1922,21 @@ types:
   KeptTable:
     table: text
     entity: text
+  # A route an existing service's source declares (features/routes.feature): its method (GET,
+  # POST, PUT, PATCH or DELETE, or ANY for one function that takes every method), its path, the
+  # line it is declared on, the fields its handler reads from the body and from the query, and the
+  # functions of the file the handler calls.
+  SourceRoute:
+    method: text
+    path: text
+    line: int
+    body: text[]
+    query: text[]
+    reaches: SourceFunction[]
+  # A function of a source file, and the line it starts on.
+  SourceFunction:
+    name: text
+    line: int
   # One entry of the shape that a hash is computed over: its id, such as entity:Cart, and what the
   # hash reads.
   ShapeUnit:
@@ -2404,3 +2448,9 @@ command:
       runs: reverseCommand
       options:
         dir: <folder>
+    routes:
+      help: Read the routes a TypeScript file declares into the project's routes.lock.json, and compare them with its shape
+      runs: routesCommand
+      options:
+        dir: <folder>
+        from: <file>

@@ -1,0 +1,9 @@
+{
+  "basis": "16ff94065a04d7e0db5c7e730594528c5dce6c797b24e63db6ba6cbdd6606572",
+  "body": "const answers = (s: T.ContractRoute, r: T.SourceRoute): boolean =>\n  (s.method === r.method || r.method === 'ANY') && samePath(r.path, s.path);\n\nconst lines: string[] = [];\nfor (const r of routes) {\n  lines.push(routeLine(r));\n  const match = served.find((s) => answers(s, r));\n  if (match === undefined) {\n    lines.push('  the shape has no route for it');\n  } else {\n    lines.push('  the shape: ' + match.summary);\n  }\n}\nfor (const s of served) {\n  if (!routes.some((r) => answers(s, r))) {\n    lines.push('only the shape has: ' + s.method + ' ' + s.path);\n  }\n}\nreturn lines;",
+  "key": "d877db9b95bf4762c211670e6e721333822f24f29fecac9a0d2086d6fe5fbf09",
+  "operation": "compareRoutes",
+  "rules": [
+    "compare-routes"
+  ]
+}

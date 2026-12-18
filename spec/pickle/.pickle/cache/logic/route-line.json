@@ -1,0 +1,9 @@
+{
+  "basis": "2cddeda71b49179ed8ebb69e5405955a9b12f79227dff54ecc9a9f4f743fdf15",
+  "body": "let result = route.method + \" \" + route.path + \" (line \" + String(route.line) + \")\";\nif (route.body.length > 0) {\n  result += \", body: \" + route.body.join(\", \");\n}\nif (route.query.length > 0) {\n  result += \", query: \" + route.query.join(\", \");\n}\nreturn result;",
+  "key": "c4a24a8ab44e2d10992ece96693d8327aa213d5b78ac7e1237818ebfad903fba",
+  "operation": "routeLine",
+  "rules": [
+    "route-line"
+  ]
+}

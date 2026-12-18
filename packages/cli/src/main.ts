@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import type { DatabaseSchema } from '@pickle/adapters';
-import { noModel, postgresSchema } from '@pickle/adapters';
+import type { Codebase, DatabaseSchema } from '@pickle/adapters';
+import { noModel, postgresSchema, typescriptRoutes } from '@pickle/adapters';
 import type { CommandBinding, CommandCall } from '@pickle/core';
 import { err, runCommandLine } from '@pickle/core';
 import { openSession, sessionPorts } from '@pickle/compiler';
@@ -18,6 +18,8 @@ export interface CliIo {
   readonly ports?: (model: ModelProvider, progress: (text: string) => void) => CompilerPorts;
   /** Replaces the Postgres schema reader, for tests. */
   readonly database?: (url: string) => DatabaseSchema;
+  /** Replaces the TypeScript route reader, for tests. */
+  readonly codebase?: Codebase;
 }
 
 /** Only `pickle schema` reads a database; every other command is given this. */
@@ -36,7 +38,8 @@ function database(io: CliIo, call: CommandCall): DatabaseSchema | string {
  * Binds the ports for one call of pickle's command line. Everything else about the command line,
  * its commands, help, mistakes and what each command does, pickle builds from spec/pickle into
  * @pickle/core. What stays here is the choice of adapters: a model only for a dev build, the
- * project's cache, the shell this process runs in, and a database only for `pickle schema`.
+ * project's cache, the shell this process runs in, a database only for `pickle schema`, and a
+ * reader of TypeScript's syntax tree for `pickle routes`, which runs nothing it reads.
  */
 function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
   return (call) => {
@@ -58,7 +61,7 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     };
     // The cache is the project's own, in the folder the command names: the same folder the
     // command's workflow asks the shell for, since resolving "" and "." both give the cwd.
-    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, call.dir))), shell, database: schema } });
+    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, call.dir))), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
   };
 }
 

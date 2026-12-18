@@ -1,0 +1,11 @@
+{
+  "key": "6a61c209e136773c57871977da9b9ec1810da30371b68fa58d526ce6d151e2ba",
+  "restated": "For any call to compare routes, the rule's scenarios must pass.",
+  "rule": "compare-routes",
+  "text": "Comparing the routes found in a source with the routes of a shape gives, for each found route in order, the line of the route, and then the line \" the shape: \" and the summary of the first route of the shape that answers it, or \" the shape has no route for it\" when none does; then, for each route of the shape that answers no found route, in order, the line \"only the shape has: \", its method, a space and its path; a route of the shape answers a found route when its method is the found route's method, or the found route's method is ANY, and their paths name the same route, which they do when, split at each \"/\", they have the same number of parts, and each part of one is the same text as the part of the other at that position, or both parts start with \":\"",
+  "tree": {
+    "assumes": [],
+    "operation": "compareRoutes",
+    "rule": "compare-routes"
+  }
+}

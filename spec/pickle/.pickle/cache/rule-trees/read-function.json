@@ -1,0 +1,11 @@
+{
+  "key": "ba68abc9e47eb802f8925ee022113e8029efa2554844e47a57bb74772952d936",
+  "restated": "For any call to read routes, the rule's scenarios must pass.",
+  "rule": "read-function",
+  "text": "A function reached at a path P is read from an object with a name that is text and a line that is a whole number from 1, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".name must be text\", or P and \".line must be a whole number from 1\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoutes",
+    "rule": "read-function"
+  }
+}

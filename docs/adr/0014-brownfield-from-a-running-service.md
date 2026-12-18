@@ -69,17 +69,21 @@ syntax tree gives each route's method, path, the parameters of its path and the 
 reads from the body, with no model. Each route becomes an operation or one of the routes pickle
 writes for an entity (create, read, list, a move of a machine field).
 
-The rules are what a handler decides: which requests it refuses, and what it writes. Here the model
-helps, as a person's assistant and not as part of a build. It reads one handler and proposes a
-feature file: rules in plain words, with scenarios. Each proposed scenario is then run against the
-old service itself, on a database of its own, through the step definitions pickle writes for the
-project. A scenario the old service passes is kept; one it fails is set aside and shown to the
-person, because it describes a service that does not exist. So a proposed rule is never taken on
-the model's word: the running service is the oracle.
+The rules are what a handler decides: which requests it refuses, and what it writes. They are
+written as feature files, by a person or by the person's agent, from the code each route runs. The
+model is not asked for them inside pickle: pickle's model writes logic bodies, rule trees and step
+definitions and nothing else (ADR 0002), and a rule proposed from a handler is a fourth kind of
+output that every build would then depend on. The vinegar skill for new projects tells an agent how
+to write them: read `routes.lock.json`, read the lines of each function a route reaches, and write
+one rule per decision, in words, with scenarios. Whoever writes them, a proposed rule is never taken
+on its writer's word. The new service is built from it and run beside the old one (step 4), so a
+rule that describes a service that does not exist, or that checks less than the handler does,
+shows up as a difference against the running service.
 
-These proposals are a fourth thing the model writes, so they are kept apart from builds. They are
-drafts in the project's `.pickle/proposals` folder, a person commits the ones they accept as
-feature files, and builds read only committed feature files. A release build still asks no model.
+*Revised while it was built.* This step first proposed that pickle itself ask the model for rules,
+kept as drafts in `.pickle/proposals` and run against the old service through the project's step
+definitions. That would have added a fourth kind of model output to pickle, and a second oracle
+next to the differential test of step 4, which already runs the old service. It was dropped.
 
 ### Step 4: the proof by difference
 
@@ -103,12 +107,13 @@ differential test is the proof that the path works.
 
 ## Consequences
 
-- A team can start from what they have. The draft gives them the shape for free, and the proposed
-  rules are checked against their service before they read them.
-- The snapshot and the draft are deterministic and reviewed once, like every other template.
-- The model's proposals can be wrong, but a wrong one fails against the running service and is set
-  aside. One that passes can still be loose: it may check less than the handler does. The
-  differential test of step 4 is what catches that.
+- A team can start from what they have. The draft gives them the shape for free, the route list
+  shows which operations are left to write, and every rule they write is checked against their
+  service.
+- The snapshot, the draft and the route list are deterministic and reviewed once, like every other
+  template. pickle's model still writes only bodies, trees and steps.
+- Rules written from a handler, by a person or an agent, can be wrong or loose: they may check less
+  than the handler does. The differential test of step 4 is what catches both.
 - Nullable columns, composite keys and types pickle has no field for are not handled. They are
   reported, so a team knows exactly what stands between their schema and pickle.
 
@@ -153,3 +158,28 @@ differential test is the proof that the path works.
 - `brownfield.test.ts` drafts the lending service's tables, builds the draft as a release with no
   model, and runs it beside the old service on one database: each reads the rows the other writes,
   and neither changes a table. The new service keeps pickle's defaults, so callers sign in.
+
+### Step 3: `pickle routes`
+
+- `examples/legacy-lending` hands `Bun.serve` a routes object, as many Bun services do, in place
+  of the chain of `if` statements it had: a syntax tree cannot take such a chain apart.
+- The reader is an adapter (`packages/adapters/src/routes.ts`) over the `typescript` package's
+  parser, behind a new `codebase` port. It finds calls such as `app.post('/path', handler)`, as
+  Express, Hono and Fastify write them (`all` gives the method `ANY`), and the routes object of
+  `Bun.serve`, where a path given one function takes every method. It follows a handler through
+  wrappers such as `handle(work)` and into the functions of the same file it calls with the
+  request, and lists the fields read from the body (`await request.json()`, `req.body`, a helper
+  that returns the JSON, destructuring, `pick(body, 'name')`) and from the query
+  (`searchParams.get`, `req.query`, `c.req.query`). It runs nothing it reads. It does not follow
+  imports or routers mounted under a prefix, so a service whose routes span files is read a file
+  at a time.
+- `readRoutes`, `routeLine`, `samePath`, `compareRoutes` and the `routes` command are in
+  `spec/pickle` (`features/routes.feature`), built by pickle. The command writes the port's answer
+  to `routes.lock.json` and lists each route beside the first route of the shape with the same
+  method and path, where any two parameters match, then the shape's routes that no old route
+  matches. It compares only when the shape file reads with no errors, and says so otherwise.
+- The scenarios' expected values were checked against a reference written apart from the spec
+  before the build, and the built functions against it on 20,000 random inputs.
+- `brownfield.test.ts` runs `pickle routes` on the old service and its draft shape: seven of its
+  eight routes are the draft's, and the return of a loan is the one route the shape has no route
+  for. That is the operation step 4 adds.

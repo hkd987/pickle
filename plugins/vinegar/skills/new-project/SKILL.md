@@ -136,6 +136,7 @@ write a shape file:
 ```sh
 PICKLE_DATABASE_URL=<postgres url> bun run pickle schema --dir <project>
 bun run pickle reverse --dir <project>
+bun run pickle routes --dir <project> --from <the file that declares the routes>
 ```
 
 `pickle schema` writes `schema.lock.json`: commit it. `pickle reverse` writes a draft
@@ -149,3 +150,25 @@ instead.
 Then read the draft as you would your own. Its machines have no transitions, every route needs a
 signed-in caller, and it has no operations: those are behaviour, and they go in feature files, as
 for any project. Put the URL in the environment, never in a file you commit.
+
+`pickle routes` reads the routes a TypeScript file declares, from its syntax tree, without running
+it: calls such as `app.post('/path', handler)` (Express, Hono, Fastify) and the routes object of
+`Bun.serve`. It writes them to `routes.lock.json`, each with the body and query fields its handler
+reads and the functions of the file it calls, with the line each starts on. It prints each route
+beside the route the shape gives it, or `the shape has no route for it`. Run it once per file when
+the routes are spread over several. A route the shape has no route for is an operation to write,
+or a route whose path pickle names differently: pickle names an operation's route after the
+operation, so an operation `giveBack` on a loan ends in `give-back`, not in the old path's last
+word.
+
+Write the old service's rules from the code each route runs, not from its name:
+1. For each route, read the lines of its handler and of each function in its `reaches`.
+2. Write one rule for each decision the code makes: each request it refuses and why, each value it
+   works out, each limit it checks. Say it in words a reader with no code can apply, with the
+   numbers the code uses, and define every term inside the rule that uses it.
+3. Give each rule the scenarios that show it, with the old service's own values.
+4. A rule you cannot write in the shape's terms, such as a field only an operation sets, or a check
+   on create, is a gap: say so to the person rather than writing a rule that checks less.
+
+The old service is the oracle. Once the new one builds, run both on copies of one database with
+the same requests: a rule you got wrong, or missed, is a difference between them.

@@ -1,0 +1,11 @@
+{
+  "key": "74a527b8245d539600ac57bdc10ce3245a1ba999a40dc28ebca936809ef684f1",
+  "restated": "For any call to read routes, the rule's scenarios must pass.",
+  "rule": "read-routes",
+  "text": "Routes are read from an object whose routes is a list, with each item of the list read as a route at the path \"routes[\" and its position \"]\"; they are the routes in that order; a value that is not such an object fails with \"the routes must be an object with a list of routes\", and the first route that fails, in order, fails them with its error",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoutes",
+    "rule": "read-routes"
+  }
+}

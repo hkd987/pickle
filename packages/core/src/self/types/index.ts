@@ -136,6 +136,8 @@ export * from './declared/draft-field.ts';
 export * from './declared/draft-machine.ts';
 export * from './declared/draft-table.ts';
 export * from './declared/kept-table.ts';
+export * from './declared/source-route.ts';
+export * from './declared/source-function.ts';
 export * from './declared/shape-unit.ts';
 export * from './declared/app-kind.ts';
 export * from './declared/own-port.ts';
@@ -289,6 +291,11 @@ export interface Database {
   schema(): Promise<Result<Json, string>>;
 }
 
+/** The port codebase: the code that imports the library provides it. */
+export interface Codebase {
+  routes(path: string): Promise<Result<Json, string>>;
+}
+
 /** Every port of the library: a workflow is given the ports it lists. */
 export interface Ports {
   readonly fs: Fs;
@@ -304,4 +311,5 @@ export interface Ports {
   readonly reporter: Reporter;
   readonly shell: Shell;
   readonly database: Database;
+  readonly codebase: Codebase;
 }

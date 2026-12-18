@@ -305,6 +305,56 @@ describe('pickle schema', () => {
   });
 });
 
+describe('pickle routes', () => {
+  test("reads a TypeScript file's routes into routes.lock.json, and compares them with the shape", async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-routes-'));
+    try {
+      await mkdir(join(dir, 'club'));
+      await writeFile(join(dir, 'club', 'shape.yaml'), 'entities:\n  Member:\n    name: text\n');
+      const app = [
+        "app.post('/members', async (c) => { const { name } = await c.req.json(); return c.json({ name }, 201); });",
+        "app.post('/members/:id/ban', (c) => c.body(null, 204));",
+      ].join('\n');
+      await writeFile(join(dir, 'app.ts'), app);
+      const c = capture(['routes', '--dir', 'club', '--from', 'app.ts'], { cwd: dir });
+      expect(await runCli(c.io)).toBe(0);
+      const file = join(dir, 'club', 'routes.lock.json');
+      expect(c.out.join('')).toBe(
+        [
+          'POST /members (line 1), body: name',
+          '  the shape: Create a Member.',
+          'POST /members/:id/ban (line 2)',
+          '  the shape has no route for it',
+          'only the shape has: GET /members',
+          'only the shape has: GET /members/:id',
+          `wrote ${file}: 2 routes`,
+          '',
+        ].join('\n'),
+      );
+      expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({
+        routes: [
+          { method: 'POST', path: '/members', line: 1, body: ['name'], query: [], reaches: [] },
+          { method: 'POST', path: '/members/:id/ban', line: 2, body: [], query: [], reaches: [] },
+        ],
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('a file that is not there writes nothing', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-routes-'));
+    try {
+      const c = capture(['routes', '--from', 'missing.ts'], { cwd: dir });
+      expect(await runCli(c.io)).toBe(1);
+      expect(c.out.join('')).toBe(`pickle: cannot read the routes of ${join(dir, 'missing.ts')}: there is no file ${join(dir, 'missing.ts')}\n`);
+      expect(await Bun.file(join(dir, 'routes.lock.json')).exists()).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('realPorts', () => {
   test('binds every port', () => {
     const ports = realPorts(modelProvider('release', {}) as ModelProvider, () => undefined);

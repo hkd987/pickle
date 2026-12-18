@@ -1,0 +1,11 @@
+{
+  "key": "ac49a3dc984f568fc7f7ff47c71c05e7d2d733ad587e21c0334acff6a3fa7a92",
+  "restated": "For any call to read routes, the rule's scenarios must pass.",
+  "rule": "read-route",
+  "text": "A route at a path P is read from an object with a method that is one of the texts GET, POST, PUT, PATCH, DELETE and ANY, a path that is text that starts with \"/\", a line that is a whole number from 1, a body that is a list of texts, a query that is a list of texts, and reaches that is a list, each item read as a function reached at P, \".reaches[\", its position and \"]\"; they are read in that order, and the first that is wrong fails the route: P and \" must be an object\" when it is not an object, P and \".method must be GET, POST, PUT, PATCH, DELETE or ANY\", P and \".path must be text that starts with /\", P and \".line must be a whole number from 1\", P and \".body must be a list of texts\", P and \".query must be a list of texts\", P and \".reaches must be a list\", or the first function's error",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoutes",
+    "rule": "read-route"
+  }
+}

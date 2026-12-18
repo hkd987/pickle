@@ -5,16 +5,18 @@ import { checkCommand } from './logic/check-command.ts';
 import { buildCommand } from './logic/build-command.ts';
 import { schemaCommand } from './logic/schema-command.ts';
 import { reverseCommand } from './logic/reverse-command.ts';
+import { routesCommand } from './logic/routes-command.ts';
 
 /** A call of the command line: the command and its options. */
 export type CommandCall =
   | { readonly command: 'check'; readonly dir: string }
   | { readonly command: 'build'; readonly release: boolean; readonly dir: string }
   | { readonly command: 'schema'; readonly dir: string }
-  | { readonly command: 'reverse'; readonly dir: string };
+  | { readonly command: 'reverse'; readonly dir: string }
+  | { readonly command: 'routes'; readonly dir: string; readonly from: string };
 
 /** The ports the commands' workflows take, which the code that runs the command line binds. */
-export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'shell' | 'code' | 'tests' | 'library' | 'hash' | 'cache' | 'model' | 'reporter' | 'database'>;
+export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'shell' | 'code' | 'tests' | 'library' | 'hash' | 'cache' | 'model' | 'reporter' | 'database' | 'codebase'>;
 
 /** The ports bound for a call, or why they could not be. */
 export type CommandBinding =
@@ -37,11 +39,12 @@ export const commandUsage = [
   'pickle: feature files and a shape file in, a verified app out.',
   '',
   'Usage:',
-  '  pickle check [--dir <folder>]               Find every problem in the project, without building or asking a model',
-  '  pickle build [--release] [--dir <folder>]   Build and verify the project; --release asks no model',
-  '  pickle schema [--dir <folder>]              Read the schema of the database PICKLE_DATABASE_URL names into the project\'s schema.lock.json',
-  '  pickle reverse [--dir <folder>]             Draft the project\'s shape file from its schema.lock.json, without a database or a model',
-  '  pickle help                                 Show this help',
+  '  pickle check [--dir <folder>]                    Find every problem in the project, without building or asking a model',
+  '  pickle build [--release] [--dir <folder>]        Build and verify the project; --release asks no model',
+  '  pickle schema [--dir <folder>]                   Read the schema of the database PICKLE_DATABASE_URL names into the project\'s schema.lock.json',
+  '  pickle reverse [--dir <folder>]                  Draft the project\'s shape file from its schema.lock.json, without a database or a model',
+  '  pickle routes [--dir <folder>] [--from <file>]   Read the routes a TypeScript file declares into the project\'s routes.lock.json, and compare them with its shape',
+  '  pickle help                                      Show this help',
   '',
   'A dev build asks the model for what is not in .pickle/cache; a release build asks no model.',
   'Environment: PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none (dev builds; default claude-cli).',
@@ -97,6 +100,14 @@ const commands: readonly CommandEntry[] = [
       { name: 'dir', flag: '--dir', value: 'folder' },
     ],
     call: (values) => ({ command: 'reverse', dir: values.text('dir') }),
+  },
+  {
+    name: 'routes',
+    options: [
+      { name: 'dir', flag: '--dir', value: 'folder' },
+      { name: 'from', flag: '--from', value: 'file' },
+    ],
+    call: (values) => ({ command: 'routes', dir: values.text('dir'), from: values.text('from') }),
   },
 ];
 
@@ -173,5 +184,7 @@ function runCall(call: CommandCall, ports: CommandPorts): Promise<number> {
       return schemaCommand(ports, call.dir);
     case 'reverse':
       return reverseCommand(ports, call.dir);
+    case 'routes':
+      return routesCommand(ports, call.dir, call.from);
   }
 }

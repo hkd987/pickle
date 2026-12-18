@@ -1,0 +1,11 @@
+{
+  "key": "9c8ff936f4b611c1935052a8c5a891186668f800cd3d4a9cc3018025ebf81e76",
+  "restated": "For any call to route line, the rule's scenarios must pass.",
+  "rule": "route-line",
+  "text": "The line of a route is its method, a space, its path, \" (line \", its line and \")\", then, when its body has fields, \", body: \" and its fields separated by a comma and a space, then, when its query has fields, \", query: \" and its fields separated by a comma and a space",
+  "tree": {
+    "assumes": [],
+    "operation": "routeLine",
+    "rule": "route-line"
+  }
+}

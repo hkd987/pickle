@@ -45,7 +45,11 @@ To start from a service you already run ([ADR 0014](docs/adr/0014-brownfield-fro
 `PICKLE_DATABASE_URL` names into the project's `schema.lock.json`. Then `pickle reverse --dir <project>`
 drafts a shape file from it, with no database and no model: an entity that adopts each table, with
 its links, money and states, and a list of what it could not keep. A service built from the draft
-reads and writes the same rows as the old one.
+reads and writes the same rows as the old one. `pickle routes --dir <project> --from <file>` reads
+the routes a TypeScript file declares (Express, Hono, Fastify, or the routes object of `Bun.serve`)
+from its syntax tree, running nothing in it, into `routes.lock.json`, with the body and query
+fields each handler reads and the functions it calls. It lists each one beside the route the shape
+gives it, or says the shape has none: those are the operations left to write.
 
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:
