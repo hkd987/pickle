@@ -285,3 +285,30 @@ differential test is the proof that the path works.
   mutants of the old service each fail it: a blank email taken, every email stored as null, an
   email trimmed, a left-out email stored empty, a null email refused, and the email left out of
   what is read back. value-bounds is the one difference left.
+
+### Closing a gap in the draft: what the database fills in
+
+- `pickle schema` keeps the constant a column's default fills in, as `initial`: a number, a text,
+  true or false, read from how Postgres writes it (`0`, `'-5'::integer`, `'out'::text`). A
+  function, a sequence, an expression or a generated column is not a constant, and a number
+  JavaScript cannot hold exactly is left out. The Postgres adapter reads it; the snapshot reader,
+  built by pickle, checks it.
+- `pickle reverse` drafts a column that may hold null as a field that may (`email?: text`). A
+  link or a machine field never holds null, so such a column is still left out as
+  `reverse-null`, now with that reason. A constant the database fills in becomes the field's
+  default under `fields` when pickle could give it as one (`Tool.deposit: {default: 0}`), and a
+  machine's first state when it is one of its states. Booleans are still left out: pickle's store
+  keeps a bool in a whole-number column, so a bool field could not adopt a boolean column. A first
+  draft of this change drafted them anyway; reading the store's adoption check caught it before
+  the change landed.
+- The dev builds took 18 model calls ($1.35) and one gate round each. They wrote `readSnapshot`,
+  `draftTable`, `draftShape`, `draftText` and the `reverse` command again. Before the build, a
+  reference written apart from the spec agreed with all 70 expected values in the changed
+  scenarios, and nine of eleven mutants of it were caught; the other two behave as the reference
+  does on every input. After it, the new modules agreed with the reference on 20,000 random
+  snapshots (5,091 drafts with a default, 6,657 with a field that may hold null), agreed with the
+  old ones on every snapshot with no such column, and every draft was a shape file pickle reads
+  with no problem from this change.
+- The lending draft now has `email?: text` and the two defaults, so the person added less by
+  hand. `brownfield.test.ts` checks the snapshot's constants, the exact draft, and, beside the old
+  service, that each reads the email the other wrote and a tool made with no deposit holds 0.

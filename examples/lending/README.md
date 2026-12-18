@@ -16,9 +16,11 @@ bun run pickle routes --dir examples/lending --from examples/legacy-lending/src/
 
 - `schema.lock.json` is the old service's tables, as `pickle schema` read them from Postgres.
 - `pickle reverse` drafted `shape.yaml` from it, with no model: three entities that adopt the
-  three tables, the links, money in cents, and the loan's states. It left out a member's email,
-  which may be null, and join time, which pickle has no type for; the database fills both in.
-  A person has since added the email back, as `email?: text`.
+  three tables, the links, money in cents, and the loan's states. A member's email is
+  `email?: text`: the `?` says it may hold null, as its column may, so a request may leave it out
+  or send null. The deposit and the late fee start at 0 when a request leaves them out, under
+  `fields`, because the database fills in 0. It left out join time, which pickle has no type for;
+  the database fills it in.
 - `routes.lock.json` is the old service's eight routes, read from its syntax tree, each with the
   fields its handler reads and the functions it calls. Seven were routes the draft already has.
   The eighth, `POST /loans/:id/return`, had none.
@@ -27,7 +29,8 @@ Then a person added what only the code knows, reading the functions each route r
 - `out -> returned` is the loan's one move, and `allow` closes `Loan.status`, so only giving a
   loan back moves it.
 - `allow` closes `Loan.lateFee` too. A lend cannot name a late fee, a loan starts with none, and
-  only giving it back works one out, as in the old service.
+  only giving it back works one out, as in the old service. A closed field takes no default, so
+  the drafted one went.
 - `giveBack` is the old return, and `features/returning.feature` holds its rules: no late fee
   when a tool comes back in time, 50 cents for each day past the loan's days, and a loan cannot
   be given back twice. `return` is a word pickle keeps for itself, so the operation has a new
@@ -35,11 +38,8 @@ Then a person added what only the code knows, reading the functions each route r
 - `limits` holds the lend's two checks: a tool is out on one loan at a time, and a member has at
   most three tools out. Every write that could break one checks it in its transaction, as the
   old service's row locks do.
-- `email?: text` is a member's email: the `?` says it may hold null, so a request may leave it out
-  or send null, and the column may hold null, as the old one does.
 - `fields` holds what the old service checks when it makes a record: a name or an email must not
-  be blank, a tool's deposit is 0 when the request leaves it out and never below 0, and a loan is
-  for 1 to 28 days.
+  be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days.
 
 The build took one round and five model calls, with no repairs.
 

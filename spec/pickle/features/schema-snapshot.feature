@@ -5,7 +5,8 @@ Feature: A database's schema, kept in a snapshot
   JSON: an object whose tables are a list. Each table has a name, its columns in their order, the
   columns of its primary key, and its foreign keys. Each column has a name, its type as the
   database names it, whether it may hold null, whether the database fills it in when an insert
-  leaves it out, and, when a check or an enum lists them, the only values it may hold. Each foreign
+  leaves it out, the value it fills in when that is a constant number, text, true or false, and,
+  when a check or an enum lists them, the only values it may hold. Each foreign
   key has its columns, and the table and the columns they refer to. A snapshot is read from that
   JSON both when it is pulled and whenever it is read back, since a person may change the file.
 
@@ -53,7 +54,7 @@ Feature: A database's schema, kept in a snapshot
         | {"name": "tools", "columns": [], "key": [], "links": [{"columns": ["a"], "table": "t", "references": ["id"]}, {}]} | {"ok": false, "error": "tables[0].links[1].columns must be a list of texts"} |
 
   @id:snapshot-column
-  Rule: A column at a path P is read from an object with a name that is text, a type that is text, nullable that is true or false, defaulted that is true or false, and values that is left out, null, or a list of texts, in that order; the column has values only when values is a list, with its texts in their order; the first that is wrong fails the column: P and " must be an object", P and ".name must be text", P and ".type must be text", P and ".nullable must be true or false", P and ".defaulted must be true or false", or P and ".values must be a list of texts"
+  Rule: A column at a path P is read from an object with a name that is text, a type that is text, nullable that is true or false, defaulted that is true or false, initial that is left out, null, a number, a text, true or false, and values that is left out, null, or a list of texts, in that order; the column has initial only when initial is a number, a text, true or false, holding it as it is, and values only when values is a list, with its texts in their order; the first that is wrong fails the column: P and " must be an object", P and ".name must be text", P and ".type must be text", P and ".nullable must be true or false", P and ".defaulted must be true or false", P and ".initial must be a number, a text, true or false", or P and ".values must be a list of texts"
 
     Scenario Outline: reading a column
       When a snapshot is read from {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, <column>], "key": ["id"], "links": []}]}
@@ -65,11 +66,21 @@ Feature: A database's schema, kept in a snapshot
         | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]}], "key": ["id"], "links": []}]}} |
         | {"name": "mood", "type": "mood", "nullable": false, "defaulted": false, "values": []} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "mood", "type": "mood", "nullable": false, "defaulted": false, "values": []}], "key": ["id"], "links": []}]}} |
         | {"name": "days", "type": "integer", "nullable": false, "defaulted": false, "values": null} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "days", "type": "integer", "nullable": false, "defaulted": false}], "key": ["id"], "links": []}]}} |
+        | {"name": "deposit_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": 0} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "deposit_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": 0}], "key": ["id"], "links": []}]}} |
+        | {"name": "fee", "type": "integer", "nullable": true, "defaulted": true, "initial": -5} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "fee", "type": "integer", "nullable": true, "defaulted": true, "initial": -5}], "key": ["id"], "links": []}]}} |
+        | {"name": "rate", "type": "numeric", "nullable": false, "defaulted": true, "initial": 1.5} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "rate", "type": "numeric", "nullable": false, "defaulted": true, "initial": 1.5}], "key": ["id"], "links": []}]}} |
+        | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "initial": "out", "values": ["out", "returned"]} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "status", "type": "text", "nullable": false, "defaulted": true, "initial": "out", "values": ["out", "returned"]}], "key": ["id"], "links": []}]}} |
+        | {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": ""} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": ""}], "key": ["id"], "links": []}]}} |
+        | {"name": "paid", "type": "boolean", "nullable": false, "defaulted": true, "initial": false} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "paid", "type": "boolean", "nullable": false, "defaulted": true, "initial": false}], "key": ["id"], "links": []}]}} |
+        | {"name": "joined_at", "type": "timestamp with time zone", "nullable": false, "defaulted": true, "initial": null} | {"ok": true, "value": {"tables": [{"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "joined_at", "type": "timestamp with time zone", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]}} |
         | ["days"] | {"ok": false, "error": "tables[0].columns[1] must be an object"} |
         | {"type": "integer", "nullable": false, "defaulted": false} | {"ok": false, "error": "tables[0].columns[1].name must be text"} |
         | {"name": "days", "nullable": false, "defaulted": false} | {"ok": false, "error": "tables[0].columns[1].type must be text"} |
         | {"name": "days", "type": "integer", "nullable": "no", "defaulted": false} | {"ok": false, "error": "tables[0].columns[1].nullable must be true or false"} |
         | {"name": "days", "type": "integer", "nullable": false} | {"ok": false, "error": "tables[0].columns[1].defaulted must be true or false"} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": [0]} | {"ok": false, "error": "tables[0].columns[1].initial must be a number, a text, true or false"} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": {"value": 0}} | {"ok": false, "error": "tables[0].columns[1].initial must be a number, a text, true or false"} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": [], "values": "out"} | {"ok": false, "error": "tables[0].columns[1].initial must be a number, a text, true or false"} |
         | {"name": "days", "type": "integer", "nullable": false, "defaulted": false, "values": "out"} | {"ok": false, "error": "tables[0].columns[1].values must be a list of texts"} |
         | {"name": "days", "type": "integer", "nullable": false, "defaulted": false, "values": [1, 2]} | {"ok": false, "error": "tables[0].columns[1].values must be a list of texts"} |
 

@@ -1920,13 +1920,15 @@ types:
     key: text[]
     links: SnapshotLink[]
   # A column: its name, its type as the database names it, whether it may hold null, whether the
-  # database fills it in when an insert leaves it out, and the only values it may hold, when a
-  # check or an enum lists them.
+  # database fills it in when an insert leaves it out, initial, the value it fills in when that is
+  # a constant number, text, true or false (left out otherwise), and the only values it may hold,
+  # when a check or an enum lists them.
   SnapshotColumn:
     name: text
     type: text
     nullable: bool
     defaulted: bool
+    initial?: json
     values?: text[]
   # A foreign key: its columns, and the table and columns they refer to, in the same order.
   SnapshotLink:
@@ -1945,10 +1947,15 @@ types:
     table: text
     fields: DraftField[]
   # A field of a draft: its name, its type as the shape file writes it, and the column that holds it.
+  # optional is true when the field may hold null, and left out otherwise; start is what a new
+  # record holds when it is not given the field, left out when the database fills in no constant
+  # pickle can give as its default.
   DraftField:
     name: text
     type: text
     column: text
+    optional?: bool
+    start?: json
   # A machine of a draft: its name and its states, with no transitions.
   DraftMachine:
     name: text

@@ -13,6 +13,7 @@ interface ColumnRow {
   readonly type: string;
   readonly nullable: boolean;
   readonly defaulted: boolean;
+  readonly default_expression: string | null;
   readonly enum_labels: readonly string[] | null;
 }
 
@@ -43,8 +44,10 @@ const names = (keys: string, rel: string): string =>
 const COLUMNS = `
   SELECT c.relname::text AS table_name, a.attname::text AS name, format_type(a.atttypid, a.atttypmod) AS type,
     NOT a.attnotnull AS nullable, (a.atthasdef OR a.attidentity <> '' OR a.attgenerated <> '') AS defaulted,
+    CASE WHEN a.attgenerated = '' THEN pg_get_expr(d.adbin, d.adrelid) END AS default_expression,
     CASE WHEN t.typtype = 'e' THEN ARRAY(SELECT e.enumlabel::text FROM pg_enum e WHERE e.enumtypid = t.oid ORDER BY e.enumsortorder) END AS enum_labels
   FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_type t ON t.oid = a.atttypid
+    LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
   WHERE ${IN_SCHEMA} AND a.attnum > 0 AND NOT a.attisdropped
   ORDER BY c.relname, a.attnum`;
 
@@ -83,10 +86,51 @@ export function checkedValues(definition: string, column: string): readonly stri
   return [...(match[2] ?? '').matchAll(new RegExp(LITERAL, 'gu'))].map((literal) => (literal[1] ?? '').replaceAll("''", "'"));
 }
 
+const NUMBER = /^-?\d+(?:\.\d+)?$/u;
+/** A quoted literal and the type it is cast to, as Postgres writes a default such as 'out'::text or '-5'::integer. */
+const CAST = /^'((?:[^']|'')*)'::([\w ."]+)$/su;
+const NUMBER_TYPES = new Set(['smallint', 'integer', 'bigint', 'numeric', 'real', 'double precision']);
+const TEXT_TYPES = new Set(['text', 'character varying', 'character', 'bpchar']);
+
+/** A number Postgres wrote, when JavaScript holds it exactly enough: a whole number up to 2^53, or a decimal below it. */
+function number(text: string): number | undefined {
+  const value = Number(text);
+  return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : undefined;
+}
+
+/**
+ * The value the database fills in for a column whose default is this expression, when it is a
+ * constant: a number, a text, true or false. A function such as now(), a sequence, an expression,
+ * and a generated column's formula are not constants. `enumType` is the column's type when it is
+ * an enum, whose labels are written as a literal cast to it.
+ */
+export function constantDefault(expression: string | null, enumType: string | undefined): Json | undefined {
+  if (expression === null) {
+    return undefined;
+  }
+  if (expression === 'true' || expression === 'false') {
+    return expression === 'true';
+  }
+  if (NUMBER.test(expression)) {
+    return number(expression);
+  }
+  const cast = CAST.exec(expression);
+  if (cast === null) {
+    return undefined;
+  }
+  const literal = (cast[1] ?? '').replaceAll("''", "'");
+  const type = cast[2] ?? '';
+  if (NUMBER_TYPES.has(type)) {
+    return NUMBER.test(literal) ? number(literal) : undefined;
+  }
+  return TEXT_TYPES.has(type) || type === enumType ? literal : undefined;
+}
+
 /**
  * Reads the schema of the Postgres database a URL names: the tables of its current schema, in order
- * of their names, each with its columns in their order, its primary key, its foreign keys, and the
- * values a one-column check or an enum lists. It only reads the catalog.
+ * of their names, each with its columns in their order, its primary key, its foreign keys, the
+ * constant each column's default fills in, and the values a one-column check or an enum lists. It
+ * only reads the catalog.
  */
 export function postgresSchema(url: string): DatabaseSchema {
   return {
@@ -107,11 +151,13 @@ export function postgresSchema(url: string): DatabaseSchema {
                 const listed =
                   column.enum_labels ??
                   checks.filter((check) => check.table_name === table).reduce<readonly string[] | undefined>((found, check) => found ?? checkedValues(check.definition, column.name), undefined);
+                const initial = constantDefault(column.default_expression, column.enum_labels === null ? undefined : column.type);
                 return {
                   name: column.name,
                   type: column.type,
                   nullable: column.nullable,
                   defaulted: column.defaulted,
+                  ...(initial === undefined ? {} : { initial }),
                   ...(listed === undefined ? {} : { values: [...listed] }),
                 };
               }),

@@ -1,7 +1,7 @@
 {
   "basis": "75a1074912d4f5ca8dd0f02d7f314303e8466f8af83d72b53d2518be48c67a2b",
   "body": "const answer = await ports.database.schema();\nif (!answer.ok) {\n  await ports.shell.write(\"pickle: cannot read the database's schema: \" + answer.error + '\\n');\n  return 1;\n}\nconst snapshot = readSnapshot(answer.value);\nif (!snapshot.ok) {\n  await ports.shell.write(\"pickle: the database's schema is not one pickle can read: \" + snapshot.error + '\\n');\n  return 1;\n}\nconst base = await ports.shell.absolute(dir === '' ? '.' : dir);\nconst file = joinPath([base, 'schema.lock.json']);\nawait ports.fs.writeText(file, prettyJson(answer.value));\nconst count = snapshot.value.tables.length;\nawait ports.shell.write('wrote ' + file + ': ' + String(count) + (count === 1 ? ' table' : ' tables') + '\\n');\nreturn 0;",
-  "key": "e6904bc0b19cb2a508597c44468afcd18d4812eda0a343d55d242ccd7fdb086b",
+  "key": "1b6346bb9edaae39bc9ffa9638536af362909a02925b8b6dae044768bde3f6e9",
   "operation": "schemaCommand",
   "rules": [
     "schema-command"

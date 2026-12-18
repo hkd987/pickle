@@ -28,6 +28,7 @@
         },
         {
           "defaulted": true,
+          "initial": "out",
           "name": "status",
           "nullable": false,
           "type": "text",
@@ -38,6 +39,7 @@
         },
         {
           "defaulted": true,
+          "initial": 0,
           "name": "late_fee_cents",
           "nullable": false,
           "type": "bigint"
@@ -117,6 +119,7 @@
         },
         {
           "defaulted": true,
+          "initial": 0,
           "name": "deposit_cents",
           "nullable": false,
           "type": "bigint"

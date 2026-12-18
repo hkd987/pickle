@@ -1,5 +1,5 @@
 {
-  "key": "2ef267afe4d9b9aee9bd55511e2dbae49b76ad49206d8277e95346dd60038b9e",
+  "key": "f9d5f0482f6473a46accf9dc6dc1cdb0ae8ffd0912a74c682b5656da6b8e1ec4",
   "restated": "For any call to draft shape, the rule's scenarios must pass.",
   "rule": "draft-shape",
   "text": "A draft's entities are its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields the draft of that table gives, made with its entity name and every kept table with its entity name, in order; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems the draft of the table gives",

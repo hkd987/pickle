@@ -54,8 +54,8 @@ describe('pickle schema', () => {
             { defaulted: false, name: 'member_id', nullable: false, type: 'bigint' },
             { defaulted: false, name: 'tool_id', nullable: false, type: 'bigint' },
             { defaulted: false, name: 'days', nullable: false, type: 'integer' },
-            { defaulted: true, name: 'status', nullable: false, type: 'text', values: ['out', 'returned'] },
-            { defaulted: true, name: 'late_fee_cents', nullable: false, type: 'bigint' },
+            { defaulted: true, initial: 'out', name: 'status', nullable: false, type: 'text', values: ['out', 'returned'] },
+            { defaulted: true, initial: 0, name: 'late_fee_cents', nullable: false, type: 'bigint' },
           ],
           key: ['id'],
           links: [
@@ -76,7 +76,7 @@ describe('pickle schema', () => {
           name: 'members',
         },
         {
-          columns: [id, { defaulted: false, name: 'name', nullable: false, type: 'text' }, { defaulted: true, name: 'deposit_cents', nullable: false, type: 'bigint' }],
+          columns: [id, { defaulted: false, name: 'name', nullable: false, type: 'text' }, { defaulted: true, initial: 0, name: 'deposit_cents', nullable: false, type: 'bigint' }],
           key: ['id'],
           links: [],
           name: 'tools',
@@ -111,6 +111,7 @@ entities:
     lateFee: money
   Member:
     name: text
+    email?: text
   Tool:
     name: text
     deposit: money
@@ -133,6 +134,10 @@ tables:
     table: tools
     columns:
       deposit: deposit_cents
+
+fields:
+  Loan.lateFee: {default: 0}
+  Tool.deposit: {default: 0}
 `;
 
 describe('pickle reverse', () => {
@@ -142,7 +147,6 @@ describe('pickle reverse', () => {
     expect(run).toEqual({
       code: 0,
       out: [
-        'warning: The column "members.email" is left out: it may hold null, and a pickle field never does. The database fills it in for new records.',
         'warning: The column "members.joined_at" is left out: pickle has no field for its type, "timestamp with time zone". The database fills it in for new records.',
         `wrote ${shape}: 3 entities, 1 machine`,
         '',
@@ -226,12 +230,20 @@ describe('a service built from the draft, beside the old one', () => {
       };
       const ada = body(await callNew('POST', '/members', { name: 'Ada' }), 201) as { id: number };
       expect(body(await callOld('GET', `/members/${ada.id}`), 200)).toEqual({ id: ada.id, name: 'Ada', email: null });
+      // A column that may hold null is a field that may: each service reads the email the other wrote.
+      const bo = body(await callOld('POST', '/members', { name: 'Bo', email: 'bo@example.com' }), 201) as { id: number };
+      expect(body(await callNew('GET', `/members/${bo.id}`), 200)).toEqual({ id: bo.id, name: 'Bo', email: 'bo@example.com' });
+      const cy = body(await callNew('POST', '/members', { name: 'Cy', email: 'cy@example.com' }), 201) as { id: number };
+      expect(body(await callOld('GET', `/members/${cy.id}`), 200)).toEqual({ id: cy.id, name: 'Cy', email: 'cy@example.com' });
       const drill = body(await callOld('POST', '/tools', { name: 'drill', deposit_cents: 500 }), 201) as { id: number };
       expect(body(await callNew('GET', `/tools/${drill.id}`), 200)).toEqual({ id: drill.id, name: 'drill', deposit: 500 });
       const lent = body(await callOld('POST', '/loans', { member_id: ada.id, tool_id: drill.id, days: 7 }), 201) as { id: number };
       expect(body(await callNew('GET', `/loans/${lent.id}`), 200)).toEqual({ id: lent.id, member: ada.id, tool: drill.id, days: 7, status: 'out', lateFee: 0 });
       const saw = body(await callNew('POST', '/tools', { name: 'saw', deposit: 250 }), 201) as { id: number };
-      const second = body(await callNew('POST', '/loans', { member: ada.id, tool: saw.id, days: 3, lateFee: 0 }), 201) as { id: number };
+      // The database's constant defaults are the draft's: a tool given no deposit holds 0 cents.
+      const tape = body(await callNew('POST', '/tools', { name: 'tape' }), 201) as { id: number };
+      expect(body(await callOld('GET', `/tools/${tape.id}`), 200)).toEqual({ id: tape.id, name: 'tape', deposit_cents: 0 });
+      const second = body(await callNew('POST', '/loans', { member: ada.id, tool: saw.id, days: 3 }), 201) as { id: number };
       expect(body(await callOld('GET', `/loans?member_id=${ada.id}`), 200)).toEqual([
         { id: lent.id, member_id: ada.id, tool_id: drill.id, days: 7, status: 'out', late_fee_cents: 0 },
         { id: second.id, member_id: ada.id, tool_id: saw.id, days: 3, status: 'out', late_fee_cents: 0 },

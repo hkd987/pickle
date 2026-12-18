@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import { join } from 'node:path';
-import { checkedValues, postgresSchema } from '../src/database.ts';
+import { checkedValues, constantDefault, postgresSchema } from '../src/database.ts';
 
 const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
 const database = `schema_reader_${process.pid}`;
@@ -21,12 +21,15 @@ beforeAll(async () => {
   url = parsed.toString();
   const db = new SQL({ url, max: 1 });
   // The lending service's own tables, and what it does not have: an enum, a varchar check, a key
-  // of two columns with a foreign key to it, an identity column and a check that lists nothing.
+  // of two columns with a foreign key to it, an identity column, a check that lists nothing, and a
+  // default of each kind: constants and what is not a constant.
   await db.unsafe(await Bun.file(join(import.meta.dir, '..', '..', '..', 'examples', 'legacy-lending', 'schema.sql')).text());
   await db.unsafe(`
     CREATE TYPE mood AS ENUM ('calm', 'busy', 'it''s late');
     CREATE TABLE shelves (aisle INTEGER NOT NULL, slot INTEGER NOT NULL, label VARCHAR(40) NOT NULL CHECK (label IN ('top', 'bottom')), PRIMARY KEY (aisle, slot));
-    CREATE TABLE bins (id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, aisle INTEGER NOT NULL, slot INTEGER NOT NULL, mood mood, size INTEGER CHECK (size BETWEEN 1 AND 9), FOREIGN KEY (aisle, slot) REFERENCES shelves (aisle, slot));
+    CREATE TABLE bins (id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, aisle INTEGER NOT NULL, slot INTEGER NOT NULL, mood mood DEFAULT 'it''s late', size INTEGER DEFAULT 5 CHECK (size BETWEEN 1 AND 9),
+      fragile BOOLEAN NOT NULL DEFAULT false, note VARCHAR(20) DEFAULT 'it''s', weight NUMERIC(6,2) DEFAULT -0.5, added TIMESTAMPTZ DEFAULT now(), big BIGINT DEFAULT 99999999999999999,
+      total INTEGER GENERATED ALWAYS AS (aisle + slot) STORED, FOREIGN KEY (aisle, slot) REFERENCES shelves (aisle, slot));
     CREATE VIEW open_loans AS SELECT * FROM loans WHERE status = 'out';
   `);
   await db.close();
@@ -51,8 +54,14 @@ describe('postgresSchema', () => {
               { name: 'id', type: 'integer', nullable: false, defaulted: true },
               { name: 'aisle', type: 'integer', nullable: false, defaulted: false },
               { name: 'slot', type: 'integer', nullable: false, defaulted: false },
-              { name: 'mood', type: 'mood', nullable: true, defaulted: false, values: ['calm', 'busy', "it's late"] },
-              { name: 'size', type: 'integer', nullable: true, defaulted: false },
+              { name: 'mood', type: 'mood', nullable: true, defaulted: true, initial: "it's late", values: ['calm', 'busy', "it's late"] },
+              { name: 'size', type: 'integer', nullable: true, defaulted: true, initial: 5 },
+              { name: 'fragile', type: 'boolean', nullable: false, defaulted: true, initial: false },
+              { name: 'note', type: 'character varying(20)', nullable: true, defaulted: true, initial: "it's" },
+              { name: 'weight', type: 'numeric(6,2)', nullable: true, defaulted: true, initial: -0.5 },
+              { name: 'added', type: 'timestamp with time zone', nullable: true, defaulted: true },
+              { name: 'big', type: 'bigint', nullable: true, defaulted: true },
+              { name: 'total', type: 'integer', nullable: true, defaulted: true },
             ],
             key: ['id'],
             links: [{ columns: ['aisle', 'slot'], table: 'shelves', references: ['aisle', 'slot'] }],
@@ -64,8 +73,8 @@ describe('postgresSchema', () => {
               { name: 'member_id', type: 'bigint', nullable: false, defaulted: false },
               { name: 'tool_id', type: 'bigint', nullable: false, defaulted: false },
               { name: 'days', type: 'integer', nullable: false, defaulted: false },
-              { name: 'status', type: 'text', nullable: false, defaulted: true, values: ['out', 'returned'] },
-              { name: 'late_fee_cents', type: 'bigint', nullable: false, defaulted: true },
+              { name: 'status', type: 'text', nullable: false, defaulted: true, initial: 'out', values: ['out', 'returned'] },
+              { name: 'late_fee_cents', type: 'bigint', nullable: false, defaulted: true, initial: 0 },
             ],
             key: ['id'],
             links: [
@@ -99,7 +108,7 @@ describe('postgresSchema', () => {
             columns: [
               { name: 'id', type: 'bigint', nullable: false, defaulted: true },
               { name: 'name', type: 'text', nullable: false, defaulted: false },
-              { name: 'deposit_cents', type: 'bigint', nullable: false, defaulted: true },
+              { name: 'deposit_cents', type: 'bigint', nullable: false, defaulted: true, initial: 0 },
             ],
             key: ['id'],
             links: [],
@@ -129,5 +138,39 @@ describe('checkedValues', () => {
     expect(checkedValues("CHECK ((status = 'out'::text))", 'status')).toBeUndefined();
     expect(checkedValues("CHECK ((status = ANY (ARRAY['out'::text, 'returned'::text])))", 'kind')).toBeUndefined();
     expect(checkedValues("CHECK (((status = ANY (ARRAY['out'::text])) OR (days > 3)))", 'status')).toBeUndefined();
+  });
+});
+
+describe('constantDefault', () => {
+  test('keeps a constant number, text, true or false, as Postgres writes it', () => {
+    expect(constantDefault('0', undefined)).toBe(0);
+    expect(constantDefault('7', undefined)).toBe(7);
+    expect(constantDefault("'-5'::integer", undefined)).toBe(-5);
+    expect(constantDefault("'-0.5'::numeric", undefined)).toBe(-0.5);
+    expect(constantDefault('1.5', undefined)).toBe(1.5);
+    expect(constantDefault("'out'::text", undefined)).toBe('out');
+    expect(constantDefault("'it''s'::character varying", undefined)).toBe("it's");
+    expect(constantDefault("'abc'::bpchar", undefined)).toBe('abc');
+    expect(constantDefault("''::text", undefined)).toBe('');
+    expect(constantDefault("'a\nb'::text", undefined)).toBe('a\nb');
+    expect(constantDefault("'5'::text", undefined)).toBe('5');
+    expect(constantDefault('true', undefined)).toBe(true);
+    expect(constantDefault('false', undefined)).toBe(false);
+    expect(constantDefault("'calm'::mood", 'mood')).toBe('calm');
+    expect(constantDefault(`'calm'::"Mood"`, '"Mood"')).toBe('calm');
+  });
+
+  test('keeps nothing that is not a constant, or that JavaScript cannot hold', () => {
+    expect(constantDefault(null, undefined)).toBeUndefined();
+    expect(constantDefault('now()', undefined)).toBeUndefined();
+    expect(constantDefault("nextval('d_id_seq'::regclass)", undefined)).toBeUndefined();
+    expect(constantDefault('(2 + 3)', undefined)).toBeUndefined();
+    expect(constantDefault("('x'::text || 'y'::text)", undefined)).toBeUndefined();
+    expect(constantDefault("'99999999999999999'::bigint", undefined)).toBeUndefined();
+    expect(constantDefault('99999999999999999', undefined)).toBeUndefined();
+    expect(constantDefault("'calm'::mood", undefined)).toBeUndefined();
+    expect(constantDefault("'x'::integer", undefined)).toBeUndefined();
+    expect(constantDefault("'2026-01-01'::date", undefined)).toBeUndefined();
+    expect(constantDefault('NULL::text', undefined)).toBeUndefined();
   });
 });

@@ -141,11 +141,13 @@ bun run pickle routes --dir <project> --from <the file that declares the routes>
 
 `pickle schema` writes `schema.lock.json`: commit it. `pickle reverse` writes a draft
 `shape.yaml` from it, with no database and no model. Each table becomes an entity that adopts it,
-with its links, money (`*_cents` columns) and listed values as states. It prints a warning or an
-error for each table or column it left out. An error means the new service could not add a row,
-so `pickle reverse` exits with 1: give that column a default in the database, or keep that table
-out of the project. The draft never replaces a shape file that is already there; it is printed
-instead.
+with its links, money (`*_cents` columns) and listed values as states. A column that may hold null
+becomes a field that may (`email?: text`), and a constant the database fills in becomes the
+field's default under `fields` (`Tool.deposit: {default: 0}`), or a machine's first state. It
+prints a warning or an error for each table or column it left out. An error means the new
+service could not add a row, so `pickle reverse` exits with 1: give that column a default in the
+database, or keep that table out of the project. The draft never replaces a shape file that is
+already there; it is printed instead.
 
 Then read the draft as you would your own. Its machines have no transitions, every route needs a
 signed-in caller, and it has no operations: those are behaviour, and they go in feature files, as
