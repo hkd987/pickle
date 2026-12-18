@@ -1,0 +1,9 @@
+{
+  "basis": "878f1094a9ed6ee878a83b65c7e941211c2aa3525156740ffee438386e63dac3",
+  "body": "const changing = limitsChanging(entity, fields);\nif (changing.length === 0) {\n  return '';\n}\nconst prefix = '422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: ';\nconst parts: string[] = [];\nfor (const limit of changing) {\n  let target = '';\n  for (const field of entity.fields) {\n    if (field.name === limit.link) {\n      switch (field.type.kind) {\n        case 'scalar':\n          target = field.type.link === undefined ? '' : field.type.link;\n          break;\n        case 'machine':\n          target = '';\n          break;\n      }\n      break;\n    }\n  }\n  let text =\n    'at most ' + String(limit.atMost) + ' of the ' + entity.name +\n    ' records may name one ' + target + ' as their ' + limit.link;\n  if (limit.counting !== undefined) {\n    text += ' while their ' + limit.counting.field + ' is ' + limit.counting.states.join(' or ');\n  }\n  parts.push(text);\n}\nreturn prefix + parts.join(', and ');",
+  "key": "256fdbf510b560ea29d9ede8adf27667d142241fa0e378630777216a33fda65e",
+  "operation": "limitReply",
+  "rules": [
+    "limit-reply"
+  ]
+}

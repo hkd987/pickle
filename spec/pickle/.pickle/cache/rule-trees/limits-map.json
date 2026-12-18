@@ -1,0 +1,11 @@
+{
+  "key": "d9e521639f2ccb78f85f2780c0dda7c375410c6cb3611a3535ea308eb8b5fbc0",
+  "restated": "For any call to read limits, the rule's scenarios must pass.",
+  "rule": "limits-map",
+  "text": "limits maps names to limits, and limits left out or null limits nothing; limits that is not a mapping is a bad-limits problem with the message '\"limits\" must map links to the most records that may name one record, such as Loan.member: {atMost: 3}.', and limits nothing; a name is an entity's name, a dot, and the name of one of that entity's fields whose type links to an entity, which is the link it limits; any other name is an unknown-limit problem with the message '\"limits\" names \"', the name, '\", which is not a link such as Loan.member.', and limits nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readLimits",
+    "rule": "limits-map"
+  }
+}

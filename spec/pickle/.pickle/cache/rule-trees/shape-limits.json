@@ -1,0 +1,11 @@
+{
+  "key": "e6d2205c8f6d02ee91b5c17bf36c4ed0b6e2d3c8f525633476e35b4698788b7d",
+  "restated": "For any call to read limits, the rule's scenarios must pass.",
+  "rule": "shape-limits",
+  "text": "The shape file's limits is read, as null when left out, with the entities as reading tables gives them back, its machines, the operations as reading roles gives them back, and its jobs; in the shape, the entities are those reading limits gives back",
+  "tree": {
+    "assumes": [],
+    "operation": "readLimits",
+    "rule": "shape-limits"
+  }
+}

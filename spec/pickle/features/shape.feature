@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, roles, allow, tables, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, roles, allow, tables, limits, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -253,8 +253,42 @@ Feature: The shape file
         | {"entities": {"Todo": {"title": "text"}}, "roles": ["Lead"], "tables": {"Todo": {"table": "todos"}, "Gone": {"table": "gone"}}} | [{"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}, {"severity": "error", "code": "unknown-tables", "message": "\"tables\" names \"Gone\", which is not an entity."}] |
         | {"entities": {"Todo": {"title": "text"}}, "tables": "todos"} | [{"severity": "error", "code": "bad-tables", "message": "\"tables\" must map entities to the tables they adopt, such as Member: {table: staff}."}] |
 
+  @id:shape-limits
+  Rule: The shape file's limits is read, as null when left out, with the entities as reading tables gives them back, its machines, the operations as reading roles gives them back, and its jobs; in the shape, the entities are those reading limits gives back
+
+    Scenario: reading a shape file with limits
+      When this shape file is read:
+        """
+        {"machines": {"LoanStatus": {"states": ["requested", "out", "returned"], "transitions": ["requested -> out", "out -> returned"]}}, "entities": {"Member": {"name": "text"}, "Loan": {"member": "Member", "status": "LoanStatus"}}, "tables": {"Member": {"table": "staff"}}, "limits": {"Loan.member": {"atMost": 3, "while": {"status": ["requested", "out"]}}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [{"name": "Member", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated", "adopts": {"table": "staff", "columns": []}}, {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "status", "type": {"kind": "machine", "machine": "LoanStatus"}}], "access": "authenticated", "limits": [{"link": "member", "atMost": 3, "counting": {"field": "status", "states": ["requested", "out"]}}]}], "machines": [{"name": "LoanStatus", "states": ["requested", "out", "returned"], "initial": "requested", "transitions": [{"from": "requested", "to": "out"}, {"from": "out", "to": "returned"}], "requires": []}], "operations": [], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario Outline: checking limits against the rest of the shape file
+      When this shape file is read:
+        """
+        <value>
+        """
+      Then no shape is declared
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"entities": {"Member": {"name": "text"}, "Note": {"author": "Member"}}, "owned": ["Note"], "limits": {"Note.author": {"atMost": 2}}} | [{"severity": "error", "code": "owned-limit", "message": "\"limits\" names Note.author, but Note is owned: each caller sees only their own records, so the service could not count the others."}] |
+        | {"machines": {"LoanStatus": {"states": ["out", "back"], "transitions": ["out -> back"]}}, "entities": {"Member": {"name": "text"}, "Loan": {"member": "Member", "status": "LoanStatus"}}, "operations": {"giveBack": {"on": "Loan", "changes": ["status"]}}, "jobs": {"giveBackAll": {"each": "Loan", "enters": {"status": "out"}, "run": "giveBack"}}, "roles": ["Lead"], "limits": {"Loan.member": {"atMost": 1, "while": {"status": ["back"]}}}} | [{"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}, {"severity": "error", "code": "limit-in-job", "message": "jobs.giveBackAll runs giveBack, which changes status, and limits.Loan.member counts records by their status; a job cannot check a limit yet."}] |
+        | {"entities": {"Todo": {"title": "text"}}, "limits": ["Todo"]} | [{"severity": "error", "code": "bad-limits", "message": "\"limits\" must map links to the most records that may name one record, such as Loan.member: {atMost: 3}."}] |
+
   @id:shape-read
-  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', and its tables'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
+  Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', its tables', and its limits'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them
 
     Scenario: reading a service's shape file
       When this shape file is read:

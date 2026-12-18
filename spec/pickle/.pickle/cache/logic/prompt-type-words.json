@@ -1,7 +1,7 @@
 {
   "basis": "d520ec222ef0eb2694c56469b955ae047f8463701fb44f808cf3f7e286ac8a59",
   "body": "const walk = (t: T.ValueType): string => {\n  switch (t.kind) {\n    case 'scalar':\n      return t.scalar;\n    case 'json':\n      return 'any JSON value';\n    case 'named':\n      return t.name;\n    case 'list':\n      return 'list of ' + walk(t.of);\n    case 'result':\n      return 'result<' + walk(t.value) + ', ' + walk(t.error) + '>';\n    case 'machine': {\n      const machineName = t.machine;\n      const found = shape.machines.find((m) => m.name === machineName);\n      const states = found === undefined ? [] : found.states;\n      return machineName + ': one of ' + states.map((s) => \"'\" + s + \"'\").join(' | ');\n    }\n  }\n};\nreturn walk(type);",
-  "key": "37e652ea99b7259e9376200700144e728ff8c8baaad9ad5357ad736f0ca5fbe4",
+  "key": "09c71992de73941620e0ab6c28ce742ce7a90ebaa35a61b8827067f4fd5eb268",
   "operation": "promptTypeWords",
   "rules": [
     "prompt-type-words"

@@ -1,7 +1,7 @@
 {
   "basis": "4f977ee2002df0a5522c13546f2efd7011adc8891a3a5f60b9336a85b93165d2",
   "body": "const preamble = [\n  'Every request and reply body is a JSON object. Money is always a whole number of cents: 10 dollars is 1000.',\n  'Every route needs a signed-in caller unless it is marked public.',\n  'Errors: 400 {\"error\": \"invalid-request\", \"problems\": [...]}, 401 {\"error\": \"unauthenticated\"}, 404 {\"error\": \"not-found\"},',\n  '409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"}, 422 {\"error\": \"precondition-failed\", \"unmet\": [...]}.',\n  'Record ids are positive whole numbers assigned by the service; read them from the reply that created the record.',\n];\nlet out = '# ' + name + ': public surface\\n\\n' + preamble.join('\\n') + '\\n\\n## Routes\\n\\n';\nconst routes = contractRoutes(shape);\nfor (const r of routes) {\n  let line = '- `' + r.method + ' ' + r.path + '`';\n  if (r.access === 'public') {\n    line += ' (public)';\n  }\n  line += ': ' + r.summary;\n  if (r.roles !== undefined && r.roles.length > 0) {\n    line += ' Roles: ' + r.roles.join(', ') + '; 403 {\"error\": \"forbidden\"} for a caller who holds none of them.';\n  }\n  if (r.method !== 'GET') {\n    const fields = r.body.map((f) => '\"' + f.name + '\": ' + f.type);\n    line += ' Body: {' + fields.join(', ') + '}.';\n  }\n  line += ' Reply: ' + r.reply + '.';\n  out += line + '\\n';\n}\nreturn out;",
-  "key": "f757a44eeffaf47b84e9653ccf0eb7d7cd43d4e4aea7745bba28dad97f5ae73f",
+  "key": "bef7b2f47075306a74e0a4ef54946843e358b3718188990e108d601948e81b40",
   "operation": "contractMarkdown",
   "rules": [
     "contract-words"

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { internalError, invalid, linkNotFound, matchPath, missingLink, notFound, preconditionFailed, refused, reply, toJson, transitionNotAllowed } from '../src/http.ts';
+import { type Limit, limitReached, reachedLimit } from '../src/limits.ts';
+import type { EntityStoreTx, Row } from '../src/ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 describe('links', () => {
@@ -42,6 +44,129 @@ describe('links', () => {
     const link = [{ field: 'note', entity: 'Note', table: 'note', id: note }];
     expect(await port.transaction({ kind: 'owner', subject: 'ada' }, (tx) => missingLink(tx, link))).toBeUndefined();
     expect(await port.transaction({ kind: 'owner', subject: 'bo' }, (tx) => missingLink(tx, link))).toEqual(linkNotFound('note', 'Note', note));
+  });
+});
+
+describe('limits', () => {
+  const open: Limit = { entity: 'Loan', table: 'loan', link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'status', states: ['requested', 'out'] } };
+  const perTool: Limit = { entity: 'Loan', table: 'loan', link: 'tool', linksTo: 'Tool', atMost: 1 };
+
+  async function loans(rows: readonly Row[]) {
+    const port = memoryStore();
+    await port.migrate([
+      {
+        name: 'loan',
+        columns: [
+          { name: 'member', kind: 'integer', initial: 0 },
+          { name: 'tool', kind: 'integer', initial: 0 },
+          { name: 'status', kind: 'text', initial: '' },
+        ],
+      },
+    ]);
+    for (const row of rows) {
+      await port.all.insert('loan', row);
+    }
+    return port;
+  }
+
+  /** A transaction that counts the rows each find gives back, to show a limit never reads more than it needs. */
+  function counted(tx: EntityStoreTx, seen: number[]): EntityStoreTx {
+    return {
+      insert: (table, values) => tx.insert(table, values),
+      get: (table, id) => tx.get(table, id),
+      list: (table, limit, after) => tx.list(table, limit, after),
+      update: (table, id, values) => tx.update(table, id, values),
+      remove: (table, id) => tx.remove(table, id),
+      find: async (table, where, limit, after) => {
+        const rows = await tx.find(table, where, limit, after);
+        seen.push(rows.length);
+        return rows;
+      },
+    };
+  }
+
+  test('limitReached is a 422 naming the limit, the record and the most, with the limit in words', () => {
+    expect(limitReached(open, 7)).toEqual({
+      status: 422,
+      body: { error: 'limit-reached', limit: 'Loan.member', id: 7, atMost: 2, message: 'At most 2 of the Loan records may name Member 7 as their member while their status is requested or out.' },
+    });
+    expect(limitReached(perTool, 3).body).toEqual({ error: 'limit-reached', limit: 'Loan.tool', id: 3, atMost: 1, message: 'At most 1 of the Loan records may name Tool 3 as their tool.' });
+  });
+
+  test('a new record that would be one too many is refused; one fewer is not', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'requested' },
+      { member: 2, tool: 11, status: 'out' },
+    ]);
+    const fresh = { member: 1, tool: 12, status: 'requested' };
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], undefined, fresh))).toBeUndefined();
+    await port.all.insert('loan', { member: 1, tool: 13, status: 'out' });
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], undefined, fresh))).toEqual(limitReached(open, 1));
+  });
+
+  test('only records in the counted states count, and every record counts when the limit names no states', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'returned' },
+      { member: 1, tool: 10, status: 'returned' },
+      { member: 1, tool: 11, status: 'out' },
+    ]);
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], undefined, { member: 1, tool: 12, status: 'out' }))).toBeUndefined();
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [perTool], undefined, { member: 3, tool: 10, status: 'returned' }))).toEqual(limitReached(perTool, 10));
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [perTool], undefined, { member: 3, tool: 12, status: 'returned' }))).toBeUndefined();
+  });
+
+  test('a record that does not count after the write breaks nothing, however full the limit', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'out' },
+      { member: 1, tool: 11, status: 'out' },
+    ]);
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], undefined, { member: 1, tool: 12, status: 'returned' }))).toBeUndefined();
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], undefined, { member: null, tool: 12, status: 'out' }))).toBeUndefined();
+  });
+
+  test('a record that already counted toward the same record is not counted again, even past the limit', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'requested' },
+      { member: 1, tool: 11, status: 'out' },
+      { member: 1, tool: 12, status: 'out' },
+    ]);
+    const before = { member: 1, tool: 10, status: 'requested' };
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], before, { member: 1, tool: 10, status: 'out' }))).toBeUndefined();
+  });
+
+  test('moving into a counted state, or to another record, is checked against the record it counts toward after', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'out' },
+      { member: 1, tool: 11, status: 'out' },
+      { member: 2, tool: 12, status: 'out' },
+    ]);
+    const returned = { member: 2, tool: 13, status: 'returned' };
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], returned, { member: 2, tool: 13, status: 'out' }))).toBeUndefined();
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], { member: 1, tool: 14, status: 'returned' }, { member: 1, tool: 14, status: 'out' }))).toEqual(limitReached(open, 1));
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open], { member: 2, tool: 12, status: 'out' }, { member: 1, tool: 12, status: 'out' }))).toEqual(limitReached(open, 1));
+  });
+
+  test('the first limit the write would break is the one replied', async () => {
+    const port = await loans([
+      { member: 1, tool: 10, status: 'out' },
+      { member: 1, tool: 11, status: 'out' },
+    ]);
+    const row = { member: 1, tool: 10, status: 'out' };
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [perTool, open], undefined, row))).toEqual(limitReached(perTool, 10));
+    expect(await port.all.transaction((tx) => reachedLimit(tx, [open, perTool], undefined, row))).toEqual(limitReached(open, 1));
+  });
+
+  test('a count reads no more rows than the limit allows', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ member: 1, tool: 100 + i, status: i % 2 === 0 ? 'requested' : 'out' }));
+    const port = await loans(many);
+    const seen: number[] = [];
+    const reply = await port.all.transaction((tx) => reachedLimit(counted(tx, seen), [open], undefined, { member: 1, tool: 1, status: 'out' }));
+    expect(reply).toEqual(limitReached(open, 1));
+    expect(seen).toEqual([2]);
+    const few = await loans([{ member: 1, tool: 10, status: 'out' }]);
+    const looked: number[] = [];
+    expect(await few.all.transaction((tx) => reachedLimit(counted(tx, looked), [open], undefined, { member: 1, tool: 1, status: 'out' }))).toBeUndefined();
+    expect(looked).toEqual([0, 1]);
   });
 });
 

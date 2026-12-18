@@ -100,6 +100,12 @@ build.
 | `column-clash`           | two fields in one column, or a field in the `id` column                         |
 | `table-clash`            | two entities in one table, adopted or made by the service                       |
 | `owned-adopted`          | an owned entity in `tables`; the service cannot add an owner column             |
+| `bad-limits`             | `limits` that is not a mapping                                                  |
+| `unknown-limit`          | a name in `limits` that is not an entity, a dot and one of its links            |
+| `bad-limit`              | a limit without a whole `atMost` from 1 to 10000, or whose `while` is not one field and a list of states |
+| `unknown-while`          | a `while` field that is not a machine field of the entity, or a state its machine does not have |
+| `owned-limit`            | a limit on an owned entity; each caller sees only their own records             |
+| `limit-in-job`           | a job whose operation moves a machine field a limit counts by                   |
 | `not-a-library`          | a library with entities or operations                                          |
 | `empty-library`          | a library with no functions                                                     |
 | `functions-in-service`   | a service with functions; set `"kind": "library"` in pickle.json                |

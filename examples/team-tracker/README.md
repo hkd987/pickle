@@ -21,6 +21,9 @@ the comments on each task. It is the example to read for records that link to ea
   so the service has no route that sets it, and the rules of those two operations hold every time.
 - Members are the company's staff, whom the people team already keeps in a `staff` table. The
   service uses that table rather than making one of its own.
+- A member has at most three open tasks: tasks to do or in progress. The service refuses a
+  fourth, whether it comes from a new task, an assignment or a done task moved back to in
+  progress.
 
 ## How the files connect
 
@@ -38,6 +41,7 @@ shape.yaml  ──────────────────────�
               edit ◄─────────────────┼── features/comments.feature    (a comment's message)
               archive, reopen ◄──────┴── features/archiving.feature   (change status, which no route moves)
   roles       lead, member              allow: who may start a project, archive one, move a task
+  limits      Task.assignee             at most 3 tasks to do or in progress for each member
 ```
 
 - **The shape file declares every link.** A field whose type is an entity's name holds the id of
@@ -109,6 +113,32 @@ tables:
 - **Scenarios don't need the table.** The scenario runner makes a stand-in `staff` table with only
   `id` and `full_name`. The acceptance test uses one with rows and other columns already in it.
 
+## Three open tasks for each member
+
+```yaml
+limits:
+  Task.assignee:
+    atMost: 3
+    while:
+      status: [todo, doing]
+```
+
+- **A limit counts other records, so it lives in the shape file.** No operation sees a member's
+  other tasks, and creating a task runs no logic. The service checks the limit itself, in the
+  transaction of each write that could break it and before it writes. No feature has a rule about
+  it.
+- **Three writes can add an open task.** `POST /tasks` makes one. `POST /tasks/:id/assign` gives
+  one to another member. `POST /tasks/:id/status` with `doing` brings back a done task. Each is
+  refused with 422 when the member already has three open tasks, and nothing is written. Moving a
+  task from to do to in progress keeps the count as it was, and `move` changes no assignee, so
+  neither is checked.
+- **The rules and the links come first.** A missing link answers `link-not-found`, a move the
+  machine does not allow answers 409, and a done task answers `taskDone`, before the limit is
+  counted.
+- **Requests cannot race past it.** The service runs one write transaction at a time, even across
+  several processes on one database. Twenty requests at once for a member with no tasks store
+  exactly three, whether they go to one service or to two.
+
 ## What the service does with a link
 
 | Request | Reply |
@@ -118,6 +148,7 @@ tables:
 | `POST /tasks/4/assign` with `{"member": 9}` and no member 9 | 422 for the field `member`, before the rules run, even for a done task |
 | `POST /tasks/4/assign` with `{"member": 2}`, task 4 done | 422 `{"error": "refused", "reason": "taskDone"}`: the rule said no, and nothing changed |
 | `POST /tasks` with `{"project": "7", ...}` | 400: a link is a whole number |
+| `POST /tasks` with `{"project": 7, "title": "Plan", "assignee": 2}`, member 2 with three open tasks | 422 `{"error": "limit-reached", "limit": "Task.assignee", "id": 2, "atMost": 3, "message": "At most 3 of the Task records may name Member 2 as their assignee while their status is todo or doing."}` |
 | `GET /tasks?project=7` and no project 7 | 200 with no items |
 | `GET /tasks?project=abc`, `?project=0`, `?title=Plan` | 400: only the links filter, by ids from 1 |
 
@@ -132,4 +163,5 @@ and checks all of the above over HTTP, reading the rows back from Postgres. It m
 table, with two people in it, before the service first starts.
 [docs/acceptance.md](../../docs/acceptance.md) says what it found, and
 [docs/adr/0012-links-paging-roles-adopted-tables.md](../../docs/adr/0012-links-paging-roles-adopted-tables.md)
+and [docs/adr/0013-refusals-reads-guarded-machines-limits.md](../../docs/adr/0013-refusals-reads-guarded-machines-limits.md)
 why it works this way.

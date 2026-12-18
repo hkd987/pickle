@@ -1,7 +1,7 @@
 {
   "basis": "b2c00da0001cb1461807e2063cab3041421d4230c2aff4d4d7ded137857bfdf4",
   "body": "let count = 0;\nconst shape = project.shape;\nconst failedOps = new Set<string>();\nfor (const entry of loop.last.logic) {\n  if (entry.failures.length > 0) {\n    failedOps.add(entry.unit);\n  }\n}\nfor (const unit of trees) {\n  if (unit.tree === undefined) {\n    continue;\n  }\n  if (failedOps.has(unit.tree.operation)) {\n    continue;\n  }\n  if (await saveRuleTree(ports, unit, shape)) {\n    count += 1;\n  }\n}\nfor (const unit of loop.logic) {\n  if (unit.failures.length === 0) {\n    if (await saveLogic(ports, unit)) {\n      count += 1;\n    }\n  }\n}\nfor (const unit of loop.steps) {\n  if (unit.failures.length === 0) {\n    if (await saveSteps(ports, unit)) {\n      count += 1;\n    }\n  }\n}\nfor (const entry of loop.examples) {\n  if (entry.examples.length === 0) {\n    continue;\n  }\n  const treeUnit = trees.find((u) => u.rule.id === entry.rule && u.tree !== undefined);\n  if (treeUnit === undefined || treeUnit.tree === undefined) {\n    continue;\n  }\n  const callable = callablesNamed(shape, treeUnit.tree.operation)[0];\n  if (callable === undefined) {\n    continue;\n  }\n  await ports.cache.write(cacheFile('examples', entry.rule), {\n    rule: entry.rule,\n    signature: examplesSignature(shape, callable, hashes),\n    examples: entry.examples,\n  });\n  count += 1;\n}\nreturn count;",
-  "key": "09528f73d562c182b7e81b854e98917f26ce7597c90a776a07034de0f783b028",
+  "key": "a510ee2805ecdd26892a324a617107896c27504b047c1c8f9c399bb8384d4577",
   "operation": "saveUnits",
   "rules": [
     "save-units"

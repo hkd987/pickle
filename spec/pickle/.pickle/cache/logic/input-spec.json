@@ -1,7 +1,7 @@
 {
   "basis": "91516423c19a782924b52364df00c302ab5fed6dca3cfa8bb8f71275d70cc9af",
   "body": "const linkPart = (link: T.ReadLink): string => {\n  const target = shape.entities.find((e) => e.name === link.entity);\n  const idField: T.Field = {\n    name: 'id',\n    type: { kind: 'scalar', scalar: 'int', link: link.entity },\n  };\n  const fields: readonly T.Field[] = target ? [idField, ...target.fields] : [idField];\n  return '    ' + link.name + ': ' + objectSpec(fields, 'input.' + link.name, shape, assumes, '    ') + ',';\n};\n\nconst links = readLinks(shape, operation);\nconst parts: string[] = [];\n\nif (operation.on !== undefined) {\n  const onName = operation.on;\n  const entity = shape.entities.find((e) => e.name === onName);\n  if (entity) {\n    const param = entityParam(entity.name);\n    parts.push('    ' + param + ': ' + objectSpec(entity.fields, 'input.' + param, shape, assumes, '    ') + ',');\n  }\n}\n\nfor (const link of links) {\n  if (!link.fromInput) {\n    parts.push(linkPart(link));\n  }\n}\n\nfor (const field of operation.input) {\n  const link = links.find((l) => l.fromInput && l.name === field.name);\n  if (link) {\n    parts.push(linkPart(link));\n  } else {\n    const range = assumedRange(assumes, 'input.' + field.name);\n    parts.push('    ' + field.name + ': ' + valueSpec(field.type, shape, range) + ',');\n  }\n}\n\nreturn \"{ kind: 'object', fields: {\" + '\\n' + parts.join('\\n') + '\\n' + '  } }';",
-  "key": "1e553c7d0a935cfb261d54b25747affa442296ab851f0ae6a42f04d5f0296673",
+  "key": "0d91d1a06e677223a701c682f6866f740e775fcb2e6fa235b3412547f0a316b3",
   "operation": "inputSpec",
   "rules": [
     "input-spec"

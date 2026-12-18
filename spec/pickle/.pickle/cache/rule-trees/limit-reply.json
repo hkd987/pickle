@@ -1,0 +1,11 @@
+{
+  "key": "6c39db5fe9d98f54d43f054d2619a12c97ec542edbfdca77e2d98fed557b23e8",
+  "restated": "For any call to limit reply, the rule's scenarios must pass.",
+  "rule": "limit-reply",
+  "text": "An entity's limit reply for some fields is empty when none of its limits changes with the fields, and otherwise '422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: ', then, for each of its limits that changes with the fields, in order, \"at most \", its atMost, \" of the \", the entity's name, \" records may name one \", the entity linked to by the first of the entity's fields whose name is the link, \" as their \", the link, then, when it has counting, \" while their \", the counting's field, \" is \" and its states separated by \" or \", separated by \", and \"",
+  "tree": {
+    "assumes": [],
+    "operation": "limitReply",
+    "rule": "limit-reply"
+  }
+}

@@ -32,6 +32,13 @@
 # project, so a rule can say "the project is archived"; move reads the project in its request, so
 # its rules see that project's status and its logic gets the project's id and fields together. The
 # service loads each record in the same transaction as the write.
+#
+# limits caps how many records may name one record in a link. A member has at most 3 open tasks:
+# tasks to do or in progress whose assignee they are. Every write that could add one checks it in
+# the same transaction, before it writes: creating a task, assigning one, and moving a done task
+# back to in progress. A write that would make a fourth is refused with 422 and
+# {"error": "limit-reached", "limit": "Task.assignee", ...}. Done tasks do not count, and moving a
+# task from to do to in progress keeps the count as it was.
 entities:
   Project:
     name: text
@@ -106,3 +113,9 @@ tables:
     table: staff
     columns:
       name: full_name
+
+limits:
+  Task.assignee:
+    atMost: 3
+    while:
+      status: [todo, doing]

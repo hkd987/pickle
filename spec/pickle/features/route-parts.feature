@@ -247,6 +247,30 @@ Feature: Route parts
         []
         """
 
+  @id:limit-check-lines
+  Rule: The limit checks of an entity on some fields, before B and after A, are no lines when none of its limits changes with the fields, and otherwise these four lines: "const limited = await reachedLimit(tx, [", then, for each of its limits that changes with the fields, in order, "{ entity: '", the entity's name, "', table: TABLE, link: '", the limit's link, "', linksTo: '", the entity linked to by the first of the entity's fields whose name is the link, "', atMost: ", the limit's atMost, then, when it has counting, ", counting: { field: '", the counting's field, "', states: [", its states, each between single quotes, separated by ", ", "] }", and then " }", separated by ", ", and then "], ", B, ", ", A, ");"; "if (limited !== undefined) {"; "  return limited;"; and "}"
+
+    Scenario Outline: the limits a write could break are checked before it
+      When the limit checks of this entity on <fields>, before "<before>" and after "<after>", are written:
+        """
+        {"name":"Loan","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"status","type":{"kind":"machine","machine":"LoanStatus"}}],"access":"authenticated","limits":[{"link":"member","atMost":3,"counting":{"field":"status","states":["requested","out"]}},{"link":"tool","atMost":1}]}
+        """
+      Then the lines are <lines>
+
+      Examples:
+        | fields                     | before        | after              | lines |
+        | ["days"]                   | loanRow(loan) | loanRow(updated)   | [] |
+        | ["status"]                 | loanRow(loan) | loanRow(updated)   | ["const limited = await reachedLimit(tx, [{ entity: 'Loan', table: TABLE, link: 'member', linksTo: 'Member', atMost: 3, counting: { field: 'status', states: ['requested', 'out'] } }], loanRow(loan), loanRow(updated));", "if (limited !== undefined) {", "  return limited;", "}"] |
+        | ["tool"]                   | loanRow(loan) | loanRow(updated)   | ["const limited = await reachedLimit(tx, [{ entity: 'Loan', table: TABLE, link: 'tool', linksTo: 'Tool', atMost: 1 }], loanRow(loan), loanRow(updated));", "if (limited !== undefined) {", "  return limited;", "}"] |
+        | ["member", "tool", "days", "status"] | undefined | loanRow(fields) | ["const limited = await reachedLimit(tx, [{ entity: 'Loan', table: TABLE, link: 'member', linksTo: 'Member', atMost: 3, counting: { field: 'status', states: ['requested', 'out'] } }, { entity: 'Loan', table: TABLE, link: 'tool', linksTo: 'Tool', atMost: 1 }], undefined, loanRow(fields));", "if (limited !== undefined) {", "  return limited;", "}"] |
+
+    Scenario: an entity with no limits checks none
+      When the limit checks of this entity on ["member"], before "undefined" and after "loanRow(fields)", are written:
+        """
+        {"name":"Loan","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}}],"access":"authenticated"}
+        """
+      Then the lines are []
+
   @id:load-row-lines
   Rule: The lines that load an entity's row are "const row = await tx.get(TABLE, id);"; "if (row === undefined) {"; "  return notFound(`No ", its name in lower case, " has id ${id}.`);"; "}"; "const ", its parameter name, " = decode", its name in Pascal case, "Row(row, problems);"; "if (", its parameter name, " === undefined) {"; "  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });"; "  return internalError();"; and "}"
 

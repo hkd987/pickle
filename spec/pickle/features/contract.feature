@@ -74,8 +74,25 @@ Feature: A service's public surface
         """
       Then the words are "list of one of "
 
+  @id:limit-reply
+  Rule: An entity's limit reply for some fields is empty when none of its limits changes with the fields, and otherwise '422 {"error": "limit-reached", "limit", "id", "atMost"} when it would break a limit: ', then, for each of its limits that changes with the fields, in order, "at most ", its atMost, " of the ", the entity's name, " records may name one ", the entity linked to by the first of the entity's fields whose name is the link, " as their ", the link, then, when it has counting, " while their ", the counting's field, " is " and its states separated by " or ", separated by ", and "
+
+    Scenario Outline: the reply to a write that would break a limit
+      When the limit reply of this entity for <fields> is written:
+        """
+        {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "chime", "type": {"kind": "machine", "machine": "Bell"}}], "access": "authenticated", "limits": [{"link": "member", "atMost": 3, "counting": {"field": "status", "states": ["open", "paid"]}}, {"link": "tool", "atMost": 1}]}
+        """
+      Then the reply is "<reply>"
+
+      Examples:
+        | fields                   | reply |
+        | ["chime"]                |       |
+        | []                       |       |
+        | ["status"]               | 422 {"error": "limit-reached", "limit", "id", "atMost"} when it would break a limit: at most 3 of the Loan records may name one Member as their member while their status is open or paid |
+        | ["tool", "member"]       | 422 {"error": "limit-reached", "limit", "id", "atMost"} when it would break a limit: at most 3 of the Loan records may name one Member as their member while their status is open or paid, and at most 1 of the Loan records may name one Tool as their tool |
+
   @id:entity-routes
-  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record, then "; " and the link reply when any of its fields is a link; to list them, GET to the same path, with the summary "List ", the name, " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before", then, for each of its fields that is a link, "; ", the field's name, ", the id of a ", the entity it links to, ", for only those that link to it", and then ".", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'; the route to create one has roles, the entity's create roles, when it has any, and the others have none
+  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record, then "; " and the link reply when any of its fields is a link, then "; " and the entity's limit reply for the names of its fields when that is not empty; to list them, GET to the same path, with the summary "List ", the name, " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before", then, for each of its fields that is a link, "; ", the field's name, ", the id of a ", the entity it links to, ", for only those that link to it", and then ".", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'; the route to create one has roles, the entity's create roles, when it has any, and the others have none
 
     Scenario: the routes of an entity
       When the routes of the entity "Cart" are listed
@@ -135,8 +152,22 @@ Feature: A service's public surface
         ]
         """
 
+    Scenario: the routes of an entity with limits
+      When the routes of this entity are listed:
+        """
+        {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "chime", "type": {"kind": "machine", "machine": "Bell"}}], "access": "authenticated", "limits": [{"link": "member", "atMost": 3, "counting": {"field": "status", "states": ["open", "paid"]}}, {"link": "tool", "atMost": 1}]}
+        """
+      Then the routes are:
+        """
+        [
+         {"method":"POST","path":"/loans","access":"authenticated","summary":"Create a Loan.","body":[{"name":"member","type":"id of a Member"},{"name":"tool","type":"id of a Tool"}],"reply":"201 with the Loan {\"id\": int, \"member\": id of a Member, \"tool\": id of a Tool, \"status\": one of open | paid | void, \"chime\": one of quiet}; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record; 422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: at most 3 of the Loan records may name one Member as their member while their status is open or paid, and at most 1 of the Loan records may name one Tool as their tool"},
+         {"method":"GET","path":"/loans","access":"authenticated","summary":"List Loan records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before; member, the id of a Member, for only those that link to it; tool, the id of a Tool, for only those that link to it.","body":[],"reply":"200 with {\"items\": [Loan, ...], \"next\": int or null}"},
+         {"method":"GET","path":"/loans/:id","access":"authenticated","summary":"Read one Loan.","body":[],"reply":"200 with the Loan {\"id\": int, \"member\": id of a Member, \"tool\": id of a Tool, \"status\": one of open | paid | void, \"chime\": one of quiet}; 404 when there is none"}
+        ]
+        """
+
   @id:transition-routes
-  Rule: An entity's transition routes are one for each of its machine fields that is not closed, in order, a field being closed when the first of the entity's move roles whose field is the field's name lists no roles, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one
+  Rule: An entity's transition routes are one for each of its machine fields that is not closed, in order, a field being closed when the first of the entity's move roles whose field is the field's name lists no roles, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name, '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed', then "; " and the entity's limit reply for the field's name alone when that is not empty; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one
 
     Scenario: the routes of an entity only some roles may create
       When the routes of this entity are listed:
@@ -176,6 +207,20 @@ Feature: A service's public surface
         ]
         """
 
+    Scenario: a transition route that may break a limit says so
+      Given the shape also has this entity:
+        """
+        {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "chime", "type": {"kind": "machine", "machine": "Bell"}}], "access": "authenticated", "limits": [{"link": "member", "atMost": 3, "counting": {"field": "status", "states": ["open", "paid"]}}, {"link": "tool", "atMost": 1}]}
+        """
+      When the transition routes of the entity "Loan" are listed
+      Then the routes are:
+        """
+        [
+         {"method":"POST","path":"/loans/:id/status","access":"authenticated","summary":"Move status to another state. Allowed: open -> paid, open -> void. New records start as open.","body":[{"name":"to","type":"one of open | paid | void"}],"reply":"200 with the updated Loan; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed; 422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: at most 3 of the Loan records may name one Member as their member while their status is open or paid"},
+         {"method":"POST","path":"/loans/:id/chime","access":"authenticated","summary":"Move chime to another state. Allowed: . New records start as quiet.","body":[{"name":"to","type":"one of quiet"}],"reply":"200 with the updated Loan; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"}
+        ]
+        """
+
     Scenario: a closed field has no transition route
       Given the shape also has this entity:
         """
@@ -210,7 +255,7 @@ Feature: A service's public surface
         | Box      |
 
   @id:operation-route
-  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it reads " and its reads separated by ", " when it reads any, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link, any of its changes names a field of the entity that is a link, or it reads any, then "; " and the refused reply when it refuses; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply, then "; " and the refused reply when it refuses; the refused reply is '422 {"error": "refused", "reason": one of ', its reasons separated by " | ", and "} when its rules refuse the request"; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
+  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it reads " and its reads separated by ", " when it reads any, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link, any of its changes names a field of the entity that is a link, or it reads any, then "; " and the refused reply when it refuses, then "; " and the limit reply of the first of the shape's entities with the name it is on, for the names of its changes, when the shape has that entity and the reply is not empty; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply, then "; " and the refused reply when it refuses; the refused reply is '422 {"error": "refused", "reason": one of ', its reasons separated by " | ", and "} when its rules refuse the request"; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: an operation on an entity
       When the route of the operation "applyCoupon" is found
@@ -263,6 +308,28 @@ Feature: A service's public surface
       Then the route is:
         """
         {"method":"POST","path":"/tasks/:id/weigh","access":"authenticated","summary":"Operation weigh on one Task; it reads box, project.","body":[{"name":"box","type":"id of a Box"}],"reply":"200 with {\"task\": the updated Task, \"heavy\": bool}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
+        """
+
+    Scenario: an operation that may break a limit says so
+      Given the shape also has this entity:
+        """
+        {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "chime", "type": {"kind": "machine", "machine": "Bell"}}], "access": "authenticated", "limits": [{"link": "member", "atMost": 3, "counting": {"field": "status", "states": ["open", "paid"]}}, {"link": "tool", "atMost": 1}]}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "lend", "on": "Loan", "input": [{"name": "to", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}], "changes": ["tool", "chime"], "output": [], "refuses": ["toolLost"], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/loans/:id/lend","access":"authenticated","summary":"Operation lend on one Loan; it changes tool, chime.","body":[{"name":"to","type":"id of a Tool"}],"reply":"200 with {\"loan\": the updated Loan}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record; 422 {\"error\": \"refused\", \"reason\": one of toolLost} when its rules refuse the request; 422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: at most 1 of the Loan records may name one Tool as their tool"}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "ring", "on": "Loan", "input": [], "changes": ["chime"], "output": [], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/loans/:id/ring","access":"authenticated","summary":"Operation ring on one Loan; it changes chime.","body":[],"reply":"200 with {\"loan\": the updated Loan}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
         """
 
     Scenario: operations only some roles may call

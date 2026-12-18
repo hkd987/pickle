@@ -1,0 +1,11 @@
+{
+  "key": "ab4f70dd9b9c36a2717ed30a09350bd37b633749241a64f38197fc0d0194647f",
+  "restated": "For any call to read limits, the rule's scenarios must pass.",
+  "rule": "limits-read",
+  "text": "The entities come back in the order they were given, each as it was given, with limits when limits gives it any: one for each name limits maps to a link of the entity with no problem, in the order limits maps them; the problems come in this order: the bad-limits problem; then, for each name in the order limits maps them, its unknown-limit problem, or its owned-limit problem, or its bad-limit problem, or its unknown-while problems; and then the limit-in-job problems",
+  "tree": {
+    "assumes": [],
+    "operation": "readLimits",
+    "rule": "limits-read"
+  }
+}

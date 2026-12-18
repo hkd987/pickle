@@ -25,6 +25,9 @@ writes. The background is in [docs/self-hosting.md](../../../docs/self-hosting.m
    and the `read as:` line of each rule you touched. A body that special-cases one scenario's
    values, or catches a failure and returns a default, means the rule is loose: tighten the rule
    and build again. Never edit generated code.
+   Read every steps file a `repair: steps` line names too. A repaired step that leaves out or
+   rewrites part of what the function returned before comparing hides a scenario that expects the
+   wrong thing: fix the scenario.
    A change of behaviour must reach every scenario that pins the old output, in every feature. A
    scenario left stale makes the model work around the change: a body that filters out a file you
    added, or strips quotes you meant it to respect. Before the build, grep `spec/pickle/features`

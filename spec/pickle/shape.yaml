@@ -488,6 +488,13 @@ functions:
     input: { value: json, entities: 'Entity[]' }
     output: TablesRead
     uses: [tableName]
+  # How many records may link to one (features/limits.feature).
+  readLimits:
+    input: { value: json, entities: 'Entity[]', machines: 'Machine[]', operations: 'Operation[]', jobs: 'Job[]' }
+    output: LimitsRead
+  limitsChanging:
+    input: { entity: Entity, fields: 'text[]' }
+    output: Limit[]
   # The links a service may not have (features/links.feature).
   linkProblems:
     input: { entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
@@ -504,7 +511,7 @@ functions:
   readShape:
     input: { value: json }
     output: ShapeRead
-    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, kebabCase]
+    uses: [readMachine, checkName, readFields, readOperation, readTypes, readPorts, readFunction, checkUses, checkPorts, readJob, readOwned, linkProblems, readRoles, readTables, readLimits, kebabCase]
   shapeUnits:
     input: { shape: Shape }
     output: ShapeUnit[]
@@ -731,18 +738,22 @@ functions:
   typeWords:
     input: { type: ValueType, shape: Shape }
     output: text
+  limitReply:
+    input: { entity: Entity, fields: 'text[]' }
+    output: text
+    uses: [limitsChanging]
   entityRoutes:
     input: { shape: Shape, entity: Entity }
     output: ContractRoute[]
-    uses: [collectionPath, typeWords]
+    uses: [collectionPath, typeWords, limitReply]
   transitionRoutes:
     input: { shape: Shape, entity: Entity }
     output: ContractRoute[]
-    uses: [collectionPath, kebabCase, typeWords]
+    uses: [collectionPath, kebabCase, typeWords, limitReply]
   operationRoute:
     input: { shape: Shape, operation: Operation }
     output: ContractRoute
-    uses: [collectionPath, kebabCase, entityParam, typeWords]
+    uses: [collectionPath, kebabCase, entityParam, typeWords, limitReply]
   contractRoutes:
     input: { shape: Shape }
     output: ContractRoute[]
@@ -1010,10 +1021,14 @@ functions:
     input: { name: text, fields: 'Field[]', source: text }
     output: text[]
     uses: [tableName]
+  limitCheckLines:
+    input: { entity: Entity, fields: 'text[]', before: text, after: text }
+    output: text[]
+    uses: [limitsChanging]
   createRouteCode:
     input: { entity: Entity }
     output: text
-    uses: [collectionPath, routePolicy, pascalCase, entityParam, linkCheckLines]
+    uses: [collectionPath, routePolicy, pascalCase, entityParam, linkCheckLines, limitCheckLines]
   listRouteCode:
     input: { entity: Entity }
     output: text
@@ -1025,11 +1040,11 @@ functions:
   transitionRouteCode:
     input: { entity: Entity, field: Field, machine: Machine }
     output: text
-    uses: [entityParam, collectionPath, kebabCase, routePolicy, valuesConst, loadRowLines, transitionsConst, pascalCase]
+    uses: [entityParam, collectionPath, kebabCase, routePolicy, valuesConst, loadRowLines, transitionsConst, pascalCase, limitCheckLines]
   entityOperationRouteCode:
     input: { shape: Shape, entity: Entity, operation: Operation }
     output: text
-    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines, linkCheckLines, linkedRecordLines]
+    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines, linkCheckLines, linkedRecordLines, limitCheckLines]
   entityRoutesFile:
     input: { shape: Shape, entity: Entity }
     output: text
@@ -1541,6 +1556,8 @@ types:
   # createRoles are the roles that may create one, and moveRoles the roles that may move each of its
   # machine fields (features/roles.feature); each is left out when no role is needed. adopts is the
   # table that already holds its records (features/tables.feature), left out when pickle keeps them.
+  # limits are how many of its records may link to one record (features/limits.feature), left out
+  # when it has none.
   Entity:
     name: text
     fields: Field[]
@@ -1549,6 +1566,17 @@ types:
     createRoles?: text[]
     moveRoles?: FieldRoles[]
     adopts?: Adoption
+    limits?: Limit[]
+  # A limit on an entity's records (features/limits.feature): at most atMost of them may name one
+  # record in their field link. counting is left out when every record counts, and otherwise names
+  # the machine field whose states make a record count.
+  Limit:
+    link: text
+    atMost: int
+    counting?: Counting
+  Counting:
+    field: text
+    states: text[]
   # A table an entity adopts: one another system keeps, which pickle never makes or changes. columns
   # names the column of each field held in a column named otherwise.
   Adoption:
@@ -1741,6 +1769,10 @@ types:
     problems: Problem[]
   # The shape file's entities with the tables tables gives them, with what was wrong.
   TablesRead:
+    entities: Entity[]
+    problems: Problem[]
+  # The shape file's entities with the limits limits gives them, with what was wrong.
+  LimitsRead:
     entities: Entity[]
     problems: Problem[]
   ShapeRead:

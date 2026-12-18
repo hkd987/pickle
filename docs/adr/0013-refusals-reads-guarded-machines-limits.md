@@ -1,7 +1,7 @@
 # 13. Operations that refuse, read linked records, own their machine fields, and limits across records
 
-Status: accepted. Built in four steps: refusals, reads, machine fields only operations move, limits. Each step
-lists what it changed when it lands, under "Built".
+Status: accepted, and built in four steps: refusals, reads, machine fields only operations move, and
+limits. Each step lists what it changed under "Built".
 
 ## Context
 
@@ -148,9 +148,11 @@ limits:
 
 This reads: at most 3 loans link to one member while their status is requested or out. A write
 that would break a limit is refused with 422 and `{ "error": "limit-reached", ... }`. The check
-runs in the write's transaction, after the write, on every route that can create such a record,
-move its link, or move its status into the listed states. A refused write is rolled back. Two
-writes at once for the same member must not both pass, so the check first locks the member's row.
+runs in the write's transaction, before the write, on every route that can create such a record,
+move its link, or move its status into the listed states. Two writes at once for the same member
+must not both pass. The store port already promises that transactions do not interleave, so a
+count taken in the write's transaction still holds when it writes, and no lock is needed (see
+"Step 4" under "Built").
 
 ## Consequences
 
@@ -160,7 +162,8 @@ writes at once for the same member must not both pass, so the check first locks 
   again. Operations without reads keep their cache keys.
 - `allow` with an empty list for a machine field was a problem before, so no shape that passed
   `pickle check` changes meaning.
-- Limits need a lock in the store port, which is a port contract change.
+- Limits need no change to the store port: they count with `find`, in a transaction, and the port
+  already promises transactions do not interleave.
 - The two project findings go into vinegar: when to write an `Assumes:` line and when to refuse,
   and that each rule must define the words it uses.
 
@@ -253,3 +256,44 @@ run.
   records each operation reads. Seven mutants of the logic and the route (ignoring the archive in
   either operation, keeping the old project, reading the wrong record, answering a gone project
   with 500, skipping the decode, reading the task's project in `move`) each fail it.
+
+### Step 4: limits across records
+
+- The shape file's `limits` maps a link, such as `Task.assignee`, to `atMost`, a whole number
+  from 1 to 10000, and an optional `while`: one machine field of the entity and the states in which a
+  record counts (`spec/pickle/features/limits.feature`). The problems are `bad-limits`,
+  `unknown-limit` (a name that is not an entity's link), `bad-limit`, and `unknown-while` (a field
+  that is not a machine field, or a state its machine does not have). A limit on an owned entity
+  is `owned-limit`: each caller sees only their own records, so a count would miss everyone
+  else's. A job whose operation moves a field a limit counts by is `limit-in-job`, as a job cannot
+  check a limit yet. A job cannot change a link either (`link-in-job`), so no job can break one.
+- The routes check the limits a write could break, in the write's transaction, after the links
+  and the rules and before the write: the create route checks every limit of its entity, the route
+  that moves a machine field checks the limits that count by it, and an operation's route checks
+  those whose link or field it changes. Other routes have no check.
+- The runtime's `reachedLimit` decides from the row before and after the write. A row that
+  counted toward the same record before is not counted again, so starting a task to do, or
+  assigning a task to the member who has it, is never refused. Otherwise it counts the other rows
+  with `find`, one call per counted state, reading at most `atMost` rows in all. That is why
+  `atMost` is kept to 10000: a count method on the store port would read none, and is left for
+  when a limit needs more.
+- The decision asked for a row lock. None was needed: the store port promises that transactions
+  do not interleave, the SQLite store serializes them, and the Postgres store takes one advisory
+  lock in every transaction, across processes too. The store conformance suite already tests both.
+  So a count taken in the write's transaction still holds when it writes, and nothing has to be
+  rolled back.
+- The contract adds `422 {"error": "limit-reached", ...}` to each route that checks a limit, and
+  says the limit in words.
+- `examples/team-tracker` gives each member at most three open tasks (`Task.assignee`, while the
+  status is `todo` or `doing`). Its acceptance test checks the 422 and that nothing is stored,
+  from a new task, an assignment and a done task moved back to in progress; that a member's own
+  task, starting a task, moving a task to another project and another member are not refused; that
+  finishing a task makes room for exactly one more; that links, the machine and `taskDone` answer
+  first; that twenty creates and twelve assignments sent at once leave exactly three, sent to one
+  service and then, eight rounds over, spread over two on one database; and that the contract
+  names the limit on exactly the three routes that check it. Seven mutants each fail it: skipping
+  the check in the create, move or assign route, counting a row that already counted, refusing
+  only past `atMost`, counting every state, and taking out the Postgres store's transaction lock.
+  The last one passed a first version with one round over two services: a round can only catch two
+  processes interleaving as the third open task is stored. With eight it failed eight runs out of
+  eight.

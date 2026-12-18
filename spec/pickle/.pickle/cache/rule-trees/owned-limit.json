@@ -1,0 +1,11 @@
+{
+  "key": "a10cf82d77db2b82368615d4de083e00f4786f5f4e6b0b6f6525a890e7eccc7b",
+  "restated": "For any call to read limits, the rule's scenarios must pass.",
+  "rule": "owned-limit",
+  "text": "A name that names a link of an owned entity is an owned-limit problem with the message '\"limits\" names ', the name, ', but ', the entity's name, ' is owned: each caller sees only their own records, so the service could not count the others.', in place of any other problem with what limits maps it to, and limits nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readLimits",
+    "rule": "owned-limit"
+  }
+}

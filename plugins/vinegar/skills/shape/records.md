@@ -1,4 +1,4 @@
-# Records: who owns them, how they link, who may change them, and where they are kept
+# Records: who owns them, how they link, who may change them, where they are kept, and how many may link to one
 
 These go in a service's shape file, beside its entities. They are read after the entities,
 machines and operations, and pickle check reports what cannot work together. Every problem code
@@ -243,6 +243,123 @@ owned: [Note]
   `on`. A link in an operation's output is fine.
 - `announce` makes `Notice` records, which have a link a job cannot fill in (`link-in-job`). A job
   may read records with links, but its operation may not change one either.
+
+## Limits across records
+
+A rule such as "a member has at most 3 open loans" counts other records, and no operation sees
+them. Say it in the shape file instead, under `limits`:
+
+```yaml shape
+entities:
+  Member:
+    name: text
+  Tool:
+    name: text
+  Loan:
+    member: Member
+    tool: Tool
+    status: LoanStatus
+
+machines:
+  LoanStatus:
+    states: [requested, out, returned]
+    transitions:
+      - requested -> out
+      - out -> returned
+
+limits:
+  Loan.member:
+    atMost: 3
+    while:
+      status: [requested, out]
+  Loan.tool:
+    atMost: 1
+    while:
+      status: [out]
+```
+
+- `Loan.member` names a link: an entity, a dot, and one of its fields that names another entity.
+  At most 3 loans may name one member while their status is requested or out. Returned loans do
+  not count.
+- `while` may be left out, and then every record counts. It names one machine field of the
+  entity and the states in which a record counts.
+- The service checks a limit in every write that could break it, in the write's transaction and
+  before it writes: creating a loan, moving its status into a counted state, and any operation
+  that changes the link or that field. A write that would break one answers 422 with
+  `{"error": "limit-reached", "limit": "Loan.member", "id": 7, "atMost": 3, "message": ...}` and
+  writes nothing. The service runs one write at a time, so two requests cannot both take the
+  last place.
+- Moving a record between two counted states, such as from requested to out, keeps the count as
+  it was.
+- A limit needs no logic and no rule in a feature file. Do not add a counter field that an
+  operation keeps up to date instead: nothing would tie it to the records it counts.
+
+pickle refuses limits it could not keep:
+
+```yaml shape wrong unknown-limit bad-limit unknown-while owned-limit limit-in-job
+entities:
+  Member:
+    name: text
+  Tool:
+    name: text
+  Loan:
+    member: Member
+    tool: Tool
+    days: int
+    status: LoanStatus
+  Fine:
+    loan: Loan
+    amount: money
+  Note:
+    author: Member
+    text: text
+
+machines:
+  LoanStatus:
+    states: [requested, out, returned]
+    transitions:
+      - requested -> out
+      - out -> returned
+
+operations:
+  handOver:
+    on: Loan
+    changes: [status]
+
+jobs:
+  handOverAll:
+    each: Loan
+    schedule: "0 * * * *"
+    run: handOver
+
+owned: [Note]
+
+limits:
+  Loan.days:
+    atMost: 3
+  Loan.tool:
+    atMost: 0
+  Fine.loan:
+    atMost: 1
+    while:
+      amount: [unpaid]
+  Note.author:
+    atMost: 5
+  Loan.member:
+    atMost: 3
+    while:
+      status: [requested, out]
+```
+
+- `days` is not a link (`unknown-limit`). A limit counts the records that name one record.
+- `Loan.tool` allows no loans at all (`bad-limit`). `atMost` is a whole number from 1 to 10000,
+  and `while` maps one machine field to a list of its states.
+- `Fine.loan` counts fines by their `amount`, which is not a machine field (`unknown-while`). A
+  state that is not one of the machine's is refused the same way.
+- `Note` is owned (`owned-limit`). Each caller sees only their own notes, so the service could not
+  count anyone else's.
+- The job `handOverAll` runs `handOver`, which moves `status`, and `Loan.member` counts loans by
+  their status (`limit-in-job`). A job cannot check a limit yet.
 
 ## Roles
 

@@ -1,6 +1,7 @@
 // Acceptance tests for examples/team-tracker on Postgres: projects, members, tasks and comments that
-// link to each other, roles that decide who may start a project or move a task, and members kept
-// in a staff table the people team made before the service existed. They are
+// link to each other, roles that decide who may start a project or move a task, members kept in a
+// staff table the people team made before the service existed, and a limit of three open tasks for
+// each member. They are
 // written by hand from what its feature and shape files mean, not from the code pickle generated,
 // and they never use the model-written steps: they start the release build against a database of
 // their own, sign callers in with roles through an identity provider on this machine, use the
@@ -84,6 +85,13 @@ async function moveStatus(on: Stored, ...to: readonly string[]): Promise<void> {
   for (const state of to) {
     expect((await call('POST', `/tasks/${on.id}/status`, { to: state })).status).toBe(200);
   }
+}
+
+/** A task already done: it no longer counts toward its member's three open tasks. */
+async function finished(inProject: Stored, title: string, assignee: Stored): Promise<Stored> {
+  const made = await task(inProject, title, assignee);
+  await moveStatus(made, 'doing', 'done');
+  return { ...made, status: 'done' };
 }
 
 /** The operation's rules said no, for this reason: 422, and the reason the shape lists. */
@@ -383,6 +391,120 @@ describe('assign and move read the project: no work changes hands in, or moves i
   });
 });
 
+/** The reply to a write that would give `who` a fourth open task. */
+function limitReached(reply: Reply, who: Stored): void {
+  expect(reply.status).toBe(422);
+  expect(reply.body).toEqual({
+    error: 'limit-reached',
+    limit: 'Task.assignee',
+    id: who.id,
+    atMost: 3,
+    message: `At most 3 of the Task records may name Member ${who.id} as their assignee while their status is todo or doing.`,
+  });
+}
+
+/** The open tasks Postgres holds for a member, read without the service. */
+async function openTasks(who: Stored): Promise<number> {
+  const [row] = await db.unsafe<{ n: string }[]>("SELECT count(*)::text AS n FROM task WHERE assignee = $1 AND status IN ('todo', 'doing')", [who.id]);
+  return Number(row?.n ?? -1);
+}
+
+describe('a member has at most three open tasks: to do or in progress', () => {
+  test('a fourth task for a member is refused and not stored; another member, or a finished task, makes room', async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const launch = await project('Launch');
+    const [first, second] = [await task(launch, 'one', ada), await task(launch, 'two', ada)];
+    await task(launch, 'three', ada);
+    await moveStatus(second, 'doing');
+    const before = await count('task');
+    limitReached(await call('POST', '/tasks', { project: launch.id, title: 'four', assignee: ada.id }), ada);
+    expect(await count('task')).toBe(before);
+    expect(await openTasks(ada)).toBe(3);
+    // The limit is per member: Bo has none yet.
+    expect((await task(launch, 'four', bo))['assignee']).toBe(bo.id);
+    // A missing link is still named before the limit is counted.
+    linkNotFound(await call('POST', '/tasks', { project: 99_999_999, title: 'four', assignee: ada.id }), 'project', 'Project', 99_999_999);
+    // A done task does not count, so finishing one makes room for one more, and only one.
+    await moveStatus(second, 'done');
+    expect((await task(launch, 'four', ada))['title']).toBe('four');
+    limitReached(await call('POST', '/tasks', { project: launch.id, title: 'five', assignee: ada.id }), ada);
+    // Starting a task that was to do keeps the count as it was, however full it is.
+    expect((await call('POST', `/tasks/${first.id}/status`, { to: 'doing' })).status).toBe(200);
+    expect(await openTasks(ada)).toBe(3);
+  });
+
+  test('moving a done task back to in progress counts it again, so it is refused while the member has three open tasks', async () => {
+    const ada = await member('Ada');
+    const launch = await project('Launch');
+    const shipped = await finished(launch, 'shipped', ada);
+    const open = [await task(launch, 'one', ada), await task(launch, 'two', ada), await task(launch, 'three', ada)];
+    const reopen = await call('POST', `/tasks/${shipped.id}/status`, { to: 'doing' });
+    limitReached(reopen, ada);
+    expect(await stored('task', shipped.id)).toMatchObject({ status: 'done', assignee: ada.id });
+    // A move the machine does not allow is still a 409 first, wherever the limit stands.
+    expect((await call('POST', `/tasks/${shipped.id}/status`, { to: 'todo' })).status).toBe(409);
+    await moveStatus(open[0] ?? shipped, 'doing', 'done');
+    expect((await call('POST', `/tasks/${shipped.id}/status`, { to: 'doing' })).status).toBe(200);
+    expect(await openTasks(ada)).toBe(3);
+  });
+
+  test('assigning a task to a member with three open tasks is refused; the rules refuse first; moving a task between projects is not counted', async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const launch = await project('Launch');
+    const website = await project('Website');
+    const bos = [await task(launch, 'one', bo), await task(launch, 'two', bo), await task(launch, 'three', bo)];
+    const draft = await task(launch, 'draft', ada);
+    const row = await stored('task', draft.id);
+    limitReached(await call('POST', `/tasks/${draft.id}/assign`, { member: bo.id }), bo);
+    expect(await stored('task', draft.id)).toEqual(row);
+    // A task Bo already has stays theirs: it counted toward Bo before the write too.
+    expect((await call('POST', `/tasks/${bos[0]?.id ?? 0}/assign`, { member: bo.id })).status).toBe(200);
+    // A done task is refused by the rules as taskDone before the limit is counted.
+    const shipped = await finished(launch, 'shipped', ada);
+    refused(await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id }), 'taskDone');
+    // Moving one of Bo's tasks to another project changes no assignee, so it is not counted.
+    expect((await call('POST', `/tasks/${bos[1]?.id ?? 0}/move`, { to: website.id })).status).toBe(200);
+    // Once Bo finishes one, the same request goes through.
+    await moveStatus(bos[2] ?? draft, 'doing', 'done');
+    expect((await call('POST', `/tasks/${draft.id}/assign`, { member: bo.id })).status).toBe(200);
+    expect(await openTasks(bo)).toBe(3);
+  });
+
+  test('requests that race, to one service or to two sharing the database, never leave a member more than three open tasks', async () => {
+    const launch = await project('Launch');
+    const second = await serve(app, { PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_AUTH_ROLES_CLAIM: ROLES_CLAIM });
+    try {
+      const elsewhere = client(() => second, await idp.tokenFor('ada', { [ROLES_CLAIM]: ['lead', 'member'] }));
+      // One service, then two sharing the database, eight times. Each round can catch two writes
+      // from two processes that interleave only as the third open task is stored, so it takes
+      // many rounds: with one, a store whose transactions interleave was not caught.
+      const rounds = [[call], ...Array.from({ length: 8 }, () => [call, elsewhere])];
+      for (const callers of rounds) {
+        const cy = await member('Cy');
+        const replies = await Promise.all(
+          Array.from({ length: 20 }, (_, n) => (callers[n % callers.length] ?? call)('POST', '/tasks', { project: launch.id, title: `rush ${n}`, assignee: cy.id })),
+        );
+        expect(replies.filter((r) => r.status === 201).length).toBe(3);
+        for (const refusedReply of replies.filter((r) => r.status !== 201)) {
+          limitReached(refusedReply, cy);
+        }
+        expect(await openTasks(cy)).toBe(3);
+        // Assignments that race are held to the same limit.
+        const dee = await member('Dee');
+        const loose: Stored[] = [];
+        for (let n = 0; n < 12; n += 1) {
+          loose.push(await task(launch, `loose ${n}`, await member(`Helper ${n}`)));
+        }
+        const assigned = await Promise.all(loose.map((each, n) => (callers[n % callers.length] ?? call)('POST', `/tasks/${each.id}/assign`, { member: dee.id })));
+        expect(assigned.filter((r) => r.status === 200).length).toBe(3);
+        expect(await openTasks(dee)).toBe(3);
+      }
+    } finally {
+      await second.stop();
+    }
+  }, 60_000);
+});
+
 describe('editing a comment gives it the new message, trimmed; an empty one changes nothing', () => {
   test('the message is trimmed, and a blank one leaves the comment as it was', async () => {
     const ada = await member('Ada');
@@ -442,10 +564,12 @@ describe('a list filters by its links, a page at a time', () => {
   beforeAll(async () => {
     [alpha, beta] = [await project('Alpha'), await project('Beta')];
     [ada, bo] = [await member('Ada'), await member('Bo')];
+    // Each task is done as soon as it is made: a member may have only three open tasks, and Ada
+    // and Bo have far more than that here.
     for (let n = 0; n < 25; n += 1) {
-      inAlpha.push(await task(alpha, `alpha ${n}`, n % 3 === 0 ? bo : ada));
+      inAlpha.push(await finished(alpha, `alpha ${n}`, n % 3 === 0 ? bo : ada));
       if (n % 5 === 0) {
-        await task(beta, `beta ${n}`, ada);
+        await finished(beta, `beta ${n}`, ada);
       }
     }
   });
@@ -513,6 +637,14 @@ describe('the contract says which fields are links', () => {
     expect(contract).toContain('422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record');
     expect(contract).toContain('Operation assign on one Task; it reads project; it changes assignee.');
     expect(contract).toContain('Operation move on one Task; it reads to; it changes project.');
+  });
+
+  test('the routes that could give a member a fourth open task say so, and no others', async () => {
+    const contract = await Bun.file(join(app, 'contract.md')).text();
+    const limit = '422 {"error": "limit-reached", "limit", "id", "atMost"} when it would break a limit: at most 3 of the Task records may name one Member as their assignee while their status is todo or doing.';
+    const routes = contract.split('\n').filter((line) => line.startsWith('- `'));
+    const saying = routes.filter((line) => line.includes(limit)).map((line) => line.slice(0, line.indexOf('`', 3) + 1));
+    expect(saying).toEqual(['- `POST /tasks`', '- `POST /tasks/:id/status`', '- `POST /tasks/:id/assign`']);
   });
 });
 

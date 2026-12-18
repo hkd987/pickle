@@ -1,0 +1,11 @@
+{
+  "key": "d07da528fb26d33c1a622fd3f16baa1da8d66213d953f5083e434e0b5b61515d",
+  "restated": "For any call to limit check lines, the rule's scenarios must pass.",
+  "rule": "limit-check-lines",
+  "text": "The limit checks of an entity on some fields, before B and after A, are no lines when none of its limits changes with the fields, and otherwise these four lines: \"const limited = await reachedLimit(tx, [\", then, for each of its limits that changes with the fields, in order, \"{ entity: '\", the entity's name, \"', table: TABLE, link: '\", the limit's link, \"', linksTo: '\", the entity linked to by the first of the entity's fields whose name is the link, \"', atMost: \", the limit's atMost, then, when it has counting, \", counting: { field: '\", the counting's field, \"', states: [\", its states, each between single quotes, separated by \", \", \"] }\", and then \" }\", separated by \", \", and then \"], \", B, \", \", A, \");\"; \"if (limited !== undefined) {\"; \" return limited;\"; and \"}\"",
+  "tree": {
+    "assumes": [],
+    "operation": "limitCheckLines",
+    "rule": "limit-check-lines"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "83ee0a6524adbba73ff84703db279f0b94e0bdaa6302b62e79c887ef4f10e524",
+  "restated": "For any call to limits changing, the rule's scenarios must pass.",
+  "rule": "limits-changing",
+  "text": "The limits of an entity that change with some fields are its limits, in order, whose link is one of the fields or whose counting's field is one of them; an entity with no limits has none",
+  "tree": {
+    "assumes": [],
+    "operation": "limitsChanging",
+    "rule": "limits-changing"
+  }
+}

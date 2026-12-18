@@ -1,7 +1,7 @@
 {
   "basis": "0b107f4a2ebc8db93f6c14b013eb63646263fc939d06c1e4e6a8e9e2314e04f3",
   "body": "const links: string[] = [];\nfor (const field of entity.fields) {\n  switch (field.type.kind) {\n    case 'scalar':\n      if (field.type.link !== undefined) {\n        links.push(\"'\" + field.name + \"'\");\n      }\n      break;\n    case 'machine':\n      break;\n  }\n}\nconst lines: string[] = [\n  '{',\n  \"  method: 'GET',\",\n  \"  path: '/\" + collectionPath(entity.name) + \"',\",\n  '  policy: ' + routePolicy(entity.access, []) + ',',\n  '  handle: async (request) => {',\n  '    const problems: string[] = [];',\n  '    const list = readList(request.query, [' + links.join(', ') + '], problems);',\n  '    if (list === undefined) {',\n  '      return invalid(problems);',\n  '    }',\n  '    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);',\n  '    const items = rows.slice(0, list.limit).flatMap((row) => {',\n  '      const record = decode' + pascalCase(entity.name) + 'Row(row, problems);',\n  '      return record === undefined ? [] : [record];',\n  '    });',\n  '    if (problems.length > 0) {',\n  \"      ports.logger.error('stored-record-invalid', { table: TABLE, problems });\",\n  '      return internalError();',\n  '    }',\n  '    return reply(200, { items, next: nextAfter(rows, list.limit) });',\n  '  },',\n  '}',\n];\nreturn lines.join('\\n');",
-  "key": "ea810b51f5c8896ceb6fac8eeee1654227c3d66be1229bef47628efd292d20ab",
+  "key": "8ab05cca22ca58d3d96105571dee1f228df705de59df773980d4e1daca3ecb55",
   "operation": "listRouteCode",
   "rules": [
     "list-route-code"

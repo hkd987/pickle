@@ -1,0 +1,11 @@
+{
+  "key": "7ad5ef6d4d7d5db94e205399d17652b8bcc72bc1c411a49fc6847824d50a8a07",
+  "restated": "For any call to read limits, the rule's scenarios must pass.",
+  "rule": "limit-while",
+  "text": "The name while maps is one of the entity's fields whose type is a machine, the field a limit counts by; any other name is an unknown-while problem with the message '\"limits.', the limit's name, '.while\" names \"', the name, '\", which is not a machine field of ', the entity's name, '.'; when the shape has a machine with the name the field's type gives, each text in while's list that is not one of the first such machine's states is an unknown-while problem with the message '\"limits.', the limit's name, '.while.', the field's name, '\" names \"', the text, '\", which is not a state of ', the machine's name, '.', once for each such text, in the order the list first gives them; when the shape has no such machine, the texts are not checked; a limit with any of these problems limits nothing; otherwise its counting has the field's name and the texts in the order the list first gives them, each once",
+  "tree": {
+    "assumes": [],
+    "operation": "readLimits",
+    "rule": "limit-while"
+  }
+}

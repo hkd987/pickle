@@ -34,7 +34,7 @@ Feature: Entity route files
       """
 
   @id:create-route-code
-  Rule: An entity's create route is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing its create roles, or no roles when it has none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const fields = decode", its name in Pascal case, "Create(request.body, problems);"; "    if (fields === undefined) {"; "      return invalid(problems);"; "    }"; then, when none of its fields is a link, "    const id = await ports.store.insert(TABLE, ", its parameter name, "Row(fields));" and "    return reply(201, { ...fields, id });"; and otherwise "    return ports.store.transaction(async (tx) => {"; each after six spaces, the link checks named "missing" on its fields from "fields"; "      const id = await tx.insert(TABLE, ", its parameter name, "Row(fields));"; "      return reply(201, { ...fields, id });"; and "    });"; then "  },"; and "}"
+  Rule: An entity's create route is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing its create roles, or no roles when it has none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const fields = decode", its name in Pascal case, "Create(request.body, problems);"; "    if (fields === undefined) {"; "      return invalid(problems);"; "    }"; then, when none of its fields is a link, "    const id = await ports.store.insert(TABLE, ", its parameter name, "Row(fields));" and "    return reply(201, { ...fields, id });"; and otherwise "    return ports.store.transaction(async (tx) => {"; each after six spaces, the link checks named "missing" on its fields from "fields", and then the limit checks of the entity on the names of its fields, before "undefined" and after its parameter name and "Row(fields)"; "      const id = await tx.insert(TABLE, ", its parameter name, "Row(fields));"; "      return reply(201, { ...fields, id });"; and "    });"; then "  },"; and "}"
 
     Scenario: the route that creates a cart
       When the create route of the entity "Cart" is written
@@ -128,6 +128,42 @@ Feature: Entity route files
             }
             const id = await ports.store.insert(TABLE, projectRow(fields));
             return reply(201, { ...fields, id });
+          },
+        }
+        """
+
+    Scenario: the route that creates a record a limit counts checks each limit after its links and before it writes
+      Given the shape also has these entities:
+        """
+        [{"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Room","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Booking","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"room","type":{"kind":"scalar","scalar":"int","link":"Room"}},{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated","limits":[{"link":"member","atMost":2,"counting":{"field":"glow","states":["on"]}},{"link":"room","atMost":10}]}]
+        """
+      When the create route of the entity "Booking" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/bookings',
+          policy: { access: 'authenticated' },
+          handle: async (request) => {
+            const problems: string[] = [];
+            const fields = decodeBookingCreate(request.body, problems);
+            if (fields === undefined) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const missing = await missingLink(tx, [{ field: 'member', entity: 'Member', table: 'member', id: fields.member }, { field: 'room', entity: 'Room', table: 'room', id: fields.room }]);
+              if (missing !== undefined) {
+                return missing;
+              }
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], undefined, bookingRow(fields));
+              if (limited !== undefined) {
+                return limited;
+              }
+              const id = await tx.insert(TABLE, bookingRow(fields));
+              return reply(201, { ...fields, id });
+            });
           },
         }
         """
@@ -281,7 +317,7 @@ Feature: Entity route files
         """
 
   @id:transition-route-code
-  Rule: The route that moves an entity's machine field is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the field's name in kebab case, "',"; "  policy: ", the policy for the entity's access needing the roles of the first of the entity's move roles whose field is the field's name, or no roles when there is none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    const body = readObject(request.body, problems);"; "    onlyKeys(body, ['to'], problems);"; "    const to = readEnum(body, 'to', ", the machine's values constant, ", problems);"; "    if (id === undefined || to === undefined || problems.length > 0) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; the lines that load the entity's row, each after six spaces; "      if (!canTransition(", the machine's transitions constant, ", ", P, ".", F, ", to)) {"; "        return transitionNotAllowed('", F, "', ", P, ".", F, ", to);"; "      }"; "      const updated: ", the entity's name in Pascal case, " = { ...", P, ", ", F, ": to };"; "      await tx.update(TABLE, id, ", P, "Row(updated));"; "      return reply(200, updated);"; "    });"; "  },"; and "}"; where P is the entity's parameter name and F the field's name
+  Rule: The route that moves an entity's machine field is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the field's name in kebab case, "',"; "  policy: ", the policy for the entity's access needing the roles of the first of the entity's move roles whose field is the field's name, or no roles when there is none, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const id = readId(request.params, problems);"; "    const body = readObject(request.body, problems);"; "    onlyKeys(body, ['to'], problems);"; "    const to = readEnum(body, 'to', ", the machine's values constant, ", problems);"; "    if (id === undefined || to === undefined || problems.length > 0) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; the lines that load the entity's row, each after six spaces; "      if (!canTransition(", the machine's transitions constant, ", ", P, ".", F, ", to)) {"; "        return transitionNotAllowed('", F, "', ", P, ".", F, ", to);"; "      }"; "      const updated: ", the entity's name in Pascal case, " = { ...", P, ", ", F, ": to };"; each after six spaces, the limit checks of the entity on the field's name alone, before P, "Row(", P, ")" and after P and "Row(updated)"; "      await tx.update(TABLE, id, ", P, "Row(updated));"; "      return reply(200, updated);"; "    });"; "  },"; and "}"; where P is the entity's parameter name and F the field's name
 
     Scenario: the route that moves a cart's status
       When the route that moves the field "status" of the entity "Cart" with the machine "CartStatus" is written
@@ -409,8 +445,56 @@ Feature: Entity route files
         }
         """
 
+    Scenario: the route that moves a field a limit counts by checks that limit before it writes
+      Given the shape also has these entities:
+        """
+        [{"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Room","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Booking","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"room","type":{"kind":"scalar","scalar":"int","link":"Room"}},{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated","limits":[{"link":"member","atMost":2,"counting":{"field":"glow","states":["on"]}},{"link":"room","atMost":10}]}]
+        """
+      When the route that moves the field "glow" of the entity "Booking" with the machine "light" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/bookings/:id/glow',
+          policy: { access: 'authenticated' },
+          handle: async (request) => {
+            const problems: string[] = [];
+            const id = readId(request.params, problems);
+            const body = readObject(request.body, problems);
+            onlyKeys(body, ['to'], problems);
+            const to = readEnum(body, 'to', LIGHT_VALUES, problems);
+            if (id === undefined || to === undefined || problems.length > 0) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const row = await tx.get(TABLE, id);
+              if (row === undefined) {
+                return notFound(`No booking has id ${id}.`);
+              }
+              const booking = decodeBookingRow(row, problems);
+              if (booking === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                return internalError();
+              }
+              if (!canTransition(LIGHT_TRANSITIONS, booking.glow, to)) {
+                return transitionNotAllowed('glow', booking.glow, to);
+              }
+              const updated: Booking = { ...booking, glow: to };
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
+              if (limited !== undefined) {
+                return limited;
+              }
+              await tx.update(TABLE, id, bookingRow(updated));
+              return reply(200, updated);
+            });
+          },
+        }
+        """
+
   @id:entity-operation-route-code
-  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access needing its roles, or no roles when it has none, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the lines that read the records the operation reads; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
+  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access needing its roles, or no roles when it has none, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the lines that read the records the operation reads; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; the limit checks of the entity on the names of its changed fields, before P, "Row(", P, ")" and after P and "Row(updated)"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
 
     Scenario: an operation that changes no machine field has no transition checks
       When the route of the operation "applyCoupon" on the entity "Cart" is written
@@ -597,6 +681,72 @@ Feature: Entity route files
         }
         """
 
+    Scenario: an operation that changes a link a limit counts checks that limit before it writes
+      Given the shape also has these entities:
+        """
+        [{"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Room","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+         {"name":"Booking","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"room","type":{"kind":"scalar","scalar":"int","link":"Room"}},{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated","limits":[{"link":"member","atMost":2,"counting":{"field":"glow","states":["on"]}},{"link":"room","atMost":10}]}]
+        """
+      And the shape also has this operation:
+        """
+        {"kind":"operation","name":"reseat","on":"Booking","input":[{"name":"to","type":{"kind":"scalar","scalar":"int","link":"Room"}}],"changes":["room"],"output":[],"access":"authenticated"}
+        """
+      When the route of the operation "reseat" on the entity "Booking" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/bookings/:id/reseat',
+          policy: { access: 'authenticated' },
+          handle: async (raw) => {
+            const problems: string[] = [];
+            const id = readId(raw.params, problems);
+            const request = decodeReseatRequest(raw.body, problems);
+            if (id === undefined || request === undefined) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const row = await tx.get(TABLE, id);
+              if (row === undefined) {
+                return notFound(`No booking has id ${id}.`);
+              }
+              const booking = decodeBookingRow(row, problems);
+              if (booking === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                return internalError();
+              }
+              const missing = await missingLink(tx, [{ field: 'to', entity: 'Room', table: 'room', id: request.to }]);
+              if (missing !== undefined) {
+                return missing;
+              }
+              const input: ReseatInput = { booking: bookingFields(booking), to: request.to };
+              const unmet = unmetReseatAssumptions(input);
+              if (unmet.length > 0) {
+                return preconditionFailed(unmet);
+              }
+              const output = reseat(input);
+              const broken = brokenReseatInvariants(input, output);
+              if (broken.length > 0) {
+                ports.logger.error('invariant-broken', { operation: 'reseat', broken });
+                return internalError();
+              }
+              const moved = await missingLink(tx, [{ field: 'room', entity: 'Room', table: 'room', id: output.room }]);
+              if (moved !== undefined) {
+                return moved;
+              }
+              const updated: Booking = { ...booking, room: output.room };
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
+              if (limited !== undefined) {
+                return limited;
+              }
+              await tx.update(TABLE, id, bookingRow(updated));
+              return reply(200, { booking: updated });
+            });
+          },
+        }
+        """
+
     Scenario: an operation only some roles may call
       Given the shape also has this operation:
         """
@@ -740,7 +890,7 @@ Feature: Entity route files
         """
 
   @id:entity-routes-file
-  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields that is not closed and whose machine the shape has, the route that moves it with that machine, then the route of each operation on it; a field is closed when the first of its move roles whose field is the field's name lists no roles. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, linkNotFound when any operation on it reads a link, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field that is not closed, preconditionFailed when any operation is on it, readEnum when it has a machine field that is not closed, readId, readList, readObject when it has a machine field that is not closed, refused when any operation on it refuses, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", "broken", its name in Pascal case and "Invariants", and, for each link it reads, "decode", the link's entity in Pascal case and "Row", each once, sorted in order of their UTF-16 code units
+  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields that is not closed and whose machine the shape has, the route that moves it with that machine, then the route of each operation on it; a field is closed when the first of its move roles whose field is the field's name lists no roles. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, linkNotFound when any operation on it reads a link, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field that is not closed, preconditionFailed when any operation is on it, reachedLimit when it has any limits, readEnum when it has a machine field that is not closed, readId, readList, readObject when it has a machine field that is not closed, refused when any operation on it refuses, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", "broken", its name in Pascal case and "Invariants", and, for each link it reads, "decode", the link's entity in Pascal case and "Row", each once, sorted in order of their UTF-16 code units
 
     Scenario: the routes of an entity with a machine field and operations
       When the routes file of the entity "Cart" is written
@@ -1655,6 +1805,231 @@ Feature: Entity route files
                   const updated: Loan = { ...loan, tool: output.tool };
                   await tx.update(TABLE, id, loanRow(updated));
                   return reply(200, { loan: updated });
+                });
+              },
+            },
+          ];
+        }
+        """
+
+    Scenario: the routes of an entity with limits
+      Given this shape:
+        """
+        {"machines": [{"name":"light","states":["off","on"],"initial":"off","transitions":[{"from":"off","to":"on"},{"from":"on","to":"off"}],"requires":[]}],
+         "entities": [{"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Room","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Booking","fields":[{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"room","type":{"kind":"scalar","scalar":"int","link":"Room"}},{"name":"glow","type":{"kind":"machine","machine":"light"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated","limits":[{"link":"member","atMost":2,"counting":{"field":"glow","states":["on"]}},{"link":"room","atMost":10}]}],
+         "operations": [{"kind":"operation","name":"reseat","on":"Booking","input":[{"name":"to","type":{"kind":"scalar","scalar":"int","link":"Room"}}],"changes":["room"],"output":[],"access":"authenticated"},
+          {"kind":"operation","name":"annotate","on":"Booking","input":[{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"changes":["note"],"output":[],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the routes file of the entity "Booking" is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        import type { Ports, Route } from '@pickle/runtime';
+        import { canTransition, internalError, invalid, missingLink, nextAfter, notFound, onlyKeys, preconditionFailed, reachedLimit, readEnum, readId, readList, readObject, reply, transitionNotAllowed } from '@pickle/runtime';
+        import { reseat } from '../logic/reseat.ts';
+        import { annotate } from '../logic/annotate.ts';
+        import type { Booking, ReseatInput, AnnotateInput } from '../types/index.ts';
+        import { LIGHT_TRANSITIONS, LIGHT_VALUES } from '../types/index.ts';
+        import { bookingFields, bookingRow, brokenAnnotateInvariants, brokenReseatInvariants, decodeAnnotateRequest, decodeBookingCreate, decodeBookingRow, decodeReseatRequest, unmetAnnotateAssumptions, unmetReseatAssumptions } from './codec.ts';
+
+        const TABLE = 'booking';
+
+        export function bookingRoutes(ports: Ports): readonly Route[] {
+          return [
+            {
+              method: 'POST',
+              path: '/bookings',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const fields = decodeBookingCreate(request.body, problems);
+                if (fields === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const missing = await missingLink(tx, [{ field: 'member', entity: 'Member', table: 'member', id: fields.member }, { field: 'room', entity: 'Room', table: 'room', id: fields.room }]);
+                  if (missing !== undefined) {
+                    return missing;
+                  }
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], undefined, bookingRow(fields));
+                  if (limited !== undefined) {
+                    return limited;
+                  }
+                  const id = await tx.insert(TABLE, bookingRow(fields));
+                  return reply(201, { ...fields, id });
+                });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/bookings',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const list = readList(request.query, ['member', 'room'], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
+                  const record = decodeBookingRow(row, problems);
+                  return record === undefined ? [] : [record];
+                });
+                if (problems.length > 0) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
+                  return internalError();
+                }
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/bookings/:id',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const id = readId(request.params, problems);
+                if (id === undefined) {
+                  return invalid(problems);
+                }
+                const tx = ports.store;
+                const row = await tx.get(TABLE, id);
+                if (row === undefined) {
+                  return notFound(`No booking has id ${id}.`);
+                }
+                const booking = decodeBookingRow(row, problems);
+                if (booking === undefined) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                  return internalError();
+                }
+                return reply(200, booking);
+              },
+            },
+            {
+              method: 'POST',
+              path: '/bookings/:id/glow',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const id = readId(request.params, problems);
+                const body = readObject(request.body, problems);
+                onlyKeys(body, ['to'], problems);
+                const to = readEnum(body, 'to', LIGHT_VALUES, problems);
+                if (id === undefined || to === undefined || problems.length > 0) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const row = await tx.get(TABLE, id);
+                  if (row === undefined) {
+                    return notFound(`No booking has id ${id}.`);
+                  }
+                  const booking = decodeBookingRow(row, problems);
+                  if (booking === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                    return internalError();
+                  }
+                  if (!canTransition(LIGHT_TRANSITIONS, booking.glow, to)) {
+                    return transitionNotAllowed('glow', booking.glow, to);
+                  }
+                  const updated: Booking = { ...booking, glow: to };
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
+                  if (limited !== undefined) {
+                    return limited;
+                  }
+                  await tx.update(TABLE, id, bookingRow(updated));
+                  return reply(200, updated);
+                });
+              },
+            },
+            {
+              method: 'POST',
+              path: '/bookings/:id/reseat',
+              policy: { access: 'authenticated' },
+              handle: async (raw) => {
+                const problems: string[] = [];
+                const id = readId(raw.params, problems);
+                const request = decodeReseatRequest(raw.body, problems);
+                if (id === undefined || request === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const row = await tx.get(TABLE, id);
+                  if (row === undefined) {
+                    return notFound(`No booking has id ${id}.`);
+                  }
+                  const booking = decodeBookingRow(row, problems);
+                  if (booking === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                    return internalError();
+                  }
+                  const missing = await missingLink(tx, [{ field: 'to', entity: 'Room', table: 'room', id: request.to }]);
+                  if (missing !== undefined) {
+                    return missing;
+                  }
+                  const input: ReseatInput = { booking: bookingFields(booking), to: request.to };
+                  const unmet = unmetReseatAssumptions(input);
+                  if (unmet.length > 0) {
+                    return preconditionFailed(unmet);
+                  }
+                  const output = reseat(input);
+                  const broken = brokenReseatInvariants(input, output);
+                  if (broken.length > 0) {
+                    ports.logger.error('invariant-broken', { operation: 'reseat', broken });
+                    return internalError();
+                  }
+                  const moved = await missingLink(tx, [{ field: 'room', entity: 'Room', table: 'room', id: output.room }]);
+                  if (moved !== undefined) {
+                    return moved;
+                  }
+                  const updated: Booking = { ...booking, room: output.room };
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
+                  if (limited !== undefined) {
+                    return limited;
+                  }
+                  await tx.update(TABLE, id, bookingRow(updated));
+                  return reply(200, { booking: updated });
+                });
+              },
+            },
+            {
+              method: 'POST',
+              path: '/bookings/:id/annotate',
+              policy: { access: 'authenticated' },
+              handle: async (raw) => {
+                const problems: string[] = [];
+                const id = readId(raw.params, problems);
+                const request = decodeAnnotateRequest(raw.body, problems);
+                if (id === undefined || request === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const row = await tx.get(TABLE, id);
+                  if (row === undefined) {
+                    return notFound(`No booking has id ${id}.`);
+                  }
+                  const booking = decodeBookingRow(row, problems);
+                  if (booking === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                    return internalError();
+                  }
+                  const input: AnnotateInput = { booking: bookingFields(booking), note: request.note };
+                  const unmet = unmetAnnotateAssumptions(input);
+                  if (unmet.length > 0) {
+                    return preconditionFailed(unmet);
+                  }
+                  const output = annotate(input);
+                  const broken = brokenAnnotateInvariants(input, output);
+                  if (broken.length > 0) {
+                    ports.logger.error('invariant-broken', { operation: 'annotate', broken });
+                    return internalError();
+                  }
+                  const updated: Booking = { ...booking, note: output.note };
+                  await tx.update(TABLE, id, bookingRow(updated));
+                  return reply(200, { booking: updated });
                 });
               },
             },
