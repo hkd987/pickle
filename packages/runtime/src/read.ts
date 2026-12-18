@@ -37,9 +37,10 @@ export const INT_LIMIT = 999_999_999_999_999;
 export const MONEY_LIMIT = 9_999_999_999_999;
 
 /*
- * A field may hold values past its type's limit when the shape file gives it a limit of its own
- * (`fields: {Tool.deposit: {limit: ...}}`), up to the largest whole number JavaScript holds
- * exactly. Past the type's limit, sums and percents of it are no longer sure to be exact.
+ * A field holds values up to a limit of its own when the shape file gives it one
+ * (`fields: {Tool.deposit: {limit: ...}}`), lower than its type's or higher, up to the largest
+ * whole number JavaScript holds exactly. Past the type's limit, sums and percents of it are no
+ * longer sure to be exact.
  */
 
 /** Whether a value is a whole number JavaScript holds exactly, no further from zero than `limit`: an int or money field with a limit of its own. */

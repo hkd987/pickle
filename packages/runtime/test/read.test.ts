@@ -124,6 +124,21 @@ describe('readMoney and readInt', () => {
     ]);
   });
 
+  test('a field with a limit below its type\'s refuses what its type would take, past its own', () => {
+    const problems: string[] = [];
+    expect(readInt({ n: -32767 }, 'n', problems, 32767)).toBe(-32767);
+    expect(readText({ t: 'x'.repeat(80) }, 't', problems, 80)).toBe('x'.repeat(80));
+    expect(problems).toEqual([]);
+    expect(readInt({ n: 32768 }, 'n', problems, 32767)).toBeUndefined();
+    expect(readMoney({ a: -2147483648 }, 'a', problems, 2147483647)).toBeUndefined();
+    expect(readText({ t: 'x'.repeat(81) }, 't', problems, 80)).toBeUndefined();
+    expect(problems).toEqual([
+      '"n" must be a whole number, at most 32767 either way from zero.',
+      '"a" must be a whole number of cents, at most 2147483647 either way from zero.',
+      '"t" must be text of at most 80 characters.',
+    ]);
+  });
+
   test('isWithin holds for whole numbers JavaScript holds exactly, no further from zero than the limit', () => {
     expect([0, Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER].every((v) => isWithin(v, Number.MAX_SAFE_INTEGER))).toBe(true);
     expect([2 ** 53, 0.5, Number.NaN, '1', null, 11].some((v) => isWithin(v, 10))).toBe(false);

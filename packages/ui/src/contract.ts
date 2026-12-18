@@ -13,7 +13,7 @@ export interface UiField {
   readonly type: UiType;
   readonly nullable?: boolean;
   readonly optional?: boolean;
-  /** The field's own limit, past its type's: the most characters of a text, or how far from zero a number may be. */
+  /** The field's own limit, in place of its type's: the most characters of a text, or how far from zero a number may be. */
   readonly limit?: number;
   /** What the field holds when a create leaves it out. */
   readonly start?: unknown;

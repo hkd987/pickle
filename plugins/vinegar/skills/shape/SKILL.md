@@ -57,7 +57,7 @@ public: [splitBill]
 - **Ranges.** A service refuses money beyond 9,999,999,999,999 cents ($99,999,999,999.99) either
   way from zero, an `int` beyond 999,999,999,999,999, and text in a request longer than 10,000
   characters, unless the field gives a `limit` of its own
-  ([records.md](records.md#a-field-that-holds-more-than-its-type)). pickle's checks try values
+  ([records.md](records.md#a-fields-own-limit)). pickle's checks try values
   across the whole range, ends included, so a rule whose result could leave the range fails its
   check until an `Assumes:` line bounds its inputs.
 - **Machines** are the states a field moves through. States are lowercase words joined by
@@ -230,7 +230,8 @@ A service's shape file can also say:
   each member. The service refuses a write that would break one.
 - `fields`: what a new record may be given: a default for a field the body leaves out, bounds on
   a number, and a text that must not be blank. The service refuses a body that breaks one. A
-  field may also give a `limit` of its own, past its type's, for a column that holds more.
+  field may also give a `limit` of its own, higher or lower than its type's, to hold what its
+  column holds.
 - `?` after a field's name: the field may hold null, and its column may too.
 
 Each, with what pickle refuses, is in [records.md](records.md).

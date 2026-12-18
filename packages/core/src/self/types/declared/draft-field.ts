@@ -8,4 +8,5 @@ export type DraftField = {
   readonly column: string;
   readonly optional?: boolean;
   readonly start?: Json;
+  readonly limit?: number;
 };

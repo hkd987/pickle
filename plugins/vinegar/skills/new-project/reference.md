@@ -30,6 +30,7 @@ because the new service could not add a row without it.
 | `reverse-table-name`   | the table's name is not letters, digits and underscores, not starting with a digit |
 | `reverse-entity-name`  | the table would be an entity whose name pickle reserves, such as `Class` from `classes`; adopt it by hand under another name in `tables` |
 | `reverse-entity-clash` | two tables would be the same entity, such as `tool` and `tools`; adopt the second by hand under another name |
+| `reverse-empty`        | no column of the table but its `id` makes a field, and an entity needs one; the other tables are drafted as if it were not there, so a link to it is a plain column |
 | `reverse-null`         | the column may hold null, and would be a link or a machine field, which never do; make it NOT NULL, or leave it to the old service |
 | `reverse-column-name`  | the column's name is not letters, digits and underscores, not starting with a digit |
 | `reverse-type`         | pickle has no field for the column's type, such as a date, a boolean, a uuid or an enum type |

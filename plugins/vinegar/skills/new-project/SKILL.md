@@ -147,8 +147,10 @@ bun run pickle routes --dir <project> --from <the file that declares the routes>
 `shape.yaml` from it, with no database and no model. Each table becomes an entity that adopts it,
 with its links, money (`*_cents` columns) and listed values as states. A column that may hold null
 becomes a field that may (`email?: text`), and a constant the database fills in becomes the
-field's default under `fields` (`Tool.deposit: {default: 0}`), or a machine's first state. It
-prints a warning or an error for each table or column it left out. An error means the new
+field's default under `fields` (`Tool.deposit: {default: 0}`), or a machine's first state. Each
+field gets its column's limit under `fields`: `{limit: 40}` for a `VARCHAR(40)`, 2,147,483,647 for
+an `INTEGER`, so the new service refuses what the database would. It prints a warning or an error
+for each table or column it left out. An error means the new
 service could not add a row, so `pickle reverse` exits with 1: give that column a default in the
 database, or keep that table out of the project. The draft never replaces a shape file that is
 already there; it is printed instead.

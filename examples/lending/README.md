@@ -19,8 +19,10 @@ bun run pickle routes --dir examples/lending --from examples/legacy-lending/src/
   three tables, the links, money in cents, and the loan's states. A member's email is
   `email?: text`: the `?` says it may hold null, as its column may, so a request may leave it out
   or send null. The deposit and the late fee start at 0 when a request leaves them out, under
-  `fields`, because the database fills in 0. It left out join time, which pickle has no type for;
-  the database fills it in.
+  `fields`, because the database fills in 0. Each field holds what its column holds: under
+  `fields`, a name or an email may be 1,000,000,000 characters, as a `TEXT` column has no bound,
+  and a deposit or a late fee 2^53 - 1 cents, the most a `BIGINT` column and a JavaScript number
+  both hold. It left out join time, which pickle has no type for; the database fills it in.
 - `routes.lock.json` is the old service's eight routes, read from its syntax tree, each with the
   fields its handler reads and the functions it calls. Seven were routes the draft already has.
   The eighth, `POST /loans/:id/return`, had none.
@@ -39,9 +41,8 @@ Then a person added what only the code knows, reading the functions each route r
   most three tools out. Every write that could break one checks it in its transaction, as the
   old service's row locks do.
 - `fields` holds what the old service checks when it makes a record: a name or an email must not
-  be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days. It also gives each
-  field the limit of the old service's column, past its type's: a name or an email may be as long
-  as a request can carry, and a deposit or a late fee up to 2^53 - 1 cents.
+  be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days. Those days are held
+  closer than the limit drafted from their `INTEGER` column, so that limit went.
 - `features/returning.feature` assumes the days kept is at most 180,143,985,094,819, the most
   whose late fee, at 50 cents a day, fits in 2^53 - 1 cents for any loan.
 
@@ -85,8 +86,8 @@ Closed so far:
   and the new one refused a text past 10,000 characters and money past 9,999,999,999,999 cents. A
   record the old service stored past them, read by the new one from the same tables, was answered
   500, alone and in every list that held it. (A list now leaves out a row it cannot read, and logs
-  it with its id.) A field may now give its own `limit` under `fields`,
-  past its type's, and the shape gives a name and an email 1,000,000,000 characters and a deposit
+  it with its id.) A field may now give its own `limit` under `fields`, `pickle reverse` drafts
+  each column's, and the shape gives a name and an email 1,000,000,000 characters and a deposit
   and a late fee 2^53 - 1 cents. Both services now take and refuse the same values: a name of
   10,001 and of 900,000 characters, deposits of 10^13 and 2^53 - 1 cents, and a fee of
   9,007,199,254,740,600 cents; both refuse a deposit of 2^53. The random asks send such values

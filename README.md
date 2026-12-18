@@ -57,7 +57,8 @@ To start from a service you already run ([ADR 0014](docs/adr/0014-brownfield-fro
 `pickle schema --dir <project>` reads the tables, keys and foreign keys of the Postgres database
 `PICKLE_DATABASE_URL` names into the project's `schema.lock.json`. Then `pickle reverse --dir <project>`
 drafts a shape file from it, with no database and no model: an entity that adopts each table, with
-its links, money and states, and a list of what it could not keep. A service built from the draft
+its links, money and states, each field held to what its column holds, and a list of what it could
+not keep. A service built from the draft
 reads and writes the same rows as the old one. `pickle routes --dir <project> --from <file>` reads
 the routes a TypeScript file declares (Express, Hono, Fastify, or the routes object of `Bun.serve`)
 from its syntax tree, running nothing in it, into `routes.lock.json`, with the body and query

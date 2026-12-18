@@ -136,8 +136,12 @@ tables:
       deposit: deposit_cents
 
 fields:
-  Loan.lateFee: {default: 0}
-  Tool.deposit: {default: 0}
+  Loan.days: {limit: 2147483647}
+  Loan.lateFee: {default: 0, limit: 9007199254740991}
+  Member.name: {limit: 1000000000}
+  Member.email: {limit: 1000000000}
+  Tool.name: {limit: 1000000000}
+  Tool.deposit: {default: 0, limit: 9007199254740991}
 `;
 
 describe('pickle reverse', () => {
@@ -248,6 +252,15 @@ describe('a service built from the draft, beside the old one', () => {
         { id: lent.id, member_id: ada.id, tool_id: drill.id, days: 7, status: 'out', late_fee_cents: 0 },
         { id: second.id, member_id: ada.id, tool_id: saw.id, days: 3, status: 'out', late_fee_cents: 0 },
       ]);
+      // Each field holds what its column holds: a name past 10,000 characters, which a TEXT column
+      // holds, goes both ways, and days past what an INTEGER column holds are refused before the
+      // database would refuse them.
+      const long = body(await callOld('POST', '/members', { name: 'n'.repeat(20_000) }), 201) as { id: number };
+      expect(body(await callNew('GET', `/members/${long.id}`), 200)).toEqual({ id: long.id, name: 'n'.repeat(20_000), email: null });
+      const longer = body(await callNew('POST', '/members', { name: 'm'.repeat(30_000) }), 201) as { id: number };
+      expect(body(await callOld('GET', `/members/${longer.id}`), 200)).toEqual({ id: longer.id, name: 'm'.repeat(30_000), email: null });
+      expect((await callNew('POST', '/loans', { member: ada.id, tool: saw.id, days: 2_147_483_648 })).status).toBe(400);
+      expect((await callNew('POST', '/loans', { member: ada.id, tool: saw.id, days: 2_147_483_647 })).status).toBe(201);
       // The draft keeps the links: the new service refuses a loan to a member who does not exist,
       // as the database would. Its rules are not drafted: a loan may be moved by no route yet.
       expect((await callNew('POST', '/loans', { member: 999, tool: saw.id, days: 3, lateFee: 0 })).status).toBe(422);

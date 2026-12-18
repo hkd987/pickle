@@ -6,8 +6,11 @@ Feature: A draft shape from a database's schema
   schema and pickle; it is an error only when the new service could not add a record without it.
 
   Snapshots, drafts, tables and problems are written as JSON. A whole-number type is smallint,
-  integer or bigint, exactly. A text type is text, or any type that starts with character, such as
-  character varying(40). A plain name is ASCII letters, digits and underscores, not starting with a
+  integer or bigint, exactly. A text type is text, character or character varying, alone or followed
+  by a whole number in brackets, such as character varying(40). Each field a draft makes holds what
+  its column holds: its limit is the column's, so the new service refuses a value the database
+  would, and reads one the old service wrote (but for -32768 in a smallint, as a limit holds a field
+  as far below zero as above it). A plain name is ASCII letters, digits and underscores, not starting with a
   digit, and not true, false or null in any letter case: a name the shape file can hold as it is.
   A foreign key links when it has one column, the table it refers to is kept, and it refers to
   exactly the column id.
@@ -50,36 +53,36 @@ Feature: A draft shape from a database's schema
 
       Examples:
         | table | draft |
-        | {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name"}]}], "machines": [], "problems": []} |
-        | {"name": "categories", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [{"name": "Category", "table": "categories", "fields": []}], "machines": [], "problems": []} |
-        | {"name": "loan_items", "columns": [{"name": "id", "type": "smallint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [{"name": "LoanItem", "table": "loan_items", "fields": []}], "machines": [], "problems": []} |
+        | {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name", "limit": 1000000000}]}], "machines": [], "problems": []} |
+        | {"name": "categories", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "character varying(40)", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Category", "table": "categories", "fields": [{"name": "label", "type": "text", "column": "label", "limit": 40}]}], "machines": [], "problems": []} |
+        | {"name": "loan_items", "columns": [{"name": "id", "type": "smallint", "nullable": false, "defaulted": true}, {"name": "count", "type": "smallint", "nullable": true, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "LoanItem", "table": "loan_items", "fields": [{"name": "count", "type": "int", "column": "count", "optional": true, "limit": 32767}]}], "machines": [], "problems": []} |
         | {"name": "tools", "columns": [{"name": "code", "type": "text", "nullable": false, "defaulted": false}], "key": ["code"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"tools\" is left out: its key is not one column named id."}]} |
         | {"name": "pairs", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "other", "type": "bigint", "nullable": false, "defaulted": false}], "key": ["id", "other"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"pairs\" is left out: its key is not one column named id."}]} |
         | {"name": "logs", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": [], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"logs\" is left out: its key is not one column named id."}]} |
         | {"name": "tags", "columns": [{"name": "id", "type": "text", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id", "message": "The table \"tags\" is left out: its id column does not hold whole numbers."}]} |
         | {"name": "tags", "columns": [{"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id", "message": "The table \"tags\" is left out: its id column does not hold whole numbers."}]} |
         | {"name": "tags", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id-default", "message": "The table \"tags\" is left out: the database does not fill in its id, so a new record would have none."}]} |
-        | {"name": "tool box", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"tool box\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
-        | {"name": "2fa", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"2fa\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
-        | {"name": "Null", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"Null\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
-        | {"name": "classes", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"classes\" is left out: it would be the entity \"Class\", which is not a name pickle can use."}]} |
-        | {"name": "_", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"_\" is left out: it would be the entity \"\", which is not a name pickle can use."}]} |
+        | {"name": "tool box", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"tool box\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "2fa", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"2fa\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "Null", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"Null\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "classes", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"classes\" is left out: it would be the entity \"Class\", which is not a name pickle can use."}]} |
+        | {"name": "_", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"_\" is left out: it would be the entity \"\", which is not a name pickle can use."}]} |
 
     Scenario: two tables that would be the same entity
       When a draft is made from these tables:
         """
-        [{"name": "tool", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []},
-         {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]
+        [{"name": "tool", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "character varying(80)", "nullable": false, "defaulted": false}], "key": ["id"], "links": []},
+         {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []}]
         """
       Then the draft is:
         """
-        {"entities": [{"name": "Tool", "table": "tool", "fields": []}],
+        {"entities": [{"name": "Tool", "table": "tool", "fields": [{"name": "name", "type": "text", "column": "name", "limit": 80}]}],
          "machines": [],
          "problems": [{"severity": "warning", "code": "reverse-entity-clash", "message": "The table \"tools\" is left out: it would be the entity \"Tool\", as the table \"tool\" is."}]}
         """
 
   @id:draft-shape
-  Rule: A draft's entities are its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields the draft of that table gives, made with its entity name and every kept table with its entity name, in order; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems the draft of the table gives
+  Rule: A draft's kept tables are the tables it keeps, with their entity names, less those that make no field: the draft of each kept table is made with its entity name and every kept table with its entity name, in order, and while any of those drafts gives no field, every table whose draft gives none is left out, with the warning reverse-empty and the message 'The table "', its name, '" is left out: no column but its id makes a field, and an entity needs one.', and the drafts of the tables still kept are made again; a draft's entities are then its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields its draft gives; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems its draft gives
 
     Scenario: drafting the lending service's tables
       When a draft is made from these tables:
@@ -112,11 +115,11 @@ Feature: A draft shape from a database's schema
         """
         {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "member", "type": "Member", "column": "member_id"},
                                                                    {"name": "tool", "type": "Tool", "column": "tool_id"},
-                                                                   {"name": "days", "type": "int", "column": "days"},
+                                                                   {"name": "days", "type": "int", "column": "days", "limit": 2147483647},
                                                                    {"name": "status", "type": "LoanStatus", "column": "status"},
-                                                                   {"name": "lateFee", "type": "money", "column": "late_fee_cents", "start": 0}]},
-                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name"}, {"name": "email", "type": "text", "column": "email", "optional": true}]},
-                      {"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name"}, {"name": "deposit", "type": "money", "column": "deposit_cents", "start": 0}]}],
+                                                                   {"name": "lateFee", "type": "money", "column": "late_fee_cents", "start": 0, "limit": 9007199254740991}]},
+                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name", "limit": 1000000000}, {"name": "email", "type": "text", "column": "email", "optional": true, "limit": 1000000000}]},
+                      {"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name", "limit": 1000000000}, {"name": "deposit", "type": "money", "column": "deposit_cents", "start": 0, "limit": 9007199254740991}]}],
          "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}],
          "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"members.joined_at\" is left out: pickle has no field for its type, \"timestamp with time zone\". The database fills it in for new records."},
                       {"severity": "warning", "code": "reverse-key", "message": "The table \"schema_migrations\" is left out: its key is not one column named id."}]}
@@ -133,14 +136,43 @@ Feature: A draft shape from a database's schema
         """
       Then the draft is:
         """
-        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "toolId", "type": "int", "column": "tool_id"}]}],
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "toolId", "type": "int", "column": "tool_id", "limit": 9007199254740991}]}],
          "machines": [],
          "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on tool_id is not a link: pickle links one column to the id of a table it keeps."},
                       {"severity": "warning", "code": "reverse-id", "message": "The table \"tools\" is left out: its id column does not hold whole numbers."}]}
         """
 
+    Scenario Outline: a table with no column but its id that makes a field
+      When a draft is made from the tables [<table>]
+      Then the draft is <draft>
+
+      Examples:
+        | table | draft |
+        | {"name": "categories", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"categories\" is left out: no column but its id makes a field, and an entity needs one."}]} |
+        | {"name": "flags", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "on", "type": "boolean", "nullable": false, "defaulted": false}, {"name": "made_at", "type": "timestamp with time zone", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"flags\" is left out: no column but its id makes a field, and an entity needs one."}]} |
+        | {"name": "notices", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"notices\" is left out: no column but its id makes a field, and an entity needs one."}]} |
+        | {"name": "notices", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}, {"name": "seen", "type": "boolean", "nullable": false, "defaulted": true}, {"name": "message", "type": "text", "nullable": true, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Notice", "table": "notices", "fields": [{"name": "message", "type": "text", "column": "message", "optional": true, "limit": 1000000000}]}], "machines": [], "problems": [{"severity": "error", "code": "reverse-field-name", "message": "The column \"notices.type\" is left out: it would be the field \"type\", which is not a name pickle can use. The new service could not add a record without it."}, {"severity": "warning", "code": "reverse-type", "message": "The column \"notices.seen\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}]} |
+        | {"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "status", "type": "text", "nullable": true, "defaulted": false, "values": ["out", "returned"]}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"loans\" is left out: no column but its id makes a field, and an entity needs one."}]} |
+
+    Scenario: a table left out for making no field is not linked to
+      When a draft is made from these tables:
+        """
+        [{"name": "loans",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "kind_id", "type": "bigint", "nullable": false, "defaulted": false}],
+          "key": ["id"],
+          "links": [{"columns": ["kind_id"], "table": "kinds", "references": ["id"]}]},
+         {"name": "kinds", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []}]
+        """
+      Then the draft is:
+        """
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "kindId", "type": "int", "column": "kind_id", "limit": 9007199254740991}]}],
+         "machines": [],
+         "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on kind_id is not a link: pickle links one column to the id of a table it keeps."},
+                      {"severity": "warning", "code": "reverse-empty", "message": "The table \"kinds\" is left out: no column but its id makes a field, and an entity needs one."}]}
+        """
+
   @id:draft-fields
-  Rule: The draft of a kept table, made with its entity name E and the kept tables, makes a field from each of its columns but those named id, in order, or leaves the column out, where a whole-number type is smallint, integer or bigint, exactly, a text type is text or any type that starts with character, a plain name is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, and a foreign key links when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id: a column whose name is not a plain name is left out as reverse-column-name with the reason "its name is not letters, digits and underscores, not starting with a digit."; otherwise the first of these that applies makes its field: the only column of one of the table's foreign keys that links, the first such, makes a field whose type is the entity name the kept tables give the table the key refers to, named the camel case of the column's name without its last three characters when that name ends in _id after at least one character, and of its whole name otherwise; a column of a whole-number type whose name ends in _cents after at least one character makes a field of type money named the camel case of its name without _cents; one of a whole-number type, a field of type int named the camel case of its name; one of a text type with at least one value, each a state name other than true, false and null, and none listed twice, a field named the camel case of its name whose type is a machine named E followed by the Pascal case of the field's name, whose states are the values in their order, except that when the column's initial is one of the values, that value comes first and the others follow in their order; one of a text type, a field of type text named the camel case of its name; and any other column is left out as reverse-type with the reason 'pickle has no field for its type, "', its type, '".'; a column that may hold null and would make a field whose type is an entity is then left out as reverse-null with the reason "it may hold null, and a link never does.", and one that would make a field whose type is a machine, as reverse-null with "it may hold null, and a machine field never does."; a field whose name is not a camel name, or is reserved or a keyword, leaves its column out as reverse-field-name with the reason 'it would be the field "', the name, '", which is not a name pickle can use.', and one whose name a field made before it has, as reverse-field-clash with the reason 'it would be the field "', the name, '", as the column "', that field's column, '" is.'; every field holds the column it was made from; a field is optional, true, when its column may hold null, and has no optional otherwise; a field has a start, the column's initial, when the column has an initial that the field's type can start with: for an int, a whole number at most 999999999999999 either way from zero; for money, a whole number at most 9999999999999 either way from zero; and for a text, a text of at most 10000 characters; any other field, a link or a machine field included, has no start; and the draft of the table's machines are those of its fields, in the order of its fields
+  Rule: The draft of a kept table, made with its entity name E and the kept tables, makes a field from each of its columns but those named id, in order, or leaves the column out, where a whole-number type is smallint, integer or bigint, exactly, a text type is text, character or character varying, alone or followed by a whole number in brackets, such as character varying(40), a plain name is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, and a foreign key links when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id: a column whose name is not a plain name is left out as reverse-column-name with the reason "its name is not letters, digits and underscores, not starting with a digit."; otherwise the first of these that applies makes its field: the only column of one of the table's foreign keys that links, the first such, makes a field whose type is the entity name the kept tables give the table the key refers to, named the camel case of the column's name without its last three characters when that name ends in _id after at least one character, and of its whole name otherwise; a column of a whole-number type whose name ends in _cents after at least one character makes a field of type money named the camel case of its name without _cents; one of a whole-number type, a field of type int named the camel case of its name; one of a text type with at least one value, each a state name other than true, false and null, and none listed twice, a field named the camel case of its name whose type is a machine named E followed by the Pascal case of the field's name, whose states are the values in their order, except that when the column's initial is one of the values, that value comes first and the others follow in their order; one of a text type, a field of type text named the camel case of its name; and any other column is left out as reverse-type with the reason 'pickle has no field for its type, "', its type, '".'; a column that may hold null and would make a field whose type is an entity is then left out as reverse-null with the reason "it may hold null, and a link never does.", and one that would make a field whose type is a machine, as reverse-null with "it may hold null, and a machine field never does."; a field whose name is not a camel name, or is reserved or a keyword, leaves its column out as reverse-field-name with the reason 'it would be the field "', the name, '", which is not a name pickle can use.', and one whose name a field made before it has, as reverse-field-clash with the reason 'it would be the field "', the name, '", as the column "', that field's column, '" is.'; every field holds the column it was made from; a field is optional, true, when its column may hold null, and has no optional otherwise; a field of type int or money has a limit, from its column's type: 32767 for smallint, 2147483647 for integer and 9007199254740991 for bigint; a field of type text has as its limit the whole number in brackets at the end of its column's type when there is one from 1 to 1000000000, and 1000000000 otherwise; any other field, a link or a machine field included, has no limit; a field has a start, the column's initial, when the column has an initial that the field can start with: for an int or money, a whole number at most its limit either way from zero, and for a text, a text of at most its limit characters; any other field has no start; and the draft of the table's machines are those of its fields, in the order of its fields
 
     Scenario Outline: drafting a column
       When the table {"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, <column>], "key": ["id"], "links": [{"columns": ["member_id"], "table": "members", "references": ["id"]}]} is drafted as Loan, with the kept tables [{"table": "loans", "entity": "Loan"}, {"table": "members", "entity": "Member"}]
@@ -149,33 +181,41 @@ Feature: A draft shape from a database's schema
       Examples:
         | column | draft |
         | {"name": "member_id", "type": "bigint", "nullable": false, "defaulted": false} | {"fields": [{"name": "member", "type": "Member", "column": "member_id"}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "days"}], "machines": [], "problems": []} |
-        | {"name": "Days", "type": "smallint", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "Days"}], "machines": [], "problems": []} |
-        | {"name": "late_fee_cents", "type": "bigint", "nullable": false, "defaulted": true} | {"fields": [{"name": "lateFee", "type": "money", "column": "late_fee_cents"}], "machines": [], "problems": []} |
-        | {"name": "_cents", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "cents", "type": "int", "column": "_cents"}], "machines": [], "problems": []} |
-        | {"name": "fee_cents", "type": "text", "nullable": false, "defaulted": false} | {"fields": [{"name": "feeCents", "type": "text", "column": "fee_cents"}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "days", "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "Days", "type": "smallint", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "Days", "limit": 32767}], "machines": [], "problems": []} |
+        | {"name": "late_fee_cents", "type": "bigint", "nullable": false, "defaulted": true} | {"fields": [{"name": "lateFee", "type": "money", "column": "late_fee_cents", "limit": 9007199254740991}], "machines": [], "problems": []} |
+        | {"name": "_cents", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "cents", "type": "int", "column": "_cents", "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "fee_cents", "type": "text", "nullable": false, "defaulted": false} | {"fields": [{"name": "feeCents", "type": "text", "column": "fee_cents", "limit": 1000000000}], "machines": [], "problems": []} |
         | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]} | {"fields": [{"name": "status", "type": "LoanStatus", "column": "status"}], "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}], "problems": []} |
         | {"name": "shelf_label", "type": "character varying(40)", "nullable": false, "defaulted": false, "values": ["top", "bottom_2"]} | {"fields": [{"name": "shelfLabel", "type": "LoanShelfLabel", "column": "shelf_label"}], "machines": [{"name": "LoanShelfLabel", "states": ["top", "bottom_2"]}], "problems": []} |
-        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["Big", "small"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
-        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["yes", "null"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
-        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["a", "b", "a"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
-        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": []} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
-        | {"name": "code", "type": "character(3)", "nullable": false, "defaulted": false} | {"fields": [{"name": "code", "type": "text", "column": "code"}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["Big", "small"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["yes", "null"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["a", "b", "a"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": []} | {"fields": [{"name": "kind", "type": "text", "column": "kind", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "code", "type": "character(3)", "nullable": false, "defaulted": false} | {"fields": [{"name": "code", "type": "text", "column": "code", "limit": 3}], "machines": [], "problems": []} |
         | {"name": "mood", "type": "mood", "nullable": false, "defaulted": false, "values": ["calm", "busy"]} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-type", "message": "The column \"loans.mood\" is left out: pickle has no field for its type, \"mood\". The new service could not add a record without it."}]} |
         | {"name": "paid", "type": "boolean", "nullable": false, "defaulted": true, "initial": false} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"loans.paid\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}]} |
         | {"name": "paid", "type": "boolean", "nullable": true, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"loans.paid\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}]} |
         | {"name": "paid", "type": "boolean", "nullable": false, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-type", "message": "The column \"loans.paid\" is left out: pickle has no field for its type, \"boolean\". The new service could not add a record without it."}]} |
-        | {"name": "email", "type": "text", "nullable": true, "defaulted": false} | {"fields": [{"name": "email", "type": "text", "column": "email", "optional": true}], "machines": [], "problems": []} |
-        | {"name": "nickname", "type": "character varying(20)", "nullable": true, "defaulted": true, "initial": "it's \"pal\""} | {"fields": [{"name": "nickname", "type": "text", "column": "nickname", "optional": true, "start": "it's \"pal\""}], "machines": [], "problems": []} |
-        | {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": ""} | {"fields": [{"name": "note", "type": "text", "column": "note", "start": ""}], "machines": [], "problems": []} |
-        | {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": 5} | {"fields": [{"name": "note", "type": "text", "column": "note"}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": 7} | {"fields": [{"name": "days", "type": "int", "column": "days", "start": 7}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "integer", "nullable": true, "defaulted": true, "initial": -999999999999999} | {"fields": [{"name": "days", "type": "int", "column": "days", "optional": true, "start": -999999999999999}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "bigint", "nullable": false, "defaulted": true, "initial": 1000000000000000} | {"fields": [{"name": "days", "type": "int", "column": "days"}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": 2.5} | {"fields": [{"name": "days", "type": "int", "column": "days"}], "machines": [], "problems": []} |
-        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": "7"} | {"fields": [{"name": "days", "type": "int", "column": "days"}], "machines": [], "problems": []} |
-        | {"name": "fee_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": 9999999999999} | {"fields": [{"name": "fee", "type": "money", "column": "fee_cents", "start": 9999999999999}], "machines": [], "problems": []} |
-        | {"name": "fee_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": -10000000000000} | {"fields": [{"name": "fee", "type": "money", "column": "fee_cents"}], "machines": [], "problems": []} |
+        | {"name": "email", "type": "text", "nullable": true, "defaulted": false} | {"fields": [{"name": "email", "type": "text", "column": "email", "optional": true, "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "nickname", "type": "character varying(20)", "nullable": true, "defaulted": true, "initial": "it's \"pal\""} | {"fields": [{"name": "nickname", "type": "text", "column": "nickname", "optional": true, "start": "it's \"pal\"", "limit": 20}], "machines": [], "problems": []} |
+        | {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": ""} | {"fields": [{"name": "note", "type": "text", "column": "note", "start": "", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "note", "type": "text", "nullable": false, "defaulted": true, "initial": 5} | {"fields": [{"name": "note", "type": "text", "column": "note", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": 7} | {"fields": [{"name": "days", "type": "int", "column": "days", "start": 7, "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": true, "defaulted": true, "initial": -2147483647} | {"fields": [{"name": "days", "type": "int", "column": "days", "optional": true, "start": -2147483647, "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "bigint", "nullable": false, "defaulted": true, "initial": 9007199254740992} | {"fields": [{"name": "days", "type": "int", "column": "days", "limit": 9007199254740991}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": 2147483648} | {"fields": [{"name": "days", "type": "int", "column": "days", "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "bigint", "nullable": false, "defaulted": true, "initial": 9007199254740991} | {"fields": [{"name": "days", "type": "int", "column": "days", "start": 9007199254740991, "limit": 9007199254740991}], "machines": [], "problems": []} |
+        | {"name": "rank", "type": "smallint", "nullable": false, "defaulted": true, "initial": -32768} | {"fields": [{"name": "rank", "type": "int", "column": "rank", "limit": 32767}], "machines": [], "problems": []} |
+        | {"name": "label", "type": "character varying", "nullable": false, "defaulted": false} | {"fields": [{"name": "label", "type": "text", "column": "label", "limit": 1000000000}], "machines": [], "problems": []} |
+        | {"name": "code", "type": "character varying(3)", "nullable": false, "defaulted": true, "initial": "long"} | {"fields": [{"name": "code", "type": "text", "column": "code", "limit": 3}], "machines": [], "problems": []} |
+        | {"name": "code", "type": "character varying(4)", "nullable": false, "defaulted": true, "initial": "long"} | {"fields": [{"name": "code", "type": "text", "column": "code", "start": "long", "limit": 4}], "machines": [], "problems": []} |
+        | {"name": "tags", "type": "character varying(40)[]", "nullable": true, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"loans.tags\" is left out: pickle has no field for its type, \"character varying(40)[]\". The database fills it in for new records."}]} |
+        | {"name": "kind", "type": "characters", "nullable": false, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-type", "message": "The column \"loans.kind\" is left out: pickle has no field for its type, \"characters\". The new service could not add a record without it."}]} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": 2.5} | {"fields": [{"name": "days", "type": "int", "column": "days", "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": true, "initial": "7"} | {"fields": [{"name": "days", "type": "int", "column": "days", "limit": 2147483647}], "machines": [], "problems": []} |
+        | {"name": "fee_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": 9999999999999} | {"fields": [{"name": "fee", "type": "money", "column": "fee_cents", "start": 9999999999999, "limit": 9007199254740991}], "machines": [], "problems": []} |
+        | {"name": "fee_cents", "type": "bigint", "nullable": false, "defaulted": true, "initial": -9007199254740992} | {"fields": [{"name": "fee", "type": "money", "column": "fee_cents", "limit": 9007199254740991}], "machines": [], "problems": []} |
         | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "initial": "returned", "values": ["out", "returned", "lost"]} | {"fields": [{"name": "status", "type": "LoanStatus", "column": "status"}], "machines": [{"name": "LoanStatus", "states": ["returned", "out", "lost"]}], "problems": []} |
         | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "initial": "gone", "values": ["out", "returned"]} | {"fields": [{"name": "status", "type": "LoanStatus", "column": "status"}], "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}], "problems": []} |
         | {"name": "status", "type": "text", "nullable": true, "defaulted": false, "values": ["out", "returned"]} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-null", "message": "The column \"loans.status\" is left out: it may hold null, and a machine field never does. The database fills it in for new records."}]} |
@@ -208,9 +248,9 @@ Feature: A draft shape from a database's schema
       Then the draft of the table is:
         """
         {"fields": [{"name": "member", "type": "Member", "column": "member_id"},
-                    {"name": "toolCode", "type": "text", "column": "tool_code"},
-                    {"name": "shelf", "type": "int", "column": "shelf"},
-                    {"name": "slot", "type": "int", "column": "slot"},
+                    {"name": "toolCode", "type": "text", "column": "tool_code", "limit": 1000000000},
+                    {"name": "shelf", "type": "int", "column": "shelf", "limit": 2147483647},
+                    {"name": "slot", "type": "int", "column": "slot", "limit": 2147483647},
                     {"name": "kind", "type": "LoanKind", "column": "kind"}],
          "machines": [{"name": "LoanKind", "states": ["short", "long"]}],
          "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on tool_code is not a link: pickle links one column to the id of a table it keeps."},
@@ -242,19 +282,19 @@ Feature: A draft shape from a database's schema
         """
 
   @id:draft-text
-  Rule: A draft's text is these lines, each followed by a line feed: the three comment lines shown below; "entities:", and then, for each entity in order, "  ", its name and ":" followed by, for each of its fields, "    ", the field's name, "?" when it is optional, ": " and its type, or, when it has no fields, the one line "  ", its name and ": {}"; or, when the draft has no entities, the one line "entities: {}" in place of all these; then, when it has machines, an empty line, "machines:", and for each machine in order "  ", its name and ":", "    states: [", its states separated by a comma and a space, and "]", and "    transitions: []"; then, when it has entities, an empty line, "tables:", and for each entity in order "  ", its name and ":", "    table: " and its table, and, when any of its fields holds a column other than its own name, "    columns:" and, for each such field in order, "      ", its name, ": " and its column; then, when any field of its entities has a start, an empty line, "fields:", and for each entity in order, for each of its fields that has a start, in order, "  ", the entity's name, ".", the field's name, ": {default: ", the start written as JSON, and "}"
+  Rule: A draft's text is these lines, each followed by a line feed: the three comment lines shown below; "entities:", and then, for each entity in order, "  ", its name and ":" followed by, for each of its fields, "    ", the field's name, "?" when it is optional, ": " and its type, or, when it has no fields, the one line "  ", its name and ": {}"; or, when the draft has no entities, the one line "entities: {}" in place of all these; then, when it has machines, an empty line, "machines:", and for each machine in order "  ", its name and ":", "    states: [", its states separated by a comma and a space, and "]", and "    transitions: []"; then, when it has entities, an empty line, "tables:", and for each entity in order "  ", its name and ":", "    table: " and its table, and, when any of its fields holds a column other than its own name, "    columns:" and, for each such field in order, "      ", its name, ": " and its column; then, when any field of its entities has a start or a limit, an empty line, "fields:", and for each entity in order, for each of its fields that has a start or a limit, in order, "  ", the entity's name, ".", the field's name, ": {", then "default: " and the start written as JSON when it has a start, ", " when it has both, "limit: " and the limit when it has a limit, and "}"
 
     Scenario: the text of the lending service's draft
       When the text of this draft is written:
         """
         {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "member", "type": "Member", "column": "member_id"},
-                                                                   {"name": "days", "type": "int", "column": "days", "start": 7},
+                                                                   {"name": "days", "type": "int", "column": "days", "start": 7, "limit": 2147483647},
                                                                    {"name": "status", "type": "LoanStatus", "column": "status"},
                                                                    {"name": "lateFee", "type": "money", "column": "late_fee_cents", "optional": true, "start": 0}]},
-                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name"},
+                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name", "limit": 40},
                                                                        {"name": "email", "type": "text", "column": "email", "optional": true},
                                                                        {"name": "nickname", "type": "text", "column": "nickname", "start": "it's \"pal\""},
-                                                                       {"name": "age", "type": "int", "column": "age", "optional": true}]},
+                                                                       {"name": "age", "type": "int", "column": "age", "optional": true, "limit": 32767}]},
                       {"name": "Tag", "table": "tags", "fields": []}],
          "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}, {"name": "LoanKind", "states": ["short"]}],
          "problems": [{"severity": "error", "code": "reverse-type", "message": "left out"}]}
@@ -297,9 +337,11 @@ Feature: A draft shape from a database's schema
             table: tags
 
         fields:
-          Loan.days: {default: 7}
+          Loan.days: {default: 7, limit: 2147483647}
           Loan.lateFee: {default: 0}
+          Member.name: {limit: 40}
           Member.nickname: {default: "it's \"pal\""}
+          Member.age: {limit: 32767}
         """
 
     Scenario: the text of a draft with no entities
@@ -340,7 +382,7 @@ Feature: A draft shape from a database's schema
       Then it exits with 0
       And these files were written, in order:
         """
-        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Loan:\n    member: Member\n    status: LoanStatus\n    days: int\n  Member:\n    name: text\n    email?: text\n\nmachines:\n  LoanStatus:\n    states: [out, returned]\n    transitions: []\n\ntables:\n  Loan:\n    table: loans\n    columns:\n      member: member_id\n  Member:\n    table: members\n\nfields:\n  Loan.days: {default: 7}\n"]]
+        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Loan:\n    member: Member\n    status: LoanStatus\n    days: int\n  Member:\n    name: text\n    email?: text\n\nmachines:\n  LoanStatus:\n    states: [out, returned]\n    transitions: []\n\ntables:\n  Loan:\n    table: loans\n    columns:\n      member: member_id\n  Member:\n    table: members\n\nfields:\n  Loan.days: {default: 7, limit: 2147483647}\n  Member.name: {limit: 1000000000}\n  Member.email: {limit: 1000000000}\n"]]
         """
       And the shell was given these texts to write, in order:
         """
@@ -353,7 +395,7 @@ Feature: A draft shape from a database's schema
       And the file "/here/schema.lock.json" holds:
         """
         {"tables": [{"name": "tools",
-                     "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "serial", "type": "uuid", "nullable": false, "defaulted": false}],
+                     "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "name", "type": "character varying(60)", "nullable": false, "defaulted": false}, {"name": "serial", "type": "uuid", "nullable": false, "defaulted": false}],
                      "key": ["id"],
                      "links": []}]}
         """
@@ -364,7 +406,7 @@ Feature: A draft shape from a database's schema
       And the shell was given these texts to write, in order:
         """
         ["error: The column \"tools.serial\" is left out: pickle has no field for its type, \"uuid\". The new service could not add a record without it.\n",
-         "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Tool: {}\n\ntables:\n  Tool:\n    table: tools\n",
+         "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Tool:\n    name: text\n\ntables:\n  Tool:\n    table: tools\n\nfields:\n  Tool.name: {limit: 60}\n",
          "pickle: /here/shape.yaml is already there, so the draft above was not written\n"]
         """
 
@@ -372,14 +414,14 @@ Feature: A draft shape from a database's schema
       Given the shell gives "/p" as the absolute path of "shop"
       And the file "/p/schema.lock.json" holds:
         """
-        {"tables": [{"name": "orders", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]}
+        {"tables": [{"name": "orders", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "total_cents", "type": "bigint", "nullable": false, "defaulted": false}], "key": ["id"], "links": []}]}
         """
       And there is no file "/p/shape.yaml"
       When the command line is run with "reverse --dir shop"
       Then it exits with 0
       And these files were written, in order:
         """
-        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Order: {}\n\ntables:\n  Order:\n    table: orders\n"]]
+        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Order:\n    total: money\n\ntables:\n  Order:\n    table: orders\n    columns:\n      total: total_cents\n\nfields:\n  Order.total: {limit: 9007199254740991}\n"]]
         """
       And the shell was given these texts to write, in order:
         """

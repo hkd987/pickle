@@ -2,8 +2,8 @@
 // The rules this function must satisfy:
 //   fields-map: fields maps names to settings, and fields left out or null sets nothing; fields that is not a mapping is a bad-field-map problem with the message '"fields" must map fields to what a new record may be given, such as Tool.deposit: {default: 0, atLeast: 0}.', and sets nothing; a name is an entity's name, a dot, and the name of one of that entity's fields, or a declared record's name, a dot, and the name of one of that record's fields, which is the field it sets; any other name is an unknown-setting problem with the message '"fields" names "', the name, '", which is not a field such as Tool.deposit.', and sets nothing
 //   unsettable-field: A name whose field is an entity's machine field or link is an unsettable-field problem, and so is a name whose field the entity's closed list names, unless what fields maps it to is a mapping whose only key is limit; this problem comes in place of any other problem with what fields maps the name to, and sets nothing; its message is '"fields" names ', the name, ', ' and then, for a machine field, 'a machine field; a new ', the entity's name, ' starts in the initial state of its machine.'; for a link, 'a link, which has no default and no checks.'; and for a field the closed list names, 'which allow closes; a new ', the entity's name, ' starts with its zero, and only operations change it, so it may give only limit.'
-//   record-field: A name whose field is a declared record's is read only for its limit: when what fields maps it to is not a mapping whose only key is limit, it is an unsettable-field problem with the message '"fields" names ', the name, ', a field of the type ', the record's name, ', which may give only limit.'; otherwise, when the field's type is neither an int nor money, it is a bad-setting problem with the message '"fields.', the name, '" names a field that is neither an int nor money, so it has no limit.'; otherwise, when the limit is not a whole number from the least to 9007199254740991, where the least is 1000000000000000 for an int and 10000000000000 for money, it is a bad-setting problem with the message '"fields.', the name, '" may give limit, a whole number from ', the least, ' to 9007199254740991.'; each of these sets nothing; otherwise the record's field has that limit as its limit; the record's other fields, and the entities, are left as they are
-//   setting-entry: What fields maps an entity's field to is a mapping whose keys may be limit, default, atLeast, atMost and blank, each of which may be left out; which keys a field takes, and what each must hold, depend on its type, and on the field's limit, which is the limit the mapping gives, or else its type's: 999999999999999 for an int, 9999999999999 for money and 10000 for text; an int takes limit, a whole number from 1000000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than the field's limit; a money field takes limit, a whole number from 10000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than the field's limit; a text field takes limit, a whole number from 10001 to 1000000000, default, a text of at most the field's limit of characters, and blank, true or false; and a bool field takes default, true or false; anything else, such as a value that is not a mapping, a key the field does not take, or a key that does not hold what it must, null included, is a bad-setting problem, and sets nothing; its message is '"fields.', the name, '" may give ' and then, for an int, 'limit, a whole number from 1000000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than its limit, or 999999999999999 when it gives none.'; for money, 'limit, a whole number from 10000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than its limit, or 9999999999999 when it gives none.'; for text, 'limit, a whole number from 10001 to 1000000000, default, a text no longer than its limit, or 10000 characters when it gives none, and blank, true or false.'; and for a bool, 'default, true or false.'
+//   record-field: A name whose field is a declared record's is read only for its limit: when what fields maps it to is not a mapping whose only key is limit, it is an unsettable-field problem with the message '"fields" names ', the name, ', a field of the type ', the record's name, ', which may give only limit.'; otherwise, when the field's type is neither an int nor money, it is a bad-setting problem with the message '"fields.', the name, '" names a field that is neither an int nor money, so it has no limit.'; otherwise, when the limit is not a whole number from 1 to 9007199254740991, it is a bad-setting problem with the message '"fields.', the name, '" may give limit, a whole number from 1 to 9007199254740991.'; each of these sets nothing; otherwise the record's field has that limit as its limit; the record's other fields, and the entities, are left as they are
+//   setting-entry: What fields maps an entity's field to is a mapping whose keys may be limit, default, atLeast, atMost and blank, each of which may be left out; which keys a field takes, and what each must hold, depend on its type, and on the field's limit, which is the limit the mapping gives, or else its type's: 999999999999999 for an int, 9999999999999 for money and 10000 for text; an int takes limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than the field's limit; a money field takes limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than the field's limit; a text field takes limit, a whole number from 1 to 1000000000, default, a text of at most the field's limit of characters, and blank, true or false; and a bool field takes default, true or false; anything else, such as a value that is not a mapping, a key the field does not take, or a key that does not hold what it must, null included, is a bad-setting problem, and sets nothing; its message is '"fields.', the name, '" may give ' and then, for an int, 'limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than its limit, or 999999999999999 when it gives none.'; for money, 'limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than its limit, or 9999999999999 when it gives none.'; for text, 'limit, a whole number from 1 to 1000000000, default, a text no longer than its limit, or 10000 characters when it gives none, and blank, true or false.'; and for a bool, 'default, true or false.'
 //   setting-clash: A setting whose atLeast is more than its atMost is a setting-clash problem with the message '"fields.', the name, '" gives atLeast ', atLeast, ', more than atMost ', atMost, '.'; otherwise a default that is less than atLeast, more than atMost, or blank when blank is false is a setting-clash problem with the message '"fields.', the name, '" gives a default that its own checks refuse.'; either sets nothing; numbers are written in decimal, with a minus sign when below zero; a text is blank when it is empty once String.prototype.trim has trimmed it
 //   check-on-changed: A setting that checks its field, by giving atLeast, atMost, or blank as false, has a check-on-changed problem for each operation on the field's entity whose changes include the field, in the order of the operations, with the message '"fields.', the name, '" checks what a new ', the entity's name, ' is given, but the operation ', the operation's name, ' changes ', the field's name, ', and the result of an operation is not checked yet.'; a setting with such a problem sets nothing; a limit is not a check, so a setting that gives only a limit, a default, or both, and an operation on another entity, make no such problem
 //   settings-read: The entities come back in the order they were given, each as it was given, with settings when fields gives it any: one for each of its fields, in the order the entity declares them, that fields names with no problem and whose mapping sets something; a setting has the field's name, start when the mapping gives a default, atLeast and atMost when it gives them, and notBlank, true, when blank is false; a mapping that gives none of these, such as {}, {blank: true} or {limit: 20000}, sets nothing; and each of its fields that fields names with no problem, and whose mapping gives a limit, has that limit as its limit, with the field's other keys as they were given; the declared types come back in the order they were given, each as it was given, but with the limits that reading a declared record's fields gives them; the problems come in this order: the bad-field-map problem, and then, for each name in the order fields maps them, its unknown-setting problem, or its unsettable-field problem, or its bad-setting problem, or its setting-clash problem, or its check-on-changed problems
@@ -13,244 +13,226 @@ import * as T from '../types/index.ts';
 
 export function readFieldSettings(value: T.Json, entities: readonly T.Entity[], operations: readonly T.Operation[], types: readonly T.TypeDecl[]): T.FieldSettingsRead {
   // --- body: generated by the model, checked by the gates ---
+  const MAX = 9007199254740991;
   const problems: T.Problem[] = [];
-  const err = (code: string, message: string): void => {
-    problems.push({ severity: 'error', code, message });
-  };
-  const settingsByEntity = new Map<string, Map<string, T.FieldSetting>>();
+  const mk = (code: string, message: string): T.Problem => ({ severity: 'error', code, message });
+  const settingsMap = new Map<string, T.FieldSetting>();
   const entityLimits = new Map<string, number>();
   const recordLimits = new Map<string, number>();
 
-  const badMessage = (name: string, scalar: T.ScalarType): string => {
-    const head = '"fields.' + name + '" may give ';
-    switch (scalar) {
-      case 'int':
-        return head + 'limit, a whole number from 1000000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than its limit, or 999999999999999 when it gives none.';
-      case 'money':
-        return head + 'limit, a whole number from 10000000000000 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than its limit, or 9999999999999 when it gives none.';
-      case 'text':
-        return head + 'limit, a whole number from 10001 to 1000000000, default, a text no longer than its limit, or 10000 characters when it gives none, and blank, true or false.';
-      case 'bool':
-        return head + 'default, true or false.';
-    }
-  };
-
-  const validEntry = (scalar: T.ScalarType, entry: T.Json | undefined): number | undefined | null => {
-    // returns null when bad, otherwise the explicit limit (or undefined)
-    if (!T.isObject(entry)) return null;
-    const keys = Object.keys(entry);
-    const allowed: readonly string[] =
-      scalar === 'int' || scalar === 'money'
-        ? ['limit', 'default', 'atLeast', 'atMost']
-        : scalar === 'text'
-          ? ['limit', 'default', 'blank']
-          : ['default'];
-    if (keys.some((k) => !allowed.includes(k))) return null;
-    let limit: number | undefined = undefined;
-    if (keys.includes('limit')) {
-      const l = entry['limit'];
-      if (typeof l !== 'number' || !Number.isSafeInteger(l)) return null;
-      const least = scalar === 'int' ? 1000000000000000 : scalar === 'money' ? 10000000000000 : 10001;
-      const most = scalar === 'text' ? 1000000000 : 9007199254740991;
-      if (l < least || l > most) return null;
-      limit = l;
-    }
-    if (scalar === 'int' || scalar === 'money') {
-      const eff = limit !== undefined ? limit : scalar === 'int' ? 999999999999999 : 9999999999999;
-      for (const k of ['default', 'atLeast', 'atMost']) {
-        if (keys.includes(k)) {
-          const v = entry[k];
-          if (typeof v !== 'number' || !Number.isInteger(v) || Math.abs(v) > eff) return null;
-        }
-      }
-    } else if (scalar === 'text') {
-      const eff = limit !== undefined ? limit : 10000;
-      if (keys.includes('default')) {
-        const v = entry['default'];
-        if (typeof v !== 'string' || v.length > eff) return null;
-      }
-      if (keys.includes('blank') && typeof entry['blank'] !== 'boolean') return null;
-    } else {
-      if (keys.includes('default') && typeof entry['default'] !== 'boolean') return null;
-    }
-    return limit;
-  };
+  const isWhole = (v: T.Json | undefined): v is number => typeof v === 'number' && Number.isInteger(v);
+  const validLimit = (v: T.Json | undefined, max: number): v is number => isWhole(v) && v >= 1 && v <= max;
 
   if (value !== null && value !== undefined) {
     if (!T.isObject(value)) {
-      err('bad-field-map', '"fields" must map fields to what a new record may be given, such as Tool.deposit: {default: 0, atLeast: 0}.');
+      problems.push(mk('bad-field-map', '"fields" must map fields to what a new record may be given, such as Tool.deposit: {default: 0, atLeast: 0}.'));
     } else {
-      for (const name of Object.keys(value)) {
-        const entry = value[name];
-        const onlyLimit = T.isObject(entry) && Object.keys(entry).length === 1 && Object.keys(entry)[0] === 'limit';
-
-        let foundEntity: T.Entity | undefined = undefined;
-        let foundField: T.Field | undefined = undefined;
-        for (const e of entities) {
-          const prefix = e.name + '.';
-          if (name.startsWith(prefix)) {
-            const rest = name.slice(prefix.length);
-            const f = e.fields.find((x) => x.name === rest);
-            if (f !== undefined) {
-              foundEntity = e;
-              foundField = f;
-              break;
-            }
-          }
-        }
-        let foundRecordName: string | undefined = undefined;
-        let foundRecordField: T.RecordField | undefined = undefined;
-        if (foundEntity === undefined) {
-          for (const t of types) {
-            if (t.kind === 'record') {
-              const prefix = t.name + '.';
-              if (name.startsWith(prefix)) {
-                const rest = name.slice(prefix.length);
-                const f = t.fields.find((x) => x.name === rest);
-                if (f !== undefined) {
-                  foundRecordName = t.name;
-                  foundRecordField = f;
-                  break;
-                }
-              }
-            }
-          }
-        }
-
-        if (foundEntity !== undefined && foundField !== undefined) {
-          const e = foundEntity;
-          const field = foundField;
-          const ft = field.type;
-          const closed = e.closed !== undefined && e.closed.includes(field.name);
-          if (ft.kind === 'machine') {
-            err('unsettable-field', '"fields" names ' + name + ', a machine field; a new ' + e.name + ' starts in the initial state of its machine.');
-            continue;
-          }
-          if (ft.link !== undefined) {
-            err('unsettable-field', '"fields" names ' + name + ', a link, which has no default and no checks.');
-            continue;
-          }
-          if (closed && !onlyLimit) {
-            err('unsettable-field', '"fields" names ' + name + ', which allow closes; a new ' + e.name + ' starts with its zero, and only operations change it, so it may give only limit.');
-            continue;
-          }
-          const scalar = ft.scalar;
-          const limit = validEntry(scalar, entry);
-          if (limit === null || !T.isObject(entry)) {
-            err('bad-setting', badMessage(name, scalar));
-            continue;
-          }
-          const keys = Object.keys(entry);
-          const startRaw = keys.includes('default') ? entry['default'] : undefined;
-          const alRaw = entry['atLeast'];
-          const amRaw = entry['atMost'];
-          const al = keys.includes('atLeast') && typeof alRaw === 'number' ? alRaw : undefined;
-          const am = keys.includes('atMost') && typeof amRaw === 'number' ? amRaw : undefined;
-          const blankFalse = keys.includes('blank') && entry['blank'] === false;
-
-          if (al !== undefined && am !== undefined && al > am) {
-            err('setting-clash', '"fields.' + name + '" gives atLeast ' + String(al) + ', more than atMost ' + String(am) + '.');
-            continue;
-          }
-          if (startRaw !== undefined) {
-            let refused = false;
-            if (typeof startRaw === 'number') {
-              if (al !== undefined && startRaw < al) refused = true;
-              if (am !== undefined && startRaw > am) refused = true;
-            }
-            if (typeof startRaw === 'string' && blankFalse && startRaw.trim() === '') refused = true;
-            if (refused) {
-              err('setting-clash', '"fields.' + name + '" gives a default that its own checks refuse.');
-              continue;
-            }
-          }
-          if (al !== undefined || am !== undefined || blankFalse) {
-            let any = false;
-            for (const op of operations) {
-              if (op.on === e.name && op.changes.includes(field.name)) {
-                any = true;
-                err('check-on-changed', '"fields.' + name + '" checks what a new ' + e.name + ' is given, but the operation ' + op.name + ' changes ' + field.name + ', and the result of an operation is not checked yet.');
-              }
-            }
-            if (any) continue;
-          }
-          if (startRaw !== undefined || al !== undefined || am !== undefined || blankFalse) {
-            const setting: T.FieldSetting = {
-              field: field.name,
-              ...(startRaw !== undefined ? { start: startRaw } : {}),
-              ...(al !== undefined ? { atLeast: al } : {}),
-              ...(am !== undefined ? { atMost: am } : {}),
-              ...(blankFalse ? { notBlank: true } : {}),
-            };
-            let m = settingsByEntity.get(e.name);
-            if (m === undefined) {
-              m = new Map<string, T.FieldSetting>();
-              settingsByEntity.set(e.name, m);
-            }
-            m.set(field.name, setting);
-          }
-          if (limit !== undefined) {
-            entityLimits.set(e.name + '.' + field.name, limit);
-          }
+      for (const [name, raw] of Object.entries(value)) {
+        const unknown = (): void => {
+          problems.push(mk('unknown-setting', '"fields" names "' + name + '", which is not a field such as Tool.deposit.'));
+        };
+        const parts = name.split('.');
+        if (parts.length !== 2) {
+          unknown();
           continue;
         }
-
-        if (foundRecordName !== undefined && foundRecordField !== undefined) {
-          if (!onlyLimit || !T.isObject(entry)) {
-            err('unsettable-field', '"fields" names ' + name + ', a field of the type ' + foundRecordName + ', which may give only limit.');
+        const a = parts[0] ?? '';
+        const b = parts[1] ?? '';
+        const onlyLimit = T.isObject(raw) && Object.keys(raw).length === 1 && Object.keys(raw)[0] === 'limit';
+        const entity = entities.find((e) => e.name === a && e.fields.some((f) => f.name === b));
+        if (entity === undefined) {
+          const rec = types.find((d) => d.kind === 'record' && d.name === a);
+          if (rec === undefined || rec.kind !== 'record') {
+            unknown();
             continue;
           }
-          const rt = foundRecordField.type;
-          const scalar = rt.kind === 'scalar' ? rt.scalar : undefined;
-          if (scalar !== 'int' && scalar !== 'money') {
-            err('bad-setting', '"fields.' + name + '" names a field that is neither an int nor money, so it has no limit.');
+          const rf = rec.fields.find((f) => f.name === b);
+          if (rf === undefined) {
+            unknown();
             continue;
           }
-          const least = scalar === 'int' ? 1000000000000000 : 10000000000000;
-          const l = entry['limit'];
-          if (typeof l !== 'number' || !Number.isSafeInteger(l) || l < least) {
-            err('bad-setting', '"fields.' + name + '" may give limit, a whole number from ' + String(least) + ' to 9007199254740991.');
+          if (!T.isObject(raw) || !onlyLimit) {
+            problems.push(mk('unsettable-field', '"fields" names ' + name + ', a field of the type ' + rec.name + ', which may give only limit.'));
+            continue;
+          }
+          const isNum = rf.type.kind === 'scalar' && (rf.type.scalar === 'int' || rf.type.scalar === 'money');
+          if (!isNum) {
+            problems.push(mk('bad-setting', '"fields.' + name + '" names a field that is neither an int nor money, so it has no limit.'));
+            continue;
+          }
+          const l = raw['limit'];
+          if (!validLimit(l, MAX)) {
+            problems.push(mk('bad-setting', '"fields.' + name + '" may give limit, a whole number from 1 to 9007199254740991.'));
             continue;
           }
           recordLimits.set(name, l);
           continue;
         }
-
-        err('unknown-setting', '"fields" names "' + name + '", which is not a field such as Tool.deposit.');
+        const field = entity.fields.find((f) => f.name === b);
+        if (field === undefined) {
+          unknown();
+          continue;
+        }
+        const t = field.type;
+        if (t.kind === 'machine') {
+          problems.push(mk('unsettable-field', '"fields" names ' + name + ', a machine field; a new ' + entity.name + ' starts in the initial state of its machine.'));
+          continue;
+        }
+        if (t.link !== undefined) {
+          problems.push(mk('unsettable-field', '"fields" names ' + name + ', a link, which has no default and no checks.'));
+          continue;
+        }
+        const closed = entity.closed !== undefined && entity.closed.includes(field.name);
+        if (closed && !onlyLimit) {
+          problems.push(mk('unsettable-field', '"fields" names ' + name + ', which allow closes; a new ' + entity.name + ' starts with its zero, and only operations change it, so it may give only limit.'));
+          continue;
+        }
+        const scalar = t.scalar;
+        let msg = '';
+        let allowed: readonly string[] = [];
+        let defLimit = 0;
+        let maxLimit = MAX;
+        if (scalar === 'int') {
+          allowed = ['limit', 'default', 'atLeast', 'atMost'];
+          defLimit = 999999999999999;
+          msg = 'limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number no further from zero than its limit, or 999999999999999 when it gives none.';
+        } else if (scalar === 'money') {
+          allowed = ['limit', 'default', 'atLeast', 'atMost'];
+          defLimit = 9999999999999;
+          msg = 'limit, a whole number from 1 to 9007199254740991, and default, atLeast and atMost, each a whole number of cents no further from zero than its limit, or 9999999999999 when it gives none.';
+        } else if (scalar === 'text') {
+          allowed = ['limit', 'default', 'blank'];
+          defLimit = 10000;
+          maxLimit = 1000000000;
+          msg = 'limit, a whole number from 1 to 1000000000, default, a text no longer than its limit, or 10000 characters when it gives none, and blank, true or false.';
+        } else {
+          allowed = ['default'];
+          msg = 'default, true or false.';
+        }
+        const bad = (): void => {
+          problems.push(mk('bad-setting', '"fields.' + name + '" may give ' + msg));
+        };
+        if (!T.isObject(raw)) {
+          bad();
+          continue;
+        }
+        const keys = Object.keys(raw);
+        if (!keys.every((k) => allowed.includes(k))) {
+          bad();
+          continue;
+        }
+        let limit: number | undefined = undefined;
+        if (keys.includes('limit')) {
+          const l = raw['limit'];
+          if (!validLimit(l, maxLimit)) {
+            bad();
+            continue;
+          }
+          limit = l;
+        }
+        const eff = limit !== undefined ? limit : defLimit;
+        let start: T.Json | undefined = undefined;
+        let atLeast: number | undefined = undefined;
+        let atMost: number | undefined = undefined;
+        let blank: boolean | undefined = undefined;
+        let ok = true;
+        if (scalar === 'int' || scalar === 'money') {
+          const num = (k: string): number | undefined => {
+            if (!keys.includes(k)) return undefined;
+            const v = raw[k];
+            if (isWhole(v) && Math.abs(v) <= eff) return v;
+            ok = false;
+            return undefined;
+          };
+          start = num('default');
+          atLeast = num('atLeast');
+          atMost = num('atMost');
+        } else if (scalar === 'text') {
+          if (keys.includes('default')) {
+            const d = raw['default'];
+            if (typeof d === 'string' && d.length <= eff) start = d;
+            else ok = false;
+          }
+          if (keys.includes('blank')) {
+            const bl = raw['blank'];
+            if (typeof bl === 'boolean') blank = bl;
+            else ok = false;
+          }
+        } else if (keys.includes('default')) {
+          const d = raw['default'];
+          if (typeof d === 'boolean') start = d;
+          else ok = false;
+        }
+        if (!ok) {
+          bad();
+          continue;
+        }
+        if (atLeast !== undefined && atMost !== undefined && atLeast > atMost) {
+          problems.push(mk('setting-clash', '"fields.' + name + '" gives atLeast ' + String(atLeast) + ', more than atMost ' + String(atMost) + '.'));
+          continue;
+        }
+        let refused = false;
+        if (typeof start === 'number') {
+          if (atLeast !== undefined && start < atLeast) refused = true;
+          if (atMost !== undefined && start > atMost) refused = true;
+        }
+        if (typeof start === 'string' && blank === false && start.trim() === '') refused = true;
+        if (refused) {
+          problems.push(mk('setting-clash', '"fields.' + name + '" gives a default that its own checks refuse.'));
+          continue;
+        }
+        const checks = atLeast !== undefined || atMost !== undefined || blank === false;
+        if (checks) {
+          const hits = operations.filter((o) => o.on === entity.name && o.changes.includes(field.name));
+          if (hits.length > 0) {
+            for (const o of hits) {
+              problems.push(mk('check-on-changed', '"fields.' + name + '" checks what a new ' + entity.name + ' is given, but the operation ' + o.name + ' changes ' + field.name + ', and the result of an operation is not checked yet.'));
+            }
+            continue;
+          }
+        }
+        const setting: T.FieldSetting = {
+          field: field.name,
+          ...(start !== undefined ? { start } : {}),
+          ...(atLeast !== undefined ? { atLeast } : {}),
+          ...(atMost !== undefined ? { atMost } : {}),
+          ...(blank === false ? { notBlank: true } : {}),
+        };
+        if (start !== undefined || atLeast !== undefined || atMost !== undefined || blank === false) {
+          settingsMap.set(name, setting);
+        }
+        if (limit !== undefined) entityLimits.set(name, limit);
       }
     }
   }
 
-  const outEntities: T.Entity[] = entities.map((e) => {
-    const m = settingsByEntity.get(e.name);
-    const newFields = e.fields.map((f) => {
-      const l = entityLimits.get(e.name + '.' + f.name);
+  const outEntities: readonly T.Entity[] = entities.map((e) => {
+    const settings: T.FieldSetting[] = [];
+    const fields = e.fields.map((f) => {
+      const key = e.name + '.' + f.name;
+      const s = settingsMap.get(key);
+      if (s !== undefined) settings.push(s);
+      const l = entityLimits.get(key);
       return l !== undefined ? { ...f, limit: l } : f;
     });
-    const list: T.FieldSetting[] = [];
-    if (m !== undefined) {
-      for (const f of e.fields) {
-        const s = m.get(f.name);
-        if (s !== undefined) list.push(s);
-      }
-    }
-    if (list.length > 0) {
-      return { ...e, fields: newFields, settings: list };
-    }
-    return { ...e, fields: newFields };
+    return { ...e, fields, ...(settings.length > 0 ? { settings } : {}) };
   });
 
-  const outTypes: T.TypeDecl[] = types.map((t) => {
-    if (t.kind === 'record') {
-      return {
-        ...t,
-        fields: t.fields.map((f) => {
-          const l = recordLimits.get(t.name + '.' + f.name);
-          return l !== undefined ? { ...f, limit: l } : f;
-        }),
-      };
+  const outTypes: readonly T.TypeDecl[] = types.map((d): T.TypeDecl => {
+    switch (d.kind) {
+      case 'record':
+        return {
+          ...d,
+          fields: d.fields.map((f) => {
+            const l = recordLimits.get(d.name + '.' + f.name);
+            return l !== undefined ? { ...f, limit: l } : f;
+          }),
+        };
+      case 'enum':
+        return d;
+      case 'union':
+        return d;
     }
-    return t;
   });
 
   return { entities: outEntities, types: outTypes, problems };

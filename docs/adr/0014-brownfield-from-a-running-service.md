@@ -359,3 +359,38 @@ differential test is the proof that the path works.
   loan, as an `Assumes:` line cannot bound one input by another (the build asked rather than
   guess when one did); and the new service refuses a request over 1 MB, where the old one takes
   up to Bun's 128 MB.
+
+### Closing a gap in the draft: what each column holds
+
+- A drafted field took its type's limit, whatever its column held. A `VARCHAR(40)` name took
+  10,000 characters, so the new service passed a 41-character name to the database, which refused
+  it: a 500 where a 400 was due. A `TEXT` name or a `BIGINT` deposit holds more than its type, so
+  a row the old service wrote could not be read; lending's limits were added by hand for that.
+- A field may now give a `limit` below its type's, from 1. `pickle reverse` drafts each field's
+  limit from its column's type: 32,767 for `SMALLINT`, 2,147,483,647 for `INTEGER`, 2^53 - 1 for
+  `BIGINT`, N for `VARCHAR(N)` and `CHAR(N)`, and 1,000,000,000 for `TEXT` or a `VARCHAR` with no
+  length. A start the database fills in is drafted only when it is within that limit. A limit
+  holds a number as far below zero as above it, so a `SMALLINT` field refuses -32,768, which the
+  column holds; the rule says so.
+- A text type is now exactly `text`, `character` or `character varying`, alone or with a length
+  in brackets. Before, any type that started with `character` was text, so an array of
+  `character varying(40)` became a text field.
+- A table with no column but its id that makes a field was an entity with no fields, `Name: {}`,
+  which `pickle check` refuses. It is now left out with `reverse-empty`, once its columns are
+  drafted, so the check also covers a table whose other columns are booleans, a reserved name
+  such as `type`, or a link that may hold null. The other tables are then drafted again, so a
+  link to it becomes a plain column. Of 30,000 random snapshots, 1,891 drafts had such an entity
+  before; none has now, and every draft with an entity is a shape `readShape` takes with no
+  problem.
+- Four dev builds took 31 model calls ($3.11). Two of my scenarios were wrong, and the loop showed
+  both. One row still refused a closed field's limit below money's own; the model kept a special
+  case to pass it, which reading the body caught. Another used `body`, a name pickle keeps, as a
+  column that should make a field; the build failed rather than pass it.
+- A reference built from the old modules and the new rules agreed with the new `draftShape` and
+  `draftText` on 50,000 random snapshots. The old and new readers of `fields` agreed on 8,101
+  random sections with no lowered limit, and an oracle for the new limits agreed on 15,181 single
+  settings with one. A release build of `spec/pickle` writes the same files, and each example
+  builds the same app apart from two comments in copied runtime files.
+- The lending draft now gives each field its column's limit, and `brownfield.test.ts` expects them.
+  Beside the old service, a 20,000-character name written by either service is read by the other,
+  and days past what `INTEGER` holds are refused with 400 before they reach the database.
