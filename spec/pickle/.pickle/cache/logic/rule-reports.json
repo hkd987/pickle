@@ -1,9 +1,13 @@
 {
   "basis": "6c7d57776532022359706dfcc0c658d4dd04b2b3acee2a1c5d378c371104cf7d",
   "body": "const trees: T.RuleTree[] = [];\nfor (const outcome of task.rules) {\n  if (outcome.tree !== undefined) {\n    trees.push(outcome.tree);\n  }\n}\nconst gates = task.gates;\nconst results: readonly T.ScenarioResult[] = gates !== undefined ? gates.scenarios : [];\nconst misbound: readonly T.Misbinding[] =\n  gates !== undefined ? misboundRules(task.features, trees, task.shape, results) : [];\n\nconst reports: T.RuleReport[] = [];\nfor (const outcome of task.rules) {\n  const rule = outcome.rule;\n  const tree = outcome.tree;\n\n  const scenarios: T.ScenarioResult[] = [];\n  if (gates !== undefined) {\n    for (const result of results) {\n      const owners = ruleOfScenario(task.features, result);\n      const owner = owners.length > 0 ? owners[0] : undefined;\n      if (owner !== undefined && owner.id === rule.id) {\n        scenarios.push(result);\n      }\n    }\n  }\n\n  let property: T.PropertyResult | undefined = undefined;\n  if (gates !== undefined) {\n    for (const p of gates.properties) {\n      if (p.rule === rule.id) {\n        property = p;\n        break;\n      }\n    }\n  }\n\n  let verdict: T.RuleVerdict = 'not-built';\n  if (gates !== undefined && tree !== undefined) {\n    let failed = false;\n    if (property !== undefined && property.status !== 'passed') {\n      failed = true;\n    }\n    for (const s of scenarios) {\n      if (s.status !== 'passed') {\n        failed = true;\n      }\n    }\n    if (gates.failing.includes(tree.operation)) {\n      failed = true;\n    }\n    for (const m of misbound) {\n      if (m.rule === rule.id) {\n        failed = true;\n      }\n    }\n    verdict = failed ? 'failed' : 'verified';\n  }\n\n  const restated =\n    tree !== undefined ? restate(treeAsChecked(tree, trees, task.shape), task.shape) : undefined;\n\n  const report: T.RuleReport = {\n    id: rule.id,\n    text: rule.text,\n    level: rule.level,\n    ...(tree !== undefined ? { operation: tree.operation } : {}),\n    ...(restated !== undefined ? { restated } : {}),\n    ...(property !== undefined ? { property } : {}),\n    scenarios,\n    verdict,\n  };\n  reports.push(report);\n}\nreturn reports;",
-  "digest": "88ea4c493e62d3b8f8d92159ac6d7b54aba923f0f10ea1a32dcbfda8a79f157d",
-  "key": "6eca5b5a7932e38778c657363bd461be259284948317504cfebb47f02133e88b",
+  "digest": "85f25bb2887843390d55383b83f1255997257f81c39448c91138fc02de64e899",
+  "key": "a6dd289cf87e46b0b5d19f27beaed5eb863891caf6b1366f85d6b4a1b6cb3ab8",
   "operation": "ruleReports",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "rule-reports"
   ]

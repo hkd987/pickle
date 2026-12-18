@@ -1,0 +1,16 @@
+{
+  "digest": "ccfcff45594b34741eb27d8a4e2b711ab46ec4cc536c76c69de2e4fbd6580adf",
+  "key": "70020316c0e217a53e62eb7627424429ac60dbc2d8ec659a623408e3d6ea0321",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to proof failures, the rule's scenarios must pass.",
+  "rule": "proof-failures",
+  "text": "The failure lines of proofs are, for each proof that refuted its rule, in order, \"rule \", the rule's id, \": the prover refuted it: \" and the proof's reason",
+  "tree": {
+    "assumes": [],
+    "operation": "proofFailures",
+    "rule": "proof-failures"
+  }
+}

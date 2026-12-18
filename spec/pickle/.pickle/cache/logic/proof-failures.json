@@ -1,0 +1,14 @@
+{
+  "basis": "65b96dee81dfbda7a79a15b3f6785cc47c7a98d1fbef17e38e4da3b54ce71aed",
+  "body": "return proofs\n  .filter((p) => p.outcome === 'refuted')\n  .map((p) => `rule ${p.rule}: the prover refuted it: ${p.reason}`);",
+  "digest": "33f9a38896c1e84603330a6e9df834fcc49c9392d4b8099c3b2fb69d053ded06",
+  "key": "8694b7fd4ee14b70518570dcdd62b71162afc87afbf2ac61f8fb646877a40821",
+  "operation": "proofFailures",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "rules": [
+    "proof-failures"
+  ]
+}

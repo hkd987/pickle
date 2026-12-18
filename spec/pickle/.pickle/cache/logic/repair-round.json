@@ -1,9 +1,13 @@
 {
   "basis": "914d8b112de09198c6262a082fc18088a73d10b60eaa5e70943a939d36875c09",
   "body": "const failing: string[] = [];\nfor (const unit of logic) {\n  if (unit.failures.length > 0) {\n    failing.push(unit.callable.name);\n  }\n}\nconst uses: T.FunctionUses[] = logic.map((unit) => {\n  const callable = unit.callable;\n  switch (callable.kind) {\n    case 'function':\n      return { name: callable.name, uses: callable.uses };\n    case 'operation':\n      return { name: callable.name, uses: [] };\n  }\n});\nconst sent: string[] = [];\nconst newLogic: T.LogicUnit[] = [];\nfor (const unit of logic) {\n  const name = unit.callable.name;\n  if (unit.failures.length === 0) {\n    newLogic.push(unit);\n    continue;\n  }\n  const waits = waitsFor(uses, failing, name);\n  if (waits.length > 0) {\n    await ports.reporter.progress(waitLine(name, waits));\n    newLogic.push(unit);\n    continue;\n  }\n  await ports.reporter.progress(repairLine('logic', name, unit.failures));\n  await keepRejected(\n    ports,\n    task.layout.rejected,\n    round,\n    files,\n    filePath({ kind: 'logic', name }),\n    unit.failures,\n  );\n  const written = await writeLogic(\n    ports,\n    unit,\n    task.shape,\n    task.rules,\n    task.trees,\n    unit.failures,\n    task.config.build.model,\n    false,\n  );\n  newLogic.push(written);\n  sent.push(name);\n}\nconst surface = testingSurface(task.library);\nconst newSteps: T.StepsUnit[] = [];\nfor (const unit of steps) {\n  if (unit.failures.length === 0) {\n    newSteps.push(unit);\n    continue;\n  }\n  const file = unit.feature.file;\n  await ports.reporter.progress(repairLine('steps', file, unit.failures));\n  await keepRejected(\n    ports,\n    task.layout.rejected,\n    round,\n    files,\n    filePath({ kind: 'steps', feature: file }),\n    unit.failures,\n  );\n  const written = await writeSteps(\n    ports,\n    unit,\n    task.config.kind,\n    surface,\n    unit.failures,\n    task.config.build.testModel,\n    false,\n  );\n  newSteps.push(written);\n}\nreturn { logic: newLogic, steps: newSteps, sent };",
-  "digest": "f461f12b7e7420f63d439b2367c56592119a53b50dbe51efc24bdf274e026f70",
-  "key": "bdb8781c4d11008dfe95af769f6cf4db6f345b3e7d2269f09f1625cb19da444f",
+  "digest": "419e5dd9ccfc4967392a5d03545887e1eb6e6c33b78e360cec72f664b4a5c355",
+  "key": "5c11ed27b797e6af5046d304432e8a7f41dbc0f349643eba31906855122cef4d",
   "operation": "repairRound",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "repair-round"
   ]

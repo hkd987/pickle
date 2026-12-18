@@ -129,6 +129,49 @@ describe('the sealed cache', () => {
   });
 });
 
+describe('the prover', () => {
+  test('is asked about the rule tagged @prove once the gates pass, and its proof sets the rule\'s assurance', async () => {
+    const f = fakes();
+    f.verdicts = [{ rule: 'never-negative', outcome: 'proved-on-model', reason: 'the proof checks' }];
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(f.proved).toEqual([{ project: ROOT, rules: [{ rule: 'never-negative', operation: 'applyCoupon' }] }]);
+    expect(f.progress).toContain('  prove: never-negative');
+    expect(report.ok).toBe(true);
+    expect(report.rules.map((r) => [r.id, r.verdict, r.assurance, r.proof?.outcome])).toEqual([
+      ['never-negative', 'verified', 'proved-on-model', 'proved-on-model'],
+      ['percent-off', 'verified', 'checked', undefined],
+    ]);
+    expect(f.files.get(`${ROOT}/.pickle/build/report.json`)).toContain('"assurance": "proved-on-model"');
+  });
+
+  test('a refuted rule fails the build, though every gate passed', async () => {
+    const f = fakes();
+    f.verdicts = [{ rule: 'never-negative', outcome: 'refuted', reason: 'a total of 1 with 101 percent gives -1' }];
+    const { report } = await build(f.ports, ROOT, 'dev');
+    expect(report.ok).toBe(false);
+    expect(report.failures).toEqual(['rule never-negative: the prover refuted it: a total of 1 with 101 percent gives -1']);
+    expect(report.rules.map((r) => [r.id, r.verdict, r.assurance])).toEqual([
+      ['never-negative', 'failed', undefined],
+      ['percent-off', 'verified', 'checked'],
+    ]);
+  });
+
+  test('is not asked when the gates fail', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const f = fakes(files, passing());
+    f.program.scenarios.splice(0, 1, [
+      { feature: FEATURE.file, scenario: 'full discount', line: 7, status: 'failed', message: 'expected 0.00', reached: ['applyCoupon'] },
+      { feature: FEATURE.file, scenario: 'ten percent', line: 12, status: 'passed', reached: ['applyCoupon'] },
+    ]);
+    f.modelAvailable = false;
+    const { report } = await build(f.ports, ROOT, 'release');
+    expect(report.ok).toBe(false);
+    expect(f.proved).toEqual([]);
+    expect(report.rules.every((r) => r.proof === undefined)).toBe(true);
+  });
+});
+
 describe('a release build', () => {
   test('passes from the committed cache alone', async () => {
     const files = projectFiles();

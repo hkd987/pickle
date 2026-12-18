@@ -5,8 +5,10 @@ Feature: Building a project
   changed after pickle wrote it (features/sealed-cache.feature), when its profile is missing, when
   a rule's tree has an error, or when the model asked a question instead of giving a tree.
 
-  A build reaches every port the workflows it runs reach, and two more methods: the model port says
-  what the model has been sent so far, and the reporter port writes the finished report. pickle's
+  A build reaches every port the workflows it runs reach, and three more methods: the model port
+  says what the model has been sent so far, the prover port gives its verdicts on the rules at the
+  proved level once the gates pass (features/proofs.feature), and the reporter port writes the
+  finished report. pickle's
   build command runs a build too: it asks the shell port for the folder's absolute path and writes
   the build's summary through it.
 
@@ -19,7 +21,9 @@ Feature: Building a project
   port lists the files steps give entries for, in order of their paths. The model gives the answers
   a step lists, in order, and the data port reads a json block's text as the JSON value it holds.
   The model port says it has spent no requests and no cost unless a step says otherwise. The
-  library port gives no runtime files. The type check and every lint find nothing.
+  prover port gives the verdicts a step lists, and none unless a step says so; a report is made
+  with no proofs unless a step gives some. The library port gives no runtime files. The type check
+  and every lint find nothing.
 
   Background:
     Given the project's settings:
@@ -197,7 +201,7 @@ Feature: Building a project
         """
 
   @id:build-report
-  Rule: A build's report, from its parts, has the project's name as its service, the version and the mode; it is ok when the gate loop ran, the failure lines of its last attribution are none, and no rule is misbound for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; its rounds are the loop's, or 0 when it did not run; its rules are the rule reports for the tree units, the project's features and its shape, with, when the loop ran, the gates: the loop's property and scenario results, and as failing the unit of each entry of its last attribution's logic failures, in order; its units are each tree unit, as a rule-tree unit named by its rule's id, with its status, and no attempts when it was reused and one otherwise; then each logic unit, the loop's when it ran and the prepared ones otherwise, as a logic unit named by its callable's name, with the status failed when it has failures and its own status otherwise, and its attempts; then each steps unit, chosen likewise, as a steps unit named by its feature's file, with its status and attempts decided likewise; its failures are the failure lines of the loop's last attribution, followed by the line of each of those misbindings, for the shape, or none when it did not run; it has the questions and problems as given; its model calls and cost are those spent; and its template and model lines are those of the line share of the loop's files, or of no files when it did not run, with the text of each runtime file and then of each profile file of the library
+  Rule: A build's report, from its parts, has the project's name as its service, the version and the mode; it is ok when the gate loop ran, the failure lines of its last attribution are none, no rule is misbound for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results, and none of its proofs refuted its rule; its rounds are the loop's, or 0 when it did not run; its rules are the rule reports for the tree units, the project's features and its shape, with, when the loop ran, the gates: the loop's property and scenario results, and as failing the unit of each entry of its last attribution's logic failures, in order; those reports with its proofs; its units are each tree unit, as a rule-tree unit named by its rule's id, with its status, and no attempts when it was reused and one otherwise; then each logic unit, the loop's when it ran and the prepared ones otherwise, as a logic unit named by its callable's name, with the status failed when it has failures and its own status otherwise, and its attempts; then each steps unit, chosen likewise, as a steps unit named by its feature's file, with its status and attempts decided likewise; its failures are the failure lines of the loop's last attribution, followed by the line of each of those misbindings, for the shape, and then the failure lines of its proofs, or none when the loop did not run; it has the questions and problems as given; its model calls and cost are those spent; and its template and model lines are those of the line share of the loop's files, or of no files when it did not run, with the text of each runtime file and then of each profile file of the library
 
     Background:
       Given the version is "0.0.0+abc" and the library's runtime files are [{"path": "json.ts", "content": "one\n"}] and its profile files [{"path": "app.ts", "content": "two\nthree\n"}]
@@ -231,10 +235,10 @@ Feature: Building a project
         {"service": "doubler", "version": "0.0.0+abc", "mode": "dev", "ok": true, "rounds": 2,
          "rules": [{"id": "double-it", "text": "double-it text", "level": "standard", "operation": "double", "restated": "For any call to double, the rule's scenarios must pass.",
                     "property": {"rule": "double-it", "operation": "double", "status": "passed", "runs": 50},
-                    "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}], "verdict": "verified"},
+                    "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}], "verdict": "verified", "assurance": "checked"},
                    {"id": "twice-it", "text": "twice-it text", "level": "standard", "operation": "twice", "restated": "For any call to twice, the rule's scenarios must pass.",
                     "property": {"rule": "twice-it", "operation": "twice", "status": "passed", "runs": 50},
-                    "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}], "verdict": "verified"}],
+                    "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}], "verdict": "verified", "assurance": "checked"}],
          "units": [{"kind": "rule-tree", "name": "double-it", "status": "reused", "attempts": 0}, {"kind": "rule-tree", "name": "twice-it", "status": "reused", "attempts": 0},
                    {"kind": "logic", "name": "double", "status": "repaired", "attempts": 2}, {"kind": "logic", "name": "twice", "status": "reused", "attempts": 0},
                    {"kind": "steps", "name": "features/double.feature", "status": "generated", "attempts": 1}],
@@ -308,8 +312,77 @@ Feature: Building a project
          "failures": [], "questions": [{"rule": "twice-it", "question": "Is twice double of double?"}], "problems": [], "modelCalls": 1, "costMicroUsd": 1200, "templateLines": 3, "modelLines": 0}
         """
 
+    Scenario: a build whose prover proved one rule and could not prove the other
+      Given each rule's tree unit has its tree, the key "k" and the status reused
+      And the prepared units are a logic unit for each function and a steps unit for the feature, each with the status failed and no attempts
+      And the loop ran 1 round and ended with these units:
+        """
+        [{"logic": "double", "body": "return n * 2;", "status": "reused", "attempts": 0, "failures": []},
+         {"logic": "twice", "body": "return double(double(n));", "status": "reused", "attempts": 0, "failures": []},
+         {"steps": "features/double.feature", "source": "export const steps = [];\n", "status": "reused", "attempts": 0, "failures": []}]
+        """
+      And the loop's last attribution has no failures
+      And the loop's files are:
+        """
+        []
+        """
+      And the loop's property results are:
+        """
+        []
+        """
+      And the loop's scenario results are:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
+        """
+      And the proofs are:
+        """
+        [{"rule": "double-it", "outcome": "proved-on-model", "reason": "the proof checks"}, {"rule": "twice-it", "outcome": "not-proved", "reason": "no proof of it is committed"}]
+        """
+      When the report is made for a release build with no questions and no problems
+      Then the report is ok, with 1 round, no failures, no questions and no problems
+      And its rules are:
+        """
+        [{"id": "double-it", "text": "double-it text", "level": "standard", "operation": "double", "restated": "For any call to double, the rule's scenarios must pass.",
+          "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}], "verdict": "verified",
+          "proof": {"rule": "double-it", "outcome": "proved-on-model", "reason": "the proof checks"}, "assurance": "proved-on-model"},
+         {"id": "twice-it", "text": "twice-it text", "level": "standard", "operation": "twice", "restated": "For any call to twice, the rule's scenarios must pass.",
+          "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}], "verdict": "verified",
+          "proof": {"rule": "twice-it", "outcome": "not-proved", "reason": "no proof of it is committed"}, "assurance": "checked"}]
+        """
+
+    Scenario: a build whose prover refuted a rule
+      Given each rule's tree unit has its tree, the key "k" and the status reused
+      And the prepared units are a logic unit for each function and a steps unit for the feature, each with the status failed and no attempts
+      And the loop ran 1 round and ended with these units:
+        """
+        [{"logic": "double", "body": "return n * 2;", "status": "reused", "attempts": 0, "failures": []},
+         {"logic": "twice", "body": "return double(double(n));", "status": "reused", "attempts": 0, "failures": []},
+         {"steps": "features/double.feature", "source": "export const steps = [];\n", "status": "reused", "attempts": 0, "failures": []}]
+        """
+      And the loop's last attribution has no failures
+      And the loop's files are:
+        """
+        []
+        """
+      And the loop's property results are:
+        """
+        []
+        """
+      And the loop's scenario results are:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
+        """
+      And the proofs are:
+        """
+        [{"rule": "twice-it", "outcome": "refuted", "reason": "3 gives 13"}]
+        """
+      When the report is made for a release build with no questions and no problems
+      Then the report is not ok, with 1 round and the failures ["rule twice-it: the prover refuted it: 3 gives 13"]
+      And the verdict of the rule double-it is verified
+      And the verdict of the rule twice-it is failed
+
   @id:build-project
-  Rule: Building a loaded project, for the problems loading found and the build's mode, first reports "pickle ", the mode, " build: ", the project's name, " (", the number of its rules, " rules, " and, for a library, the number of the shape's functions and " functions", otherwise the number of its operations and " operations", then ")"; then it finds the faults of the cache in ".pickle/cache", and when there are any, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the faults, gives no files, and writes no report; otherwise it gets the library files for the project's folder and settings, and when they cannot be had, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the error no-profile with the reason as its message and no location, gives no files, and writes no report; otherwise it takes the build's version and the shape's hashes, and prepares the units with those hashes; the build's problems are the loading problems, then the tree problems of the tree units for the shape, then the empty ranges of the shape for the project's rules and the trees the tree units have, in order; its questions are each tree unit's questions, in order, each with its rule's id; when none of the problems is an error and there are no questions, it writes each prepared logic unit, in order, with the shape, the project's rules, those trees, no failures and the build settings' model, then writes each prepared steps unit, in order, for the project's kind with the testing surface of the library files, no failures and the build settings' test model, each carrying what the cache holds forward only in a dev build, runs the gate loop over the written units and the prepared examples for the task of the project's settings, shape, features and rules, those trees, the project's adapters, the library files, the layout of the project's folder, the mode, the version and the project's command line when it has one, and saves the units with the hashes, the tree units and the loop; the report is the build's report from the project, the version, the mode, the prepared units, the loop when it ran, the questions, the problems, what the model port says was spent, asked after the units are saved, and the library files; the reporter port writes it to the layout's report file, and the build gives it with the loop's files, or none when the gates did not run
+  Rule: Building a loaded project, for the problems loading found and the build's mode, first reports "pickle ", the mode, " build: ", the project's name, " (", the number of its rules, " rules, " and, for a library, the number of the shape's functions and " functions", otherwise the number of its operations and " operations", then ")"; then it finds the faults of the cache in ".pickle/cache", and when there are any, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the faults, gives no files, and writes no report; otherwise it gets the library files for the project's folder and settings, and when they cannot be had, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the error no-profile with the reason as its message and no location, gives no files, and writes no report; otherwise it takes the build's version and the shape's hashes, and prepares the units with those hashes; the build's problems are the loading problems, then the tree problems of the tree units for the shape, then the empty ranges of the shape for the project's rules and the trees the tree units have, in order; its questions are each tree unit's questions, in order, each with its rule's id; when none of the problems is an error and there are no questions, it writes each prepared logic unit, in order, with the shape, the project's rules, those trees, no failures and the build settings' model, then writes each prepared steps unit, in order, for the project's kind with the testing surface of the library files, no failures and the build settings' test model, each carrying what the cache holds forward only in a dev build, runs the gate loop over the written units and the prepared examples for the task of the project's settings, shape, features and rules, those trees, the project's adapters, the library files, the layout of the project's folder, the mode, the version and the project's command line when it has one, and saves the units with the hashes, the tree units and the loop; then, when the failure lines of the loop's last attribution are none and the project's rules have proof targets for those trees, it reports "  prove: " and the targets' rules joined by a comma and a space, and asks the prover port for its verdicts on those targets, for the project's root; the report is the build's report from the project, the version, the mode, the prepared units, the loop when it ran, the questions, the problems, the prover's verdicts, or none when it was not asked, what the model port says was spent, asked after the units are saved, and the library files; the reporter port writes it to the layout's report file, and the build gives it with the loop's files, or none when the gates did not run
 
     Scenario: every unit from the cache, and the gates pass
       Given the hash port answers "k"
@@ -345,6 +418,75 @@ Feature: Building a project
       And the verdicts of its rules are verified and verified
       And the build gives the app's files, "src/logic/double.ts" among them
       And nothing was written to the cache, and the model was asked nothing
+
+    Scenario: a rule at the proved level goes to the prover once the gates pass
+      Given the rule double-it is at the proved level
+      And the hash port answers "k"
+      And the cache's files hold:
+        """
+        {"rule-trees/double-it.json": {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "digest": "k"},
+         "rule-trees/twice-it.json": {"key": "k", "rule": "twice-it", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "digest": "k"},
+         "logic/double.json": {"key": "k", "operation": "double", "rules": ["double-it"], "body": "return n * 2;", "digest": "k"},
+         "logic/twice.json": {"key": "k", "operation": "twice", "rules": ["twice-it"], "body": "return double(double(n));", "digest": "k"},
+         "steps/double.json": {"key": "k", "feature": "features/double.feature", "source": "export const steps = [];\n", "digest": "k"}}
+        """
+      And the property checks give:
+        """
+        [{"rule": "double-it", "operation": "double", "status": "passed", "runs": 50}, {"rule": "twice-it", "operation": "twice", "status": "passed", "runs": 50}]
+        """
+      And the scenarios give:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
+        """
+      And the prover answers:
+        """
+        [{"rule": "double-it", "outcome": "proved-on-model", "reason": "the proof checks"}]
+        """
+      When the project is built for a dev build with no loading problems
+      Then the progress reported is:
+        """
+        ["pickle dev build: doubler (2 rules, 2 functions)", "  gates: round 1", "  prove: double-it"]
+        """
+      And the prover was asked once, for the folder "/p" and the targets [{"rule": "double-it", "operation": "double"}]
+      And the report is ok, with the version "0.0.0+k", 1 round, no failures, no questions, no problems and 0 model calls
+      And its rules are:
+        """
+        [{"id": "double-it", "text": "double-it text", "level": "proved", "operation": "double", "restated": "For any call to double, the rule's scenarios must pass.",
+          "property": {"rule": "double-it", "operation": "double", "status": "passed", "runs": 50},
+          "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}], "verdict": "verified",
+          "proof": {"rule": "double-it", "outcome": "proved-on-model", "reason": "the proof checks"}, "assurance": "proved-on-model"},
+         {"id": "twice-it", "text": "twice-it text", "level": "standard", "operation": "twice", "restated": "For any call to twice, the rule's scenarios must pass.",
+          "property": {"rule": "twice-it", "operation": "twice", "status": "passed", "runs": 50},
+          "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}], "verdict": "verified", "assurance": "checked"}]
+        """
+
+    Scenario: a rule at the proved level does not go to the prover when the gates fail
+      Given the rule double-it is at the proved level
+      And the hash port answers "k"
+      And the cache's files hold:
+        """
+        {"rule-trees/double-it.json": {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "digest": "k"},
+         "rule-trees/twice-it.json": {"key": "k", "rule": "twice-it", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "digest": "k"},
+         "logic/double.json": {"key": "k", "operation": "double", "rules": ["double-it"], "body": "return n * 2;", "digest": "k"},
+         "logic/twice.json": {"key": "k", "operation": "twice", "rules": ["twice-it"], "body": "return double(double(n));", "digest": "k"},
+         "steps/double.json": {"key": "k", "feature": "features/double.feature", "source": "export const steps = [];\n", "digest": "k"}}
+        """
+      And the property checks give:
+        """
+        [{"rule": "double-it", "operation": "double", "status": "passed", "runs": 50}, {"rule": "twice-it", "operation": "twice", "status": "passed", "runs": 50}]
+        """
+      And the scenarios give:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "failed", "reached": ["double"], "message": "expected 4, got 5"}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
+        """
+      And the prover answers:
+        """
+        [{"rule": "double-it", "outcome": "proved-on-model", "reason": "the proof checks"}]
+        """
+      When the project is built for a release build with no loading problems
+      Then the prover was asked nothing
+      And the report is not ok
+      And the verdict of the rule double-it is failed, and it has no proof and no assurance
 
     Scenario: a question stops the build before the gates
       Given the hash port answers "k"

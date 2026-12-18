@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "features": [".pickle/build/app/features/**/*.feature"],
+  "domain": { "typescript": [".pickle/build/app/src/logic/**/*.ts"] },
+  "codeProof": { "commit": "cfc4616452dbd273e2a14286441f40b89d174c9f" },
+  "policy": { "mode": "enforced", "minRulesPerFunction": 1, "scope": "tagged" }
+}

@@ -1,7 +1,7 @@
 Feature: The build and the check in words
   After a build, pickle tells the person who ran it what happened: every problem and question, a
-  line for each rule with its verdict and how pickle read it, what went back to the model, and what
-  it cost. After a check, it tells them what it found and what the project holds.
+  line for each rule with its verdict, how pickle read it and what the prover found, what went back
+  to the model, and what it cost. After a check, it tells them what it found and what the project holds.
 
   Reports, results and lists are written as JSON. A cost is a whole number of millionths of a
   dollar. A text that the examples show as lines ends each line, the last one too, with a line
@@ -147,7 +147,7 @@ Feature: The build and the check in words
         """
 
   @id:rule-read-as-line
-  Rule: When a rule report has a restatement, its lines are its verdict line and then a second line: seven spaces, "read as: " and the restatement
+  Rule: When a rule report has a restatement, its verdict line is followed by its read-as line: seven spaces, "read as: " and the restatement
 
     Scenario: a rule read back in words
       When this rule report is put in lines:
@@ -160,6 +160,58 @@ Feature: The build and the check in words
       Then the lines are:
         """
         ["  FAIL never-negative, property failed (37 runs)", "       read as: For any call to apply coupon, the total after is at least 0.00."]
+        """
+
+  @id:rule-proof-line
+  Rule: When a rule report has a proof, its last line is its proof line: seven spaces, "proof: ", the proof's outcome in words ("proved on the model", "proved on the code", "refuted" or "not proved"), a colon, a space and the proof's reason
+
+    Scenario: a rule read back in words and proved on the model
+      When this rule report is put in lines:
+        """
+        {"id": "never-negative", "text": "A discount never makes a total negative", "level": "proved", "operation": "applyCoupon",
+         "restated": "For any call to apply coupon, the total after is at least 0.00.",
+         "scenarios": [{"feature": "features/discounts.feature", "scenario": "a", "line": 9, "status": "passed"}], "verdict": "verified",
+         "proof": {"rule": "never-negative", "outcome": "proved-on-model", "reason": "the proof in .leadline/evidence/applyCoupon/never-negative checks"},
+         "assurance": "proved-on-model"}
+        """
+      Then the lines are:
+        """
+        ["  ok   never-negative [@prove], scenarios 1/1",
+         "       read as: For any call to apply coupon, the total after is at least 0.00.",
+         "       proof: proved on the model: the proof in .leadline/evidence/applyCoupon/never-negative checks"]
+        """
+
+    Scenario: a rule that was not proved
+      When this rule report is put in lines:
+        """
+        {"id": "never-negative", "text": "A discount never makes a total negative", "level": "proved", "scenarios": [], "verdict": "verified",
+         "proof": {"rule": "never-negative", "outcome": "not-proved", "reason": "no proof of it is committed"}, "assurance": "checked"}
+        """
+      Then the lines are:
+        """
+        ["  ok   never-negative [@prove]", "       proof: not proved: no proof of it is committed"]
+        """
+
+    Scenario: a refuted rule
+      When this rule report is put in lines:
+        """
+        {"id": "never-negative", "text": "A discount never makes a total negative", "level": "proved", "scenarios": [], "verdict": "failed",
+         "proof": {"rule": "never-negative", "outcome": "refuted", "reason": "a total of 0.01 with a percent of 101 gives -0.01"}}
+        """
+      Then the lines are:
+        """
+        ["  FAIL never-negative [@prove]", "       proof: refuted: a total of 0.01 with a percent of 101 gives -0.01"]
+        """
+
+    Scenario: a rule proved on the code
+      When this rule report is put in lines:
+        """
+        {"id": "never-negative", "text": "A discount never makes a total negative", "level": "proved", "scenarios": [], "verdict": "verified",
+         "proof": {"rule": "never-negative", "outcome": "proved-on-code", "reason": "proved on the code"}, "assurance": "proved-on-code"}
+        """
+      Then the lines are:
+        """
+        ["  ok   never-negative [@prove]", "       proof: proved on the code: proved on the code"]
         """
 
   @id:build-summary

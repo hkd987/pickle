@@ -1,4 +1,10 @@
-import type { AppKind, Diagnostic, Json, ParsedFeature, Problem, Prompt, PropertyResult, Result, ScenarioResult, Wording } from '@pickle/core';
+import type { AppKind, Diagnostic, Json, ParsedFeature, Problem, Prompt, PropertyResult, Prover, Result, ScenarioResult, Wording } from '@pickle/core';
+
+/**
+ * What proves the rules tagged @prove once the gates pass (spec/pickle/features/proofs.feature). Its
+ * type is pickle's own port, built from spec/pickle.
+ */
+export type { Prover } from '@pickle/core';
 
 /** A content hash of a text, as lowercase hex. Supplied by an adapter, so the core stays free of crypto. */
 export type Hasher = (text: string) => string;
@@ -100,8 +106,9 @@ export interface CompilerPorts {
   readonly code: CodeChecker;
   readonly tests: TestRunner;
   readonly library: Library;
+  readonly prover: Prover;
   readonly reporter: Reporter;
 }
 
 /** Every port the compiler needs, by name: wiring is checked against this list, so a new port cannot go unbound. */
-export const PORT_NAMES = ['code', 'data', 'fs', 'gherkin', 'hash', 'identity', 'library', 'model', 'reporter', 'tests'] as const satisfies readonly (keyof CompilerPorts)[];
+export const PORT_NAMES = ['code', 'data', 'fs', 'gherkin', 'hash', 'identity', 'library', 'model', 'prover', 'reporter', 'tests'] as const satisfies readonly (keyof CompilerPorts)[];

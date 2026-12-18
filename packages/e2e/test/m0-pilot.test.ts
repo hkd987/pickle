@@ -48,6 +48,20 @@ describe('a release build of the pilot', () => {
     expect(built.out).not.toContain('with its white space folded');
   });
 
+  test("asks Leadline about the rule tagged @prove, and says it is not proved while no proof is committed", async () => {
+    expect(built.out).toContain(
+      "       proof: not proved: Leadline holds no proof of it: run Leadline's proof lane for applyCoupon#discount-never-negative and commit what it records\n",
+    );
+    const report: unknown = JSON.parse(await readFile(join(first, '.pickle', 'build', 'report.json'), 'utf8'));
+    expect(report).toMatchObject({
+      rules: [
+        { id: 'discount-never-negative', verdict: 'verified', assurance: 'checked', proof: { outcome: 'not-proved' } },
+        { id: 'discount-takes-percent-off', verdict: 'verified', assurance: 'checked' },
+        { id: 'paid-cart-keeps-total', verdict: 'verified', assurance: 'checked' },
+      ],
+    });
+  });
+
   test('writes no line that ends in white space', async () => {
     const app = await tree(join(first, '.pickle', 'build', 'app'));
     const trailing = [...app].flatMap(([path, text]) => text.split('\n').flatMap((line, i) => (/\s$/u.test(line) ? [`${path}:${String(i + 1)}`] : [])));

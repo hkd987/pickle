@@ -6,8 +6,10 @@ where the gaps are. It follows the shape of [Rattle's threat
 model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md): the
 guarantee, the trusted base, what is not trusted, and the known holes.
 
-Every claim here is about **testing, not proof**. Property checks try sampled inputs, and
-scenarios are examples. Nothing pickle builds is proved today.
+Every claim here is about **testing, not proof**, unless a rule's report says otherwise. Property
+checks try sampled inputs, and scenarios are examples. A rule tagged `@prove` can also be proved by
+Leadline, on its model of the function; its report then has the assurance `proved-on-model`
+([ADR 0018](adr/0018-proofs-on-the-model.md)). No rule is proved on the code itself.
 
 ## What a passing build guarantees
 
@@ -19,6 +21,9 @@ When a build ends with `build verified`, all of these held for the code it wrote
 - **A property check** passed for every rule whose tree has a pattern, on sampled inputs inside
   the ranges the rule assumes and the shape allows.
 - **Every scenario** passed, each against a fresh app.
+- **No rule was refuted.** Once the gates passed, the prover was asked about every rule tagged
+  `@prove`, and it refuted none. A rule it proved has a proof that Leadline re-checked in this
+  build.
 - **Each rule's scenarios called what its tree names.** When every scenario of a rule passed
   without calling the operation or function its tree names, or a function that uses it, the rule
   fails and the next dev build asks for its tree again.
@@ -44,6 +49,10 @@ A build is only as right as these. A mistake in any of them can pass every gate.
   tests do.
 - **The checkers.** TypeScript, the Gherkin parser, the step-expression matcher, fast-check, the
   test harness in `packages/testkit` and `packages/adapters`, and Bun.
+- **Leadline's model of a function, for a rule reported `proved-on-model`.** Leadline's proof
+  lane, run by an agent, writes a model of the function in Lean and proves the rule on it. In every
+  build Leadline re-checks the proof, and its hashes show that neither the rule nor the function
+  changed since. Nothing checks that the model computes what the TypeScript does.
 - **Leadline's reading of a rule's words.** The identity port normalises each rule's text and
   reads its `Assumes:` lines, and a rule's key is made from what it gives.
 - **How rules are found.** A scenario belongs to the rule it sits under, by its line in the
@@ -92,8 +101,9 @@ Each of these can let a wrong app pass every gate.
   passing scenarios that call something. It does not check a rule with no scenarios, a rule whose
   scenarios ran the command line, or, in a service, a rule whose tree names a function rather
   than an operation.
-- **`@prove` today.** The tag marks the rule in the copy of its feature written for Leadline. No
-  proof runs yet, so it adds no assurance.
+- **A rule tagged `@prove` that is not proved.** It passes like any other rule, with the
+  assurance `checked`; the summary's `proof:` line says why it was not proved. A project with no
+  `leadline.json` proves nothing, and its build still passes.
 
 ## The check from outside
 

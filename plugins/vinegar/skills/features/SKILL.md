@@ -193,8 +193,10 @@ Feature: Splitting a bill
       Then each share is 3.34
 ```
 
-A rule has at most one `@pattern:` tag. `@prove` marks a rule for Leadline's proof lane and needs a
-`@pattern:` tag; today a proved rule is checked like any other.
+A rule has at most one `@pattern:` tag. `@prove` asks for a proof that the rule holds for every
+input, and needs a `@pattern:` tag. The rule is checked like any other; once its gates pass, the
+build asks the prover about it. In a project with a `leadline.json`, Leadline re-checks the proof
+committed for it. A rule the prover refutes fails the build.
 
 ## Scenarios and steps
 

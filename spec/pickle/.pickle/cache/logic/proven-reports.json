@@ -1,0 +1,14 @@
+{
+  "basis": "19ee8133b950a9ef06b3e3178e8a8454d29f420a296b665ad4cd887a4f896fa4",
+  "body": "return reports.map((report): T.RuleReport => {\n  const proof = proofs.find((p) => p.rule === report.id);\n  if (proof === undefined) {\n    const { assurance: _dropped, ...rest } = report;\n    if (report.verdict === 'verified') {\n      return { ...rest, assurance: 'checked' };\n    }\n    return rest;\n  }\n  const verdict: T.RuleVerdict = proof.outcome === 'refuted' ? 'failed' : report.verdict;\n  const { assurance: _dropped, ...rest } = report;\n  const base: T.RuleReport = { ...rest, verdict, proof };\n  if (verdict !== 'verified') {\n    return base;\n  }\n  const assurance: T.Assurance =\n    proof.outcome === 'proved-on-model'\n      ? 'proved-on-model'\n      : proof.outcome === 'proved-on-code'\n        ? 'proved-on-code'\n        : 'checked';\n  return { ...base, assurance };\n});",
+  "digest": "db24c92b5fbb0f033897377ea2dd358e0bc758aeb9ce0e12b4382c5456accc7f",
+  "key": "ff26724f6f695b90a3dfab781b0ecad38c124652de3224a326265fa0fca7339b",
+  "operation": "provenReports",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "rules": [
+    "proven-reports"
+  ]
+}

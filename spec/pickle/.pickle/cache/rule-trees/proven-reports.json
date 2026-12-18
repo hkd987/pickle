@@ -1,0 +1,16 @@
+{
+  "digest": "446e970ca53c425fa3c14d341db8b13c2b9d656cbc471f5581fe97c0e2730c2d",
+  "key": "98aa5a9143476888d3c6d15fce2be73eed18925502ce9cf27fe6a9e0dc1c13fb",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to proven reports, the rule's scenarios must pass.",
+  "rule": "proven-reports",
+  "text": "Rule reports with their proofs are each report, in order, with, when a proof is for its rule's id, the first such proof as its proof, and with the verdict failed when that proof refuted the rule and its own verdict otherwise; then, when that verdict is verified, the report has an assurance: proved-on-model when its proof proved the rule on the model, proved-on-code when its proof proved it on the code, and checked otherwise; a report whose verdict is not verified has no assurance",
+  "tree": {
+    "assumes": [],
+    "operation": "provenReports",
+    "rule": "proven-reports"
+  }
+}

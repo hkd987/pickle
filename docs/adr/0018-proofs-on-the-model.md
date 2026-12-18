@@ -1,0 +1,78 @@
+# 18. Proofs stay on Leadline's model of a function; no provable subset is required
+
+Status: accepted.
+
+## Context
+
+A rule tagged `@prove` asks for more than a property check: a proof that the rule holds for every
+input. Leadline proves a rule on a model of the function, written in Lean, and re-checks the
+committed evidence in CI with no model call. A proof on the code itself would need the code to stay
+inside a subset a prover can reason about: no loops or reassignment; conditionals, records and
+unions; arithmetic on `int` and money.
+
+Requiring that subset only pays if most bodies already fit it, or can be made to fit by asking the
+model for it. So we counted.
+
+## What we counted
+
+Every logic body in the seven committed caches (`spec/pickle` and the six examples), 360 bodies,
+parsed with the TypeScript compiler and sorted by what each uses:
+
+| | bodies | share |
+| --- | ---: | ---: |
+| the subset as stated: no loops, no reassignment, no mutation, no list functions, no text work, no ports | 58 | 16% |
+| the same, but walking lists with `map`, `filter`, `some` and the like | 101 | 28% |
+| the same, with text work too | 137 | 38% |
+
+What keeps the rest out: 218 bodies call list functions, 193 loop, 175 mutate a list or map, 105
+reassign a variable, 95 work on text, 33 reach a port.
+
+pickle's own compiler is mostly walking lists and building text, so most of its bodies fall outside
+the subset. The examples' operations are closer: of the 12 example bodies that reach no port, 9 fit
+the strict subset, and the one rule tagged `@prove` (the pilot's `never-negative`, on
+`applyCoupon`) is among them.
+
+## Decision
+
+**No provable subset is required, and no lint enforces one.** Too few bodies fit to make the subset
+a rule for pickle's own code, and a lint with no prover behind it would cost repairs and prove
+nothing.
+
+**A proof is reported as on the model.** Leadline's lane stays the way a rule is proved. A rule it
+proves is reported as `proved on model`, never `proved on code`, because the Lean model is written
+from the function, not compiled from it. A rule with no proof is `checked`: its scenarios and its
+property check passed.
+
+## The prover port
+
+A build asks for proofs through a port, `prover`, so pickle names no prover in its core
+([features/proofs.feature](../../spec/pickle/features/proofs.feature)):
+- **When.** Once the gate loop has passed, a build sends the prover each rule at the proved level
+  that has a tree, with the operation or function the tree names. A build whose gates failed asks
+  nothing: a proof about code that is not accepted proves nothing.
+- **What comes back.** A verdict for each rule: `proved-on-model`, `proved-on-code`, `refuted` or
+  `not-proved`, with its reason in words.
+- **What it changes.** A refuted rule fails, with the failure line `rule <id>: the prover refuted
+  it: <reason>`, and the build fails with it. A rule not proved fails nothing: its scenarios and
+  property check still passed. Every rule that passed has an `assurance` in `report.json`:
+  `proved-on-model`, `proved-on-code`, or `checked`. The summary prints a `proof:` line under each
+  rule the prover was asked about.
+
+**Leadline is the first adapter.** A project opts in with a `leadline.json` beside `pickle.json`,
+whose globs point at the app the build writes: the Leadline copies of the feature files in
+`.pickle/build/app/features` and the logic in `.pickle/build/app/src/logic`. The adapter runs
+`leadline verify --json` in the project's folder. Leadline re-checks each proof committed under
+`.leadline/evidence` and compares the hashes of the rule and the function with those the proof
+was made for. It never asks a model, so a release build asks it too. A project without a
+`leadline.json` gets `not-proved` for each rule, with the reason. Making a proof is Leadline's
+proof lane, run by an agent; pickle only reads what it committed.
+
+Leadline's states map to pickle's verdicts this way: `proved` is `proved-on-model`; `refuted` is
+`refuted`; `missing`, `stale`, `inconclusive`, `recheck-failed` and `unresolved` are `not-proved`,
+each with Leadline's reason.
+
+## When to look again
+
+If a prover that works on TypeScript itself becomes available, its first target is the strict
+subset, which already covers most example operations. Count again then, and consider a lint that
+asks the model for a body inside the subset when a rule is tagged `@prove`.

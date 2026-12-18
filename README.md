@@ -211,9 +211,13 @@ lists json, typescript, javascript, yaml, bun, http and database, because its su
 that reads JSON and YAML and writes TypeScript services for Bun.
 
 Write the tags on the line above `Rule:`. Put the rule's `Assumes:` lines in its description. For
-example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is
-checked like any other today. The generated feature copy marks it for Leadline's proof lane, which
-is milestone M1 and not built yet.
+example, `@id:discount-never-negative @prove @pattern:bounds`. A rule tagged `@prove` is checked
+like any other, and once its gates pass the build asks the prover port for a proof that it holds
+for every input. The command line binds Leadline: a project opts in with a `leadline.json` beside
+`pickle.json` (see `examples/pilot`), and Leadline re-checks the proofs committed under
+`.leadline/evidence`. A refuted rule fails the build. Each rule that passed has an `assurance` in
+`report.json`: `checked`, or `proved-on-model` when Leadline proved it on its model of the function
+([ADR 0018](docs/adr/0018-proofs-on-the-model.md)).
 
 ## Layout
 
@@ -278,6 +282,7 @@ Design decisions are recorded in [docs/adr](docs/adr), and all but one are built
   [0015](docs/adr/0015-a-typed-client-from-the-contract.md) a typed client;
   [0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md) screens and a design library;
 - [0017](docs/adr/0017-sealed-cache-entries.md) sealed cache entries.
+- [0018](docs/adr/0018-proofs-on-the-model.md) proofs stay on Leadline's model of a function; the prover port.
 
 [0006, SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md), is a proposal, not yet
 built.

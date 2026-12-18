@@ -97,6 +97,14 @@ ports:
     scenarios:
       input: { app: text, features: 'FeatureSteps[]', kind: AppKind }
       output: result<ScenarioResult[], text>
+  # What proves a rule tagged @prove (features/proofs.feature). The command line binds Leadline,
+  # which re-checks the proofs committed with a project and never asks a model.
+  prover:
+    # A verdict on each rule asked about, in the order asked, for the project in a folder whose app
+    # the gate loop has written.
+    prove:
+      input: { project: text, rules: 'ProofTarget[]' }
+      output: ProofVerdict[]
   # The hand-written library every build carries.
   library:
     # Every file of the runtime library, by its path in it.
@@ -202,6 +210,17 @@ functions:
     uses: [cacheFile, sealEntry]
     ports: [cache, hash]
 
+  # Proofs (features/proofs.feature).
+  proofTargets:
+    input: { rules: 'SpecRule[]', trees: 'RuleTree[]' }
+    output: ProofTarget[]
+  provenReports:
+    input: { reports: 'RuleReport[]', proofs: 'ProofVerdict[]' }
+    output: RuleReport[]
+  proofFailures:
+    input: { proofs: 'ProofVerdict[]' }
+    output: text[]
+
   # Sealed cache entries (features/sealed-cache.feature).
   sealEntry:
     input: { entry: json }
@@ -291,17 +310,17 @@ functions:
   buildReport:
     input: { parts: ReportParts }
     output: BuildReport
-    uses: [ruleReports, failureLines, lineShare, misboundRules, misbindingLine]
+    uses: [ruleReports, provenReports, proofFailures, failureLines, lineShare, misboundRules, misbindingLine]
   buildProject:
     input: { project: Project, problems: 'Problem[]', mode: BuildMode }
     output: Built
-    uses: [cacheFaults, libraryFiles, stoppedReport, buildVersion, shapeHashes, prepareUnits, treeProblems, emptyRanges, writeLogic, writeSteps, testingSurface, layoutOf, gateLoop, saveUnits, buildReport]
-    ports: [fs, code, tests, library, hash, cache, model, data, reporter]
+    uses: [cacheFaults, libraryFiles, stoppedReport, buildVersion, shapeHashes, prepareUnits, treeProblems, emptyRanges, writeLogic, writeSteps, testingSurface, layoutOf, gateLoop, saveUnits, failureLines, proofTargets, buildReport]
+    ports: [fs, code, tests, library, hash, cache, model, data, reporter, prover]
   runBuild:
     input: { root: text, mode: BuildMode }
     output: Built
     uses: [loadProject, stoppedReport, buildProject]
-    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter]
+    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, prover]
 
   # pickle's own commands, which its command line runs (see command at the end of this file).
   checkCommand:
@@ -313,7 +332,7 @@ functions:
     input: { release: bool, dir: text }
     output: int
     uses: [runBuild, buildSummary]
-    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, shell]
+    ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, prover, shell]
   schemaCommand:
     input: { dir: text }
     output: int
@@ -1624,6 +1643,9 @@ types:
     status: UnitStatus
     attempts: int
   RuleVerdict: [verified, failed, not-built]
+  # How far a rule that passed is known to hold: checked by its scenarios and property check, or
+  # proved too, on a model of its function or on the function's code.
+  Assurance: [checked, proved-on-model, proved-on-code]
   RuleReport:
     id: text
     text: text
@@ -1633,6 +1655,20 @@ types:
     property?: PropertyResult
     scenarios: ScenarioResult[]
     verdict: RuleVerdict
+    proof?: ProofVerdict
+    assurance?: Assurance
+  # A rule tagged @prove, for the prover: its id and the operation or function its tree names.
+  ProofTarget:
+    rule: text
+    operation: text
+  # What the prover found: the rule proved on a model of the function or on its code, refuted, or
+  # not proved either way.
+  ProofOutcome: [proved-on-model, proved-on-code, refuted, not-proved]
+  # The prover's verdict on a rule, with its reason in words.
+  ProofVerdict:
+    rule: text
+    outcome: ProofOutcome
+    reason: text
   Question:
     rule: text
     question: text
@@ -2661,6 +2697,7 @@ types:
     loop?: Loop
     questions: Question[]
     problems: Problem[]
+    proofs: ProofVerdict[]
     spent: Spending
     library: LibraryFiles
   # What a build gives: its report, and the files of the app it wrote, none when it stopped before

@@ -1,0 +1,16 @@
+{
+  "digest": "5764c35824199783eb49b68aef6a4c5cd99cbf4ecc585b8ab39064a2f48f10a5",
+  "key": "115716ec8a5b8505b04c9c2068fe0455672273612025b03e89298deee9b7a38f",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to rule lines, the rule's scenarios must pass.",
+  "rule": "rule-proof-line",
+  "text": "When a rule report has a proof, its last line is its proof line: seven spaces, \"proof: \", the proof's outcome in words (\"proved on the model\", \"proved on the code\", \"refuted\" or \"not proved\"), a colon, a space and the proof's reason",
+  "tree": {
+    "assumes": [],
+    "operation": "ruleLines",
+    "rule": "rule-proof-line"
+  }
+}

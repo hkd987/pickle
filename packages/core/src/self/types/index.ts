@@ -7,6 +7,8 @@ import type { FeatureSteps } from './declared/feature-steps.ts';
 import type { ModelRequest } from './declared/model-request.ts';
 import type { ParsedFeature } from './declared/parsed-feature.ts';
 import type { Problem } from './declared/problem.ts';
+import type { ProofTarget } from './declared/proof-target.ts';
+import type { ProofVerdict } from './declared/proof-verdict.ts';
 import type { PropertyResult } from './declared/property-result.ts';
 import type { ScenarioResult } from './declared/scenario-result.ts';
 import type { Spending } from './declared/spending.ts';
@@ -55,7 +57,11 @@ export * from './declared/unit-kind.ts';
 export * from './declared/unit-status.ts';
 export * from './declared/unit-report.ts';
 export * from './declared/rule-verdict.ts';
+export * from './declared/assurance.ts';
 export * from './declared/rule-report.ts';
+export * from './declared/proof-target.ts';
+export * from './declared/proof-outcome.ts';
+export * from './declared/proof-verdict.ts';
 export * from './declared/question.ts';
 export * from './declared/build-report.ts';
 export * from './declared/project-counts.ts';
@@ -278,6 +284,11 @@ export interface Tests {
   scenarios(app: string, features: readonly FeatureSteps[], kind: AppKind): Promise<Result<readonly ScenarioResult[], string>>;
 }
 
+/** The port prover: the code that imports the library provides it. */
+export interface Prover {
+  prove(project: string, rules: readonly ProofTarget[]): Promise<readonly ProofVerdict[]>;
+}
+
 /** The port library: the code that imports the library provides it. */
 export interface Library {
   runtime(): Promise<readonly TextFile[]>;
@@ -318,6 +329,7 @@ export interface Ports {
   readonly hash: Hash;
   readonly code: Code;
   readonly tests: Tests;
+  readonly prover: Prover;
   readonly library: Library;
   readonly reporter: Reporter;
   readonly shell: Shell;

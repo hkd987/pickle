@@ -4,6 +4,8 @@ export type { DatabaseSchema } from './database.ts';
 export { postgresSchema } from './database.ts';
 export { cucumberGherkin } from './gherkin.ts';
 export { anthropicApi, claudeCli, noModel, scriptedModel } from './models.ts';
+export type { LeadlineOptions } from './prover.ts';
+export { leadlineProver, noProver } from './prover.ts';
 export type { Codebase } from './routes.ts';
 export { typescriptRoutes } from './routes.ts';
 export type { TestRunnerOptions } from './tests.ts';

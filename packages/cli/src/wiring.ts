@@ -9,6 +9,7 @@ import {
   cucumberGherkin,
   folderLibrary,
   leadlineIdentity,
+  leadlineProver,
   localFiles,
   noModel,
   sha256,
@@ -59,6 +60,8 @@ export function realPorts(model: ModelProvider, progress: (text: string) => void
       profiles: { 'bun-service': join(PACKAGES, 'profile-bun-service', 'src') },
       uiDir: join(PACKAGES, 'ui', 'src'),
     }),
+    // Leadline re-checks the proofs a project commits and never asks a model, so a release binds it too.
+    prover: leadlineProver({ command: [process.execPath, join(REPO, '.deps', 'leadline', 'packages', 'cli', 'src', 'bin.ts')] }),
     reporter: consoleReporter(progress),
   };
 }

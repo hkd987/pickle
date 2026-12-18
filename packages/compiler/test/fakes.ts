@@ -1,4 +1,4 @@
-import type { Diagnostic, Json, ParsedFeature, Problem, PropertyResult, Result, ScenarioResult } from '@pickle/core';
+import type { Diagnostic, Json, ParsedFeature, ProofTarget, ProofVerdict, Problem, PropertyResult, Result, ScenarioResult } from '@pickle/core';
 import { canonicalJson, err, ok } from '@pickle/core';
 import type { CompilerPorts, ModelRequest, RuleIdentity } from '@pickle/ports';
 
@@ -90,6 +90,10 @@ export interface Fakes {
   readonly linted: string[];
   readonly program: Programmed;
   modelAvailable: boolean;
+  /** What the prover was asked: the project's folder and the rules, once per request. */
+  readonly proved: { readonly project: string; readonly rules: readonly ProofTarget[] }[];
+  /** What the prover answers every request with. */
+  verdicts: readonly ProofVerdict[];
 }
 
 function nth<T>(list: readonly T[], index: number, fallback: T): T {
@@ -149,6 +153,8 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
     linted,
     program,
     modelAvailable: true,
+    proved: [],
+    verdicts: [],
     ports: {
       fs: {
         readText: (path) => Promise.resolve(files.get(path)),
@@ -220,6 +226,12 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
         runtime: () => Promise.resolve(new Map([['testing.ts', "import type { JsonValue } from './json.ts';\nexport interface World {}\n"], ['json.ts', 'export type JsonValue = string;\n']])),
         profile: (name) => Promise.resolve(name === 'bun-service' ? new Map([['index.ts', 'export const bindPorts = 1;\n']]) : undefined),
         ui: () => Promise.resolve(new Map([['plain.ts', 'export const plain = 1;\n']])),
+      },
+      prover: {
+        prove: (project, rules) => {
+          state.proved.push({ project, rules });
+          return Promise.resolve(state.verdicts);
+        },
       },
       reporter: { progress: (text) => progress.push(text) },
     },

@@ -1,9 +1,13 @@
 {
   "basis": "509d1cdd41f66bb01b0ccb72205c91e1eb6c8151626deaa3bb0ca6f9a640846b",
   "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst built = await runBuild(ports, root, release ? 'release' : 'dev');\nawait ports.shell.write(buildSummary(built.report));\nreturn built.report.ok ? 0 : 1;",
-  "digest": "271d356dc9caf986a05d5e50c1315df2fa196cbecb6be149ddab516a01bfb0f6",
-  "key": "19e6e3648b3a3f5b325e685f0ca701e2c6a67ca0ad2076984e49043beec5a394",
+  "digest": "f60448b9a315c9c19676ba5f34d389f7fc641342522e45d078bfae4aaed42f7f",
+  "key": "7570f9c3e23fd8c2790c86033c4384de579186c024472413f712a9b441898420",
   "operation": "buildCommand",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "build-command"
   ]

@@ -53,11 +53,16 @@ At the end, a line for each rule:
 ```text
   ok   discount-never-negative [@prove], property passed (200 runs), scenarios 1/1
        read as: For any call to apply coupon where the percent is at least 0, ...
+       proof: not proved: Leadline holds no proof of it: run Leadline's proof lane for ...
 ```
 
 `ok` is verified, `FAIL` failed, and `--` was not built. **Read every `read as:` line.** It is the
 rule tree read back in words: what pickle actually checks for the rule. When it is not what the
-rule means, reword the rule. Then come any `failure:` lines, the count of what was reused, carried,
+rule means, reword the rule. A rule tagged `@prove` also has a `proof:` line: `proved on the
+model`, `refuted`, or `not proved` with the reason. A project opts in to proofs with a
+`leadline.json` beside `pickle.json`; without one, every such rule is `not proved`, and the build
+still passes. In `.pickle/build/report.json`, each rule that passed has an `assurance`: `checked`,
+or `proved-on-model` when Leadline proved it. Then come any `failure:` lines, the count of what was reused, carried,
 generated and repaired, the model calls and their cost, and `build verified` or `build failed`. The same
 report is in `.pickle/build/report.json`.
 
@@ -71,6 +76,9 @@ report is in `.pickle/build/report.json`.
   next dev build asks for the tree again and says what the scenarios called. If the line comes
   back, open the rule with the subject its scenarios test, or move the scenarios to the rule they
   test.
+- **"rule ...: the prover refuted it: ...".** Leadline's proof attempt found an input that breaks
+  the rule. Read the reason: either the rule is wrong for that input, so add the `Assumes:` line
+  it needs, or the code is, so add a scenario for that input and build again.
 - **`question about rule ...`.** The model found the rule unclear. Make the rule exact, then build
   again.
 - **The same `repair:` failure twice.** The model keeps reading the rule or a step the same wrong

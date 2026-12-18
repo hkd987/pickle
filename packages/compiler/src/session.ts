@@ -53,6 +53,7 @@ export function sessionPorts(session: Session): Omit<Ports, 'shell' | 'database'
       lintSteps: (file, source) => Promise.resolve(code.lintSteps(file, source)),
     },
     tests,
+    prover: session.ports.prover,
     reporter: {
       progress: (text) => {
         session.ports.reporter.progress(text);

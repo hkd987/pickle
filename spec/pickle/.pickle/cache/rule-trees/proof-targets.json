@@ -1,0 +1,16 @@
+{
+  "digest": "058593bb926e92e4aafc19a03b8f8710a58130649e98c888a3dd521053ba8585",
+  "key": "90682ead88ce01d8ff7adbf4226ddc24b539865f878ab642c8486fc87a2da035",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to proof targets, the rule's scenarios must pass.",
+  "rule": "proof-targets",
+  "text": "The proof targets of a project's rules, for the trees the tree units have, are, for each rule at the proved level that a tree is for, in the order of the rules, the rule's id and the operation that tree names; a rule at the standard level, and one that no tree is for, is not a target",
+  "tree": {
+    "assumes": [],
+    "operation": "proofTargets",
+    "rule": "proof-targets"
+  }
+}

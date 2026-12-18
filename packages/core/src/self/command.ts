@@ -18,7 +18,7 @@ export type CommandCall =
   | { readonly command: 'client'; readonly from: string; readonly to: string };
 
 /** The ports the commands' workflows take, which the code that runs the command line binds. */
-export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'cache' | 'hash' | 'shell' | 'code' | 'tests' | 'library' | 'model' | 'reporter' | 'database' | 'codebase'>;
+export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'cache' | 'hash' | 'shell' | 'code' | 'tests' | 'library' | 'model' | 'reporter' | 'prover' | 'database' | 'codebase'>;
 
 /** The ports bound for a call, or why they could not be. */
 export type CommandBinding =

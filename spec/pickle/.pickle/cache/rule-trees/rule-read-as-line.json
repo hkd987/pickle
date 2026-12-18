@@ -1,9 +1,13 @@
 {
-  "digest": "315672616f7d22cb63f673e2b37f6d23b2f0b6401ae34793bd715e1a40082e2b",
-  "key": "e212b636ba47e9839b3fe62ba1df581fd8b4ec5fa220df162409cff8d012c2a1",
+  "digest": "6f695001aa37a080bc816a1c338dfeeda17979f4eea42839c7675f35869abfd1",
+  "key": "57178762e4890833efee5447f788b76e25daf24a289a0e47a0f24508bf6cc533",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to rule lines, the rule's scenarios must pass.",
   "rule": "rule-read-as-line",
-  "text": "When a rule report has a restatement, its lines are its verdict line and then a second line: seven spaces, \"read as: \" and the restatement",
+  "text": "When a rule report has a restatement, its verdict line is followed by its read-as line: seven spaces, \"read as: \" and the restatement",
   "tree": {
     "assumes": [],
     "operation": "ruleLines",
