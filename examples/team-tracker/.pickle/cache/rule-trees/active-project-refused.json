@@ -1,0 +1,11 @@
+{
+  "key": "5b9501ae4ea8c9f4780197cb590d3399dc58a574821456f4bee466d8fe3e146d",
+  "restated": "For any call to reopen, the rule's scenarios must pass.",
+  "rule": "active-project-refused",
+  "text": "Reopening a project that is active is refused as not archived, and the project stays active",
+  "tree": {
+    "assumes": [],
+    "operation": "reopen",
+    "rule": "active-project-refused"
+  }
+}

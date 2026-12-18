@@ -1,0 +1,11 @@
+{
+  "key": "57c68369e35a969bf80e9f811f28169b70381cc8348f55ff9a450bbc261aa334",
+  "restated": "For any call to reopen, the rule's scenarios must pass.",
+  "rule": "reopen-archived-project",
+  "text": "Reopening an archived project makes it active again",
+  "tree": {
+    "assumes": [],
+    "operation": "reopen",
+    "rule": "reopen-archived-project"
+  }
+}

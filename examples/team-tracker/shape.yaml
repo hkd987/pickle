@@ -17,13 +17,14 @@
 # members, tasks and comments, and edits a comment; allow names what needs a role. A caller who holds
 # none of the roles it lists gets 403 before the service reads the request.
 #
-# This file is what ties the feature files together. Each feature is about one operation below:
+# This file is what ties the feature files together. Each feature is about operations below:
 #   features/assigning.feature  assign  (a task to a member: takes a link and changes one)
 #   features/moving.feature     move    (a task to another project: takes a link and changes one)
+#   features/comments.feature   edit    (a comment's message)
+#   features/archiving.feature  archive, reopen  (a project's status, which nothing else moves)
 #
 # refuses lists the reasons an operation's rules may give for saying no. A refused request changes
 # nothing, and its reply is 422 with {"error": "refused", "reason": "taskDone"}.
-#   features/comments.feature   edit    (a comment's message)
 entities:
   Project:
     name: text
@@ -72,12 +73,22 @@ operations:
     input:
       message: text
     changes: [message]
+  archive:
+    on: Project
+    changes: [status]
+    refuses: [alreadyArchived]
+  reopen:
+    on: Project
+    changes: [status]
+    refuses: [notArchived]
 
 roles: [lead, member]
 
 allow:
   Project: [lead]             # starting a project
-  Project.status: [lead]      # archiving or reopening one
+  Project.status: []          # no route moves it: only archive and reopen do, so their rules hold
+  archive: [lead]
+  reopen: [lead]
   move: [lead]                # moving a task to another project
   Task.status: [lead, member] # moving a task along: todo, doing, done
 

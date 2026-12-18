@@ -1,0 +1,11 @@
+{
+  "key": "f784e782b16ee1b36e78cb233846e7fce936a9115769f13f1fbe34d8ea272f99",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "allow-closed",
+  "text": "An empty list for an entity's machine field closes the field: the entity has no route that moves it, so only the operations on the entity that change it move it; a closed field that no operation on its entity changes is a never-moves problem with the message '\"allow.', the name, '\" lists no roles, so only operations on ', the entity's name, ' may move ', the field's name, ', and none of them changes it.', and is closed all the same; closing a field gives no role to anyone, so it needs no roles listed and may close a field of an entity that needs no sign-in",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "allow-closed"
+  }
+}

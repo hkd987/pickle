@@ -215,6 +215,11 @@ allow:
   it reads the request.
 - What `allow` does not name is open to anyone signed in. Reading and listing records never need a
   role; use `owned` to keep records to the person who made them.
+- A machine field with no roles, such as `Loan.status: []`, is closed: the service has no route
+  that moves it, so only the operations that change it do, and their rules and refusals hold for
+  every move. Close a field when a move must check something, such as a loan that is returned only
+  through `markReturned`, which works out the late fee. An operation on the entity must change the
+  field, or it would never move (`never-moves`).
 - A role is lowercase letters, digits and underscores. The sign-in gives the caller's roles: the
   identity provider's token lists them in the claim `PICKLE_AUTH_ROLES_CLAIM` names (`roles` when it
   is not set), and `PICKLE_API_TOKENS` writes them as `ada:lead+member=<token>`. A role the shape
@@ -224,7 +229,7 @@ allow:
 
 pickle refuses roles it could not check:
 
-```yaml shape wrong bad-role duplicate-role unknown-allow unknown-role bad-allow allow-public
+```yaml shape wrong bad-role duplicate-role unknown-allow unknown-role bad-allow never-moves allow-public
 entities:
   Task:
     title: text
@@ -251,6 +256,7 @@ roles: [lead, Admin, lead]
 allow:
   Task.title: [lead]
   rename: [owner]
+  Task: []
   Task.status: []
   Page: [lead]
 ```
@@ -259,7 +265,10 @@ allow:
 - `Task.title` is not a machine field (`unknown-allow`). Changing a field is an operation's work:
   name the operation instead.
 - `rename` needs `owner`, which `roles` does not list (`unknown-role`).
-- `Task.status` lists no role (`bad-allow`). Leave it out to let anyone signed in move it.
+- `Task` lists no role (`bad-allow`). Leave it out to let anyone signed in create a task.
+- `Task.status` lists no role, so it is closed, but no operation changes it, so it would never
+  move (`never-moves`). Give `rename`, or another operation on `Task`, the change, or leave the
+  field out of `allow`.
 - `Page` needs no sign-in, and a caller who has not signed in holds no roles (`allow-public`).
 
 ## Tables another system keeps

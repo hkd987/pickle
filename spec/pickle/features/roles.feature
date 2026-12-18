@@ -5,7 +5,8 @@ Feature: Roles a signed-in caller holds
   roles and allow against the shape's entities and operations, gives each the roles it needs, and
   reports in plain words what cannot work: a name that is not a role, something allow names that
   the shape does not have, a role roles does not list, and a role on what needs no sign-in, since
-  a caller who has not signed in holds no roles.
+  a caller who has not signed in holds no roles. A machine field allow gives no roles is closed:
+  no route moves it, so only the operations that change it do, and their rules hold for every move.
 
   A problem is an object with a severity, a code and a message; every problem here has the severity
   "error". Entities, operations, problems and other values are written as JSON. Unless a scenario
@@ -76,7 +77,7 @@ Feature: Roles a signed-in caller holds
         """
 
   @id:allow-map
-  Rule: allow maps names to the roles that may do what each names, and allow left out or null maps none; allow that is not a mapping is a bad-allow problem with the message '"allow" must map what needs a role to the roles that may do it, such as Project: [lead].', and maps none; a name whose value is not a list of at least one text is a bad-allow problem with the message '"allow.', the name, '" must list at least one role.', and needs no role
+  Rule: allow maps names to the roles that may do what each names, and allow left out or null maps none; allow that is not a mapping is a bad-allow problem with the message '"allow" must map what needs a role to the roles that may do it, such as Project: [lead].', and maps none; a name whose value is not a list of text is a bad-allow problem with the message '"allow.', the name, '" must list at least one role.', and needs no role, and so is a name whose value is an empty list, unless the name is one of an entity's machine fields, which an empty list closes
 
     Scenario Outline: reading what allow maps
       When roles and allow are read from:
@@ -100,6 +101,9 @@ Feature: Roles a signed-in caller holds
         | ["Project"]                      | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow\" must map what needs a role to the roles that may do it, such as Project: [lead]."}] |
         | "Project"                        | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow\" must map what needs a role to the roles that may do it, such as Project: [lead]."}] |
         | {"Project": []}                  | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.Project\" must list at least one role."}] |
+        | {"Project.status": []}           | null       | []       |
+        | {"Project.name": []}             | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.Project.name\" must list at least one role."}] |
+        | {"archive": []}                  | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.archive\" must list at least one role."}] |
         | {"Project": "lead"}              | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.Project\" must list at least one role."}] |
         | {"Project": ["lead", 2]}         | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.Project\" must list at least one role."}] |
         | {"Project": null}                | null       | [{"severity": "error", "code": "bad-allow", "message": "\"allow.Project\" must list at least one role."}] |
@@ -157,7 +161,7 @@ Feature: Roles a signed-in caller holds
         | ["lead", "Boss"]    | ["Boss"]                          | null               | [{"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Boss\"; a role is lowercase letters, digits and underscores, starting with a letter."}, {"severity": "error", "code": "unknown-role", "message": "\"allow.archive\" names the role \"Boss\", which \"roles\" does not list."}] |
 
   @id:allow-public
-  Rule: A name allow maps that needs no sign-in is an allow-public problem with the message '"allow" names "', the name, '", which needs no sign-in; a caller who has not signed in holds no roles.', and needs no role; an entity needs no sign-in when its access is public, and so does each of its machine fields; an operation needs no sign-in when its access is public, whatever the entity it is on
+  Rule: A name allow maps to one or more roles that needs no sign-in is an allow-public problem with the message '"allow" names "', the name, '", which needs no sign-in; a caller who has not signed in holds no roles.', and needs no role; an entity needs no sign-in when its access is public, and so does each of its machine fields; an operation needs no sign-in when its access is public, whatever the entity it is on
 
     Scenario Outline: a role on what needs no sign-in
       When roles and allow are read from:
@@ -177,8 +181,50 @@ Feature: Roles a signed-in caller holds
         | ping        | [{"severity": "error", "code": "allow-public", "message": "\"allow\" names \"ping\", which needs no sign-in; a caller who has not signed in holds no roles."}] |
         | assign      | []       |
 
+  @id:allow-closed
+  Rule: An empty list for an entity's machine field closes the field: the entity has no route that moves it, so only the operations on the entity that change it move it; a closed field that no operation on its entity changes is a never-moves problem with the message '"allow.', the name, '" lists no roles, so only operations on ', the entity's name, ' may move ', the field's name, ', and none of them changes it.', and is closed all the same; closing a field gives no role to anyone, so it needs no roles listed and may close a field of an entity that needs no sign-in
+
+    Scenario Outline: closing a machine field
+      When roles and allow are read from:
+        """
+        {"roles": ["lead"], "allow": {"<name>": []}}
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+      And the entity <entity> needs these roles to move its fields:
+        """
+        [{"field": "<field>", "roles": []}]
+        """
+
+      Examples:
+        | name           | entity  | field  | problems |
+        | Project.status | Project | status | []       |
+        | Task.status    | Task    | status | [{"severity": "error", "code": "never-moves", "message": "\"allow.Task.status\" lists no roles, so only operations on Task may move status, and none of them changes it."}] |
+        | Task.review    | Task    | review | [{"severity": "error", "code": "never-moves", "message": "\"allow.Task.review\" lists no roles, so only operations on Task may move review, and none of them changes it."}] |
+        | Page.shown     | Page    | shown  | [{"severity": "error", "code": "never-moves", "message": "\"allow.Page.shown\" lists no roles, so only operations on Page may move shown, and none of them changes it."}] |
+
+    Scenario: closing a field with no roles listed, beside a field that needs one
+      When roles and allow are read from:
+        """
+        {"allow": {"Project.status": []}}
+        """
+      Then the problems are:
+        """
+        []
+        """
+      And the entity Project needs these roles to move its fields:
+        """
+        [{"field": "status", "roles": []}]
+        """
+      And the entity Project needs these roles to create one:
+        """
+        null
+        """
+
   @id:roles-given
-  Rule: The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them; an entity or operation that needs no role leaves those out
+  Rule: The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them, and a closed field's are none; an entity or operation that needs no role leaves those out, except that an entity keeps each field it closes in moveRoles
 
     Scenario: giving each entity and operation the roles it needs
       When roles and allow are read from:
@@ -223,12 +269,12 @@ Feature: Roles a signed-in caller holds
         """
 
   @id:roles-problems
-  Rule: roles and allow's problems come in this order: those of roles, in the order it lists them; then allow's bad-allow problem when it is not a mapping; then, for each name in the order allow maps them, its bad-allow problem, or its unknown-allow problem, or its unknown-role problems and then its allow-public problem
+  Rule: roles and allow's problems come in this order: those of roles, in the order it lists them; then allow's bad-allow problem when it is not a mapping; then, for each name in the order allow maps them, its bad-allow problem, or its unknown-allow problem, or its unknown-role problems and then its allow-public problem, or its never-moves problem
 
     Scenario: problems in order
       When roles and allow are read from:
         """
-        {"roles": ["lead", "Lead", "lead"], "allow": {"peek": ["boss"], "Ghost": ["boss"], "Project": [], "Page": ["lead"]}}
+        {"roles": ["lead", "Lead", "lead"], "allow": {"peek": ["boss"], "Ghost": ["boss"], "Task.status": [], "Project": [], "Page": ["lead"]}}
         """
       Then the problems are:
         """
@@ -238,6 +284,7 @@ Feature: Roles a signed-in caller holds
          {"severity": "error", "code": "unknown-role", "message": "\"allow.peek\" names the role \"boss\", which \"roles\" does not list."},
          {"severity": "error", "code": "allow-public", "message": "\"allow\" names \"peek\", which needs no sign-in; a caller who has not signed in holds no roles."},
          {"severity": "error", "code": "unknown-allow", "message": "\"allow\" names \"Ghost\", which is neither an entity, an operation nor a machine field such as Task.status."},
+         {"severity": "error", "code": "never-moves", "message": "\"allow.Task.status\" lists no roles, so only operations on Task may move status, and none of them changes it."},
          {"severity": "error", "code": "bad-allow", "message": "\"allow.Project\" must list at least one role."},
          {"severity": "error", "code": "allow-public", "message": "\"allow\" names \"Page\", which needs no sign-in; a caller who has not signed in holds no roles."}
         ]

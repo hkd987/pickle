@@ -11,8 +11,11 @@ the comments on each task. It is the example to read for records that link to ea
   assigned to that member, a page at a time.
 - Handing a task to someone else and moving it to another project are ordinary operations. Each
   takes a link as its input and changes a link.
-- Some callers are leads and some are members. Only a lead starts a project, archives one or moves
-  a task to another project; a lead or a member moves a task along. Anyone signed in does the rest.
+- Some callers are leads and some are members. Only a lead starts a project, archives or reopens
+  one, or moves a task to another project; a lead or a member moves a task along. Anyone signed in
+  does the rest.
+- A project's status changes only through archiving and reopening. The shape file closes the field,
+  so the service has no route that sets it, and the rules of those two operations hold every time.
 - Members are the company's staff, whom the people team already keeps in a `staff` table. The
   service uses that table rather than making one of its own.
 
@@ -29,7 +32,8 @@ shape.yaml  ──────────────────────�
               TaskStatus             │  todo ⇄ doing ⇄ done
   operations  assign ◄───────────────┼── features/assigning.feature   (input member: Member, changes assignee)
               move ◄─────────────────┼── features/moving.feature      (input to: Project, changes project; leads only)
-              edit ◄─────────────────┴── features/comments.feature    (a comment's message)
+              edit ◄─────────────────┼── features/comments.feature    (a comment's message)
+              archive, reopen ◄──────┴── features/archiving.feature   (change status, which no route moves)
   roles       lead, member              allow: who may start a project, archive one, move a task
 ```
 
@@ -40,6 +44,10 @@ shape.yaml  ──────────────────────�
 - **A rule can say no.** Assigning a done task, or moving a task that has started, is refused. The
   shape lists each reason under the operation's `refuses`, the logic gives it, and the service
   answers 422 `{"error": "refused", "reason": "taskDone"}` and changes nothing.
+- **Only operations move a closed field.** `allow` gives `Project.status` no roles, so the service
+  has no `POST /projects/:id/status`; `archive` and `reopen` change the status, and each refuses a
+  project already in the state it would move to. A field nothing changes cannot be closed: pickle
+  reports `never-moves`.
 - **The logic sees a link as a number.** `assign` gets the task and the id of the member named, and
   gives back the assignee's id. It never reads the member itself.
 - **A scenario makes the records it links to.** `Given a task to do, assigned to "Ada"` makes a
@@ -52,13 +60,16 @@ shape.yaml  ──────────────────────�
 roles: [lead, member]
 allow:
   Project: [lead]             # starting a project
-  Project.status: [lead]      # archiving or reopening one
+  Project.status: []          # no route moves it: only archive and reopen do, so their rules hold
+  archive: [lead]
+  reopen: [lead]
   move: [lead]                # moving a task to another project
   Task.status: [lead, member] # moving a task along
 ```
 
 - **The shape file says who may do what.** `allow` names an entity (creating one), an operation
-  (calling it) or an entity's machine field (moving it), and the roles that may. Whatever it leaves
+  (calling it) or an entity's machine field (moving it), and the roles that may. A machine field
+  with no roles is closed: no route moves it, and only the operations that change it do. Whatever it leaves
   out is open to anyone signed in, and reading and listing always are.
 - **The service refuses before it reads the request.** A caller who holds none of the roles gets
   403 `{"error": "forbidden", "message": "This needs the role lead."}`, and nothing is stored.

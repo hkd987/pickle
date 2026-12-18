@@ -1,8 +1,8 @@
 {
-  "key": "8f3251710e3004625cefad5451f14df6ec4a8154b3aa510dadd8ffff7b9b85cb",
+  "key": "3e889f1166c1bf1fdc26af94502504651f9a96ba6497de6cd902dfac16408a4a",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-public",
-  "text": "A name allow maps that needs no sign-in is an allow-public problem with the message '\"allow\" names \"', the name, '\", which needs no sign-in; a caller who has not signed in holds no roles.', and needs no role; an entity needs no sign-in when its access is public, and so does each of its machine fields; an operation needs no sign-in when its access is public, whatever the entity it is on",
+  "text": "A name allow maps to one or more roles that needs no sign-in is an allow-public problem with the message '\"allow\" names \"', the name, '\", which needs no sign-in; a caller who has not signed in holds no roles.', and needs no role; an entity needs no sign-in when its access is public, and so does each of its machine fields; an operation needs no sign-in when its access is public, whatever the entity it is on",
   "tree": {
     "assumes": [],
     "operation": "readRoles",

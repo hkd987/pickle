@@ -483,18 +483,39 @@ describe('roles decide who may start a project, archive one, or move a task', ()
     expect(await stored('task', task1.id)).toMatchObject({ status: 'done' });
   });
 
-  test('only a lead archives a project or moves a task to another project', async () => {
+  test('only a lead archives or reopens a project, or moves a task to another project', async () => {
     const launch = await project('Launch');
     const website = await project('Website');
     const draft = await task(launch, 'Draft', await member('Ann'));
-    forbidden(await call('POST', `/projects/${launch.id}/status`, { to: 'archived' }, asMember), 'This needs the role lead.');
+    forbidden(await call('POST', `/projects/${launch.id}/archive`, {}, asMember), 'This needs the role lead.');
     forbidden(await call('POST', `/tasks/${draft.id}/move`, { to: website.id }, asMember), 'This needs the role lead.');
     expect(await stored('project', launch.id)).toMatchObject({ status: 'active' });
     expect(await stored('task', draft.id)).toMatchObject({ project: launch.id });
-    expect((await call('POST', `/projects/${launch.id}/status`, { to: 'archived' })).status).toBe(200);
+    expect((await call('POST', `/projects/${launch.id}/archive`, {})).status).toBe(200);
     expect((await call('POST', `/tasks/${draft.id}/move`, { to: website.id })).status).toBe(200);
     expect(await stored('project', launch.id)).toMatchObject({ status: 'archived' });
     expect(await stored('task', draft.id)).toMatchObject({ project: website.id });
+    forbidden(await call('POST', `/projects/${launch.id}/reopen`, {}, asMember), 'This needs the role lead.');
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'archived' });
+  });
+
+  test("no route sets a project's status: archive and reopen move it, and refuse a project already there", async () => {
+    const launch = await project('Launch');
+    for (const to of ['archived', 'active']) {
+      const direct = await call('POST', `/projects/${launch.id}/status`, { to });
+      expect(direct).toEqual({ status: 404, body: { error: 'not-found', message: 'No such route.' } });
+    }
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'active' });
+    refused(await call('POST', `/projects/${launch.id}/reopen`, {}), 'notArchived');
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'active' });
+    const archived = await call('POST', `/projects/${launch.id}/archive`, {});
+    expect(archived).toEqual({ status: 200, body: { project: { id: launch.id, name: 'Launch', status: 'archived' } } });
+    refused(await call('POST', `/projects/${launch.id}/archive`, {}), 'alreadyArchived');
+    expect(await stored('project', launch.id)).toMatchObject({ status: 'archived' });
+    const reopened = await call('POST', `/projects/${launch.id}/reopen`, {});
+    expect(reopened).toEqual({ status: 200, body: { project: { id: launch.id, name: 'Launch', status: 'active' } } });
+    expect(await stored('project', launch.id)).toEqual({ id: launch.id, name: 'Launch', status: 'active' });
+    expect((await call('POST', '/projects/99999999/archive', {})).status).toBe(404);
   });
 
   test('roles come from the claim the service is told to read, by their exact names', async () => {
@@ -514,7 +535,8 @@ describe('roles decide who may start a project, archive one, or move a task', ()
   test('the contract names the roles each route needs, and only those routes', async () => {
     const contract = await Bun.file(join(app, 'contract.md')).text();
     const needs = contract.split('\n').filter((line) => line.includes(' Roles: ')).map((line) => line.slice(0, line.indexOf('`', 3) + 1));
-    expect(needs).toEqual(['- `POST /projects`', '- `POST /projects/:id/status`', '- `POST /tasks/:id/status`', '- `POST /tasks/:id/move`']);
+    expect(needs).toEqual(['- `POST /projects`', '- `POST /tasks/:id/status`', '- `POST /tasks/:id/move`', '- `POST /projects/:id/archive`', '- `POST /projects/:id/reopen`']);
+    expect(contract).not.toContain('/projects/:id/status');
     expect(contract).toContain('Roles: lead, member; 403 {"error": "forbidden"} for a caller who holds none of them.');
     const json: unknown = JSON.parse(await Bun.file(join(app, 'contract.json')).text());
     expect(json).toMatchObject({ service: 'team-tracker' });
@@ -524,9 +546,10 @@ describe('roles decide who may start a project, archive one, or move a task', ()
     );
     expect(withRoles).toEqual([
       ['/projects', ['lead']],
-      ['/projects/:id/status', ['lead']],
       ['/tasks/:id/status', ['lead', 'member']],
       ['/tasks/:id/move', ['lead']],
+      ['/projects/:id/archive', ['lead']],
+      ['/projects/:id/reopen', ['lead']],
     ]);
   });
 });

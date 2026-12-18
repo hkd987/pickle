@@ -1,0 +1,10 @@
+{
+  "basis": "d57640734f2ecc5fda868dda454964bb5a971cb03bca8c3896ad8be33824cfe3",
+  "body": "if (input.project.status === 'archived') {\n  return { status: 'active' };\n}\nreturn { refused: 'notArchived' };",
+  "key": "3805f7d429da8d1524320d3d755f42303642b97542ab8b9053d5396a96832c27",
+  "operation": "reopen",
+  "rules": [
+    "reopen-archived-project",
+    "active-project-refused"
+  ]
+}

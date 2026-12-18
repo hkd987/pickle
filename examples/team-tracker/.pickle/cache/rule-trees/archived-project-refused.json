@@ -1,0 +1,11 @@
+{
+  "key": "507abb3642328710086b0c9800b57bfa74941a0d7bbf0318a094ce16f7013675",
+  "restated": "For any call to archive, the rule's scenarios must pass.",
+  "rule": "archived-project-refused",
+  "text": "Archiving a project that is already archived is refused as already archived, and the project stays archived",
+  "tree": {
+    "assumes": [],
+    "operation": "archive",
+    "rule": "archived-project-refused"
+  }
+}

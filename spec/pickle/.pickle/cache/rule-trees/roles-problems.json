@@ -1,8 +1,8 @@
 {
-  "key": "5cb3c06e31ac6d55ca95b2c62297fe58d34ac06627d7dc6e156ffb1fbc15b24d",
+  "key": "2f10ba6171054c7a02afb41bfc86fecd3a4cbb87342ee8bfeb13899200f18fc9",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "roles-problems",
-  "text": "roles and allow's problems come in this order: those of roles, in the order it lists them; then allow's bad-allow problem when it is not a mapping; then, for each name in the order allow maps them, its bad-allow problem, or its unknown-allow problem, or its unknown-role problems and then its allow-public problem",
+  "text": "roles and allow's problems come in this order: those of roles, in the order it lists them; then allow's bad-allow problem when it is not a mapping; then, for each name in the order allow maps them, its bad-allow problem, or its unknown-allow problem, or its unknown-role problems and then its allow-public problem, or its never-moves problem",
   "tree": {
     "assumes": [],
     "operation": "readRoles",

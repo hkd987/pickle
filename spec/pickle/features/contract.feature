@@ -136,7 +136,7 @@ Feature: A service's public surface
         """
 
   @id:transition-routes
-  Rule: An entity's transition routes are one for each of its machine fields, in order, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one
+  Rule: An entity's transition routes are one for each of its machine fields that is not closed, in order, a field being closed when the first of the entity's move roles whose field is the field's name lists no roles, each with the entity's access: POST to "/", the entity's collection path, "/:id/" and the field's name in kebab case, with the summary "Move ", the field's name, " to another state. Allowed: ", each transition of the first of the shape's machines with the field's machine name, as its from state, " -> " and its to state, separated by ", ", then ". New records start as ", that machine's initial state, or "?" when no machine has that name, and "."; a body of one field, named "to", whose type is the field's type in words; and the reply "200 with the updated ", the entity's name and '; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed'; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one
 
     Scenario: the routes of an entity only some roles may create
       When the routes of this entity are listed:
@@ -172,6 +172,19 @@ Feature: A service's public surface
         [
          {"method":"POST","path":"/orders/:id/status","access":"authenticated","summary":"Move status to another state. Allowed: open -> paid, open -> void. New records start as open.","body":[{"name":"to","type":"one of open | paid | void"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed","roles":["lead","member"]},
          {"method":"POST","path":"/orders/:id/chime","access":"authenticated","summary":"Move chime to another state. Allowed: . New records start as quiet.","body":[{"name":"to","type":"one of quiet"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
+         {"method":"POST","path":"/orders/:id/glow","access":"authenticated","summary":"Move glow to another state. Allowed: off -> on, on -> off. New records start as off.","body":[{"name":"to","type":"one of off | on"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed","roles":["member"]}
+        ]
+        """
+
+    Scenario: a closed field has no transition route
+      Given the shape also has this entity:
+        """
+        {"name": "Order", "fields": [{"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "glow", "type": {"kind": "machine", "machine": "Light"}}], "access": "authenticated", "moveRoles": [{"field": "status", "roles": []}, {"field": "glow", "roles": ["member"]}, {"field": "status", "roles": ["lead"]}]}
+        """
+      When the transition routes of the entity "Order" are listed
+      Then the routes are:
+        """
+        [
          {"method":"POST","path":"/orders/:id/glow","access":"authenticated","summary":"Move glow to another state. Allowed: off -> on, on -> off. New records start as off.","body":[{"name":"to","type":"one of off | on"}],"reply":"200 with the updated Order; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed","roles":["member"]}
         ]
         """

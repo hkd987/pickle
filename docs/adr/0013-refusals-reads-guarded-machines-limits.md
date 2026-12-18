@@ -124,7 +124,8 @@ allow:
 
 Nobody may then move the field by itself, so it gets no plain transition route, and the operations
 that change it are the only way to move it. Their logic always runs. An empty list stays a
-`bad-allow` problem for an entity or an operation.
+`bad-allow` problem for an entity or an operation. A closed field that no operation changes could
+never move, which is a `never-moves` problem.
 
 A plain route stays the default, because a field can need both. In `examples/todo`, people move a
 todo along its states themselves, and the `archive` operation moves done todos to archived. Taking
@@ -208,3 +209,18 @@ before it computes anything. Two findings are new:
 
 a-bare2 had no plugin, but it found pickle's design notes and read this ADR, so it is not a blind
 run.
+
+### Step 2: machine fields only operations move
+
+- `allow` may give a machine field no roles, which closes it (`spec/pickle/features/roles.feature`).
+  An empty list stays `bad-allow` for anything else. A closed field that no operation on its
+  entity changes is `never-moves`, since nothing could ever move it. Closing a field gives no role
+  to anyone, so it needs no `roles` and may close a field of an entity that needs no sign-in.
+- A closed field has no transition route, in the routes file and in the contract, and the routes
+  file imports only what its routes use. The operations that change the field still check each
+  move against the machine.
+- `examples/team-tracker` closes `Project.status`: `archive` and `reopen` move it, and refuse a
+  project already archived or still active. Its acceptance test checks that `POST
+  /projects/:id/status` is a 404 that changes nothing, that each operation moves the row in
+  Postgres, that a refusal keeps the row, that a member is refused both, and that the contract
+  lists the two operations with their roles and no status route.

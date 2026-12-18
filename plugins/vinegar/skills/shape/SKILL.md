@@ -190,7 +190,7 @@ A service's shape file can also say:
 - links: a field whose type is an entity's name holds the id of one of its records. The service
   checks the link before it stores it, and each list filters by its links.
 - `roles` and `allow`: which signed-in callers may create an entity's records, call an
-  operation or move a machine field.
+  operation or move a machine field, and which machine fields only operations move.
 - `tables`: an entity whose records another system already keeps in a table of its own. The
   service reads and writes that table and never changes how it is built.
 
