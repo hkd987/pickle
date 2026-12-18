@@ -597,4 +597,129 @@ export function storeContract(open: OpenStore): void {
       await port.close();
     });
   });
+
+  describe('adopted tables', () => {
+    // The table another system already keeps: made here by migrating a spec of its own, which gives
+    // it columns pickle's members never name.
+    const staff: TableSpec = {
+      name: 'staff',
+      columns: [
+        { name: 'full_name', kind: 'text', initial: '' },
+        { name: 'email', kind: 'text', initial: 'none' },
+        { name: 'age', kind: 'integer', initial: 0 },
+      ],
+    };
+    const members: TableSpec = {
+      name: 'members',
+      adopts: 'staff',
+      columns: [
+        { name: 'name', kind: 'text', initial: '', column: 'full_name' },
+        { name: 'age', kind: 'integer', initial: 0 },
+      ],
+    };
+
+    /** A store whose staff table holds two rows from before pickle adopted it for members. */
+    async function adopted(): Promise<{ readonly port: EntityStore; readonly store: Tested; readonly ada: number; readonly bo: number }> {
+      const port = await open([staff]);
+      const store = tested(port);
+      const ada = await store.insert('staff', { full_name: 'Ada', email: 'ada@example.com', age: 36 });
+      const bo = await store.insert('staff', { full_name: 'Bo', email: 'bo@example.com', age: 41 });
+      await port.migrate([members]);
+      return { port, store, ada, bo };
+    }
+
+    test('reads the rows already there by the names of the spec, and shows no column it does not name', async () => {
+      const { port, store, ada, bo } = await adopted();
+      expect(await store.get('members', ada)).toEqual({ id: ada, name: 'Ada', age: 36 });
+      expect(await store.list('members', 10)).toEqual([
+        { id: ada, name: 'Ada', age: 36 },
+        { id: bo, name: 'Bo', age: 41 },
+      ]);
+      expect(await store.list('members', 10, ada)).toEqual([{ id: bo, name: 'Bo', age: 41 }]);
+      expect(await store.find('members', { name: 'Bo' }, 10)).toEqual([{ id: bo, name: 'Bo', age: 41 }]);
+      expect(await store.find('members', { age: 36 }, 10)).toEqual([{ id: ada, name: 'Ada', age: 36 }]);
+      await port.close();
+    });
+
+    test('writes land in the columns of the adopted table, which fills in the rest itself', async () => {
+      const { port, store, ada } = await adopted();
+      const cy = await store.insert('members', { name: 'Cy', age: 29 });
+      expect(await store.get('staff', cy)).toEqual({ id: cy, full_name: 'Cy', email: 'none', age: 29 });
+      expect(await store.update('members', ada, { name: 'Ada L.' })).toBe(true);
+      expect(await store.get('staff', ada)).toEqual({ id: ada, full_name: 'Ada L.', email: 'ada@example.com', age: 36 });
+      expect(await store.remove('members', cy)).toBe(true);
+      expect(await store.get('staff', cy)).toBeUndefined();
+      const empty = await store.insert('members', {});
+      expect(await store.get('members', empty)).toEqual({ id: empty, name: '', age: 0 });
+      await port.close();
+    });
+
+    test('a column the spec does not name can be neither matched nor written', async () => {
+      const { port, store, ada } = await adopted();
+      const message = 'The table staff, adopted for members records, has no column for "email".';
+      expect((await failure(store.find('members', { email: 'ada@example.com' }, 10))).message).toBe(message);
+      expect((await failure(store.update('members', ada, { email: 'x' }))).message).toBe(message);
+      expect((await failure(store.insert('members', { email: 'x' }))).message).toBe(message);
+      expect((await failure(store.update('members', ada, { full_name: 'x' }))).message).toContain('has no column for "full_name"');
+      expect(await store.get('members', ada)).toEqual({ id: ada, name: 'Ada', age: 36 });
+      await port.close();
+    });
+
+    test('migrate never creates, changes or empties an adopted table, and can run again', async () => {
+      const { port, store, ada, bo } = await adopted();
+      await port.migrate([members]);
+      await port.migrate([{ ...members, columns: [{ name: 'name', kind: 'text', initial: '', column: 'full_name' }] }]);
+      expect(await store.list('staff', 10)).toEqual([
+        { id: ada, full_name: 'Ada', email: 'ada@example.com', age: 36 },
+        { id: bo, full_name: 'Bo', email: 'bo@example.com', age: 41 },
+      ]);
+      expect(await store.list('members', 10)).toEqual([
+        { id: ada, name: 'Ada' },
+        { id: bo, name: 'Bo' },
+      ]);
+      await port.close();
+    });
+
+    test('refuses a table that does not exist, and creates nothing', async () => {
+      const port = await open([]);
+      const error = await failure(port.migrate([counters, { ...members, adopts: 'nowhere' }]));
+      expect(error.message).toBe('The table nowhere, adopted for members records, cannot hold them: it does not exist, and pickle never creates a table it adopts.');
+      expect(await failure(tested(port).list('nowhere', 1))).toBeInstanceOf(Error);
+      await port.close();
+    });
+
+    test('refuses a table without a column for each field, or whose column holds another kind, naming each', async () => {
+      const port = await open([staff]);
+      const spec: TableSpec = {
+        name: 'members',
+        adopts: 'staff',
+        columns: [
+          { name: 'name', kind: 'text', initial: '' },
+          { name: 'email', kind: 'integer', initial: 0 },
+          { name: 'years', kind: 'text', initial: '', column: 'age' },
+        ],
+      };
+      const error = await failure(port.migrate([spec]));
+      expect(error.message).toBe(
+        'The table staff, adopted for members records, cannot hold them: it has no column name for the field name; its column email does not hold whole numbers, as the field email needs; its column age does not hold text, as the field years needs.',
+      );
+      await port.close();
+    });
+
+    test('refuses owned records, since pickle would have to add an owner to the table', async () => {
+      const port = await open([staff]);
+      const error = await failure(port.migrate([{ ...members, owned: true }]));
+      expect(error.message).toBe('The table staff, adopted for members records, cannot hold them: members records are owned, and pickle cannot add an owner to a table it adopts.');
+      await port.close();
+    });
+
+    test('migrates alongside tables of its own, which may link to its ids', async () => {
+      const { port, store, ada } = await adopted();
+      await port.migrate([members, { name: 'tasks', columns: [{ name: 'assignee', kind: 'integer', initial: 0 }] }]);
+      const task = await store.insert('tasks', { assignee: ada });
+      expect(await store.find('tasks', { assignee: ada }, 10)).toEqual([{ id: task, assignee: ada }]);
+      expect(await store.get('members', ada)).toEqual({ id: ada, name: 'Ada', age: 36 });
+      await port.close();
+    });
+  });
 }

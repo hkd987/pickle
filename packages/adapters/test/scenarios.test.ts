@@ -209,6 +209,70 @@ describe('bunTestRunner.scenarios for a service with roles', () => {
   }, 30_000);
 });
 
+const NOTES = { name: 'notes', columns: [{ name: 'text', kind: 'text', initial: '' }] };
+const MEMBERS = {
+  name: 'members',
+  adopts: 'staff',
+  columns: [
+    { name: 'name', kind: 'text', initial: '', column: 'full_name' },
+    { name: 'age', kind: 'integer', initial: 0 },
+  ],
+};
+
+/**
+ * A stand-in for a service with the `tables` given. Its store records each migration, and its one
+ * scenario checks that they were the `migrations` given.
+ */
+function migratingApp(tables: readonly unknown[], migrations: readonly unknown[]): Readonly<Record<string, string>> {
+  return {
+    ...STUB_APP,
+    'src/schema.ts': `export const tables = ${JSON.stringify(tables)};\n`,
+    'lib/profile/index.ts': [
+      'export function bindPorts(_env: Record<string, string>) {',
+      '  const migrations: unknown[] = [];',
+      '  return { migrations, store: { migrate: async (tables: unknown) => { migrations.push(tables); }, close: async () => {} } };',
+      '}',
+    ].join('\n'),
+    'lib/runtime/index.ts': [
+      'export function buildApp(_routes: unknown, ports: { migrations: unknown[] }) {',
+      '  return { handle: async () => Response.json(ports.migrations) };',
+      '}',
+    ].join('\n'),
+    'features/migrations.feature': ['Feature: Migrations', '', '  Scenario: What was migrated', '    When I ask what was migrated', '    Then it is what was expected', ''].join('\n'),
+    'test/steps/migrations.steps.ts': [
+      "import type { StepDefinition } from '@pickle/runtime';",
+      'export const steps: readonly StepDefinition[] = [',
+      "  { keyword: 'When', expression: 'I ask what was migrated', run: async (world) => { world.expectStatus(await world.request('GET', '/migrations'), 200); } },",
+      `  { keyword: 'Then', expression: 'it is what was expected', run: (world) => { world.expectEqual(world.last().body, ${JSON.stringify(migrations)}, 'the migrations'); } },`,
+      '];',
+    ].join('\n'),
+  };
+}
+
+async function migrationVerdicts(files: Readonly<Record<string, string>>): Promise<unknown[]> {
+  const dir = join(await temp.make(), 'app');
+  await writeApp(dir, files);
+  const verdicts = valueOf(await runner.scenarios(dir, [{ feature: 'features/migrations.feature', steps: 'test/steps/migrations.steps.ts' }], 'service'));
+  return verdicts.map((v) => [v.scenario, v.status, v.message ?? null]);
+}
+
+describe('bunTestRunner.scenarios for a service that adopts a table', () => {
+  test('a stand-in for the adopted table, with only the columns the service uses, is migrated before the service', async () => {
+    const standIn = {
+      name: 'staff',
+      columns: [
+        { name: 'full_name', kind: 'text', initial: '' },
+        { name: 'age', kind: 'integer', initial: 0 },
+      ],
+    };
+    expect(await migrationVerdicts(migratingApp([NOTES, MEMBERS], [[standIn], [NOTES, MEMBERS]]))).toEqual([['What was migrated', 'passed', null]]);
+  }, 30_000);
+
+  test('a service that adopts nothing migrates once', async () => {
+    expect(await migrationVerdicts(migratingApp([NOTES], [[NOTES]]))).toEqual([['What was migrated', 'passed', null]]);
+  }, 30_000);
+});
+
 /** A hand-written stand-in for a generated library: the calls table and steps that use World.call. */
 const STUB_LIBRARY: Readonly<Record<string, string>> = {
   'test/calls.ts': [

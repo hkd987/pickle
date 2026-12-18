@@ -1,7 +1,26 @@
 import { Database } from 'bun:sqlite';
 import type { EntityStore, Row, Scope, ScopedTx, TableSpec } from '@pickle/runtime';
-import type { Ownership } from './sql.ts';
-import { OWNER, checkedScope, columnDefault, columnsOf, learn, name, ownerUntouched, ownership, serialQueue, shown, toRow, withOwner } from './sql.ts';
+import type { ColumnInfo, Ownership, Places } from './sql.ts';
+import {
+  OWNER,
+  checkAdoption,
+  checkedScope,
+  columnDefault,
+  columnIn,
+  columnsOf,
+  learn,
+  learnPlaces,
+  name,
+  ownerUntouched,
+  ownership,
+  places,
+  selected,
+  serialQueue,
+  shown,
+  tableIn,
+  toRow,
+  withOwner,
+} from './sql.ts';
 
 type Binding = Readonly<Record<string, string | number | null>>;
 
@@ -29,43 +48,44 @@ function ownerFilter(ownershipOf: Ownership, table: string, scope: Scope): { rea
   return { sql: ` AND ${name(OWNER)} = $_owner`, bind: { $_owner: scope.subject } };
 }
 
-function operations(db: Database, ownershipOf: Ownership, scope: () => Scope): Omit<ScopedTx, 'actAs'> {
+function operations(db: Database, ownershipOf: Ownership, placesOf: Places, scope: () => Scope): Omit<ScopedTx, 'actAs'> {
   const filter = (table: string) => ownerFilter(ownershipOf, table, scope());
   const shownRows = (table: string, rows: unknown[]): readonly Row[] => rows.map((row) => shown(ownershipOf, table, toRow(row)));
+  const from = (table: string): string => `${selected(placesOf, table)} FROM ${tableIn(placesOf, table)}`;
   return {
     insert(table: string, given: Row): Promise<number> {
       const values = withOwner(ownershipOf, table, given, scope());
       const keys = Object.keys(values);
       const sql =
         keys.length === 0
-          ? `INSERT INTO ${name(table)} DEFAULT VALUES`
-          : `INSERT INTO ${name(table)} (${keys.map(name).join(', ')}) VALUES (${keys.map((k) => `$${k}`).join(', ')})`;
+          ? `INSERT INTO ${tableIn(placesOf, table)} DEFAULT VALUES`
+          : `INSERT INTO ${tableIn(placesOf, table)} (${keys.map((k) => columnIn(placesOf, table, k)).join(', ')}) VALUES (${keys.map((k) => `$${k}`).join(', ')})`;
       const result = db.query(sql).run(bindings(values));
       return Promise.resolve(Number(result.lastInsertRowid));
     },
     get(table: string, id: number): Promise<Row | undefined> {
       const only = filter(table);
-      const found: unknown = db.query(`SELECT * FROM ${name(table)} WHERE id = $id${only.sql}`).get({ $id: id, ...only.bind });
+      const found: unknown = db.query(`SELECT ${from(table)} WHERE id = $id${only.sql}`).get({ $id: id, ...only.bind });
       return Promise.resolve(found === null || found === undefined ? undefined : shown(ownershipOf, table, toRow(found)));
     },
     list(table: string, limit: number, after = 0): Promise<readonly Row[]> {
       const only = filter(table);
-      const rows: unknown[] = db.query(`SELECT * FROM ${name(table)} WHERE id > $after${only.sql} ORDER BY id LIMIT $limit`).all({ $after: after, $limit: limit, ...only.bind });
+      const rows: unknown[] = db.query(`SELECT ${from(table)} WHERE id > $after${only.sql} ORDER BY id LIMIT $limit`).all({ $after: after, $limit: limit, ...only.bind });
       return Promise.resolve(shownRows(table, rows));
     },
     find(table: string, where: Row, limit: number, after = 0): Promise<readonly Row[]> {
       ownerUntouched(ownershipOf, table, where);
       const keys = Object.keys(where);
       const only = filter(table);
-      const conditions = keys.map((k) => ` AND ${name(k)} IS $${k}`).join('');
+      const conditions = keys.map((k) => ` AND ${columnIn(placesOf, table, k)} IS $${k}`).join('');
       const rows: unknown[] = db
-        .query(`SELECT * FROM ${name(table)} WHERE id > $_after${conditions}${only.sql} ORDER BY id LIMIT $_limit`)
+        .query(`SELECT ${from(table)} WHERE id > $_after${conditions}${only.sql} ORDER BY id LIMIT $_limit`)
         .all({ ...bindings(where), ...only.bind, $_after: after, $_limit: limit });
       return Promise.resolve(shownRows(table, rows));
     },
     remove(table: string, id: number): Promise<boolean> {
       const only = filter(table);
-      const result = db.query(`DELETE FROM ${name(table)} WHERE id = $id${only.sql}`).run({ $id: id, ...only.bind });
+      const result = db.query(`DELETE FROM ${tableIn(placesOf, table)} WHERE id = $id${only.sql}`).run({ $id: id, ...only.bind });
       return Promise.resolve(result.changes > 0);
     },
     update(table: string, id: number, values: Row): Promise<boolean> {
@@ -73,10 +93,10 @@ function operations(db: Database, ownershipOf: Ownership, scope: () => Scope): O
       const only = filter(table);
       const keys = Object.keys(values).filter((k) => k !== 'id');
       if (keys.length === 0) {
-        const found: unknown = db.query(`SELECT 1 FROM ${name(table)} WHERE id = $id${only.sql}`).get({ $id: id, ...only.bind });
+        const found: unknown = db.query(`SELECT 1 FROM ${tableIn(placesOf, table)} WHERE id = $id${only.sql}`).get({ $id: id, ...only.bind });
         return Promise.resolve(found !== null && found !== undefined);
       }
-      const sql = `UPDATE ${name(table)} SET ${keys.map((k) => `${name(k)} = $${k}`).join(', ')} WHERE id = $id${only.sql}`;
+      const sql = `UPDATE ${tableIn(placesOf, table)} SET ${keys.map((k) => `${columnIn(placesOf, table, k)} = $${k}`).join(', ')} WHERE id = $id${only.sql}`;
       const changed: Row = Object.fromEntries(keys.map((k) => [k, values[k] ?? null]));
       const result = db.query(sql).run({ ...bindings(changed), $id: id, ...only.bind });
       return Promise.resolve(result.changes > 0);
@@ -86,10 +106,41 @@ function operations(db: Database, ownershipOf: Ownership, scope: () => Scope): O
         return Promise.resolve(undefined);
       }
       const only = filter(table);
-      const rows: unknown[] = db.query(`SELECT DISTINCT ${name(OWNER)} AS owner FROM ${name(table)} WHERE ${name(OWNER)} <> ''${only.sql} ORDER BY 1`).all(only.bind);
+      const rows: unknown[] = db.query(`SELECT DISTINCT ${name(OWNER)} AS owner FROM ${tableIn(placesOf, table)} WHERE ${name(OWNER)} <> ''${only.sql} ORDER BY 1`).all(only.bind);
       return Promise.resolve(rows.map((row) => String(toRow(row)['owner'])));
     },
   };
+}
+
+/** The kind of value a column holds, from its declared type by SQLite's affinity rules. */
+function kindOf(declared: string): ColumnInfo['kind'] {
+  const type = declared.toUpperCase();
+  if (type.includes('INT')) {
+    return 'integer';
+  }
+  return ['CHAR', 'CLOB', 'TEXT'].some((word) => type.includes(word)) ? 'text' : 'other';
+}
+
+/**
+ * The columns of an existing table, none when there is no such table. An INTEGER PRIMARY KEY is
+ * the row id: it never holds null and fills itself in.
+ */
+function columnsIn(db: Database, table: string): readonly ColumnInfo[] {
+  const rows = db
+    .query(`PRAGMA table_info(${name(table)})`)
+    .all()
+    .map((found) => toRow(found));
+  const keyed = rows.filter((info) => info['pk'] !== 0).length;
+  return rows.map((info) => {
+    const declared = String(info['type']);
+    const rowId = keyed === 1 && info['pk'] === 1 && declared.toUpperCase() === 'INTEGER';
+    return {
+      name: String(info['name']),
+      kind: kindOf(declared),
+      nullable: info['notnull'] === 0 && !rowId,
+      fillsItself: info['dflt_value'] !== null || rowId,
+    };
+  });
 }
 
 function columnNames(db: Database, table: string): ReadonlySet<string> {
@@ -109,6 +160,7 @@ export function sqliteStore(path: string): EntityStore {
   }
   db.run('PRAGMA busy_timeout = 5000');
   const ownershipOf = ownership();
+  const placesOf = places();
   const serial = serialQueue();
   return {
     migrate(tables: readonly TableSpec[]): Promise<void> {
@@ -116,6 +168,10 @@ export function sqliteStore(path: string): EntityStore {
         db.run('BEGIN IMMEDIATE');
         try {
           for (const table of tables) {
+            if (table.adopts !== undefined) {
+              checkAdoption(table, table.adopts, columnsIn(db, table.adopts));
+              continue;
+            }
             db.run(`CREATE TABLE IF NOT EXISTS ${name(table.name)} (id INTEGER PRIMARY KEY AUTOINCREMENT)`);
             const existing = columnNames(db, table.name);
             for (const column of columnsOf(table)) {
@@ -131,6 +187,7 @@ export function sqliteStore(path: string): EntityStore {
           throw error;
         }
         learn(ownershipOf, tables);
+        learnPlaces(placesOf, tables);
         return Promise.resolve();
       });
     },
@@ -138,7 +195,7 @@ export function sqliteStore(path: string): EntityStore {
       return serial(async () => {
         let current = checkedScope(ownershipOf, scope);
         const tx: ScopedTx = {
-          ...operations(db, ownershipOf, () => current),
+          ...operations(db, ownershipOf, placesOf, () => current),
           actAs: (next) => {
             current = checkedScope(ownershipOf, next);
             return Promise.resolve();

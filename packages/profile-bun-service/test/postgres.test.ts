@@ -309,3 +309,65 @@ describe('row-level security on Postgres', () => {
     expect(await direct().unsafe('SELECT count(*)::int AS policies FROM pg_policies')).toEqual([{ policies: 0 }]);
   });
 });
+
+describe('adopting a table made by hand on Postgres', () => {
+  const members: TableSpec = {
+    name: 'members',
+    adopts: 'staff',
+    columns: [
+      { name: 'name', kind: 'text', initial: '', column: 'full_name' },
+      { name: 'age', kind: 'integer', initial: 0 },
+    ],
+  };
+  const todos: TableSpec = { name: 'todos', owned: true, columns: [{ name: 'title', kind: 'text', initial: '' }] };
+
+  test('reads and writes it through the columns the spec names, even from the role owned records drop to, and adds no owner or policy', async () => {
+    await emptied();
+    await direct().unsafe(
+      "CREATE TABLE staff (id serial PRIMARY KEY, full_name varchar(80) NOT NULL, team text NOT NULL DEFAULT 'core', nickname text, hired_at timestamptz NOT NULL DEFAULT now(), age integer NOT NULL DEFAULT 0)",
+    );
+    await direct().unsafe("INSERT INTO staff (full_name, nickname, age) VALUES ('Ada', 'ace', 36)");
+    const port = postgresStore(url);
+    await port.migrate([todos, members]);
+    const store = tested(port, { kind: 'owner', subject: 'alice' });
+    expect(await store.list('members', 10)).toEqual([{ id: 1, name: 'Ada', age: 36 }]);
+    const bo = await store.insert('members', { name: 'Bo' });
+    expect(await store.update('members', 1, { age: 37 })).toBe(true);
+    await store.insert('todos', { title: 'milk' });
+    await port.close();
+    expect(await direct().unsafe('SELECT id, full_name, team, nickname, age FROM staff ORDER BY id')).toEqual([
+      { id: 1, full_name: 'Ada', team: 'core', nickname: 'ace', age: 37 },
+      { id: bo, full_name: 'Bo', team: 'core', nickname: null, age: 0 },
+    ]);
+    expect(await direct().unsafe("SELECT column_name FROM information_schema.columns WHERE table_name = 'staff' ORDER BY ordinal_position")).toEqual(
+      ['id', 'full_name', 'team', 'nickname', 'hired_at', 'age'].map((column_name) => ({ column_name })),
+    );
+    expect(await direct().unsafe("SELECT relrowsecurity FROM pg_class WHERE relname = 'staff'")).toEqual([{ relrowsecurity: false }]);
+    expect(await direct().unsafe("SELECT count(*)::int AS policies FROM pg_policies WHERE tablename = 'staff'")).toEqual([{ policies: 0 }]);
+  });
+
+  test('refuses columns that may hold null, hold another kind or need a value no field gives, and an id that does not fill itself in', async () => {
+    await emptied();
+    await direct().unsafe('CREATE TABLE staff (id bigint PRIMARY KEY, full_name text, badge text NOT NULL, age numeric NOT NULL DEFAULT 0)');
+    const port = postgresStore(url);
+    expect((await failure(port.migrate([members]))).message).toBe(
+      'The table staff, adopted for members records, cannot hold them: its id column does not fill itself in, so a new record would have no id: make it an identity column or give it a default; its column full_name may hold null, which the field name never does; its column age does not hold whole numbers, as the field age needs; its column badge needs a value, and no field fills it in: give it a default, or let it hold null.',
+    );
+    await port.close();
+  });
+
+  test('refuses an id that is not a whole number, or is missing, and a table in no schema the service sees', async () => {
+    await emptied();
+    await direct().unsafe('CREATE TABLE badges (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), full_name text NOT NULL, age int NOT NULL)');
+    await direct().unsafe('CREATE TABLE people (code serial PRIMARY KEY, full_name text NOT NULL, age int NOT NULL)');
+    await direct().unsafe('CREATE SCHEMA elsewhere');
+    await direct().unsafe('CREATE TABLE elsewhere.staff (id serial PRIMARY KEY, full_name text NOT NULL, age int NOT NULL)');
+    const port = postgresStore(url);
+    const reason = async (adopts: string): Promise<string> => (await failure(port.migrate([{ ...members, adopts }]))).message.split(': ').slice(1).join(': ');
+    expect(await reason('badges')).toBe('its id column does not hold whole numbers.');
+    expect(await reason('people')).toBe('it has no id column.');
+    expect(await reason('staff')).toBe('it does not exist, and pickle never creates a table it adopts.');
+    await port.close();
+    await direct().unsafe('DROP SCHEMA elsewhere CASCADE');
+  });
+});

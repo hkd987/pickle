@@ -1,7 +1,26 @@
 import { SQL } from 'bun';
 import type { EntityStore, Row, RowValue, Scope, ScopedTx, TableSpec } from '@pickle/runtime';
-import type { Ownership } from './sql.ts';
-import { OWNER, checkedScope, columnDefault, columnsOf, learn, name, ownerUntouched, ownership, serialQueue, shown, toRow, withOwner } from './sql.ts';
+import type { ColumnInfo, Ownership, Places } from './sql.ts';
+import {
+  OWNER,
+  checkAdoption,
+  checkedScope,
+  columnDefault,
+  columnIn,
+  columnsOf,
+  learn,
+  learnPlaces,
+  name,
+  ownerUntouched,
+  ownership,
+  places,
+  selected,
+  serialQueue,
+  shown,
+  tableIn,
+  toRow,
+  withOwner,
+} from './sql.ts';
 
 /** What one statement gives back: its rows, and how many rows it touched. */
 interface Outcome {
@@ -38,48 +57,50 @@ export const OWNER_POLICY = 'pickle_owner';
  */
 const OWNER_CHECK = `current_setting('pickle.scope', true) = 'all' OR ${name(OWNER)} = NULLIF(current_setting('pickle.subject', true), '')`;
 
-function operations(query: Query, ownershipOf: Ownership, scope: () => Scope): Omit<ScopedTx, 'actAs'> {
+function operations(query: Query, ownershipOf: Ownership, placesOf: Places, scope: () => Scope): Omit<ScopedTx, 'actAs'> {
   const shownRows = (table: string, rows: readonly unknown[]): readonly Row[] => rows.map((row) => shown(ownershipOf, table, toRow(row)));
+  const from = (table: string): string => `${selected(placesOf, table)} FROM ${tableIn(placesOf, table)}`;
+  const column = (table: string) => (key: string) => columnIn(placesOf, table, key);
   return {
     async insert(table: string, given: Row): Promise<number> {
       const values = withOwner(ownershipOf, table, given, scope());
       const keys = Object.keys(values);
       const text =
         keys.length === 0
-          ? `INSERT INTO ${name(table)} DEFAULT VALUES RETURNING id`
-          : `INSERT INTO ${name(table)} (${keys.map(name).join(', ')}) VALUES (${keys.map((_, i) => `$${String(i + 1)}`).join(', ')}) RETURNING id`;
+          ? `INSERT INTO ${tableIn(placesOf, table)} DEFAULT VALUES RETURNING id`
+          : `INSERT INTO ${tableIn(placesOf, table)} (${keys.map(column(table)).join(', ')}) VALUES (${keys.map((_, i) => `$${String(i + 1)}`).join(', ')}) RETURNING id`;
       const { rows } = await query(text, keys.map((k) => values[k] ?? null));
       const [row] = rows.map(toRow);
       return Number(row?.['id']);
     },
     async get(table: string, id: number): Promise<Row | undefined> {
-      const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id = $1`, [id]);
+      const { rows } = await query(`SELECT ${from(table)} WHERE id = $1`, [id]);
       const [row] = shownRows(table, rows);
       return row;
     },
     async list(table: string, limit: number, after = 0): Promise<readonly Row[]> {
-      const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id > $1 ORDER BY id LIMIT $2`, [after, limit]);
+      const { rows } = await query(`SELECT ${from(table)} WHERE id > $1 ORDER BY id LIMIT $2`, [after, limit]);
       return shownRows(table, rows);
     },
     async find(table: string, where: Row, limit: number, after = 0): Promise<readonly Row[]> {
       ownerUntouched(ownershipOf, table, where);
       const keys = Object.keys(where);
-      const filter = keys.map((k, i) => ` AND ${name(k)} IS NOT DISTINCT FROM $${String(i + 3)}`).join('');
-      const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id > $1${filter} ORDER BY id LIMIT $2`, [after, limit, ...keys.map((k) => where[k] ?? null)]);
+      const filter = keys.map((k, i) => ` AND ${columnIn(placesOf, table, k)} IS NOT DISTINCT FROM $${String(i + 3)}`).join('');
+      const { rows } = await query(`SELECT ${from(table)} WHERE id > $1${filter} ORDER BY id LIMIT $2`, [after, limit, ...keys.map((k) => where[k] ?? null)]);
       return shownRows(table, rows);
     },
     async remove(table: string, id: number): Promise<boolean> {
-      const { count } = await query(`DELETE FROM ${name(table)} WHERE id = $1`, [id]);
+      const { count } = await query(`DELETE FROM ${tableIn(placesOf, table)} WHERE id = $1`, [id]);
       return count > 0;
     },
     async update(table: string, id: number, values: Row): Promise<boolean> {
       ownerUntouched(ownershipOf, table, values);
       const keys = Object.keys(values).filter((k) => k !== 'id');
       if (keys.length === 0) {
-        const { rows } = await query(`SELECT 1 AS found FROM ${name(table)} WHERE id = $1`, [id]);
+        const { rows } = await query(`SELECT 1 AS found FROM ${tableIn(placesOf, table)} WHERE id = $1`, [id]);
         return rows.length > 0;
       }
-      const text = `UPDATE ${name(table)} SET ${keys.map((k, i) => `${name(k)} = $${String(i + 1)}`).join(', ')} WHERE id = $${String(keys.length + 1)}`;
+      const text = `UPDATE ${tableIn(placesOf, table)} SET ${keys.map((k, i) => `${columnIn(placesOf, table, k)} = $${String(i + 1)}`).join(', ')} WHERE id = $${String(keys.length + 1)}`;
       const { count } = await query(text, [...keys.map((k) => values[k] ?? null), id]);
       return count > 0;
     },
@@ -87,10 +108,32 @@ function operations(query: Query, ownershipOf: Ownership, scope: () => Scope): O
       if (!ownershipOf.owned.has(table)) {
         return undefined;
       }
-      const { rows } = await query(`SELECT DISTINCT ${name(OWNER)} COLLATE "C" AS owner FROM ${name(table)} WHERE ${name(OWNER)} <> '' ORDER BY 1`);
+      const { rows } = await query(`SELECT DISTINCT ${name(OWNER)} COLLATE "C" AS owner FROM ${tableIn(placesOf, table)} WHERE ${name(OWNER)} <> '' ORDER BY 1`);
       return rows.map(toRow).map((row) => String(row['owner']));
     },
   };
+}
+
+/** How Postgres describes a column's type, as the kind of value pickle keeps in it. */
+function kindOf(dataType: string): ColumnInfo['kind'] {
+  if (['smallint', 'integer', 'bigint'].includes(dataType)) {
+    return 'integer';
+  }
+  return ['text', 'character varying', 'character'].includes(dataType) ? 'text' : 'other';
+}
+
+/** The columns of an existing table, none when there is no such table. */
+async function columnsIn(query: Query, table: string): Promise<readonly ColumnInfo[]> {
+  const { rows } = await query(
+    'SELECT column_name, data_type, is_nullable, column_default, is_identity FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1 ORDER BY ordinal_position',
+    [table],
+  );
+  return rows.map(toRow).map((row) => ({
+    name: String(row['column_name']),
+    kind: kindOf(String(row['data_type'])),
+    nullable: row['is_nullable'] === 'YES',
+    fillsItself: row['column_default'] !== null || row['is_identity'] === 'YES',
+  }));
 }
 
 async function columnNames(query: Query, table: string): Promise<ReadonlySet<string>> {
@@ -141,7 +184,15 @@ async function prepareRole(query: Query, tables: readonly TableSpec[]): Promise<
     const schema = String(rows.map(toRow)[0]?.['schema']);
     await query(`GRANT USAGE ON SCHEMA ${name(schema)} TO ${RLS_ROLE}`);
     for (const table of tables) {
-      await query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${name(table.name)} TO ${RLS_ROLE}`);
+      await query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${name(table.adopts ?? table.name)} TO ${RLS_ROLE}`);
+      if (table.adopts !== undefined) {
+        // An adopted table's id may be a serial, whose sequence the role must be able to draw on.
+        const found = await query('SELECT pg_get_serial_sequence($1, $2) AS sequence', [name(table.adopts), 'id']);
+        const sequence = found.rows.map(toRow)[0]?.['sequence'];
+        if (typeof sequence === 'string') {
+          await query(`GRANT USAGE ON SEQUENCE ${sequence} TO ${RLS_ROLE}`);
+        }
+      }
     }
     await query(`SET LOCAL ROLE ${RLS_ROLE}`);
   } catch (error) {
@@ -167,6 +218,7 @@ export function postgresStore(url: string): EntityStore {
   // `SELECT *` would fail on every later call with "cached plan must not change result type".
   const sql = new SQL({ url, max: 1, bigint: true, prepare: false });
   const ownershipOf = ownership();
+  const placesOf = places();
   const serial = serialQueue();
   let dropRole = false;
   return {
@@ -176,6 +228,11 @@ export function postgresStore(url: string): EntityStore {
           const query = queryOn(tx);
           await query(TRANSACTION_LOCK);
           for (const table of tables) {
+            if (table.adopts !== undefined) {
+              name(table.adopts);
+              checkAdoption(table, table.adopts, await columnsIn(query, table.adopts));
+              continue;
+            }
             await query(`CREATE TABLE IF NOT EXISTS ${name(table.name)} (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY)`);
             const existing = await columnNames(query, table.name);
             for (const column of columnsOf(table)) {
@@ -194,6 +251,7 @@ export function postgresStore(url: string): EntityStore {
           return skips;
         });
         learn(ownershipOf, tables);
+        learnPlaces(placesOf, tables);
         dropRole = dropRole || drop;
       });
     },
@@ -208,7 +266,7 @@ export function postgresStore(url: string): EntityStore {
           }
           await setScope(query, current);
           return work({
-            ...operations(query, ownershipOf, () => current),
+            ...operations(query, ownershipOf, placesOf, () => current),
             actAs: async (next) => {
               current = checkedScope(ownershipOf, next);
               await setScope(query, current);

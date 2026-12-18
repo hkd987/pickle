@@ -72,3 +72,64 @@ describe('file-backed store', () => {
     await store.close();
   });
 });
+
+describe('adopting a table made by hand', () => {
+  const members: TableSpec = {
+    name: 'members',
+    adopts: 'staff',
+    columns: [
+      { name: 'name', kind: 'text', initial: '', column: 'full_name' },
+      { name: 'age', kind: 'integer', initial: 0 },
+    ],
+  };
+
+  /** A database file holding the tables the statements make. */
+  async function made(...statements: readonly string[]): Promise<string> {
+    const path = await tempFile();
+    const db = new Database(path);
+    for (const statement of statements) {
+      db.run(statement);
+    }
+    db.close();
+    return path;
+  }
+
+  test('reads and writes it through the columns the spec names, leaving the others to the table', async () => {
+    const path = await made(
+      "CREATE TABLE staff (id INTEGER PRIMARY KEY, full_name VARCHAR(80) NOT NULL, team TEXT NOT NULL DEFAULT 'core', nickname TEXT, age INT NOT NULL DEFAULT 0)",
+      "INSERT INTO staff (full_name, nickname, age) VALUES ('Ada', 'ace', 36)",
+    );
+    const store = tested(sqliteStore(path));
+    await store.migrate([members]);
+    expect(await store.list('members', 10)).toEqual([{ id: 1, name: 'Ada', age: 36 }]);
+    const bo = await store.insert('members', { name: 'Bo' });
+    await store.close();
+    const db = new Database(path, { readonly: true });
+    expect(db.query('SELECT full_name, team, nickname, age FROM staff WHERE id = $id').get({ $id: bo })).toEqual({ full_name: 'Bo', team: 'core', nickname: null, age: 0 });
+    expect(db.query('SELECT name FROM pragma_table_info($table)').all({ $table: 'staff' })).toEqual(['id', 'full_name', 'team', 'nickname', 'age'].map((name) => ({ name })));
+    db.close();
+  });
+
+  test('refuses a column that may hold null or holds another kind, and one that needs a value no field gives', async () => {
+    const path = await made('CREATE TABLE staff (id INTEGER PRIMARY KEY, full_name TEXT, badge TEXT NOT NULL, age REAL NOT NULL DEFAULT 0)');
+    const store = sqliteStore(path);
+    expect((await failure(store.migrate([members]))).message).toBe(
+      'The table staff, adopted for members records, cannot hold them: its column full_name may hold null, which the field name never does; its column age does not hold whole numbers, as the field age needs; its column badge needs a value, and no field fills it in: give it a default, or let it hold null.',
+    );
+    await store.close();
+  });
+
+  test('refuses an id that does not fill itself in, or is not a whole number, or is missing', async () => {
+    const path = await made(
+      'CREATE TABLE staff (id INT PRIMARY KEY, full_name TEXT NOT NULL, age INTEGER NOT NULL)',
+      'CREATE TABLE badges (id TEXT PRIMARY KEY, full_name TEXT NOT NULL, age INTEGER NOT NULL)',
+      'CREATE TABLE people (code INTEGER PRIMARY KEY, full_name TEXT NOT NULL, age INTEGER NOT NULL)',
+    );
+    const store = sqliteStore(path);
+    const reason = async (adopts: string): Promise<string> => (await failure(store.migrate([{ ...members, adopts }]))).message.split(': ').slice(1).join(': ');
+    expect(await reason('staff')).toBe('its id column does not fill itself in, so a new record would have no id: make it an identity column or give it a default.');
+    expect(await reason('badges')).toBe('its id column does not hold whole numbers.');
+    expect(await reason('people')).toBe('it has no id column.');
+    await store.close();
+  });
+});

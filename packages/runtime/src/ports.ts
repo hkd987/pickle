@@ -17,6 +17,8 @@ export interface ColumnSpec {
   readonly kind: 'integer' | 'text';
   /** The value existing records get when the column is added. Columns are NOT NULL, so never null. */
   readonly initial: number | string;
+  /** In an adopted table, the column that holds this field, when it is named otherwise. */
+  readonly column?: string;
 }
 
 export interface TableSpec {
@@ -27,6 +29,12 @@ export interface TableSpec {
    * column that rows never show, and a transaction sees only the records its scope allows.
    */
   readonly owned?: boolean;
+  /**
+   * The table, which already exists, that holds these records. The store never creates, alters or
+   * secures it: migrate checks that it can hold them. Callers keep using `name` and the columns'
+   * names, and the store reads and writes the adopted table's own, showing no other column.
+   */
+  readonly adopts?: string;
 }
 
 /**

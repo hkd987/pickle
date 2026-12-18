@@ -123,3 +123,112 @@ export function withOwner(ownershipOf: Ownership, table: string, values: Row, sc
   }
   return { ...values, owner: scope.subject };
 }
+
+/** An adopted table: the table that holds a spec's records, and the column that holds each of its names. */
+interface Adopted {
+  readonly table: string;
+  readonly columns: ReadonlyMap<string, string>;
+}
+
+/** Where each spec's records are kept, learned from migrate: only adopted tables are listed. */
+export type Places = Map<string, Adopted>;
+
+export function places(): Places {
+  return new Map();
+}
+
+/** Learns from a migration which specs adopt a table, and which column holds each of their names. */
+export function learnPlaces(placesOf: Places, tables: readonly TableSpec[]): void {
+  for (const table of tables) {
+    if (table.adopts === undefined) {
+      placesOf.delete(table.name);
+    } else {
+      placesOf.set(table.name, { table: table.adopts, columns: new Map(table.columns.map((c) => [c.name, c.column ?? c.name])) });
+    }
+  }
+}
+
+/** The quoted table that holds `table`'s records: the table it adopts, or its own. */
+export function tableIn(placesOf: Places, table: string): string {
+  return name(placesOf.get(table)?.table ?? table);
+}
+
+/** The quoted column that holds `column` of `table`'s records. In an adopted table, only `id` and its spec's columns have one. */
+export function columnIn(placesOf: Places, table: string, column: string): string {
+  const adopted = placesOf.get(table);
+  if (adopted === undefined || column === 'id') {
+    return name(column);
+  }
+  const held = adopted.columns.get(column);
+  if (held === undefined) {
+    throw new Error(`The table ${adopted.table}, adopted for ${table} records, has no column for ${JSON.stringify(column)}.`);
+  }
+  return name(held);
+}
+
+/** What a query of `table` selects: every column, or for an adopted table its id and the columns of its spec, named as the spec names them. */
+export function selected(placesOf: Places, table: string): string {
+  const adopted = placesOf.get(table);
+  if (adopted === undefined) {
+    return '*';
+  }
+  const columns = [...adopted.columns].map(([field, column]) => (field === column ? name(column) : `${name(column)} AS ${name(field)}`));
+  return [name('id'), ...columns].join(', ');
+}
+
+/** A column of a table that already exists, as the database describes it. */
+export interface ColumnInfo {
+  readonly name: string;
+  readonly kind: 'integer' | 'text' | 'other';
+  readonly nullable: boolean;
+  /** Whether a row inserted without a value for it gets one: it has a default, or is an identity. */
+  readonly fillsItself: boolean;
+}
+
+/** What keeps the existing table whose columns are `found` from holding `table`'s records, in words: none when it can. */
+export function adoptionProblems(table: TableSpec, found: readonly ColumnInfo[]): readonly string[] {
+  if (table.owned === true) {
+    return [`${table.name} records are owned, and pickle cannot add an owner to a table it adopts`];
+  }
+  if (found.length === 0) {
+    return ['it does not exist, and pickle never creates a table it adopts'];
+  }
+  const byName = new Map(found.map((c) => [c.name, c]));
+  const problems: string[] = [];
+  const id = byName.get('id');
+  if (id === undefined) {
+    problems.push('it has no id column');
+  } else if (id.kind !== 'integer') {
+    problems.push('its id column does not hold whole numbers');
+  } else if (!id.fillsItself) {
+    problems.push('its id column does not fill itself in, so a new record would have no id: make it an identity column or give it a default');
+  }
+  const held = new Set(['id']);
+  for (const spec of table.columns) {
+    const column = spec.column ?? spec.name;
+    held.add(column);
+    const info = byName.get(column);
+    const words = spec.kind === 'integer' ? 'whole numbers' : 'text';
+    if (info === undefined) {
+      problems.push(`it has no column ${column} for the field ${spec.name}`);
+    } else if (info.kind !== spec.kind) {
+      problems.push(`its column ${column} does not hold ${words}, as the field ${spec.name} needs`);
+    } else if (info.nullable) {
+      problems.push(`its column ${column} may hold null, which the field ${spec.name} never does`);
+    }
+  }
+  for (const info of found) {
+    if (!held.has(info.name) && !info.nullable && !info.fillsItself) {
+      problems.push(`its column ${info.name} needs a value, and no field fills it in: give it a default, or let it hold null`);
+    }
+  }
+  return problems;
+}
+
+/** Refuses to adopt a table that cannot hold the spec's records, naming everything in the way. */
+export function checkAdoption(table: TableSpec, adopts: string, found: readonly ColumnInfo[]): void {
+  const problems = adoptionProblems(table, found);
+  if (problems.length > 0) {
+    throw new Error(`The table ${adopts}, adopted for ${table.name} records, cannot hold them: ${problems.join('; ')}.`);
+  }
+}
