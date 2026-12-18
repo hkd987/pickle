@@ -1,7 +1,7 @@
 {
   "basis": "3b7ddb93297c03492d3c5f008e26f4f249efddb01e51b64b5df3f822bbfc684a",
   "body": "const settings = entity.settings ?? [];\nlet found: T.FieldSetting | undefined = undefined;\nfor (const s of settings) {\n  if (s.field === field.name) {\n    found = s;\n    break;\n  }\n}\nconst call = readCall(field, 'source', false);\nif (found !== undefined && found.start !== undefined) {\n  const startJson = JSON.stringify(found.start);\n  return \"source['\" + field.name + \"'] === undefined ? \" + startJson + \" : \" + call;\n}\nreturn call;",
-  "key": "5872fb521e329c70270d9c4ce8cee4e49d0ce89b8682934c7530f89e8fb52ab5",
+  "key": "449119bb236cbcbfadfdcf7d36f975dbebd9ebbcfed531a21123bf7795fbf705",
   "operation": "createRead",
   "rules": [
     "create-read"

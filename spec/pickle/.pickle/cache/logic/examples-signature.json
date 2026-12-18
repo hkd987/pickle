@@ -1,7 +1,7 @@
 {
   "basis": "cc9694190bfe02b0017f728228fb3da3997812654913190853468229d3ad0614",
   "body": "const reads = operationReads(shape, callable);\nconst unique: string[] = [];\nfor (const r of reads) {\n  if (!unique.includes(r)) {\n    unique.push(r);\n  }\n}\nreturn canonicalJson(readHashes(unique, hashes));",
-  "key": "c3c847d6d49fa94c444138b1a64d351b07ddc01d8e7e6cae9a59ab4544027e51",
+  "key": "cb972318fc6ac23217d11fb776222a3c9bbde6f1fbc1f9549c1be944e0b9217d",
   "operation": "examplesSignature",
   "rules": [
     "examples-signature"

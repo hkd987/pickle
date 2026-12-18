@@ -448,6 +448,99 @@ fields:
   `atMost`.
 - `extend` changes `days`, and `Loan.days` checks it (`check-on-changed`).
 
+## A field that holds more than its type
+
+Each type holds values up to a limit: an `int` up to 999,999,999,999,999 either way from zero,
+`money` up to 9,999,999,999,999 cents, and `text` up to 10,000 characters. A field may give a
+wider `limit` of its own under `fields`, for a column that already holds more, or a time counted
+in microseconds:
+
+```yaml shape
+entities:
+  Member:
+    name: text
+  Tool:
+    name: text
+    deposit: money
+  Loan:
+    tool: Tool
+    startedAt: int
+    lateFee: money
+
+operations:
+  giveBack:
+    on: Loan
+    input:
+      daysKept: int
+    changes: [lateFee]
+
+allow:
+  Loan.lateFee: []
+
+fields:
+  Member.name: {blank: false, limit: 1000000}
+  Tool.deposit: {default: 0, atLeast: 0, limit: 9007199254740991}
+  Loan.startedAt: {limit: 9007199254740991}
+  Loan.lateFee: {limit: 9007199254740991}
+```
+
+- A limit is a whole number: for an `int`, from 1,000,000,000,000,000 to 9,007,199,254,740,991
+  (2^53 - 1, the largest whole number a JavaScript number holds exactly); for `money`, from
+  10,000,000,000,000 to 9,007,199,254,740,991 cents; for `text`, from 10,001 to 1,000,000,000
+  characters. A `bool` has no limit.
+- The field then holds any value of its type up to its limit, either way from zero: in a request,
+  in what an operation writes, and in a row read back, also a row another service wrote.
+- `default`, `atLeast` and `atMost` must be no further from zero than the field's limit, or its
+  type's when it gives none.
+- A limit is not a check: a field an operation changes may give one, and a field `allow` closes
+  may give a limit and nothing else.
+- A request is at most 1 MB, so a text much past a million characters cannot be sent.
+- A library's declared record may give a limit to an `int` or `money` field, and nothing else, as
+  `Reading.at: {limit: 9007199254740991}`. Property checks then hold the field to that limit.
+
+A limit must widen a type that has one:
+
+```yaml shape wrong bad-setting unsettable-field
+entities:
+  Tool:
+    name: text
+    deposit: money
+    spare: bool
+    copies: int
+  Loan:
+    tool: Tool
+    status: LoanStatus
+    lateFee: money
+
+machines:
+  LoanStatus:
+    states: [out, returned]
+    transitions:
+      - out -> returned
+
+operations:
+  giveBack:
+    on: Loan
+    input:
+      daysKept: int
+    changes: [status, lateFee]
+
+allow:
+  Loan.lateFee: []
+
+fields:
+  Tool.deposit: {limit: 5000}
+  Tool.spare: {limit: 1000000}
+  Tool.copies: {limit: 9007199254740992}
+  Loan.status: {limit: 9007199254740991}
+  Loan.lateFee: {default: 0, limit: 9007199254740991}
+```
+
+- `Tool.deposit`'s limit is below money's own, and `Tool.copies`'s is past 2^53 - 1
+  (`bad-setting`). A `bool` takes only `default`, so `Tool.spare` cannot give a limit.
+- `Loan.status` is a machine field (`unsettable-field`), whose values are its states.
+- `allow` closes `Loan.lateFee`, so it may give a limit and nothing else (`unsettable-field`).
+
 ## A field that may hold null
 
 A field holds a value in every record, unless a `?` after its name says it may hold null:

@@ -115,6 +115,22 @@ export function storeContract(open: OpenStore): void {
         expect(await store.list('carts', 0)).toEqual([]);
       }));
 
+    // A field may hold more than its type does (its limit in the shape's fields): up to 2^53 - 1
+    // either way from zero, and text as long as a request can carry.
+    test('a whole number column holds every safe whole number, and a text column a million characters', () =>
+      withStore(async (store) => {
+        const most = Number.MAX_SAFE_INTEGER;
+        const long = 'x'.repeat(1_000_000);
+        const high = await store.insert('carts', { total: most, status: long });
+        const low = await store.insert('carts', { total: -most });
+        expect(await store.get('carts', high)).toEqual({ id: high, total: most, status: long });
+        expect((await store.get('carts', low))?.['total']).toBe(-most);
+        expect((await store.list('carts', 10)).map((r) => r['total'])).toEqual([most, -most]);
+        expect((await store.find('carts', { total: most }, 10)).map((r) => r['id'])).toEqual([high]);
+        expect(await store.update('carts', low, { total: most - 1 })).toBe(true);
+        expect((await store.get('carts', low))?.['total']).toBe(most - 1);
+      }));
+
     test('list of an empty table is empty', () =>
       withStore(async (store) => {
         expect(await store.list('carts', 5)).toEqual([]);

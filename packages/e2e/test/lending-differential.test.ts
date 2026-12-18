@@ -22,6 +22,8 @@ type Side = keyof typeof DATABASES;
 
 let root: Awaited<ReturnType<typeof scratch>>;
 let idp: IdentityProvider;
+let app = '';
+let token = '';
 const services: Partial<Record<Side, Service>> = {};
 const calls: Partial<Record<Side, Call>> = {};
 const databases: Partial<Record<Side, SQL>> = {};
@@ -48,15 +50,26 @@ beforeAll(async () => {
     databases[side] = db;
   }
   root = await scratch();
-  const app = await releaseBuild(join(REPO, 'examples', 'lending'), join(root.dir, 'lending'));
+  app = await releaseBuild(join(REPO, 'examples', 'lending'), join(root.dir, 'lending'));
   idp = await identityProvider('lending');
-  services.old = await serve(join(REPO, 'examples', 'legacy-lending'), { DATABASE_URL: urlOf(DATABASES.old) });
-  services.new = await serve(app, { PICKLE_DATABASE_URL: urlOf(DATABASES.new), PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: 'lending' });
+  token = await idp.tokenFor('ada');
+  services.old = await serveOld('old');
+  services.new = await serveNew('new');
   const old = services.old;
   const fresh = services.new;
   calls.old = client(() => old, null);
-  calls.new = client(() => fresh, await idp.tokenFor('ada'));
+  calls.new = client(() => fresh, token);
 }, 180_000);
+
+/** The old service on a database: its own, or the new service's. */
+function serveOld(on: Side): Promise<Service> {
+  return serve(join(REPO, 'examples', 'legacy-lending'), { DATABASE_URL: urlOf(DATABASES[on]) });
+}
+
+/** The new service on a database: its own, or the old service's. */
+function serveNew(on: Side): Promise<Service> {
+  return serve(app, { PICKLE_DATABASE_URL: urlOf(DATABASES[on]), PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: 'lending' });
+}
 
 afterAll(async () => {
   await services.old?.stop();
@@ -98,16 +111,22 @@ const FIELDS: Readonly<Record<Exclude<Kind, 'Loans'>, Readonly<Record<string, st
 };
 const TABLES = { Member: 'members', Tool: 'tools', Loan: 'loans' } as const;
 
+/** The most days kept whose late fee, 50 cents a day, fits in 2^53 - 1 cents (features/returning.feature). */
+const MOST_DAYS_KEPT = 180_143_985_094_819;
+
+/** A value as an ask says it: long text by its length. */
+const said = (value: unknown): string => (typeof value === 'string' && value.length > 40 ? `${JSON.stringify(value.slice(0, 10))}... (${String(value.length)} characters)` : JSON.stringify(value));
+
 const ask = {
   /** A member, with an email that is left out when it is undefined, and sent as it is otherwise. */
   addMember: (name: string, email?: unknown): Ask => ({
-    says: `add the member ${JSON.stringify(name)} ${email === undefined ? 'with no email' : `with the email ${JSON.stringify(email)}`}`,
+    says: `add the member ${said(name)} ${email === undefined ? 'with no email' : `with the email ${said(email)}`}`,
     old: ['POST', '/members', { name, ...(email === undefined ? {} : { email }) }],
     new: ['POST', '/members', { name, ...(email === undefined ? {} : { email }) }],
     gives: 'Member',
   }),
   addTool: (name: string, deposit?: number): Ask => ({
-    says: `add the tool ${JSON.stringify(name)} ${deposit === undefined ? 'with no deposit' : `with a deposit of ${String(deposit)} cents`}`,
+    says: `add the tool ${said(name)} ${deposit === undefined ? 'with no deposit' : `with a deposit of ${String(deposit)} cents`}`,
     old: ['POST', '/tools', { name, ...(deposit === undefined ? {} : { deposit_cents: deposit }) }],
     new: ['POST', '/tools', { name, ...(deposit === undefined ? {} : { deposit }) }],
     gives: 'Tool',
@@ -164,8 +183,8 @@ function loanIds(side: Side, body: unknown): unknown {
   return Array.isArray(items) ? items.map((item: unknown) => (isObject(item) ? item['id'] : item)) : body;
 }
 
-async function send(a: Ask): Promise<Outcome> {
-  const [old, fresh] = await Promise.all([calls.old?.(...a.old), calls.new?.(...a.new)]);
+async function send(a: Ask, to: Partial<Record<Side, Call>> = calls): Promise<Outcome> {
+  const [old, fresh] = await Promise.all([to.old?.(...a.old), to.new?.(...a.new)]);
   if (old === undefined || fresh === undefined) {
     throw new Error('the services are not running');
   }
@@ -217,6 +236,24 @@ async function rows(side: Side): Promise<Record<string, unknown[]>> {
     }),
   );
   return Object.fromEntries(entries);
+}
+
+/**
+ * Adds a member and a tool on each side, lends the tool to the member for 7 days, and gives it back
+ * after `daysKept`, each service naming the records it made itself: once their ids part ways.
+ */
+async function lendForAWeekAndGiveBack(daysKept: number): Promise<Outcome> {
+  const idOf = (kind: Exclude<Kind, 'Loans'>, outcome: Outcome): Record<Side, number> => ({
+    old: Number(known(kind, outcome.old.body)['id']),
+    new: Number(inOldWords(kind, outcome.new.body)['id']),
+  });
+  const both = (old: Ask, fresh: Ask): Ask => ({ ...old, new: fresh.new });
+  const member = idOf('Member', await send(ask.addMember('Oz')));
+  const tool = idOf('Tool', await send(ask.addTool('trowel', 100)));
+  const lent = await send(both(ask.lend(member.old, tool.old, 7), ask.lend(member.new, tool.new, 7)));
+  expect([lent.old.status, lent.new.status]).toEqual([201, 201]);
+  const loan = idOf('Loan', lent);
+  return send(both(ask.giveBack(loan.old, daysKept), ask.giveBack(loan.new, daysKept)));
 }
 
 /** How many rows each table holds, so a test can ask for ids that exist and one that does not. */
@@ -303,8 +340,13 @@ describe('the new lending service beside the old one', () => {
       return Math.floor(seed / 65_536) % n;
     };
     const names = ['Cy', 'Di', 'Ed', 'Flo', 'hammer', 'level', 'wrench', 'pliers'];
-    // Now and then a blank name, a deposit below zero or left out, or days outside 1 to 28.
-    const name = (from: number): string => (draw(10) === 0 ? (['', ' ', '  \t'][draw(3)] ?? '') : (names[from + draw(4)] ?? 'Cy'));
+    // Now and then a blank name, a deposit below zero or left out, or days outside 1 to 28; and
+    // past the types' limits, a name longer than 10,000 characters, a deposit near or past 2^53 - 1
+    // cents, and days kept near the most whose late fee fits.
+    const name = (from: number): string => {
+      const roll = draw(10);
+      return roll === 0 ? (['', ' ', '  \t'][draw(3)] ?? '') : roll === 1 ? 'n'.repeat(10_001 + draw(100)) : (names[from + draw(4)] ?? 'Cy');
+    };
     // An email left out, null, blank or an address.
     const email = (): string | null | undefined => {
       const roll = draw(8);
@@ -312,8 +354,9 @@ describe('the new lending service beside the old one', () => {
     };
     const deposit = (): number | undefined => {
       const roll = draw(10);
-      return roll === 0 ? undefined : roll === 1 ? -1 - draw(100) : draw(5000);
+      return roll === 0 ? undefined : roll === 1 ? -1 - draw(100) : roll === 2 ? Number.MAX_SAFE_INTEGER - draw(1000) : roll === 3 ? 2 ** 53 + 2 * draw(1000) : draw(5000);
     };
+    const daysKept = (): number => (draw(20) === 0 ? MOST_DAYS_KEPT - draw(1000) : draw(61) - 1);
     const differences: string[] = [];
     let took = 0;
     for (let i = 0; i < 400; i += 1) {
@@ -330,7 +373,7 @@ describe('the new lending service beside the old one', () => {
             : roll < 11
               ? ask.lend(id(held.Member), id(held.Tool), draw(30))
               : roll < 16
-                ? ask.giveBack(id(held.Loan), draw(61) - 1)
+                ? ask.giveBack(id(held.Loan), daysKept())
                 : roll < 19
                   ? readOne((['Member', 'Tool', 'Loan'] as const)[draw(3)] ?? 'Loan')
                   : ask.loansOf(id(held.Member));
@@ -344,6 +387,75 @@ describe('the new lending service beside the old one', () => {
     expect(await rows('new')).toEqual(await rows('old'));
   }, 180_000);
 
+  // A field holds what the old service's column holds, past its type's limit: the shape's fields
+  // give a name and an email a limit of 1,000,000,000 characters, so a request's size is what
+  // stops them, and a deposit and a late fee 2^53 - 1 cents. Past that, both refuse a deposit.
+  test("past the types' limits: a long name and email, and a deposit and a late fee near 2^53 - 1 cents", async () => {
+    const before = await counts();
+    const [member, longest] = [before.Member + 1, before.Member + 2];
+    const [awl, anvil] = [before.Tool + 1, before.Tool + 2];
+    const loan = before.Loan + 1;
+    const result = await run([
+      ask.addMember('n'.repeat(10_001), `${'e'.repeat(10_001)}@example.com`),
+      ask.addMember('m'.repeat(900_000)),
+      ask.addTool('awl', 10_000_000_000_000),
+      ask.addTool('anvil', Number.MAX_SAFE_INTEGER),
+      ask.addTool('vise', 2 ** 53),
+      ask.addTool('rasp', -Number.MAX_SAFE_INTEGER),
+      ask.read('Member', member),
+      ask.read('Member', longest),
+      ask.read('Tool', awl),
+      ask.read('Tool', anvil),
+      ask.lend(member, anvil, 7),
+      ask.giveBack(loan, MOST_DAYS_KEPT),
+      ask.read('Loan', loan),
+      ask.loansOf(member),
+    ]);
+    expect(result.differences).toEqual([]);
+    expect(result.taken).toBe(12);
+    const held = await rows('old');
+    // Postgres gives a bigint column as text, so the row's numbers are read back as numbers.
+    expect(Number((held['tools']?.at(-1) as Record<string, unknown> | undefined)?.['deposit_cents'])).toBe(Number.MAX_SAFE_INTEGER);
+    expect(Number((held['loans']?.at(-1) as Record<string, unknown> | undefined)?.['late_fee_cents'])).toBe((MOST_DAYS_KEPT - 7) * 50);
+    expect(await rows('new')).toEqual(held);
+  }, 60_000);
+
+  // Both databases hold the same rows now. The old service on the new one's database, and the new
+  // service on the old one's, answer every read as each answers on its own: each reads the records
+  // the other stored, those past the types' limits too, one at a time and in lists.
+  test('each service reads every record the other stored, as it reads its own', async () => {
+    const oldOnNew = await serveOld('new');
+    try {
+      const newOnOld = await serveNew('old');
+      try {
+        const across: Record<Side, Call> = { old: client(() => oldOnNew, null), new: client(() => newOnOld, token) };
+        const held = await counts();
+        const ids = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
+        const asks = [
+          ...ids(held.Member).map((id) => ask.read('Member', id)),
+          ...ids(held.Tool).map((id) => ask.read('Tool', id)),
+          ...ids(held.Loan).map((id) => ask.read('Loan', id)),
+          ...ids(held.Member).map((id) => ask.loansOf(id)),
+        ];
+        const differences: string[] = [];
+        for (const a of asks) {
+          const [own, other] = [await send(a), await send(a, across)];
+          for (const side of ['old', 'new'] as const) {
+            if (!Bun.deepEquals(other[side], own[side])) {
+              differences.push(`${a.says}: the ${side} service answered ${String(own[side].status)} on its own database, and ${String(other[side].status)} on the other's`);
+            }
+          }
+        }
+        expect(differences).toEqual([]);
+        expect(asks.length).toBeGreaterThan(100);
+      } finally {
+        await newOnOld.stop();
+      }
+    } finally {
+      await oldOnNew.stop();
+    }
+  }, 120_000);
+
   test('lends sent at once lend a tool once, and never leave a member four tools out', async () => {
     const before = await counts();
     const made = await run([
@@ -355,7 +467,7 @@ describe('the new lending service beside the old one', () => {
     const lendsOfOneTool = Array.from({ length: 6 }, (_, i) => ask.lend(firstMember + i, firstTool, 7));
     const lendsToOneMember = Array.from({ length: 4 }, (_, i) => ask.lend(firstMember + 6, firstTool + 1 + i, 7));
     for (const lends of [lendsOfOneTool, lendsToOneMember]) {
-      const outcomes = await Promise.all(lends.map(send));
+      const outcomes = await Promise.all(lends.map((a) => send(a)));
       const tookOld = outcomes.filter((outcome) => taken(outcome.old)).length;
       const tookNew = outcomes.filter((outcome) => taken(outcome.new)).length;
       expect([tookOld, tookNew]).toEqual(lends === lendsOfOneTool ? [1, 1] : [3, 3]);
@@ -364,7 +476,7 @@ describe('the new lending service beside the old one', () => {
 
   // Only giving a loan back sets its late fee, in both services. They refuse a lend that names
   // one differently: the old service ignores a field it does not read, and the new one refuses
-  // any field its create does not take. This comes last: the loans' ids part ways after it.
+  // any field its create does not take. The loans' ids part ways after it.
   test('a lend cannot set the late fee: neither service stores one', async () => {
     const before = await counts();
     const made = await run([ask.addMember('Ned'), ask.addTool('clamp', 100)]);
@@ -386,6 +498,18 @@ describe('the new lending service beside the old one', () => {
     expect([lent?.['member_id'], lent?.['tool_id'], lent?.['late_fee_cents']].map(Number)).toEqual([member, tool, 0]);
     expect((await rows('new'))['loans']?.length).toBe(loansBefore.new);
   }, 60_000);
+  // A late fee must fit in its field, 2^53 - 1 cents, so the new service refuses days kept past the
+  // most whose fee fits for any loan (features/returning.feature). The old service takes them, and
+  // far past, charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds every
+  // whole number.
+  test('days kept far past the most whose late fee fits: the old service charges a fee past 2^53 - 1 cents, the new one refuses', async () => {
+    const back = await lendForAWeekAndGiveBack(999_999_999_999_999);
+    expect([back.old.status, back.new.status]).toEqual([200, 422]);
+    expect(back.new.body).toMatchObject({ error: 'precondition-failed' });
+    const fee = Number(known('Loan', back.old.body)['late_fee_cents']);
+    expect(fee).toBe((999_999_999_999_999 - 7) * 50);
+    expect(fee).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
+  }, 60_000);
 });
 
 /**
@@ -395,10 +519,16 @@ describe('the new lending service beside the old one', () => {
  * here, so their ids part ways: each request names the records its own service made.
  */
 describe('what the new service does not do yet as the old one does', () => {
-  const statuses = (replies: Outcome): readonly [number, number] => [replies.old.status, replies.new.status];
+  test("assumes-between-inputs: a loan of 7 days kept one day past the bound owes a fee that fits; the old service charges it, the new one refuses", async () => {
+    const back = await lendForAWeekAndGiveBack(MOST_DAYS_KEPT + 1);
+    expect([back.old.status, back.new.status]).toEqual([200, 422]);
+    const fee = Number(known('Loan', back.old.body)['late_fee_cents']);
+    expect(fee).toBe((MOST_DAYS_KEPT + 1 - 7) * 50);
+    expect(fee).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER);
+  }, 60_000);
 
-  test('value-bounds: the old service takes a name of 10,001 characters and a deposit of 10^13 cents; pickle text and money stop short of them', async () => {
-    expect(statuses(await send(ask.addMember('n'.repeat(10_001))))).toEqual([201, 400]);
-    expect(statuses(await send(ask.addTool('awl', 10_000_000_000_000)))).toEqual([201, 400]);
+  test('request-size: the old service takes a request of more than 1 MB; the new one refuses it', async () => {
+    const replies = await send(ask.addMember('n'.repeat(1_000_001)));
+    expect([replies.old.status, replies.new.status]).toEqual([201, 413]);
   }, 60_000);
 });

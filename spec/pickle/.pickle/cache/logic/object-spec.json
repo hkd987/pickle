@@ -1,7 +1,7 @@
 {
-  "basis": "7526e7bcb6de74901017b0140c76a7f86af8dbb7bf2f1c378e02d1fce728ddd7",
-  "body": "const lines: string[] = [];\nfor (const field of fields) {\n  const path = prefix + '.' + field.name;\n  const range = assumedRange(assumes, path);\n  const spec = valueSpec(field.type, shape, range);\n  const written = field.optional === true ? \"{ kind: 'nullable', of: \" + spec + \" }\" : spec;\n  lines.push(pad + '  ' + field.name + ': ' + written + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
-  "key": "b607058bf69ffc86c5e8e9a58202d4d71f8f8d986f66cbd11affb8ebfb1fddfe",
+  "basis": "b64666d6d538489b3193eec58b6333627ae0d6ef9aa05d8663b8f604ed65b754",
+  "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  let spec = valueSpec(field.type, shape, range);\n  let numeric = false;\n  switch (field.type.kind) {\n    case 'scalar':\n      numeric = field.type.scalar === 'int' || field.type.scalar === 'money';\n      break;\n    case 'machine':\n      numeric = false;\n      break;\n  }\n  if (numeric && field.limit !== undefined) {\n    const idx = spec.lastIndexOf(' }');\n    if (idx >= 0) {\n      spec = spec.slice(0, idx) + ', limit: ' + String(field.limit) + spec.slice(idx);\n    }\n  }\n  if (field.optional === true) {\n    spec = \"{ kind: 'nullable', of: \" + spec + ' }';\n  }\n  return pad + '  ' + field.name + ': ' + spec + ',';\n});\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
+  "key": "4bf8cba3753d329515983bcc5529d0a624d49049a3f75090d816de6d582d6b66",
   "operation": "objectSpec",
   "rules": [
     "object-spec"

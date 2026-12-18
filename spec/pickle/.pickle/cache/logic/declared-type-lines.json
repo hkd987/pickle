@@ -1,7 +1,7 @@
 {
   "basis": "6e608544ec820f3ccb9dd93a8b8eb9262fbcbf2e2d602c0c9ed5e87ab3308eff",
   "body": "switch (type.kind) {\n  case 'enum': {\n    const constName = valuesConst(type.name);\n    return [\n      'export const ' + constName + ' = [' + type.values.map((v) => quote(v)).join(', ') + '] as const;',\n      'export type ' + type.name + ' = (typeof ' + constName + ')[number];',\n      '',\n    ];\n  }\n  case 'record': {\n    const lines: string[] = ['export type ' + type.name + ' = {'];\n    if (type.tag !== undefined) {\n      lines.push('  readonly kind: ' + quote(type.tag) + ';');\n    }\n    for (const field of type.fields) {\n      lines.push('  ' + recordFieldText(field) + ';');\n    }\n    lines.push('};');\n    lines.push('');\n    return lines;\n  }\n  case 'union': {\n    const lines: string[] = ['export type ' + type.name + ' ='];\n    const last = type.variants.length - 1;\n    type.variants.forEach((variant, index) => {\n      let body: string;\n      if (variant.record !== undefined) {\n        body = variant.record;\n      } else {\n        const parts: string[] = ['readonly kind: ' + quote(variant.name)];\n        for (const field of variant.fields) {\n          parts.push(recordFieldText(field));\n        }\n        body = '{ ' + parts.join('; ') + ' }';\n      }\n      lines.push('  | ' + body + (index === last ? ';' : ''));\n    });\n    lines.push('');\n    return lines;\n  }\n}",
-  "key": "23f42008e22e279dbdc9c64a51bd73727802f4cf743720229d84db8381ec6977",
+  "key": "126e7c70a27bec4b425ee83e689db3c26c0971b63906d1deac22b5a10c527cee",
   "operation": "declaredTypeLines",
   "rules": [
     "declared-type-lines"

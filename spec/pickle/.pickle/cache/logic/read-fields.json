@@ -1,7 +1,7 @@
 {
   "basis": "ab9683a492a09a8ec79159a982c9fa7d2ff07f1a44dc0bd4a969a031b554777a",
   "body": "if (!T.isObject(value)) {\n  return {\n    fields: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-fields',\n        message: where + ' must map field names to types.',\n      },\n    ],\n  };\n}\nconst fields: T.Field[] = [];\nconst problems: T.Problem[] = [];\nfor (const key of Object.keys(value)) {\n  const isOptional = key.endsWith('?');\n  const name = isOptional ? key.slice(0, key.length - 1) : key;\n  const path = where + '.' + name;\n  for (const p of checkName('Field ' + path, name, 'camel')) {\n    problems.push(p);\n  }\n  const raw = value[key];\n  const read = readType(path, raw === undefined ? null : raw, machines, entities);\n  if (!read.ok) {\n    problems.push(read.error);\n    continue;\n  }\n  const type = read.value;\n  let neverNull = false;\n  switch (type.kind) {\n    case 'machine':\n      neverNull = true;\n      break;\n    case 'scalar':\n      neverNull = type.link !== undefined;\n      break;\n  }\n  if (isOptional && neverNull) {\n    problems.push({\n      severity: 'error',\n      code: 'never-null',\n      message: path + ' always holds a value, so it cannot be null; remove the \"?\".',\n    });\n    fields.push({ name, type });\n  } else if (isOptional) {\n    fields.push({ name, type, optional: true });\n  } else {\n    fields.push({ name, type });\n  }\n}\nreturn { fields, problems };",
-  "key": "22a204720cd14502e75250aad5dd37531a4a057676e8cec4e4b3a6ef0c95e08c",
+  "key": "8229dd2f4a50709a56672f28842f00582d71fe3b59389c3eafd939ebed21f5a7",
   "operation": "readFields",
   "rules": [
     "fields"

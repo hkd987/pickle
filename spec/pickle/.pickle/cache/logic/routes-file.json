@@ -1,7 +1,7 @@
 {
   "basis": "64e90145bc8ab27f622ddd5275c5f1a66a76726632cc5e028d0025ba65643242",
   "body": "const entityImports = shape.entities.map(\n  (e) => \"import { \" + entityParam(e.name) + \"Routes } from './\" + kebabCase(e.name) + \".ts';\"\n);\nconst spreads = shape.entities.map((e) => \"...\" + entityParam(e.name) + \"Routes(ports)\");\nspreads.push(\"...operationRoutes(ports)\");\nconst lines: string[] = [\n  header('the shape file'),\n  \"import type { Command, Ports, Route } from '@pickle/runtime';\",\n  ...entityImports,\n  \"import { operationCommands, operationRoutes } from './operations.ts';\",\n  \"export { jobs } from './jobs.ts';\",\n  '',\n  'export function routes(ports: Ports): readonly Route[] {',\n  '  return [' + spreads.join(', ') + '];',\n  '}',\n  '',\n  'export function commands(ports: Ports): readonly Command[] {',\n  '  return operationCommands(ports);',\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
-  "key": "dde2dd60e6814ecd5308a0dbe38bb89c75db789a8008e85713910ae0f1998234",
+  "key": "7a6c67c8b8985f37376d71964676af91d15379a0f51b9a6a408a2bcb9b202c24",
   "operation": "routesFile",
   "rules": [
     "routes-file"

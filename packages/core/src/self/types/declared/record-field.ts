@@ -6,4 +6,5 @@ export type RecordField = {
   readonly name: string;
   readonly type: ValueType;
   readonly optional: boolean;
+  readonly limit?: number;
 };

@@ -36,40 +36,52 @@ export const INT_LIMIT = 999_999_999_999_999;
  */
 export const MONEY_LIMIT = 9_999_999_999_999;
 
+/*
+ * A field may hold values past its type's limit when the shape file gives it a limit of its own
+ * (`fields: {Tool.deposit: {limit: ...}}`), up to the largest whole number JavaScript holds
+ * exactly. Past the type's limit, sums and percents of it are no longer sure to be exact.
+ */
+
+/** Whether a value is a whole number JavaScript holds exactly, no further from zero than `limit`: an int or money field with a limit of its own. */
+export function isWithin(value: unknown, limit: number): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= limit;
+}
+
 /** Whether a value is an `int`: a whole number no further from zero than INT_LIMIT. */
 export function isInt(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= INT_LIMIT;
+  return isWithin(value, INT_LIMIT);
 }
 
 /** Whether a value is `money`: a whole number of cents no further from zero than MONEY_LIMIT. */
 export function isMoney(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= MONEY_LIMIT;
+  return isWithin(value, MONEY_LIMIT);
 }
 
-export function readMoney(source: Source, key: string, problems: string[]): number | undefined {
+export function readMoney(source: Source, key: string, problems: string[], limit: number = MONEY_LIMIT): number | undefined {
   const value = source[key];
-  if (isMoney(value)) {
+  if (isWithin(value, limit)) {
     return value;
   }
-  problems.push(`"${key}" must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero.`);
+  problems.push(`"${key}" must be a whole number of cents, at most ${limit} either way from zero.`);
   return undefined;
 }
 
-export function readInt(source: Source, key: string, problems: string[]): number | undefined {
+export function readInt(source: Source, key: string, problems: string[], limit: number = INT_LIMIT): number | undefined {
   const value = source[key];
-  if (isInt(value)) {
+  if (isWithin(value, limit)) {
     return value;
   }
-  problems.push(`"${key}" must be a whole number, at most ${INT_LIMIT} either way from zero.`);
+  problems.push(`"${key}" must be a whole number, at most ${limit} either way from zero.`);
   return undefined;
 }
 
-export function readText(source: Source, key: string, problems: string[]): string | undefined {
+/** A text of at most the field's limit of characters: MAX_TEXT unless the field has a limit of its own. */
+export function readText(source: Source, key: string, problems: string[], limit: number = MAX_TEXT): string | undefined {
   const value = source[key];
-  if (typeof value === 'string' && value.length <= MAX_TEXT) {
+  if (typeof value === 'string' && value.length <= limit) {
     return value;
   }
-  problems.push(`"${key}" must be text of at most ${MAX_TEXT} characters.`);
+  problems.push(`"${key}" must be text of at most ${limit} characters.`);
   return undefined;
 }
 

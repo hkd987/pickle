@@ -1,7 +1,7 @@
 {
   "basis": "c6a850cf442260f905b1c5732001cdda21aff33ea2fa7fbb5230092cc49d492e",
   "body": "const items: string[] = [];\nfor (const f of fields) {\n  switch (f.type.kind) {\n    case 'scalar': {\n      const link = f.type.link;\n      if (link !== undefined) {\n        items.push(\"{ field: '\" + f.name + \"', entity: '\" + link + \"', table: '\" + tableName(link) + \"', id: \" + source + \".\" + f.name + \" }\");\n      }\n      break;\n    }\n    case 'machine':\n      break;\n  }\n}\nif (items.length === 0) {\n  return [];\n}\nreturn [\n  \"const \" + name + \" = await missingLink(tx, [\" + items.join(\", \") + \"]);\",\n  \"if (\" + name + \" !== undefined) {\",\n  \"  return \" + name + \";\",\n  \"}\",\n];",
-  "key": "3f74016e80f3a7ed1052a5b1a144977504edcf7c92fab802f447ba2e6ef289b2",
+  "key": "0abb882e3672f454af31f4d520fa05cd0c1bd78bfd819fadee47d2eb65bc9939",
   "operation": "linkCheckLines",
   "rules": [
     "link-check-lines"

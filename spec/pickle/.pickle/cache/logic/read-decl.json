@@ -1,7 +1,7 @@
 {
   "basis": "2cfdd2c8461a705472c3da6c1f84a52add9f9c110f3e924971008e2c32500748",
   "body": "const where = 'types.' + name;\nif (T.isJsonArray(value)) {\n  const read = readEnumValues(where, value);\n  if (read.values.length === 0) {\n    return { problems: read.problems };\n  }\n  return {\n    decl: { kind: 'enum', name, values: read.values },\n    problems: read.problems,\n  };\n}\nif (T.isObject(value)) {\n  const keys = Object.keys(value);\n  if (keys.length === 1 && keys[0] === 'union') {\n    const inner = value['union'];\n    const read = readVariants(where, inner === undefined ? null : inner, scope);\n    return {\n      decl: { kind: 'union', name, variants: read.variants },\n      problems: read.problems,\n    };\n  }\n  const read = readRecordFields(where, value, scope, false);\n  return {\n    decl: { kind: 'record', name, fields: read.fields },\n    problems: read.problems,\n  };\n}\nreturn {\n  problems: [\n    {\n      severity: 'error',\n      code: 'bad-type-decl',\n      message:\n        where +\n        ' must be a list of values (an enum), a mapping of field names to types (a record), or { union: ... }.',\n    },\n  ],\n};",
-  "key": "11cf0ed5e13945cd638d17dec8aca9b3aa248d6136ceb17008459f54071f3034",
+  "key": "9cc2b750aca64e61548781854d2147af1644dec9be438d01ce6e317e50ea8960",
   "operation": "readDecl",
   "rules": [
     "declarations"

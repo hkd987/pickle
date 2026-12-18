@@ -402,7 +402,7 @@ Feature: The codec
         | {"kind":"ref","ref":"input.cart.total"} | input.cart.total |
 
   @id:output-checks
-  Rule: An operation's output checks are, for each of its output fields, three lines: for a machine field, "  if (!", the values constant of its machine, ".includes(output.", its name, ")) {", "    broken.push('", its name, " is not a ", its machine, " state');" and "  }"; for a money field, "  if (!isMoney(output.", its name, ")) {", "    broken.push('", its name, " is not money');" and "  }"; for an int field, "  if (!isInt(output.", its name, ")) {", "    broken.push('", its name, " is not an int');" and "  }"; for a text field that is one of its changes, so it is stored, "  if (output.", its name, ".length > MAX_TEXT) {", "    broken.push('", its name, " is too long');" and "  }"; and none for a text field that is not one of its changes, which is only returned, or for a bool field; then, for each rule tree whose pattern is bounds, "  if (!(", its conditions separated by " && ", ")) {", "    broken.push(", the text "rule ", the tree's rule, ": " and the tree restated, quoted, ");" and "  }", where the conditions are the bounded value, " >= " and the minimum's text when it has a minimum, and the bounded value, " <= " and the maximum's text when it has a maximum
+  Rule: An operation's output checks are, for each of its output fields, three lines: for a machine field, "  if (!", the values constant of its machine, ".includes(output.", its name, ")) {", "    broken.push('", its name, " is not a ", its machine, " state');" and "  }"; for a money field, "  if (!isMoney(output.", its name, ")) {" when it has no limit, or "  if (!isWithin(output.", its name, ", ", its limit, ")) {" when it has one, then "    broken.push('", its name, " is not money');" and "  }"; for an int field, "  if (!isInt(output.", its name, ")) {" when it has no limit, or "  if (!isWithin(output.", its name, ", ", its limit, ")) {" when it has one, then "    broken.push('", its name, " is not an int');" and "  }"; for a text field that is one of its changes, so it is stored, "  if (output.", its name, ".length > ", MAX_TEXT when it has no limit, or its limit when it has one, ") {", "    broken.push('", its name, " is too long');" and "  }"; and none for a text field that is not one of its changes, which is only returned, or for a bool field; then, for each rule tree whose pattern is bounds, "  if (!(", its conditions separated by " && ", ")) {", "    broken.push(", the text "rule ", the tree's rule, ": " and the tree restated, quoted, ");" and "  }", where the conditions are the bounded value, " >= " and the minimum's text when it has a minimum, and the bounded value, " <= " and the maximum's text when it has a maximum
 
     Scenario: the output checks of an operation with a bound on a changed field
       When the output checks of the operation "applyCoupon" are written with these rule trees:
@@ -510,6 +510,43 @@ Feature: The codec
          "  }",
          "  if (!isInt(output.count)) {",
          "    broken.push('count is not an int');",
+         "  }"
+        ]
+        """
+
+    Scenario: fields the operation changes that have limits of their own
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Loan","fields":[{"name":"note","type":{"kind":"scalar","scalar":"text"},"limit":20000},{"name":"lateFee","type":{"kind":"scalar","scalar":"money"},"limit":9007199254740991},{"name":"days","type":{"kind":"scalar","scalar":"int"},"limit":2000000000000000},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"public","closed":["lateFee"]}
+         ],
+         "operations": [
+          {"kind":"operation","name":"giveBack","on":"Loan","input":[{"name":"daysKept","type":{"kind":"scalar","scalar":"int"}}],"changes":["lateFee","days","note","deposit"],"output":[{"name":"kept","type":{"kind":"scalar","scalar":"int"}}],"access":"public"}
+         ],
+         "functions": [], "types": []}
+        """
+      When the output checks of the operation "giveBack" are written with these rule trees:
+        """
+        []
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!isWithin(output.lateFee, 9007199254740991)) {",
+         "    broken.push('lateFee is not money');",
+         "  }",
+         "  if (!isWithin(output.days, 2000000000000000)) {",
+         "    broken.push('days is not an int');",
+         "  }",
+         "  if (output.note.length > 20000) {",
+         "    broken.push('note is too long');",
+         "  }",
+         "  if (!isMoney(output.deposit)) {",
+         "    broken.push('deposit is not money');",
+         "  }",
+         "  if (!isInt(output.kept)) {",
+         "    broken.push('kept is not an int');",
          "  }"
         ]
         """
@@ -773,7 +810,7 @@ Feature: The codec
       Then the names found are ["Money"]
 
   @id:codec-file
-  Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { ", the runtime types its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those of this list that are found in it, each once, where it first comes in the list: for the runtime types, JsonValue and Row; for the runtime, MAX_TEXT, flag, isInt, isMoney, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
+  Rule: A codec file is the header of a file generated from "the shape file and the rule trees"; "import type { ", the runtime types its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import { ", the runtime names its body uses, separated by ", ", and " } from '@pickle/runtime';" when it uses any; "import type { ", the type names its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; "import { ", the values constants its body uses, separated by ", ", and " } from '../types/index.ts';" when it uses any; an empty line; and its body; all joined by line breaks, with the white space at the end replaced by one line break. Its body is the codec lines of each entity, then the codec lines of each operation with the rule trees for that operation, joined by line breaks. The names its body uses are those of this list that are found in it, each once, where it first comes in the list: for the runtime types, JsonValue and Row; for the runtime, MAX_TEXT, flag, isInt, isMoney, isWithin, onlyKeys, readBool, readEnum, readFlag, readInt, readMoney, readObject, readText and rowId; for the types, "Money", each machine's type name, each entity's name in Pascal case and its fields type, and each operation's input, output and request types; and for the values, each machine's values constant
 
     Scenario: the codec file of a service
       When the codec file is written with the rule trees
@@ -979,6 +1016,79 @@ Feature: The codec
           const broken: string[] = [];
           if (!isMoney(output.share)) {
             broken.push('share is not money');
+          }
+          return broken;
+        }
+        """
+
+    Scenario: a service whose fields have limits of their own
+      Given this shape:
+        """
+        {"machines":[],"entities":[{"name":"Box","fields":[{"name":"cash","type":{"kind":"scalar","scalar":"money"},"limit":9007199254740991},{"name":"label","type":{"kind":"scalar","scalar":"text"},"limit":20000}],"access":"public"}],"operations":[{"kind":"operation","name":"fill","on":"Box","input":[],"changes":["cash","label"],"output":[],"access":"public"}],"functions":[],"types":[]}
+        """
+      When the codec file is written with no rule trees
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file and the rule trees. Do not edit: change the shape file and the rule trees instead.
+
+        import type { JsonValue, Row } from '@pickle/runtime';
+        import { isWithin, onlyKeys, readMoney, readObject, readText, rowId } from '@pickle/runtime';
+        import type { Box, BoxFields, FillInput, FillOutput, FillRequest } from '../types/index.ts';
+
+        /** A stored Box, read back and checked. */
+        export function decodeBoxRow(row: Row, problems: string[]): Box | undefined {
+          const id = rowId(row);
+          const cash = readMoney(row, 'cash', problems, 9007199254740991);
+          const label = readText(row, 'label', problems, 20000);
+          if (id === undefined || cash === undefined || label === undefined) {
+            return undefined;
+          }
+          return { id, cash, label };
+        }
+
+        export function boxRow(fields: BoxFields): Row {
+          return { cash: fields.cash, label: fields.label };
+        }
+
+        export function boxFields(record: Box): BoxFields {
+          return { cash: record.cash, label: record.label };
+        }
+
+        /** The body of a request that creates a Box.  */
+        export function decodeBoxCreate(body: JsonValue | undefined, problems: string[]): BoxFields | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, ['cash', 'label'], problems);
+          const cash = readMoney(source, 'cash', problems, 9007199254740991);
+          const label = readText(source, 'label', problems, 20000);
+          if (cash === undefined || label === undefined || problems.length > 0) {
+            return undefined;
+          }
+          return { cash, label };
+        }
+
+        export function decodeFillRequest(body: JsonValue | undefined, problems: string[]): FillRequest | undefined {
+          const source = readObject(body, problems);
+          onlyKeys(source, [], problems);
+          if (problems.length > 0) {
+            return undefined;
+          }
+          return {  };
+        }
+
+        /** The preconditions of fill's rules (their Assumes: lines) that the input does not meet. */
+        export function unmetFillAssumptions(_input: FillInput): readonly string[] {
+          const unmet: string[] = [];
+          return unmet;
+        }
+
+        /** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */
+        export function brokenFillInvariants(_input: FillInput, output: FillOutput): readonly string[] {
+          const broken: string[] = [];
+          if (!isWithin(output.cash, 9007199254740991)) {
+            broken.push('cash is not money');
+          }
+          if (output.label.length > 20000) {
+            broken.push('label is too long');
           }
           return broken;
         }

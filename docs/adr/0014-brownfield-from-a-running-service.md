@@ -312,3 +312,49 @@ differential test is the proof that the path works.
 - The lending draft now has `email?: text` and the two defaults, so the person added less by
   hand. `brownfield.test.ts` checks the snapshot's constants, the exact draft, and, beside the old
   service, that each reads the email the other wrote and a tool made with no deposit holds 0.
+
+### Closing a gap: a field that holds more than its type
+
+- Each type holds values up to a limit: an `int` 999,999,999,999,999 either way from zero, money
+  9,999,999,999,999 cents, text 10,000 characters. The old service's columns hold more: text of
+  any length, and a BIGINT the service reads as a JavaScript number, so up to 2^53 - 1. A record
+  the old service stored past pickle's limits, read by the new one from the same tables, was
+  answered 500, alone and in every list that held it.
+- A field may now give its own `limit` under `fields`, past its type's: for an `int` from
+  1,000,000,000,000,000 to 2^53 - 1, for money from 10,000,000,000,000 to 2^53 - 1 cents, and for
+  text from 10,001 to 1,000,000,000 characters. A bool has none. The codec reads a request, a row
+  and an operation's result to that limit, and `default`, `atLeast` and `atMost` must be within
+  it.
+- Why a limit and not `atMost` past the type's limit: `atMost` is a check on what a new record is
+  given, and `fields` refuses a check on a field an operation changes (`check-on-changed`), while
+  a closed field like the late fee may give nothing at all. A limit widens the type instead: it
+  holds everywhere the field is read or written, so an operation's field and a closed field may
+  give one.
+- The limit had to reach pickle's own types first. pickle checks every value its own functions
+  take and give against pickle's own types, and `Field.limit` is an `int`, so a limit of 2^53 - 1
+  would break that check. So a library's declared record may give a limit to an `int` or `money`
+  field, and nothing else, as `Reading.at: {limit: 9007199254740991}`, a time in microseconds.
+  pickle's own shape then widens `Field.limit`, `RecordField.limit`, `FieldSetting.atLeast` and
+  `FieldSetting.atMost`. It took two builds. The first taught limits with scenarios whose values
+  fit in pickle's own `int`: 32 model calls ($2.84), three gate rounds. The second added the
+  widened fields and the full-size scenarios: 27 model calls ($2.32), three gate rounds. Before
+  the builds, a reference written apart from the spec agreed with all 356 expected values, and 24
+  mutants of it were each caught. After the first, the new modules agreed with the reference on
+  30,000 random shape files and 12,050 fields written, and with the old ones on every shape file
+  without a limit; after the second, with the first on about 40,000 more. A release build of `spec/pickle` writes the same files, and each example builds the
+  same app with HEAD's pickle and the new one, apart from the runtime's copied read and testing
+  files.
+- `examples/lending` gives a name and an email 1,000,000,000 characters, and a deposit and the
+  late fee 2^53 - 1 cents. A late fee must then fit in its own limit, so `returning.feature`
+  assumes the days kept is at most 180,143,985,094,819, the most whose fee fits for any loan; past
+  it the new service answers 422, not the 500 of a failed output check. The value-bounds entry
+  is now an agreement: long names and emails, deposits of 10^13 and 2^53 - 1 cents and a fee of
+  9,007,199,254,740,600 cents are taken by both services, and a deposit of 2^53 is refused by
+  both. The new service run on the old one's database, and the old on the new one's, answer every
+  read as each does on its own. Seven mutants of the old service and three of the new shape each
+  fail the test. The store contract checks that 2^53 - 1 and a million characters round-trip on
+  SQLite and Postgres.
+- Two differences are left, each a gap in pickle: the bound on the days kept holds for every
+  loan, as an `Assumes:` line cannot bound one input by another (the build asked rather than
+  guess when one did); and the new service refuses a request over 1 MB, where the old one takes
+  up to Bun's 128 MB.

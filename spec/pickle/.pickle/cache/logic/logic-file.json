@@ -1,7 +1,7 @@
 {
   "basis": "33f048299167e2e5d46bda6b8dffa742fe0ec2e9480e4f064507e989aa32755c",
   "body": "const refuses = operation.refuses !== undefined && operation.refuses.length > 0;\nconst inType = inputType(operation.name);\nconst outType = outputType(operation.name);\nconst names = refuses ? [inType, outType, refusalType(operation.name)] : [inType, outType];\nconst lines: string[] = [\n  ...logicHeader('operation', operation.name, rules),\n  \"import type { \" + names.join(', ') + \" } from '../types/index.ts';\",\n  '',\n  'export function ' + operation.name + '(input: ' + inType + '): ' + resultType(operation) + ' {',\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
-  "key": "d8f19ddba5706aef74aa2bfc45434ca9e4f4c171080c704234021465c8a26890",
+  "key": "ee3f5b76256b493bfa83457e2714c7fc94c8ac7d55e55697fa75a4c267172936",
   "operation": "logicFile",
   "rules": [
     "logic-file"

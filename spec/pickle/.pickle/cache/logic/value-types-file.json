@@ -1,7 +1,7 @@
 {
   "basis": "9efa9dce8b5cbf8c368c060c1e601d5c6f72ab4eae68506b21c68b2dad857aaf",
   "body": "const lines: string[] = [\n  header('the shape file'),\n  \"import type { ValueTypes } from '@pickle/runtime';\",\n  '',\n  '/** Every declared type, as property checks and scenario calls see it. */',\n  'export const VALUE_TYPES: ValueTypes = {',\n];\nfor (const decl of shape.types) {\n  lines.push('  ' + decl.name + ': ' + declSpec(decl, shape) + ',');\n}\nlines.push('};');\nlines.push('');\nreturn lines.join('\\n');",
-  "key": "9773a75806884342cf48d03c3253b8f4091ebf877bfb3635051196752d47cd49",
+  "key": "22b1cf1764b220a9fccd2904319fd1590ba2cca260e3bff9693ad835c15b9700",
   "operation": "valueTypesFile",
   "rules": [
     "value-types-file"

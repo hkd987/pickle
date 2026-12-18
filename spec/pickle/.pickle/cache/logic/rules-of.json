@@ -1,7 +1,7 @@
 {
   "basis": "0a316d15015c521e71099188c688085810281e5568c2d167f14ea88ec844cf0d",
   "body": "const result: T.SpecRule[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    let tree: T.RuleTree | undefined = undefined;\n    for (const candidate of trees) {\n      if (candidate.rule === rule.id) {\n        tree = candidate;\n        break;\n      }\n    }\n    if (tree !== undefined && tree.operation === callable.name) {\n      result.push(rule);\n    }\n  }\n}\nreturn result;",
-  "key": "82a400216af46e9c8cdd632cc371e24f6e7a0d7092b29680b58c3a11ae7d0e51",
+  "key": "e06c83175bb5625874bac381982c5e5296dc171a6738b113f719cb30efc62518",
   "operation": "rulesOf",
   "rules": [
     "rules-of"

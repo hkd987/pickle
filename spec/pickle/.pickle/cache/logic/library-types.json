@@ -1,7 +1,7 @@
 {
   "basis": "54d873b7ea84aedaafb12e5b20adf7be24a01b7207e6a765debe391050512a77",
   "body": "const result: T.ValueType[] = [];\nfor (const fn of shape.functions) {\n  for (const t of ownSignatureTypes(fn)) {\n    result.push(t);\n  }\n}\nfor (const decl of shape.types) {\n  for (const field of declFields(decl)) {\n    result.push(field.type);\n  }\n}\nconst ports = shape.ports ?? [];\nfor (const port of ports) {\n  for (const method of port.methods) {\n    for (const param of method.params) {\n      result.push(param.type);\n    }\n    if (method.output !== undefined) {\n      result.push(method.output);\n    }\n  }\n}\nreturn result;",
-  "key": "55a42354163e7493298ec7818bd2bb68e8984f1fc585b289110f1f6450baa58e",
+  "key": "b88ea021e15c2474b68e49fa93a596266b1c48b6e9ac98c380b531396f8e4962",
   "operation": "libraryTypes",
   "rules": [
     "library-types"

@@ -20,7 +20,7 @@ Feature: Fields in generated code
       """
 
   @id:read-call
-  Rule: A field's read call reads the field from a source and records any problem: for a machine field it is "readEnum(", the source, ", '", the field's name, "', ", the values constant of the field's machine and ", problems)"; for a scalar field it is the reader's name, "(", the source, ", '", the field's name and "', problems)", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given; for a field that may hold null, that call is written inside "(", the source, "['", the field's name, "'] === undefined || ", the source, "['", the field's name, "'] === null ? null : " and ")", so a field that is missing or null reads as null
+  Rule: A field's read call reads the field from a source and records any problem: for a machine field it is "readEnum(", the source, ", '", the field's name, "', ", the values constant of the field's machine and ", problems)"; for a scalar field it is the reader's name, "(", the source, ", '", the field's name, "', problems", then ", " and the field's limit when it has one, and ")", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given; for a field that may hold null, that call is written inside "(", the source, "['", the field's name, "'] === undefined || ", the source, "['", the field's name, "'] === null ? null : " and ")", so a field that is missing or null reads as null
 
     Scenario Outline: writing a field's read call
       When the read call of this <kind> field from "<source>" is written:
@@ -44,6 +44,11 @@ Feature: Fields in generated code
         | given  | source | {"name": "tip", "type": {"kind": "scalar", "scalar": "money"}, "optional": true}  | (source['tip'] === undefined \|\| source['tip'] === null ? null : readMoney(source, 'tip', problems)) |
         | stored | row    | {"name": "gift", "type": {"kind": "scalar", "scalar": "bool"}, "optional": true}  | (row['gift'] === undefined \|\| row['gift'] === null ? null : readFlag(row, 'gift', problems)) |
         | given  | body   | {"name": "gift", "type": {"kind": "scalar", "scalar": "bool"}, "optional": true}  | (body['gift'] === undefined \|\| body['gift'] === null ? null : readBool(body, 'gift', problems)) |
+        | stored | row    | {"name": "deposit", "type": {"kind": "scalar", "scalar": "money"}, "limit": 9007199254740991} | readMoney(row, 'deposit', problems, 9007199254740991) |
+        | given  | source | {"name": "deposit", "type": {"kind": "scalar", "scalar": "money"}, "limit": 10000000000000} | readMoney(source, 'deposit', problems, 10000000000000) |
+        | given  | body   | {"name": "count", "type": {"kind": "scalar", "scalar": "int"}, "limit": 2000000000000000} | readInt(body, 'count', problems, 2000000000000000) |
+        | stored | row    | {"name": "note", "type": {"kind": "scalar", "scalar": "text"}, "limit": 1000000000} | readText(row, 'note', problems, 1000000000) |
+        | stored | row    | {"name": "bio", "type": {"kind": "scalar", "scalar": "text"}, "optional": true, "limit": 20000} | (row['bio'] === undefined \|\| row['bio'] === null ? null : readText(row, 'bio', problems, 20000)) |
 
   @id:stored-value
   Rule: A field's stored value is "flag(", the value and ")" for a bool field, and the value itself for any other field; for a bool field that may hold null, it is "(", the value, " === null ? null : flag(", the value, "))", and for any other field that may hold null, the value itself

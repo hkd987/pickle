@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import type { Arbitrary } from 'fast-check';
 import type { JsonValue, ValueSpec, ValueTypes } from '@pickle/runtime';
-import { INT_LIMIT, MONEY_LIMIT, isFields, isInt, isJsonList, isJsonValue, isMoney } from '@pickle/runtime';
+import { INT_LIMIT, MONEY_LIMIT, isFields, isJsonList, isJsonValue, isWithin } from '@pickle/runtime';
 
 /** A value as JSON with object keys sorted, so equal values print the same. */
 export function canonical(value: JsonValue | undefined): string {
@@ -192,10 +192,14 @@ export function arbitrary(spec: ValueSpec, types: ValueTypes): Arbitrary<JsonVal
  */
 export function nonconformance(spec: ValueSpec, value: JsonValue | undefined, at: string, types: ValueTypes): string | undefined {
   switch (spec.kind) {
-    case 'money':
-      return isMoney(value) ? undefined : `${at} must be a whole number of cents, at most ${MONEY_LIMIT} either way from zero, got ${JSON.stringify(value ?? null)}`;
-    case 'int':
-      return isInt(value) ? undefined : `${at} must be a whole number, at most ${INT_LIMIT} either way from zero, got ${JSON.stringify(value ?? null)}`;
+    case 'money': {
+      const limit = spec.limit ?? MONEY_LIMIT;
+      return isWithin(value, limit) ? undefined : `${at} must be a whole number of cents, at most ${limit} either way from zero, got ${JSON.stringify(value ?? null)}`;
+    }
+    case 'int': {
+      const limit = spec.limit ?? INT_LIMIT;
+      return isWithin(value, limit) ? undefined : `${at} must be a whole number, at most ${limit} either way from zero, got ${JSON.stringify(value ?? null)}`;
+    }
     case 'text':
       return typeof value === 'string' ? undefined : `${at} must be text, got ${JSON.stringify(value ?? null)}`;
     case 'bool':

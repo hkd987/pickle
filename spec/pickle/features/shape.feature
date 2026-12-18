@@ -288,7 +288,7 @@ Feature: The shape file
         | {"entities": {"Todo": {"title": "text"}}, "limits": ["Todo"]} | [{"severity": "error", "code": "bad-limits", "message": "\"limits\" must map links to the most records that may name one record, such as Loan.member: {atMost: 3}."}] |
 
   @id:shape-fields
-  Rule: The shape file's fields is read, as null when left out, with the entities as reading limits gives them back and the operations as reading roles gives them back; in the shape, the entities are those reading fields gives back
+  Rule: The shape file's fields is read, as null when left out, with the entities as reading limits gives them back, the operations as reading roles gives them back, and the declared types; in the shape, the entities and the declared types are those reading fields gives back
 
     Scenario: reading a shape file with fields
       When this shape file is read:
@@ -298,6 +298,20 @@ Feature: The shape file
       Then the shape is:
         """
         {"entities": [{"name": "Member", "fields": [{"name": "name", "type": {"kind": "scalar", "scalar": "text"}}], "access": "authenticated", "settings": [{"field": "name", "notBlank": true}]}, {"name": "Loan", "fields": [{"name": "member", "type": {"kind": "scalar", "scalar": "int", "link": "Member"}}, {"name": "days", "type": {"kind": "scalar", "scalar": "int"}}, {"name": "fee", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "status", "type": {"kind": "machine", "machine": "LoanStatus"}}], "access": "authenticated", "closed": ["fee"], "limits": [{"link": "member", "atMost": 3}], "settings": [{"field": "days", "start": 7, "atLeast": 1, "atMost": 28}]}], "machines": [{"name": "LoanStatus", "states": ["out", "back"], "initial": "out", "transitions": [{"from": "out", "to": "back"}], "requires": []}], "operations": [{"kind": "operation", "name": "giveBack", "on": "Loan", "input": [], "changes": ["status", "fee"], "output": [], "access": "authenticated"}], "functions": [], "types": []}
+        """
+      And the problems are:
+        """
+        []
+        """
+
+    Scenario: reading a library's shape file whose fields give a declared record's field a limit
+      When this shape file is read:
+        """
+        {"types": {"Reading": {"at": "int", "cost?": "money", "label": "text"}}, "functions": {"bill": {"input": {"reading": "Reading"}, "output": "money"}}, "fields": {"Reading.at": {"limit": 9007199254740991}, "Reading.cost": {"limit": 999999999999999}}}
+        """
+      Then the shape is:
+        """
+        {"entities": [], "machines": [], "operations": [], "functions": [{"kind": "function", "name": "bill", "params": [{"name": "reading", "type": {"kind": "named", "name": "Reading"}}], "output": {"kind": "scalar", "scalar": "money"}, "uses": [], "internal": false}], "types": [{"kind": "record", "name": "Reading", "fields": [{"name": "at", "type": {"kind": "scalar", "scalar": "int"}, "optional": false, "limit": 9007199254740991}, {"name": "cost", "type": {"kind": "scalar", "scalar": "money"}, "optional": true, "limit": 999999999999999}, {"name": "label", "type": {"kind": "scalar", "scalar": "text"}, "optional": false}]}]}
         """
       And the problems are:
         """
@@ -318,8 +332,9 @@ Feature: The shape file
       Examples:
         | value | problems |
         | {"entities": {"Tool": {"name": "text"}}, "fields": ["Tool.name"]} | [{"severity": "error", "code": "bad-field-map", "message": "\"fields\" must map fields to what a new record may be given, such as Tool.deposit: {default: 0, atLeast: 0}."}] |
-        | {"entities": {"Loan": {"fee": "money", "days": "int"}}, "operations": {"charge": {"on": "Loan", "changes": ["fee"]}}, "allow": {"Loan.fee": []}, "fields": {"Loan.fee": {"default": 0}}} | [{"severity": "error", "code": "unsettable-field", "message": "\"fields\" names Loan.fee, which allow closes; a new Loan starts with its zero, and only operations change it."}] |
+        | {"entities": {"Loan": {"fee": "money", "days": "int"}}, "operations": {"charge": {"on": "Loan", "changes": ["fee"]}}, "allow": {"Loan.fee": []}, "fields": {"Loan.fee": {"default": 0}}} | [{"severity": "error", "code": "unsettable-field", "message": "\"fields\" names Loan.fee, which allow closes; a new Loan starts with its zero, and only operations change it, so it may give only limit."}] |
         | {"entities": {"Loan": {"days": "int"}}, "operations": {"extend": {"on": "Loan", "changes": ["days"]}}, "roles": ["Lead"], "fields": {"Loan.days": {"atMost": 28}}} | [{"severity": "error", "code": "bad-role", "message": "\"roles\" names \"Lead\"; a role is lowercase letters, digits and underscores, starting with a letter."}, {"severity": "error", "code": "check-on-changed", "message": "\"fields.Loan.days\" checks what a new Loan is given, but the operation extend changes days, and the result of an operation is not checked yet."}] |
+        | {"types": {"Reading": {"at": "int"}}, "fields": {"Reading.at": {"limit": 9007199254740991, "default": 0}}} | [{"severity": "error", "code": "unsettable-field", "message": "\"fields\" names Reading.at, a field of the type Reading, which may give only limit."}] |
 
   @id:shape-read
   Rule: The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', its tables', its limits', and its fields'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them

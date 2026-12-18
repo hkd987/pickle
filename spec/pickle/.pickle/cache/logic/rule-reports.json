@@ -1,7 +1,7 @@
 {
   "basis": "2899fb2e1028595e1e8ca4ff80710e19a2d0c018b3193a8b6f135b42d832adf4",
   "body": "const trees: readonly T.RuleTree[] = task.rules.flatMap((o) => (o.tree === undefined ? [] : [o.tree]));\nconst gates = task.gates;\n\nreturn task.rules.map((o): T.RuleReport => {\n  const rule = o.rule;\n  const tree = o.tree;\n\n  const property: T.PropertyResult | undefined =\n    gates === undefined ? undefined : gates.properties.find((p) => p.rule === rule.id);\n\n  const scenarios: readonly T.ScenarioResult[] =\n    gates === undefined\n      ? []\n      : gates.scenarios.filter((s) => {\n          const owners = ruleOfScenario(task.features, s);\n          const first = owners[0];\n          return first !== undefined && first.id === rule.id;\n        });\n\n  let verdict: T.RuleVerdict = 'verified';\n  if (gates === undefined || tree === undefined) {\n    verdict = 'not-built';\n  } else if (\n    (property !== undefined && property.status !== 'passed') ||\n    scenarios.some((s) => s.status !== 'passed') ||\n    gates.failing.includes(tree.operation)\n  ) {\n    verdict = 'failed';\n  }\n\n  return {\n    id: rule.id,\n    text: rule.text,\n    level: rule.level,\n    ...(tree !== undefined\n      ? {\n          operation: tree.operation,\n          restated: restate(treeAsChecked(tree, trees, task.shape), task.shape),\n        }\n      : {}),\n    ...(property !== undefined ? { property } : {}),\n    scenarios,\n    verdict,\n  };\n});",
-  "key": "667beeee4f6de6cae69997a90bccb46fef27bac8689da94e5b55c057a5383303",
+  "key": "b19f1140bf8b6742af0fcdf66fa1cf26a0fb4e1c5f1198fbe8b7ae1f4a6d9e76",
   "operation": "ruleReports",
   "rules": [
     "rule-reports"

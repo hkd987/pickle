@@ -110,9 +110,9 @@ build.
 | `owned-limit`            | a limit on an owned entity; each caller sees only their own records             |
 | `limit-in-job`           | a job whose operation moves a machine field a limit counts by                   |
 | `bad-field-map`          | `fields` that is not a mapping                                                  |
-| `unknown-setting`        | a name in `fields` that is not an entity, a dot and one of its fields           |
-| `unsettable-field`       | a machine field, a link, or a field `allow` closes, in `fields`                 |
-| `bad-setting`            | a setting with a key its field's type does not take, or a value of the wrong type |
+| `unknown-setting`        | a name in `fields` that is not an entity or a declared record, a dot and one of its fields |
+| `unsettable-field`       | a machine field or a link in `fields`; a field `allow` closes, or a declared record's, that gives more than `limit` |
+| `bad-setting`            | a setting with a key its field's type does not take, a value of the wrong type, or a `limit` outside its type's range |
 | `setting-clash`          | `atLeast` above `atMost`, or a `default` the setting's own checks refuse        |
 | `check-on-changed`       | a setting that checks a field an operation changes; an operation's result is not checked yet |
 | `not-a-library`          | a library with entities or operations                                          |

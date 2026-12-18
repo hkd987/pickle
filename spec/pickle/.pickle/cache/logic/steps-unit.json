@@ -1,7 +1,7 @@
 {
   "basis": "a65acc8d44b004291b8e2b70bb31b3e6ff9d87f313d0fd6c4eb8b49dff3fd477",
   "body": "const contract = stepsContract(kind, name, shape, feature, trees);\nconst contractHash = await ports.hash.of(contract);\nconst keyInput = stepsKeyInput(feature.source, contractHash, model);\nconst key = await ports.hash.of(canonicalJson(keyInput));\nconst rest: Record<string, T.Json> = {};\nif (T.isObject(keyInput)) {\n  for (const k of Object.keys(keyInput)) {\n    if (k !== 'contract') {\n      const v = keyInput[k];\n      if (v !== undefined) {\n        rest[k] = v;\n      }\n    }\n  }\n}\nconst basis = await ports.hash.of(canonicalJson(rest));\nreturn {\n  feature,\n  contract,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
-  "key": "32bb02563b866fd8dce11204e99bf39298e91cbcb86d444d9928ff5ba664426d",
+  "key": "745e5948632bd35ede72d6cd0b82626a231e52c1be465514e346164208a4a1f9",
   "operation": "stepsUnit",
   "rules": [
     "steps-unit"

@@ -12,7 +12,8 @@ import type { JsonValue } from './json.ts';
  * entity's field that may hold null.
  */
 export type ValueSpec =
-  | { readonly kind: 'money' | 'int'; readonly min?: number; readonly max?: number }
+  /** limit is the field's own limit, when the shape gives it one, in place of its type's. */
+  | { readonly kind: 'money' | 'int'; readonly min?: number; readonly max?: number; readonly limit?: number }
   | { readonly kind: 'text' }
   | { readonly kind: 'bool' }
   | { readonly kind: 'enum'; readonly values: readonly string[] }

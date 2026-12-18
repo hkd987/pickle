@@ -1,7 +1,7 @@
 {
   "basis": "6cc12414f89adb4661d57c186fae092ee9f5cc189ad25403cef914b9924b0153",
   "body": "const links: T.ReadLink[] = [];\nconst reads = operation.reads;\nif (reads === undefined) {\n  return links;\n}\nconst linkOf = (type: T.FieldType): string | undefined => {\n  switch (type.kind) {\n    case 'scalar':\n      return type.link;\n    case 'machine':\n      return undefined;\n  }\n};\nconst entity =\n  operation.on === undefined\n    ? undefined\n    : shape.entities.find((e) => e.name === operation.on);\nfor (const name of reads) {\n  const inputField = operation.input.find((f) => f.name === name);\n  if (inputField !== undefined) {\n    const target = linkOf(inputField.type);\n    if (target !== undefined) {\n      links.push({ name, entity: target, fromInput: true });\n    }\n    continue;\n  }\n  if (entity === undefined) {\n    continue;\n  }\n  const entityField = entity.fields.find((f) => f.name === name);\n  if (entityField === undefined) {\n    continue;\n  }\n  const target = linkOf(entityField.type);\n  if (target !== undefined) {\n    links.push({ name, entity: target, fromInput: false });\n  }\n}\nreturn links;",
-  "key": "d04714b4c97bd040a14c4efbcb07c996ceb69b68ac9a77c18305ecf6b6c8d56b",
+  "key": "b37c7bbff810c5e83a313e0cf76ea4e2aa7e7dde12106032e1f96a75c0759a0f",
   "operation": "readLinks",
   "rules": [
     "read-links"

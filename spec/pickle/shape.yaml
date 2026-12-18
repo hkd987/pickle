@@ -568,7 +568,7 @@ functions:
   # What a new record may be given, and how the codec and the contract say it
   # (features/fields.feature).
   readFieldSettings:
-    input: { value: json, entities: 'Entity[]', operations: 'Operation[]' }
+    input: { value: json, entities: 'Entity[]', operations: 'Operation[]', types: 'TypeDecl[]' }
     output: FieldSettingsRead
   createRead:
     input: { entity: Entity, field: Field }
@@ -1608,10 +1608,13 @@ types:
         value: ValueType
         error: ValueType
   # A field of a declared record or variant. Written name? in the shape file when it may be left out.
+  # limit is an int or money field's own limit, given under fields (features/fields.feature): how
+  # far from zero its values may be, in place of its type's; it is left out when it keeps its type's.
   RecordField:
     name: text
     type: ValueType
     optional: bool
+    limit?: int
   # One case of a union: the value of its kind field, and the fields that come with it. A variant
   # that names a declared record takes that record's fields, and record names it.
   Variant:
@@ -1635,11 +1638,15 @@ types:
         variants: Variant[]
   # A field of an entity, or of an operation's input or output. optional is true for an entity's
   # field that may hold null, written with "?" after its name (features/types.feature); it is left
-  # out for every other field.
+  # out for every other field. limit is an entity's int, money or text field's own limit, given
+  # under fields (features/fields.feature): how far from zero its values may be, or how many
+  # characters its text may have, in place of its type's; it is left out when the field keeps its
+  # type's.
   Field:
     name: text
     type: FieldType
     optional?: bool
+    limit?: int
   Access: [authenticated, public]
   # An entity of a service. An owned entity's records each belong to the user who created them
   # (features/ownership.feature): owned is true, and left out for an entity that is not owned.
@@ -1884,6 +1891,7 @@ types:
   # The shape file's entities with the settings fields gives them, with what was wrong.
   FieldSettingsRead:
     entities: Entity[]
+    types: TypeDecl[]
     problems: Problem[]
   ShapeRead:
     shape?: Shape
@@ -2463,6 +2471,15 @@ types:
     contract: text
     example: text[]
     requirements: text[]
+
+# The fields of pickle's own types that hold values past an int's limit: a field's own limit, and
+# the checks and default it gives, may be any whole number JavaScript holds exactly
+# (features/fields.feature). Property checks and scenario calls hold them to this limit instead.
+fields:
+  Field.limit: {limit: 9007199254740991}
+  RecordField.limit: {limit: 9007199254740991}
+  FieldSetting.atLeast: {limit: 9007199254740991}
+  FieldSetting.atMost: {limit: 9007199254740991}
 
 # pickle's own command line. pickle writes it into packages/core/src/self/command.ts, and
 # packages/cli only binds the ports: which adapter serves each, and the model for a dev build.

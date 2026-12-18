@@ -1,0 +1,11 @@
+{
+  "key": "a4a6748161f6cd23578e083b776f0f7e7def27beab11213673fb088fecd7a017",
+  "restated": "For any call to read field settings, the rule's scenarios must pass.",
+  "rule": "record-field",
+  "text": "A name whose field is a declared record's is read only for its limit: when what fields maps it to is not a mapping whose only key is limit, it is an unsettable-field problem with the message '\"fields\" names ', the name, ', a field of the type ', the record's name, ', which may give only limit.'; otherwise, when the field's type is neither an int nor money, it is a bad-setting problem with the message '\"fields.', the name, '\" names a field that is neither an int nor money, so it has no limit.'; otherwise, when the limit is not a whole number from the least to 9007199254740991, where the least is 1000000000000000 for an int and 10000000000000 for money, it is a bad-setting problem with the message '\"fields.', the name, '\" may give limit, a whole number from ', the least, ' to 9007199254740991.'; each of these sets nothing; otherwise the record's field has that limit as its limit; the record's other fields, and the entities, are left as they are",
+  "tree": {
+    "assumes": [],
+    "operation": "readFieldSettings",
+    "rule": "record-field"
+  }
+}

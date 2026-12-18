@@ -5,6 +5,7 @@ import {
   canTransition,
   flag,
   isWhole,
+  isWithin,
   onlyKeys,
   readBool,
   readEnum,
@@ -106,6 +107,28 @@ describe('readMoney and readInt', () => {
     expect(problems).toEqual([intProblem, intProblem, intProblem]);
   });
 
+  test('a field with a limit of its own reads past its type\'s limit, up to its own', () => {
+    const problems: string[] = [];
+    const wide = Number.MAX_SAFE_INTEGER;
+    expect(readMoney({ a: wide }, 'a', problems, wide)).toBe(wide);
+    expect(readMoney({ a: -MONEY_LIMIT - 1 }, 'a', problems, wide)).toBe(-MONEY_LIMIT - 1);
+    expect(readInt({ n: INT_LIMIT + 1 }, 'n', problems, wide)).toBe(INT_LIMIT + 1);
+    expect(problems).toEqual([]);
+    expect(readMoney({ a: 2 ** 53 }, 'a', problems, wide)).toBeUndefined();
+    expect(readInt({ n: 2 * INT_LIMIT + 1 }, 'n', problems, 2 * INT_LIMIT)).toBeUndefined();
+    expect(readMoney({ a: 0.5 }, 'a', problems, wide)).toBeUndefined();
+    expect(problems).toEqual([
+      `"a" must be a whole number of cents, at most ${wide} either way from zero.`,
+      `"n" must be a whole number, at most ${2 * INT_LIMIT} either way from zero.`,
+      `"a" must be a whole number of cents, at most ${wide} either way from zero.`,
+    ]);
+  });
+
+  test('isWithin holds for whole numbers JavaScript holds exactly, no further from zero than the limit', () => {
+    expect([0, Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER].every((v) => isWithin(v, Number.MAX_SAFE_INTEGER))).toBe(true);
+    expect([2 ** 53, 0.5, Number.NaN, '1', null, 11].some((v) => isWithin(v, 10))).toBe(false);
+  });
+
   test('isMoney and isInt hold for exactly the values the readers accept', () => {
     expect([MONEY_LIMIT, -MONEY_LIMIT, 0].every(isMoney)).toBe(true);
     expect([MONEY_LIMIT + 1, 0.5, Number.NaN, '1'].some(isMoney)).toBe(false);
@@ -133,6 +156,14 @@ describe('readText', () => {
     const problems: string[] = [];
     expect(readText({ t: 'x'.repeat(MAX_TEXT + 1) }, 't', problems)).toBeUndefined();
     expect(problems).toEqual([`"t" must be text of at most ${MAX_TEXT} characters.`]);
+  });
+
+  test('a field with a limit of its own takes text up to that limit, and nothing longer', () => {
+    const problems: string[] = [];
+    const long = 'x'.repeat(MAX_TEXT + 1);
+    expect(readText({ t: long }, 't', problems, 20_000)).toBe(long);
+    expect(readText({ t: 'x'.repeat(20_001) }, 't', problems, 20_000)).toBeUndefined();
+    expect(problems).toEqual(['"t" must be text of at most 20000 characters.']);
   });
 
   test.each([[1], [null], [undefined], [{ a: 'b' }], [['a']]])('rejects non-text %p', (value) => {

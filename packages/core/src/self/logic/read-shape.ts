@@ -216,7 +216,7 @@ export function readShape(value: T.Json): T.ShapeRead {
   problems.push(...limitsRead.problems);
 
   // fields
-  const fieldsRead = readFieldSettings(get('fields'), limitsRead.entities, rolesRead.operations);
+  const fieldsRead = readFieldSettings(get('fields'), limitsRead.entities, rolesRead.operations, types);
   problems.push(...fieldsRead.problems);
 
   if (problems.length > 0) {
@@ -228,7 +228,7 @@ export function readShape(value: T.Json): T.ShapeRead {
     machines,
     operations: rolesRead.operations,
     functions: fns,
-    types,
+    types: fieldsRead.types,
     ...(jobs.length > 0 ? { jobs } : {}),
     ...(ports.length > 0 ? { ports } : {}),
   };

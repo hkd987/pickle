@@ -1,7 +1,7 @@
 {
   "basis": "9d789b1d63a2cbfe0d57d12d6ffe0141d60883eb2ee44e54d5c15779fa12ab0b",
   "body": "const setting = (entity.settings ?? []).find((s) => s.field === field.name);\nif (setting === undefined) {\n  return [];\n}\nconst name = field.name;\nlet nullable = false;\nswitch (field.type.kind) {\n  case 'scalar':\n    nullable = field.optional === true;\n    break;\n  case 'machine':\n    nullable = field.optional === true;\n    break;\n}\nconst guard = name + ' !== undefined && ' + (nullable ? name + ' !== null && ' : '');\nconst lines: string[] = [];\nconst lo = setting.atLeast;\nconst hi = setting.atMost;\nlet test = '';\nlet range = '';\nif (lo !== undefined && hi !== undefined) {\n  test = '(' + name + ' < ' + String(lo) + ' || ' + name + ' > ' + String(hi) + ')';\n  range = 'from ' + String(lo) + ' to ' + String(hi);\n} else if (lo !== undefined) {\n  test = name + ' < ' + String(lo);\n  range = String(lo) + ' or more';\n} else if (hi !== undefined) {\n  test = name + ' > ' + String(hi);\n  range = String(hi) + ' or less';\n}\nif (test !== '') {\n  const message = '\"' + name + '\" must be ' + range + '.';\n  lines.push('  if (' + guard + test + ') {');\n  lines.push('    problems.push(' + quote(message) + ');');\n  lines.push('  }');\n}\nif (setting.notBlank === true) {\n  const message = '\"' + name + '\" must not be blank.';\n  lines.push('  if (' + guard + name + \".trim() === '') {\");\n  lines.push('    problems.push(' + quote(message) + ');');\n  lines.push('  }');\n}\nreturn lines;",
-  "key": "53952e1179ce6627a5548b6033fc426474f8eac8f4c7d9ee606e7d364ea77c77",
+  "key": "85c22382d378e9a034508485b96af2fb51cae9c435597155135e67e353751645",
   "operation": "createChecks",
   "rules": [
     "create-checks"

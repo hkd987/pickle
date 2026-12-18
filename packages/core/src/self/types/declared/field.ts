@@ -6,4 +6,5 @@ export type Field = {
   readonly name: string;
   readonly type: FieldType;
   readonly optional?: boolean;
+  readonly limit?: number;
 };

@@ -3,10 +3,13 @@ Feature: Returning tools
   number of days; a tool kept longer costs a late fee for each day past them. These rules are the
   old service's POST /loans/:id/return, read from its giveBack function. Only giving a loan back
   changes its status and its late fee: the shape file closes Loan.status, so no route sets it.
+  A late fee must fit in its field, whose limit is 2^53 - 1 cents, so the days kept is at most
+  180,143,985,094,819, the most whose fee fits whatever the loan's days. The old service takes more,
+  and charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds every whole number.
 
   @id:back-on-time
   Rule: Giving back a loan that is out, kept for no more days than the loan's days, makes it returned with a late fee of 0.00
-    Assumes: the days kept is zero or greater
+    Assumes: the days kept is from 0 to 180,143,985,094,819
 
     Scenario: back a day early
       Given a loan for 7 days that is out
@@ -28,7 +31,7 @@ Feature: Returning tools
 
   @id:back-late
   Rule: Giving back a loan that is out, kept for more days than the loan's days, makes it returned with a late fee of 0.50 for each day kept past the loan's days
-    Assumes: the days kept is zero or greater
+    Assumes: the days kept is from 0 to 180,143,985,094,819
 
     Scenario: one day late
       Given a loan for 7 days that is out

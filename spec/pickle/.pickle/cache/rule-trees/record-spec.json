@@ -1,8 +1,8 @@
 {
-  "key": "f441e9fb7640d2d2015f289872be84a10743e8033545abea5c6552431e6955b7",
+  "key": "294aecc298ac2b1b03787e20ae9747fcdd17f08d90896303245ee85b40eccc2a",
   "restated": "For any call to record spec, the rule's scenarios must pass.",
   "rule": "record-spec",
-  "text": "A record's spec is \"{ kind: 'object', fields: {\", then, when it has any entries, a space, its entries separated by \", \" and a space, then \"}\", then, when any of its fields may be left out, \", optional: [\", their names quoted and separated by \", \", and \"]\", and then \" }\"; its entries are, for each tag, \"kind: { kind: 'enum', values: [\", the tag quoted, and \"] }\", then, for each field, its name, \": \" and the spec of its type with no range",
+  "text": "A record's spec is \"{ kind: 'object', fields: {\", then, when it has any entries, a space, its entries separated by \", \" and a space, then \"}\", then, when any of its fields may be left out, \", optional: [\", their names quoted and separated by \", \", and \"]\", and then \" }\"; its entries are, for each tag, \"kind: { kind: 'enum', values: [\", the tag quoted, and \"] }\", then, for each field, its name, \": \" and the spec of its type with no range, where the spec of an int or money field with a limit has \", limit: \" and its limit put before its last \" }\"",
   "tree": {
     "assumes": [],
     "operation": "recordSpec",

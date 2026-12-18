@@ -55,7 +55,7 @@ Feature: Value specs
         |         | { kind: 'json' }                 |
 
   @id:record-spec
-  Rule: A record's spec is "{ kind: 'object', fields: {", then, when it has any entries, a space, its entries separated by ", " and a space, then "}", then, when any of its fields may be left out, ", optional: [", their names quoted and separated by ", ", and "]", and then " }"; its entries are, for each tag, "kind: { kind: 'enum', values: [", the tag quoted, and "] }", then, for each field, its name, ": " and the spec of its type with no range
+  Rule: A record's spec is "{ kind: 'object', fields: {", then, when it has any entries, a space, its entries separated by ", " and a space, then "}", then, when any of its fields may be left out, ", optional: [", their names quoted and separated by ", ", and "]", and then " }"; its entries are, for each tag, "kind: { kind: 'enum', values: [", the tag quoted, and "] }", then, for each field, its name, ": " and the spec of its type with no range, where the spec of an int or money field with a limit has ", limit: " and its limit put before its last " }"
 
     Scenario: fields, some of which may be left out
       When the spec of these fields is written with the tags []:
@@ -75,6 +75,16 @@ Feature: Value specs
       Then the spec is:
         """
         { kind: 'object', fields: { kind: { kind: 'enum', values: ['memo'] }, text: { kind: 'text' } } }
+        """
+
+    Scenario: fields with limits of their own
+      When the spec of these fields is written with the tags []:
+        """
+        [{"name":"at","type":{"kind":"scalar","scalar":"int"},"optional":false,"limit":9007199254740991},{"name":"cost","type":{"kind":"scalar","scalar":"money"},"optional":true,"limit":999999999999999},{"name":"count","type":{"kind":"scalar","scalar":"int"},"optional":false}]
+        """
+      Then the spec is:
+        """
+        { kind: 'object', fields: { at: { kind: 'int', min: -1000000, max: 1000000, limit: 9007199254740991 }, cost: { kind: 'money', min: -1000000000, max: 1000000000, limit: 999999999999999 }, count: { kind: 'int', min: -1000000, max: 1000000 } }, optional: ['cost'] }
         """
 
     Scenario: no fields and no tags
@@ -216,7 +226,7 @@ Feature: Value specs
         | input.percent    | [{"on":"input.percent"}]                                                                                                         | {}                  |
 
   @id:object-spec
-  Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, written for a field that may hold null inside "{ kind: 'nullable', of: " and " }", and ","
+  Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, with ", limit: " and its limit put before that spec's last " }" when it is an int or money field with a limit, written for a field that may hold null inside "{ kind: 'nullable', of: " and " }", and ","
 
     Scenario: the spec of an entity's fields with assumptions on them
       When the spec of the fields of the entity "Cart" is written under "input.cart", padded by four spaces, with these assumptions:
@@ -249,6 +259,26 @@ Feature: Value specs
             email: { kind: 'nullable', of: { kind: 'text' } },
             seats: { kind: 'nullable', of: { kind: 'int', min: 1, max: 12 } },
             vip: { kind: 'nullable', of: { kind: 'bool' } },
+          } }
+        """
+
+    Scenario: the spec of a field with a limit of its own holds it to that limit
+      Given this shape:
+        """
+        {"machines": [], "operations": [], "functions": [], "types": [],
+         "entities": [{"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"},"limit":9007199254740991},{"name":"tip","type":{"kind":"scalar","scalar":"money"},"optional":true,"limit":999999999999999},{"name":"name","type":{"kind":"scalar","scalar":"text"},"limit":20000},{"name":"uses","type":{"kind":"scalar","scalar":"int"},"limit":2000000000000000}],"access":"public"}]}
+        """
+      When the spec of the fields of the entity "Tool" is written under "input.tool", padded by two spaces, with these assumptions:
+        """
+        [{"on":"input.tool.deposit","min":0}]
+        """
+      Then the spec is:
+        """
+        { kind: 'object', fields: {
+            deposit: { kind: 'money', min: 0, max: 1000000000, limit: 9007199254740991 },
+            tip: { kind: 'nullable', of: { kind: 'money', min: -1000000000, max: 1000000000, limit: 999999999999999 } },
+            name: { kind: 'text' },
+            uses: { kind: 'int', min: -1000000, max: 1000000, limit: 2000000000000000 },
           } }
         """
 

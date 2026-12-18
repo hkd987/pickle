@@ -1,7 +1,7 @@
 {
   "basis": "cdddaa024961f434a101d17e7b81bf291901a611477612ae4384581f549a2b58",
   "body": "switch (field.type.kind) {\n  case 'scalar': {\n    if (field.type.scalar === 'bool') {\n      if (field.optional === true) {\n        return \"(\" + value + \" === null ? null : flag(\" + value + \"))\";\n      }\n      return \"flag(\" + value + \")\";\n    }\n    return value;\n  }\n  case 'machine': {\n    return value;\n  }\n}",
-  "key": "6483e8e4124889e0e1cbefeac89de070153774f46c5a546abc41893a5cc827c1",
+  "key": "2af806aaa0175d58a8ffc599cde735a29c568716be21c0462df13cd213b563f6",
   "operation": "storeExpr",
   "rules": [
     "stored-value"

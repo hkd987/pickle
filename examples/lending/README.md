@@ -39,7 +39,11 @@ Then a person added what only the code knows, reading the functions each route r
   most three tools out. Every write that could break one checks it in its transaction, as the
   old service's row locks do.
 - `fields` holds what the old service checks when it makes a record: a name or an email must not
-  be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days.
+  be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days. It also gives each
+  field the limit of the old service's column, past its type's: a name or an email may be as long
+  as a request can carry, and a deposit or a late fee up to 2^53 - 1 cents.
+- `features/returning.feature` assumes the days kept is at most 180,143,985,094,819, the most
+  whose late fee, at 50 cents a day, fits in 2^53 - 1 cents for any loan.
 
 The build took one round and five model calls, with no repairs.
 
@@ -69,9 +73,31 @@ entry is removed.
 
 | Name | The old service | The new one | What pickle needs |
 | --- | --- | --- | --- |
-| value-bounds | Takes a name of any length, and a deposit up to 2^53 cents | Refuses a text over 10,000 characters, and money over 9,999,999,999,999 cents | Bounds of a field's own, past its type's |
+| assumes-between-inputs | Charges a loan of 7 days kept 180,143,985,094,820 days 9,007,199,254,740,650 cents, which fits | Refuses days kept past 180,143,985,094,819 for every loan | An `Assumes:` line that bounds one input by another: the days kept by the loan's days plus 180,143,985,094,819. The build asks when a rule says so, and does not guess |
+| request-size | Takes a request of up to 128 MB, Bun's default | Refuses a request over 1 MB with 413 | A service's own request size |
+
+Where they differ by design: days kept far past the bound, such as 999,999,999,999,999. The old
+service takes them and charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds
+every whole number; the new one refuses them with 422, as the rule's `Assumes:` line says.
 
 Closed so far:
+- **value-bounds**: the old service took a name of any length and a deposit up to 2^53 - 1 cents,
+  and the new one refused a text past 10,000 characters and money past 9,999,999,999,999 cents. A
+  record the old service stored past them, read by the new one from the same tables, was answered
+  500, alone and in every list that held it. A field may now give its own `limit` under `fields`,
+  past its type's, and the shape gives a name and an email 1,000,000,000 characters and a deposit
+  and a late fee 2^53 - 1 cents. Both services now take and refuse the same values: a name of
+  10,001 and of 900,000 characters, deposits of 10^13 and 2^53 - 1 cents, and a fee of
+  9,007,199,254,740,600 cents; both refuse a deposit of 2^53. The random asks send such values
+  now and then. The new service run on the old one's database, and the old on the new one's,
+  answer every read as each does on its own. Seven mutants of the old service each fail the
+  test: a text capped at 10,000 characters, an email cut short, a deposit capped at
+  9,999,999,999,999 or taken up to 2^53, a fee capped, the days kept capped, and a large number
+  read back one less. So do three mutants of the new shape, each with a limit taken away or
+  narrowed. The limits alone asked no model. The `Assumes:` line took five model calls, for two
+  rule trees, the body and the step definitions twice, as the feature's text changed. Two more
+  went on a line that bounded the days kept by the loan's days, which a rule tree cannot say: the
+  build asked about it instead of guessing (assumes-between-inputs).
 - **operation-only-fields**: the new service took the late fee a lend gave. `allow: Loan.lateFee:
   []` now leaves the fee to `giveBack`, so the differential test lends with the same fields on
   both sides. A lend that names a late fee is still answered differently: the old service ignores
