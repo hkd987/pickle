@@ -71,6 +71,30 @@ Leadline's states map to pickle's verdicts this way: `proved` is `proved-on-mode
 `refuted`; `missing`, `stale`, `inconclusive`, `recheck-failed` and `unresolved` are `not-proved`,
 each with Leadline's reason.
 
+## The first proof
+
+The pilot's `discount-never-negative` ("A discount never makes the cart total negative and never
+raises it") is proved on the model, in `examples/pilot/.leadline/evidence`. Leadline's proof lane
+ran code-proof's Breeze lane on `applyCoupon`, as a release build writes it:
+- **The model.** `applyCoupon` in Breeze's while language, every construct marked `exact` in the
+  ledger. The domain comes from the `Assumes:` lines and from pickle's runtime: the service reads
+  the total with `readMoney`, the percent with `readInt` and the status with `readEnum`, and calls
+  the function only when the `Assumes:` lines hold. On that domain the double arithmetic of
+  `total * (100 - percent)` and `Math.floor(x / 100)` is exact, so integer arithmetic matches it.
+- **The proof.** `applyCoupon_ok : Holds spec prog`, by weakest preconditions, which Breeze's
+  checker passes in about 20 seconds. Its differential test ran the model and the TypeScript on 93
+  inputs, and they agreed on all of them.
+- **The re-check.** Every build of the pilot runs `leadline verify`, which compiles the proof again
+  with Lean, unless this machine already checked the same files, and runs the differential test
+  against the function the build wrote. `bun tools/fetch-deps.ts` fetches code-proof at the pinned
+  commit and installs Lean with Leadline's `install-lean.sh`. The adapter points Leadline at that
+  copy when the project has none of its own, and adds elan's folder to the PATH it passes. Without
+  Lean, Leadline cannot re-check, and the rule is `not-proved` with its reason. The e2e gate expects
+  `proved-on-model`, so CI fails if the re-check cannot run.
+
+The proof covers one rule. The pilot's other two rules are `checked`: their scenarios and property
+checks passed.
+
 ## When to look again
 
 If a prover that works on TypeScript itself becomes available, its first target is the strict

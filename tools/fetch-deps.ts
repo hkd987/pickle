@@ -12,6 +12,8 @@ interface Dep {
   readonly commit: string;
   /** Command run inside the checkout after it is fetched, if any. */
   readonly install?: readonly string[];
+  /** Command run inside the checkout on every run, after any install: it must be idempotent. */
+  readonly setup?: readonly string[];
 }
 
 /** Leadline: the rule catalog, rule identity and the proof lane. Pinned; bump deliberately. */
@@ -21,6 +23,18 @@ export const DEPS: readonly Dep[] = [
     url: 'https://github.com/hkd987/leadline.git',
     commit: 'a361dcb977418168fc2698b23a37b4a256b08597',
     install: ['pnpm', 'install', '--frozen-lockfile', '--prefer-offline'],
+  },
+  /**
+   * code-proof, at the commit the examples' leadline.json pin: Leadline re-checks committed proofs
+   * with its Breeze checker and Lean package. Its setup is Leadline's install-lean.sh, which installs
+   * elan and the Lean toolchain Breeze pins (into ~/.elan) and builds Breeze's Lean package; it does
+   * nothing when they are ready.
+   */
+  {
+    name: 'code-proof',
+    url: 'https://github.com/facebookresearch/code-proof.git',
+    commit: 'cfc4616452dbd273e2a14286441f40b89d174c9f',
+    setup: ['bash', '../leadline/plugin/bin/install-lean.sh', 'skills/code-proof/breeze'],
   },
 ];
 
@@ -56,6 +70,7 @@ function fetchDep(dep: Dep): void {
     const head = run(['git', 'rev-parse', 'HEAD'], dir);
     if (head === dep.commit) {
       console.log(`${dep.name}: at ${dep.commit.slice(0, 12)}`);
+      setUp(dep, dir);
       return;
     }
     run(['git', 'fetch', '--quiet', 'origin', dep.commit], dir);
@@ -69,6 +84,14 @@ function fetchDep(dep: Dep): void {
     run(dep.install, dir);
   }
   console.log(`${dep.name}: fetched ${dep.commit.slice(0, 12)}`);
+  setUp(dep, dir);
+}
+
+function setUp(dep: Dep, dir: string): void {
+  if (dep.setup !== undefined) {
+    run(dep.setup, dir);
+    console.log(`${dep.name}: set up`);
+  }
 }
 
 function sha256(bytes: Uint8Array): string {

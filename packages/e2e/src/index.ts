@@ -18,9 +18,10 @@ export async function scratch(): Promise<{ readonly dir: string; cleanup(): Prom
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }
 
-/** Copies a project as a fresh checkout would have it: sources and the committed cache, no build output. */
+/** Copies a project as a fresh checkout would have it: sources, the committed cache and proofs, no build output and no proof runs (.code-proof). */
 export async function checkout(project: string, to: string): Promise<string> {
-  await cp(project, to, { recursive: true, filter: (source) => !relative(project, source).split(/[\\/]/u).join('/').startsWith('.pickle/build') });
+  const skipped = ['.pickle/build', '.code-proof'];
+  await cp(project, to, { recursive: true, filter: (source) => !skipped.some((dir) => relative(project, source).split(/[\\/]/u).join('/').startsWith(dir)) });
   return to;
 }
 

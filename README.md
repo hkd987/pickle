@@ -28,7 +28,7 @@ missing. A dev build needs a model:
 the `claude` command, or an `ANTHROPIC_API_KEY` (see below). A release build needs none.
 
 ```sh
-bun tools/fetch-deps.ts        # pinned dependencies (Leadline, the TLA+ tools) into .deps/
+bun tools/fetch-deps.ts        # pinned dependencies (Leadline, code-proof and Lean, the TLA+ tools)
 bun install
 bun run pickle build --release --dir examples/hello   # rebuild hello from its cache, no model
 bun examples/hello/.pickle/build/app/src/main.ts serve --port 8080
@@ -217,7 +217,9 @@ for every input. The command line binds Leadline: a project opts in with a `lead
 `pickle.json` (see `examples/pilot`), and Leadline re-checks the proofs committed under
 `.leadline/evidence`. A refuted rule fails the build. Each rule that passed has an `assurance` in
 `report.json`: `checked`, or `proved-on-model` when Leadline proved it on its model of the function
-([ADR 0018](docs/adr/0018-proofs-on-the-model.md)).
+([ADR 0018](docs/adr/0018-proofs-on-the-model.md)). The pilot's `discount-never-negative` is
+proved this way, and its build prints `proof: proved on the model`. Re-checking a proof needs Lean
+and code-proof, which `bun tools/fetch-deps.ts` installs.
 
 ## Layout
 

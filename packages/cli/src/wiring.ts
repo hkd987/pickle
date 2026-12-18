@@ -61,7 +61,10 @@ export function realPorts(model: ModelProvider, progress: (text: string) => void
       uiDir: join(PACKAGES, 'ui', 'src'),
     }),
     // Leadline re-checks the proofs a project commits and never asks a model, so a release binds it too.
-    prover: leadlineProver({ command: [process.execPath, join(REPO, '.deps', 'leadline', 'packages', 'cli', 'src', 'bin.ts')] }),
+    prover: leadlineProver({
+      command: [process.execPath, join(REPO, '.deps', 'leadline', 'packages', 'cli', 'src', 'bin.ts')],
+      codeProof: join(REPO, '.deps', 'code-proof'),
+    }),
     reporter: consoleReporter(progress),
   };
 }

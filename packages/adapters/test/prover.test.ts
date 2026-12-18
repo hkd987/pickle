@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { JsonObject } from '@pickle/core';
-import { leadlineEnv, leadlineProver, leadlineVerdict, noProver, verifyResults } from '../src/prover.ts';
+import { codeProofArgs, leadlineEnv, leadlineProver, leadlineVerdict, noProver, verifyResults } from '../src/prover.ts';
 
 const LEADLINE = [process.execPath, join(import.meta.dir, '..', '..', '..', '.deps', 'leadline', 'packages', 'cli', 'src', 'bin.ts')];
 const TARGET = { rule: 'discount-never-negative', operation: 'applyCoupon' };
@@ -71,11 +71,32 @@ describe('verifyResults', () => {
 describe('leadlineEnv', () => {
   test("keeps only what Leadline and Lean read, so a caller's colours and secrets stay out", () => {
     expect(leadlineEnv({ PATH: '/bin', HOME: '/root', LEADLINE_CODE_PROOF: '/cp', ELAN_HOME: '/elan', FORCE_COLOR: '1', ANTHROPIC_API_KEY: 'k', UNSET: undefined })).toEqual({
-      PATH: '/bin',
+      PATH: '/bin:/root/.elan/bin',
       HOME: '/root',
       LEADLINE_CODE_PROOF: '/cp',
       ELAN_HOME: '/elan',
     });
+  });
+
+  test("ends PATH with elan's folder, where Leadline's install-lean.sh puts Lean, once", () => {
+    expect(leadlineEnv({ PATH: '/root/.elan/bin:/bin', HOME: '/root' })['PATH']).toBe('/root/.elan/bin:/bin');
+    expect(leadlineEnv({ HOME: '/root' })['PATH']).toBe('/root/.elan/bin');
+    expect(leadlineEnv({ PATH: '/bin' })).toEqual({ PATH: '/bin' });
+  });
+});
+
+describe('codeProofArgs', () => {
+  test("points Leadline at the fallback copy of code-proof only when the project and LEADLINE_CODE_PROOF name none", async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-prover-'));
+    try {
+      expect(codeProofArgs(dir, {}, '/deps/code-proof')).toEqual(['--code-proof', '/deps/code-proof']);
+      expect(codeProofArgs(dir, {}, undefined)).toEqual([]);
+      expect(codeProofArgs(dir, { LEADLINE_CODE_PROOF: '/mine' }, '/deps/code-proof')).toEqual([]);
+      await mkdir(join(dir, '.leadline', 'code-proof'), { recursive: true });
+      expect(codeProofArgs(dir, {}, '/deps/code-proof')).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -104,6 +125,20 @@ describe('the provers', () => {
       const prover = leadlineProver({ command: [process.execPath, '-e', 'console.error("Cannot read leadline.json: broken"); process.exit(2)', '--'] });
       expect(await prover.prove(dir, [TARGET])).toEqual([
         { rule: 'discount-never-negative', outcome: 'not-proved', reason: 'Leadline could not verify the proofs: Cannot read leadline.json: broken' },
+      ]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('passes Leadline the fallback copy of code-proof', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-prover-'));
+    try {
+      await writeFile(join(dir, 'leadline.json'), '{}');
+      const echo = 'console.error(process.argv.slice(process.argv.indexOf("verify")).join(" ")); process.exit(2)';
+      const prover = leadlineProver({ command: [process.execPath, '-e', echo, '--'], codeProof: '/deps/code-proof' });
+      expect(await prover.prove(dir, [TARGET])).toEqual([
+        { rule: 'discount-never-negative', outcome: 'not-proved', reason: 'Leadline could not verify the proofs: verify --json --code-proof /deps/code-proof' },
       ]);
     } finally {
       await rm(dir, { recursive: true, force: true });

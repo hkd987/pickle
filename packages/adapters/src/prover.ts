@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Json, JsonObject, ProofTarget, ProofVerdict } from '@pickle/core';
 import { isJsonArray, isObject } from '@pickle/core';
@@ -12,6 +13,11 @@ export const noProver: Prover = {
 export interface LeadlineOptions {
   /** The command that runs Leadline's command line, such as bun and Leadline's bin.ts. */
   readonly command: readonly string[];
+  /**
+   * A checkout of code-proof for Leadline to re-check proofs with, used when the project has no copy
+   * of its own (.leadline/code-proof) and LEADLINE_CODE_PROOF names none.
+   */
+  readonly codeProof?: string;
 }
 
 /**
@@ -29,7 +35,9 @@ export function leadlineProver(options: LeadlineOptions): Prover {
       if (!(await Bun.file(join(project, 'leadline.json')).exists())) {
         return rules.map((target) => notProved(target, 'The project has no leadline.json, so nothing proves its rules tagged @prove.'));
       }
-      const child = Bun.spawn([...options.command, 'verify', '--json'], { cwd: project, stdout: 'pipe', stderr: 'pipe', env: leadlineEnv(process.env) });
+      const env = leadlineEnv(process.env);
+      const args = ['verify', '--json', ...codeProofArgs(project, env, options.codeProof)];
+      const child = Bun.spawn([...options.command, ...args], { cwd: project, stdout: 'pipe', stderr: 'pipe', env });
       const [out, errText] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
       const results = verifyResults(out);
       if (results === undefined) {
@@ -41,11 +49,34 @@ export function leadlineProver(options: LeadlineOptions): Prover {
   };
 }
 
-/** The variables Leadline and Lean read, and no others: a spawned command inherits the whole environment unless given one. */
+/**
+ * The variables Leadline and Lean read, and no others: a spawned command inherits the whole
+ * environment unless given one. PATH ends with elan's folder under HOME, where Leadline's
+ * install-lean.sh puts lake and lean, when it does not hold it already.
+ */
 export function leadlineEnv(env: Readonly<Record<string, string | undefined>>): Record<string, string> {
-  return Object.fromEntries(
+  const kept: Record<string, string> = Object.fromEntries(
     Object.entries(env).flatMap(([name, value]) => (value !== undefined && (name === 'PATH' || name === 'HOME' || name.startsWith('LEADLINE_') || name.startsWith('ELAN')) ? [[name, value]] : [])),
   );
+  const home = kept['HOME'];
+  if (home === undefined) {
+    return kept;
+  }
+  const elan = join(home, '.elan', 'bin');
+  const path = kept['PATH'];
+  return { ...kept, PATH: path === undefined || path === '' ? elan : path.split(':').includes(elan) ? path : `${path}:${elan}` };
+}
+
+/**
+ * The arguments that point Leadline at a code-proof checkout: none when the project has its own copy
+ * in .leadline/code-proof or LEADLINE_CODE_PROOF names one, which Leadline then finds itself, and
+ * none without a fallback.
+ */
+export function codeProofArgs(project: string, env: Readonly<Record<string, string>>, fallback: string | undefined): readonly string[] {
+  if (fallback === undefined || env['LEADLINE_CODE_PROOF'] !== undefined || existsSync(join(project, '.leadline', 'code-proof'))) {
+    return [];
+  }
+  return ['--code-proof', fallback];
 }
 
 /** The results of `leadline verify --json`, by their key, symbol#ruleId; nothing when the text is not its report. */

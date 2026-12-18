@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "symbol": "applyCoupon",
+  "language": "typescript",
+  "file": ".pickle/build/app/src/logic/apply-coupon.ts",
+  "ruleId": "discount-never-negative",
+  "rule": "A discount never makes the cart total negative and never raises it",
+  "pattern": "bounds",
+  "sourceHash": "sha256:a11fe40adf58da48d4bdebe17b337570cb094ac925afd5fdc25e75312ccb3658",
+  "ruleHash": "sha256:22286a4915000e67f75f3d29b6ff1e59da703896ec8a0393c3ead040e32aa397",
+  "result": "proved",
+  "outcome": "no bug found in the encoding",
+  "lane": "breeze",
+  "theorem": "applyCoupon_ok",
+  "codeProofCommit": "cfc4616452dbd273e2a14286441f40b89d174c9f",
+  "leanToolchain": "leanprover/lean4:v4.35.0",
+  "evidencePath": ".leadline/evidence/applyCoupon/discount-never-negative",
+  "recordedAt": "2026-12-18T22:27:45.946Z",
+  "durationSeconds": 191
+}

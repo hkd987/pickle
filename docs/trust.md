@@ -51,8 +51,11 @@ A build is only as right as these. A mistake in any of them can pass every gate.
   test harness in `packages/testkit` and `packages/adapters`, and Bun.
 - **Leadline's model of a function, for a rule reported `proved-on-model`.** Leadline's proof
   lane, run by an agent, writes a model of the function in Lean and proves the rule on it. In every
-  build Leadline re-checks the proof, and its hashes show that neither the rule nor the function
-  changed since. Nothing checks that the model computes what the TypeScript does.
+  build Leadline re-checks the proof with Lean and code-proof's Breeze checker, at the commit
+  `leadline.json` pins; its hashes show that neither the rule nor the function changed since; and
+  it runs the model and the live function side by side on the proof's sample inputs. Nothing
+  proves that the model computes what the TypeScript does: the proof's `LEDGER.md` argues it, one
+  construct at a time.
 - **Leadline's reading of a rule's words.** The identity port normalises each rule's text and
   reads its `Assumes:` lines, and a rule's key is made from what it gives.
 - **How rules are found.** A scenario belongs to the rule it sits under, by its line in the

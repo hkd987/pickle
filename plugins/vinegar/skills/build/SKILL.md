@@ -53,7 +53,7 @@ At the end, a line for each rule:
 ```text
   ok   discount-never-negative [@prove], property passed (200 runs), scenarios 1/1
        read as: For any call to apply coupon where the percent is at least 0, ...
-       proof: not proved: Leadline holds no proof of it: run Leadline's proof lane for ...
+       proof: proved on the model: Leadline re-checked the proof on its model of applyCoupon in ...
 ```
 
 `ok` is verified, `FAIL` failed, and `--` was not built. **Read every `read as:` line.** It is the
@@ -61,7 +61,7 @@ rule tree read back in words: what pickle actually checks for the rule. When it 
 rule means, reword the rule. A rule tagged `@prove` also has a `proof:` line: `proved on the
 model`, `refuted`, or `not proved` with the reason. A project opts in to proofs with a
 `leadline.json` beside `pickle.json`; without one, every such rule is `not proved`, and the build
-still passes. In `.pickle/build/report.json`, each rule that passed has an `assurance`: `checked`,
+still passes. Re-checking a proof needs Lean: Leadline's `install-lean.sh` installs it. In `.pickle/build/report.json`, each rule that passed has an `assurance`: `checked`,
 or `proved-on-model` when Leadline proved it. Then come any `failure:` lines, the count of what was reused, carried,
 generated and repaired, the model calls and their cost, and `build verified` or `build failed`. The same
 report is in `.pickle/build/report.json`.

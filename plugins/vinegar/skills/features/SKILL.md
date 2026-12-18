@@ -196,7 +196,9 @@ Feature: Splitting a bill
 A rule has at most one `@pattern:` tag. `@prove` asks for a proof that the rule holds for every
 input, and needs a `@pattern:` tag. The rule is checked like any other; once its gates pass, the
 build asks the prover about it. In a project with a `leadline.json`, Leadline re-checks the proof
-committed for it. A rule the prover refutes fails the build.
+committed for it. A rule the prover refutes fails the build. Leadline's proof lane (its
+`leadline-prove` skill) makes the proof, once a person has approved the rule: commit what it
+records under `.leadline/evidence`. `examples/pilot` has one.
 
 ## Scenarios and steps
 

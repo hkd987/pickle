@@ -40,6 +40,17 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      # Lean and code-proof, for Leadline's re-check of the proofs the examples commit: fetch-deps
+      # installs the toolchain Breeze pins into ~/.elan and builds Breeze's Lean package in
+      # .deps/code-proof. Both are kept between runs; the key changes when a pin does.
+      - name: Lean cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .deps/code-proof
+          key: lean-${{ runner.os }}-${{ hashFiles('tools/fetch-deps.ts') }}
+
       - name: Fetch pinned source dependencies
         run: bun tools/fetch-deps.ts
 
