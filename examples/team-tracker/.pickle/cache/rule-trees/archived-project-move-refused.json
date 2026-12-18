@@ -1,0 +1,11 @@
+{
+  "key": "e37906af3e89ca6dc17dedbdd022dd5c2f8b163bbddce5bf9209e29642fe5c57",
+  "restated": "For any call to move, the rule's scenarios must pass.",
+  "rule": "archived-project-move-refused",
+  "text": "Moving a task that is still to do into an archived project is refused as project archived, and the task stays in its project",
+  "tree": {
+    "assumes": [],
+    "operation": "move",
+    "rule": "archived-project-move-refused"
+  }
+}

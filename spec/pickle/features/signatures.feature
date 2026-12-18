@@ -81,7 +81,7 @@ Feature: Signatures of operations and functions
         """
 
   @id:signature-operation
-  Rule: An operation's signature lists, when it acts on an entity the shape declares, each of that entity's fields in order, with the path "input.", the entity's name in camelCase, ".", and the field's name, the field's type, the side input, and the words "the ", the entity's name as words, "'s ", the field's name as words, and " before"; then each field of its input, with the path "input." and the field's name, its type, the side input, and the words "the " and its name as words; then, for each of its changes in order, the first field of its entity with that name, when it has one, with the path "output." and its name, the entity field's type, the side output, and the words "the ", its name as words, and " after"; then each field of its output, with the path "output." and the field's name, its type, the side output, and the words "the resulting " and its name as words
+  Rule: An operation's signature lists, when it acts on an entity the shape declares, each of that entity's fields in order, with the path "input.", the entity's name in camelCase, ".", and the field's name, the field's type, the side input, and the words "the ", the entity's name as words, "'s ", the field's name as words, and " before"; then the fields of each link it reads that is not from its input; then each field of its input, with the path "input." and the field's name, its type, the side input, and the words "the " and its name as words, except that a field that is a link it reads gives the fields of that link in its place; then, for each of its changes in order, the first field of its entity with that name, when it has one, with the path "output." and its name, the entity field's type, the side output, and the words "the ", its name as words, and " after"; then each field of its output, with the path "output." and the field's name, its type, the side output, and the words "the resulting " and its name as words; the fields of a link it reads are its id, with the path "input.", the link's name and ".id", the type of an int that links to the link's entity, the side input, and the words "the ", the link's name as words, and "'s id"; and then, when the shape has an entity with the link's entity as its name, each field of the first such entity, in order, with the path "input.", the link's name, ".", and the field's name, the field's type, the side input, and the words "the ", the link's name as words, "'s ", and the field's name as words
 
     Scenario: listing the signature of an operation on an entity
       When the signature of "applyCoupon" is listed
@@ -138,6 +138,40 @@ Feature: Signatures of operations and functions
       Then the words of each path are:
         """
         {"input.by": "the by", "output.ok": "the resulting ok"}
+        """
+
+    Scenario: an operation that reads linked records lists their ids and fields
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"lentOut","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"changes":["tool"],"output":[],"reads":["spareTool","tool"],"access":"authenticated"},
+                        {"kind":"operation","name":"haunt","on":"Loan","input":[{"name":"ghost","type":{"kind":"scalar","scalar":"int","link":"Ghost"}}],"changes":["days"],"output":[],"reads":["ghost"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the signature of "swap" is listed
+      Then the signature is:
+        """
+        [
+          {"path": "input.loan.tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}, "side": "input", "words": "the loan's tool before"},
+          {"path": "input.loan.days", "type": {"kind": "scalar", "scalar": "int"}, "side": "input", "words": "the loan's days before"},
+          {"path": "input.tool.id", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}, "side": "input", "words": "the tool's id"},
+          {"path": "input.tool.deposit", "type": {"kind": "scalar", "scalar": "money"}, "side": "input", "words": "the tool's deposit"},
+          {"path": "input.tool.lentOut", "type": {"kind": "scalar", "scalar": "bool"}, "side": "input", "words": "the tool's lent out"},
+          {"path": "input.spareTool.id", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}, "side": "input", "words": "the spare tool's id"},
+          {"path": "input.spareTool.deposit", "type": {"kind": "scalar", "scalar": "money"}, "side": "input", "words": "the spare tool's deposit"},
+          {"path": "input.spareTool.lentOut", "type": {"kind": "scalar", "scalar": "bool"}, "side": "input", "words": "the spare tool's lent out"},
+          {"path": "input.note", "type": {"kind": "scalar", "scalar": "text"}, "side": "input", "words": "the note"},
+          {"path": "output.tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}, "side": "output", "words": "the tool after"}
+        ]
+        """
+      When the signature of "haunt" is listed
+      Then the words of each path are:
+        """
+        {"input.loan.tool": "the loan's tool before", "input.loan.days": "the loan's days before", "input.ghost.id": "the ghost's id", "output.days": "the days after"}
         """
 
   @id:output-fields

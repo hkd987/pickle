@@ -11,6 +11,9 @@ the comments on each task. It is the example to read for records that link to ea
   assigned to that member, a page at a time.
 - Handing a task to someone else and moving it to another project are ordinary operations. Each
   takes a link as its input and changes a link.
+- Their rules look at a project, not only its id: no task changes hands in an archived project,
+  and none moves into one. Each operation names the link whose record it reads, and the service
+  loads that record in the same transaction as the write.
 - Some callers are leads and some are members. Only a lead starts a project, archives or reopens
   one, or moves a task to another project; a lead or a member moves a task along. Anyone signed in
   does the rest.
@@ -30,8 +33,8 @@ shape.yaml  ──────────────────────�
               Comment                │  task: Task, author: Member
   machines    ProjectStatus          │  active ⇄ archived
               TaskStatus             │  todo ⇄ doing ⇄ done
-  operations  assign ◄───────────────┼── features/assigning.feature   (input member: Member, changes assignee)
-              move ◄─────────────────┼── features/moving.feature      (input to: Project, changes project; leads only)
+  operations  assign ◄───────────────┼── features/assigning.feature   (input member: Member, reads project, changes assignee)
+              move ◄─────────────────┼── features/moving.feature      (input to: Project, reads to, changes project; leads only)
               edit ◄─────────────────┼── features/comments.feature    (a comment's message)
               archive, reopen ◄──────┴── features/archiving.feature   (change status, which no route moves)
   roles       lead, member              allow: who may start a project, archive one, move a task
@@ -48,8 +51,14 @@ shape.yaml  ──────────────────────�
   has no `POST /projects/:id/status`; `archive` and `reopen` change the status, and each refuses a
   project already in the state it would move to. A field nothing changes cannot be closed: pickle
   reports `never-moves`.
-- **The logic sees a link as a number.** `assign` gets the task and the id of the member named, and
-  gives back the assignee's id. It never reads the member itself.
+- **The logic sees a link as a number, unless it reads the record.** `assign` gets the task and the
+  id of the member named, and gives back the assignee's id; it never reads the member itself. It
+  does read the task's project (`reads: [project]`), so `input.project.status` is there for the
+  rule about archived projects. `move` reads the project it is given (`reads: [to]`): `input.to` is
+  that project's id and fields, and the logic gives back `input.to.id` as the task's project.
+- **A record that is read is read in the write's transaction.** The service checks the links in
+  the request, then loads each record the operation reads, then runs the rules. A task whose
+  project row is gone answers 422 `link-not-found`, as a missing link in the request does.
 - **A scenario makes the records it links to.** `Given a task to do, assigned to "Ada"` makes a
   project, a member named Ada and the task, and remembers their ids. `Then it is assigned to "Ada"`
   compares the task's assignee with the id it remembered for Ada.

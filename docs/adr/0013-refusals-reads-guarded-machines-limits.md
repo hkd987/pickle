@@ -104,11 +104,14 @@ operations:
 ```
 
 Each name in `reads` is a link: a field of the operation's entity, or of its input, whose type is
-an entity. The logic gets the linked record's fields, as it does the entity's:
-- A read field of the entity, such as `tool`, arrives as `input.tool` with the tool's fields, so a
-  rule can say "the tool's deposit". The name must not clash with the entity's name or an input
-  field.
-- A read input field, such as `reward`, arrives as the reward's fields in place of its id.
+an entity. The logic gets the linked record's id and fields:
+- A read field of the entity, such as `tool`, arrives as `input.tool` with the tool's id and
+  fields, so a rule can say "the tool's deposit". The name must not clash with the entity's name
+  or an input field.
+- A read input field, such as `reward`, arrives as the reward's id and fields in place of its id
+  alone. The id stays, because an operation that reads the record it is given often gives the link
+  back: `move` reads the project it moves a task to, and returns `input.to.id` as the task's
+  project.
 
 The route reads each record in the same transaction as the write, after it checks the links. A
 link of the entity that names no record is answered like a missing link, 422.
@@ -224,3 +227,29 @@ run.
   /projects/:id/status` is a 404 that changes nothing, that each operation moves the row in
   Postgres, that a refusal keeps the row, that a member is refused both, and that the contract
   lists the two operations with their roles and no status route.
+
+### Step 3: operations read linked records
+
+- An operation lists `reads`: links of its entity, or of its input, whose records its logic gets
+  (`spec/pickle/features/operations.feature`). A name that is not a link is `unknown-read`, a name
+  listed twice `duplicate-read`, and `reads` that is not a list `bad-reads`. A link of the entity
+  that is read takes its name in the input, so it must not be the entity's own name in camelCase
+  (`duplicate-field`). A job cannot run an operation that reads yet (`link-in-job`): the job
+  template would have to load the records too.
+- `features/reads.feature` says once which links an operation reads, and the types, the signature,
+  the property checks' input, the route and the contract all ask it. A record that is read arrives
+  with its id and its fields, typed as the entity (`Project`, not `ProjectFields`), so an operation
+  that reads the record it is given can give the link back.
+- The route checks the request's links, then reads each record in the same transaction as the
+  write, in the order `reads` lists them. A link of the record that names no record answers 422
+  `link-not-found`; a stored record that cannot be decoded is logged and answers 500. Nothing is
+  written in either case.
+- `examples/team-tracker`: `assign` reads the task's project and `move` reads the project it is
+  given; each refuses `projectArchived`. The acceptance test checks both refusals and that the
+  rows stay as they were, that the project is read again on each request (reopening lets the same
+  request through), that a task leaves an archived project but does not enter one, that `move`
+  gives back the project's own id, that a project row deleted behind the service's back is
+  answered as a missing link and an unreadable one as a 500, and that the contract says which
+  records each operation reads. Seven mutants of the logic and the route (ignoring the archive in
+  either operation, keeping the old project, reading the wrong record, answering a gone project
+  with 500, skipping the decode, reading the task's project in `move`) each fail it.

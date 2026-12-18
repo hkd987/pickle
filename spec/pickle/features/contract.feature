@@ -210,7 +210,7 @@ Feature: A service's public surface
         | Box      |
 
   @id:operation-route
-  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link or any of its changes names a field of the entity that is a link, then "; " and the refused reply when it refuses; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply, then "; " and the refused reply when it refuses; the refused reply is '422 {"error": "refused", "reason": one of ', its reasons separated by " | ", and "} when its rules refuse the request"; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
+  Rule: An operation's route is a POST with the operation's access and a body of each of its input fields, in order, with its name and its type in words; for an operation on an entity, it goes to "/", the entity's collection path, "/:id/" and the operation's name in kebab case, with the summary "Operation ", the operation's name, " on one ", the entity's name, then "; it reads " and its reads separated by ", " when it reads any, then "; it changes " and its changes separated by ", " when it changes any, and "."; and the reply '200 with {"', the entity's parameter name, '": the updated ', the entity's name, then for each output field ', "', its name, '": ' and its type in words, then "}; 404 when there is none; " and the unmet reply, then "; " and the link reply when any of its input fields is a link, any of its changes names a field of the entity that is a link, or it reads any, then "; " and the refused reply when it refuses; it has roles, the operation's roles, when it has any; for an operation on its own, it goes to "/operations/" and the operation's name in kebab case, with the summary "Operation ", its name and ".", and the reply "200 with {", each output field as a quote, its name, a quote, ": " and its type in words, separated by ", ", then "}; " and the unmet reply, then "; " and the refused reply when it refuses; the refused reply is '422 {"error": "refused", "reason": one of ', its reasons separated by " | ", and "} when its rules refuse the request"; the unmet reply is '422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold'; the link reply is '422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record'
 
     Scenario: an operation on an entity
       When the route of the operation "applyCoupon" is found
@@ -241,6 +241,28 @@ Feature: A service's public surface
       Then the route is:
         """
         {"method":"POST","path":"/carts/:id/move","access":"authenticated","summary":"Operation move on one Cart.","body":[{"name":"to","type":"id of a Box"}],"reply":"200 with {\"cart\": the updated Cart}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
+        """
+
+    Scenario: an operation that reads a linked record may find no record it links to
+      Given the shape also has this entity:
+        """
+        {"name": "Task", "fields": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}, {"name": "project", "type": {"kind": "scalar", "scalar": "int", "link": "Box"}}], "access": "authenticated"}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "rename", "on": "Task", "input": [{"name": "title", "type": {"kind": "scalar", "scalar": "text"}}], "changes": ["title"], "output": [], "reads": ["project"], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/tasks/:id/rename","access":"authenticated","summary":"Operation rename on one Task; it reads project; it changes title.","body":[{"name":"title","type":"text"}],"reply":"200 with {\"task\": the updated Task}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
+        """
+      When the route of this operation is found:
+        """
+        {"kind": "operation", "name": "weigh", "on": "Task", "input": [{"name": "box", "type": {"kind": "scalar", "scalar": "int", "link": "Box"}}], "changes": [], "output": [{"name": "heavy", "type": {"kind": "scalar", "scalar": "bool"}}], "reads": ["box", "project"], "access": "authenticated"}
+        """
+      Then the route is:
+        """
+        {"method":"POST","path":"/tasks/:id/weigh","access":"authenticated","summary":"Operation weigh on one Task; it reads box, project.","body":[{"name":"box","type":"id of a Box"}],"reply":"200 with {\"task\": the updated Task, \"heavy\": bool}; 404 when there is none; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold; 422 {\"error\": \"link-not-found\", \"field\", \"entity\", \"id\"} when a link names no record"}
         """
 
     Scenario: operations only some roles may call

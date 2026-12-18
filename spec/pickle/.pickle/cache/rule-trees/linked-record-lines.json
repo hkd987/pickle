@@ -1,0 +1,11 @@
+{
+  "key": "f5886a0165d9a65d4ee16b230c6989f4cddc45e1a17aa6079e9c39c2f3c0ee18",
+  "restated": "For any call to linked record lines, the rule's scenarios must pass.",
+  "rule": "linked-record-lines",
+  "text": "The lines that read the records an operation reads are, for each link it reads, in order, these lines: \"const linked\", R, \"Row = await tx.get('\", T, \"', \", I, \");\"; \"if (linked\", R, \"Row === undefined) {\"; \" return linkNotFound('\", the link's name, \"', '\", the link's entity, \"', \", I, \");\"; \"}\"; \"const linked\", R, \" = decode\", the link's entity in Pascal case, \"Row(linked\", R, \"Row, problems);\"; \"if (linked\", R, \" === undefined) {\"; \" ports.logger.error('stored-record-invalid', { table: '\", T, \"', id: \", I, \", problems });\"; \" return internalError();\"; and \"}\"; where R is the link's name in Pascal case, T the table name of the link's entity, and I, the id it holds, is \"request.\" and the link's name for a link from its input, and otherwise the parameter name of the entity the operation is on, \".\", and the link's name; an operation that reads no links has no lines",
+  "tree": {
+    "assumes": [],
+    "operation": "linkedRecordLines",
+    "rule": "linked-record-lines"
+  }
+}

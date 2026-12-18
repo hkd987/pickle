@@ -1,7 +1,7 @@
 {
   "basis": "48a73b34bf90124bec47e89b0fd200281581951c77b8ce48e6a93493e36eef44",
   "body": "return typesModule(shape, false);",
-  "key": "475468d8cd2a8296d84158f21315bc004054a16dabf9b320ef1131b3b8d41e2b",
+  "key": "0ba27489c78e201d2d7d115a33d59ea4db36571de5e77c0ab4bde8ab906b3a27",
   "operation": "typesFile",
   "rules": [
     "types-file"

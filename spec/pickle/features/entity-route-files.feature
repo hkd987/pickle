@@ -410,7 +410,7 @@ Feature: Entity route files
         """
 
   @id:entity-operation-route-code
-  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access needing its roles, or no roles when it has none, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
+  Rule: The route that runs an operation on an entity's record is these lines, joined by line breaks: "{"; "  method: 'POST',"; "  path: '/", the entity's collection path, "/:id/", the operation's name in kebab case, "',"; "  policy: ", the policy for the operation's access needing its roles, or no roles when it has none, ","; "  handle: async (raw) => {"; "    const problems: string[] = [];"; "    const id = readId(raw.params, problems);"; "    const request = decode", the operation's name in Pascal case, "Request(raw.body, problems);"; "    if (id === undefined || request === undefined) {"; "      return invalid(problems);"; "    }"; "    return ports.store.transaction(async (tx) => {"; then these lines, each after six spaces: the lines that load the entity's row; the link checks named "missing" on the operation's input from "request"; the lines that read the records the operation reads; the operation's checked call with replies not promised; the transition checks; the link checks named "moved" on its changed fields from "output"; "const updated: ", the entity's name in Pascal case, " = { ...", P, then, for each change, ", ", the change, ": output." and the change, and then " };"; "await tx.update(TABLE, id, ", P, "Row(updated));"; and "return reply(200, { ", P, ": updated", then, for each output field, ", ", its name, ": output." and its name, and then " });"; and after them "    });"; "  },"; and "}"; the transition checks are, for each change that names a field of the entity, the first field of that name, when the shape has the machine its type names, three lines: "if (output.", F, " !== ", P, ".", F, " && !canTransition(", that machine's transitions constant, ", ", P, ".", F, ", output.", F, ")) {"; "  return transitionNotAllowed('", F, "', ", P, ".", F, ", output.", F, ");"; and "}"; its changed fields are, for each change that names a field of the entity, the first field of that name; where P is the entity's parameter name and F the field's name
 
     Scenario: an operation that changes no machine field has no transition checks
       When the route of the operation "applyCoupon" on the entity "Cart" is written
@@ -513,6 +513,85 @@ Feature: Entity route files
               const updated: Task = { ...task, assignee: output.assignee };
               await tx.update(TABLE, id, taskRow(updated));
               return reply(200, { task: updated });
+            });
+          },
+        }
+        """
+
+    Scenario: an operation that reads linked records loads each after checking the links
+      Given the shape also has these entities:
+        """
+        [{"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+         {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}]
+        """
+      And the shape also has this operation:
+        """
+        {"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}}],"changes":["tool"],"output":[],"reads":["spareTool","tool"],"access":"authenticated"}
+        """
+      When the route of the operation "swap" on the entity "Loan" is written
+      Then the code is:
+        """
+        {
+          method: 'POST',
+          path: '/loans/:id/swap',
+          policy: { access: 'authenticated' },
+          handle: async (raw) => {
+            const problems: string[] = [];
+            const id = readId(raw.params, problems);
+            const request = decodeSwapRequest(raw.body, problems);
+            if (id === undefined || request === undefined) {
+              return invalid(problems);
+            }
+            return ports.store.transaction(async (tx) => {
+              const row = await tx.get(TABLE, id);
+              if (row === undefined) {
+                return notFound(`No loan has id ${id}.`);
+              }
+              const loan = decodeLoanRow(row, problems);
+              if (loan === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                return internalError();
+              }
+              const missing = await missingLink(tx, [{ field: 'spareTool', entity: 'Tool', table: 'tool', id: request.spareTool }]);
+              if (missing !== undefined) {
+                return missing;
+              }
+              const linkedSpareToolRow = await tx.get('tool', request.spareTool);
+              if (linkedSpareToolRow === undefined) {
+                return linkNotFound('spareTool', 'Tool', request.spareTool);
+              }
+              const linkedSpareTool = decodeToolRow(linkedSpareToolRow, problems);
+              if (linkedSpareTool === undefined) {
+                ports.logger.error('stored-record-invalid', { table: 'tool', id: request.spareTool, problems });
+                return internalError();
+              }
+              const linkedToolRow = await tx.get('tool', loan.tool);
+              if (linkedToolRow === undefined) {
+                return linkNotFound('tool', 'Tool', loan.tool);
+              }
+              const linkedTool = decodeToolRow(linkedToolRow, problems);
+              if (linkedTool === undefined) {
+                ports.logger.error('stored-record-invalid', { table: 'tool', id: loan.tool, problems });
+                return internalError();
+              }
+              const input: SwapInput = { loan: loanFields(loan), tool: linkedTool, spareTool: linkedSpareTool };
+              const unmet = unmetSwapAssumptions(input);
+              if (unmet.length > 0) {
+                return preconditionFailed(unmet);
+              }
+              const output = swap(input);
+              const broken = brokenSwapInvariants(input, output);
+              if (broken.length > 0) {
+                ports.logger.error('invariant-broken', { operation: 'swap', broken });
+                return internalError();
+              }
+              const moved = await missingLink(tx, [{ field: 'tool', entity: 'Tool', table: 'tool', id: output.tool }]);
+              if (moved !== undefined) {
+                return moved;
+              }
+              const updated: Loan = { ...loan, tool: output.tool };
+              await tx.update(TABLE, id, loanRow(updated));
+              return reply(200, { loan: updated });
             });
           },
         }
@@ -661,7 +740,7 @@ Feature: Entity route files
         """
 
   @id:entity-routes-file
-  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields that is not closed and whose machine the shape has, the route that moves it with that machine, then the route of each operation on it; a field is closed when the first of its move roles whose field is the field's name lists no roles. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field that is not closed, preconditionFailed when any operation is on it, readEnum when it has a machine field that is not closed, readId, readList, readObject when it has a machine field that is not closed, refused when any operation on it refuses, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants", sorted in order of their UTF-16 code units
+  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields that is not closed and whose machine the shape has, the route that moves it with that machine, then the route of each operation on it; a field is closed when the first of its move roles whose field is the field's name lists no roles. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, linkNotFound when any operation on it reads a link, missingLink when any of its fields is a link or any operation on it has a link in its input, nextAfter, notFound, onlyKeys when it has a machine field that is not closed, preconditionFailed when any operation is on it, readEnum when it has a machine field that is not closed, readId, readList, readObject when it has a machine field that is not closed, refused when any operation on it refuses, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", "broken", its name in Pascal case and "Invariants", and, for each link it reads, "decode", the link's entity in Pascal case and "Row", each once, sorted in order of their UTF-16 code units
 
     Scenario: the routes of an entity with a machine field and operations
       When the routes file of the entity "Cart" is written
@@ -1420,6 +1499,162 @@ Feature: Entity route files
                   const updated: Account = { ...account, balance: output.balance };
                   await tx.update(TABLE, id, accountRow(updated));
                   return reply(200, { account: updated });
+                });
+              },
+            },
+          ];
+        }
+        """
+
+    Scenario: the routes of an entity with an operation that reads linked records
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+         {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}}],"changes":["tool"],"output":[],"reads":["spareTool","tool"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the routes file of the entity "Loan" is written
+      Then the file is these lines, each followed by a line break:
+        """
+        // Generated by pickle from the shape file. Do not edit: change the shape file instead.
+
+        import type { Ports, Route } from '@pickle/runtime';
+        import { internalError, invalid, linkNotFound, missingLink, nextAfter, notFound, preconditionFailed, readId, readList, reply } from '@pickle/runtime';
+        import { swap } from '../logic/swap.ts';
+        import type { Loan, SwapInput } from '../types/index.ts';
+        import { brokenSwapInvariants, decodeLoanCreate, decodeLoanRow, decodeSwapRequest, decodeToolRow, loanFields, loanRow, unmetSwapAssumptions } from './codec.ts';
+
+        const TABLE = 'loan';
+
+        export function loanRoutes(ports: Ports): readonly Route[] {
+          return [
+            {
+              method: 'POST',
+              path: '/loans',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const fields = decodeLoanCreate(request.body, problems);
+                if (fields === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const missing = await missingLink(tx, [{ field: 'tool', entity: 'Tool', table: 'tool', id: fields.tool }]);
+                  if (missing !== undefined) {
+                    return missing;
+                  }
+                  const id = await tx.insert(TABLE, loanRow(fields));
+                  return reply(201, { ...fields, id });
+                });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/loans',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const list = readList(request.query, ['tool'], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
+                  const record = decodeLoanRow(row, problems);
+                  return record === undefined ? [] : [record];
+                });
+                if (problems.length > 0) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
+                  return internalError();
+                }
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
+              },
+            },
+            {
+              method: 'GET',
+              path: '/loans/:id',
+              policy: { access: 'authenticated' },
+              handle: async (request) => {
+                const problems: string[] = [];
+                const id = readId(request.params, problems);
+                if (id === undefined) {
+                  return invalid(problems);
+                }
+                const tx = ports.store;
+                const row = await tx.get(TABLE, id);
+                if (row === undefined) {
+                  return notFound(`No loan has id ${id}.`);
+                }
+                const loan = decodeLoanRow(row, problems);
+                if (loan === undefined) {
+                  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                  return internalError();
+                }
+                return reply(200, loan);
+              },
+            },
+            {
+              method: 'POST',
+              path: '/loans/:id/swap',
+              policy: { access: 'authenticated' },
+              handle: async (raw) => {
+                const problems: string[] = [];
+                const id = readId(raw.params, problems);
+                const request = decodeSwapRequest(raw.body, problems);
+                if (id === undefined || request === undefined) {
+                  return invalid(problems);
+                }
+                return ports.store.transaction(async (tx) => {
+                  const row = await tx.get(TABLE, id);
+                  if (row === undefined) {
+                    return notFound(`No loan has id ${id}.`);
+                  }
+                  const loan = decodeLoanRow(row, problems);
+                  if (loan === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });
+                    return internalError();
+                  }
+                  const missing = await missingLink(tx, [{ field: 'spareTool', entity: 'Tool', table: 'tool', id: request.spareTool }]);
+                  if (missing !== undefined) {
+                    return missing;
+                  }
+                  const linkedSpareToolRow = await tx.get('tool', request.spareTool);
+                  if (linkedSpareToolRow === undefined) {
+                    return linkNotFound('spareTool', 'Tool', request.spareTool);
+                  }
+                  const linkedSpareTool = decodeToolRow(linkedSpareToolRow, problems);
+                  if (linkedSpareTool === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: 'tool', id: request.spareTool, problems });
+                    return internalError();
+                  }
+                  const linkedToolRow = await tx.get('tool', loan.tool);
+                  if (linkedToolRow === undefined) {
+                    return linkNotFound('tool', 'Tool', loan.tool);
+                  }
+                  const linkedTool = decodeToolRow(linkedToolRow, problems);
+                  if (linkedTool === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: 'tool', id: loan.tool, problems });
+                    return internalError();
+                  }
+                  const input: SwapInput = { loan: loanFields(loan), tool: linkedTool, spareTool: linkedSpareTool };
+                  const unmet = unmetSwapAssumptions(input);
+                  if (unmet.length > 0) {
+                    return preconditionFailed(unmet);
+                  }
+                  const output = swap(input);
+                  const broken = brokenSwapInvariants(input, output);
+                  if (broken.length > 0) {
+                    ports.logger.error('invariant-broken', { operation: 'swap', broken });
+                    return internalError();
+                  }
+                  const moved = await missingLink(tx, [{ field: 'tool', entity: 'Tool', table: 'tool', id: output.tool }]);
+                  if (moved !== undefined) {
+                    return moved;
+                  }
+                  const updated: Loan = { ...loan, tool: output.tool };
+                  await tx.update(TABLE, id, loanRow(updated));
+                  return reply(200, { loan: updated });
                 });
               },
             },

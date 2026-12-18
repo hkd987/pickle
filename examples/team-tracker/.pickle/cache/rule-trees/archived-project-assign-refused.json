@@ -1,0 +1,11 @@
+{
+  "key": "234143311eedf9495d472d8334075daacca379476abbb135e84613a3e13a6245",
+  "restated": "For any call to assign, the rule's scenarios must pass.",
+  "rule": "archived-project-assign-refused",
+  "text": "Assigning a task that is not done, in an archived project, is refused as project archived, and the task stays with its member",
+  "tree": {
+    "assumes": [],
+    "operation": "assign",
+    "rule": "archived-project-assign-refused"
+  }
+}

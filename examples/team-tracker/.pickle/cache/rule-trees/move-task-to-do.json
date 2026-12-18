@@ -1,8 +1,8 @@
 {
-  "key": "fa36fc4072ffa0101ff3af59587b5d7e66ef7c8af9701751df089dc8d439e749",
+  "key": "b1a8505608a5d40795e432af20f6483c3159d539db68003444f29d9003763f76",
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "move-task-to-do",
-  "text": "Moving a task that is still to do puts it in the project named",
+  "text": "Moving a task that is still to do into an active project puts it in that project",
   "tree": {
     "assumes": [],
     "operation": "move",

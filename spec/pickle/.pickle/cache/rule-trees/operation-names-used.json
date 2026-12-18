@@ -1,8 +1,8 @@
 {
-  "key": "805aded203884e4f1359f01ebd189653b1759492742e1efb9d4ad8a956a4550e",
+  "key": "f0141896038d42ab09fd8d74e27999a7f60d2aca978f940e38958e4f5a810398",
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-names-used",
-  "text": "The names an operation takes in are its entity's name in camelCase, when it acts on one, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name \"', the first name that repeats one before it, and '\" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then \" must change an entity field or declare an output.\"",
+  "text": "The names an operation takes in are its entity's name in camelCase, when it acts on one, then each name it reads, as kept, that is not the name of a field of its input, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name \"', the first name that repeats one before it, and '\" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then \" must change an entity field or declare an output.\"",
   "tree": {
     "assumes": [],
     "operation": "readOperation",

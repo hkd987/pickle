@@ -304,6 +304,85 @@ describe('a task still to do moves to the project named; moving one in progress 
   });
 });
 
+/** Archives or reopens a project, which only a lead may do. */
+async function setProject(which: Stored, step: 'archive' | 'reopen'): Promise<void> {
+  expect((await call('POST', `/projects/${which.id}/${step}`, {})).status).toBe(200);
+}
+
+describe('assign and move read the project: no work changes hands in, or moves into, an archived project', () => {
+  test('assigning a task in an archived project is refused as projectArchived, unless it is done, until the project is reopened', async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const launch = await project('Launch');
+    const draft = await task(launch, 'Draft', ada);
+    const review = await task(launch, 'Review', ada);
+    await moveStatus(review, 'doing');
+    const shipped = await task(launch, 'Ship', ada);
+    await moveStatus(shipped, 'doing', 'done');
+    await setProject(launch, 'archive');
+    for (const each of [draft, review]) {
+      const row = await stored('task', each.id);
+      refused(await call('POST', `/tasks/${each.id}/assign`, { member: bo.id }), 'projectArchived');
+      expect(await stored('task', each.id)).toEqual(row);
+    }
+    // A done task is refused as done, whatever its project.
+    refused(await call('POST', `/tasks/${shipped.id}/assign`, { member: bo.id }), 'taskDone');
+    // The project is read again on each request: once it is reopened, the task changes hands.
+    await setProject(launch, 'reopen');
+    const reply = await call('POST', `/tasks/${draft.id}/assign`, { member: bo.id });
+    expect(reply.status).toBe(200);
+    expect(await stored('task', draft.id)).toMatchObject({ assignee: bo.id, project: launch.id });
+    expect(reply.body).toEqual({ task: await stored('task', draft.id) });
+  });
+
+  test('moving a task into an archived project is refused as projectArchived; out of one is fine; a started task is refused as taskStarted', async () => {
+    const ada = await member('Ada');
+    const [launch, website, old] = [await project('Launch'), await project('Website'), await project('Old site')];
+    await setProject(old, 'archive');
+    const draft = await task(launch, 'Draft', ada);
+    const row = await stored('task', draft.id);
+    refused(await call('POST', `/tasks/${draft.id}/move`, { to: old.id }), 'projectArchived');
+    expect(await stored('task', draft.id)).toEqual(row);
+    expect(await titles(`/tasks?project=${old.id}`)).toEqual([]);
+    const review = await task(launch, 'Review', ada);
+    await moveStatus(review, 'doing');
+    refused(await call('POST', `/tasks/${review.id}/move`, { to: old.id }), 'taskStarted');
+    // move reads the project it is given, not the task's own: a task leaves an archived project.
+    await setProject(launch, 'archive');
+    const moved = await call('POST', `/tasks/${draft.id}/move`, { to: website.id });
+    expect(moved.status).toBe(200);
+    expect(await stored('task', draft.id)).toMatchObject({ project: website.id });
+    expect(moved.body).toEqual({ task: await stored('task', draft.id) });
+    // Once the project is reopened, the task moves into it, and the logic gave the project's own id.
+    await setProject(old, 'reopen');
+    expect((await call('POST', `/tasks/${draft.id}/move`, { to: old.id })).status).toBe(200);
+    expect(await stored('task', draft.id)).toMatchObject({ project: old.id });
+    expect(await titles(`/tasks?project=${old.id}`)).toEqual(['Draft']);
+  });
+
+  test("a task whose project row is gone is answered like a missing link, and one whose project row is broken is the service's error", async () => {
+    const [ada, bo] = [await member('Ada'), await member('Bo')];
+    const gone = await project('Gone');
+    const orphan = await task(gone, 'Orphan', ada);
+    await db.unsafe('DELETE FROM project WHERE id = $1', [gone.id]);
+    const row = await stored('task', orphan.id);
+    linkNotFound(await call('POST', `/tasks/${orphan.id}/assign`, { member: bo.id }), 'project', 'Project', gone.id);
+    expect(await stored('task', orphan.id)).toEqual(row);
+    const broken = await project('Broken');
+    const stuck = await task(broken, 'Stuck', ada);
+    await db.unsafe("UPDATE project SET status = 'lost' WHERE id = $1", [broken.id]);
+    const before = await stored('task', stuck.id);
+    const reply = await call('POST', `/tasks/${stuck.id}/assign`, { member: bo.id });
+    expect(reply.status).toBe(500);
+    expect(reply.body).toEqual({ error: 'internal', message: 'The service could not complete the request.' });
+    expect(await stored('task', stuck.id)).toEqual(before);
+    // The project the request names is read the same way.
+    const draft = await task(await project('Launch'), 'Draft', ada);
+    expect((await call('POST', `/tasks/${draft.id}/move`, { to: broken.id })).status).toBe(500);
+    // Mend the row, so the lists the later tests read hold only records the service can read.
+    await db.unsafe("UPDATE project SET status = 'active' WHERE id = $1", [broken.id]);
+  });
+});
+
 describe('editing a comment gives it the new message, trimmed; an empty one changes nothing', () => {
   test('the message is trimmed, and a blank one leaves the comment as it was', async () => {
     const ada = await member('Ada');
@@ -432,6 +511,8 @@ describe('the contract says which fields are links', () => {
     expect(contract).toContain('"project": id of a Project');
     expect(contract).toContain('project, the id of a Project, for only those that link to it');
     expect(contract).toContain('422 {"error": "link-not-found", "field", "entity", "id"} when a link names no record');
+    expect(contract).toContain('Operation assign on one Task; it reads project; it changes assignee.');
+    expect(contract).toContain('Operation move on one Task; it reads to; it changes project.');
   });
 });
 

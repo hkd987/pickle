@@ -1,7 +1,7 @@
 {
   "basis": "ba6e8b379b2cb1b37cc9d0db99bb21aa6649534d317461ba8ffd2c0e2f1da817",
   "body": "const result: T.ContractRoute[] = [];\nfor (const entity of shape.entities) {\n  for (const r of entityRoutes(shape, entity)) {\n    result.push(r);\n  }\n  for (const r of transitionRoutes(shape, entity)) {\n    result.push(r);\n  }\n}\nfor (const operation of shape.operations) {\n  result.push(operationRoute(shape, operation));\n}\nreturn result;",
-  "key": "244631881a9ed9a90415311cd620c0466fb13d85d23716e694eb97d1a6137021",
+  "key": "8d88e6cbc13a2b1ff474edeb02ec127be2d55451dc870be9237fd0ca0e1aee82",
   "operation": "contractRoutes",
   "rules": [
     "contract-routes"

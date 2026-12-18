@@ -233,7 +233,7 @@ Feature: Value specs
         """
 
   @id:input-spec
-  Rule: An operation's input spec is "{ kind: 'object', fields: {", a line break, its parts separated by line breaks, a line break, and "  } }"; its parts are, when the shape has the entity it is on, four spaces, the entity's parameter name, ": ", the spec of the entity's fields under "input." and the parameter name, padded by four spaces, and ","; then, for each input field, four spaces, its name, ": ", the spec of its type within the range the assumptions give "input." and its name, and ","
+  Rule: An operation's input spec is "{ kind: 'object', fields: {", a line break, its parts separated by line breaks, a line break, and "  } }"; its parts are, when the shape has the entity it is on, four spaces, the entity's parameter name, ": ", the spec of the entity's fields under "input." and the parameter name, padded by four spaces, and ","; then the part of each link it reads that is not from its input; then, for each input field, four spaces, its name, ": ", the spec of its type within the range the assumptions give "input." and its name, and ",", except that a field that is a link it reads has the part of that link in its place; the part of a link it reads is four spaces, the link's name, ": ", the spec of these fields under "input." and the link's name, padded by four spaces: a field named id whose type is an int that links to the link's entity, and then, when the shape has an entity with the link's entity as its name, the fields of the first such entity; and then ","
 
     Scenario: an operation on an entity
       When the input spec of the operation "applyCoupon" is written with these assumptions:
@@ -262,6 +262,43 @@ Feature: Value specs
         { kind: 'object', fields: {
             total: { kind: 'money', min: -1000000000, max: 1000000000 },
             ways: { kind: 'int', min: 1, max: 12 },
+          } }
+        """
+
+    Scenario: an operation that reads linked records
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spare","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"ghost","type":{"kind":"scalar","scalar":"int","link":"Ghost"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"changes":["tool"],"output":[],"reads":["spare","ghost","tool"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the input spec of the operation "swap" is written with these assumptions:
+        """
+        [{"on":"input.tool.deposit","min":0},{"on":"input.spare.id","min":1},{"on":"input.days","max":30}]
+        """
+      Then the spec is:
+        """
+        { kind: 'object', fields: {
+            loan: { kind: 'object', fields: {
+              tool: { kind: 'int', min: -1000000, max: 1000000 },
+              days: { kind: 'int', min: -1000000, max: 1000000 },
+            } },
+            tool: { kind: 'object', fields: {
+              id: { kind: 'int', min: -1000000, max: 1000000 },
+              deposit: { kind: 'money', min: 0, max: 1000000000 },
+            } },
+            spare: { kind: 'object', fields: {
+              id: { kind: 'int', min: 1, max: 1000000 },
+              deposit: { kind: 'money', min: -1000000000, max: 1000000000 },
+            } },
+            ghost: { kind: 'object', fields: {
+              id: { kind: 'int', min: -1000000, max: 1000000 },
+            } },
+            days: { kind: 'int', min: -1000000, max: 30 },
           } }
         """
 

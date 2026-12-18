@@ -1,8 +1,8 @@
 {
-  "key": "9118f76cc85ebcdb5ac89ccc2f9f541721989a9e69cd531ced6fc625afe26872",
+  "key": "faf82c5bdd2a59d2e9205fa79b5ae26e078200006e9fa9488f62d934dda657f3",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-in-job",
-  "text": "For each job, in order: when the first entity named as its into has a field that is a link, a link-in-job problem with the message \"jobs.\", the job's name, \" makes \", that entity's name, \" records, which have links; a job cannot fill in a link.\"; then, when the first operation named as its run acts on an entity, each of its changes, in order, that names a field of that entity, the first field of that name, which is a link, is a link-in-job problem with the message \"jobs.\", the job's name, \" runs \", the operation's name, \", which changes the link \", the change, \"; a job cannot check a link.\"; a job whose into or run names nothing declared has no link problems for it",
+  "text": "For each job, in order: when the first entity named as its into has a field that is a link, a link-in-job problem with the message \"jobs.\", the job's name, \" makes \", that entity's name, \" records, which have links; a job cannot fill in a link.\"; then, when the first operation named as its run acts on an entity, each of its changes, in order, that names a field of that entity, the first field of that name, which is a link, is a link-in-job problem with the message \"jobs.\", the job's name, \" runs \", the operation's name, , which changes the link \", the change, \"; a job cannot check a link.\"; then, when the first operation named as its run has any reads, whether it acts on an entity or not and whatever its reads name, a link-in-job problem with the message \"jobs.\", the job's name, \" runs \", the operation's name, \", which reads \", its reads separated by \", \", \"; a job cannot read a linked record yet.\"; a job whose into or run names nothing declared has no link problems for it",
   "tree": {
     "assumes": [],
     "operation": "linkProblems",

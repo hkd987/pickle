@@ -1,0 +1,11 @@
+{
+  "key": "6a9e6d648110b3f0eed5b65437b17ef54d3de726c8d8fb9681de84f10282a296",
+  "restated": "For any call to read links, the rule's scenarios must pass.",
+  "rule": "read-links",
+  "text": "The links an operation reads are, for each name in its reads, in order, none when it has no reads: when its input has a field with that name, the first such field gives, when its type links to an entity, a link read by that name, of the entity it links to, from its input; otherwise, when the shape has an entity with the name the operation acts on and that entity has a field with that name, the first such field gives, when its type links to an entity, a link read by that name, of the entity it links to, not from its input; a name that gives no link is passed over",
+  "tree": {
+    "assumes": [],
+    "operation": "readLinks",
+    "rule": "read-links"
+  }
+}

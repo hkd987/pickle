@@ -288,7 +288,7 @@ Feature: The types module
         """
 
   @id:operation-type-lines
-  Rule: An operation's type lines are "/** What ", its name and " receives", then, for an operation on an entity, ": the ", the entity's parameter name and " as it is, and the request's fields", then ". */"; "export type ", its input type and " = {", then, for an operation on an entity, "  readonly ", the entity's parameter name, ": ", the entity's fields type and ";", then a line for each input field, and "};"; "export type ", its request type and " = {", a line for each input field, and "};"; "/** What ", its name and " returns", then ": the new " and its changes separated by ", " when it changes any, then ". */"; "export type ", its output type and " = {", a line for each of its output fields, and "};"; when it refuses, "/** Why ", its name, " may refuse a request: its logic gives back one of these in place of what it returns. */" and "export type ", its refusal type, " = { readonly refused: ", each of its reasons between single quotes, joined by " | ", " };"; and an empty line; a field's line is "  readonly ", its name, ": ", its type in TypeScript with no prefix and ";"
+  Rule: An operation's type lines are "/** What ", its name and " receives", then, for an operation on an entity, ": the ", the entity's parameter name and " as it is", then, when it reads any links, ", the records it reads (", the names of the links it reads separated by ", ", and ")", and then ", and the request's fields", then ". */"; "export type ", its input type and " = {", then, for an operation on an entity, "  readonly ", the entity's parameter name, ": ", the entity's fields type and ";", then, for each link it reads that is not from its input, "  readonly ", the link's name, ": ", the link's entity in Pascal case and ";", then a line for each input field, where an input field that is a link it reads has the link's entity in Pascal case in place of its type, and "};"; "export type ", its request type and " = {", a line for each input field, and "};"; "/** What ", its name and " returns", then ": the new " and its changes separated by ", " when it changes any, then ". */"; "export type ", its output type and " = {", a line for each of its output fields, and "};"; when it refuses, "/** Why ", its name, " may refuse a request: its logic gives back one of these in place of what it returns. */" and "export type ", its refusal type, " = { readonly refused: ", each of its reasons between single quotes, joined by " | ", " };"; and an empty line; a field's line is "  readonly ", its name, ": ", its type in TypeScript with no prefix and ";"
 
     Scenario: the type lines of an operation on an entity
       When the type lines of the operation "applyCoupon" are written
@@ -378,6 +378,41 @@ Feature: The types module
          "};",
          "/** Why redeem may refuse a request: its logic gives back one of these in place of what it returns. */",
          "export type RedeemRefusal = { readonly refused: 'notEnoughPoints' | 'closed' };",
+         ""
+        ]
+        """
+
+    Scenario: the type lines of an operation that reads linked records
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"tool_kit","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+          {"name":"Member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"tool_kit"}},{"name":"member","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spare","type":{"kind":"scalar","scalar":"int","link":"tool_kit"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}}],"changes":["tool"],"output":[],"reads":["member","spare"],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the type lines of the operation "swap" are written
+      Then the lines are:
+        """
+        [
+         "/** What swap receives: the loan as it is, the records it reads (member, spare), and the request's fields. */",
+         "export type SwapInput = {",
+         "  readonly loan: LoanFields;",
+         "  readonly member: Member;",
+         "  readonly spare: ToolKit;",
+         "  readonly note: string;",
+         "};",
+         "export type SwapRequest = {",
+         "  readonly spare: number;",
+         "  readonly note: string;",
+         "};",
+         "/** What swap returns: the new tool. */",
+         "export type SwapOutput = {",
+         "  readonly tool: number;",
+         "};",
          ""
         ]
         """

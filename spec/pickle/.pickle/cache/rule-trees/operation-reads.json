@@ -1,0 +1,11 @@
+{
+  "key": "d943d59357989d26f8a435cc41435fdc75b5b76dbd70b251887c7c4a52c35adb",
+  "restated": "For any call to read operation, the rule's scenarios must pass.",
+  "rule": "operation-reads",
+  "text": "An operation's reads list, as text, the links whose records its logic reads, and reads left out or null are none; reads that are not a list of text are a bad-reads problem with the message where the operation is, then \".reads must list links whose records it reads, such as [tool].\", and are none; otherwise each name must name a link: the first field of its input with that name, when its input has one, and otherwise the first field with that name of the entity it acts on, when it acts on one, must have a type that links to an entity; a name that names no link is an unknown-read problem with the message where the operation is, '.reads names \"', the name, '\", which is not a link of ', then the entity's name and \" or of its input\" when it acts on an entity, or \"its input\" when it does not, and \".\", and is left out; a name that repeats one kept before it is a duplicate-read problem with the message where the operation is, '.reads names \"', the name, '\" twice.', and is left out",
+  "tree": {
+    "assumes": [],
+    "operation": "readOperation",
+    "rule": "operation-reads"
+  }
+}

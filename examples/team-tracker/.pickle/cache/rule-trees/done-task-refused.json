@@ -1,8 +1,8 @@
 {
-  "key": "8bb8e6faf7bff41b9ea0707e663e11b09de2ca5d3da5eacd587dfc9aba89d8b4",
+  "key": "123df69caf09a9e7600c600381e72adceb412a89959b2bae4663e5006e1a8941",
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "done-task-refused",
-  "text": "Assigning a task that is done is refused as task done, and the task stays with the member who did it",
+  "text": "Assigning a task that is done is refused as task done, whatever its project, and the task stays with the member who did it",
   "tree": {
     "assumes": [],
     "operation": "assign",

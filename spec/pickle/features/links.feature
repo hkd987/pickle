@@ -83,9 +83,9 @@ Feature: Links between entities
         """
 
   @id:link-in-job
-  Rule: For each job, in order: when the first entity named as its into has a field that is a link, a link-in-job problem with the message "jobs.", the job's name, " makes ", that entity's name, " records, which have links; a job cannot fill in a link."; then, when the first operation named as its run acts on an entity, each of its changes, in order, that names a field of that entity, the first field of that name, which is a link, is a link-in-job problem with the message "jobs.", the job's name, " runs ", the operation's name, ", which changes the link ", the change, "; a job cannot check a link."; a job whose into or run names nothing declared has no link problems for it
+  Rule: For each job, in order: when the first entity named as its into has a field that is a link, a link-in-job problem with the message "jobs.", the job's name, " makes ", that entity's name, " records, which have links; a job cannot fill in a link."; then, when the first operation named as its run acts on an entity, each of its changes, in order, that names a field of that entity, the first field of that name, which is a link, is a link-in-job problem with the message "jobs.", the job's name, " runs ", the operation's name, , which changes the link ", the change, "; a job cannot check a link."; then, when the first operation named as its run has any reads, whether it acts on an entity or not and whatever its reads name, a link-in-job problem with the message "jobs.", the job's name, " runs ", the operation's name, ", which reads ", its reads separated by ", ", "; a job cannot read a linked record yet."; a job whose into or run names nothing declared has no link problems for it
 
-    Scenario: a job may read records with links, but may neither make records with links nor change a link
+    Scenario: a job may read records with links, but may neither make records with links, change a link, nor read a linked record
       When the links of these entities, operations and jobs are checked:
         """
         {"entities": [
@@ -98,19 +98,25 @@ Feature: Links between entities
           {"kind": "operation", "name": "tally", "on": "Digest", "input": [{"name": "done", "type": {"kind": "scalar", "scalar": "bool"}}], "changes": ["count"], "output": [], "access": "authenticated"},
           {"kind": "operation", "name": "finish", "on": "Task", "input": [], "changes": ["done"], "output": [], "access": "authenticated"},
           {"kind": "operation", "name": "announce", "on": "Notice", "input": [{"name": "project", "type": {"kind": "scalar", "scalar": "int", "link": "Project"}}], "changes": ["text", "task"], "output": [], "access": "authenticated"},
-          {"kind": "operation", "name": "shuffle", "on": "Task", "input": [], "changes": ["done", "project", "gone"], "output": [], "access": "authenticated"}
+          {"kind": "operation", "name": "shuffle", "on": "Task", "input": [], "changes": ["done", "project", "gone"], "output": [], "access": "authenticated"},
+          {"kind": "operation", "name": "review", "on": "Task", "input": [], "changes": ["done"], "output": [], "reads": ["project"], "access": "authenticated"},
+          {"kind": "operation", "name": "recheck", "on": "Notice", "input": [], "changes": ["text"], "output": [], "reads": ["task"], "access": "authenticated"},
+          {"kind": "operation", "name": "relay", "on": "Digest", "input": [{"name": "project", "type": {"kind": "scalar", "scalar": "int", "link": "Project"}}], "changes": ["count"], "output": [], "reads": ["project"], "access": "authenticated"}
          ],
          "jobs": [
           {"name": "countDone", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Digest", "run": "tally"},
           {"name": "finishAll", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "run": "finish"},
           {"name": "announceDone", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Notice", "run": "announce"},
           {"name": "shuffleAll", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "run": "shuffle"},
-          {"name": "lost", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Ghost", "run": "vanish"}
+          {"name": "lost", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Ghost", "run": "vanish"},
+          {"name": "reviewAll", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "run": "review"},
+          {"name": "recheckAll", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Notice", "run": "recheck"},
+          {"name": "relayAll", "each": "Task", "trigger": {"kind": "enters", "field": "done", "state": "yes"}, "into": "Digest", "run": "relay"}
          ]}
         """
       Then the problems are:
         """
-        [{"severity": "error", "code": "link-in-job", "message": "jobs.announceDone makes Notice records, which have links; a job cannot fill in a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.announceDone runs announce, which changes the link task; a job cannot check a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.shuffleAll runs shuffle, which changes the link project; a job cannot check a link."}]
+        [{"severity": "error", "code": "link-in-job", "message": "jobs.announceDone makes Notice records, which have links; a job cannot fill in a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.announceDone runs announce, which changes the link task; a job cannot check a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.shuffleAll runs shuffle, which changes the link project; a job cannot check a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.reviewAll runs review, which reads project; a job cannot read a linked record yet."}, {"severity": "error", "code": "link-in-job", "message": "jobs.recheckAll makes Notice records, which have links; a job cannot fill in a link."}, {"severity": "error", "code": "link-in-job", "message": "jobs.recheckAll runs recheck, which reads task; a job cannot read a linked record yet."}, {"severity": "error", "code": "link-in-job", "message": "jobs.relayAll runs relay, which reads project; a job cannot read a linked record yet."}]
         """
 
   @id:link-problems

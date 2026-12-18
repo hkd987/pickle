@@ -64,6 +64,8 @@ public: [splitBill]
   - `input` lists the fields a caller sends.
   - `changes` lists the fields of its entity that it may change.
   - `output` lists what it gives back besides the record.
+  - `reads` lists links whose records its logic gets, such as a task's project, so a rule can look
+    at the other record ([records.md](records.md#links-between-records)).
   - `refuses` lists the reasons its logic may say no, in camelCase. Use it when the answer depends
     on the record or on two values together: not enough points, a loan that is not out, a cart that
     is not open. Write a rule for each reason that says when the request is refused, with scenarios

@@ -1,8 +1,9 @@
 Feature: Operations in the shape file
   A service's shape file declares its operations under operations. An operation may act on one
   entity; it has an input and an output, each a mapping of field names to field types, and it may
-  list the fields of its entity that it changes and the reasons it may refuse a request. Pickle reads each operation against the entities
-  and machines the shape declares, and reports what is wrong with it in plain words.
+  list the fields of its entity that it changes, the links whose records it reads, and the reasons
+  it may refuse a request. Pickle reads each operation against the entities and machines the shape
+  declares, and reports what is wrong with it in plain words.
 
   A problem is an object with a severity, a code and a message; every problem here has the severity
   "error". Entities, operations, problems and other values are written as JSON. Unless a scenario
@@ -39,7 +40,7 @@ Feature: Operations in the shape file
         | default     | [{"severity": "error", "code": "reserved-name", "message": "Operation default \"default\" uses a reserved word; choose another name."}]           |
 
   @id:operation-keys
-  Rule: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes, output and refuses are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
+  Rule: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes, output, refuses and reads are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
 
     Scenario Outline: refusing an operation that is not a mapping
       When the operation "pay" is read from:
@@ -198,8 +199,41 @@ Feature: Operations in the shape file
         | {"on": "Cart", "changes": ["total"], "output": {"refused": "bool"}, "refuses": ["Closed"]} | [{"severity": "error", "code": "bad-name", "message": "operations.redeem.refuses[0] \"Closed\" must be written in camelCase, starting with a lowercase letter."}] |
         | {"on": "Cart", "input": {"refused": "bool"}, "changes": ["total"], "refuses": ["closed"]} | [] |
 
+  @id:operation-reads
+  Rule: An operation's reads list, as text, the links whose records its logic reads, and reads left out or null are none; reads that are not a list of text are a bad-reads problem with the message where the operation is, then ".reads must list links whose records it reads, such as [tool].", and are none; otherwise each name must name a link: the first field of its input with that name, when its input has one, and otherwise the first field with that name of the entity it acts on, when it acts on one, must have a type that links to an entity; a name that names no link is an unknown-read problem with the message where the operation is, '.reads names "', the name, '", which is not a link of ', then the entity's name and " or of its input" when it acts on an entity, or "its input" when it does not, and ".", and is left out; a name that repeats one kept before it is a duplicate-read problem with the message where the operation is, '.reads names "', the name, '" twice.', and is left out
+
+    Scenario Outline: reading the links an operation reads
+      Given the shape declares these entities and machines:
+        """
+        {"entities": [{"name": "Tool", "fields": [{"name": "deposit", "type": {"kind": "scalar", "scalar": "money"}}], "access": "authenticated"}, {"name": "Loan", "fields": [{"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "days", "type": {"kind": "scalar", "scalar": "int"}}, {"name": "loan", "type": {"kind": "scalar", "scalar": "int", "link": "Loan"}}], "access": "authenticated"}], "machines": []}
+        """
+      When the operation "handOver" is read from:
+        """
+        <value>
+        """
+      Then the operation reads <kept>
+      And the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | kept | problems |
+        | {"on": "Loan", "reads": ["tool"], "changes": ["days"]} | ["tool"] | [] |
+        | {"on": "Loan", "input": {"swap": "Tool"}, "reads": ["swap", "tool"], "changes": ["days"]} | ["swap", "tool"] | [] |
+        | {"on": "Loan", "changes": ["days"]} | [] | [] |
+        | {"on": "Loan", "reads": null, "changes": ["days"]} | [] | [] |
+        | {"on": "Loan", "reads": [], "changes": ["days"]} | [] | [] |
+        | {"on": "Loan", "reads": "tool", "changes": ["days"]} | [] | [{"severity": "error", "code": "bad-reads", "message": "operations.handOver.reads must list links whose records it reads, such as [tool]."}] |
+        | {"on": "Loan", "reads": ["tool", 3], "changes": ["days"]} | [] | [{"severity": "error", "code": "bad-reads", "message": "operations.handOver.reads must list links whose records it reads, such as [tool]."}] |
+        | {"on": "Loan", "reads": ["days", "owner", "tool"], "changes": ["days"]} | ["tool"] | [{"severity": "error", "code": "unknown-read", "message": "operations.handOver.reads names \"days\", which is not a link of Loan or of its input."}, {"severity": "error", "code": "unknown-read", "message": "operations.handOver.reads names \"owner\", which is not a link of Loan or of its input."}] |
+        | {"on": "Loan", "input": {"tool": "int"}, "reads": ["tool"], "changes": ["days"]} | [] | [{"severity": "error", "code": "unknown-read", "message": "operations.handOver.reads names \"tool\", which is not a link of Loan or of its input."}] |
+        | {"on": "Loan", "reads": ["tool", "tool"], "changes": ["days"]} | ["tool"] | [{"severity": "error", "code": "duplicate-read", "message": "operations.handOver.reads names \"tool\" twice."}] |
+        | {"input": {"tool": "Tool"}, "reads": ["tool"], "output": {"ok": "bool"}} | ["tool"] | [] |
+        | {"input": {"code": "text"}, "reads": ["code"], "output": {"ok": "bool"}} | [] | [{"severity": "error", "code": "unknown-read", "message": "operations.handOver.reads names \"code\", which is not a link of its input."}] |
+
   @id:operation-names-used
-  Rule: The names an operation takes in are its entity's name in camelCase, when it acts on one, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name "', the first name that repeats one before it, and '" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then " must change an entity field or declare an output."
+  Rule: The names an operation takes in are its entity's name in camelCase, when it acts on one, then each name it reads, as kept, that is not the name of a field of its input, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name "', the first name that repeats one before it, and '" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then " must change an entity field or declare an output."
 
     Scenario Outline: checking the names an operation uses
       When the operation "pay" is read from:
@@ -220,13 +254,33 @@ Feature: Operations in the shape file
         | {"on": "Cart", "changes": ["owner"]} | [{"severity": "error", "code": "unknown-field", "message": "operations.pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
         | {} | [{"severity": "error", "code": "no-output", "message": "operations.pay must change an entity field or declare an output."}] |
 
+    Scenario Outline: a record an operation reads takes its name in the input
+      Given the shape declares these entities and machines:
+        """
+        {"entities": [{"name": "Tool", "fields": [{"name": "deposit", "type": {"kind": "scalar", "scalar": "money"}}], "access": "authenticated"}, {"name": "Loan", "fields": [{"name": "tool", "type": {"kind": "scalar", "scalar": "int", "link": "Tool"}}, {"name": "days", "type": {"kind": "scalar", "scalar": "int"}}, {"name": "loan", "type": {"kind": "scalar", "scalar": "int", "link": "Loan"}}], "access": "authenticated"}], "machines": []}
+        """
+      When the operation "renew" is read from:
+        """
+        <value>
+        """
+      Then the problems are:
+        """
+        <problems>
+        """
+
+      Examples:
+        | value | problems |
+        | {"on": "Loan", "reads": ["loan"], "changes": ["days"]} | [{"severity": "error", "code": "duplicate-field", "message": "operations.renew uses the name \"loan\" twice."}] |
+        | {"on": "Loan", "reads": ["tool"], "input": {"days": "int"}, "changes": ["days"]} | [] |
+        | {"on": "Loan", "reads": ["tool"], "input": {"tool": "Tool"}, "changes": ["days"]} | [] |
+
   @id:operation-problems
-  Rule: An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its refuses', its names', no-output, and refused-field; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, the reasons kept when it keeps any, and the access authenticated
+  Rule: An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its refuses', its reads', its names', no-output, and refused-field; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, the reasons kept when it keeps any, the reads kept when it keeps any, and the access authenticated
 
     Scenario: an operation with something wrong everywhere
       When the operation "Pay" is read from:
         """
-        {"verb": "POST", "on": "Cart", "input": {"code": "float"}, "output": {"lines": "int[]"}, "changes": ["owner"], "refuses": ["closed", "Closed", "closed"]}
+        {"verb": "POST", "on": "Cart", "input": {"code": "float"}, "output": {"lines": "int[]"}, "changes": ["owner"], "refuses": ["closed", "Closed", "closed"], "reads": ["note"]}
         """
       Then the operation is:
         """
@@ -234,7 +288,7 @@ Feature: Operations in the shape file
         """
       And the problems are:
         """
-        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "bad-name", "message": "operations.Pay.refuses[1] \"Closed\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "duplicate-reason", "message": "operations.Pay.refuses names \"closed\" twice."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
+        [{"severity": "error", "code": "bad-name", "message": "Operation Pay \"Pay\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "unknown-key", "message": "operations.Pay has unknown keys: verb."}, {"severity": "error", "code": "unknown-type", "message": "operations.Pay.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.Pay.output.lines is a list; lists are allowed only in function signatures."}, {"severity": "error", "code": "unknown-field", "message": "operations.Pay.changes names \"owner\", which Cart does not have."}, {"severity": "error", "code": "bad-name", "message": "operations.Pay.refuses[1] \"Closed\" must be written in camelCase, starting with a lowercase letter."}, {"severity": "error", "code": "duplicate-reason", "message": "operations.Pay.refuses names \"closed\" twice."}, {"severity": "error", "code": "unknown-read", "message": "operations.Pay.reads names \"note\", which is not a link of Cart or of its input."}, {"severity": "error", "code": "no-output", "message": "operations.Pay must change an entity field or declare an output."}]
         """
 
     Scenario: an operation on an entity the shape does not declare, when the shape declares none

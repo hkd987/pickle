@@ -1,7 +1,7 @@
 {
   "basis": "ac60007eefd056bc772c0534fc1df450c3b558f6f3a6627136699b54c49765fb",
   "body": "const params = method.params\n  .map((p) => p.name + \": \" + typeWords(p.type, shape))\n  .join(\", \");\nconst head = \"- `\" + port + \".\" + method.name + \"(\" + params + \")` answers \";\nconst out = method.output;\nif (out === undefined) {\n  return head + \"nothing.\";\n}\nconst words = typeWords(out, shape);\nif (method.optional) {\n  return head + words + \", or nothing.\";\n}\nreturn head + words + \".\";",
-  "key": "f4a70f46276120070a4993b2e60f67d9e84d65c7911345c9701f795c3e47d50f",
+  "key": "1f705f977ec17cdfdebabd9f1a0dad71ad9064cd6b7cf67a16b9dc5fdf8fdc61",
   "operation": "methodLine",
   "rules": [
     "method-line"

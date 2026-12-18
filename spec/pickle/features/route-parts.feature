@@ -50,7 +50,7 @@ Feature: Route parts
         | authenticated | lead, member   | { access: 'authenticated', roles: ['lead', 'member'] }            |
 
   @id:checked-call-lines
-  Rule: An operation's checked call is these lines: "const input: ", its input type, " = { ", its input's entries separated by ", ", " };"; "const unmet = unmet", its name in Pascal case, "Assumptions(input);"; "if (unmet.length > 0) {"; two spaces and the early reply of "preconditionFailed(unmet)"; "}"; "const output = ", its name, "(input);"; when it refuses, "if ('refused' in output) {", two spaces and the early reply of "refused(output.refused)", and "}"; "const broken = broken", its name in Pascal case, "Invariants(input, output);"; "if (broken.length > 0) {"; "  ports.logger.error('invariant-broken', { operation: ", its name quoted, ", broken });"; two spaces and the early reply of "internalError()"; and "}"; its input's entries are, when the shape has an entity with the name it is on, one entry for that entity: the entity's parameter name, ": ", the parameter name, "Fields(", the parameter name and ")"; then, for each input field, its name, ": request." and its name; the early reply of a call is "return Promise.resolve(", the call and ");" when the replies are promised, and "return ", the call and ";" when they are not
+  Rule: An operation's checked call is these lines: "const input: ", its input type, " = { ", its input's entries separated by ", ", " };"; "const unmet = unmet", its name in Pascal case, "Assumptions(input);"; "if (unmet.length > 0) {"; two spaces and the early reply of "preconditionFailed(unmet)"; "}"; "const output = ", its name, "(input);"; when it refuses, "if ('refused' in output) {", two spaces and the early reply of "refused(output.refused)", and "}"; "const broken = broken", its name in Pascal case, "Invariants(input, output);"; "if (broken.length > 0) {"; "  ports.logger.error('invariant-broken', { operation: ", its name quoted, ", broken });"; two spaces and the early reply of "internalError()"; and "}"; its input's entries are, when the shape has an entity with the name it is on, one entry for that entity: the entity's parameter name, ": ", the parameter name, "Fields(", the parameter name and ")"; then, for each link it reads that is not from its input, the link's name, ": linked" and the link's name in Pascal case; then, for each input field, its name, ": request." and its name, or, for a field that is a link it reads, its name, ": linked" and its name in Pascal case; the early reply of a call is "return Promise.resolve(", the call and ");" when the replies are promised, and "return ", the call and ";" when they are not
 
     Scenario: an operation on an entity, whose replies are not promised
       When the checked call of the operation "applyCoupon" is written, with replies not promised
@@ -154,6 +154,97 @@ Feature: Route parts
          "  return Promise.resolve(internalError());",
          "}"
         ]
+        """
+
+    Scenario: an operation that reads linked records passes them in
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+          {"name":"club_member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"borrower","type":{"kind":"scalar","scalar":"int","link":"club_member"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"changes":["tool"],"output":[],"reads":["spareTool","borrower"],"access":"authenticated"},
+                        {"kind":"operation","name":"extend","on":"Loan","input":[{"name":"by","type":{"kind":"scalar","scalar":"int"}}],"changes":["days"],"output":[],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the checked call of the operation "swap" is written, with replies not promised
+      Then the lines are:
+        """
+        [
+         "const input: SwapInput = { loan: loanFields(loan), borrower: linkedBorrower, spareTool: linkedSpareTool, days: request.days };",
+         "const unmet = unmetSwapAssumptions(input);",
+         "if (unmet.length > 0) {",
+         "  return preconditionFailed(unmet);",
+         "}",
+         "const output = swap(input);",
+         "const broken = brokenSwapInvariants(input, output);",
+         "if (broken.length > 0) {",
+         "  ports.logger.error('invariant-broken', { operation: 'swap', broken });",
+         "  return internalError();",
+         "}"
+        ]
+        """
+
+  @id:linked-record-lines
+  Rule: The lines that read the records an operation reads are, for each link it reads, in order, these lines: "const linked", R, "Row = await tx.get('", T, "', ", I, ");"; "if (linked", R, "Row === undefined) {"; "  return linkNotFound('", the link's name, "', '", the link's entity, "', ", I, ");"; "}"; "const linked", R, " = decode", the link's entity in Pascal case, "Row(linked", R, "Row, problems);"; "if (linked", R, " === undefined) {"; "  ports.logger.error('stored-record-invalid', { table: '", T, "', id: ", I, ", problems });"; "  return internalError();"; and "}"; where R is the link's name in Pascal case, T the table name of the link's entity, and I, the id it holds, is "request." and the link's name for a link from its input, and otherwise the parameter name of the entity the operation is on, ".", and the link's name; an operation that reads no links has no lines
+
+    Scenario: the lines that read a link of the entity and a link in the input
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+          {"name":"club_member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"borrower","type":{"kind":"scalar","scalar":"int","link":"club_member"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"changes":["tool"],"output":[],"reads":["spareTool","borrower"],"access":"authenticated"},
+                        {"kind":"operation","name":"extend","on":"Loan","input":[{"name":"by","type":{"kind":"scalar","scalar":"int"}}],"changes":["days"],"output":[],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the lines that read the records the operation "swap" reads are written
+      Then the lines are:
+        """
+        [
+         "const linkedSpareToolRow = await tx.get('tool', request.spareTool);",
+         "if (linkedSpareToolRow === undefined) {",
+         "  return linkNotFound('spareTool', 'Tool', request.spareTool);",
+         "}",
+         "const linkedSpareTool = decodeToolRow(linkedSpareToolRow, problems);",
+         "if (linkedSpareTool === undefined) {",
+         "  ports.logger.error('stored-record-invalid', { table: 'tool', id: request.spareTool, problems });",
+         "  return internalError();",
+         "}",
+         "const linkedBorrowerRow = await tx.get('club_member', loan.borrower);",
+         "if (linkedBorrowerRow === undefined) {",
+         "  return linkNotFound('borrower', 'club_member', loan.borrower);",
+         "}",
+         "const linkedBorrower = decodeClubMemberRow(linkedBorrowerRow, problems);",
+         "if (linkedBorrower === undefined) {",
+         "  ports.logger.error('stored-record-invalid', { table: 'club_member', id: loan.borrower, problems });",
+         "  return internalError();",
+         "}"
+        ]
+        """
+
+    Scenario: an operation that reads no links
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tool","fields":[{"name":"deposit","type":{"kind":"scalar","scalar":"money"}}],"access":"authenticated"},
+          {"name":"club_member","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}}],"access":"authenticated"},
+          {"name":"Loan","fields":[{"name":"tool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"borrower","type":{"kind":"scalar","scalar":"int","link":"club_member"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"access":"authenticated"}
+         ],
+         "operations": [{"kind":"operation","name":"swap","on":"Loan","input":[{"name":"spareTool","type":{"kind":"scalar","scalar":"int","link":"Tool"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}}],"changes":["tool"],"output":[],"reads":["spareTool","borrower"],"access":"authenticated"},
+                        {"kind":"operation","name":"extend","on":"Loan","input":[{"name":"by","type":{"kind":"scalar","scalar":"int"}}],"changes":["days"],"output":[],"access":"authenticated"}],
+         "functions": [], "types": []}
+        """
+      When the lines that read the records the operation "extend" reads are written
+      Then the lines are:
+        """
+        []
         """
 
   @id:load-row-lines

@@ -90,6 +90,7 @@ export * from './declared/transition.ts';
 export * from './declared/requirement.ts';
 export * from './declared/machine.ts';
 export * from './declared/operation.ts';
+export * from './declared/read-link.ts';
 export * from './declared/param.ts';
 export * from './declared/fn.ts';
 export * from './declared/port-method.ts';

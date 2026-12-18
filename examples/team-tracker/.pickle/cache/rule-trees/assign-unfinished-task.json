@@ -1,8 +1,8 @@
 {
-  "key": "1c03e468236f37a9adfe5c86c73831402763342b7e710074b1b40d588140c2c5",
+  "key": "09f2f0477209728a8193b69e9ecf23db4a3b02eba3127a28af0aa56f82862bf3",
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "assign-unfinished-task",
-  "text": "Assigning a task that is not done gives it to the member named",
+  "text": "Assigning a task that is not done, in an active project, gives it to the member named",
   "tree": {
     "assumes": [],
     "operation": "assign",

@@ -492,6 +492,10 @@ functions:
   linkProblems:
     input: { entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
     output: Problem[]
+  # The links an operation reads (features/reads.feature).
+  readLinks:
+    input: { shape: Shape, operation: Operation }
+    output: ReadLink[]
   # A library's command line (features/command-lines.feature, docs/adr/0010-command-lines.md).
   readCommandLine:
     input: { value: json, shape: Shape, kind: AppKind }
@@ -518,7 +522,7 @@ functions:
   signatureFields:
     input: { shape: Shape, callable: Callable }
     output: SignatureField[]
-    uses: [camelCase]
+    uses: [camelCase, readLinks]
   outputFields:
     input: { shape: Shape, operation: Operation }
     output: Field[]
@@ -832,7 +836,7 @@ functions:
   operationTypeLines:
     input: { shape: Shape, operation: Operation }
     output: text[]
-    uses: [entityParam, fieldsType, inputType, requestType, outputType, refusalType, outputFields, tsType]
+    uses: [entityParam, fieldsType, inputType, requestType, outputType, refusalType, outputFields, tsType, readLinks, pascalCase]
   portLines:
     input: { port: Port }
     output: text[]
@@ -944,7 +948,7 @@ functions:
   inputSpec:
     input: { shape: Shape, operation: Operation, assumes: 'Assumption[]' }
     output: text
-    uses: [entityParam, objectSpec, valueSpec, assumedRange]
+    uses: [entityParam, objectSpec, valueSpec, assumedRange, readLinks]
   paramsSpec:
     input: { fn: Fn, shape: Shape, assumes: 'Assumption[]', pad: text }
     output: text
@@ -993,7 +997,11 @@ functions:
   checkedCallLines:
     input: { shape: Shape, operation: Operation, promised: bool }
     output: text[]
-    uses: [pascalCase, entityParam, inputType, quote]
+    uses: [pascalCase, entityParam, inputType, quote, readLinks]
+  linkedRecordLines:
+    input: { shape: Shape, operation: Operation }
+    output: text[]
+    uses: [readLinks, pascalCase, entityParam, tableName]
   loadRowLines:
     input: { entity: Entity }
     output: text[]
@@ -1021,11 +1029,11 @@ functions:
   entityOperationRouteCode:
     input: { shape: Shape, entity: Entity, operation: Operation }
     output: text
-    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines, linkCheckLines]
+    uses: [entityParam, fieldMachine, transitionsConst, collectionPath, kebabCase, routePolicy, pascalCase, loadRowLines, checkedCallLines, linkCheckLines, linkedRecordLines]
   entityRoutesFile:
     input: { shape: Shape, entity: Entity }
     output: text
-    uses: [pascalCase, entityParam, createRouteCode, listRouteCode, readRouteCode, fieldMachine, transitionRouteCode, entityOperationRouteCode, indent, wordsIn, inputType, valuesConst, transitionsConst, header, kebabCase, tableName]
+    uses: [pascalCase, entityParam, createRouteCode, listRouteCode, readRouteCode, fieldMachine, transitionRouteCode, entityOperationRouteCode, indent, wordsIn, inputType, valuesConst, transitionsConst, header, kebabCase, tableName, readLinks]
   operationHandlerCode:
     input: { shape: Shape, operation: Operation }
     output: text
@@ -1573,6 +1581,7 @@ types:
   # - changes: the entity fields it may change, which are its output and are saved after the call;
   # - output: further results returned to the caller and not stored;
   # - refuses: the reasons its logic may give for refusing a request, left out when it refuses none;
+  # - reads: the links whose records its logic gets, left out when it reads none;
   # - roles: the roles that may call it, left out when any signed-in caller may.
   Operation:
     name: text
@@ -1581,8 +1590,16 @@ types:
     changes: text[]
     output: Field[]
     refuses?: text[]
+    reads?: text[]
     access: Access
     roles?: text[]
+  # A link an operation reads (features/reads.feature): the name the record arrives by, the entity
+  # it is a record of, and whether the link is a field of the operation's input rather than of its
+  # entity.
+  ReadLink:
+    name: text
+    entity: text
+    fromInput: bool
   Param:
     name: text
     type: ValueType

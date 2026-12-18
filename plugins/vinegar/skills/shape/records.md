@@ -120,8 +120,81 @@ operations:
   project's tasks, a page at a time. Filters combine: `?project=3&assignee=5`.
 - Assigning, moving or re-parenting a record is an ordinary operation that takes a link as input
   and lists the link in `changes`.
+- An operation's rules may look at a linked record. `reads` lists the links whose records its
+  logic gets, with their ids and fields. Use it when the answer depends on the other record: a
+  task in an archived project, a tool whose deposit is more than the member's balance.
 - The database does not enforce links yet. No route deletes a record, so a linked record does not
   go away through the service.
+
+```yaml shape
+entities:
+  Project:
+    name: text
+    status: ProjectStatus
+  Task:
+    project: Project
+    title: text
+
+machines:
+  ProjectStatus:
+    states: [active, archived]
+    transitions:
+      - active -> archived
+
+operations:
+  rename:
+    on: Task
+    input:
+      title: text
+    reads: [project]
+    changes: [title]
+    refuses: [projectArchived]
+  move:
+    on: Task
+    input:
+      to: Project
+    reads: [to]
+    changes: [project]
+    refuses: [projectArchived]
+```
+
+- A link of the record, such as `project`, arrives beside it: the logic gets `input.task` and
+  `input.project`, the project's id and fields, so a rule can say "the task's project is
+  archived". The name must not be the record's own name in camelCase (`task` here).
+- A link in the input, such as `to`, arrives as the record in place of its id: `input.to.id` and
+  `input.to.status`. The caller still sends the id, and `move` gives back `project` as
+  `input.to.id`.
+- The service reads each record in the same transaction as the write, after it checks the links.
+  A link of the record that names no record answers 422 `link-not-found`, as a missing link in the
+  input does.
+
+pickle refuses reads it could not give:
+
+```yaml shape wrong unknown-read duplicate-read link-in-job
+entities:
+  Tool:
+    deposit: money
+  Loan:
+    tool: Tool
+    days: int
+
+operations:
+  handOver:
+    on: Loan
+    reads: [tool, days, tool]
+    changes: [days]
+
+jobs:
+  handOverAll:
+    each: Loan
+    schedule: "0 * * * *"
+    run: handOver
+```
+
+- `days` is not a link (`unknown-read`). A name in `reads` is a link of the operation's entity, or
+  of its input; the input's comes first when both have one.
+- `tool` is listed twice (`duplicate-read`).
+- A job runs `handOver`, which reads a linked record; a job cannot do that yet (`link-in-job`).
 
 pickle refuses links it could not check:
 
