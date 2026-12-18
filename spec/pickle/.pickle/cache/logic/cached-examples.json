@@ -1,4 +1,5 @@
 {
+  "basis": "6b1e11bbe42a9bb335b6382bc3bbf605677a639009dab92f58b6ae20c05ce5e5",
   "body": "if (!T.isObject(entry)) {\n  return [];\n}\nconst examples = entry['examples'];\nif (entry['signature'] !== signature || !T.isJsonArray(examples)) {\n  return [];\n}\nreturn examples;",
   "key": "f9144e49be8a9388f9592be7e7470c017d3da728a6a10901c352a796c9305a0a",
   "operation": "cachedExamples",

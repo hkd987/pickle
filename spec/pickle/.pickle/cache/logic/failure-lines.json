@@ -1,4 +1,5 @@
 {
+  "basis": "161f5690d85616e2dd45d19edfe1827ea07df1575bf4f4c8ceb0960a4106780c",
   "body": "const lines: string[] = [];\nfor (const m of attribution.internal) {\n  lines.push(\"compiler: \" + m);\n}\nfor (const u of attribution.logic) {\n  for (const f of u.failures) {\n    lines.push(\"logic \" + u.unit + \": \" + f);\n  }\n}\nfor (const u of attribution.steps) {\n  for (const f of u.failures) {\n    lines.push(\"steps \" + u.unit + \": \" + f);\n  }\n}\nreturn lines;",
   "key": "30598b510d312224ffec4a4cf9938530450cfd974712800584dfdc4532939e0f",
   "operation": "failureLines",

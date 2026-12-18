@@ -1,4 +1,5 @@
 {
+  "basis": "94b495e30f8a87d07e40def4d4b0f10d252b87c183cf71218a544758691dbbd8",
   "body": "const names = typeImports(libraryTypes(shape));\nconst needsResult = names.includes(\"Result\");\nconst needsJson = names.includes(\"Json\");\nif (!needsResult && !needsJson && shape.types.length === 0) {\n  return [];\n}\nconst lines: string[] = [\"\", \"## Types\", \"\"];\nif (needsResult) {\n  lines.push('- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.');\n}\nif (needsJson) {\n  lines.push(\"- `json` is any JSON value.\");\n}\nfor (const decl of shape.types) {\n  lines.push(typeLine(decl, shape));\n}\nreturn lines;",
   "key": "c17393a6905f634772d09bda3b2671183ab6086dc784f6ac2733be49ffcdf186",
   "operation": "libraryTypeLines",

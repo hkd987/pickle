@@ -28,13 +28,13 @@ export async function prepareUnits(ports: Pick<T.Ports, 'hash' | 'cache' | 'mode
   }
 
   const allCallables = callables(shape);
+
   const logic: T.LogicUnit[] = [];
   for (const callable of allCallables) {
     const checks: T.RuleCheck[] = [];
     for (const unit of trees) {
-      const tree = unit.tree;
-      if (tree !== undefined && tree.operation === callable.name) {
-        checks.push({ rule: unit.rule, tree });
+      if (unit.tree !== undefined && unit.tree.operation === callable.name) {
+        checks.push({ rule: unit.rule, tree: unit.tree });
       }
     }
     const unit = await logicUnit(ports, shape, callable, checks, hashes, model);
@@ -64,17 +64,19 @@ export async function prepareUnits(ports: Pick<T.Ports, 'hash' | 'cache' | 'mode
 
   const examples: T.RuleExamples[] = [];
   for (const unit of trees) {
-    const tree = unit.tree;
-    if (tree === undefined) {
+    if (unit.tree === undefined) {
       continue;
     }
-    const named = callablesNamed(shape, tree.operation);
+    const named = callablesNamed(shape, unit.tree.operation);
     const callable = named[0];
     if (callable === undefined) {
       continue;
     }
     const entry = await ports.cache.read(cacheFile('examples', unit.rule.id));
-    const found = cachedExamples(entry === undefined ? null : entry, examplesSignature(shape, callable, hashes));
+    const found = cachedExamples(
+      entry === undefined ? null : entry,
+      examplesSignature(shape, callable, hashes),
+    );
     examples.push({ rule: unit.rule.id, examples: found });
   }
 

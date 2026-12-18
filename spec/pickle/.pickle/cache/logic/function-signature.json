@@ -1,4 +1,5 @@
 {
+  "basis": "a3e715e9eee53beaec744267f5fc05e4bb8da6854cfcd57ce883433fc8f0833c",
   "body": "const ns = usesTypesModule(fn) ? 'T.' : '';\nconst isWorkflow = fn.ports !== undefined;\nconst parts: string[] = [];\nif (fn.ports !== undefined) {\n  const names = fn.ports.map((p) => \"'\" + p + \"'\").join(' | ');\n  parts.push('ports: Pick<' + ns + 'Ports, ' + names + '>');\n}\nfor (const p of fn.params) {\n  parts.push(p.name + ': ' + tsType(p.type, ns));\n}\nconst out = tsType(fn.output, ns);\nconst ret = isWorkflow ? 'Promise<' + out + '>' : out;\nreturn fn.name + '(' + parts.join(', ') + '): ' + ret;",
   "key": "0f7174783bd6297ce2827d9961f09f355a59f7a4c7970c8ecf08248ba956574b",
   "operation": "functionSignature",

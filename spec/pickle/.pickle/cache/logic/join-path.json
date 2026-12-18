@@ -1,4 +1,5 @@
 {
+  "basis": "6ff9414fcdf25990665adda0f844638c198c73ec08b4f04500660f454514111a",
   "body": "const nonEmpty = parts.filter((p) => p.length > 0);\nreturn nonEmpty.join(\"/\").replace(/\\/{2,}/g, \"/\");",
   "key": "8c6f96a43e51a66e346c78f07b0d44977d2422c4da245caedefc70ff70e0d583",
   "operation": "joinPath",

@@ -1,4 +1,5 @@
 {
+  "basis": "abe0e4613e7f0ad2011442609d2dbbbd1590094c574e62a5928cb2f2e2243864",
   "body": "return words(name).join('-');",
   "key": "57567f31d09b292f7dfb775b29e171ea57ced08d3cff9aa3f32f0f1f8f1fbda2",
   "operation": "kebabCase",

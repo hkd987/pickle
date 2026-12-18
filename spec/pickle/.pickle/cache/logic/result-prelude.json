@@ -1,4 +1,5 @@
 {
+  "basis": "09e3df85312eb378b1de4c5c3605647667181d97e0dccba0a86430b210f85e33",
   "body": "return [\n  \"/** A value, or the reason it could not be produced. */\",\n  \"export type Result<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };\",\n  \"\",\n  \"export function ok<T>(value: T): { readonly ok: true; readonly value: T } {\",\n  \"  return { ok: true, value };\",\n  \"}\",\n  \"\",\n  \"export function err<E>(error: E): { readonly ok: false; readonly error: E } {\",\n  \"  return { ok: false, error };\",\n  \"}\",\n  \"\",\n];",
   "key": "26f5840a5bca192f19e591a815f99d89134c3015caa195818ef4796f0f089ab9",
   "operation": "resultPrelude",

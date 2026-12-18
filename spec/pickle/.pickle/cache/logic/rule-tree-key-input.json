@@ -1,4 +1,5 @@
 {
+  "basis": "b57a3872c88d48427a6e40d36cdfd26b9dd1cbd18308a843a56bf64f1d538c7a",
   "body": "return { stage: 'rule-tree', prompt: 1, model: model, rule: ruleHash };",
   "key": "61800814a38d500a85ea1192d1069ff7707f391a25ae1695ae6ae2c6a74bd3f4",
   "operation": "ruleTreeKeyInput",

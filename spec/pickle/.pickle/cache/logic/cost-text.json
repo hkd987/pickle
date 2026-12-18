@@ -1,4 +1,5 @@
 {
+  "basis": "4ad3117657c356d75b654633a00dfca7b736bfffb3c64cfec5f25b197bc92cd7",
   "body": "const safe = Number.isFinite(microUsd) ? microUsd : 0;\nconst negative = safe < 0;\nconst abs = Math.abs(safe);\nconst units = Math.floor((abs + 50) / 100);\nconst whole = Math.floor(units / 10000);\nconst frac = units - whole * 10000;\nconst fracText = String(frac).padStart(4, \"0\");\nconst body = \"$\" + String(whole) + \".\" + fracText;\nreturn negative && units > 0 ? \"-\" + body : body;",
   "key": "cc8870e35d181da5d94db41ed39a2dd622852546fcdb6a3baa871a80d2ff8f9a",
   "operation": "costText",

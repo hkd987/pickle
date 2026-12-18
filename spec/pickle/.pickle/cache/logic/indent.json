@@ -1,4 +1,5 @@
 {
+  "basis": "10f548550086ec6fc139c83a25191deda875172e0f2412e8169530bae23dc9d9",
   "body": "return text\n  .split(\"\\n\")\n  .map((line) => (line === \"\" ? line : by + line))\n  .join(\"\\n\");",
   "key": "66b1d6badb98a2b75e9c8cc1f973992bebf9602226e1fc591817c5698c3d759f",
   "operation": "indent",

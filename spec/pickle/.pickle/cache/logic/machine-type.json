@@ -1,4 +1,5 @@
 {
+  "basis": "032e2473d35841531f99a4a7130da9bd747008d461b9179ea176a0a0245fc5ab",
   "body": "return pascalCase(machine);",
   "key": "e11f26833ce758245ad1c48cf478f323fb87424566e7f56f6d011671e54aa9b5",
   "operation": "machineType",

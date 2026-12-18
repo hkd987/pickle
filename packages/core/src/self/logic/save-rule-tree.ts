@@ -12,14 +12,14 @@ export async function saveRuleTree(ports: Pick<T.Ports, 'cache'>, unit: T.TreeUn
   if (unit.tree === undefined || unit.status === 'reused') {
     return false;
   }
-  const entry: T.Json = {
+  const file = cacheFile('rule-tree', unit.rule.id);
+  await ports.cache.write(file, {
     key: unit.key,
     rule: unit.rule.id,
     text: unit.rule.text,
     restated: restate(unit.tree, shape),
     tree: encodeRuleTree(unit.tree),
-  };
-  await ports.cache.write(cacheFile('rule-tree', unit.rule.id), entry);
+  });
   return true;
   // --- end of body ---
 }

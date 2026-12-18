@@ -87,7 +87,7 @@ describe('buildSummary, which the CLI prints after a build', () => {
     expect(text).toContain('  ok   percent-off\n');
     expect(text).toContain('  --   not-built\n');
     expect(text).toContain('  failure: steps features/discounts.feature: step undefined');
-    expect(text).toContain('rule trees 1 (1 reused, 0 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 generated, 0 repaired, 1 failed)');
+    expect(text).toContain('rule trees 1 (1 reused, 0 carried, 0 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 carried, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 carried, 0 generated, 0 repaired, 1 failed)');
     expect(text).toContain('gate rounds 2; model calls 5 ($0.0651); template share 95.3%');
     expect(text.endsWith('build failed\n')).toBe(true);
   });

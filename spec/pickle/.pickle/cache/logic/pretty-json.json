@@ -1,4 +1,5 @@
 {
+  "basis": "85884c3b249d2577eef6b25466a03d2c0f26d2041fb64a41828c03579ef37c23",
   "body": "const write = (v: T.Json, indent: string): string => {\n  if (T.isJsonArray(v)) {\n    if (v.length === 0) {\n      return '[]';\n    }\n    const inner = indent + '  ';\n    const parts = v.map((item) => inner + write(item, inner));\n    return '[\\n' + parts.join(',\\n') + '\\n' + indent + ']';\n  }\n  if (T.isObject(v)) {\n    const keys = Object.keys(v).sort();\n    if (keys.length === 0) {\n      return '{}';\n    }\n    const inner = indent + '  ';\n    const parts = keys.map((k) => {\n      const child = v[k];\n      return inner + JSON.stringify(k) + ': ' + write(child === undefined ? null : child, inner);\n    });\n    return '{\\n' + parts.join(',\\n') + '\\n' + indent + '}';\n  }\n  const s = JSON.stringify(v);\n  return typeof s === 'string' ? s : 'null';\n};\nreturn write(value, '') + '\\n';",
   "key": "c69011da66a44b1fa6b38b55a05d8b8c97c190714f574c0131e1b818a02a0dff",
   "operation": "prettyJson",

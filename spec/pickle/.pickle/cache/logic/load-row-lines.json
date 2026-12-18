@@ -1,4 +1,5 @@
 {
+  "basis": "30a624b4e5ec10f232edc9190318f187beb4f199e7653389d7d628ed1931de87",
   "body": "const param = entityParam(entity.name);\nconst pascal = pascalCase(entity.name);\nconst lower = entity.name.toLowerCase();\nreturn [\n  \"const row = await tx.get(TABLE, id);\",\n  \"if (row === undefined) {\",\n  \"  return notFound(`No \" + lower + \" has id ${id}.`);\",\n  \"}\",\n  \"const \" + param + \" = decode\" + pascal + \"Row(row, problems);\",\n  \"if (\" + param + \" === undefined) {\",\n  \"  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\",\n  \"  return internalError();\",\n  \"}\",\n];",
   "key": "301646abf6c6345ac086a612d839d3a44e82a1c27bcffa663e524ccc4156c598",
   "operation": "loadRowLines",

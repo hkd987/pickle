@@ -1,4 +1,5 @@
 {
+  "basis": "a1966cd520e4b42d39fec972b55402d396338184358500b719ec26daae5aed05",
   "body": "const out: string[] = [];\nfor (const sc of rule.scenarios) {\n  const kind = sc.examples.length > 0 ? 'Scenario Outline' : 'Scenario';\n  out.push(pad + kind + ': ' + sc.name);\n  for (const step of sc.steps) {\n    out.push(pad + '  ' + step.keyword + ' ' + step.text);\n    for (const l of docStringLines(step, pad + '    ')) {\n      out.push(l);\n    }\n  }\n  for (const ex of sc.examples) {\n    out.push(pad + '  Examples:');\n    out.push(pad + '    ' + tableRow(ex.header));\n    for (const row of ex.rows) {\n      out.push(pad + '    ' + tableRow(row));\n    }\n  }\n}\nreturn out;",
   "key": "ebb55ced98435c7532ba8af7a21d563a21d5a430d455295ba8188606ae66f461",
   "operation": "scenarioLines",

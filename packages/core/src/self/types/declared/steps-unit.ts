@@ -6,6 +6,7 @@ export type StepsUnit = {
   readonly feature: Feature;
   readonly contract: string;
   readonly key: string;
+  readonly basis: string;
   readonly source?: string;
   readonly generationError?: string;
   readonly status: UnitStatus;

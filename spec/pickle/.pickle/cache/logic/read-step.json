@@ -1,4 +1,5 @@
 {
+  "basis": "2b94eef066bece789c9f2dfba6885f2969f51ae3d2f9b03c7c06e0f813c8f3c9",
   "body": "const w = wordingOf(step.text, wordings);\nconst base = {\n  keyword: step.keyword.trim(),\n  text: w.normalized,\n  line: step.line,\n};\nif (step.docString !== undefined) {\n  return { ...base, docString: step.docString };\n}\nreturn base;",
   "key": "3012b7077608be0468e03d4c7edeecf7c2e4dd53cb2e6d5fba63afc80ea8ad02",
   "operation": "readStep",

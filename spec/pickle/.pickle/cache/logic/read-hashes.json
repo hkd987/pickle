@@ -1,4 +1,5 @@
 {
+  "basis": "afeb172570bd3ac619f7276cd9f774886156d6107538e54b04752e4f36465703",
   "body": "const first = new Map<string, string>();\nfor (const h of hashes) {\n  if (!first.has(h.unit)) {\n    first.set(h.unit, h.hash);\n  }\n}\nconst entries: [string, string][] = [];\nfor (const unit of units) {\n  const found = first.get(unit);\n  entries.push([unit, found === undefined ? 'missing' : found]);\n}\nreturn Object.fromEntries(entries);",
   "key": "f57285635d63a6447f06b8a9cb6c83c9f8fcadfa473fe3dc4b4a9695fc391d16",
   "operation": "readHashes",

@@ -1,4 +1,5 @@
 {
+  "basis": "ad5ea67ab5a5d68128b951e7a9e887c07ac191ac6f2d2a7cc3b1adb10e4ee496",
   "body": "const parts = words(entity);\nconst last = parts[parts.length - 1];\nif (last === undefined) {\n  return \"items\";\n}\nconst head = parts.slice(0, parts.length - 1);\nreturn [...head, plural(last)].join(\"-\");",
   "key": "cd97e645158e8df007e45ad3fe43f466982a7ee4c621a8e07216e58a4fc6bb9c",
   "operation": "collectionPath",

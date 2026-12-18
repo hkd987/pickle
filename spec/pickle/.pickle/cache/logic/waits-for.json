@@ -1,4 +1,5 @@
 {
+  "basis": "485973854b7d8f4f34d0d342ffa123b10c4badb06a10daa653cb5ec9f01a0f07",
   "body": "const usesOf = (n: string): readonly string[] => {\n  const out: string[] = [];\n  for (const f of uses) {\n    if (f.name === n) {\n      for (const u of f.uses) out.push(u);\n    }\n  }\n  return out;\n};\n\nconst reaches = (from: string, target: string): boolean => {\n  const seen = new Set<string>();\n  const stack: string[] = [from];\n  while (stack.length > 0) {\n    const cur = stack.pop();\n    if (cur === undefined) break;\n    if (cur === target) return true;\n    if (seen.has(cur)) continue;\n    seen.add(cur);\n    for (const u of usesOf(cur)) {\n      if (!seen.has(u)) stack.push(u);\n    }\n  }\n  return false;\n};\n\nconst result: string[] = [];\nfor (const u of usesOf(name)) {\n  if (failing.includes(u) && !reaches(u, name)) {\n    result.push(u);\n  }\n}\nreturn result;",
   "key": "c4d9ca82d376ee6df3b42faeee12a8ae9b47c9b305940dda060b89f38c8f727a",
   "operation": "waitsFor",

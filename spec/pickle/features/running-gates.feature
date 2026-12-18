@@ -163,6 +163,22 @@ Feature: Running the gates
         [{"feature": "features/double.feature", "steps": "test/steps/double.steps.ts"}]
         """
 
+    Scenario: the steps file of a feature kept in a folder named features
+      Given these generated files:
+        """
+        [{"path": "test/steps/features-notes.steps.ts", "content": "steps", "origin": "model"}]
+        """
+      And the steps unit of the feature "features/features/notes.feature", named "Notes", has a source, and no other steps unit has one
+      And the test runner's scenarios give:
+        """
+        []
+        """
+      When the gates are run for a library
+      Then the scenarios were run in "/p/.pickle/build/app" for a library and these features:
+        """
+        [{"feature": "features/features/notes.feature", "steps": "test/steps/features-notes.steps.ts"}]
+        """
+
     Scenario: no checks and no step definitions
       Given these generated files:
         """

@@ -1,4 +1,5 @@
 {
+  "basis": "4e9b5642cfa49f251930039960c2e40e65bcddae5b56ee928a26a0eff40d8e27",
   "body": "let out = '';\nfor (const p of outcome.problems) {\n  out += problemLine(p) + '\\n';\n}\nconst proj = outcome.project;\nif (proj !== undefined) {\n  const noun = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;\n  const callableWord = proj.kind === 'library' ? 'function' : 'operation';\n  out += `${proj.name}: ${noun(proj.features, 'feature file')}, ${noun(proj.rules, 'rule')}, ${noun(proj.callables, callableWord)}\\n`;\n  out += 'check passed\\n';\n} else {\n  out += 'check failed\\n';\n}\nreturn out;",
   "key": "70bfee545a5b844742b3b5e0b6dc18b54304d490a70ed64587e75753579faeb0",
   "operation": "checkSummary",

@@ -1,4 +1,5 @@
 {
+  "basis": "a6e27ca894a2b18281a57ef794e913576c3cb973910dd4719b98d69ebcdd87d9",
   "body": "const names = typeImports(ownSignatureTypes(fn));\nif (fn.ports !== undefined) {\n  return true;\n}\nreturn names.length > 0;",
   "key": "7579040da7e936776293d870a8c7bb0bdb84014c65c7347eb97219634b005fd8",
   "operation": "usesTypesModule",

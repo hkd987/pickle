@@ -1,4 +1,5 @@
 {
+  "basis": "909ccc2749f4ee56ccddb5744b9017e45cd8759da461467e6b4d4e928efd5583",
   "body": "switch (type.kind) {\n  case 'enum':\n    return [];\n  case 'record': {\n    const names = typeImports(type.fields.map((f) => f.type));\n    return names.filter((n: string) => n !== type.name);\n  }\n  case 'union': {\n    const fieldTypes: T.ValueType[] = [];\n    const set = new Set<string>();\n    for (const v of type.variants) {\n      if (v.record === undefined) {\n        for (const f of v.fields) {\n          fieldTypes.push(f.type);\n        }\n      } else {\n        set.add(v.record);\n      }\n    }\n    for (const n of typeImports(fieldTypes)) {\n      set.add(n);\n    }\n    set.delete(type.name);\n    return Array.from(set).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\n  }\n}",
   "key": "1d76944eca29f1fa2cf12eea5677e752244bbd01c3067011a1b5de3174ddb5aa",
   "operation": "declaredTypeNames",

@@ -1,6 +1,7 @@
 {
-  "body": "if (unit.source === undefined || unit.status === 'reused') {\n  return false;\n}\nconst file = cacheFile('steps', unit.feature.file);\nawait ports.cache.write(file, {\n  key: unit.key,\n  feature: unit.feature.file,\n  source: unit.source,\n});\nreturn true;",
-  "key": "ba6b77992adb7441aaee9afbcff2c26d1c725a18146157aa164adadef2924c56",
+  "basis": "5947aab07885b9bd9b4882730aa34c604f65021f91bc36528687fd15f70d6b67",
+  "body": "if (unit.status === 'reused' || typeof unit.source !== 'string') {\n  return false;\n}\nconst file = unit.feature.file;\nconst withoutExt = file.endsWith('.feature') ? file.slice(0, file.length - '.feature'.length) : file;\nconst withoutRoot = withoutExt.startsWith('features/') ? withoutExt.slice('features/'.length) : withoutExt;\nconst slug = withoutRoot.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst entry: T.JsonObject = {\n  key: unit.key,\n  basis: unit.basis,\n  feature: unit.feature.file,\n  source: unit.source,\n};\nawait ports.cache.write(cacheFile('steps', slug), entry);\nreturn true;",
+  "key": "b13d247301d593059e2b66a243abbfeaeacd2bebb08299bf2bc34228fec23fc3",
   "operation": "saveSteps",
   "rules": [
     "save-steps"

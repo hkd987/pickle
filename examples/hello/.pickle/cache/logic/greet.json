@@ -1,4 +1,5 @@
 {
+  "basis": "2ac8400c5f86feb6e80363d9b2bbf8144874b2df2832a1ed28542c785fbc93a6",
   "body": "return { message: \"Hello, \" + input.name + \"!\" };",
   "key": "ff7a4a0c72528f3e72998b847d730fa5084e14d0d3170c5df92fad7014844fbb",
   "operation": "greet",

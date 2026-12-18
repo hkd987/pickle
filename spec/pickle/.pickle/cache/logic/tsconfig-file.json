@@ -1,4 +1,5 @@
 {
+  "basis": "d40d9d034c6cf224b7f35bbf8929b873bb8dac934d7dbda4e9bba5de6748308c",
   "body": "return prettyJson({\n  compilerOptions: {\n    allowImportingTsExtensions: true,\n    exactOptionalPropertyTypes: true,\n    isolatedModules: true,\n    lib: ['es2023'],\n    module: 'preserve',\n    moduleResolution: 'bundler',\n    noEmit: true,\n    noFallthroughCasesInSwitch: true,\n    noImplicitOverride: true,\n    noImplicitReturns: true,\n    noPropertyAccessFromIndexSignature: true,\n    noUncheckedIndexedAccess: true,\n    noUnusedLocals: true,\n    noUnusedParameters: true,\n    paths: {\n      '@pickle/profile': ['./lib/profile/index.ts'],\n      '@pickle/runtime': ['./lib/runtime/index.ts'],\n    },\n    skipLibCheck: true,\n    strict: true,\n    target: 'es2023',\n    types: ['bun'],\n    verbatimModuleSyntax: true,\n  },\n  include: ['src', 'lib', 'test'],\n});",
   "key": "1ed63baea91cad17a8456e590b2629e67af244b9fbe9bad686bc9716cf87a4e2",
   "operation": "tsconfigFile",

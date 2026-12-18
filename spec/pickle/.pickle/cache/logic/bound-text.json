@@ -1,4 +1,5 @@
 {
+  "basis": "b37e8b566ed5fed1b9196ef01132c0ba22347470a3fc4127e966fb82a46e8f9f",
   "body": "switch (bound.kind) {\n  case 'value':\n    return String(bound.value);\n  case 'ref':\n    return bound.ref;\n}",
   "key": "95667b10bb6931732a3869d5c221558de3a508fc2cbc50223bc437d62dac6336",
   "operation": "boundText",

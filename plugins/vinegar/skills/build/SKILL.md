@@ -24,6 +24,11 @@ operation or function, and the step definitions of each feature. Templates write
 Gates then decide: the type check, lint, each rule's property on random inputs, and every scenario.
 A failing piece goes back to the model with its failures, for a fixed number of rounds.
 
+When only what a body reads changed (a new field on its entity, say) and its rules did not, a dev
+build tries the cached body first and asks the model only if the gates fail it. The report counts
+such a body as `carried`. A release build never does this: it needs the cache to hold every piece
+under its exact key, so run a dev build after any change and commit the cache it writes.
+
 `PICKLE_MODEL_PROVIDER` chooses the model: `claude-cli`, the default, runs the `claude` command;
 `anthropic` calls the API and needs `ANTHROPIC_API_KEY`; `none` asks no model, so anything not
 cached fails.
@@ -51,8 +56,8 @@ At the end, a line for each rule:
 
 `ok` is verified, `FAIL` failed, and `--` was not built. **Read every `read as:` line.** It is the
 rule tree read back in words: what pickle actually checks for the rule. When it is not what the
-rule means, reword the rule. Then come any `failure:` lines, the count of what was reused, generated
-and repaired, the model calls and their cost, and `build verified` or `build failed`. The same
+rule means, reword the rule. Then come any `failure:` lines, the count of what was reused, carried,
+generated and repaired, the model calls and their cost, and `build verified` or `build failed`. The same
 report is in `.pickle/build/report.json`.
 
 ## When a build fails

@@ -1,4 +1,5 @@
 {
+  "basis": "8aefcce207903586142e28b850ec7cf2feff7ea8ccc2e79c4a58f6eea6fccb69",
   "body": "return /^[A-Z][A-Za-z0-9]*$/.test(name);",
   "key": "86feea7feb591a9a592c8ada7bd03a9ed20b03b660714eb0f1cc5f0d9af4ee24",
   "operation": "isPascalName",

@@ -1,4 +1,5 @@
 {
+  "basis": "7497a2b6387c013aa7e5822def3df05240a7bd063cf741f3382d7dd7189f6d9a",
   "body": "const lines = source.split(\"\\n\");\nconst marks = new Map<number, string>();\nfor (const rule of proved) {\n  if (!Number.isFinite(rule.line)) {\n    continue;\n  }\n  let i = Math.min(Math.floor(rule.line) - 2, lines.length - 1);\n  while (i >= 0 && (lines[i] ?? \"\").trim() === \"\") {\n    i--;\n  }\n  if (i >= 0 && (lines[i] ?? \"\").trimStart().startsWith(\"@\")) {\n    marks.set(i, rule.operation);\n  }\n}\nconst out = lines.map((line, idx) => {\n  const op = marks.get(idx);\n  if (op === undefined) {\n    return line;\n  }\n  return line.trimEnd() + \" @proves:\" + op;\n});\nreturn out.join(\"\\n\");",
   "key": "b19b3ee960fe9aad1dc343ff9eb8f41553c3d6c0427fef74ebcb3852a81426ef",
   "operation": "leadlineFeature",

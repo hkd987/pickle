@@ -1,6 +1,7 @@
 {
+  "basis": "be64e9baae8ab139c0cc4c68cc9be2edea6c06f75cbf25374a9e941f93422bc9",
   "body": "return {\n  service,\n  version: '',\n  mode,\n  ok: false,\n  rounds: 0,\n  rules: [],\n  units: [],\n  failures: [],\n  questions: [],\n  problems,\n  modelCalls: 0,\n  costMicroUsd: 0,\n  templateLines: 0,\n  modelLines: 0,\n};",
-  "key": "36e7a6f52e2d5f3c072b8720ced5975cb7995e4db0f2da754724c4ed42f39321",
+  "key": "d67ff6222ff3651f7b29a0880fea548fe31b77b9baa421e33f0239e52ad09542",
   "operation": "stoppedReport",
   "rules": [
     "stopped-report"

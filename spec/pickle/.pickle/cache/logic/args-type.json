@@ -1,4 +1,5 @@
 {
+  "basis": "70857b44ab5ba67430adafe1488d046d2cc6dc1d1eced2a50654cc95d671b87f",
   "body": "if (fn.params.length === 0) {\n  return \"Readonly<Record<string, never>>\";\n}\nconst parts = fn.params.map((p) => \"readonly \" + p.name + \": \" + tsType(p.type, \"\"));\nreturn \"{ \" + parts.join(\"; \") + \" }\";",
   "key": "69373734ba78957ba7116239d8a628bb5401b154116f0ade57b4aacd9eade339",
   "operation": "argsType",

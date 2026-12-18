@@ -1,4 +1,5 @@
 {
+  "basis": "f82fa5f3dce935f924ecdc2a85394b2817ae7e814ef264617fb1f10a72c898aa",
   "body": "const declared = shape.types.some((t) => t.name === name);\nif (declared) {\n  return \"{ kind: 'ref', name: \" + quote(name) + \" }\";\n}\nreturn \"{ kind: 'json' }\";",
   "key": "d3f2458f983a42066ea90b0ec901b730ac0832719a6ed7236b6a21a3c811976f",
   "operation": "namedSpec",

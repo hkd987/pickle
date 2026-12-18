@@ -61,7 +61,7 @@ Feature: The build and the check in words
         | 1        | 1999  | 0.1%   |
 
   @id:unit-counts
-  Rule: The unit counts of a list of unit reports are three parts, for the kinds rule-tree, logic and steps in that order, joined by a semicolon and a space; each part is "rule trees", "logic" or "steps", a space, the number of units of that kind, a space and, in parentheses, the numbers of those units that were reused, generated, repaired and failed, written as "R reused, G generated, P repaired, F failed"
+  Rule: The unit counts of a list of unit reports are three parts, for the kinds rule-tree, logic and steps in that order, joined by a semicolon and a space; each part is "rule trees", "logic" or "steps", a space, the number of units of that kind, a space and, in parentheses, the numbers of those units that were reused, carried, generated, repaired and failed, written as "R reused, C carried, G generated, P repaired, F failed"
 
     Scenario: units of every kind
       When these unit reports are counted:
@@ -70,17 +70,18 @@ Feature: The build and the check in words
          {"kind": "rule-tree", "name": "never-negative", "status": "reused", "attempts": 0},
          {"kind": "logic", "name": "applyCoupon", "status": "repaired", "attempts": 2},
          {"kind": "steps", "name": "features/discounts.feature", "status": "failed", "attempts": 4},
-         {"kind": "rule-tree", "name": "percent-off", "status": "generated", "attempts": 1}
+         {"kind": "rule-tree", "name": "percent-off", "status": "generated", "attempts": 1},
+         {"kind": "logic", "name": "percentOff", "status": "carried", "attempts": 0}
         ]
         """
-      Then the unit counts are "rule trees 2 (1 reused, 1 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 generated, 0 repaired, 1 failed)"
+      Then the unit counts are "rule trees 2 (1 reused, 0 carried, 1 generated, 0 repaired, 0 failed); logic 2 (0 reused, 1 carried, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 carried, 0 generated, 0 repaired, 1 failed)"
 
     Scenario: no units
       When these unit reports are counted:
         """
         []
         """
-      Then the unit counts are "rule trees 0 (0 reused, 0 generated, 0 repaired, 0 failed); logic 0 (0 reused, 0 generated, 0 repaired, 0 failed); steps 0 (0 reused, 0 generated, 0 repaired, 0 failed)"
+      Then the unit counts are "rule trees 0 (0 reused, 0 carried, 0 generated, 0 repaired, 0 failed); logic 0 (0 reused, 0 carried, 0 generated, 0 repaired, 0 failed); steps 0 (0 reused, 0 carried, 0 generated, 0 repaired, 0 failed)"
 
   @id:rule-verdict-line
   Rule: The first of a rule report's lines is its verdict line: two spaces, a mark of four characters ("ok" and two spaces when the rule is verified, "FAIL" when it failed, "--" and two spaces when it was not built), a space and the rule's id; then " [@prove]" when its level is proved; then, when it has a property result, a comma, a space, "property ", the result's status, a space and, in parentheses, the result's runs and " runs"; then, when it has scenario results, a comma, a space, "scenarios ", how many of them passed, a slash and how many there are
@@ -204,7 +205,7 @@ Feature: The build and the check in words
           ok   percent-off
           failure: steps features/discounts.feature: step undefined
 
-        rule trees 1 (1 reused, 0 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 generated, 0 repaired, 1 failed)
+        rule trees 1 (1 reused, 0 carried, 0 generated, 0 repaired, 0 failed); logic 1 (0 reused, 0 carried, 0 generated, 1 repaired, 0 failed); steps 1 (0 reused, 0 carried, 0 generated, 0 repaired, 1 failed)
         gate rounds 2; model calls 5 ($0.0651); template share 95.3%
         build failed
         """
@@ -254,7 +255,7 @@ Feature: The build and the check in words
           ok   greeting, property passed (200 runs), scenarios 1/1
                read as: For any call to greet, the rule's scenarios must pass.
 
-        rule trees 1 (1 reused, 0 generated, 0 repaired, 0 failed); logic 1 (1 reused, 0 generated, 0 repaired, 0 failed); steps 1 (1 reused, 0 generated, 0 repaired, 0 failed)
+        rule trees 1 (1 reused, 0 carried, 0 generated, 0 repaired, 0 failed); logic 1 (1 reused, 0 carried, 0 generated, 0 repaired, 0 failed); steps 1 (1 reused, 0 carried, 0 generated, 0 repaired, 0 failed)
         gate rounds 1; model calls 0 ($0.0000); template share 97.6%
         build verified
         """

@@ -1,4 +1,5 @@
 {
+  "basis": "a09638135d75d8363fc51eb4917355c83fd016212abf10f52bf0035f72025a81",
   "body": "const parts: string[] = [];\nconst entity = shape.entities.find((e) => e.name === operation.on);\nif (entity !== undefined) {\n  const param = entityParam(entity.name);\n  parts.push(\n    \"    \" + param + \": \" + objectSpec(entity.fields, \"input.\" + param, shape, assumes, \"    \") + \",\"\n  );\n}\nfor (const field of operation.input) {\n  const range = assumedRange(assumes, \"input.\" + field.name);\n  parts.push(\"    \" + field.name + \": \" + valueSpec(field.type, shape, range) + \",\");\n}\nreturn \"{ kind: 'object', fields: {\\n\" + parts.join(\"\\n\") + \"\\n  } }\";",
   "key": "fef5e61793a25b8e28b587d213234ea86c59d9d4004b7d204b200d6e8850b286",
   "operation": "inputSpec",

@@ -6,6 +6,7 @@ export type LogicUnit = {
   readonly callable: Callable;
   readonly rules: readonly RuleCheck[];
   readonly key: string;
+  readonly basis: string;
   readonly body?: string;
   readonly generationError?: string;
   readonly status: UnitStatus;

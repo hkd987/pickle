@@ -1665,6 +1665,37 @@ The rung 4 test in `packages/e2e/test/self-host.test.ts` checks two things:
 
 That closes rung 4. Rung 5 still needs a single binary.
 
+### After rung 4: carrying a body forward
+
+A dev build now tries what the cache holds before it asks the model, when only what a unit reads
+changed ([ADR 0011](adr/0011-carrying-bodies-forward.md)). Each logic and steps unit has a basis:
+its key without the hashes of what it reads. When the cache's entry has the unit's basis but
+another key, the entry is the unit's first draft. The gates check it like any draft, and a passing
+draft is saved under its new key. A release build never carries.
+
+Measured on pickle's own spec before the change: 127 of its 282 bodies reach `FieldType`. A new
+kind of field would have asked the model to rewrite all 127, although none of their rules changed.
+
+The change itself regenerated 21 bodies, those that reach `UnitStatus`, `LogicUnit` or
+`StepsUnit`. All passed in one gate round. `packages/cli/test/carry.test.ts` proves the whole path
+with a scripted model, so it needs none:
+1. A dev build writes everything once.
+2. The shape changes what the logic reads.
+3. A release build then fails, since the cache holds nothing under the new keys.
+4. A dev build carries the body and the step definitions forward, asking the model nothing.
+5. A release build passes again.
+
+A one-time migration gave every cache entry in `spec/pickle` and the examples its basis.
+
+- **Read a regenerated body against its rule, not only against the old body.** Two of the 21 had
+  drifted where no scenario looked. `runGates` worked out a feature's slug itself and passed it
+  where the rule says the feature's file; the two differ only for a feature under
+  `features/features/`. `saveSteps` saved step definitions under the feature file's base name,
+  which is what `writeSteps` had always read. So a feature in a folder never got its steps back
+  from the cache, and two features with one name in different folders would have shared an
+  entry. Scenarios now pin the whole-path name in all three, and the rebuilt bodies follow it.
+  Carrying forward also means fewer bodies are rewritten, so there is less of this to read.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

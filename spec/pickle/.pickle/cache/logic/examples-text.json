@@ -1,4 +1,5 @@
 {
+  "basis": "4938b11a80621fd8bc77e741c4c00f8cfd09607c9e12583e14317ad491fbc028",
   "body": "let out = '[';\nfor (const example of examples) {\n  out += '\\n    ' + canonicalJson(example) + ',';\n}\nif (examples.length > 0) {\n  out += '\\n  ]';\n} else {\n  out += ']';\n}\nreturn out;",
   "key": "1155a47768d78dff4b04209c8bf944b731b9f8c4af3cc8eed91d0393a7944270",
   "operation": "examplesText",

@@ -1,4 +1,5 @@
 {
+  "basis": "ed2a82ddc1c658e607d2f4b7cf0de3094ce6d39fcc5ffc858833cc07c50cdc42",
   "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  const spec = valueSpec(field.type, shape, range);\n  return pad + '  ' + field.name + ': ' + spec + ',';\n});\nreturn \"{ kind: 'object', fields: {\" + '\\n' + lines.join('\\n') + '\\n' + pad + '} }';",
   "key": "744ab4b108dee010d5200642204eab2a5dfad950d5e3c1b81ab996d00f911673",
   "operation": "objectSpec",

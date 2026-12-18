@@ -1,4 +1,5 @@
 {
+  "basis": "91d936f9017ca74528eef42293563c4a0380278375f104d3d24de8469c24599d",
   "body": "if (typeof value !== 'string') {\n  return T.err({\n    severity: 'error',\n    code: 'bad-type',\n    message: where + ' must name a type: one of money, int, text, bool or a machine.',\n  });\n}\nfor (const s of T.SCALAR_TYPE_VALUES) {\n  if (value === s) {\n    return T.ok({ kind: 'scalar', scalar: s });\n  }\n}\nif (machines.includes(value)) {\n  return T.ok({ kind: 'machine', machine: value });\n}\nif (value.trim().endsWith('[]')) {\n  return T.err({\n    severity: 'error',\n    code: 'list-in-record',\n    message: where + ' is a list; lists are allowed only in function signatures.',\n  });\n}\nreturn T.err({\n  severity: 'error',\n  code: 'unknown-type',\n  message: where + ' has type \"' + value + '\", which is neither money, int, text, bool nor a declared machine.',\n});",
   "key": "6b330cc763bea2ace324e7e1d859471e6097186b195c103fdbbf8eaddcc6415d",
   "operation": "readType",

@@ -1,4 +1,5 @@
 {
+  "basis": "74b7f6189688c9fd1e0a65f985fb0420ec70a6e18944dc3b2cf083a909c45416",
   "body": "const args: string[] = [];\nif (fn.ports !== undefined) {\n  args.push('ports');\n}\nfor (const p of fn.params) {\n  args.push(from + '.' + p.name);\n}\nreturn fn.name + '(' + args.join(', ') + ')';",
   "key": "ea76b999e355034673ae96f1d0da24d9f68bb20068564766369c7f78d15c1699",
   "operation": "spreadCall",

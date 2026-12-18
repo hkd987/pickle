@@ -1,4 +1,5 @@
 {
+  "basis": "bd53ab79a62fde400e9582391b0d4e7318e4e659a3d9c26cbe41e39d9f6e8667",
   "body": "const first = helpers[0];\nif (first === undefined) {\n  return [];\n}\nconst firstName = first.fn.name;\nconst workflow = helpers.find((h) => h.fn.ports !== undefined);\nlet header =\n  'These functions are already imported by name, and are not in the types module: call each by its bare name, as ' +\n  firstName +\n  '(...), never as T.' +\n  firstName +\n  '(...). The body must call every one of them: an import it never calls fails the type check.';\nif (workflow !== undefined) {\n  header +=\n    ' A workflow among them is asynchronous: await it, and give it your own ports first, as await ' +\n    workflow.fn.name +\n    '(ports, ...).';\n}\nheader += ' Each satisfies its rules:';\nconst lines: string[] = [header];\nfor (const helper of helpers) {\n  lines.push('- ' + functionSignature(helper.fn));\n  for (const rule of helper.rules) {\n    lines.push('    ' + rule.id + ': ' + rule.text);\n  }\n}\nlines.push('');\nreturn lines;",
   "key": "82e955bd73d608b4d7a418a492254484df0668375fef02b024fc03bfff5cf055",
   "operation": "helperLines",

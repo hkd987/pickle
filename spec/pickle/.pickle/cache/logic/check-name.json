@@ -1,4 +1,5 @@
 {
+  "basis": "866d8b773eecb8b10a4cd598037a009cb7ee3c2d0144274224bee8d50071383b",
   "body": "const formProblems = checkForm(kind, name, form);\nif (formProblems.length > 0) {\n  return formProblems;\n}\nif (isReservedName(name) || isKeyword(name)) {\n  return [\n    {\n      severity: 'error',\n      code: 'reserved-name',\n      message: `${kind} \"${name}\" uses a reserved word; choose another name.`,\n    },\n  ];\n}\nreturn [];",
   "key": "b81a648e6940d77d0ad23d8794e1a591f8b143459cd3c7958380aaba276c32f8",
   "operation": "checkName",

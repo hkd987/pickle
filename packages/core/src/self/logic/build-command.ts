@@ -12,14 +12,7 @@ export async function buildCommand(ports: Pick<T.Ports, 'fs' | 'data' | 'gherkin
   const root = await ports.shell.absolute(folder);
   const mode: T.BuildMode = release ? 'release' : 'dev';
   const built = await runBuild(ports, root, mode);
-  const summary = buildSummary(built.report);
-  const lines = summary.split('\n');
-  if (lines.length > 0 && lines[lines.length - 1] === '') {
-    lines.pop();
-  }
-  for (const line of lines) {
-    await ports.shell.write(line + '\n');
-  }
+  await ports.shell.write(buildSummary(built.report));
   return built.report.ok ? 0 : 1;
   // --- end of body ---
 }

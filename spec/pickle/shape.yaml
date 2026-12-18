@@ -156,12 +156,12 @@ functions:
     uses: [cacheFile, decodeRuleTree, ruleTreePrompt, codeBlock]
     ports: [cache, model, data]
   writeLogic:
-    input: { unit: LogicUnit, shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]', failures: 'text[]', model: text }
+    input: { unit: LogicUnit, shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]', failures: 'text[]', model: text, carry: bool }
     output: LogicUnit
     uses: [cacheFile, cachedText, logicPrompt, typesText, helpersOf, bodyBlock]
     ports: [cache, model]
   writeSteps:
-    input: { unit: StepsUnit, kind: AppKind, api: text, failures: 'text[]', model: text }
+    input: { unit: StepsUnit, kind: AppKind, api: text, failures: 'text[]', model: text, carry: bool }
     output: StepsUnit
     uses: [cacheFile, cachedText, stepsPrompt, moduleBlock]
     ports: [cache, model]
@@ -1314,7 +1314,10 @@ types:
   # the template share is two counts of lines, so the report holds no fractions.
   BuildMode: [dev, release]
   UnitKind: [rule-tree, logic, steps]
-  UnitStatus: [reused, generated, repaired, failed]
+  # How a build got a unit: from the cache under its key (reused); in a dev build, from the cache
+  # under an older key, when only what the unit reads changed (carried, docs/adr/0011); from the
+  # model (generated); from the model again, after the gates failed it (repaired); or not at all.
+  UnitStatus: [reused, carried, generated, repaired, failed]
   UnitReport:
     kind: UnitKind
     name: text
@@ -2037,24 +2040,27 @@ types:
     status: UnitStatus
     problems: text[]
     questions: text[]
-  # A callable's body as a build got it: the rules on it with their trees, its key, the body once
-  # there is one, why the latest attempt gave none, how it was got, how many times the model was
-  # asked, and the gates' failures from the last round.
+  # A callable's body as a build got it: the rules on it with their trees, its key, its basis (what
+  # the key covers but what the callable reads), the body once there is one, why the latest attempt
+  # gave none, how it was got, how many times the model was asked, and the gates' failures from the
+  # last round.
   LogicUnit:
     callable: Callable
     rules: RuleCheck[]
     key: text
+    basis: text
     body?: text
     generationError?: text
     status: UnitStatus
     attempts: int
     failures: text[]
   # A feature's step definitions as a build got them; contract is what the steps prompt shows of
-  # the app, which the key covers.
+  # the app, which the key covers and the basis does not.
   StepsUnit:
     feature: Feature
     contract: text
     key: text
+    basis: text
     source?: text
     generationError?: text
     status: UnitStatus

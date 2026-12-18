@@ -4,6 +4,11 @@ Feature: Building units
   cache holds for it instead of asking the model. These workflows make a unit's key, get the unit
   from the cache or the model, and save what passed the gates.
 
+  A body and step definitions also have a basis: what their key covers, but for the shape they
+  read. When only that changed, a dev build carries what the cache holds forward, and the gates
+  decide whether it still holds; a release build never does (docs/adr/0011). Unless a step says
+  otherwise, a body or step definitions are written in a build that may carry them forward.
+
   They reach the cache only through the cache port, the model only through the model port, and take
   hashes through the hash port. A request to the model is what it is for (rule-tree, logic or
   steps), the unit it is for, the model, and the prompt. The compiler counts each request and what
@@ -43,21 +48,22 @@ Feature: Building units
         """
 
   @id:logic-unit
-  Rule: A callable's logic unit, for the shape, the callable, the rules on it with their trees, the shape's entry hashes and a model, is the callable; the rules as given; its key; no body and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the logic key input made from the shape, the callable, each rule as the rule's id, its hash and its tree, in order, the entry hashes and the model; a rule's hash is the hash port's answer for the canonical JSON text of its fingerprint, asked for each rule in order before the key
+  Rule: A callable's logic unit, for the shape, the callable, the rules on it with their trees, the shape's entry hashes and a model, is the callable; the rules as given; its key; its basis; no body and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the logic key input made from the shape, the callable, each rule as the rule's id, its hash and its tree, in order, the entry hashes and the model; its basis is the hash port's answer for the canonical JSON text of that key input without its "reads", asked after the key; a rule's hash is the hash port's answer for the canonical JSON text of its fingerprint, asked for each rule in order before the key
 
     Scenario: the logic unit of double
-      Given the hash port answers "r1" and then "k2"
+      Given the hash port answers "r1", then "k2" and then "b2"
       When the logic unit of the shape's function double is made with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the entry hashes [{"unit": "function:double", "hash": "f1"}] and the model "sonnet"
-      Then the unit's key is "k2"
+      Then the unit's key is "k2" and its basis "b2"
       And the unit has no body, the status failed, no attempts and no failures
       And the hash port was asked for these texts, in order:
         """
         ["{\"assumes\":[],\"id\":\"double-it\",\"level\":\"standard\",\"pattern\":null,\"scenarios\":[{\"name\":\"doubling two\",\"steps\":[\"When 2 is doubled\",\"Then the result is 4\"]}],\"text\":\"Doubling a number gives twice the number\"}",
-         "{\"model\":\"sonnet\",\"ports\":1,\"prompt\":1,\"reads\":{\"function:double\":\"f1\"},\"rules\":[{\"hash\":\"r1\",\"tree\":{\"assumes\":[],\"operation\":\"double\",\"rule\":\"double-it\"}}],\"stage\":\"logic\"}"]
+         "{\"model\":\"sonnet\",\"ports\":1,\"prompt\":1,\"reads\":{\"function:double\":\"f1\"},\"rules\":[{\"hash\":\"r1\",\"tree\":{\"assumes\":[],\"operation\":\"double\",\"rule\":\"double-it\"}}],\"stage\":\"logic\"}",
+         "{\"model\":\"sonnet\",\"ports\":1,\"prompt\":1,\"rules\":[{\"hash\":\"r1\",\"tree\":{\"assumes\":[],\"operation\":\"double\",\"rule\":\"double-it\"}}],\"stage\":\"logic\"}"]
         """
 
   @id:steps-unit
-  Rule: A feature's steps unit, for an app's kind and name, the shape, the feature, the rule trees and a model, is the feature; its contract, the steps contract for the kind, the name, the shape, the feature and the trees; its key; no source and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the steps key input made from the feature's source, the contract's hash and the model; the contract's hash is the hash port's answer for the contract, asked first
+  Rule: A feature's steps unit, for an app's kind and name, the shape, the feature, the rule trees and a model, is the feature; its contract, the steps contract for the kind, the name, the shape, the feature and the trees; its key; its basis; no source and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the steps key input made from the feature's source, the contract's hash and the model; its basis is the hash port's answer for the canonical JSON text of that key input without its "contract", asked after the key; the contract's hash is the hash port's answer for the contract, asked first
 
     Scenario: the steps unit of a feature
       Given the feature "features/double.feature" with the rule, whose source is:
@@ -71,12 +77,16 @@ Feature: Building units
               When 2 is doubled
               Then the result is 4
         """
-      And the hash port answers "c1" and then "k3"
+      And the hash port answers "c1", then "k3" and then "b3"
       When the steps unit of the feature is made for the library "doubler" with the tree {"rule": "double-it", "operation": "double", "assumes": []} and the model "haiku"
-      Then the unit's key is "k3"
+      Then the unit's key is "k3" and its basis "b3"
       And the unit's contract is the steps contract for the library "doubler", the shape, the feature and the tree
       And the unit has no source, the status failed, no attempts and no failures
       And the first text the hash port was asked for is the unit's contract
+      And the third text the hash port was asked for is:
+        """
+        {"feature":"Feature: Doubling\n\n  @id:double-it\n  Rule: Doubling a number gives twice the number\n\n    Scenario: doubling two\n      When 2 is doubled\n      Then the result is 4","model":"haiku","prompt":1,"stage":"steps"}
+        """
 
   @id:rule-tree-unit
   Rule: A rule's tree unit, for a rule, the shape, its key and a model, keeps that rule and key; it is reused when the entry the cache holds in the rule-tree file for the rule's id has exactly that "key", and its "tree", or null when it has none, reads for the rule and the shape as a tree with no questions: the unit is then that tree with the status reused and no problems or questions, and the model is asked nothing; otherwise the model is asked at most twice, for rule-tree, the rule's id and the model, with the rule-tree prompt for the rule and the shape, the second time with a repair whose previous answer is the first answer and whose failures are the first answer's failures; when the model gives no answer, the unit fails at once with the first answer's failures, if any, followed by the model's reason as its problems; an answer's tree is its json code block, parsed by the data port, read for the rule and the shape; an answer fails with the code block's reason when it has no json block, with "The json block does not parse: " and the data port's reason when the block does not parse, and with the reader's problems when the tree is refused; an answer whose tree reads with questions ends the unit as failed with those questions and no problems; one that reads with none gives the unit its tree, with the status generated and no problems; when both answers fail, the unit fails with the second answer's failures as its problems; a failed unit has no tree
@@ -167,20 +177,57 @@ Feature: Building units
       And the model was asked once
 
   @id:write-logic
-  Rule: Writing a callable's body, for its logic unit, the shape, the project's rules, the rule trees, the failures to fix and a model, gives the unit with what it got and its other fields as they were; when the unit has no attempts and there are no failures, and the entry the cache holds in the logic file for the callable's name gives the cached text "body" for the unit's key, the unit gets that body and the status reused, and the model is asked nothing; otherwise the model is asked at most twice, for logic, the callable's name and the model, with the logic prompt for the callable, the shape, the shape's types text, the unit's rules, the callable's helpers among the shape, the project's rules and the trees, and a repair when there are failures: its previous answer is the unit's body, or empty text when there is none, and its failures are those; each request adds one to the unit's attempts; when the model gives no answer, the unit's generation error is the model's reason and nothing else changes; when an answer has the callable's body block, the unit's body is that block, it has no generation error, and its status is repaired when there were failures and generated otherwise; when it has none, the unit's generation error is "the model never answered in the requested format: " and the block's reason, its body and status stay as they were, and the next request's repair has that answer as its previous answer and the block's reason as its one failure
+  Rule: Writing a callable's body, for its logic unit, the shape, the project's rules, the rule trees, the failures to fix, a model and whether the build may carry a body forward, gives the unit with what it got and its other fields as they were; when the unit has no attempts and there are no failures, and the entry the cache holds in the logic file for the callable's name gives the cached text "body" for the unit's key, the unit gets that body and the status reused, and the model is asked nothing; otherwise, when the build may carry a body forward, the unit has no attempts, there are no failures, and that entry is an object whose "basis" is exactly the unit's basis and whose "body" is text, the unit gets that body and the status carried, and the model is asked nothing; otherwise the model is asked at most twice, for logic, the callable's name and the model, with the logic prompt for the callable, the shape, the shape's types text, the unit's rules, the callable's helpers among the shape, the project's rules and the trees, and a repair when there are failures: its previous answer is the unit's body, or empty text when there is none, and its failures are those; each request adds one to the unit's attempts; when the model gives no answer, the unit's generation error is the model's reason and nothing else changes; when an answer has the callable's body block, the unit's body is that block, it has no generation error, and its status is repaired when there were failures and generated otherwise; when it has none, the unit's generation error is "the model never answered in the requested format: " and the block's reason, its body and status stay as they were, and the next request's repair has that answer as its previous answer and the block's reason as its one failure
 
     Background:
-      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []} and the key "k2"
+      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
 
     Scenario: a body the cache holds under the same key
       Given the cache's file "logic/double.json" holds:
         """
-        {"key": "k2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
+        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
         """
       When the body is written with no failures and the model "sonnet"
       Then the unit's body is "return n * 2;"
       And the unit's status is reused, with no attempts and no generation error
       And the model was asked nothing
+
+    Scenario: a body the cache holds under another key, for the same basis
+      Given the cache's file "logic/double.json" holds:
+        """
+        {"key": "k1", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
+        """
+      When the body is written with no failures and the model "sonnet"
+      Then the unit's body is "return n * 2;"
+      And the unit's status is carried, with no attempts and no generation error
+      And the model was asked nothing
+
+    Scenario: a release build carries no body forward
+      Given the cache's file "logic/double.json" holds:
+        """
+        {"key": "k1", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
+        """
+      And the model gives no answer, because "a release build asks no model"
+      When the body is written with no failures and the model "sonnet", in a build that may not carry a body forward
+      Then the unit has no body
+      And the unit's status is failed, with 1 attempt and the generation error "a release build asks no model"
+
+    Scenario: a body the cache holds for another basis is not carried forward
+      Given the cache's file "logic/double.json" holds:
+        """
+        {"key": "k1", "basis": "b1", "operation": "double", "rules": ["double-it"], "body": "return n + n;"}
+        """
+      And the model answers:
+        """
+        ```ts
+        export function double(n: number): number {
+          return n * 2;
+        }
+        ```
+        """
+      When the body is written with no failures and the model "sonnet"
+      Then the unit's body is "return n * 2;"
+      And the unit's status is generated, with 1 attempt and no generation error
 
     Scenario: a body from the model
       Given the model answers:
@@ -240,20 +287,51 @@ Feature: Building units
       And the model was asked once
 
   @id:write-steps
-  Rule: Writing a feature's step definitions, for its steps unit, the app's kind, the testing surface, the failures to fix and a model, gives the unit with what it got and its other fields as they were; when the unit has no attempts and there are no failures, and the entry the cache holds in the steps file for the feature's file gives the cached text "source" for the unit's key, the unit gets that source and the status reused, and the model is asked nothing; otherwise the model is asked at most twice, for steps, the feature's file and the model, with the steps prompt for the kind, the feature, the unit's contract, the testing surface, and a repair when there are failures: its previous answer is the unit's source, or empty text when there is none, and its failures are those; each request adds one to the unit's attempts; when the model gives no answer, the unit's generation error is the model's reason and nothing else changes; when an answer has a module block, the unit's source is that block, it has no generation error, and its status is repaired when there were failures and generated otherwise; when it has none, the unit's generation error is "the model never answered in the requested format: " and the block's reason, and the next request's repair has that answer as its previous answer and the block's reason as its one failure
+  Rule: Writing a feature's step definitions, for its steps unit, the app's kind, the testing surface, the failures to fix, a model and whether the build may carry step definitions forward, gives the unit with what it got and its other fields as they were; when the unit has no attempts and there are no failures, and the entry the cache holds in the steps file for the feature's file gives the cached text "source" for the unit's key, the unit gets that source and the status reused, and the model is asked nothing; otherwise, when the build may carry step definitions forward, the unit has no attempts, there are no failures, and that entry is an object whose "basis" is exactly the unit's basis and whose "source" is text, the unit gets that source and the status carried, and the model is asked nothing; otherwise the model is asked at most twice, for steps, the feature's file and the model, with the steps prompt for the kind, the feature, the unit's contract, the testing surface, and a repair when there are failures: its previous answer is the unit's source, or empty text when there is none, and its failures are those; each request adds one to the unit's attempts; when the model gives no answer, the unit's generation error is the model's reason and nothing else changes; when an answer has a module block, the unit's source is that block, it has no generation error, and its status is repaired when there were failures and generated otherwise; when it has none, the unit's generation error is "the model never answered in the requested format: " and the block's reason, and the next request's repair has that answer as its previous answer and the block's reason as its one failure
 
     Background:
-      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int" and the key "k3"
+      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
 
     Scenario: steps the cache holds under the same key
       Given the cache's file "steps/double.json" holds:
         """
-        {"key": "k3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        {"key": "k3", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];"}
         """
       When the steps are written for a library with the testing surface "surface", no failures and the model "haiku"
       Then the unit's source is "export const steps = [];"
       And the unit's status is reused, with no attempts and no generation error
       And the model was asked nothing
+
+    Scenario: steps the cache holds for a feature in a folder, in a file named for the whole path
+      Given the steps unit of the feature "features/billing/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
+      And the cache's file "steps/billing-double.json" holds:
+        """
+        {"key": "k3", "basis": "b3", "feature": "features/billing/double.feature", "source": "export const steps = [];"}
+        """
+      When the steps are written for a library with the testing surface "surface", no failures and the model "haiku"
+      Then the unit's source is "export const steps = [];"
+      And the unit's status is reused, with no attempts and no generation error
+      And the model was asked nothing
+
+    Scenario: steps the cache holds under another key, for the same basis
+      Given the cache's file "steps/double.json" holds:
+        """
+        {"key": "k2", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        """
+      When the steps are written for a library with the testing surface "surface", no failures and the model "haiku"
+      Then the unit's source is "export const steps = [];"
+      And the unit's status is carried, with no attempts and no generation error
+      And the model was asked nothing
+
+    Scenario: a release build carries no step definitions forward
+      Given the cache's file "steps/double.json" holds:
+        """
+        {"key": "k2", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        """
+      And the model gives no answer, because "a release build asks no model"
+      When the steps are written for a library with the testing surface "surface", no failures and the model "haiku", in a build that may not carry step definitions forward
+      Then the unit has no source
+      And the unit's status is failed, with 1 attempt and the generation error "a release build asks no model"
 
     Scenario: steps the model repairs after an answer in no format
       Given the unit's source is "export const steps = [1];", its status generated and its attempts 1
@@ -292,39 +370,59 @@ Feature: Building units
       And nothing was written to the cache
 
   @id:save-logic
-  Rule: Saving a logic unit writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, with these fields in this order: "key", the unit's key; "operation", the callable's name; "rules", the ids of its rules in order; and "body", its body
+  Rule: Saving a logic unit writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, with these fields in this order: "key", the unit's key; "basis", its basis; "operation", the callable's name; "rules", the ids of its rules in order; and "body", its body
 
     Scenario: saving a repaired body
-      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []} and the key "k2"
+      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
       And the unit's body is "return n + n;", its status repaired and its attempts 2
       When the logic unit is saved
       Then it was written
       And the cache's file "logic/double.json" was written with:
         """
-        {"key": "k2", "operation": "double", "rules": ["double-it"], "body": "return n + n;"}
+        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n + n;"}
+        """
+
+    Scenario: a body carried forward is saved under its new key
+      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
+      And the unit's body is "return n * 2;", its status carried and its attempts 0
+      When the logic unit is saved
+      Then it was written
+      And the cache's file "logic/double.json" was written with:
+        """
+        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
         """
 
     Scenario: a body that failed is not saved
-      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []} and the key "k2"
+      Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
       When the logic unit is saved
       Then it was not written
       And nothing was written to the cache
 
   @id:save-steps
-  Rule: Saving a steps unit writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, with these fields in this order: "key", the unit's key; "feature", the feature's file; and "source", its source
+  Rule: Saving a steps unit writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, with these fields in this order: "key", the unit's key; "basis", its basis; "feature", the feature's file; and "source", its source
 
     Scenario: saving generated steps
-      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int" and the key "k3"
+      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
       And the unit's source is "export const steps = [];", its status generated and its attempts 1
       When the steps unit is saved
       Then it was written
       And the cache's file "steps/double.json" was written with:
         """
-        {"key": "k3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        {"key": "k3", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        """
+
+    Scenario: saving the steps of a feature in a folder, in a file named for the whole path
+      Given the steps unit of the feature "features/billing/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
+      And the unit's source is "export const steps = [];", its status generated and its attempts 1
+      When the steps unit is saved
+      Then it was written
+      And the cache's file "steps/billing-double.json" was written with:
+        """
+        {"key": "k3", "basis": "b3", "feature": "features/billing/double.feature", "source": "export const steps = [];"}
         """
 
     Scenario: reused steps are not saved again
-      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int" and the key "k3"
+      Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
       And the unit's source is "export const steps = [];", its status reused and its attempts 0
       When the steps unit is saved
       Then it was not written

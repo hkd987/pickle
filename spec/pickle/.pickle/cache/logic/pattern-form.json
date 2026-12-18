@@ -1,4 +1,5 @@
 {
+  "basis": "c4a9bc087a95af4ab12480725bd50b034eaf1e74d1df00c74723a4719c33c0a1",
   "body": "switch (pattern) {\n  case 'bounds':\n    return '{\"kind\": \"bounds\", \"on\": \"<output path>\", \"min\": {\"value\": <integer>} or {\"ref\": \"<path>\"}, \"max\": {\"value\": <integer>} or {\"ref\": \"<path>\"}} (give min, max or both)';\n  case 'monotonic':\n    return '{\"kind\": \"monotonic\", \"in\": \"<input path>\", \"on\": \"<output path>\", \"direction\": \"increasing\" or \"decreasing\"}';\n  case 'conservation':\n    return '{\"kind\": \"conservation\", \"from\": [\"<input path>\", ...], \"to\": [\"<output path>\", ...]}';\n  case 'idempotent':\n    return '{\"kind\": \"idempotent\"}';\n  case 'total':\n    return '{\"kind\": \"total\"}';\n  case 'round-trip':\n    return '(not supported yet)';\n  default:\n    return '(not supported yet)';\n}",
   "key": "f90c173cc348c9adb54e7765d6f1904ec2a427d5f0aaf0f859c32b79dd2afec3",
   "operation": "patternForm",

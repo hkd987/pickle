@@ -1,4 +1,5 @@
 {
+  "basis": "7876426a3f943fea4ef125fc59f33d3ffdb21e0ff76cfe27cd0203749fa033bc",
   "body": "return {\n  stage: 'steps',\n  prompt: 1,\n  model: model,\n  feature: source,\n  contract: contractHash,\n};",
   "key": "1f1f50b3a338a76785a854beb5a0cc7d1c2e5559cd117884bbd5bd805328bfff",
   "operation": "stepsKeyInput",

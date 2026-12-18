@@ -1,4 +1,5 @@
 {
+  "basis": "e15264d8b25b051215deb4b4903b084b87c04a0861ec8e178d326cb84e56726e",
   "body": "const lines: string[] = [header('the shape file')];\nfor (const fn of shape.functions) {\n  if (!fn.internal) {\n    lines.push(\"export { \" + fn.name + \" } from './logic/\" + kebabCase(fn.name) + \".ts';\");\n  }\n}\nif (withTypes) {\n  lines.push(\"export * from './types/index.ts';\");\n}\nif (withCommand) {\n  lines.push(\"export * from './command.ts';\");\n}\nlines.push('');\nreturn lines.join('\\n');",
   "key": "83de91ca3e608b1881607b21e79b40c1b9574bcefe289d7ab0eba681d83a4b67",
   "operation": "indexFile",

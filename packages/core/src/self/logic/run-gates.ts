@@ -35,16 +35,15 @@ export async function runGates(ports: Pick<T.Ports, 'code' | 'tests'>, app: stri
   }
 
   const harness: string[] = [];
-
   let properties: readonly T.PropertyResult[] = [];
-  const checkPaths: string[] = [];
+  const checks: string[] = [];
   for (const file of files) {
     if (file.path.startsWith('test/checks/')) {
-      checkPaths.push(file.path);
+      checks.push(file.path);
     }
   }
-  if (checkPaths.length > 0) {
-    const result = await ports.tests.properties(app, checkPaths);
+  if (checks.length > 0) {
+    const result = await ports.tests.properties(app, checks);
     if (result.ok) {
       properties = result.value;
     } else {

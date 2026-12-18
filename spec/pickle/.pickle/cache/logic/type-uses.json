@@ -1,4 +1,5 @@
 {
+  "basis": "3a651a2d15c7e4d5342807652fc3ef3548e8f40da025018317b1a808f67bbb59",
   "body": "switch (decl.kind) {\n  case 'enum':\n    return [];\n  case 'record': {\n    const out: string[] = [];\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n  case 'union': {\n    const out: string[] = [];\n    for (const v of decl.variants) {\n      if (v.record !== undefined) out.push(v.record);\n    }\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n}",
   "key": "bf6f8b141e7c1bc4cf29ea764d6b5c8d992753114287f59d6614a3549d44e8bd",
   "operation": "typeUses",

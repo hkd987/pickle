@@ -1,4 +1,5 @@
 {
+  "basis": "3869ddcad5663206f0ddd0369cb85d11a73651f3a866de34de228a1cd04ab056",
   "body": "return words(name)\n  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))\n  .join('');",
   "key": "a73d54d11ef88f94521a1cf3f7a1a99ef4ad727468ea9267b00661a82079f67a",
   "operation": "pascalCase",

@@ -1,4 +1,5 @@
 {
+  "basis": "6c349060cd7ee64500b0d602e644a5dea79e5a05025a6034be7cd22db1e67c35",
   "body": "if (access === 'public') {\n  return \"{ access: 'public', reason: 'declared public in the shape file' }\";\n}\nreturn \"{ access: 'authenticated' }\";",
   "key": "a825b40e18f0669cb2d14d41f621d267dddc6379134e844e3697caf19fadc498",
   "operation": "routePolicy",

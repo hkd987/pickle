@@ -1,4 +1,5 @@
 {
+  "basis": "8729e653e814ea592b566bb2e708a84228f2f358eb07ac32c013b7ff06004f8e",
   "body": "return snakeCase(machine).toUpperCase() + \"_TRANSITIONS\";",
   "key": "c1622536c7d0152adbacb13d98257fabb5762b041d7241d72965aa7a376b2665",
   "operation": "transitionsConst",

@@ -1,4 +1,5 @@
 {
+  "basis": "f83da304dc7855ab5a6504a0050da0ebd8086756775ab1eb68cb5eaaee39c3db",
   "body": "const points = Array.from(input.title);\nconst shortened = points.slice(0, 100).join('');\nreturn { message: 'Done: ' + shortened };",
   "key": "389553051b71c4e73da7b9e0e7a1f312ed1579b70c6a86f9e5e65c4ad82f868a",
   "operation": "announce",

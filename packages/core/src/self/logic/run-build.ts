@@ -12,10 +12,8 @@ export async function runBuild(ports: Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 
   const loaded = await loadProject(ports, root);
   const project = loaded.project;
   if (project === undefined) {
-    return {
-      report: stoppedReport('', mode, loaded.problems),
-      files: [],
-    };
+    const report = stoppedReport('', mode, loaded.problems);
+    return { report, files: [] };
   }
   return await buildProject(ports, project, loaded.problems, mode);
   // --- end of body ---

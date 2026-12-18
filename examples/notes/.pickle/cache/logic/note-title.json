@@ -1,4 +1,5 @@
 {
+  "basis": "7a6703fec04c60f7456689de00935def3fa412010384897c4264280b1f0172cb",
   "body": "const lines = text.split(\"\\n\");\nfor (const line of lines) {\n  if (line.startsWith(\"# \")) {\n    const rest = line.slice(2).trim();\n    if (rest.length > 0) {\n      return rest;\n    }\n  }\n}\nconst idx = path.lastIndexOf(\"/\");\nconst name = idx >= 0 ? path.slice(idx + 1) : path;\nreturn name.endsWith(\".md\") ? name.slice(0, name.length - 3) : name;",
   "key": "f2deb14804ad2ea1a9b170a00bd33a01077c1a41918303eafd7528935cf1ad91",
   "operation": "noteTitle",

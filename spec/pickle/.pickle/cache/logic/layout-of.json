@@ -1,4 +1,5 @@
 {
+  "basis": "dfde330322819ee1e9a8c76a2fa00312b680b8c37f7d02f69d2ebaa278084e31",
   "body": "return {\n  root,\n  cache: joinPath([root, \".pickle/cache\"]),\n  build: joinPath([root, \".pickle/build\"]),\n  app: joinPath([root, \".pickle/build/app\"]),\n  report: joinPath([root, \".pickle/build/report.json\"]),\n  rejected: joinPath([root, \".pickle/build/rejected\"]),\n  releases: joinPath([root, \".pickle/releases\"]),\n};",
   "key": "ec865efa6155bba14bec92ff107dc4390ffe3cc739e76d5002d2dc7d5104968d",
   "operation": "layoutOf",

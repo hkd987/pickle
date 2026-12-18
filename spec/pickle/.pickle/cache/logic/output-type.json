@@ -1,4 +1,5 @@
 {
+  "basis": "4f2eb3b45da4d4f9f5182279629e2dff06cbf6d981cea5a59029d707a8415c49",
   "body": "return pascalCase(operation) + \"Output\";",
   "key": "59e19de8185cc64c3452c81203ef0aa2f089f80cdeced5e9dac125349dd2ceda",
   "operation": "outputType",

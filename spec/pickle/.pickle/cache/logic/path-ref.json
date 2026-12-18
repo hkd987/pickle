@@ -1,4 +1,5 @@
 {
+  "basis": "61e520cfccc7493a2a7fbb909589555562987202ce54f8f131534382be3a9dcb",
   "body": "return \"[\" + path.split(\".\").map((part) => quote(part)).join(\", \") + \"]\";",
   "key": "5afd31c1102f8a8a7207438d68d80dfe0e547f3743aae84d86611946943f2d65",
   "operation": "pathRef",

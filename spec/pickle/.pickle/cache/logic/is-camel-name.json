@@ -1,4 +1,5 @@
 {
+  "basis": "26b5ba98d74f3be4d5132a0f7d53fab5df64dde393bd8085bbe1b4ccb7b6bb7b",
   "body": "return /^[a-z][a-zA-Z0-9]*$/.test(name);",
   "key": "8edee24130e542c29bf469b930450aa58345f10dd79639505ad6446c3ff0b376",
   "operation": "isCamelName",

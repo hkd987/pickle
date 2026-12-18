@@ -1,4 +1,5 @@
 {
+  "basis": "11f820ebb863390adcf4dc001f5cba689998483405ea1f10a236cd4aff79a775",
   "body": "const values = valuesConst(machine.name);\nconst type = machineType(machine.name);\nconst transitions = transitionsConst(machine.name);\nconst states = machine.states.map((s) => quote(s)).join(', ');\nconst lines: string[] = [\n  'export const ' + values + ' = [' + states + '] as const;',\n  'export type ' + type + ' = (typeof ' + values + ')[number];',\n  'export const ' + transitions + ': readonly (readonly [' + type + ', ' + type + '])[] = [',\n];\nfor (const t of machine.transitions) {\n  lines.push('  [' + quote(t.from) + ', ' + quote(t.to) + '],');\n}\nlines.push('];');\nlines.push('');\nreturn lines;",
   "key": "7dad10818a0affb2a7e15cf936d7503a50fdc8578be8a78f1b6fec234f53929a",
   "operation": "machineLines",

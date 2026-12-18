@@ -1,4 +1,5 @@
 {
+  "basis": "86ebae8359ffdccbaf8b4eeaa927f3fd8beddf68b579279746b186ae130b7174",
   "body": "return [\n  \"sql\",\n  \"sqlite\",\n  \"postgres\",\n  \"postgresql\",\n  \"mysql\",\n  \"mongodb\",\n  \"database\",\n  \"http\",\n  \"https\",\n  \"api\",\n  \"endpoint\",\n  \"json\",\n  \"xml\",\n  \"yaml\",\n  \"graphql\",\n  \"url\",\n  \"typescript\",\n  \"javascript\",\n  \"bun\",\n  \"nodejs\",\n  \"react\",\n  \"docker\",\n  \"kubernetes\",\n  \"redis\",\n  \"kafka\",\n  \"jwt\",\n  \"oauth\",\n  \"status code\",\n  \"request body\",\n  \"response body\",\n  \"query string\",\n];",
   "key": "27722673793b6acbe79866dfa328e21b2be37d78c0e4ba9c8c7f705e23aec1d5",
   "operation": "technologyWords",

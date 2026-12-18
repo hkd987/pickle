@@ -1,4 +1,5 @@
 {
+  "basis": "b8638ae38fea9a94eba42f7fed2f0a2ea13db1a2b6d4e1d24f0d2d250257b1a0",
   "body": "let result: readonly T.RuleExamples[] = examples.map((entry) => ({\n  rule: entry.rule,\n  examples: entry.examples,\n}));\nfor (const counterexample of counterexamples) {\n  const index = result.findIndex((entry) => entry.rule === counterexample.rule);\n  if (index === -1) {\n    result = [\n      ...result,\n      {\n        rule: counterexample.rule,\n        examples: withExample([], counterexample.example),\n      },\n    ];\n  } else {\n    result = result.map((entry, i) =>\n      i === index\n        ? {\n            rule: entry.rule,\n            examples: withExample(entry.examples, counterexample.example),\n          }\n        : entry,\n    );\n  }\n}\nreturn result;",
   "key": "5da73190c4f1f2929d5ad0be0ffdb0406a23d7fb967b4ddc96d7671e29883829",
   "operation": "withCounterexamples",
