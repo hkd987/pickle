@@ -319,7 +319,8 @@ differential test is the proof that the path works.
   9,999,999,999,999 cents, text 10,000 characters. The old service's columns hold more: text of
   any length, and a BIGINT the service reads as a JavaScript number, so up to 2^53 - 1. A record
   the old service stored past pickle's limits, read by the new one from the same tables, was
-  answered 500, alone and in every list that held it.
+  answered 500, alone and in every list that held it. A list now leaves out a row it cannot read
+  and logs it with its id, so one such row no longer hides the rest.
 - A field may now give its own `limit` under `fields`, past its type's: for an `int` from
   1,000,000,000,000,000 to 2^53 - 1, for money from 10,000,000,000,000 to 2^53 - 1 cents, and for
   text from 10,001 to 1,000,000,000 characters. A bool has none. The codec reads a request, a row

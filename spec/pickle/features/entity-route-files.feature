@@ -192,7 +192,7 @@ Feature: Entity route files
         """
 
   @id:list-route-code
-  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing no roles, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const list = readList(request.query, [", the names of its fields that are links, each between single quotes, separated by ", ", "], problems);"; "    if (list === undefined) {"; "      return invalid(problems);"; "    }"; "    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);"; "    const items = rows.slice(0, list.limit).flatMap((row) => {"; "      const record = decode", its name in Pascal case, "Row(row, problems);"; "      return record === undefined ? [] : [record];"; "    });"; "    if (problems.length > 0) {"; "      ports.logger.error('stored-record-invalid', { table: TABLE, problems });"; "      return internalError();"; "    }"; "    return reply(200, { items, next: nextAfter(rows, list.limit) });"; "  },"; and "}"
+  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access needing no roles, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const list = readList(request.query, [", the names of its fields that are links, each between single quotes, separated by ", ", "], problems);"; "    if (list === undefined) {"; "      return invalid(problems);"; "    }"; "    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);"; "    const items = rows.slice(0, list.limit).flatMap((row) => {"; "      const unread: string[] = [];"; "      const record = decode", its name in Pascal case, "Row(row, unread);"; "      if (record === undefined) {"; "        ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });"; "        return [];"; "      }"; "      return [record];"; "    });"; "    return reply(200, { items, next: nextAfter(rows, list.limit) });"; "  },"; and "}". So a stored row the service cannot read is left out of the list and logged with its id, and the list still gives the rest and the page after
 
     Scenario: the route that lists carts
       When the list route of the entity "Cart" is written
@@ -210,13 +210,14 @@ Feature: Entity route files
             }
             const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
             const items = rows.slice(0, list.limit).flatMap((row) => {
-              const record = decodeCartRow(row, problems);
-              return record === undefined ? [] : [record];
+              const unread: string[] = [];
+              const record = decodeCartRow(row, unread);
+              if (record === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                return [];
+              }
+              return [record];
             });
-            if (problems.length > 0) {
-              ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-              return internalError();
-            }
             return reply(200, { items, next: nextAfter(rows, list.limit) });
           },
         }
@@ -238,13 +239,14 @@ Feature: Entity route files
             }
             const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
             const items = rows.slice(0, list.limit).flatMap((row) => {
-              const record = decodeLineItemRow(row, problems);
-              return record === undefined ? [] : [record];
+              const unread: string[] = [];
+              const record = decodeLineItemRow(row, unread);
+              if (record === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                return [];
+              }
+              return [record];
             });
-            if (problems.length > 0) {
-              ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-              return internalError();
-            }
             return reply(200, { items, next: nextAfter(rows, list.limit) });
           },
         }
@@ -272,13 +274,14 @@ Feature: Entity route files
             }
             const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
             const items = rows.slice(0, list.limit).flatMap((row) => {
-              const record = decodeTaskRow(row, problems);
-              return record === undefined ? [] : [record];
+              const unread: string[] = [];
+              const record = decodeTaskRow(row, unread);
+              if (record === undefined) {
+                ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                return [];
+              }
+              return [record];
             });
-            if (problems.length > 0) {
-              ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-              return internalError();
-            }
             return reply(200, { items, next: nextAfter(rows, list.limit) });
           },
         }
@@ -936,13 +939,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeCartRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeCartRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1134,13 +1138,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeCommentRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeCommentRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1211,13 +1216,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeBoxRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeBoxRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1291,13 +1297,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeLineItemRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeLineItemRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1451,13 +1458,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeGateRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeGateRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1578,13 +1586,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeAccountRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeAccountRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1711,13 +1720,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeLoanRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeLoanRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
@@ -1876,13 +1886,14 @@ Feature: Entity route files
                 }
                 const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
                 const items = rows.slice(0, list.limit).flatMap((row) => {
-                  const record = decodeBookingRow(row, problems);
-                  return record === undefined ? [] : [record];
+                  const unread: string[] = [];
+                  const record = decodeBookingRow(row, unread);
+                  if (record === undefined) {
+                    ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });
+                    return [];
+                  }
+                  return [record];
                 });
-                if (problems.length > 0) {
-                  ports.logger.error('stored-record-invalid', { table: TABLE, problems });
-                  return internalError();
-                }
                 return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },

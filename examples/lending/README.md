@@ -84,7 +84,8 @@ Closed so far:
 - **value-bounds**: the old service took a name of any length and a deposit up to 2^53 - 1 cents,
   and the new one refused a text past 10,000 characters and money past 9,999,999,999,999 cents. A
   record the old service stored past them, read by the new one from the same tables, was answered
-  500, alone and in every list that held it. A field may now give its own `limit` under `fields`,
+  500, alone and in every list that held it. (A list now leaves out a row it cannot read, and logs
+  it with its id.) A field may now give its own `limit` under `fields`,
   past its type's, and the shape gives a name and an email 1,000,000,000 characters and a deposit
   and a late fee 2^53 - 1 cents. Both services now take and refuse the same values: a name of
   10,001 and of 900,000 characters, deposits of 10^13 and 2^53 - 1 cents, and a fee of

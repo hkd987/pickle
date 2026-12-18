@@ -389,6 +389,30 @@ describe('assign and move read the project: no work changes hands in, or moves i
     // Mend the row, so the lists the later tests read hold only records the service can read.
     await db.unsafe("UPDATE project SET status = 'active' WHERE id = $1", [broken.id]);
   });
+
+  test('a list leaves out a row it cannot read, logs it with its id, and still gives the rest and the page after', async () => {
+    const [cy, home] = [await member('Cy'), await project('Shelter')];
+    const first = await task(home, 'First', cy);
+    const lost = await task(home, 'Unreadable', cy);
+    await task(home, 'Third', cy);
+    await db.unsafe("UPDATE task SET status = 'lost' WHERE id = $1", [lost.id]);
+    expect(await titles(`/tasks?project=${home.id}`)).toEqual(['First', 'Third']);
+    // A page of one that holds only the unreadable row is empty, and its next still reads the page after it.
+    expect(await pageAt(`/tasks?project=${home.id}&limit=1&after=${first.id}`)).toEqual({ items: [], next: lost.id });
+    expect(await titles(`/tasks?project=${home.id}&limit=1`)).toEqual(['First', 'Third']);
+    // Read on its own, the row is still the service's error.
+    expect((await call('GET', `/tasks/${lost.id}`)).status).toBe(500);
+    const logged = service
+      .log()
+      .split('\n')
+      .filter((line) => line.includes('stored-record-invalid'))
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .filter((line) => line['id'] === lost.id);
+    expect(logged.length).toBeGreaterThan(0);
+    expect(logged[0]).toMatchObject({ table: 'task', id: lost.id });
+    await db.unsafe("UPDATE task SET status = 'todo' WHERE id = $1", [lost.id]);
+    expect(await titles(`/tasks?project=${home.id}`)).toEqual(['First', 'Unreadable', 'Third']);
+  });
 });
 
 /** The reply to a write that would give `who` a fourth open task. */
