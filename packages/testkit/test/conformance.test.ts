@@ -66,6 +66,17 @@ describe('arbitrary', () => {
     expect(samples.every((s) => nonconformance(spec, s, 'x', {}) === undefined)).toBe(true);
   });
 
+  test('a nullable value is sometimes null, and otherwise a value of its type within its range', () => {
+    const spec: ValueSpec = { kind: 'object', fields: { email: { kind: 'nullable', of: { kind: 'text' } }, age: { kind: 'nullable', of: { kind: 'int', min: 1, max: 9 } } } };
+    const samples = fc.sample(arbitrary(spec, {}), { seed: 5, numRuns: 200 }).map(fieldsOf);
+    expect(samples.every((s) => 'email' in s && 'age' in s)).toBe(true);
+    expect(new Set(samples.map((s) => (s['email'] === null ? 'null' : typeof s['email'])))).toEqual(new Set(['null', 'string']));
+    const ages = samples.map((s) => s['age']).filter((age) => age !== null);
+    expect(ages.length).toBeGreaterThan(0);
+    expect(ages.every((age) => typeof age === 'number' && age >= 1 && age <= 9)).toBe(true);
+    expect(samples.every((s) => nonconformance(spec, s, 'x', {}) === undefined)).toBe(true);
+  });
+
   test('results are values and errors, each of its own type', () => {
     const spec: ValueSpec = { kind: 'result', value: { kind: 'int', min: 0, max: 9 }, error: { kind: 'text' } };
     const samples = fc.sample(arbitrary(spec, {}), { seed: 11, numRuns: 100 }).map(fieldsOf);
@@ -102,6 +113,10 @@ describe('nonconformance', () => {
     ['a missing optional field', { kind: 'object', fields: { note: { kind: 'text' } }, optional: ['note'] }, {}, undefined],
     ['a present optional field of the wrong type', { kind: 'object', fields: { note: { kind: 'text' } }, optional: ['note'] }, { note: 1 }, 'x.note must be text, got 1'],
     ['a missing required field', { kind: 'object', fields: { note: { kind: 'text' } } }, {}, 'x.note must be text, got null'],
+    ['null where null may be', { kind: 'nullable', of: { kind: 'text' } }, null, undefined],
+    ['a value where null may be', { kind: 'nullable', of: { kind: 'text' } }, 'ivy', undefined],
+    ['a value of the wrong type where null may be', { kind: 'nullable', of: { kind: 'text' } }, 3, 'x must be text, got 3'],
+    ['nothing where null may be', { kind: 'nullable', of: { kind: 'text' } }, undefined, 'x must be there, as null or a value'],
     ['any json', { kind: 'json' }, { a: [1, null] }, undefined],
     ['nothing as json', { kind: 'json' }, undefined, 'x must be a JSON value, got nothing'],
     ['a value', result, { ok: true, value: 3 }, undefined],
@@ -286,6 +301,7 @@ describe('declared types: unions and types that contain themselves', () => {
     expect(smallest({ kind: 'ref', name: 'Type' }, types)).toEqual({ kind: 'json' });
     expect(smallest({ kind: 'result', value: { kind: 'ref', name: 'Loop' }, error: { kind: 'text' } }, { Loop: { kind: 'object', fields: { next: { kind: 'ref', name: 'Loop' } } } })).toEqual({ ok: false, error: '' });
     expect(smallest({ kind: 'int', min: -9, max: -2 }, {})).toBe(-2);
+    expect(smallest({ kind: 'nullable', of: { kind: 'ref', name: 'Loop' } }, { Loop: { kind: 'ref', name: 'Loop' } })).toBeNull();
     const scalars: ValueSpec = {
       kind: 'object',
       fields: { t: { kind: 'text' }, b: { kind: 'bool' }, e: status, l: { kind: 'list', of: tree }, j: { kind: 'json' }, r: { kind: 'result', value: { kind: 'money' }, error: { kind: 'text' } }, o: { kind: 'text' } },

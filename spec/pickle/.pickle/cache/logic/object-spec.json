@@ -1,7 +1,7 @@
 {
-  "basis": "ed2a82ddc1c658e607d2f4b7cf0de3094ce6d39fcc5ffc858833cc07c50cdc42",
-  "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  const spec = valueSpec(field.type, shape, range);\n  return pad + '  ' + field.name + ': ' + spec + ',';\n});\nreturn \"{ kind: 'object', fields: {\" + '\\n' + lines.join('\\n') + '\\n' + pad + '} }';",
-  "key": "8be184e61c9db7dd07585ed4b815c4de64d623d772017dd877c69c7b37e5f669",
+  "basis": "7526e7bcb6de74901017b0140c76a7f86af8dbb7bf2f1c378e02d1fce728ddd7",
+  "body": "const lines: string[] = [];\nfor (const field of fields) {\n  const path = prefix + '.' + field.name;\n  const range = assumedRange(assumes, path);\n  const spec = valueSpec(field.type, shape, range);\n  const written = field.optional === true ? \"{ kind: 'nullable', of: \" + spec + \" }\" : spec;\n  lines.push(pad + '  ' + field.name + ': ' + written + ',');\n}\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
+  "key": "b607058bf69ffc86c5e8e9a58202d4d71f8f8d986f66cbd11affb8ebfb1fddfe",
   "operation": "objectSpec",
   "rules": [
     "object-spec"

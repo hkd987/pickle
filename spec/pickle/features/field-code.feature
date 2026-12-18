@@ -20,7 +20,7 @@ Feature: Fields in generated code
       """
 
   @id:read-call
-  Rule: A field's read call reads the field from a source and records any problem: for a machine field it is "readEnum(", the source, ", '", the field's name, "', ", the values constant of the field's machine and ", problems)"; for a scalar field it is the reader's name, "(", the source, ", '", the field's name and "', problems)", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given
+  Rule: A field's read call reads the field from a source and records any problem: for a machine field it is "readEnum(", the source, ", '", the field's name, "', ", the values constant of the field's machine and ", problems)"; for a scalar field it is the reader's name, "(", the source, ", '", the field's name and "', problems)", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given; for a field that may hold null, that call is written inside "(", the source, "['", the field's name, "'] === undefined || ", the source, "['", the field's name, "'] === null ? null : " and ")", so a field that is missing or null reads as null
 
     Scenario Outline: writing a field's read call
       When the read call of this <kind> field from "<source>" is written:
@@ -39,9 +39,14 @@ Feature: Fields in generated code
         | stored | row    | {"name": "note", "type": {"kind": "scalar", "scalar": "text"}}            | readText(row, 'note', problems)                       |
         | stored | row    | {"name": "frozen", "type": {"kind": "scalar", "scalar": "bool"}}          | readFlag(row, 'frozen', problems)                     |
         | given  | body   | {"name": "frozen", "type": {"kind": "scalar", "scalar": "bool"}}          | readBool(body, 'frozen', problems)                    |
+        | stored | row    | {"name": "email", "type": {"kind": "scalar", "scalar": "text"}, "optional": true} | (row['email'] === undefined \|\| row['email'] === null ? null : readText(row, 'email', problems)) |
+        | given  | source | {"name": "seats", "type": {"kind": "scalar", "scalar": "int"}, "optional": true}  | (source['seats'] === undefined \|\| source['seats'] === null ? null : readInt(source, 'seats', problems)) |
+        | given  | source | {"name": "tip", "type": {"kind": "scalar", "scalar": "money"}, "optional": true}  | (source['tip'] === undefined \|\| source['tip'] === null ? null : readMoney(source, 'tip', problems)) |
+        | stored | row    | {"name": "gift", "type": {"kind": "scalar", "scalar": "bool"}, "optional": true}  | (row['gift'] === undefined \|\| row['gift'] === null ? null : readFlag(row, 'gift', problems)) |
+        | given  | body   | {"name": "gift", "type": {"kind": "scalar", "scalar": "bool"}, "optional": true}  | (body['gift'] === undefined \|\| body['gift'] === null ? null : readBool(body, 'gift', problems)) |
 
   @id:stored-value
-  Rule: A field's stored value is "flag(", the value and ")" for a bool field, and the value itself for any other field
+  Rule: A field's stored value is "flag(", the value and ")" for a bool field, and the value itself for any other field; for a bool field that may hold null, it is "(", the value, " === null ? null : flag(", the value, "))", and for any other field that may hold null, the value itself
 
     Scenario Outline: writing a field's stored value
       When the stored value of this field is written for "<value>":
@@ -56,6 +61,9 @@ Feature: Fields in generated code
         | output.total  | {"name": "total", "type": {"kind": "scalar", "scalar": "money"}}       | output.total        |
         | x             | {"name": "status", "type": {"kind": "machine", "machine": "Light"}}    | x                   |
         |               | {"name": "note", "type": {"kind": "scalar", "scalar": "text"}}         |                     |
+        | fields.gift   | {"name": "gift", "type": {"kind": "scalar", "scalar": "bool"}, "optional": true} | (fields.gift === null ? null : flag(fields.gift)) |
+        | fields.email  | {"name": "email", "type": {"kind": "scalar", "scalar": "text"}, "optional": true} | fields.email |
+        | fields.seats  | {"name": "seats", "type": {"kind": "scalar", "scalar": "int"}, "optional": true}  | fields.seats |
 
   @id:column-kind
   Rule: A field type's column kind is integer for money, int and bool, and text for text and for a machine

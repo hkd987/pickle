@@ -1,0 +1,18 @@
+{
+  "examples": [
+    {
+      "callable": {
+        "access": "authenticated",
+        "changes": [],
+        "input": [],
+        "kind": "operation",
+        "name": "",
+        "output": []
+      },
+      "features": [],
+      "trees": []
+    }
+  ],
+  "rule": "rules-of",
+  "signature": "{\"function:rulesOf\":\"fb47e399e2e75493a5ee24f53b77e8d9bf6a688efb52fdfbbf4eea254056f58b\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Assumption\":\"f101a419ed4fe901bd7b2d05fe6041ef3946ea9949b80c9591a1bdedef20faf4\",\"type:AssuranceLevel\":\"2041b9c75dd8f0f5b051962c1a386c0d9080a4aebdc29dbd7f4f56fd1ded34a9\",\"type:Bound\":\"5954ab1d91db0d70a798b830675c961c11ebaf9e2fa615b6fb46b828b9118d52\",\"type:Callable\":\"5779cb26ef2fbebd590798aa3f165fb6bec06b0d2b4f32f788476962ec7b2cb8\",\"type:Direction\":\"c8bb85adf3cc4fd09d9c4f5e606e09e9716ca8bd66982c2393fbb0c490f7e112\",\"type:ExamplesTable\":\"05d88d09e36b4000bd086390c44d6c312331b999be43b20882e8c3a0d3d07202\",\"type:Feature\":\"160a42b8a38e83f68261d2a90a0b0ce762fe453328860de4ad69fa660441d26a\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Fn\":\"1ac40cc5cc4bd6385d0ca20169bc3195d23d16495ab7bd675657d8f002eeec72\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:Pattern\":\"07078bb6f6122f731a12b9a94f0d2fc751d8f712b8cdbf9b6e7cc10ae4427836\",\"type:PatternSpec\":\"0db0b4f3d5122cef3962e3644ead8ffc753fdf8c5ab0ef64188ef4588f0edcb7\",\"type:RuleTree\":\"84395eb968481c2ff55cc4744a4f27c5ebeae756234a6e6fcffb6864bb57bb66\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Scenario\":\"d3347ff147f4ad12d1ca62579d1e47b9f1fb8b2586df1d6e7e4f258a83274cb7\",\"type:SpecRule\":\"a8b16170ff6035b780998eb0ff0c90bfd2c5dbc047c57ca6d88e8359f1d04ecd\",\"type:Step\":\"03734f3dfd9ee4227306f39c5865ec3699212f9d88019a66d92e35d4564a6837\",\"type:ValueType\":\"9508aa29446deb650bebf2390da5ecf8489b2164001ff9bd1f338c0dd71a9a55\"}"
+}

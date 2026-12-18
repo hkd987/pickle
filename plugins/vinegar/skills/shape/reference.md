@@ -35,6 +35,9 @@ build.
 | `bad-type`               | a type that is not text                                                         |
 | `unknown-type`           | a type that is not a scalar, json, a machine, an entity or a declared type      |
 | `list-in-record`         | a list in an entity's or operation's fields; lists are for function signatures  |
+| `never-null`             | a `?` on a machine field or a link, which always holds a value                  |
+| `optional-in-operation`  | a `?` on a field of an operation's input or output; only an entity's fields may hold null |
+| `changes-optional`       | an operation that changes a field that may hold null, which no operation may do yet |
 | `bad-result`             | a `result<...>` without exactly two types                                       |
 | `bad-machine`            | a machine that is not a mapping of states and transitions                       |
 | `bad-states`             | a machine with no states                                                        |

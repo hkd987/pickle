@@ -203,6 +203,63 @@ Feature: The codec
         ]
         """
 
+    Scenario: the codec lines of an entity with fields that may hold null
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Guest","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"email","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"vip","type":{"kind":"scalar","scalar":"bool"},"optional":true}],"access":"public","settings":[{"field":"email","notBlank":true},{"field":"seats","start":1,"atLeast":1}]}
+         ],
+         "operations": [], "functions": [], "types": []}
+        """
+      When the codec lines of the entity "Guest" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Guest, read back and checked. */",
+         "export function decodeGuestRow(row: Row, problems: string[]): Guest | undefined {",
+         "  const id = rowId(row);",
+         "  const name = readText(row, 'name', problems);",
+         "  const email = (row['email'] === undefined || row['email'] === null ? null : readText(row, 'email', problems));",
+         "  const seats = (row['seats'] === undefined || row['seats'] === null ? null : readInt(row, 'seats', problems));",
+         "  const vip = (row['vip'] === undefined || row['vip'] === null ? null : readFlag(row, 'vip', problems));",
+         "  if (id === undefined || name === undefined || email === undefined || seats === undefined || vip === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, name, email, seats, vip };",
+         "}",
+         "",
+         "export function guestRow(fields: GuestFields): Row {",
+         "  return { name: fields.name, email: fields.email, seats: fields.seats, vip: (fields.vip === null ? null : flag(fields.vip)) };",
+         "}",
+         "",
+         "export function guestFields(record: Guest): GuestFields {",
+         "  return { name: record.name, email: record.email, seats: record.seats, vip: record.vip };",
+         "}",
+         "",
+         "/** The body of a request that creates a Guest.  */",
+         "export function decodeGuestCreate(body: JsonValue | undefined, problems: string[]): GuestFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['name', 'email', 'seats', 'vip'], problems);",
+         "  const name = readText(source, 'name', problems);",
+         "  const email = (source['email'] === undefined || source['email'] === null ? null : readText(source, 'email', problems));",
+         "  const seats = source['seats'] === undefined ? 1 : (source['seats'] === undefined || source['seats'] === null ? null : readInt(source, 'seats', problems));",
+         "  const vip = (source['vip'] === undefined || source['vip'] === null ? null : readBool(source, 'vip', problems));",
+         "  if (email !== undefined && email !== null && email.trim() === '') {",
+         "    problems.push('\"email\" must not be blank.');",
+         "  }",
+         "  if (seats !== undefined && seats !== null && seats < 1) {",
+         "    problems.push('\"seats\" must be 1 or more.');",
+         "  }",
+         "  if (name === undefined || email === undefined || seats === undefined || vip === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { name, email, seats, vip };",
+         "}",
+         ""
+        ]
+        """
+
     Scenario: the codec lines of an entity whose every field is closed
       Given this shape:
         """

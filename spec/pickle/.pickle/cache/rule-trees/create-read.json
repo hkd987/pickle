@@ -1,5 +1,5 @@
 {
-  "key": "c703ed2236cd00ead7a20f7ee7d1d6beaf5c92d0c2415883f4b24fcdcd8c2051",
+  "key": "73519c74347e35ce9999e6106880b4d6b15539ff96e7bde953eb472cbb4454e0",
   "restated": "For any call to create read, the rule's scenarios must pass.",
   "rule": "create-read",
   "text": "A field's read from the body that creates a record is, when the entity has a setting for the field that gives a start, \"source['\", the field's name, \"'] === undefined ? \", the start written as JSON, \" : \" and the call that reads the field from \"source\" as sent; and otherwise that call alone; the entity's setting for a field is the first of its settings whose field is the field's name, and an entity with no settings has none",

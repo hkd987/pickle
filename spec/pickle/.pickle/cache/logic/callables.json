@@ -1,7 +1,7 @@
 {
   "basis": "346d63fb53505379c5801a4e53b471c919179a3f13557f6b32883c770a820f67",
   "body": "const ops: readonly T.Callable[] = Array.isArray(shape.operations) ? shape.operations : [];\nconst fns: readonly T.Callable[] = Array.isArray(shape.functions) ? shape.functions : [];\nreturn [...ops, ...fns];",
-  "key": "bdcab5f094aa7cabea44aca065a2d059bb72ba5ec6ba2f0c6c54e333919a7618",
+  "key": "402511589bbd7a2e19d9c5c704adc2c9f53fdd9a978af35d1e4649cd57f239b2",
   "operation": "callables",
   "rules": [
     "callables"

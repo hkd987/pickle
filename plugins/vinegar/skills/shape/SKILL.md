@@ -51,7 +51,9 @@ public: [splitBill]
 - **Entities** are records the service stores. Name them in PascalCase. Each field is `money`, `int`,
   `text`, `bool`, the name of a machine, or the name of an entity, which links to one of its
   records ([below](#links-between-records)). Money is a whole number of cents wherever it is sent or
-  stored, and features write it as `50.00`. An entity needs at least one field.
+  stored, and features write it as `50.00`. An entity needs at least one field. A `?` after a
+  field's name, as in `email?: text`, says it may hold null
+  ([records.md](records.md#a-field-that-may-hold-null)).
 - **Ranges.** A service refuses money beyond 9,999,999,999,999 cents ($99,999,999,999.99) either
   way from zero, an `int` beyond 999,999,999,999,999, and text in a request longer than 10,000
   characters. pickle's checks try values across the whole range, ends included, so a rule whose
@@ -199,6 +201,7 @@ A service's shape file can also say:
   each member. The service refuses a write that would break one.
 - `fields`: what a new record may be given: a default for a field the body leaves out, bounds on
   a number, and a text that must not be blank. The service refuses a body that breaks one.
+- `?` after a field's name: the field may hold null, and its column may too.
 
 Each, with what pickle refuses, is in [records.md](records.md).
 
@@ -357,6 +360,7 @@ command:
 - A service has no functions, declared types or ports, and a library has no entities or operations.
 - Lists, records and unions appear only in a library's function signatures and declared types. An
   entity's or operation's fields are scalars, machines and links.
+- Only an entity's fields may hold null, and no operation changes one that may yet.
 - `externals`, declaring another system by contract, arrives in version 2.
 - Some names are taken: JavaScript keywords; words the generated code uses itself, such as `id`,
   `type`, `input`, `output`, `body` and `row`; the function names `check`, `calls`, `ok`,

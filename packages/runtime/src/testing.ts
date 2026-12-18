@@ -8,7 +8,8 @@ import type { JsonValue } from './json.ts';
 /**
  * How to generate values of one field, and what a value must look like. Money and int are whole
  * numbers; money is in cents. An object's `optional` fields may be left out. A result is
- * `{ ok: true, value }` or `{ ok: false, error }`.
+ * `{ ok: true, value }` or `{ ok: false, error }`. A nullable value is null or a value of `of`: an
+ * entity's field that may hold null.
  */
 export type ValueSpec =
   | { readonly kind: 'money' | 'int'; readonly min?: number; readonly max?: number }
@@ -19,6 +20,7 @@ export type ValueSpec =
   | { readonly kind: 'object'; readonly fields: Readonly<Record<string, ValueSpec>>; readonly optional?: readonly string[] }
   | { readonly kind: 'json' }
   | { readonly kind: 'result'; readonly value: ValueSpec; readonly error: ValueSpec }
+  | { readonly kind: 'nullable'; readonly of: ValueSpec }
   /** An object whose `kind` names one of the variants; the variant gives its other fields. */
   | { readonly kind: 'union'; readonly variants: Readonly<Record<string, ObjectSpec>> }
   /** A declared type, by name: see `ValueTypes`. */

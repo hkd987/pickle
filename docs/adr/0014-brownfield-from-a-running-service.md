@@ -252,3 +252,36 @@ differential test is the proof that the path works.
   the old service's checks down showed one more difference, now listed as value-bounds: the old
   service takes a text of any length and a deposit up to 2^53 cents, past pickle's bounds for
   text and money.
+
+### Closing a gap: a field that may hold null
+
+- A `?` after a field's name says it may hold null: `email?: text`. The body that creates a
+  record may leave it out or send `null`, and the record holds `null`; any other value must be of
+  the field's type, and `fields` checks it as it checks any field. A `default` fills the field
+  only when the body leaves it out. The field's type in a logic body is `string | null`, and the
+  contract says `text or null` in the body and the record.
+- The field's column may hold null. A store adds it to a table it keeps with no default, so the
+  records already there hold null. An adopted table's column must match the field both ways. A
+  table pickle keeps is never altered: when a field gains or loses its `?`, migrate stops the
+  service and says what a person must do to the column (drop its `NOT NULL`, or fill in its nulls
+  and add one).
+- Only a field that holds a value of its own may hold null. A link or a machine field with `?` is
+  `never-null`. An operation's input and output cannot hold null (`optional-in-operation`), and an
+  operation cannot change a field that may (`changes-optional`): the codec checks a result's
+  fields as never null, and saying otherwise needs its own change.
+- The dev build took one gate round and 34 model calls ($2.47). It wrote 12 bodies again
+  (`readFields`, `readOperation`, the field read and stored value, the create read, checks and
+  words, the routes, schema file, type lines, codec and value spec) and carried 129 forward.
+  Before the build, a reference written apart from the spec agreed with all 79 expected values in
+  the changed scenarios, and seven mutants of it were each caught. After it, the new modules agreed
+  with the reference on 20,000 random shape files (3,580 entities with a field that may hold
+  null). On 40,000 shape files and 10,852 limit reads without `?`, they agreed with the old ones.
+  The store contract adds nullable columns, adopted nullable columns, and the refusal of a kept
+  column that no longer matches, on SQLite and Postgres.
+- `examples/lending` gives `Member.email?: text`, not blank, which is what the old service takes.
+  The differential test sends the same email to both sides: left out, null, empty, blank, a
+  number, and an address with spaces around it, in the scripted day and the random asks, and
+  compares the email in every record and row. The nullable-columns entry is now an agreement. Six
+  mutants of the old service each fail it: a blank email taken, every email stored as null, an
+  email trimmed, a left-out email stored empty, a null email refused, and the email left out of
+  what is read back. value-bounds is the one difference left.

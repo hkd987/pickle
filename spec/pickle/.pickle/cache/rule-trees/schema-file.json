@@ -1,8 +1,8 @@
 {
-  "key": "56e2b5846e01ac78430db50aaa97353816a5dde69221b0f350c04ed01c7b9068",
+  "key": "dd89210cbef47b0f478e7d1d982b15652ceed5dad8e648a4cc4b07846f0a2aa4",
   "restated": "For any call to schema file, the rule's scenarios must pass.",
   "rule": "schema-file",
-  "text": "A service's schema file is the header of a file generated from \"the shape file\", an empty line, \"import type { TableSpec } from '@pickle/runtime';\", an empty line, \"export const tables: readonly TableSpec[] = [\", the lines of each entity's table, in order, \"];\" and an empty line, each line followed by a line break; an entity's table is \" {\", then \" name: \" and its table name quoted and \",\", then, when the entity adopts a table, \" adopts: \" and the table it adopts quoted and \",\", then \" columns: [\", then for each of its fields \" { name: \", the field's name quoted, \", kind: '\", its column kind, \"', initial: \", its initial value, then, when the entity adopts a table and gives the field a column, \", column: \" and that column quoted, and \" },\", then \" ],\", then \" owned: true,\" when the entity is owned, and \" },\"",
+  "text": "A service's schema file is the header of a file generated from \"the shape file\", an empty line, \"import type { TableSpec } from '@pickle/runtime';\", an empty line, \"export const tables: readonly TableSpec[] = [\", the lines of each entity's table, in order, \"];\" and an empty line, each line followed by a line break; an entity's table is \" {\", then \" name: \" and its table name quoted and \",\", then, when the entity adopts a table, \" adopts: \" and the table it adopts quoted and \",\", then \" columns: [\", then for each of its fields \" { name: \", the field's name quoted, \", kind: '\", its column kind, \"', initial: \", its initial value, or null when the field may hold null, then, when the entity adopts a table and gives the field a column, \", column: \" and that column quoted, and \" },\", then \" ],\", then \" owned: true,\" when the entity is owned, and \" },\"",
   "tree": {
     "assumes": [],
     "operation": "schemaFile",

@@ -1,0 +1,17 @@
+{
+  "examples": [
+    {
+      "field": {
+        "name": "",
+        "type": {
+          "kind": "machine",
+          "machine": ""
+        }
+      },
+      "source": "",
+      "stored": false
+    }
+  ],
+  "rule": "read-call",
+  "signature": "{\"function:readCall\":\"a6227119ae254715364776d4eb356f3ab244014ebb58c3e2a8c5b7235553f6be\",\"function:valuesConst\":\"ae0c974f58cfb39aa6233861a770badd0fbf4ac5284e240b36f952a692e4a1ac\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\"}"
+}

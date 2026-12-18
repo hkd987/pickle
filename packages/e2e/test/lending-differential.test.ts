@@ -88,21 +88,22 @@ interface Ask {
 
 /**
  * Each field of the new service's records, and the old service's name for it: the columns the
- * shape file's tables section maps. A column the draft left out (a member's email and join time)
- * is not compared.
+ * shape file's tables section maps. A column the draft left out (a member's join time) is not
+ * compared.
  */
 const FIELDS: Readonly<Record<Exclude<Kind, 'Loans'>, Readonly<Record<string, string>>>> = {
-  Member: { id: 'id', name: 'name' },
+  Member: { id: 'id', name: 'name', email: 'email' },
   Tool: { id: 'id', name: 'name', deposit: 'deposit_cents' },
   Loan: { id: 'id', member: 'member_id', tool: 'tool_id', days: 'days', status: 'status', lateFee: 'late_fee_cents' },
 };
 const TABLES = { Member: 'members', Tool: 'tools', Loan: 'loans' } as const;
 
 const ask = {
-  addMember: (name: string, email?: string): Ask => ({
-    says: `add the member ${JSON.stringify(name)}`,
+  /** A member, with an email that is left out when it is undefined, and sent as it is otherwise. */
+  addMember: (name: string, email?: unknown): Ask => ({
+    says: `add the member ${JSON.stringify(name)} ${email === undefined ? 'with no email' : `with the email ${JSON.stringify(email)}`}`,
     old: ['POST', '/members', { name, ...(email === undefined ? {} : { email }) }],
-    new: ['POST', '/members', { name }],
+    new: ['POST', '/members', { name, ...(email === undefined ? {} : { email }) }],
     gives: 'Member',
   }),
   addTool: (name: string, deposit?: number): Ask => ({
@@ -278,10 +279,20 @@ describe('the new lending service beside the old one', () => {
       ask.lend(2, 6, 0),
       ask.lend(2, 6, 29),
       ask.lend(2, 6, 28),
+      // An email may be left out or null, and is then null; a blank one, or one that is not text,
+      // is refused.
+      ask.addMember('Cy', null),
+      ask.addMember('Di', ' '),
+      ask.addMember('Ed', ''),
+      ask.addMember('Flo', 5),
+      ask.addMember('Gus', ' gus@example.com '),
+      ask.read('Member', 2),
+      ask.read('Member', 3),
+      ask.read('Member', 4),
     ];
     const result = await run(day);
     expect(result.differences).toEqual([]);
-    expect(result.taken).toBe(27);
+    expect(result.taken).toBe(32);
     expect(await rows('new')).toEqual(await rows('old'));
   }, 60_000);
 
@@ -294,6 +305,11 @@ describe('the new lending service beside the old one', () => {
     const names = ['Cy', 'Di', 'Ed', 'Flo', 'hammer', 'level', 'wrench', 'pliers'];
     // Now and then a blank name, a deposit below zero or left out, or days outside 1 to 28.
     const name = (from: number): string => (draw(10) === 0 ? (['', ' ', '  \t'][draw(3)] ?? '') : (names[from + draw(4)] ?? 'Cy'));
+    // An email left out, null, blank or an address.
+    const email = (): string | null | undefined => {
+      const roll = draw(8);
+      return roll < 2 ? undefined : roll === 2 ? null : roll === 3 ? (['', '  '][draw(2)] ?? '') : `${names[draw(4)] ?? 'cy'}@example.com`;
+    };
     const deposit = (): number | undefined => {
       const roll = draw(10);
       return roll === 0 ? undefined : roll === 1 ? -1 - draw(100) : draw(5000);
@@ -308,7 +324,7 @@ describe('the new lending service beside the old one', () => {
       const roll = draw(20);
       const a =
         roll < 2
-          ? ask.addMember(name(0))
+          ? ask.addMember(name(0), email())
           : roll < 4
             ? ask.addTool(name(4), deposit())
             : roll < 11
@@ -379,27 +395,10 @@ describe('the new lending service beside the old one', () => {
  * here, so their ids part ways: each request names the records its own service made.
  */
 describe('what the new service does not do yet as the old one does', () => {
-  const idOf = (reply: Reply): number => {
-    const id = isObject(reply.body) ? reply.body['id'] : undefined;
-    if (typeof id !== 'number') {
-      throw new Error(`Not a record: ${JSON.stringify(reply.body)}`);
-    }
-    return id;
-  };
   const statuses = (replies: Outcome): readonly [number, number] => [replies.old.status, replies.new.status];
 
   test('value-bounds: the old service takes a name of 10,001 characters and a deposit of 10^13 cents; pickle text and money stop short of them', async () => {
     expect(statuses(await send(ask.addMember('n'.repeat(10_001))))).toEqual([201, 400]);
     expect(statuses(await send(ask.addTool('awl', 10_000_000_000_000)))).toEqual([201, 400]);
-  }, 60_000);
-
-  test("nullable-columns: a member's email is kept by the old service; pickle has no field that holds null", async () => {
-    const replies = await send(ask.addMember('Ivy', 'ivy@example.com'));
-    expect(statuses(replies)).toEqual([201, 201]);
-    const email = async (side: Side, member: number): Promise<unknown> => {
-      const found: { email: unknown }[] = (await databases[side]?.unsafe('SELECT email FROM members WHERE id = $1', [member])) ?? [];
-      return found[0]?.email;
-    };
-    expect([await email('old', idOf(replies.old)), await email('new', idOf(replies.new))]).toEqual(['ivy@example.com', null]);
   }, 60_000);
 });

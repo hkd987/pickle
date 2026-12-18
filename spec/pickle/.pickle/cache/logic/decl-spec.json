@@ -1,7 +1,7 @@
 {
   "basis": "a6e0e172c726e3150ca3abcd6a337fc2170b6169266e2963fe6b58cd53fcc20d",
   "body": "switch (type.kind) {\n  case 'enum':\n    return \"{ kind: 'enum', values: [\" + type.values.map((v) => quote(v)).join(', ') + '] }';\n  case 'record':\n    return recordSpec(type.fields, shape, type.tag === undefined ? [] : [type.tag]);\n  case 'union':\n    return (\n      \"{ kind: 'union', variants: { \" +\n      type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, [])).join(', ') +\n      ' } }'\n    );\n}",
-  "key": "a9ae0cf514ad205b3b19f1330cc4281098541137ca9bf02473d921fe77683e1d",
+  "key": "bba90ae65008ff2985bf7af0ce6dd58b66d2a45d28583c1c9200830b6d1cf575",
   "operation": "declSpec",
   "rules": [
     "decl-spec"

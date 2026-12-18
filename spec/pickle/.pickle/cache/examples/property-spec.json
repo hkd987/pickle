@@ -1,0 +1,24 @@
+{
+  "examples": [
+    {
+      "callable": {
+        "internal": false,
+        "kind": "function",
+        "name": "",
+        "output": {
+          "kind": "named",
+          "name": ""
+        },
+        "params": [],
+        "uses": []
+      },
+      "tree": {
+        "assumes": [],
+        "operation": "",
+        "rule": ""
+      }
+    }
+  ],
+  "rule": "property-spec",
+  "signature": "{\"function:entityParam\":\"6082a52d2a2920480e9cb8e1f1ba8ad140e268e050862beffaeff191650bdd3c\",\"function:idempotentParam\":\"7c49ff2aa428a42ebfd275a03573a6996390df8bfd73048a797a6f6ac73bdcf5\",\"function:pathRef\":\"b24e0ec2d5b87e6b81ff6b29ded4e432563e278266b9c7832d84f2a82af64fa8\",\"function:propertySpec\":\"aa8d04f679fa875f56d615f41b8d3286780a01b4a446f090ec1ddc3316c765c0\",\"function:quote\":\"3f713d1676fdcc88c9cf5c5ec1b03f0b713b1d8992017db910d34cc30908d1e6\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Assumption\":\"f101a419ed4fe901bd7b2d05fe6041ef3946ea9949b80c9591a1bdedef20faf4\",\"type:Bound\":\"5954ab1d91db0d70a798b830675c961c11ebaf9e2fa615b6fb46b828b9118d52\",\"type:Callable\":\"5779cb26ef2fbebd590798aa3f165fb6bec06b0d2b4f32f788476962ec7b2cb8\",\"type:Direction\":\"c8bb85adf3cc4fd09d9c4f5e606e09e9716ca8bd66982c2393fbb0c490f7e112\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Fn\":\"1ac40cc5cc4bd6385d0ca20169bc3195d23d16495ab7bd675657d8f002eeec72\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:PatternSpec\":\"0db0b4f3d5122cef3962e3644ead8ffc753fdf8c5ab0ef64188ef4588f0edcb7\",\"type:RuleTree\":\"84395eb968481c2ff55cc4744a4f27c5ebeae756234a6e6fcffb6864bb57bb66\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:ValueType\":\"9508aa29446deb650bebf2390da5ecf8489b2164001ff9bd1f338c0dd71a9a55\"}"
+}

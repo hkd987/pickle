@@ -1,7 +1,7 @@
 {
   "basis": "483e1074c5384872f351eb65d01401b7f99ef2cd817ababbc97f06d24d99af02",
   "body": "const out = outputType(operation.name);\nconst refuses = operation.refuses;\nif (refuses !== undefined && refuses.length > 0) {\n  return out + \" | \" + refusalType(operation.name);\n}\nreturn out;",
-  "key": "d17e7b33cd31b074cb6a9d693083d2c66421e8939ffbce47ec21d045916dd9c4",
+  "key": "737bd2e7e20a0b6300609e2929364cf7c778b4562f825c30843171ba9f24ceaf",
   "operation": "resultType",
   "rules": [
     "result-type"

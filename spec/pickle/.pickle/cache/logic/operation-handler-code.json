@@ -1,7 +1,7 @@
 {
   "basis": "d6bed16f86a240802b2a22e9bc296dc3464b07b9f87239626329bbbbbff834fb",
   "body": "const outputs = outputFields(shape, operation);\nconst pascal = pascalCase(operation.name);\nconst inputNames = operation.input.map((field) => field.name);\nconst inputText = inputNames.length === 0 ? 'no input' : inputNames.join(', ');\nconst outputNames = outputs.map((field) => field.name);\nconst checked = checkedCallLines(shape, operation, true).map((line) => '    ' + line);\nconst entries = outputs.map((field) => field.name + ': output.' + field.name).join(', ');\nconst lines: string[] = [\n  '/** ' + operation.name + ': ' + inputText + ' to ' + outputNames.join(', ') + '. */',\n  'function ' + operation.name + 'Handler(ports: Ports): (raw: RouteRequest) => Promise<Reply> {',\n  '  return (raw) => {',\n  '    const problems: string[] = [];',\n  '    const request = decode' + pascal + 'Request(raw.body, problems);',\n  '    if (request === undefined) {',\n  '      return Promise.resolve(invalid(problems));',\n  '    }',\n  ...checked,\n  '    return Promise.resolve(reply(200, { ' + entries + ' }));',\n  '  };',\n  '}',\n];\nreturn lines.join('\\n');",
-  "key": "c21ffe0658f24ad929b787c5b91d04a9636c5be711c400977c9ec19bb8e50d1d",
+  "key": "78aadd4e39d7d884118699011d33ee6676c9d4fc0ceb609e7221ce6473438f3a",
   "operation": "operationHandlerCode",
   "rules": [
     "operation-handler-code"

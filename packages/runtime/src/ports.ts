@@ -15,8 +15,12 @@ export type Row = Readonly<Record<string, RowValue>>;
 export interface ColumnSpec {
   readonly name: string;
   readonly kind: 'integer' | 'text';
-  /** The value existing records get when the column is added. Columns are NOT NULL, so never null. */
-  readonly initial: number | string;
+  /**
+   * The value existing records get when the column is added. A column is NOT NULL, except when this
+   * is null: then the column may hold null, for a field that may hold null, and existing records get
+   * null.
+   */
+  readonly initial: number | string | null;
   /** In an adopted table, the column that holds this field, when it is named otherwise. */
   readonly column?: string;
 }

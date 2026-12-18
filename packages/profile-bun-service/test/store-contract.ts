@@ -340,6 +340,37 @@ export function storeContract(open: OpenStore): void {
         [carts, { name: 'coupons', columns: [{ name: 'code', kind: 'text', initial: '' }] }],
       ));
 
+    test('a column whose initial is null may hold null: rows from before it, and rows not given it, hold null', () =>
+      withStore(async (store) => {
+        const first = await store.insert('carts', { total: 10 });
+        const withNote: TableSpec = { ...carts, columns: [...carts.columns, { name: 'note', kind: 'text', initial: null }, { name: 'seats', kind: 'integer', initial: null }] };
+        await store.migrate([withNote]);
+        await store.migrate([withNote]);
+        expect(await store.get('carts', first)).toEqual({ id: first, total: 10, status: 'open', note: null, seats: null });
+        const second = await store.insert('carts', { note: 'gift', seats: 2 });
+        const third = await store.insert('carts', {});
+        expect(await store.get('carts', second)).toEqual({ id: second, total: 0, status: 'open', note: 'gift', seats: 2 });
+        expect(await store.get('carts', third)).toEqual({ id: third, total: 0, status: 'open', note: null, seats: null });
+        expect(await store.update('carts', second, { note: null })).toBe(true);
+        expect(await store.find('carts', { note: 'gift' }, 10)).toEqual([]);
+        expect(await store.get('carts', second)).toEqual({ id: second, total: 0, status: 'open', note: null, seats: 2 });
+      }));
+
+    test('refuses to change whether a column it made may hold null, naming each, and changes nothing', () =>
+      withStore(async (store) => {
+        const id = await store.insert('carts', { total: 4 });
+        const nullable: TableSpec = { ...carts, columns: [{ name: 'total', kind: 'integer', initial: null }, { name: 'status', kind: 'text', initial: null }, { name: 'note', kind: 'text', initial: null }] };
+        expect((await failure(store.migrate([counters, nullable]))).message).toBe(
+          'The table carts cannot hold carts records as the shape file now says: its column total may not hold null, which the field total now may: drop its NOT NULL; its column status may not hold null, which the field status now may: drop its NOT NULL.',
+        );
+        await store.migrate([{ ...carts, columns: [...carts.columns, { name: 'note', kind: 'text', initial: null }] }]);
+        expect((await failure(store.migrate([{ ...carts, columns: [...carts.columns, { name: 'note', kind: 'text', initial: '' }] }]))).message).toBe(
+          'The table carts cannot hold carts records as the shape file now says: its column note may hold null, which the field note now never does: fill in its nulls and make it NOT NULL.',
+        );
+        expect(await store.get('carts', id)).toEqual({ id, total: 4, status: 'open', note: null });
+        expect(await failure(store.list('counters', 1))).toBeInstanceOf(Error);
+      }));
+
     test('refuses a column initial that is not a whole number', () =>
       withStore(async (store) => {
         const error = await failure(store.migrate([{ name: 'carts', columns: [{ name: 'rate', kind: 'integer', initial: 0.5 }] }]));
@@ -710,6 +741,45 @@ export function storeContract(open: OpenStore): void {
       const port = await open([staff]);
       const error = await failure(port.migrate([{ ...members, owned: true }]));
       expect(error.message).toBe('The table staff, adopted for members records, cannot hold them: members records are owned, and pickle cannot add an owner to a table it adopts.');
+      await port.close();
+    });
+
+    test('adopts a column that may hold null for a field that may, and a field that may not needs a column that may not', async () => {
+      const people: TableSpec = { name: 'people', columns: [{ name: 'full_name', kind: 'text', initial: '' }, { name: 'nickname', kind: 'text', initial: null }] };
+      const port = await open([people]);
+      const store = tested(port);
+      const ada = await store.insert('people', { full_name: 'Ada', nickname: 'A' });
+      const bo = await store.insert('people', { full_name: 'Bo' });
+      const friends: TableSpec = {
+        name: 'friends',
+        adopts: 'people',
+        columns: [
+          { name: 'name', kind: 'text', initial: '', column: 'full_name' },
+          { name: 'nickname', kind: 'text', initial: null },
+        ],
+      };
+      await port.migrate([friends]);
+      expect(await store.list('friends', 10)).toEqual([
+        { id: ada, name: 'Ada', nickname: 'A' },
+        { id: bo, name: 'Bo', nickname: null },
+      ]);
+      const cy = await store.insert('friends', { name: 'Cy', nickname: null });
+      expect(await store.get('friends', cy)).toEqual({ id: cy, name: 'Cy', nickname: null });
+      const error = await failure(
+        port.migrate([
+          {
+            name: 'friends',
+            adopts: 'people',
+            columns: [
+              { name: 'name', kind: 'text', initial: null, column: 'full_name' },
+              { name: 'nickname', kind: 'text', initial: '' },
+            ],
+          },
+        ]),
+      );
+      expect(error.message).toBe(
+        'The table people, adopted for friends records, cannot hold them: its column full_name may not hold null, which the field name may; its column nickname may hold null, which the field nickname never does.',
+      );
       await port.close();
     });
 

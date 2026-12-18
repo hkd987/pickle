@@ -1,7 +1,7 @@
 {
   "basis": "0afcefe285e1ab7673cb72305f3498575a4f6c0ed0c7cc9149efc5b7b0dac992",
   "body": "switch (kind) {\n  case 'library':\n    return libraryContractMarkdown(name, shape);\n  case 'service':\n    return contractMarkdown(name, shape);\n}",
-  "key": "4f381dbac05d4fb2cfc970dc3cb5230d58a1badd254ba1ca36a800b227ff5d5c",
+  "key": "59484985a3c45b87eaf5d347c8e16adc42ffa1099a0c86a6fdf40921213e081a",
   "operation": "contractText",
   "rules": [
     "contract-text"

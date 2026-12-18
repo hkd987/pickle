@@ -1,7 +1,7 @@
 {
   "basis": "763c7a97a508995a97f12f813f8b98df2d9e85186cebf4bd65264012d73f5d72",
   "body": "const lines: string[] = [];\nfor (const h of checkHeader(rule, tree, shape)) {\n  lines.push(h);\n}\nlines.push(\"import type { RuleCheck } from '@pickle/runtime';\");\nlines.push(\"import { \" + fn.name + \" } from '../../src/logic/\" + kebabCase(fn.name) + \".ts';\");\nconst names = typeImports([...fn.params.map((p) => p.type), fn.output]);\nif (names.length > 0) {\n  lines.push(\"import type { \" + names.join(', ') + \" } from '../../src/types/index.ts';\");\n}\nconst hasTypes = shape.types.length > 0;\nif (hasTypes) {\n  lines.push(\"import { VALUE_TYPES } from '../value-types.ts';\");\n}\nlines.push('');\nlines.push('export const check: RuleCheck<' + argsType(fn) + ', ' + tsType(fn.output, '') + '> = {');\nlines.push('  rule: ' + quote(rule.id) + ',');\nlines.push('  text: ' + quote(rule.text) + ',');\nlines.push('  operation: ' + quote(fn.name) + ',');\nlines.push('  seed: ' + String(settings.seed) + ',');\nlines.push('  runs: ' + String(settings.runs) + ',');\nlines.push('  input: ' + paramsSpec(fn, shape, tree.assumes, '  ') + ',');\nlines.push('  output: ' + valueSpec(fn.output, shape, {}) + ',');\nlines.push('  property: ' + propertySpec(tree, fn) + ',');\nlines.push('  examples: ' + examplesText(examples) + ',');\nif (hasTypes) {\n  lines.push('  types: VALUE_TYPES,');\n}\nlines.push('  call: ' + callArrow(fn) + ',');\nlines.push('};');\nlines.push('');\nreturn lines.join('\\n');",
-  "key": "e49969418e635e34c01fa56cfffdeeef5c1d62d0a4146da4cb5e3ffe40ca098f",
+  "key": "49bd34bbd31ac3d732bce2408c312c920c59e2668093b470f6e4e0ef2b956ca2",
   "operation": "functionCheckFile",
   "rules": [
     "function-check-file"

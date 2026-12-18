@@ -197,7 +197,7 @@ Feature: What a new record may be given
     Scenario Outline: reading a field from the body that creates a record
       When the create read of the field "<field>" of this entity is written:
         """
-        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}}],"access":"authenticated","settings":[{"field":"name","notBlank":true},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","start":-2},{"field":"spare","start":true},{"field":"label","start":"to do"},{"field":"label","start":"later"}]}
+        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"note","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true}],"access":"authenticated","settings":[{"field":"name","notBlank":true},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","start":-2},{"field":"spare","start":true},{"field":"label","start":"to do"},{"field":"label","start":"later"},{"field":"seats","start":2}]}
         """
       Then the code is:
         """
@@ -212,6 +212,8 @@ Feature: What a new record may be given
         | spare   | source['spare'] === undefined ? true : readBool(source, 'spare', problems)       |
         | label   | source['label'] === undefined ? "to do" : readText(source, 'label', problems)    |
         | owner   | readInt(source, 'owner', problems)                                               |
+        | note    | (source['note'] === undefined \|\| source['note'] === null ? null : readText(source, 'note', problems)) |
+        | seats   | source['seats'] === undefined ? 2 : (source['seats'] === undefined \|\| source['seats'] === null ? null : readInt(source, 'seats', problems)) |
 
     Scenario: an entity with no settings
       When the create read of the field "days" of this entity is written:
@@ -224,12 +226,12 @@ Feature: What a new record may be given
         """
 
   @id:create-checks
-  Rule: A field's create checks are, when the entity's setting for the field gives atLeast or atMost, three lines: "  if (", the field's name, " !== undefined && ", the test, ") {", "    problems.push(", the message quoted, ");" and "  }", where the message is a double quote, the field's name, a double quote, " must be ", the range and "."; when the setting gives both, the test is "(", the name, " < ", atLeast, " || ", the name, " > ", atMost, ")" and the range is "from ", atLeast, " to " and atMost; when it gives only atLeast, the test is the name, " < " and atLeast, and the range atLeast and " or more"; and when it gives only atMost, the test is the name, " > " and atMost, and the range atMost and " or less"; then, when the setting is notBlank, three more lines: "  if (", the name, " !== undefined && ", the name, ".trim() === '') {", "    problems.push(", the message quoted, ");" and "  }", where the message is a double quote, the name, a double quote and " must not be blank."; a field with no setting, or whose setting gives none of these, has no checks; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name
+  Rule: A field's create checks are, when the entity's setting for the field gives atLeast or atMost, three lines: "  if (", the guard, the test, ") {", "    problems.push(", the message quoted, ");" and "  }", where the message is a double quote, the field's name, a double quote, " must be ", the range and "."; when the setting gives both, the test is "(", the name, " < ", atLeast, " || ", the name, " > ", atMost, ")" and the range is "from ", atLeast, " to " and atMost; when it gives only atLeast, the test is the name, " < " and atLeast, and the range atLeast and " or more"; and when it gives only atMost, the test is the name, " > " and atMost, and the range atMost and " or less"; then, when the setting is notBlank, three more lines: "  if (", the guard, the name, ".trim() === '') {", "    problems.push(", the message quoted, ");" and "  }", where the message is a double quote, the name, a double quote and " must not be blank."; the guard is the name and " !== undefined && ", and then, for a field that may hold null, the name and " !== null && ", so null, like a value that could not be read, is not checked; a field with no setting, or whose setting gives none of these, has no checks; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name
 
     Scenario Outline: checking what the body that creates a record gives
       When the create checks of the field "<field>" of this entity are written:
         """
-        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}}],"access":"authenticated","settings":[{"field":"name","notBlank":true},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","atMost":-5},{"field":"days","atLeast":1,"atMost":28},{"field":"label","start":"to do"},{"field":"spare","start":false},{"field":"name","atLeast":3}]}
+        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"email","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"memo","type":{"kind":"scalar","scalar":"text"},"optional":true}],"access":"authenticated","settings":[{"field":"name","notBlank":true},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","atMost":-5},{"field":"days","atLeast":1,"atMost":28},{"field":"label","start":"to do"},{"field":"spare","start":false},{"field":"name","atLeast":3},{"field":"email","notBlank":true},{"field":"seats","atLeast":1,"atMost":12,"start":2}]}
         """
       Then the lines are:
         """
@@ -245,6 +247,9 @@ Feature: What a new record may be given
         | label   | [] |
         | spare   | [] |
         | owner   | [] |
+        | email   | ["  if (email !== undefined && email !== null && email.trim() === '') {", "    problems.push('\"email\" must not be blank.');", "  }"] |
+        | seats   | ["  if (seats !== undefined && seats !== null && (seats < 1 \|\| seats > 12)) {", "    problems.push('\"seats\" must be from 1 to 12.');", "  }"] |
+        | memo    | [] |
 
     Scenario: a default adds no check
       When the create checks of the field "code" of this entity are written:
@@ -257,12 +262,12 @@ Feature: What a new record may be given
         """
 
   @id:setting-words
-  Rule: A field's setting words are empty when the entity has no setting for the field; otherwise they are, in this order, each of these that applies, each after a comma and a space: "from ", atLeast, " to " and atMost when the setting gives both; atLeast and " or more" when it gives only atLeast; atMost and " or less" when it gives only atMost; "not blank" when it is notBlank; and the start written as JSON and " when left out" when it gives a start; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name
+  Rule: A field's setting words are, in this order, each of these that applies, each after a comma and a space: "from ", atLeast, " to " and atMost when the entity's setting for the field gives both; atLeast and " or more" when it gives only atLeast; atMost and " or less" when it gives only atMost; "not blank" when it is notBlank; and the start written as JSON and " when left out" when it gives a start, or, when the field may hold null and no start is given, "null when left out"; so they are empty for a field with no setting that may not hold null; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name
 
     Scenario Outline: writing what a field may be given in words
       When the setting words of the field "<field>" of this entity are written:
         """
-        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}}],"access":"authenticated","settings":[{"field":"name","notBlank":true,"start":"tbd"},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","atMost":-5},{"field":"days","atLeast":1,"atMost":28,"start":7},{"field":"label","start":""},{"field":"spare","start":false},{"field":"days","atLeast":2}]}
+        {"name":"Tool","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"deposit","type":{"kind":"scalar","scalar":"money"}},{"name":"copies","type":{"kind":"scalar","scalar":"int"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"label","type":{"kind":"scalar","scalar":"text"}},{"name":"spare","type":{"kind":"scalar","scalar":"bool"}},{"name":"owner","type":{"kind":"scalar","scalar":"int","link":"Member"}},{"name":"email","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"memo","type":{"kind":"scalar","scalar":"text"},"optional":true}],"access":"authenticated","settings":[{"field":"name","notBlank":true,"start":"tbd"},{"field":"deposit","start":0,"atLeast":0},{"field":"copies","atMost":-5},{"field":"days","atLeast":1,"atMost":28,"start":7},{"field":"label","start":""},{"field":"spare","start":false},{"field":"days","atLeast":2},{"field":"email","notBlank":true},{"field":"seats","atLeast":1,"start":2}]}
         """
       Then the words are '<words>'
 
@@ -275,3 +280,6 @@ Feature: What a new record may be given
         | label   | , "" when left out               |
         | spare   | , false when left out            |
         | owner   |                                  |
+        | email   | , not blank, null when left out  |
+        | seats   | , 1 or more, 2 when left out     |
+        | memo    | , null when left out             |

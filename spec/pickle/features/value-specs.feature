@@ -216,7 +216,7 @@ Feature: Value specs
         | input.percent    | [{"on":"input.percent"}]                                                                                                         | {}                  |
 
   @id:object-spec
-  Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, and ","
+  Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, written for a field that may hold null inside "{ kind: 'nullable', of: " and " }", and ","
 
     Scenario: the spec of an entity's fields with assumptions on them
       When the spec of the fields of the entity "Cart" is written under "input.cart", padded by four spaces, with these assumptions:
@@ -230,6 +230,26 @@ Feature: Value specs
               status: { kind: 'enum', values: ['open', 'paid'] },
               note: { kind: 'text' },
             } }
+        """
+
+    Scenario: the spec of a field that may hold null also takes null
+      Given this shape:
+        """
+        {"machines": [], "operations": [], "functions": [], "types": [],
+         "entities": [{"name":"Guest","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"email","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"vip","type":{"kind":"scalar","scalar":"bool"},"optional":true}],"access":"public"}]}
+        """
+      When the spec of the fields of the entity "Guest" is written under "input.guest", padded by two spaces, with these assumptions:
+        """
+        [{"on":"input.guest.seats","min":1,"max":12}]
+        """
+      Then the spec is:
+        """
+        { kind: 'object', fields: {
+            name: { kind: 'text' },
+            email: { kind: 'nullable', of: { kind: 'text' } },
+            seats: { kind: 'nullable', of: { kind: 'int', min: 1, max: 12 } },
+            vip: { kind: 'nullable', of: { kind: 'bool' } },
+          } }
         """
 
   @id:input-spec

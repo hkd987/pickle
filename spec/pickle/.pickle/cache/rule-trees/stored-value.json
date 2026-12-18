@@ -1,8 +1,8 @@
 {
-  "key": "bec24276ec5b01a4790c1956b8b206799e217dfad2e7852051fba7045b849b27",
+  "key": "91173615903d09e12ba62d72de1eacbdcb506d8a80aa655b3ab688ea111364a9",
   "restated": "For any call to store expr, the rule's scenarios must pass.",
   "rule": "stored-value",
-  "text": "A field's stored value is \"flag(\", the value and \")\" for a bool field, and the value itself for any other field",
+  "text": "A field's stored value is \"flag(\", the value and \")\" for a bool field, and the value itself for any other field; for a bool field that may hold null, it is \"(\", the value, \" === null ? null : flag(\", the value, \"))\", and for any other field that may hold null, the value itself",
   "tree": {
     "assumes": [],
     "operation": "storeExpr",

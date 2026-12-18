@@ -1,7 +1,7 @@
 {
-  "basis": "c01dcfd54d8e29e529a988a846ab97ecb17c8ab1309e4c7991e04ee03d32c8c1",
-  "body": "switch (field.type.kind) {\n  case 'machine':\n    return \"readEnum(\" + source + \", '\" + field.name + \"', \" + valuesConst(field.type.machine) + \", problems)\";\n  case 'scalar': {\n    let reader: string;\n    switch (field.type.scalar) {\n      case 'money':\n        reader = 'readMoney';\n        break;\n      case 'int':\n        reader = 'readInt';\n        break;\n      case 'text':\n        reader = 'readText';\n        break;\n      case 'bool':\n        reader = stored ? 'readFlag' : 'readBool';\n        break;\n    }\n    return reader + \"(\" + source + \", '\" + field.name + \"', problems)\";\n  }\n}",
-  "key": "16656376eb28de27b1a72c1552f255770b27f2cfd7997b423dfcb90948cd2c15",
+  "basis": "4bc2d26741e177d0115e5429564518b049f3d6b0907642e54ef52c0a53bea7d4",
+  "body": "let call = \"\";\nconst type = field.type;\nswitch (type.kind) {\n  case 'machine':\n    call = \"readEnum(\" + source + \", '\" + field.name + \"', \" + valuesConst(type.machine) + \", problems)\";\n    break;\n  case 'scalar': {\n    let reader = \"\";\n    switch (type.scalar) {\n      case 'money':\n        reader = \"readMoney\";\n        break;\n      case 'int':\n        reader = \"readInt\";\n        break;\n      case 'text':\n        reader = \"readText\";\n        break;\n      case 'bool':\n        reader = stored ? \"readFlag\" : \"readBool\";\n        break;\n    }\n    call = reader + \"(\" + source + \", '\" + field.name + \"', problems)\";\n    break;\n  }\n}\nif (field.optional === true) {\n  const access = source + \"['\" + field.name + \"']\";\n  return \"(\" + access + \" === undefined || \" + access + \" === null ? null : \" + call + \")\";\n}\nreturn call;",
+  "key": "2620ddfe632c84053993ab077b7d9cde4e0163fcffe8f379a6eb54d758f06d56",
   "operation": "readCall",
   "rules": [
     "read-call"

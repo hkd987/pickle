@@ -106,7 +106,7 @@ Feature: Operations in the shape file
         """
 
   @id:operation-fields
-  Rule: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; the input's problems come before the output's
+  Rule: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; a field of either that may hold null is refused as optional-in-operation with the message where the operation is, ".input." or ".output.", the field's name and ' may hold null, but only the fields of an entity may; remove the "?".', and is kept with optional left out; the input's problems, those of reading its fields and then its optional-in-operation problems, come before the output's
 
     Scenario Outline: reading an operation's input and output
       When the operation "quote" is read from:
@@ -133,9 +133,10 @@ Feature: Operations in the shape file
         | null                                  | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | []       |
         | {"code": "float"}                     | {"lines": "text[]", "n": "int"} | []                                                                                                                          | [{"name": "n", "type": {"kind": "scalar", "scalar": "int"}}]                 | [{"severity": "error", "code": "unknown-type", "message": "operations.quote.input.code has type \"float\", which is neither money, int, text, bool, a declared machine nor an entity."}, {"severity": "error", "code": "list-in-record", "message": "operations.quote.output.lines is a list; lists are allowed only in function signatures."}] |
         | ["code"]                              | {"total": "money"}              | []                                                                                                                          | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}]          | [{"severity": "error", "code": "bad-fields", "message": "operations.quote.input must map field names to types."}] |
+        | {"state?": "CartStatus", "code?": "text"} | {"total?": "money", "n": "int"} | [{"name": "state", "type": {"kind": "machine", "machine": "CartStatus"}}, {"name": "code", "type": {"kind": "scalar", "scalar": "text"}}] | [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "n", "type": {"kind": "scalar", "scalar": "int"}}] | [{"severity": "error", "code": "never-null", "message": "operations.quote.input.state always holds a value, so it cannot be null; remove the \"?\"."}, {"severity": "error", "code": "optional-in-operation", "message": "operations.quote.input.code may hold null, but only the fields of an entity may; remove the \"?\"."}, {"severity": "error", "code": "optional-in-operation", "message": "operations.quote.output.total may hold null, but only the fields of an entity may; remove the \"?\"."}] |
 
   @id:operation-changes
-  Rule: An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then ".changes must list fields of the entity.", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add "on".', and are none; otherwise each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names "', the change, '", which ', the entity, " does not have.", and is left out
+  Rule: An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then ".changes must list fields of the entity.", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add "on".', and are none; otherwise, change by change, each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names "', the change, '", which ', the entity, " does not have.", and is left out, and each change that names a field of the entity that may hold null is a changes-optional problem with the message where the operation is, '.changes names "', the change, '", which may hold null; an operation cannot change a field that may hold null yet.', and is left out
 
     Scenario Outline: reading what an operation changes
       When the operation "pay" is read from:
@@ -156,6 +157,21 @@ Feature: Operations in the shape file
         | {"on": "Cart", "changes": "total", "output": {"ok": "bool"}}   | []                    | [{"severity": "error", "code": "bad-changes", "message": "operations.pay.changes must list fields of the entity."}] |
         | {"changes": ["total"], "output": {"ok": "bool"}}               | []                    | [{"severity": "error", "code": "changes-without-entity", "message": "operations.pay lists changes but acts on no entity; add \"on\"."}] |
         | {"changes": [], "output": {"ok": "bool"}}                      | []                    | []       |
+
+    Scenario: an operation cannot change a field that may hold null
+      Given the shape declares these entities and machines:
+        """
+        {"entities": [{"name": "Cart", "fields": [{"name": "total", "type": {"kind": "scalar", "scalar": "money"}}, {"name": "coupon", "type": {"kind": "scalar", "scalar": "text"}, "optional": true}, {"name": "status", "type": {"kind": "machine", "machine": "CartStatus"}}], "access": "authenticated"}], "machines": ["CartStatus"]}
+        """
+      When the operation "pay" is read from:
+        """
+        {"on": "Cart", "changes": ["coupon", "total", "code"]}
+        """
+      Then the operation changes ["total"]
+      And the problems are:
+        """
+        [{"severity": "error", "code": "changes-optional", "message": "operations.pay.changes names \"coupon\", which may hold null; an operation cannot change a field that may hold null yet."}, {"severity": "error", "code": "unknown-field", "message": "operations.pay.changes names \"code\", which Cart does not have."}]
+        """
 
   @id:operation-refusals
   Rule: An operation's refuses lists, as text, the reasons it may refuse a request, and refuses left out or null are none; refuses that are not a list of text are a bad-refuses problem with the message where the operation is, then ".refuses must list the reasons it refuses, such as [notEnoughPoints].", and are none; otherwise each reason must be a name in camelCase that is neither reserved nor a keyword, checked as where the operation is, ".refuses" and the reason's position in the list counted from 0 between square brackets, and a reason with problems is left out; a reason that repeats one kept before it is a duplicate-reason problem with the message where the operation is, '.refuses names "', the reason, '" twice.', and is left out; an operation that keeps any reason and gives back a name "refused" has a refused-field problem with the message where the operation is, ' may refuse, so it cannot give back a field named "refused".'

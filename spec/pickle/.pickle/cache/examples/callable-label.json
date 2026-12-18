@@ -1,0 +1,34 @@
+{
+  "examples": [
+    {
+      "callable": {
+        "internal": false,
+        "kind": "function",
+        "name": "",
+        "output": {
+          "error": {
+            "kind": "json"
+          },
+          "kind": "result",
+          "value": {
+            "error": {
+              "kind": "machine",
+              "machine": ""
+            },
+            "kind": "result",
+            "value": {
+              "kind": "list",
+              "of": {
+                "kind": "json"
+              }
+            }
+          }
+        },
+        "params": [],
+        "uses": []
+      }
+    }
+  ],
+  "rule": "callable-label",
+  "signature": "{\"function:callableLabel\":\"bd544444f688cfa2a99a6735509b17bc517fbd4980eeaef5231c7fb1ceaeda00\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Callable\":\"5779cb26ef2fbebd590798aa3f165fb6bec06b0d2b4f32f788476962ec7b2cb8\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Fn\":\"1ac40cc5cc4bd6385d0ca20169bc3195d23d16495ab7bd675657d8f002eeec72\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:ValueType\":\"9508aa29446deb650bebf2390da5ecf8489b2164001ff9bd1f338c0dd71a9a55\"}"
+}

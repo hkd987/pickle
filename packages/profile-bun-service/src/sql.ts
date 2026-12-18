@@ -32,7 +32,7 @@ export function toRow(value: unknown): Row {
 }
 
 /** A column default as an SQL literal. */
-export function columnDefault(value: number | string): string {
+function columnDefault(value: number | string): string {
   if (typeof value === 'number') {
     if (!Number.isSafeInteger(value)) {
       throw new Error(`A column default must be a whole number: ${String(value)}`);
@@ -40,6 +40,15 @@ export function columnDefault(value: number | string): string {
     return String(value);
   }
   return `'${value.replace(/'/gu, "''")}'`;
+}
+
+/**
+ * The SQL that adds a column to a table pickle keeps: NOT NULL with its initial value as the default,
+ * or, when its initial value is null, a column that may hold null.
+ */
+export function addColumn(table: string, column: ColumnSpec, type: string): string {
+  const added = `ALTER TABLE ${name(table)} ADD COLUMN ${name(column.name)} ${type}`;
+  return column.initial === null ? added : `${added} NOT NULL DEFAULT ${columnDefault(column.initial)}`;
 }
 
 /**
@@ -213,8 +222,10 @@ export function adoptionProblems(table: TableSpec, found: readonly ColumnInfo[])
       problems.push(`it has no column ${column} for the field ${spec.name}`);
     } else if (info.kind !== spec.kind) {
       problems.push(`its column ${column} does not hold ${words}, as the field ${spec.name} needs`);
-    } else if (info.nullable) {
+    } else if (info.nullable && spec.initial !== null) {
       problems.push(`its column ${column} may hold null, which the field ${spec.name} never does`);
+    } else if (!info.nullable && spec.initial === null) {
+      problems.push(`its column ${column} may not hold null, which the field ${spec.name} may`);
     }
   }
   for (const info of found) {
@@ -223,6 +234,34 @@ export function adoptionProblems(table: TableSpec, found: readonly ColumnInfo[])
     }
   }
   return problems;
+}
+
+/**
+ * Why a table pickle keeps cannot hold the spec's records: a column it made before whose nullability
+ * no longer matches its field. pickle adds columns, but never changes one, so a person must.
+ */
+export function keptProblems(table: TableSpec, found: readonly ColumnInfo[]): readonly string[] {
+  const byName = new Map(found.map((info) => [info.name, info]));
+  const problems: string[] = [];
+  for (const spec of columnsOf(table)) {
+    const info = byName.get(spec.name);
+    if (info !== undefined && info.nullable !== (spec.initial === null)) {
+      problems.push(
+        spec.initial === null
+          ? `its column ${spec.name} may not hold null, which the field ${spec.name} now may: drop its NOT NULL`
+          : `its column ${spec.name} may hold null, which the field ${spec.name} now never does: fill in its nulls and make it NOT NULL`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** Refuses to keep records in a table that can no longer hold them, naming everything in the way. */
+export function checkKept(table: TableSpec, found: readonly ColumnInfo[]): void {
+  const problems = keptProblems(table, found);
+  if (problems.length > 0) {
+    throw new Error(`The table ${table.name} cannot hold ${table.name} records as the shape file now says: ${problems.join('; ')}.`);
+  }
 }
 
 /** Refuses to adopt a table that cannot hold the spec's records, naming everything in the way. */

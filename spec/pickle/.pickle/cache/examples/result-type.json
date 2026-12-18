@@ -1,0 +1,16 @@
+{
+  "examples": [
+    {
+      "operation": {
+        "access": "authenticated",
+        "changes": [],
+        "input": [],
+        "kind": "operation",
+        "name": "",
+        "output": []
+      }
+    }
+  ],
+  "rule": "result-type",
+  "signature": "{\"function:outputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:refusalType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:resultType\":\"40332e8facda8a9f55f6cd0c078db49d351ca3d0f7e2fcf73c1445d9c826523b\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\"}"
+}

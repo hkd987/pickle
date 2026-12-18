@@ -1,7 +1,7 @@
 {
   "basis": "72e4b0ab36181813964b8b5144ee9bdb8335be5f4d1e7f37f74385b18ef9fd58",
   "body": "const lines: string[] = [];\nfor (const link of readLinks(shape, operation)) {\n  const r = pascalCase(link.name);\n  const t = tableName(link.entity);\n  const id = link.fromInput\n    ? 'request.' + link.name\n    : entityParam(operation.on === undefined ? '' : operation.on) + '.' + link.name;\n  lines.push(\"const linked\" + r + \"Row = await tx.get('\" + t + \"', \" + id + \");\");\n  lines.push(\"if (linked\" + r + \"Row === undefined) {\");\n  lines.push(\"  return linkNotFound('\" + link.name + \"', '\" + link.entity + \"', \" + id + \");\");\n  lines.push(\"}\");\n  lines.push(\"const linked\" + r + \" = decode\" + pascalCase(link.entity) + \"Row(linked\" + r + \"Row, problems);\");\n  lines.push(\"if (linked\" + r + \" === undefined) {\");\n  lines.push(\"  ports.logger.error('stored-record-invalid', { table: '\" + t + \"', id: \" + id + \", problems });\");\n  lines.push(\"  return internalError();\");\n  lines.push(\"}\");\n}\nreturn lines;",
-  "key": "b00c2ff44214656469f668ebb801814aeb1473ff09f3183b8d3822ce2f701058",
+  "key": "f7bc800cb68a61f586d26a2f67e0b01098586e74c3c68db7c4ea88c27c2e2c6a",
   "operation": "linkedRecordLines",
   "rules": [
     "linked-record-lines"

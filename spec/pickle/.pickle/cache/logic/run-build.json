@@ -1,7 +1,7 @@
 {
   "basis": "70570c743840fd6930a837a1839e83e0edb0dee776957f148bc3d2907a1096b1",
   "body": "const loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const report = stoppedReport('', mode, loaded.problems);\n  return { report, files: [] };\n}\nreturn await buildProject(ports, project, loaded.problems, mode);",
-  "key": "00ba8d72ee9ba7bd2b1ad6f51f5ca5f0f91c59ad0cc1265a253ee3b411cef49e",
+  "key": "b4fd00e8fb445c6e5efcea2927ffbb071f7b0f7be7eaffe39940ca6d7e5455bd",
   "operation": "runBuild",
   "rules": [
     "run-build"

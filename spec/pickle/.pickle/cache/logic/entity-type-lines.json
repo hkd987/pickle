@@ -1,7 +1,7 @@
 {
-  "basis": "95ee1cec30f0566c209fbdb91e424b99d8c0898876686b690be49af92d742dc2",
-  "body": "const fields = fieldsType(entity.name);\nconst lines: string[] = [`export type ${fields} = {`];\nfor (const field of entity.fields) {\n  lines.push(`  readonly ${field.name}: ${tsType(field.type, '')};`);\n}\nlines.push('};');\nlines.push(`export type ${pascalCase(entity.name)} = ${fields} & { readonly id: number };`);\nlines.push('');\nreturn lines;",
-  "key": "35561d991f10daf7b9e2e0741cbce63c89a0c07ee8fe68a915f315daeba1342b",
+  "basis": "eeb43d8e7271aee3facc26962a4535f5e383a94caeeba07616c2e48ceb190c19",
+  "body": "const fields = fieldsType(entity.name);\nconst lines: string[] = [];\nlines.push('export type ' + fields + ' = {');\nfor (const field of entity.fields) {\n  const base = tsType(field.type, '');\n  const nullable = field.optional === true ? ' | null' : '';\n  lines.push('  readonly ' + field.name + ': ' + base + nullable + ';');\n}\nlines.push('};');\nlines.push('export type ' + pascalCase(entity.name) + ' = ' + fields + ' & { readonly id: number };');\nlines.push('');\nreturn lines;",
+  "key": "25da742178620862fee98675121731195e430606cf52bbc825aeb01470efa367",
   "operation": "entityTypeLines",
   "rules": [
     "entity-type-lines"

@@ -3,8 +3,8 @@
 //   operation-names: An operation's name must be a name in camelCase that is neither reserved nor a keyword, checked as "Operation " and the name; an operation whose name has problems is still read
 //   operation-keys: An operation is a mapping; anything else is refused as bad-operation, with the message where it is ("operations." and its name), then " must describe its input, changes or output.", and declares nothing; keys other than on, input, changes, output, refuses and reads are an unknown-key problem with the message where it is, " has unknown keys: ", those keys in order joined by a comma and a space, and "."
 //   operation-entity: An operation's on, when it is there, must be the name of an entity the shape declares, written as text; anything else is an unknown-entity problem with the message where the operation is, ".on names ", the value written as JSON with no white space and its keys in the order written, and ", which is not a declared entity.", and the operation declares nothing; an operation without on acts on no entity
-//   operation-fields: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; the input's problems come before the output's
-//   operation-changes: An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then ".changes must list fields of the entity.", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add "on".', and are none; otherwise each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names "', the change, '", which ', the entity, " does not have.", and is left out
+//   operation-fields: An operation's input and output are fields, read at where the operation is, then ".input" or ".output", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; a field of either that may hold null is refused as optional-in-operation with the message where the operation is, ".input." or ".output.", the field's name and ' may hold null, but only the fields of an entity may; remove the "?".', and is kept with optional left out; the input's problems, those of reading its fields and then its optional-in-operation problems, come before the output's
+//   operation-changes: An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then ".changes must list fields of the entity.", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add "on".', and are none; otherwise, change by change, each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names "', the change, '", which ', the entity, " does not have.", and is left out, and each change that names a field of the entity that may hold null is a changes-optional problem with the message where the operation is, '.changes names "', the change, '", which may hold null; an operation cannot change a field that may hold null yet.', and is left out
 //   operation-refusals: An operation's refuses lists, as text, the reasons it may refuse a request, and refuses left out or null are none; refuses that are not a list of text are a bad-refuses problem with the message where the operation is, then ".refuses must list the reasons it refuses, such as [notEnoughPoints].", and are none; otherwise each reason must be a name in camelCase that is neither reserved nor a keyword, checked as where the operation is, ".refuses" and the reason's position in the list counted from 0 between square brackets, and a reason with problems is left out; a reason that repeats one kept before it is a duplicate-reason problem with the message where the operation is, '.refuses names "', the reason, '" twice.', and is left out; an operation that keeps any reason and gives back a name "refused" has a refused-field problem with the message where the operation is, ' may refuse, so it cannot give back a field named "refused".'
 //   operation-reads: An operation's reads list, as text, the links whose records its logic reads, and reads left out or null are none; reads that are not a list of text are a bad-reads problem with the message where the operation is, then ".reads must list links whose records it reads, such as [tool].", and are none; otherwise each name must name a link: the first field of its input with that name, when its input has one, and otherwise the first field with that name of the entity it acts on, when it acts on one, must have a type that links to an entity; a name that names no link is an unknown-read problem with the message where the operation is, '.reads names "', the name, '", which is not a link of ', then the entity's name and " or of its input" when it acts on an entity, or "its input" when it does not, and ".", and is left out; a name that repeats one kept before it is a duplicate-read problem with the message where the operation is, '.reads names "', the name, '" twice.', and is left out
 //   operation-names-used: The names an operation takes in are its entity's name in camelCase, when it acts on one, then each name it reads, as kept, that is not the name of a field of its input, and then its input's field names; the names it gives back are its changes and then its output's field names; in each of those two lists, a name that repeats one before it is a duplicate-field problem with the message where the operation is, ' uses the name "', the first name that repeats one before it, and '" twice.', once for each list; then an operation with no changes and no output is a no-output problem with the message where the operation is, then " must change an entity field or declare an output."
@@ -18,70 +18,111 @@ import { camelCase } from './camel-case.ts';
 export function readOperation(name: string, value: T.Json, entities: readonly T.Entity[], machines: readonly string[]): T.OperationRead {
   // --- body: generated by the model, checked by the gates ---
   const problems: T.Problem[] = [];
-  const where = 'operations.' + name;
   const err = (code: string, message: string): void => {
     problems.push({ severity: 'error', code, message });
   };
-  for (const p of checkName('Operation ' + name, name, 'camel')) {
-    problems.push(p);
-  }
+  const where = 'operations.' + name;
+
+  problems.push(...checkName('Operation ' + name, name, 'camel'));
+
   if (!T.isObject(value)) {
     err('bad-operation', where + ' must describe its input, changes or output.');
     return { problems };
   }
+
   const allowed = ['on', 'input', 'changes', 'output', 'refuses', 'reads'];
   const unknownKeys = Object.keys(value).filter((k) => !allowed.includes(k));
   if (unknownKeys.length > 0) {
     err('unknown-key', where + ' has unknown keys: ' + unknownKeys.join(', ') + '.');
   }
-  const isStringList = (v: T.Json | undefined): v is readonly string[] =>
-    T.isJsonArray(v) && v.every((x) => typeof x === 'string');
 
-  const entityNames = entities.map((e) => e.name);
+  const stringList = (v: T.Json | undefined): readonly string[] | undefined => {
+    if (!T.isJsonArray(v)) return undefined;
+    const out: string[] = [];
+    for (const x of v) {
+      if (typeof x !== 'string') return undefined;
+      out.push(x);
+    }
+    return out;
+  };
+
+  const firstDup = (names: readonly string[]): string | undefined => {
+    const seen = new Set<string>();
+    for (const n of names) {
+      if (seen.has(n)) return n;
+      seen.add(n);
+    }
+    return undefined;
+  };
+
+  // what it acts on
+  const onValue = value['on'];
   let entity: T.Entity | undefined = undefined;
-  if (Object.keys(value).includes('on')) {
-    const on = value['on'];
-    if (typeof on === 'string') {
-      entity = entities.find((e) => e.name === on);
+  if (onValue !== undefined) {
+    if (typeof onValue === 'string') {
+      entity = entities.find((e) => e.name === onValue);
     }
     if (entity === undefined) {
-      err('unknown-entity', where + '.on names ' + JSON.stringify(on) + ', which is not a declared entity.');
+      err(
+        'unknown-entity',
+        where + '.on names ' + JSON.stringify(onValue) + ', which is not a declared entity.',
+      );
       return { problems };
     }
   }
 
-  const rawInput = value['input'];
-  const rawOutput = value['output'];
-  let inputFields: readonly T.Field[] = [];
-  let outputFields: readonly T.Field[] = [];
-  if (rawInput !== undefined && rawInput !== null) {
-    const r = readFields(where + '.input', rawInput, machines, entityNames);
-    inputFields = r.fields;
-    for (const p of r.problems) problems.push(p);
-  }
-  if (rawOutput !== undefined && rawOutput !== null) {
-    const r = readFields(where + '.output', rawOutput, machines, entityNames);
-    outputFields = r.fields;
-    for (const p of r.problems) problems.push(p);
-  }
+  const entityNames = entities.map((e) => e.name);
+
+  const readSide = (key: 'input' | 'output'): readonly T.Field[] => {
+    const raw = value[key];
+    if (raw === undefined || raw === null) return [];
+    const r = readFields(where + '.' + key, raw, machines, entityNames);
+    problems.push(...r.problems);
+    const kept: T.Field[] = [];
+    const extra: T.Problem[] = [];
+    for (const f of r.fields) {
+      if (f.optional === true) {
+        extra.push({
+          severity: 'error',
+          code: 'optional-in-operation',
+          message:
+            where + '.' + key + '.' + f.name + ' may hold null, but only the fields of an entity may; remove the "?".',
+        });
+        kept.push({ name: f.name, type: f.type });
+      } else {
+        kept.push(f);
+      }
+    }
+    problems.push(...extra);
+    return kept;
+  };
+
+  const input = readSide('input');
+  const output = readSide('output');
 
   // changes
   const changes: string[] = [];
-  const rawChanges = value['changes'];
-  if (rawChanges !== undefined && rawChanges !== null) {
-    if (!isStringList(rawChanges)) {
+  const changesRaw = value['changes'];
+  if (changesRaw !== undefined && changesRaw !== null) {
+    const list = stringList(changesRaw);
+    if (list === undefined) {
       err('bad-changes', where + '.changes must list fields of the entity.');
-    } else if (entity === undefined) {
-      if (rawChanges.length > 0) {
+    } else if (list.length > 0) {
+      if (entity === undefined) {
         err('changes-without-entity', where + ' lists changes but acts on no entity; add "on".');
-      }
-    } else {
-      const ent: T.Entity = entity;
-      for (const c of rawChanges) {
-        if (ent.fields.some((f) => f.name === c)) {
-          changes.push(c);
-        } else {
-          err('unknown-field', where + '.changes names "' + c + '", which ' + ent.name + ' does not have.');
+      } else {
+        for (const c of list) {
+          const field = entity.fields.find((f) => f.name === c);
+          if (field === undefined) {
+            err('unknown-field', where + '.changes names "' + c + '", which ' + entity.name + ' does not have.');
+          } else if (field.optional === true) {
+            err(
+              'changes-optional',
+              where + '.changes names "' + c + '", which may hold null; an operation cannot change a field that may hold null yet.',
+            );
+          } else {
+            changes.push(c);
+          }
         }
       }
     }
@@ -89,56 +130,55 @@ export function readOperation(name: string, value: T.Json, entities: readonly T.
 
   // refuses
   const refuses: string[] = [];
-  const rawRefuses = value['refuses'];
-  if (rawRefuses !== undefined && rawRefuses !== null) {
-    if (!isStringList(rawRefuses)) {
+  const refusesRaw = value['refuses'];
+  if (refusesRaw !== undefined && refusesRaw !== null) {
+    const list = stringList(refusesRaw);
+    if (list === undefined) {
       err('bad-refuses', where + '.refuses must list the reasons it refuses, such as [notEnoughPoints].');
     } else {
-      rawRefuses.forEach((reason, i) => {
-        const ps = checkName(where + '.refuses[' + i + ']', reason, 'camel');
+      list.forEach((r, i) => {
+        const ps = checkName(where + '.refuses[' + i + ']', r, 'camel');
         if (ps.length > 0) {
-          for (const p of ps) problems.push(p);
+          problems.push(...ps);
           return;
         }
-        if (refuses.includes(reason)) {
-          err('duplicate-reason', where + '.refuses names "' + reason + '" twice.');
+        if (refuses.includes(r)) {
+          err('duplicate-reason', where + '.refuses names "' + r + '" twice.');
           return;
         }
-        refuses.push(reason);
+        refuses.push(r);
       });
     }
   }
 
   // reads
   const reads: string[] = [];
-  const rawReads = value['reads'];
-  const isLink = (f: T.Field): boolean => {
-    switch (f.type.kind) {
-      case 'scalar':
-        return f.type.link !== undefined;
-      case 'machine':
-        return false;
-    }
-  };
-  if (rawReads !== undefined && rawReads !== null) {
-    if (!isStringList(rawReads)) {
+  const readsRaw = value['reads'];
+  if (readsRaw !== undefined && readsRaw !== null) {
+    const list = stringList(readsRaw);
+    if (list === undefined) {
       err('bad-reads', where + '.reads must list links whose records it reads, such as [tool].');
     } else {
-      for (const r of rawReads) {
-        const inField = inputFields.find((f) => f.name === r);
-        let ok = false;
+      const isLink = (f: T.Field): boolean => {
+        switch (f.type.kind) {
+          case 'scalar':
+            return f.type.link !== undefined;
+          case 'machine':
+            return false;
+        }
+      };
+      for (const r of list) {
+        const inField = input.find((f) => f.name === r);
+        let linked = false;
         if (inField !== undefined) {
-          ok = isLink(inField);
+          linked = isLink(inField);
         } else if (entity !== undefined) {
           const ef = entity.fields.find((f) => f.name === r);
-          ok = ef !== undefined && isLink(ef);
+          linked = ef !== undefined && isLink(ef);
         }
-        if (!ok) {
-          err(
-            'unknown-read',
-            where + '.reads names "' + r + '", which is not a link of ' +
-              (entity !== undefined ? entity.name + ' or of its input' : 'its input') + '.',
-          );
+        if (!linked) {
+          const target = entity !== undefined ? entity.name + ' or of its input' : 'its input';
+          err('unknown-read', where + '.reads names "' + r + '", which is not a link of ' + target + '.');
           continue;
         }
         if (reads.includes(r)) {
@@ -151,31 +191,24 @@ export function readOperation(name: string, value: T.Json, entities: readonly T.
   }
 
   // names used
-  const takes: string[] = [];
-  if (entity !== undefined) takes.push(camelCase(entity.name));
+  const inputNames = input.map((f) => f.name);
+  const takenIn: string[] = [];
+  if (entity !== undefined) takenIn.push(camelCase(entity.name));
   for (const r of reads) {
-    if (!inputFields.some((f) => f.name === r)) takes.push(r);
+    if (!inputNames.includes(r)) takenIn.push(r);
   }
-  for (const f of inputFields) takes.push(f.name);
-  const gives: string[] = [...changes];
-  for (const f of outputFields) gives.push(f.name);
-  const firstRepeat = (list: readonly string[]): string | undefined => {
-    const seen: string[] = [];
-    for (const x of list) {
-      if (seen.includes(x)) return x;
-      seen.push(x);
-    }
-    return undefined;
-  };
-  const t = firstRepeat(takes);
-  if (t !== undefined) err('duplicate-field', where + ' uses the name "' + t + '" twice.');
-  const g = firstRepeat(gives);
-  if (g !== undefined) err('duplicate-field', where + ' uses the name "' + g + '" twice.');
+  takenIn.push(...inputNames);
+  const givenBack: string[] = [...changes, ...output.map((f) => f.name)];
+  const dupIn = firstDup(takenIn);
+  if (dupIn !== undefined) err('duplicate-field', where + ' uses the name "' + dupIn + '" twice.');
+  const dupOut = firstDup(givenBack);
+  if (dupOut !== undefined) err('duplicate-field', where + ' uses the name "' + dupOut + '" twice.');
 
-  if (changes.length === 0 && outputFields.length === 0) {
+  if (changes.length === 0 && output.length === 0) {
     err('no-output', where + ' must change an entity field or declare an output.');
   }
-  if (refuses.length > 0 && gives.includes('refused')) {
+
+  if (refuses.length > 0 && output.some((f) => f.name === 'refused')) {
     err('refused-field', where + ' may refuse, so it cannot give back a field named "refused".');
   }
 
@@ -183,9 +216,9 @@ export function readOperation(name: string, value: T.Json, entities: readonly T.
     kind: 'operation',
     name,
     ...(entity !== undefined ? { on: entity.name } : {}),
-    input: inputFields,
+    input,
     changes,
-    output: outputFields,
+    output,
     ...(refuses.length > 0 ? { refuses } : {}),
     ...(reads.length > 0 ? { reads } : {}),
     access: 'authenticated',

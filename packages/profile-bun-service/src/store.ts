@@ -3,9 +3,10 @@ import type { EntityStore, Row, Scope, ScopedTx, TableSpec } from '@pickle/runti
 import type { ColumnInfo, Ownership, Places } from './sql.ts';
 import {
   OWNER,
+  addColumn,
   checkAdoption,
+  checkKept,
   checkedScope,
-  columnDefault,
   columnIn,
   columnsOf,
   learn,
@@ -143,11 +144,6 @@ function columnsIn(db: Database, table: string): readonly ColumnInfo[] {
   });
 }
 
-function columnNames(db: Database, table: string): ReadonlySet<string> {
-  const rows: unknown[] = db.query(`PRAGMA table_info(${name(table)})`).all();
-  return new Set(rows.map((c) => (typeof c === 'object' && c !== null && 'name' in c && typeof c.name === 'string' ? c.name : '')));
-}
-
 /**
  * The entity store on SQLite (bun:sqlite). Calls are serialized, so a transaction that awaits never
  * interleaves with another caller's reads or writes. Owned tables are kept to the transaction's
@@ -173,11 +169,11 @@ export function sqliteStore(path: string): EntityStore {
               continue;
             }
             db.run(`CREATE TABLE IF NOT EXISTS ${name(table.name)} (id INTEGER PRIMARY KEY AUTOINCREMENT)`);
-            const existing = columnNames(db, table.name);
+            const existing = columnsIn(db, table.name);
+            checkKept(table, existing);
             for (const column of columnsOf(table)) {
-              if (!existing.has(column.name)) {
-                const type = column.kind === 'integer' ? 'INTEGER' : 'TEXT';
-                db.run(`ALTER TABLE ${name(table.name)} ADD COLUMN ${name(column.name)} ${type} NOT NULL DEFAULT ${columnDefault(column.initial)}`);
+              if (!existing.some((info) => info.name === column.name)) {
+                db.run(addColumn(table.name, column, column.kind === 'integer' ? 'INTEGER' : 'TEXT'));
               }
             }
           }

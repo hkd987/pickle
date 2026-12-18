@@ -74,9 +74,10 @@ function withKind(kind: string, fields: JsonValue): JsonValue {
 }
 
 /**
- * The smallest value of a spec: zero, empty text, false, the first enum value, an empty list, null,
- * an object with only its required fields, a union's first variant that has a finite value. Undefined
- * when the spec has no finite value, which the shape file reader rules out.
+ * The smallest value of a spec: zero, empty text, false, the first enum value, an empty list, null
+ * for json and for a nullable value, an object with only its required fields, a union's first variant
+ * that has a finite value. Undefined when the spec has no finite value, which the shape file reader
+ * rules out.
  */
 export function smallest(spec: ValueSpec, types: ValueTypes, visiting: readonly string[] = []): JsonValue | undefined {
   switch (spec.kind) {
@@ -94,6 +95,7 @@ export function smallest(spec: ValueSpec, types: ValueTypes, visiting: readonly 
     case 'list':
       return [];
     case 'json':
+    case 'nullable':
       return null;
     case 'object': {
       const optional = spec.optional ?? [];
@@ -152,6 +154,8 @@ export function arbitrary(spec: ValueSpec, types: ValueTypes): Arbitrary<JsonVal
       }
       case 'json':
         return JSON_VALUE;
+      case 'nullable':
+        return fc.option(build(s.of, depth), { nil: null });
       case 'result':
         return fc.oneof(
           build(s.value, depth).map((value): JsonValue => ({ ok: true, value })),
@@ -260,6 +264,11 @@ export function nonconformance(spec: ValueSpec, value: JsonValue | undefined, at
       const { kind: _kind, ...rest } = value;
       return nonconformance(variant, rest, at, types);
     }
+    case 'nullable':
+      if (value === undefined) {
+        return `${at} must be there, as null or a value`;
+      }
+      return value === null ? undefined : nonconformance(spec.of, value, at, types);
     case 'ref':
       return nonconformance(lookup(types, spec.name), value, at, types);
   }

@@ -1,4 +1,4 @@
-# Records: who owns them, how they link, who may change them, where they are kept, how many may link to one, and what a new one may be given
+# Records: who owns them, how they link, who may change them, where they are kept, how many may link to one, what a new one may be given, and which fields may hold null
 
 These go in a service's shape file, beside its entities. They are read after the entities,
 machines and operations, and pickle check reports what cannot work together. Every problem code
@@ -447,6 +447,64 @@ fields:
 - `Tool.deposit`'s default is below its own `atLeast` (`setting-clash`), as is an `atLeast` above
   `atMost`.
 - `extend` changes `days`, and `Loan.days` checks it (`check-on-changed`).
+
+## A field that may hold null
+
+A field holds a value in every record, unless a `?` after its name says it may hold null:
+
+```yaml shape
+entities:
+  Member:
+    name: text
+    email?: text
+    age?: int
+
+fields:
+  Member.email: {blank: false}
+  Member.age: {default: 18, atLeast: 0}
+```
+
+- The body that creates a record may leave `email` out or send `null`, and the record holds
+  `null`. Any other value must be text, and `fields` checks it as it checks any field.
+- A `default` is what the field holds when the body leaves it out; a body that sends `null` still
+  gets `null`.
+- Records show the field as `null`, and the contract says `text or null, not blank, null when
+  left out`.
+- Its column may hold null. pickle makes it so in a table it keeps, and an adopted table's column
+  must allow null too. pickle never changes a column it made, so a field that gains or loses its
+  `?` stops the service at start, until a person changes the column.
+- In a logic body the field's type is `string | null`, so the code must say what null means.
+
+Only a field that holds a value of its own may be left empty:
+
+```yaml shape wrong never-null optional-in-operation changes-optional
+entities:
+  Member:
+    name: text
+    email?: text
+  Loan:
+    member?: Member
+    status?: LoanStatus
+
+machines:
+  LoanStatus:
+    states: [out, returned]
+    transitions:
+      - out -> returned
+
+operations:
+  rename:
+    on: Member
+    input:
+      nickname?: text
+    changes: [name, email]
+```
+
+- `Loan.member` is a link and `Loan.status` a machine field: each always holds a value
+  (`never-null`).
+- `rename`'s input cannot hold null: only an entity's fields may (`optional-in-operation`).
+- No operation may change a field that may hold null yet (`changes-optional`): give the record
+  the field when it is made.
 
 ## Roles
 

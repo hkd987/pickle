@@ -1,7 +1,7 @@
 {
-  "basis": "123fd18a5e756986c200ebcb2754e3989abca29df243562bef57aef70099228e",
-  "body": "const setting = (entity.settings ?? []).find((s) => s.field === field.name);\nif (setting === undefined) {\n  return '';\n}\nlet words = '';\nconst lo = setting.atLeast;\nconst hi = setting.atMost;\nif (lo !== undefined && hi !== undefined) {\n  words += ', from ' + String(lo) + ' to ' + String(hi);\n} else if (lo !== undefined) {\n  words += ', ' + String(lo) + ' or more';\n} else if (hi !== undefined) {\n  words += ', ' + String(hi) + ' or less';\n}\nif (setting.notBlank === true) {\n  words += ', not blank';\n}\nif (setting.start !== undefined) {\n  words += ', ' + JSON.stringify(setting.start) + ' when left out';\n}\nreturn words;",
-  "key": "8db53fb40a57a0fa5f45c63ddd40bc506300d852845ca63a3690895f118966c6",
+  "basis": "4f512e0da933a8f8c3f0a3b9131538137e3b789fd8ce86147f8da287b9182091",
+  "body": "const setting = entity.settings === undefined\n  ? undefined\n  : entity.settings.find((s) => s.field === field.name);\nlet words = '';\nif (setting !== undefined) {\n  const lo = setting.atLeast;\n  const hi = setting.atMost;\n  if (lo !== undefined && hi !== undefined) {\n    words += ', from ' + String(lo) + ' to ' + String(hi);\n  } else if (lo !== undefined) {\n    words += ', ' + String(lo) + ' or more';\n  } else if (hi !== undefined) {\n    words += ', ' + String(hi) + ' or less';\n  }\n  if (setting.notBlank === true) {\n    words += ', not blank';\n  }\n  if (setting.start !== undefined) {\n    words += ', ' + JSON.stringify(setting.start) + ' when left out';\n  } else if (field.optional === true) {\n    words += ', null when left out';\n  }\n} else if (field.optional === true) {\n  words += ', null when left out';\n}\nreturn words;",
+  "key": "088489ba72e4ee176cd6b335b647bb2ad68994efb2e11022f82362ff379d02c7",
   "operation": "settingWords",
   "rules": [
     "setting-words"

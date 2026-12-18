@@ -1,7 +1,7 @@
 {
   "basis": "962d1ecaa957eec46bfe23b24540393ff32e31b6c18c5c9bebb4ee1fe2bace94",
   "body": "const op = task.operation;\nif (op.kind === 'operation') {\n  const names = outputFields(task.shape, op).map((f) => f.name);\n  const lines: string[] = [\n    '- Return an object literal with exactly these fields: ' + names.join(', ') + '.',\n  ];\n  const reasons = op.refuses ?? [];\n  if (reasons.length > 0) {\n    const quoted = reasons.map((r) => \"'\" + r + \"'\").join(', ');\n    lines.push(\n      \"- When a rule says the request is refused, return { refused: '\" +\n        reasons[0] +\n        \"' } in place of those fields, with one of these reasons: \" +\n        quoted +\n        '. Nothing is saved for a refused request.'\n    );\n  }\n  return lines;\n}\nconst ns = usesTypesModule(op) ? 'T.' : '';\nconst lines: string[] = ['- Return a value of type ' + tsType(op.output, ns) + '.'];\nconst needed = typeImports(signatureTypes(task.shape, op));\nif (needed.includes('Json')) {\n  lines.push(\n    \"- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof.\"\n  );\n}\nif (needed.includes('Result')) {\n  lines.push('- Build results with T.ok(value) and T.err(error).');\n}\nconst view = functionView(task.shape, op);\nif (view.types.some((t) => t.kind === 'union')) {\n  lines.push(\"- Tell a union's variants apart with a switch on its kind field, and handle every variant.\");\n}\nreturn lines;",
-  "key": "d0ef6bf3ff964fba212ff146d1f5c3c3ee1239f985ff15f75fbd79250c7026e4",
+  "key": "fa90eedfdbaa4cb366bef5513a77a6a86f1f6ef959abe1e0b27da2d61cd5ba33",
   "operation": "logicResultLines",
   "rules": [
     "logic-result-lines"

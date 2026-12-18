@@ -21,18 +21,15 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
   const fType = fieldsType(name);
   const closed = entity.closed ?? [];
   const fields = entity.fields;
-  const sent = fields.filter((f) => f.type.kind !== 'machine' && !closed.includes(f.name));
-  const notSent = fields.filter((f) => !(f.type.kind !== 'machine' && !closed.includes(f.name)));
-
-  const startOf = (f: T.Field): string => {
-    if (f.type.kind === 'machine') {
-      return initialValue(f.type, shape);
-    }
-    if (f.type.scalar === 'bool') {
+  const isSent = (f: T.Field): boolean => f.type.kind !== 'machine' && !closed.includes(f.name);
+  const sent = fields.filter(isSent);
+  const startValue = (f: T.Field): string => {
+    if (f.type.kind !== 'machine' && f.type.scalar === 'bool') {
       return 'false';
     }
     return initialValue(f.type, shape);
   };
+  const notSent = fields.filter((f) => !isSent(f));
 
   const lines: string[] = [];
   lines.push('/** A stored ' + name + ', read back and checked. */');
@@ -41,19 +38,15 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
   for (const f of fields) {
     lines.push('  const ' + f.name + ' = ' + readCall(f, 'row', true) + ';');
   }
-  const rowConds = ['id === undefined', ...fields.map((f) => f.name + ' === undefined')];
+  const rowConds = ['id'].concat(fields.map((f) => f.name)).map((n) => n + ' === undefined');
   lines.push('  if (' + rowConds.join(' || ') + ') {');
   lines.push('    return undefined;');
   lines.push('  }');
-  lines.push('  return { ' + ['id', ...fields.map((f) => f.name)].join(', ') + ' };');
+  lines.push('  return { ' + ['id'].concat(fields.map((f) => f.name)).join(', ') + ' };');
   lines.push('}');
   lines.push('');
   lines.push('export function ' + param + 'Row(fields: ' + fType + '): Row {');
-  lines.push(
-    '  return { ' +
-      fields.map((f) => f.name + ': ' + storeExpr(f, 'fields.' + f.name)).join(', ') +
-      ' };',
-  );
+  lines.push('  return { ' + fields.map((f) => f.name + ': ' + storeExpr(f, 'fields.' + f.name)).join(', ') + ' };');
   lines.push('}');
   lines.push('');
   lines.push('export function ' + param + 'Fields(record: ' + pascal + '): ' + fType + ' {');
@@ -64,15 +57,11 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
     '/** The body of a request that creates a ' +
       name +
       '. ' +
-      notSent.map((f) => f.name + ' starts as ' + startOf(f)).join('; ') +
-      ' */',
+      notSent.map((f) => f.name + ' starts as ' + startValue(f)).join('; ') +
+      ' */'
   );
   lines.push(
-    'export function decode' +
-      pascal +
-      'Create(body: JsonValue | undefined, problems: string[]): ' +
-      fType +
-      ' | undefined {',
+    'export function decode' + pascal + 'Create(body: JsonValue | undefined, problems: string[]): ' + fType + ' | undefined {'
   );
   lines.push('  const source = readObject(body, problems);');
   lines.push('  onlyKeys(source, [' + sent.map((f) => quote(f.name)).join(', ') + '], problems);');
@@ -80,20 +69,18 @@ export function entityCodec(shape: T.Shape, entity: T.Entity): readonly string[]
     lines.push('  const ' + f.name + ' = ' + createRead(entity, f) + ';');
   }
   for (const f of sent) {
-    for (const c of createChecks(entity, f)) {
-      lines.push(c);
+    for (const l of createChecks(entity, f)) {
+      lines.push(l);
     }
   }
-  const createConds = [...sent.map((f) => f.name + ' === undefined'), 'problems.length > 0'];
+  const createConds = sent.map((f) => f.name + ' === undefined').concat(['problems.length > 0']);
   lines.push('  if (' + createConds.join(' || ') + ') {');
   lines.push('    return undefined;');
   lines.push('  }');
   lines.push(
     '  return { ' +
-      fields
-        .map((f) => (sent.includes(f) ? f.name : f.name + ': ' + startOf(f)))
-        .join(', ') +
-      ' };',
+      fields.map((f) => (isSent(f) ? f.name : f.name + ': ' + startValue(f))).join(', ') +
+      ' };'
   );
   lines.push('}');
   lines.push('');

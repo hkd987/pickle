@@ -1,7 +1,7 @@
 {
   "basis": "cf563b260a3823eb4b25c12c1ea84e3b5a5d5bcf631c9093da41a54e44c48f91",
   "body": "const reads = operationReads(shape, callable);\nconst sorted = [...rules].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));\nconst ruleList: T.Json[] = sorted.map((r) => ({\n  hash: r.hash,\n  tree: encodeRuleTree(r.tree),\n}));\nreturn {\n  stage: 'logic',\n  prompt: 1,\n  ports: 1,\n  model: model,\n  reads: readHashes(reads, hashes),\n  rules: ruleList,\n};",
-  "key": "80b3f35147d97ee9a5b3e27cca00cfcb58c79570f9fd0a53889d8ed2e7f6caf0",
+  "key": "2483caa89cdd8b362eb070693ab680bcefeafeb3fa80111c61e242ddd85cec79",
   "operation": "logicKeyInput",
   "rules": [
     "logic-key"

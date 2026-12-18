@@ -1,6 +1,6 @@
 {
   "basis": "fba13c00d53e31d07f41d55ca1316ad8684ae81935ce666d26c4f4bd5ce5f8ac",
   "feature": "features/links.feature",
-  "key": "cf10be09edc073d36b2a967319a5c9df6c9a5708c7a11ebea600fe6bf62d59a6",
+  "key": "1dd9874f2b369c1a4726033b1c34445d74428031147b402687a0889e15419f53",
   "source": "import type { JsonValue, StepDefinition } from '@pickle/runtime';\n\nfunction parseJson(text: string | undefined): JsonValue {\n  const value: JsonValue = JSON.parse(text ?? 'null');\n  return value;\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'the links of these entities, operations and jobs are checked:',\n    run: async (world, args) => {\n      const shape = parseJson(args.docString);\n      const entities = world.get(shape, 'entities');\n      const operations = world.get(shape, 'operations');\n      const jobs = world.get(shape, 'jobs');\n      world.remember('result', world.call('linkProblems', [entities, operations, jobs]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the problems are:',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('result'), parseJson(args.docString), 'problems');\n    },\n  },\n];\n"
 }

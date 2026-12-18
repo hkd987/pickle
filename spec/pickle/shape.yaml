@@ -1633,9 +1633,13 @@ types:
       union:
         name: text
         variants: Variant[]
+  # A field of an entity, or of an operation's input or output. optional is true for an entity's
+  # field that may hold null, written with "?" after its name (features/types.feature); it is left
+  # out for every other field.
   Field:
     name: text
     type: FieldType
+    optional?: bool
   Access: [authenticated, public]
   # An entity of a service. An owned entity's records each belong to the user who created them
   # (features/ownership.feature): owned is true, and left out for an entity that is not owned.

@@ -5,4 +5,5 @@ import type { FieldType } from '../index.ts';
 export type Field = {
   readonly name: string;
   readonly type: FieldType;
+  readonly optional?: boolean;
 };

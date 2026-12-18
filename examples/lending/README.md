@@ -18,6 +18,7 @@ bun run pickle routes --dir examples/lending --from examples/legacy-lending/src/
 - `pickle reverse` drafted `shape.yaml` from it, with no model: three entities that adopt the
   three tables, the links, money in cents, and the loan's states. It left out a member's email,
   which may be null, and join time, which pickle has no type for; the database fills both in.
+  A person has since added the email back, as `email?: text`.
 - `routes.lock.json` is the old service's eight routes, read from its syntax tree, each with the
   fields its handler reads and the functions it calls. Seven were routes the draft already has.
   The eighth, `POST /loans/:id/return`, had none.
@@ -34,9 +35,11 @@ Then a person added what only the code knows, reading the functions each route r
 - `limits` holds the lend's two checks: a tool is out on one loan at a time, and a member has at
   most three tools out. Every write that could break one checks it in its transaction, as the
   old service's row locks do.
-- `fields` holds what the old service checks when it makes a record: a name must not be blank, a
-  tool's deposit is 0 when the request leaves it out and never below 0, and a loan is for 1 to 28
-  days.
+- `email?: text` is a member's email: the `?` says it may hold null, so a request may leave it out
+  or send null, and the column may hold null, as the old one does.
+- `fields` holds what the old service checks when it makes a record: a name or an email must not
+  be blank, a tool's deposit is 0 when the request leaves it out and never below 0, and a loan is
+  for 1 to 28 days.
 
 The build took one round and five model calls, with no repairs.
 
@@ -66,7 +69,6 @@ entry is removed.
 
 | Name | The old service | The new one | What pickle needs |
 | --- | --- | --- | --- |
-| nullable-columns | Keeps a member's email | Has no field for it | A field that may hold nothing |
 | value-bounds | Takes a name of any length, and a deposit up to 2^53 cents | Refuses a text over 10,000 characters, and money over 9,999,999,999,999 cents | Bounds of a field's own, past its type's |
 
 Closed so far:
@@ -85,3 +87,11 @@ Closed so far:
   each fail the test: one that takes a blank name, one whose deposit defaults to 1.00, one that
   takes deposits down to -0.05, and one that lends for 0 days. The rebuild asked no model: the codec
   and the contract are written from the shape, and the step definitions were carried forward.
+- **nullable-columns**: the new service had no field for a member's email, so it stored null
+  where the old one kept an address. `email?: text` is a field that may hold null: a request may
+  leave it out or send null, a blank one is refused, as is one that is not text, and the stores
+  read and write null. Both services now take and refuse the same members and leave the same
+  emails, in the scripted day and in the random asks, which send an email that is left out, null,
+  blank or an address. Six mutants of the old service each fail the test: a blank email taken,
+  every email stored as null, an email trimmed, a left-out email stored empty, a null email
+  refused, and the email left out of what is read back. The rebuild asked no model.

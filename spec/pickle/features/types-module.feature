@@ -256,7 +256,7 @@ Feature: The types module
         """
 
   @id:entity-type-lines
-  Rule: An entity's type lines are "export type ", its fields type and " = {", then each field as "  readonly ", its name, ": ", its type in TypeScript with no prefix and ";", then "};", then "export type ", its name in Pascal case, " = ", its fields type and " & { readonly id: number };", and an empty line
+  Rule: An entity's type lines are "export type ", its fields type and " = {", then each field as "  readonly ", its name, ": ", its type in TypeScript with no prefix, " | null" when the field may hold null, and ";", then "};", then "export type ", its name in Pascal case, " = ", its fields type and " & { readonly id: number };", and an empty line
 
     Scenario: an entity's type lines
       When the type lines of the entity "Cart" are written
@@ -283,6 +283,32 @@ Feature: The types module
          "  readonly gift: boolean;",
          "};",
          "export type LineItem = LineItemFields & { readonly id: number };",
+         ""
+        ]
+        """
+
+    Scenario: the type of a field that may hold null also takes null
+      Given this shape:
+        """
+        {"machines": [{"name":"Seat","states":["free","taken"],"initial":"free","transitions":[],"requires":[]}],
+         "entities": [
+          {"name":"guest","fields":[{"name":"name","type":{"kind":"scalar","scalar":"text"}},{"name":"email","type":{"kind":"scalar","scalar":"text"},"optional":true},{"name":"seats","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"tip","type":{"kind":"scalar","scalar":"money"},"optional":true},{"name":"vip","type":{"kind":"scalar","scalar":"bool"},"optional":true},{"name":"seat","type":{"kind":"machine","machine":"Seat"}}],"access":"public"}
+         ],
+         "operations": [], "functions": [], "types": []}
+        """
+      When the type lines of the entity "guest" are written
+      Then the lines are:
+        """
+        [
+         "export type GuestFields = {",
+         "  readonly name: string;",
+         "  readonly email: string | null;",
+         "  readonly seats: number | null;",
+         "  readonly tip: Money | null;",
+         "  readonly vip: boolean | null;",
+         "  readonly seat: Seat;",
+         "};",
+         "export type Guest = GuestFields & { readonly id: number };",
          ""
         ]
         """

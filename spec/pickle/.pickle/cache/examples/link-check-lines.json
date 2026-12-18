@@ -1,0 +1,11 @@
+{
+  "examples": [
+    {
+      "fields": [],
+      "name": "",
+      "source": ""
+    }
+  ],
+  "rule": "link-check-lines",
+  "signature": "{\"function:linkCheckLines\":\"c85f98b6d71318f01c9e2aad7a29151af6bb80c261094230dfd8840d75cce0d3\",\"function:tableName\":\"56666e84dc8ff08d11aa16dcc91eebf34e8340084c1e79d20b346b7b425c0d12\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\"}"
+}

@@ -1,0 +1,20 @@
+{
+  "examples": [
+    {
+      "entity": {
+        "access": "authenticated",
+        "fields": [],
+        "name": ""
+      },
+      "field": {
+        "name": "",
+        "type": {
+          "kind": "scalar",
+          "scalar": "money"
+        }
+      }
+    }
+  ],
+  "rule": "create-checks",
+  "signature": "{\"function:createChecks\":\"4f605205de9286c005223d292c8d61c8baae50d7a1bbeef72b847653eb4b2aa0\",\"function:quote\":\"3f713d1676fdcc88c9cf5c5ec1b03f0b713b1d8992017db910d34cc30908d1e6\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Adoption\":\"9efe73250ddd35bb81c0fc175bae11ca890dca21e4aba0a2204dcea85ea74dfe\",\"type:Counting\":\"2e3cd907a6c998ebaed876eedd4bc355a01046d44623611956b06750b15997a9\",\"type:Entity\":\"0d3b3d4bf745f33b0568f3daf595b8c196c343497083580316c69d80be08203d\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldColumn\":\"2befa2583ee598ab1658a0573fa7efca922929804e1dddfaeb5e9d4285478533\",\"type:FieldRoles\":\"b53ddd81ddadb16c59a99b17e32a2a8608cbd90aa6e09f3afc951456425e9012\",\"type:FieldSetting\":\"49539129534b43c3b520876d08e3ff53bb20ab475d69aec0dac5158af5ce6e97\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Limit\":\"6e869c4eaa67913ee9a8841fd3801e4f6de0cd488644cec78f3de5c002570d32\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\"}"
+}

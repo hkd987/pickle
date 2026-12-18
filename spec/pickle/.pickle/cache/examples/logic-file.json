@@ -1,0 +1,18 @@
+{
+  "examples": [
+    {
+      "body": "",
+      "operation": {
+        "access": "authenticated",
+        "changes": [],
+        "input": [],
+        "kind": "operation",
+        "name": "",
+        "output": []
+      },
+      "rules": []
+    }
+  ],
+  "rule": "logic-file",
+  "signature": "{\"function:bodyLines\":\"52b75a94f21ba4f2efd22a11444d9ad9d59dd8121709b376e53e43b5da9870e7\",\"function:inputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:logicFile\":\"956ee3cae7020948987cba2aa16a5e133e48674d41a067b2967774c16d532671\",\"function:logicHeader\":\"26fabd30ad2bc7c5e950c6585781541273c16afe8030bce6172822b23e9a4576\",\"function:outputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:refusalType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:resultType\":\"40332e8facda8a9f55f6cd0c078db49d351ca3d0f7e2fcf73c1445d9c826523b\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:AssuranceLevel\":\"2041b9c75dd8f0f5b051962c1a386c0d9080a4aebdc29dbd7f4f56fd1ded34a9\",\"type:ExamplesTable\":\"05d88d09e36b4000bd086390c44d6c312331b999be43b20882e8c3a0d3d07202\",\"type:Field\":\"a51305fd8d2363a9a08975cf4a31d63a0087f2ec8aa155fa73302453a0e67e3d\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Pattern\":\"07078bb6f6122f731a12b9a94f0d2fc751d8f712b8cdbf9b6e7cc10ae4427836\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Scenario\":\"d3347ff147f4ad12d1ca62579d1e47b9f1fb8b2586df1d6e7e4f258a83274cb7\",\"type:SpecRule\":\"a8b16170ff6035b780998eb0ff0c90bfd2c5dbc047c57ca6d88e8359f1d04ecd\",\"type:Step\":\"03734f3dfd9ee4227306f39c5865ec3699212f9d88019a66d92e35d4564a6837\"}"
+}

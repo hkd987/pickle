@@ -1,8 +1,8 @@
 {
-  "key": "c02e68f4647d76186eb492c13ad89c93c9868b787b969e2aa2a8e6b55b2dcfb1",
+  "key": "4d4f0f30fb8e3c28f4efa66ce0a46b4a408fcc685d3172572594135291c37acd",
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-fields",
-  "text": "An operation's input and output are fields, read at where the operation is, then \".input\" or \".output\", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; the input's problems come before the output's",
+  "text": "An operation's input and output are fields, read at where the operation is, then \".input\" or \".output\", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; a field of either that may hold null is refused as optional-in-operation with the message where the operation is, \".input.\" or \".output.\", the field's name and ' may hold null, but only the fields of an entity may; remove the \"?\".', and is kept with optional left out; the input's problems, those of reading its fields and then its optional-in-operation problems, come before the output's",
   "tree": {
     "assumes": [],
     "operation": "readOperation",
