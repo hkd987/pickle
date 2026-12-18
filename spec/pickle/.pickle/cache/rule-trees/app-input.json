@@ -1,0 +1,11 @@
+{
+  "key": "a55f349f73062efdc74db06392ff18bb20b09ee87ee44f56143a26e10d21cf54",
+  "restated": "For any call to app input, the rule's scenarios must pass.",
+  "rule": "app-input",
+  "text": "An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, and the ports the project's settings say it binds itself",
+  "tree": {
+    "assumes": [],
+    "operation": "appInput",
+    "rule": "app-input"
+  }
+}

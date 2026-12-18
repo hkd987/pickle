@@ -1502,6 +1502,27 @@ and `build`, the session and the cache store.
   outcomes: diagnostics, results and harness failures, and the calls to the code and tests ports.
   The compiler's own tests cover the profile, rejected-file and harness paths through `build`.
 
+### 4b, part 2d: the gate loop
+
+The loop that runs the gates and asks for repairs comes from `features/gate-loop.feature`:
+- `testingSurface` gives the testing API the runtime library offers;
+- `appInput` puts together what one round writes;
+- `withCounterexamples` adds the inputs a property check found to a rule's examples;
+- `repairRound` asks for the repairs one round's failures call for;
+- `gateLoop` runs rounds until the gates pass, the budget runs out or nothing can be repaired.
+
+They reach the build through one new port, `reporter`, whose `progress` writes a line to the build
+log. `build.ts` now hands `gateLoop` a `LoopTask` and reads back a `Loop`. The hand-written compiler
+is 305 lines: `build`, the session and the cache store.
+
+- **Its differential is the compiler's tests.** The build tests already run the loop through every
+  path it has: a counterexample sent back and stored, a failing scenario blamed on the logic and then
+  the steps, a reply in no format asked again, a function held back until the ones it uses pass, a
+  budget that runs out, and a release with a cache miss. They pass unchanged. The
+  scenarios' expected lines were taken from the hand-written loop before it was removed.
+- **Where the model lives.** `spec/tla/BuildLoop.tla` now names `gateLoop` and `repairRound` in the
+  feature, not in `build.ts`.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

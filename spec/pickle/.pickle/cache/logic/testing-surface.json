@@ -1,0 +1,8 @@
+{
+  "body": "const jsonFile = library.runtime.find((f) => f.path === 'json.ts');\nconst testingFile = library.runtime.find((f) => f.path === 'testing.ts');\nconst json = jsonFile === undefined ? '' : jsonFile.content;\nconst testing = testingFile === undefined ? '' : testingFile.content;\nreturn testingApi(json, testing);",
+  "key": "bcb3ebf90cdba14845707004de9ac685d084201727f8f9aa5737d7e9efce8412",
+  "operation": "testingSurface",
+  "rules": [
+    "testing-surface"
+  ]
+}

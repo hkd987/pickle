@@ -1,6 +1,6 @@
 ---
 name: debug-build
-description: Find out why a pickle build of spec/pickle, an example or a test project failed, repaired the same thing twice, asked a question, or wrote something unexpected, and fix the cause in pickle. Use when a build or an e2e test fails, when a test passes alone but fails under Nx or CI, or when changing the build loop in packages/compiler (gateLoop, waitsFor, attribute), which has a TLA+ model.
+description: Find out why a pickle build of spec/pickle, an example or a test project failed, repaired the same thing twice, asked a question, or wrote something unexpected, and fix the cause in pickle. Use when a build or an e2e test fails, when a test passes alone but fails under Nx or CI, or when changing the build loop (gateLoop, waitsFor, attribute), which has a TLA+ model.
 ---
 
 # Debugging a pickle build
@@ -44,8 +44,9 @@ the `change-self-hosted` skill instead.
 
 ## Changing the build loop
 
-`spec/tla/BuildLoop.tla` models the loop in `packages/compiler/src/build.ts` (`gateLoop`) and the
-decisions it asks for, which pickle builds from its own spec: the blame (`attribute`, in
+`spec/tla/BuildLoop.tla` models the loop (`gateLoop` and `repairRound`, in
+`spec/pickle/features/gate-loop.feature`) and the decisions it asks for, which pickle also builds
+from its own spec: the blame (`attribute`, in
 `spec/pickle/features/gate-attribution.feature`) and the rounds (`roundEnds`, `waitsFor` and
 `blameAfter`, in `spec/pickle/features/repair-rounds.feature`). Change those through the
 `change-self-hosted` skill, and change the model with them:

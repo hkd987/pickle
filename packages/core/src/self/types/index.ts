@@ -170,6 +170,9 @@ export * from './declared/model-request.ts';
 export * from './declared/tree-unit.ts';
 export * from './declared/logic-unit.ts';
 export * from './declared/steps-unit.ts';
+export * from './declared/loop-task.ts';
+export * from './declared/loop.ts';
+export * from './declared/repaired.ts';
 export * from './declared/library-files.ts';
 export * from './declared/feature-steps.ts';
 export * from './declared/text-file.ts';
@@ -239,6 +242,11 @@ export interface Library {
   profile(name: string): Promise<readonly TextFile[] | undefined>;
 }
 
+/** The port reporter: the code that imports the library provides it. */
+export interface Reporter {
+  progress(text: string): Promise<void>;
+}
+
 /** Every port of the library: a workflow is given the ports it lists. */
 export interface Ports {
   readonly fs: Fs;
@@ -251,4 +259,5 @@ export interface Ports {
   readonly code: Code;
   readonly tests: Tests;
   readonly library: Library;
+  readonly reporter: Reporter;
 }

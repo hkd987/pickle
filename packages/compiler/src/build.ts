@@ -1,7 +1,5 @@
-import type { Attribution, BlameEntry, BuildMode, BuildReport, GeneratedFile, Json, LibraryFiles, LogicUnit, Ports, Problem, PropertyResult, RuleTree, ScenarioResult, StepsUnit, TreeUnit, UnitFailures, UnitOutcome } from '@pickle/core';
+import type { BuildMode, BuildReport, GeneratedFile, LogicUnit, Loop, LoopTask, Ports, Problem, RuleExamples, StepsUnit, TreeUnit, UnitFailures } from '@pickle/core';
 import {
-  attribute,
-  blameAfter,
   cacheFile,
   cachedExamples,
   callables,
@@ -9,17 +7,12 @@ import {
   canonicalJson,
   emptyRanges,
   failureLines,
-  filePath,
-  generateApp,
-  keepRejected,
+  gateLoop,
   libraryFiles,
   lineShare,
   logicUnit,
   operationReads,
   readHashes,
-  repairLine,
-  roundEnds,
-  runGates,
   ruleReports,
   ruleTreeKey,
   ruleTreeUnit,
@@ -28,13 +21,8 @@ import {
   saveSteps,
   stepsUnit,
   testedFeatures,
-  testingApi,
+  testingSurface,
   treeProblems,
-  waitLine,
-  waitsFor,
-  withExample,
-  withMissing,
-  writeApp,
   writeLogic,
   writeSteps,
 } from '@pickle/core';
@@ -48,117 +36,12 @@ export interface BuildResult {
   readonly files: readonly GeneratedFile[];
 }
 
-/** The testing surface step definitions are written against, from the runtime the build ships. */
-function apiOf(library: LibraryFiles): string {
-  const text = (path: string): string => library.runtime.find((f) => f.path === path)?.content ?? '';
-  return testingApi(text('json.ts'), text('testing.ts'));
-}
-
 function emptyReport(service: string, mode: BuildMode, problems: readonly Problem[]): BuildReport {
   return { service, version: '', mode, ok: false, rounds: 0, rules: [], units: [], failures: [], questions: [], problems, modelCalls: 0, costMicroUsd: 0, templateLines: 0, modelLines: 0 };
 }
 
-/** Whether the model wrote a unit, and why not when it did not. */
-function outcomeOf(unit: string, written: string | undefined, error: string | undefined): UnitOutcome {
-  return { unit, written: written !== undefined, ...(error === undefined ? {} : { error }) };
-}
-
 function failuresOf(list: readonly UnitFailures[], unit: string): readonly string[] {
   return list.find((u) => u.unit === unit)?.failures ?? [];
-}
-
-interface Loop {
-  readonly files: readonly GeneratedFile[];
-  /** The units as the last round left them. */
-  readonly logic: readonly LogicUnit[];
-  readonly steps: readonly StepsUnit[];
-  readonly last: Attribution;
-  readonly properties: readonly PropertyResult[];
-  readonly scenarios: readonly ScenarioResult[];
-  readonly rounds: number;
-}
-
-/**
- * Generates, gates and repairs until everything passes or the repair budget is spent. The decisions
- * (attribute, withMissing, roundEnds, waitsFor, blameAfter) are built from spec/pickle;
- * spec/tla/BuildLoop.tla models them with this loop: change it with them.
- */
-async function gateLoop(
-  session: Session,
-  library: LibraryFiles,
-  trees: ReadonlyMap<string, RuleTree>,
-  written: { readonly logic: readonly LogicUnit[]; readonly steps: readonly StepsUnit[] },
-  examples: Map<string, readonly Json[]>,
-): Promise<Loop> {
-  const { config, shape, features, rules } = session.project;
-  const ports = sessionPorts(session);
-  let { logic, steps } = written;
-  let blame: readonly BlameEntry[] = [];
-  const api = apiOf(library);
-  await session.ports.fs.removeOwned(session.layout.rejected);
-  for (let round = 0; ; round += 1) {
-    const files = generateApp({
-      name: config.name,
-      kind: config.kind,
-      version: session.version,
-      shape,
-      features,
-      trees: [...trees.values()],
-      bodies: logic.flatMap((u) => (u.body === undefined ? [] : [{ name: u.callable.name, body: u.body }])),
-      steps: steps.flatMap((u) => (u.source === undefined ? [] : [{ feature: u.feature.file, source: u.source }])),
-      examples: [...examples].map(([rule, list]) => ({ rule, examples: list })),
-      propertyRuns: config.build.propertyRuns,
-      adapters: config.adapters,
-    });
-    await writeApp(ports, session.layout.app, files, session.project.adapters, library);
-    session.ports.reporter.progress(`  gates: round ${round + 1}`);
-    const run = await runGates(ports, session.layout.app, files, steps, shape, config.kind);
-    const attributed = attribute(run, logic.map((u) => u.callable.name), steps.map((u) => u.feature.file), [...trees.values()], features, shape, blame);
-    const last = withMissing(
-      attributed,
-      logic.map((u) => outcomeOf(u.callable.name, u.body, u.generationError)),
-      steps.map((u) => outcomeOf(u.feature.file, u.source, u.generationError)),
-    );
-    for (const c of last.counterexamples) {
-      examples.set(c.rule, withExample(examples.get(c.rule) ?? [], c.example));
-    }
-    logic = logic.map((u) => ({ ...u, failures: failuresOf(last.logic, u.callable.name) }));
-    steps = steps.map((u) => ({ ...u, failures: failuresOf(last.steps, u.feature.file) }));
-    if (roundEnds(last, session.mode, round, config.build.repairRetries)) {
-      return { files, logic, steps, last, properties: run.properties, scenarios: run.scenarios, rounds: round + 1 };
-    }
-    const failing = logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name);
-    const uses = logic.map((u) => ({ name: u.callable.name, uses: u.callable.kind === 'function' ? u.callable.uses : [] }));
-    const sent: string[] = [];
-    const repairedLogic: LogicUnit[] = [];
-    for (const u of logic) {
-      const waits = waitsFor(uses, failing, u.callable.name);
-      if (u.failures.length > 0 && waits.length > 0) {
-        session.ports.reporter.progress(waitLine(u.callable.name, waits));
-        repairedLogic.push(u);
-      } else if (u.failures.length > 0) {
-        session.ports.reporter.progress(repairLine('logic', u.callable.name, u.failures));
-        await keepRejected(ports, session.layout.rejected, round, files, filePath({ kind: 'logic', name: u.callable.name }), u.failures);
-        repairedLogic.push(await writeLogic(ports, u, shape, rules, [...trees.values()], u.failures, config.build.model));
-        sent.push(u.callable.name);
-      } else {
-        repairedLogic.push(u);
-      }
-    }
-    logic = repairedLogic;
-    blame = blameAfter(blame, last.blamed, sent);
-    const repairedSteps: StepsUnit[] = [];
-    for (const u of steps) {
-      if (u.failures.length > 0) {
-        session.ports.reporter.progress(repairLine('steps', u.feature.file, u.failures));
-        await keepRejected(ports, session.layout.rejected, round, files, filePath({ kind: 'steps', feature: u.feature.file }), u.failures);
-        repairedSteps.push(await writeSteps(ports, u, config.kind, api, u.failures, config.build.testModel));
-      } else {
-        repairedSteps.push(u);
-      }
-    }
-    steps = repairedSteps;
-  }
 }
 
 /** Each rule's tree: from the cache when its key is unchanged, otherwise from the model. */
@@ -208,17 +91,17 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
   for (const feature of testedFeatures(project.features)) {
     steps.push(await stepsUnit(units, project.config.kind, project.config.name, project.shape, feature, [...treeOf.values()], settings.testModel));
   }
-  const examples = new Map<string, readonly Json[]>();
+  const examples: RuleExamples[] = [];
   for (const rule of project.rules) {
     const tree = treeOf.get(rule.id);
     const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
     if (operation !== undefined) {
-      examples.set(rule.id, cachedExamples((await session.cache.read(cacheFile('examples', rule.id))) ?? null, canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes))));
+      examples.push({ rule: rule.id, examples: cachedExamples((await session.cache.read(cacheFile('examples', rule.id))) ?? null, canonicalJson(readHashes(operationReads(project.shape, operation), session.shapeHashes))) });
     }
   }
   let loop: Loop | undefined;
   if (!problems.some((p) => p.severity === 'error') && questions.length === 0) {
-    const api = apiOf(library);
+    const api = testingSurface(library);
     const trees = [...treeOf.values()];
     const written: LogicUnit[] = [];
     for (const u of logic) {
@@ -228,7 +111,8 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     for (const u of steps) {
       writtenSteps.push(await writeSteps(units, u, project.config.kind, api, [], settings.testModel));
     }
-    loop = await gateLoop(session, library, treeOf, { logic: written, steps: writtenSteps }, examples);
+    const task: LoopTask = { config: project.config, shape: project.shape, features: project.features, rules: project.rules, trees, adapters: project.adapters, library, layout: session.layout, mode, version: session.version };
+    loop = await gateLoop(units, task, written, writtenSteps, examples);
     logic = [...loop.logic];
     steps = [...loop.steps];
     for (const u of ruleTrees) {
@@ -243,7 +127,7 @@ export async function build(ports: CompilerPorts, root: string, mode: BuildMode)
     for (const u of steps.filter((x) => x.failures.length === 0)) {
       await saveSteps(units, u);
     }
-    for (const [rule, list] of examples) {
+    for (const { rule, examples: list } of loop.examples) {
       const tree = treeOf.get(rule);
       const [operation] = tree === undefined ? [] : callablesNamed(project.shape, tree.operation);
       if (list.length > 0 && operation !== undefined) {

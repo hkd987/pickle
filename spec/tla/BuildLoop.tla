@@ -1,7 +1,8 @@
 ---------------------------- MODULE BuildLoop ----------------------------
 (***************************************************************************)
-(* The dev build's gate loop, as packages/compiler/src/build.ts (gateLoop) *)
-(* runs it, with the decisions it asks pickle's own functions for:         *)
+(* The dev build's gate loop, as gateLoop (spec/pickle/features/          *)
+(* gate-loop.feature) runs it, with the decisions it asks pickle's own    *)
+(* functions for:                                                          *)
 (* attribute (spec/pickle/features/gate-attribution.feature), and waitsFor *)
 (* and blameAfter (repair-rounds.feature).                                 *)
 (*                                                                         *)

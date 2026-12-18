@@ -67,6 +67,12 @@ export function sessionPorts(session: Session): Ports {
       lintSteps: (file, source) => Promise.resolve(code.lintSteps(file, source)),
     },
     tests,
+    reporter: {
+      progress: (text) => {
+        session.ports.reporter.progress(text);
+        return Promise.resolve();
+      },
+    },
     library: {
       runtime: async () => files(await library.runtime()),
       profile: async (name) => {
