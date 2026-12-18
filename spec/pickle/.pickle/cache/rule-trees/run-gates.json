@@ -1,4 +1,5 @@
 {
+  "digest": "3e9bfcac5b68862306a5f9e365535b90d15a63927de0f7f24b2fa054966dc9ca",
   "key": "ade0a4c852016f7e901eaac5f354bcf640c3792424bbaa7eadb3b0dd1e7c3405",
   "restated": "For any call to run gates, the rule's scenarios must pass.",
   "rule": "run-gates",

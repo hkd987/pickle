@@ -1,6 +1,7 @@
 {
   "basis": "4654ac40f2339a5a3e3dd89910a050af11d5d43439979f3c3101f548a4a2ebd7",
   "body": "const t = Number.isFinite(templateLines) && templateLines > 0 ? templateLines : 0;\nconst m = Number.isFinite(modelLines) && modelLines > 0 ? modelLines : 0;\nconst total = t + m;\nif (!(total > 0) || !Number.isFinite(total)) {\n  return \"100.0%\";\n}\nconst tenths = Math.floor((2 * t * 1000 + total) / (2 * total));\nconst whole = Math.floor(tenths / 10);\nconst digit = tenths - whole * 10;\nreturn String(whole) + \".\" + String(digit) + \"%\";",
+  "digest": "1dc2923987f8c1510fbe879da6bd3c5eb739441d833b3828d32a37dfbc2a6b77",
   "key": "4b4d34da7bbb5aa1a9a6d0acb3cade05c718a9fa5ff83c52a3c4a39445478c10",
   "operation": "shareText",
   "rules": [

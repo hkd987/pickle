@@ -1,7 +1,8 @@
 {
   "basis": "509d1cdd41f66bb01b0ccb72205c91e1eb6c8151626deaa3bb0ca6f9a640846b",
   "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst built = await runBuild(ports, root, release ? 'release' : 'dev');\nawait ports.shell.write(buildSummary(built.report));\nreturn built.report.ok ? 0 : 1;",
-  "key": "c868b3a879c6178f840a13f31a7c29f3e536f34bb5e2d62992e49de8fd35e108",
+  "digest": "271d356dc9caf986a05d5e50c1315df2fa196cbecb6be149ddab516a01bfb0f6",
+  "key": "19e6e3648b3a3f5b325e685f0ca701e2c6a67ca0ad2076984e49043beec5a394",
   "operation": "buildCommand",
   "rules": [
     "build-command"

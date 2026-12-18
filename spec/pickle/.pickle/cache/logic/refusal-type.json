@@ -1,6 +1,7 @@
 {
   "basis": "8a6711e53df4f7b1bfd5c029338a7c8c42758ebcca2651f3020cfcb226fc1179",
   "body": "return pascalCase(operation) + \"Refusal\";",
+  "digest": "b215b3b0d6e10b739793e01b644ffacaaf7701761d5ddcc6b2b4a54b397894c8",
   "key": "afabf12395cc32c974afdc033cc5f2e719814c4558570c7677cc5c68741c2771",
   "operation": "refusalType",
   "rules": [

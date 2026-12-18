@@ -1,4 +1,5 @@
 {
+  "digest": "c364756e5d20c6cb5a734965cc712bd54c07bce73798798a458976ea66669ea4",
   "key": "f7576dc0e4b46e9893b0e48b6e704046bf405b24f8d70a7312217a5ffc46fcf0",
   "restated": "For any call to round ends, the rule's scenarios must pass.",
   "rule": "round-ends",

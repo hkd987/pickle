@@ -1,4 +1,5 @@
 {
+  "digest": "72f5285d9e1a1889c11a5f1d0e8f78dcfd8eafe061173f2cee761d333f2ded93",
   "key": "f8cd78586f4c00cbcb4dbdcaa23b467d5a6bed6189bbc43ca3f211f7c11bad8d",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-conservation",

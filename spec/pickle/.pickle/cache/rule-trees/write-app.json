@@ -1,4 +1,5 @@
 {
+  "digest": "206811083081a91a07d9a3e21a53ab6a043f5997b8dc0ef7c5935cc2521f8748",
   "key": "4a43db5e76b7f71b16f939ace0717bf1194021c694d0108f769016f7ac9f7fc7",
   "restated": "For any call to write app, the rule's scenarios must pass.",
   "rule": "write-app",

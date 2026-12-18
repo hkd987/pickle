@@ -1,4 +1,5 @@
 {
+  "digest": "fe8c4ab1f132b64de8213209ee6097d6a8c941aa458f6d6916c5bd61df51f0a8",
   "key": "88c7a356c623ee65ce76bfd89478b6d95185a7d9d73ec8e323e20ee527893efc",
   "restated": "For any call to initial value, the rule's scenarios must pass.",
   "rule": "initial-value",

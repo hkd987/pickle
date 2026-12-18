@@ -1,6 +1,7 @@
 {
   "basis": "38780a024b8ac6a336f7c2591e9a501551decfa486eb7c947ffb17e03fcf2598",
   "body": "if (!T.isJsonArray(value) || value.length === 0) {\n  return {\n    values: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-enum',\n        message: where + ' must list at least one value, each a non-empty piece of text.',\n      },\n    ],\n  };\n}\nconst values: string[] = [];\nfor (const item of value) {\n  if (typeof item !== 'string' || item.length === 0) {\n    return {\n      values: [],\n      problems: [\n        {\n          severity: 'error',\n          code: 'bad-enum',\n          message: where + ' must list at least one value, each a non-empty piece of text.',\n        },\n      ],\n    };\n  }\n  values.push(item);\n}\nconst seen = new Set<string>();\nconst problems: T.Problem[] = [];\nfor (const v of values) {\n  if (seen.has(v)) {\n    problems.push({\n      severity: 'error',\n      code: 'duplicate-value',\n      message: 'Value \"' + v + '\" is listed twice in ' + where + '.',\n    });\n  } else {\n    seen.add(v);\n  }\n}\nreturn { values, problems };",
+  "digest": "75f2e26c00ee0d237fe83bc8d849501753cb27aa8a4fee27187809bc05f48235",
   "key": "b15b53f93b5c60e3bdbf6ab27fe3e16e1ada64de3610ad9d3947c4c784e8e19d",
   "operation": "readEnumValues",
   "rules": [

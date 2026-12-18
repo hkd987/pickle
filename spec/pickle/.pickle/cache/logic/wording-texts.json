@@ -1,6 +1,7 @@
 {
   "basis": "17531e17bc78cfbdff73e16831679228f564d39f134da0f1d1192728ce415e06",
   "body": "const seen = new Set<string>();\nconst out: string[] = [];\nconst add = (s: string): void => {\n  if (!seen.has(s)) {\n    seen.add(s);\n    out.push(s);\n  }\n};\nconst addScenario = (sc: T.ParsedScenario): void => {\n  add(sc.name);\n  for (const st of sc.steps) add(st.text);\n};\nfor (const f of features) {\n  add(f.name);\n  for (const st of f.background) add(st.text);\n  for (const r of f.rules) {\n    add(r.name);\n    add(r.description);\n    for (const t of r.tags) {\n      if (t.name.startsWith(\"@id:\")) add(t.name.slice(4));\n    }\n    for (const sc of r.scenarios) addScenario(sc);\n  }\n  for (const sc of f.scenarios) addScenario(sc);\n}\nreturn out;",
+  "digest": "c407a649621ad4ea006075b52ee5724ebe60290ce30392da944321a4772d420d",
   "key": "7cc70124824c976d944fde7856734fe5809a146813c2a76cf0b3622b31c5fa16",
   "operation": "wordingTexts",
   "rules": [

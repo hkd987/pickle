@@ -1,4 +1,5 @@
 {
+  "digest": "51f2079c22177484a322d554d5e70be375b52f948532722e16ac29afa5e49478",
   "key": "2d92ea76b785e70c68c278fbe597795ab6184e9f93433dd7d1c48f0368a9d6ad",
   "restated": "For any call to contract text, the rule's scenarios must pass.",
   "rule": "contract-text",

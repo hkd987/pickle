@@ -1,4 +1,5 @@
 {
+  "digest": "622fc8187ffd6e8762295c8f3d6743d716b5ab63390e396f14f111d9f335775d",
   "key": "f50f7ebd6c9521ef0d1987d256d90b9a463bc7d3bf54c3c4c716965a1d0f28a0",
   "restated": "For any call to assumed condition, the rule's scenarios must pass.",
   "rule": "assumed-condition",

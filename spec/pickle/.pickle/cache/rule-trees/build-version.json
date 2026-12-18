@@ -1,4 +1,5 @@
 {
+  "digest": "a3908aa671ee3f5945bfe3f3da45d57de318ac97f3b044d44a8169e94e1f1b7f",
   "key": "31b1a3cb72c72c8b920806ceed87dfc4d6d8fba6cb685dbf67036ae138932024",
   "restated": "For any call to build version, the rule's scenarios must pass.",
   "rule": "build-version",

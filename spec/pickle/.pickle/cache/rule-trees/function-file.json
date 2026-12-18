@@ -1,4 +1,5 @@
 {
+  "digest": "cd213f35bc902b2ac4d3e4ef1214d0b1652b35839466751eaeda8721fba255f2",
   "key": "b3a48d8bf9658b4f7baac6f8897f1fa03030d3b00ee7927138ef22e4c9c0f7d1",
   "restated": "For any call to function file, the rule's scenarios must pass.",
   "rule": "function-file",

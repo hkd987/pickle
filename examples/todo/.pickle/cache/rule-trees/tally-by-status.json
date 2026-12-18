@@ -1,4 +1,5 @@
 {
+  "digest": "07490bdd92e20149e4d1a781cc71483a282659db180a7045e1793f595692d6da",
   "key": "2de96cccf00d5c4b8d3a547451541c2246407d69af7b43ce23121e01b5c7c011",
   "restated": "For any call to tally where the digest's open before is at least 0 and at most 999999999999998, and the digest's done before is at least 0 and at most 999999999999998, and the digest's archived before is at least 0 and at most 999999999999998, the rule's scenarios must pass.",
   "rule": "tally-by-status",

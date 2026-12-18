@@ -1,4 +1,5 @@
 {
+  "digest": "63c9d076de05ef7a629a11703bac47ad39a50998806d8b431eedff3aa5311521",
   "key": "dffaace07cdcdd4474514d16987b9e9e8c9bc18a446d9d2779fc9e963879e214",
   "restated": "For any call to announce, the rule's scenarios must pass.",
   "rule": "notice-shortens-titles",

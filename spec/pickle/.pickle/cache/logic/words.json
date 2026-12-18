@@ -1,6 +1,7 @@
 {
   "basis": "b5c657a8ccdf1231296438e4453fa6475cc87803eca79b02b105faf87aa23939",
   "body": "const out: string[] = [];\nlet cur = \"\";\nconst isUpper = (c: string): boolean => c >= \"A\" && c <= \"Z\";\nconst isLower = (c: string): boolean => c >= \"a\" && c <= \"z\";\nconst isDigit = (c: string): boolean => c >= \"0\" && c <= \"9\";\nfor (let i = 0; i < name.length; i++) {\n  const c = name.charAt(i);\n  if (!(isUpper(c) || isLower(c) || isDigit(c))) {\n    if (cur.length > 0) {\n      out.push(cur.toLowerCase());\n      cur = \"\";\n    }\n    continue;\n  }\n  if (cur.length > 0 && isUpper(c)) {\n    const prev = cur.charAt(cur.length - 1);\n    const next = i + 1 < name.length ? name.charAt(i + 1) : \"\";\n    if (isLower(prev) || isDigit(prev)) {\n      out.push(cur.toLowerCase());\n      cur = \"\";\n    } else if (isUpper(prev) && isLower(next)) {\n      out.push(cur.toLowerCase());\n      cur = \"\";\n    }\n  }\n  cur += c;\n}\nif (cur.length > 0) {\n  out.push(cur.toLowerCase());\n}\nreturn out;",
+  "digest": "7051af33fcb194874171945ad07240fad53495dc99f4155143c9cae923460d70",
   "key": "412befcbd5054ebf72d8a2938921414c54654b60524c9293dade9c1bc2bf5221",
   "operation": "words",
   "rules": [

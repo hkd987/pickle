@@ -1,4 +1,5 @@
 {
+  "digest": "27cb88c046ab28fe13e713dcbea696c56f183a9bf0dba132222fb305815c6ee8",
   "key": "093be77d2c4348dc12a32c4550957102037f0f05604a71b1f54b55bd5d74c4f4",
   "restated": "For any call to misbound rules, the rule's scenarios must pass.",
   "rule": "misbound-rules",

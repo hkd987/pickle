@@ -1,4 +1,5 @@
 {
+  "digest": "169e40dda2ffbb2d0958e3eac22d8a17297c9f04bc36bae748b327ee69cd2086",
   "key": "5e7b5824489410ab2d34767191404dd5ba3cc20574831964921b97f11917dd7a",
   "restated": "For any call to read decl, the rule's scenarios must pass.",
   "rule": "declarations",

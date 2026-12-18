@@ -1,4 +1,5 @@
 {
+  "digest": "f26fb912389484ac477635f778d1dbdf707878b8a0d27c7d6706668aa85ced57",
   "key": "8f6dc054756785bab8d47cc948b80e4e7f68236f47218c4eb36dcc3483afa149",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-assumptions",

@@ -1,6 +1,7 @@
 {
   "basis": "6ef75a36151c3f0809861e3236649e16e337659bc70fd93b84a778164f39f9d4",
   "body": "const strip = (text: string): string =>\n  text\n    .split(\"\\n\")\n    .filter((line) => !line.startsWith(\"import\"))\n    .join(\"\\n\")\n    .trim();\nreturn strip(json) + \"\\n\\n\" + strip(testing);",
+  "digest": "7f49a37d7e8d4fffa0e5d73d3f89a858b7d3b74ca9f6fed302fd2c682a38aa31",
   "key": "ba72b4a818e8ad7aa21a7488e779bd5da1db70f870df6a0fe0d98f71746935c5",
   "operation": "testingApi",
   "rules": [

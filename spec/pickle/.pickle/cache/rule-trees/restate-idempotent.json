@@ -1,4 +1,5 @@
 {
+  "digest": "2468697d011b5e557c0cd6461573c23a15e45e8694b0061fd40127c9a1fef199",
   "key": "45c6a42a53f7fe287a4950c0752e695ec718849d97e5989986c712273a1f823b",
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-idempotent",

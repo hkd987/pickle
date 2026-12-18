@@ -1,4 +1,5 @@
 {
+  "digest": "7947694ce8320abd065bb22014edf384ea187d4d509c664c3bdc67fb826118e7",
   "key": "c919b4355add45885d3eeb8ebd54bfa1ecfd843757e4cdb5745cf3f5c439ffaf",
   "restated": "For any call to callables, the rule's scenarios must pass.",
   "rule": "callables",

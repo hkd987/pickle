@@ -1,4 +1,5 @@
 {
+  "digest": "0d3e66a4e71fa6ff1ba103b5d464342aa04a01d8bbb291d04801c8b8b00c8c6e",
   "key": "54d45cdf2e99f3e85fad55c92d8355dd65dc1b2d037ba215f34a08065220d2d0",
   "restated": "For any call to tag records, the rule's scenarios must pass.",
   "rule": "tagged-records",

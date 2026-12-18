@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { build, loadProject } from '../src/index.ts';
-import { fakes, FEATURE, passing, projectFiles, ROOT, SHAPE } from './fakes.ts';
+import { fakes, FEATURE, passing, projectFiles, ROOT, sealed, SHAPE } from './fakes.ts';
 
 const problemCodes = async (files: Map<string, string>): Promise<readonly string[]> => (await loadProject(ROOT, fakes(files).ports)).problems.map((p) => p.code);
 
@@ -116,7 +116,7 @@ describe('what the compiler cannot decide alone', () => {
 
   test('stored counterexamples are dropped when the operation changes', async () => {
     const files = projectFiles();
-    files.set(`${ROOT}/.pickle/cache/examples/never-negative.json`, JSON.stringify({ rule: 'never-negative', signature: 'old', examples: [{ percent: 1 }] }));
+    files.set(`${ROOT}/.pickle/cache/examples/never-negative.json`, sealed({ rule: 'never-negative', signature: 'old', examples: [{ percent: 1 }] }));
     const f = fakes(files);
     await build(f.ports, ROOT, 'dev');
     expect(f.files.get(`${ROOT}/.pickle/build/app/test/checks/never-negative.check.ts`)).toContain('examples: [],');

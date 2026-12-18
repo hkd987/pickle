@@ -1,4 +1,5 @@
 {
+  "digest": "2a2eb404b68f823b7e95fce2f0374677cc83402794862ade39d76be1c187bcf2",
   "key": "f1c5a13b5891c6fc62c737ce9d135f73e32242344aaf74a47c8150d48fbd9240",
   "restated": "For any call to entity calls, the rule's scenarios must pass.",
   "rule": "entity-calls",

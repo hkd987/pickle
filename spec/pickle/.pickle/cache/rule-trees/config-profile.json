@@ -1,4 +1,5 @@
 {
+  "digest": "5c6b1a889ee2f47ed612e55de0072f1b48c3fd12c402b3ec136b869e7cbdd340",
   "key": "57f4972d8eb33d7135206778bdc54b473d9327087652241bd79f673313063b10",
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "config-profile",

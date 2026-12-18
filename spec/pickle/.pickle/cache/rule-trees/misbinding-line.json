@@ -1,4 +1,5 @@
 {
+  "digest": "740e75a495d0bab860d93289d5b810ffd7f6864dff5d6a62ef1c2971194f6d61",
   "key": "2c98844674c5c3b8e0fa3f53e0788e0e93526f8e61273174c9587b8eec5c37ba",
   "restated": "For any call to misbinding line, the rule's scenarios must pass.",
   "rule": "misbinding-line",

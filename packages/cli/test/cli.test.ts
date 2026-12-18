@@ -194,6 +194,32 @@ describe('pickle check', () => {
     expect(c.out.join('')).toBe('hello: 1 feature file, 1 rule, 1 operation\ncheck passed\n');
   });
 
+  test('a cache entry changed after pickle wrote it fails the check, and restoring it passes', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pickle-check-'));
+    try {
+      const project = join(dir, 'hello');
+      await cp(HELLO, project, { recursive: true, filter: (source) => !source.includes(join('.pickle', 'build')) });
+      const entry = join(project, '.pickle', 'cache', 'logic', 'greet.json');
+      const original = await readFile(entry, 'utf8');
+      await writeFile(entry, original.replace('Hello', 'Goodbye'));
+      const changed = capture(['check', '--dir', project]);
+      expect(await runCli(changed.io)).toBe(1);
+      expect(changed.out.join('')).toBe(
+        [
+          'error: .pickle/cache/logic/greet.json:1: The cache entry was changed after pickle wrote it: its digest does not match. Restore it from git, or delete it and run a dev build to make it again.',
+          'hello: 1 feature file, 1 rule, 1 operation',
+          'check failed',
+          '',
+        ].join('\n'),
+      );
+      await writeFile(entry, original);
+      const restored = capture(['check', '--dir', project]);
+      expect(await runCli(restored.io)).toBe(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   test('every problem is listed with its place, and an error fails the check', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pickle-check-'));
     try {

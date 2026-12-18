@@ -1,6 +1,7 @@
 {
   "basis": "d57640734f2ecc5fda868dda454964bb5a971cb03bca8c3896ad8be33824cfe3",
   "body": "if (input.project.status === 'archived') {\n  return { status: 'active' };\n}\nreturn { refused: 'notArchived' };",
+  "digest": "f4e20625f39f91f552a2169b245230919e551c903a21fc4cec0b686e85b1c91e",
   "key": "3805f7d429da8d1524320d3d755f42303642b97542ab8b9053d5396a96832c27",
   "operation": "reopen",
   "rules": [

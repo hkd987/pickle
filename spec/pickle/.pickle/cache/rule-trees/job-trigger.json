@@ -1,4 +1,5 @@
 {
+  "digest": "848ad41b729f257ac571786ea2ffb37ccf02397920521202419de7e774f401b0",
   "key": "602fa7406f774d158807fa06c54c92d2adfb940b41810c63380a54c12489e3f7",
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-trigger",

@@ -1,4 +1,5 @@
 {
+  "digest": "3db28b466b13b992be1bbac6ba8b5bb4efc1a64e6ea6c9d40350bb209fd3b483",
   "key": "6c1d506b757e3a4b69d66e9ddd34f07d07327961cdb4fe7a8633e46f6cd1419a",
   "restated": "For any call to json prelude, the rule's scenarios must pass.",
   "rule": "json-prelude",

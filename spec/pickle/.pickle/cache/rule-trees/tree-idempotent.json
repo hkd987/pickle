@@ -1,4 +1,5 @@
 {
+  "digest": "f1fbd017d11b66cdaf1e2eacf710000d05079e938b3570d7debfbefbbc32174b",
   "key": "81551c36dbfb236d7db2e4fbb43645024a05cfc7158da322e75032babb83da8b",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-idempotent",

@@ -1,4 +1,5 @@
 {
+  "digest": "5c32ce48b804f2b301a0f1c8e2391432a117b0c81642a4f577e67984da28376d",
   "key": "dc980673ee792adb2a7ada59c427fae587fa103b7753689d55937d9ebdbc9c68",
   "restated": "For any call to logic files, the rule's scenarios must pass.",
   "rule": "logic-files",

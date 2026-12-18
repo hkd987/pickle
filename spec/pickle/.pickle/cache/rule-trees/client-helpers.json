@@ -1,4 +1,5 @@
 {
+  "digest": "6d77bb461c81a54ddd3d1908c8209fb0bb186d0573da1b541f4358d73efcbf68",
   "key": "3015c511127b155ce0f8ba862a14bef16d18d08125173430429c5d688489be1a",
   "restated": "For any call to client helpers, the rule's scenarios must pass.",
   "rule": "client-helpers",

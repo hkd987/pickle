@@ -1,6 +1,7 @@
 {
   "basis": "47e5e3d487fcb9456b96fc537761ec5a6058b7b96d83c3e470c104042af65d28",
   "body": "return {\n  name: wordingOf(scenario.name, wordings).normalized,\n  line: scenario.line,\n  steps: scenario.steps.map((s) => readStep(s, wordings)),\n  examples: scenario.examples ?? [],\n};",
+  "digest": "c1879822a06db419e99291f58d62f9a07c28bdefc7bda32f19a277566f2044e7",
   "key": "04e7d7858e89ab50380967d58a897c1f97d6153b7114b1adfdaca4aaa6e72c54",
   "operation": "readScenario",
   "rules": [

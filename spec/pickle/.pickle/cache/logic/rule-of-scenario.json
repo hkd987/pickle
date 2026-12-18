@@ -1,6 +1,7 @@
 {
   "basis": "e00d534343733a1d91459fa47b289d8b816e96cd35be2b8b92d9891bad951fc1",
   "body": "const strip = (p: string): string => (p.startsWith('features/') ? p.slice('features/'.length) : p);\nconst target = strip(result.feature);\nconst feature = features.find((f) => strip(f.file) === target);\nif (feature === undefined) {\n  return [];\n}\nconst rule = feature.rules.find((r) => r.scenarios.some((s) => s.line === result.line));\nif (rule === undefined) {\n  return [];\n}\nreturn [rule];",
+  "digest": "47fc328b53068bfbd9bb682e68dad5c1a77e7778512a0b27d7cac329ae1a1f5f",
   "key": "264e5ab619060adf307760df46ef88bfce8aa5c2e132d4e204d213d7b997d2b3",
   "operation": "ruleOfScenario",
   "rules": [

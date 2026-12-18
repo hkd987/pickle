@@ -1,4 +1,5 @@
 {
+  "digest": "eaa7d7935c2e67643c6678703a8cc212c5dca8e60753dd8334ac84ad533cb92c",
   "key": "305836bd2a766d2f2245e309cf330e1fc5ab683b378876b0de003e523b2d9c29",
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-technology",

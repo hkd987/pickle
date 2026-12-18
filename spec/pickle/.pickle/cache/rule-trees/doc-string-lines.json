@@ -1,4 +1,5 @@
 {
+  "digest": "43647c78d53b9c07ec8528945c7529edc1c4dcbb12bb6facb36718287d417d22",
   "key": "9cea69642834a9f6bb2c5e21b7f2c03ec8798ca286457eacca59cf6340b5f7c9",
   "restated": "For any call to doc string lines, the rule's scenarios must pass.",
   "rule": "doc-string-lines",

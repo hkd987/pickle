@@ -1,6 +1,7 @@
 {
   "basis": "fdcb8f1d5dc64df2a88f43b7227b6f5a7251569066096f7b750a188b1e1654d3",
   "body": "const result: T.ValueType[] = [];\nfor (const p of fn.params) {\n  result.push(p.type);\n}\nresult.push(fn.output);\nfor (const other of shape.functions) {\n  if (fn.uses.includes(other.name)) {\n    for (const p of other.params) {\n      result.push(p.type);\n    }\n    result.push(other.output);\n  }\n}\nconst listed = fn.ports ?? [];\nconst ports = shape.ports ?? [];\nfor (const port of ports) {\n  if (listed.includes(port.name)) {\n    for (const m of port.methods) {\n      for (const p of m.params) {\n        result.push(p.type);\n      }\n      if (m.output !== undefined) {\n        result.push(m.output);\n      }\n    }\n  }\n}\nreturn result;",
+  "digest": "baf756ae327c02094e9a1efad300f5a1e2de8ef66a854601c271b30a020b000b",
   "key": "bf03e6419744083fe4226f97006155c377c87bd5c6e090035d62904b406a6bae",
   "operation": "signatureTypes",
   "rules": [

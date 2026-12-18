@@ -1,4 +1,5 @@
 {
+  "digest": "9031f982fda21fdd493fc8ff3c1fb06fa08d6c1efa28a2343354c5ea7cc38207",
   "key": "819bc0aff7ca40b650e43d197e05ac501c7b956f914437ae8e8d8e17c43226ed",
   "restated": "For any call to announce, the rule's scenarios must pass.",
   "rule": "notice-says-done",

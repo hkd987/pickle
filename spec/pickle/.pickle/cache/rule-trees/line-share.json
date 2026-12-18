@@ -1,4 +1,5 @@
 {
+  "digest": "ff6373b77291b2298d75cf0471bf4cf41caf7de6a5692d3f3e3bca88b3f39af4",
   "key": "bb987e989d17855c712311b15b474fab0f2823efab1f574ce021d5f386bd1938",
   "restated": "For any call to line share, the rule's scenarios must pass.",
   "rule": "line-share",

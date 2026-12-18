@@ -1,4 +1,5 @@
 {
+  "digest": "256f4b134f4474ae1f227a8b1935271cc3eb1b6b7fcfe32dbf82c7726040d3ee",
   "key": "e597e87108a8f2647cf2855c6bc612b1a512e73ef91ba80cdabdc83e459b0ff9",
   "restated": "For any call to object spec, the rule's scenarios must pass.",
   "rule": "object-spec",

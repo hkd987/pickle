@@ -1,4 +1,5 @@
 {
+  "digest": "4d40f01a74b0d9d2726549f0b55328c1f5179d01715046b0c9778cc8e16e4f30",
   "key": "1b55970d04c5b130c613f69c7bfffed9af6b0e1b075d930d095a6da8fdd7d617",
   "restated": "For any call to read command line, the rule's scenarios must pass.",
   "rule": "command-runs",

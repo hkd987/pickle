@@ -1,4 +1,5 @@
 {
+  "digest": "967bc8695e6b30f3e97a6c8615425c1d2c010013e6b16ab5fb6c956a06c49622",
   "key": "a7d7841227df4795bc892a3cd19879a0a34776d0e4af7d78e4bfea3b48a812ea",
   "restated": "For any call to missing body, the rule's scenarios must pass.",
   "rule": "missing-body",

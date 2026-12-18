@@ -1,4 +1,5 @@
 {
+  "digest": "fccf004781389d6b211695bffac4e0d582c0d9db05eee4e6ef9cc69f056872bf",
   "key": "3cd93b9c25b0e8e29d22c2593047396991a2f1619a308a3160f9c0d7e0579120",
   "restated": "For any call to apply coupon, the rule's scenarios must pass.",
   "rule": "paid-cart-keeps-total",

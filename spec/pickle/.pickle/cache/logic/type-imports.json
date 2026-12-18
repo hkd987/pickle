@@ -1,6 +1,7 @@
 {
   "basis": "8bbd0030166f93322d3f2edb2cb346fd014abed8dc13907329a63d296af3b675",
   "body": "const names = new Set<string>();\n\nconst visit = (type: T.ValueType): void => {\n  switch (type.kind) {\n    case 'scalar':\n      switch (type.scalar) {\n        case 'money':\n          names.add('Money');\n          break;\n        case 'int':\n        case 'text':\n        case 'bool':\n          break;\n      }\n      break;\n    case 'machine':\n      names.add(machineType(type.machine));\n      break;\n    case 'list':\n      visit(type.of);\n      break;\n    case 'json':\n      names.add('Json');\n      break;\n    case 'named':\n      names.add(type.name);\n      break;\n    case 'result':\n      names.add('Result');\n      visit(type.value);\n      visit(type.error);\n      break;\n  }\n};\n\nfor (const type of types) {\n  visit(type);\n}\n\nreturn Array.from(names).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));",
+  "digest": "190651a04fb8bf942cd34aa5d3b8cc8b79c9616c2f37e47f1c9f55b343c24f89",
   "key": "f5342929589b7d1fb4e28106903c9824ca64a02977b6e4d054e91d570270f023",
   "operation": "typeImports",
   "rules": [

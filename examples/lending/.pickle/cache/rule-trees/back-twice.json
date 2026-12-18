@@ -1,4 +1,5 @@
 {
+  "digest": "001b11034107c998abe228115d6a5d79c7cce15c12f715c5046843cdaf041cff",
   "key": "f4fc43906db0c420a05c8d02130b5b62e6504a2c42d0d71a8f8466699dc39bbf",
   "restated": "For any call to give back, the rule's scenarios must pass.",
   "rule": "back-twice",

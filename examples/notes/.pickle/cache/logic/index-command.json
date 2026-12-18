@@ -1,6 +1,7 @@
 {
   "basis": "661ff8fb7540e267fd70ed52745471208081127c32f42752dc63af92fd275ca3",
   "body": "const folder = dir === '' ? '.' : dir;\nlet count: number;\nif (dryRun) {\n  const notes = await indexNotes(ports, folder);\n  count = notes.length;\n} else {\n  count = await writeIndex(ports, folder);\n}\nconst noun = count === 1 ? ' note' : ' notes';\nconst verb = dryRun ? 'Would index ' : 'Indexed ';\nawait ports.terminal.show(verb + String(count) + noun + ' in ' + folder + '/index.md.');\nreturn 0;",
+  "digest": "993fab84ff029c97af78cd62b0d49c75dd3cd4daea177be3ace01eee806b0aef",
   "key": "bf592136d8ce302d45e9136c0300e85d456d55a2a1f129fc7c15ecff6ae98028",
   "operation": "indexCommand",
   "rules": [

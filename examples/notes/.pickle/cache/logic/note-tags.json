@@ -1,6 +1,7 @@
 {
   "basis": "0f5372ed1c41b4f671e76c84df33f344431121885815a8728a7324aa09f801ae",
   "body": "const seen = new Set<string>();\nconst result: string[] = [];\nconst words = text.split(/\\s+/);\nfor (const word of words) {\n  const m = /^#([A-Za-z0-9-]+)/.exec(word);\n  if (m === null) {\n    continue;\n  }\n  const raw = m[1];\n  if (typeof raw !== \"string\") {\n    continue;\n  }\n  const tag = raw.toLowerCase();\n  if (!seen.has(tag)) {\n    seen.add(tag);\n    result.push(tag);\n  }\n}\nreturn result;",
+  "digest": "1a3dc52f8f404b2ff2030c8665c5cd53a9748259d2be0f36c51aba19947cae11",
   "key": "8d001061b83a54cd629ecd72e9cb6370fda4fc52b5b39363bedf4333aed4b3c2",
   "operation": "noteTags",
   "rules": [

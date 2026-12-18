@@ -1,4 +1,5 @@
 {
+  "digest": "847af462194af6470f0ae72543da75006b18ebd2682aae8ebef5d502143e423e",
   "key": "21e24131051edfbe83686f0197c7432c164ec495a0d099a5a15b48bcc130002a",
   "restated": "For any call to command help, the rule's scenarios must pass.",
   "rule": "command-help",

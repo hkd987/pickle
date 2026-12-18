@@ -1,4 +1,5 @@
 {
+  "digest": "0bae434ad1b4bc382d74f0d35d66d281ead9396b1b771d00ac42568bb4325c79",
   "key": "0c2f52ce016c1ef4bcc1c80bd150b2dba8626e41ef4515a8c7c0b6c7dbbad853",
   "restated": "For any call to entity param, the rule's scenarios must pass.",
   "rule": "entity-parameter",

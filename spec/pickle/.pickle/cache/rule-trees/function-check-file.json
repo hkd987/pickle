@@ -1,4 +1,5 @@
 {
+  "digest": "0984702351239971d5927185d15fc60720985998c29f774abcd43a4d7500089f",
   "key": "3accff2e6953b1a9e9e1285edb90a5b519dc6e9faeae013dd5c45fe3237758c9",
   "restated": "For any call to function check file, the rule's scenarios must pass.",
   "rule": "function-check-file",

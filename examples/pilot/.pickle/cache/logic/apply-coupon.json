@@ -1,6 +1,7 @@
 {
   "basis": "67c6fe2b7a9dd582b46b45c8e12a827f2986c2ed68a53dd91c1b79ebcbb9c275",
   "body": "const total = input.cart.total;\nif (input.cart.status === 'paid') {\n  return { total: total };\n}\nif (!(total > 0)) {\n  return { total: total };\n}\nconst raw = input.percent;\nconst percent = Number.isNaN(raw) ? 0 : Math.min(100, Math.max(0, raw));\nconst discounted = Math.floor((total * (100 - percent)) / 100);\nconst result = Math.min(total, Math.max(0, discounted));\nreturn { total: result };",
+  "digest": "3910dbc4bbd9ad0f36a27c86a8d1c70e70860a077792f10ad15e2e911ffe7570",
   "key": "ff771d8ceeaed11c7d4533844c9d2a21687eacf6a2e2386189fd394a180914bc",
   "operation": "applyCoupon",
   "rules": [

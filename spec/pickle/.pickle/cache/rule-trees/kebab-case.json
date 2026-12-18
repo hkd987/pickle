@@ -1,4 +1,5 @@
 {
+  "digest": "8164f8895b6886d26e6b12e28a1663837aa6fb5761b06eef27ff7b60d828a4a5",
   "key": "07522b1163cbad3b3e6920856d9241b814ce468c4b5e04bda758d08399f59731",
   "restated": "For any call to kebab case, the rule's scenarios must pass.",
   "rule": "kebab-case",

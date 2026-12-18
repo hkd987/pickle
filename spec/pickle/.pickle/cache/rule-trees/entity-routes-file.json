@@ -1,4 +1,5 @@
 {
+  "digest": "9540fbc493c3a267ad5a8850a5ca80a7b6f0c20d2f1414cbb272b2015e1252c4",
   "key": "fc198b684a286495aba3883bfbc319671cb61084955fbc89d7a79f4fd2f62481",
   "restated": "For any call to entity routes file, the rule's scenarios must pass.",
   "rule": "entity-routes-file",

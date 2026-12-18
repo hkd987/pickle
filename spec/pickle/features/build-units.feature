@@ -412,76 +412,93 @@ Feature: Building units
         """
 
   @id:save-tree
-  Rule: Saving a rule's tree unit, for the shape, writes its entry only when the unit has a tree and its status is not reused, and answers whether it wrote; the entry goes to the rule-tree file for the rule's id, with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; "restated", the tree restated for the shape; and "tree", the tree written as JSON
+  Rule: Saving a rule's tree unit, for the shape and the model, writes its entry only when the unit has a tree and its status is not reused, and answers whether it wrote; the entry goes to the rule-tree file for the rule's id, sealed, with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; "restated", the tree restated for the shape; "tree", the tree written as JSON; and "origin", with the fields "status", the unit's status, and "model", the model
 
     Scenario: saving a generated tree
-      When the rule's tree unit with the key "k1", the tree {"rule": "double-it", "operation": "double", "assumes": []} and the status generated is saved
+      Given the hash port answers "d1"
+      When the rule's tree unit with the key "k1", the tree {"rule": "double-it", "operation": "double", "assumes": []} and the status generated is saved for the model "sonnet"
       Then it was written
       And the cache's file "rule-trees/double-it.json" was written with:
         """
-        {"key": "k1", "rule": "double-it", "text": "Doubling a number gives twice the number", "restated": "For any call to double, the rule's scenarios must pass.", "tree": {"rule": "double-it", "operation": "double", "assumes": []}}
+        {"key": "k1", "rule": "double-it", "text": "Doubling a number gives twice the number", "restated": "For any call to double, the rule's scenarios must pass.", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "origin": {"status": "generated", "model": "sonnet"}, "digest": "d1"}
+        """
+      And the hash port was asked once, for this text:
+        """
+        {"key":"k1","origin":{"model":"sonnet","status":"generated"},"restated":"For any call to double, the rule's scenarios must pass.","rule":"double-it","text":"Doubling a number gives twice the number","tree":{"assumes":[],"operation":"double","rule":"double-it"}}
         """
 
     Scenario: a reused tree is not saved again
-      When the rule's tree unit with the key "k1", the tree {"rule": "double-it", "operation": "double", "assumes": []} and the status reused is saved
+      When the rule's tree unit with the key "k1", the tree {"rule": "double-it", "operation": "double", "assumes": []} and the status reused is saved for the model "sonnet"
       Then it was not written
       And nothing was written to the cache
 
   @id:save-logic
-  Rule: Saving a logic unit writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, with these fields in this order: "key", the unit's key; "basis", its basis; "operation", the callable's name; "rules", the ids of its rules in order; and "body", its body
+  Rule: Saving a logic unit, for the model, writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, sealed, with these fields in this order: "key", the unit's key; "basis", its basis; "operation", the callable's name; "rules", the ids of its rules in order; "body", its body; and "origin", with the fields "status", the unit's status, and "model", the model
 
     Scenario: saving a repaired body
       Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
       And the unit's body is "return n + n;", its status repaired and its attempts 2
-      When the logic unit is saved
+      And the hash port answers "d2"
+      When the logic unit is saved for the model "sonnet"
       Then it was written
       And the cache's file "logic/double.json" was written with:
         """
-        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n + n;"}
+        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n + n;", "origin": {"status": "repaired", "model": "sonnet"}, "digest": "d2"}
+        """
+      And the hash port was asked once, for this text:
+        """
+        {"basis":"b2","body":"return n + n;","key":"k2","operation":"double","origin":{"model":"sonnet","status":"repaired"},"rules":["double-it"]}
         """
 
     Scenario: a body carried forward is saved under its new key
       Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
       And the unit's body is "return n * 2;", its status carried and its attempts 0
-      When the logic unit is saved
+      And the hash port answers "d3"
+      When the logic unit is saved for the model "opus"
       Then it was written
       And the cache's file "logic/double.json" was written with:
         """
-        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"}
+        {"key": "k2", "basis": "b2", "operation": "double", "rules": ["double-it"], "body": "return n * 2;", "origin": {"status": "carried", "model": "opus"}, "digest": "d3"}
         """
 
     Scenario: a body that failed is not saved
       Given the logic unit of double, with the rule and its tree {"rule": "double-it", "operation": "double", "assumes": []}, the key "k2" and the basis "b2"
-      When the logic unit is saved
+      When the logic unit is saved for the model "sonnet"
       Then it was not written
       And nothing was written to the cache
 
   @id:save-steps
-  Rule: Saving a steps unit writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, with these fields in this order: "key", the unit's key; "basis", its basis; "feature", the feature's file; and "source", its source
+  Rule: Saving a steps unit, for the model, writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, sealed, with these fields in this order: "key", the unit's key; "basis", its basis; "feature", the feature's file; "source", its source; and "origin", with the fields "status", the unit's status, and "model", the model
 
     Scenario: saving generated steps
       Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
       And the unit's source is "export const steps = [];", its status generated and its attempts 1
-      When the steps unit is saved
+      And the hash port answers "d4"
+      When the steps unit is saved for the model "haiku"
       Then it was written
       And the cache's file "steps/double.json" was written with:
         """
-        {"key": "k3", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];"}
+        {"key": "k3", "basis": "b3", "feature": "features/double.feature", "source": "export const steps = [];", "origin": {"status": "generated", "model": "haiku"}, "digest": "d4"}
+        """
+      And the hash port was asked once, for this text:
+        """
+        {"basis":"b3","feature":"features/double.feature","key":"k3","origin":{"model":"haiku","status":"generated"},"source":"export const steps = [];"}
         """
 
     Scenario: saving the steps of a feature in a folder, in a file named for the whole path
       Given the steps unit of the feature "features/billing/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
       And the unit's source is "export const steps = [];", its status generated and its attempts 1
-      When the steps unit is saved
+      And the hash port answers "d5"
+      When the steps unit is saved for the model "haiku"
       Then it was written
       And the cache's file "steps/billing-double.json" was written with:
         """
-        {"key": "k3", "basis": "b3", "feature": "features/billing/double.feature", "source": "export const steps = [];"}
+        {"key": "k3", "basis": "b3", "feature": "features/billing/double.feature", "source": "export const steps = [];", "origin": {"status": "generated", "model": "haiku"}, "digest": "d5"}
         """
 
     Scenario: reused steps are not saved again
       Given the steps unit of the feature "features/double.feature", with the rule, the contract "double(n: int): int", the key "k3" and the basis "b3"
       And the unit's source is "export const steps = [];", its status reused and its attempts 0
-      When the steps unit is saved
+      When the steps unit is saved for the model "haiku"
       Then it was not written
       And nothing was written to the cache

@@ -1,4 +1,5 @@
 {
+  "digest": "56d5f63bb66d95e51745551de520be0d416b1a9bfbb6a0ddb75632b7292a1b63",
   "key": "74ccc503e00c0c4b33ae3b58586133b4f795c8411a2cdfbd96e883acdffab3ce",
   "restated": "For any call to read snapshot, the rule's scenarios must pass.",
   "rule": "snapshot-column",

@@ -35,7 +35,8 @@ cached fails.
 
 **After a dev build that passes, commit `.pickle/cache`.** It holds every rule tree, logic body and
 step definition the build accepted. A release build reads only that folder, so two checkouts of
-one commit build the same app, byte for byte. Never commit `.pickle/build`.
+one commit build the same app, byte for byte. Never commit `.pickle/build`. Never edit an entry
+in `.pickle/cache` by hand: each is sealed with a digest, and pickle refuses one that was changed.
 
 ## Reading the output
 
@@ -80,6 +81,9 @@ report is in `.pickle/build/report.json`.
   under `.pickle/build/rejected/round-<n>/`.
 - **"A release build calls no model, and ... is not in the cache."** Something changed since the
   last dev build. Run a dev build and commit `.pickle/cache`.
+- **`cache-entry`: "The cache entry was changed after pickle wrote it" or "has no digest".** An
+  entry in `.pickle/cache` was edited by hand or by a merge. Restore it from git, or delete the
+  file and run a dev build to make it again. Never work the digest out by hand to make it pass.
 
 Never edit generated code. Everything under `.pickle/build` is written again by the next build.
 Change the feature files or the shape file instead.

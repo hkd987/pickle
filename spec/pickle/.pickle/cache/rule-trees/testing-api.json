@@ -1,4 +1,5 @@
 {
+  "digest": "e81297fd9e56c97012a2dc81103e4a74fffa72792c89ff6c83cbea02e113c176",
   "key": "1e2ecd294878b52a709b42cb96c8d6f445f63a429efbc2ce131fafc01c867bae",
   "restated": "For any call to testing api, the rule's scenarios must pass.",
   "rule": "testing-api",

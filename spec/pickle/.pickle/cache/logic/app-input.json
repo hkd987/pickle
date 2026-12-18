@@ -1,6 +1,7 @@
 {
   "basis": "ecac9953e7278e5ea3820329e96aff275aca051682104fdc269c1cd9484c3e0e",
   "body": "const bodies: T.Body[] = [];\nfor (const unit of logic) {\n  if (unit.body !== undefined) {\n    bodies.push({ name: unit.callable.name, body: unit.body });\n  }\n}\nconst stepSources: T.StepsSource[] = [];\nfor (const unit of steps) {\n  if (unit.source !== undefined) {\n    stepSources.push({ feature: unit.feature.file, source: unit.source });\n  }\n}\nconst base: T.AppInput = {\n  name: task.config.name,\n  kind: task.config.kind,\n  version: task.version,\n  shape: task.shape,\n  features: task.features,\n  trees: task.trees,\n  bodies,\n  steps: stepSources,\n  examples,\n  propertyRuns: task.config.build.propertyRuns,\n  adapters: task.config.adapters,\n};\nif (task.commandLine !== undefined) {\n  return { ...base, commandLine: task.commandLine };\n}\nreturn base;",
+  "digest": "fd4a5a2fd693aaab140aee75b78b37044a03faccaa08639420484609c8c1a7c7",
   "key": "e13b2efe985cfa30807729605a067ad526027ae72bd33d31f7998cb425c79b27",
   "operation": "appInput",
   "rules": [

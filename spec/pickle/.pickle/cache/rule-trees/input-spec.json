@@ -1,4 +1,5 @@
 {
+  "digest": "9af32e983fa5ed7ae6f4fefcbc754417728540250d8718cae8e1ba4cad1f0518",
   "key": "518118e71c063cf6801274960c6a3a76fe39c7fc69b4f2c76b0cb9d563b26938",
   "restated": "For any call to input spec, the rule's scenarios must pass.",
   "rule": "input-spec",

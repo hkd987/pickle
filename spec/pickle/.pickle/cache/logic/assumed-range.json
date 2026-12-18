@@ -1,6 +1,7 @@
 {
   "basis": "b176b49b166c5568d2508d200565856871102ff281ed89680261604e375876b5",
   "body": "let min: number | undefined = undefined;\nlet max: number | undefined = undefined;\nfor (const a of assumes) {\n  if (a.on !== path || a.ref !== undefined) continue;\n  if (a.min !== undefined && (min === undefined || a.min > min)) {\n    min = a.min;\n  }\n  if (a.max !== undefined && (max === undefined || a.max < max)) {\n    max = a.max;\n  }\n}\nif (min !== undefined && max !== undefined) return { min, max };\nif (min !== undefined) return { min };\nif (max !== undefined) return { max };\nreturn {};",
+  "digest": "ad70b70a3f13f7407fe986163c41a5ef5616e9eddd7be43c654e2c62d913662d",
   "key": "407fd80a9235ff353e222e64be616043aa386ba73bf0a1e7c1e1328eecca5c1e",
   "operation": "assumedRange",
   "rules": [

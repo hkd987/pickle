@@ -79,6 +79,12 @@ imports something `src/self` does not define yet.
   too, marks the rule's cache entry, and the next dev build asks for the tree again with what the
   scenarios called. If it comes back, the rule does not open with its subject: reword it so the
   first words name the function, as `ruleReports`' rule now does.
+- **`cache-entry` errors.** Every entry in `.pickle/cache` is sealed with a digest of what it
+  holds. An entry restored by hand from an old commit is fine; one edited by hand is refused. Never
+  reseal an entry with a script to get past the error: restore it from git, or delete it and let
+  the dev build make it again. A tool that must rewrite every entry (a migration such as the one
+  that added `digest`) seals each with the generated `sealEntry` and the real hash adapter, and
+  says so in its commit.
 - **A body keeps failing the same way across functions.** The prompt or a template is at fault.
   Prompts are built from the `prompt` features in `spec/pickle/features`; change them there and go
   round the loop again.

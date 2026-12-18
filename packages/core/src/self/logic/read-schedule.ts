@@ -21,9 +21,7 @@ export function readSchedule(text: string): T.ScheduleRead {
       ],
     };
   }
-  const raw: string[] = fields.length === 5 ? ['', ...fields] : fields;
-  const problems: string[] = [];
-  const results: number[][] = [[0], [], [], [], [], []];
+  const raw: (string | undefined)[] = fields.length === 5 ? [undefined, ...fields] : fields;
 
   type Part = {
     nums: number[];
@@ -33,18 +31,13 @@ export function readSchedule(text: string): T.ScheduleRead {
     range: boolean;
     text: string;
   };
+  type Info = { problem: string; values: number[] };
 
-  for (let i = fields.length === 5 ? 1 : 0; i < 6; i++) {
-    const f = raw[i] ?? '';
-    const name = names[i] ?? '';
-    const min = mins[i] ?? 0;
-    const max = maxs[i] ?? 0;
+  const parseField = (f: string, name: string, min: number, max: number, isWeekday: boolean): Info => {
     if (f === '*') {
-      results[i] = [];
-      continue;
+      return { problem: '', values: [] };
     }
     const parts: Part[] = [];
-    let bad = false;
     for (const p of f.split(',')) {
       const m1 = /^(\d+)$/.exec(p);
       const m2 = /^(\d+)-(\d+)$/.exec(p);
@@ -66,15 +59,12 @@ export function readSchedule(text: string): T.ScheduleRead {
         const s = parseInt(m4[3] ?? '0', 10);
         parts.push({ nums: [a, b], lo: a, hi: b, step: s, range: true, text: p });
       } else {
-        bad = true;
-        break;
+        return {
+          problem:
+            'the ' + name + ' field "' + f + '" must be "*", or numbers, ranges a-b and steps */n or a-b/n, separated by commas',
+          values: [],
+        };
       }
-    }
-    if (bad) {
-      problems.push(
-        'the ' + name + ' field "' + f + '" must be "*", or numbers, ranges a-b and steps */n or a-b/n, separated by commas',
-      );
-      continue;
     }
     let problem = '';
     for (const p of parts) {
@@ -89,7 +79,7 @@ export function readSchedule(text: string): T.ScheduleRead {
     if (!problem) {
       for (const p of parts) {
         if (p.range && p.lo > p.hi) {
-          problem = 'the ' + name + ' field has the range ' + p.text.split('/')[0] + ', which runs backwards';
+          problem = 'the ' + name + ' field has the range ' + (p.text.split('/')[0] ?? '') + ', which runs backwards';
           break;
         }
       }
@@ -103,17 +93,27 @@ export function readSchedule(text: string): T.ScheduleRead {
       }
     }
     if (problem) {
-      problems.push(problem);
-      continue;
+      return { problem, values: [] };
     }
     const set = new Set<number>();
     for (const p of parts) {
       for (let v = p.lo; v <= p.hi; v += p.step) {
-        set.add(i === 5 && v === 7 ? 0 : v);
+        set.add(isWeekday && v === 7 ? 0 : v);
       }
     }
-    results[i] = Array.from(set).sort((a, b) => a - b);
-  }
+    return { problem: '', values: Array.from(set).sort((a, b) => a - b) };
+  };
+
+  const infos: Info[] = names.map((name, i) => {
+    const f = raw[i];
+    if (f === undefined) {
+      return { problem: '', values: [0] };
+    }
+    return parseField(f, name, mins[i] ?? 0, maxs[i] ?? 0, i === 5);
+  });
+
+  const problems: string[] = infos.map((x) => x.problem).filter((x) => x.length > 0);
+  const results: number[][] = infos.map((x) => x.values);
 
   const days = results[3] ?? [];
   const months = results[4] ?? [];

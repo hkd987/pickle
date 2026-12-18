@@ -1,6 +1,7 @@
 {
   "basis": "67da314c76bb78df73448e3f3d5425840373bf96af2890b759de074eb425da08",
   "body": "if (input.project.status === 'archived') {\n  return { refused: 'alreadyArchived' };\n}\nreturn { status: 'archived' };",
+  "digest": "7236165d9d6986cc87542e4bdd3dd1f735c4d3002f18992c1bc99edb2fc7f767",
   "key": "8564df1df93a90f6581f4d3b538f046b90e226abbb899e931d5adf1595f4d554",
   "operation": "archive",
   "rules": [

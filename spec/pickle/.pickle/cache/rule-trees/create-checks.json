@@ -1,4 +1,5 @@
 {
+  "digest": "ab69dd08934591c930c5744beab14efd74f339a6fb1aa46f192fb95d654bcb15",
   "key": "f349767975caa1c865ca4090f0a35a8d08f6e0653a86f1f4e99e738d50cad48b",
   "restated": "For any call to create checks, the rule's scenarios must pass.",
   "rule": "create-checks",

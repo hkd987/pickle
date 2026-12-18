@@ -1,4 +1,5 @@
 {
+  "digest": "bca5ae78071a1e2b1929ae67e535f9b0bf823737deb24c9fe59730c60ad20cf0",
   "key": "a687996d5aada7766946098b47b5a78ee21a3b50f817c7afa9a389b573982069",
   "restated": "For any call to unit counts, the rule's scenarios must pass.",
   "rule": "unit-counts",

@@ -1,4 +1,5 @@
 {
+  "digest": "852e4ff143288fb1a1274145afccf40e317a56a1bdeedeee192e2f09ad7652a5",
   "key": "b0f6303e3103531e7a29247220f0f0265f8b1ee946859b51881ba7367ec5c544",
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-models",

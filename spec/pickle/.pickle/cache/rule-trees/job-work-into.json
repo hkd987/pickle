@@ -1,4 +1,5 @@
 {
+  "digest": "c70e6f04cb6b5fc3f06d696451bc2d311e317e4ff940d6477d2dd108a525f18d",
   "key": "47c9d7c2769124aba492cbf1152e075abbf0a7cb5cf40c497cedb1ba1a8b70b2",
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-into",

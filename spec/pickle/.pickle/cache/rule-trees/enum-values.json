@@ -1,4 +1,5 @@
 {
+  "digest": "a8afc905511a4dcf9d77d8af352ec43b5af48948d9341b31e2a0428f71b3ee6e",
   "key": "fd85057ea5692d90ea8cdd6d2e1cb77313988e56c2280dfbaa472d42b2063dbe",
   "restated": "For any call to read enum values, the rule's scenarios must pass.",
   "rule": "enum-values",

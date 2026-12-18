@@ -1,4 +1,5 @@
 {
+  "digest": "2be30bacf8c1a69feb983ba7f0df3d7e1f684365f7100f68fc241263954b25c1",
   "key": "7e306b0ff8f820adaa641fc73898bca8ae24f6fc2d010012d4b587d64dd3272a",
   "restated": "For any call to collection path, the rule's scenarios must pass.",
   "rule": "collection-path",

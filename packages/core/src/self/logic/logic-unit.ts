@@ -18,13 +18,9 @@ export async function logicUnit(ports: Pick<T.Ports, 'hash'>, shape: T.Shape, ca
   const key = await ports.hash.of(canonicalJson(keyInput));
   let basisInput: T.Json = keyInput;
   if (T.isObject(keyInput)) {
-    const rest: Record<string, T.Json> = {};
-    for (const [name, value] of Object.entries(keyInput)) {
-      if (name !== 'reads') {
-        rest[name] = value;
-      }
-    }
-    basisInput = rest;
+    basisInput = Object.fromEntries(
+      Object.entries(keyInput).filter(([name]) => name !== 'reads'),
+    );
   }
   const basis = await ports.hash.of(canonicalJson(basisInput));
   return {

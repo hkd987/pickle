@@ -546,7 +546,7 @@ Feature: Logic prompts
         """
 
   @id:logic-task
-  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export async function " for a workflow, or else "export function ", then the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the four requirements shown below that follow them, which for a workflow are the four shown below for a workflow; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its result type
+  Rule: A logic prompt's task is these lines, joined by line breaks: "Write the body of:"; an empty line; three backticks and "ts"; "export async function " for a workflow, or else "export function ", then the signature and " {"; two spaces and "// your statements"; "}"; three backticks; an empty line; the task's types lines; its helper lines; "The rules the function must satisfy, every one:"; its rule lines; an empty line; "Requirements:"; the requirement about money shown below; its result lines; the five requirements shown below that follow them, which for a workflow are the five shown below for a workflow; and, when the task has a repair, the repair's lines for "body"; the signature is, for a function, its signature, and for an operation, its name, "(input: ", its input type, "): " and its result type
 
     Scenario: a function that may call another
       When the logic prompt is written for this task:
@@ -599,6 +599,7 @@ Feature: Logic prompts
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """
 
@@ -666,6 +667,7 @@ Feature: Logic prompts
         - Handle every input the types allow and every answer the ports may give, and never throw.
         - Reach the outside world only by awaiting the methods of your ports, as await ports.<port>.<method>(...). No imports, no other I/O, no Date, no Math.random, no console, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """
 
@@ -744,6 +746,7 @@ Feature: Logic prompts
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
 
         Your previous body failed the checks:
@@ -801,6 +804,7 @@ Feature: Logic prompts
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """
 
@@ -846,6 +850,7 @@ Feature: Logic prompts
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """
 
@@ -888,5 +893,6 @@ Feature: Logic prompts
         - Handle every input the types allow, and never throw.
         - No imports, no I/O, no Date, no Math.random, no console, no async, no classes, no global state.
         - No `any`, no type assertions (`as`), no non-null assertions (`!`), no @ts- comments.
+        - Build an object whose keys you compute with Object.fromEntries, never by assigning obj[key] = value.
         - Machine fields hold state names as strings, such as input.cart.status === 'paid'.
         """

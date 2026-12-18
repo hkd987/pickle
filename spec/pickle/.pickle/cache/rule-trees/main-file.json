@@ -1,4 +1,5 @@
 {
+  "digest": "930047a127653e9d08bd15696740a7fc16ff94e8be86747056c6e9a15a2d0840",
   "key": "25650cebe41be9127b65c7c7d7489f8ba0a472abaa56f94d8788432c714990a7",
   "restated": "For any call to main file, the rule's scenarios must pass.",
   "rule": "main-file",

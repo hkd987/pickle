@@ -1,4 +1,5 @@
 {
+  "digest": "778eb482697c4526e4037b2eb09545d4b681ef39835226218433c42c1ea1cf01",
   "key": "3ca3e13179b6d741d9c5f36c04433e81e2918064f1113a17e31bb7ba76d6ecd2",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-entities",

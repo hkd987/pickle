@@ -1,4 +1,5 @@
 {
+  "digest": "084f4f82a32f15051a1a92bf73b88e50467f07028dd7b87ffd8ff6e3a673e906",
   "key": "d9b5f90c0c076545963d0a2bbfd9153d4f87a3ca036d1a4fe53561c87e63a9da",
   "restated": "For any call to repair round, the rule's scenarios must pass.",
   "rule": "repair-round",

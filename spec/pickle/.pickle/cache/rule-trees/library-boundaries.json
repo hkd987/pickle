@@ -1,4 +1,5 @@
 {
+  "digest": "cf53fc56f6160f8bcd5b18887e6d30622a7dfdcc72fe1adad0b99e8eead0e106",
   "key": "29b4d9224b38f23ab5b50b9a81dc44c0d55ab987c55a6885316894acbe03a4e6",
   "restated": "For any call to library architecture file, the rule's scenarios must pass.",
   "rule": "library-boundaries",

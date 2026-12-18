@@ -1,4 +1,5 @@
 {
+  "digest": "d39829da813ed70ebb1f1c5415cd11801eddc66f3673c9351e36cdb5b8b4908c",
   "key": "bc2c2b9bd11f6a85a24f68d1ec24cdbe7e8a3547228fa37135533ea9428ecc8d",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-object",

@@ -261,7 +261,7 @@ Feature: The build and the check in words
         """
 
   @id:check-summary
-  Rule: A check summary is lines, each ending in a line feed: a problem line for each problem; when the check read the project, its name, a colon and a space, then the counts of its feature files, its rules, and its functions for a library or its operations for a service, separated by a comma and a space, each count a number, a space and the noun ("feature file", "rule", "function" or "operation"), with an "s" added unless the number is 1; and last "check passed" when the check read the project, otherwise "check failed"
+  Rule: A check summary is lines, each ending in a line feed: a problem line for each problem; when the check read the project, its name, a colon and a space, then the counts of its feature files, its rules, and its functions for a library or its operations for a service, separated by a comma and a space, each count a number, a space and the noun ("feature file", "rule", "function" or "operation"), with an "s" added unless the number is 1; and last "check passed" when the check read the project and none of the problems is an error, otherwise "check failed"
 
     Scenario: a library that was read
       When this check outcome is put in words:
@@ -285,6 +285,19 @@ Feature: The build and the check in words
         warning: features/a.feature:9: Step is folded.
         carts: 2 feature files, 1 rule, 1 operation
         check passed
+        """
+
+    Scenario: a project that was read, with an error
+      When this check outcome is put in words:
+        """
+        {"problems": [{"severity": "error", "code": "cache-entry", "message": "The cache entry has no digest.", "location": {"file": ".pickle/cache/logic/ping.json", "line": 1}}],
+         "project": {"name": "carts", "kind": "service", "features": 2, "rules": 1, "callables": 1}}
+        """
+      Then the summary is:
+        """
+        error: .pickle/cache/logic/ping.json:1: The cache entry has no digest.
+        carts: 2 feature files, 1 rule, 1 operation
+        check failed
         """
 
     Scenario: a project with nothing in it

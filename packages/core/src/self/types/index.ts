@@ -250,6 +250,7 @@ export interface Identity {
 export interface Cache {
   read(file: string): Promise<Json | undefined>;
   write(file: string, value: Json): Promise<void>;
+  files(): Promise<readonly string[]>;
 }
 
 /** The port model: the code that imports the library provides it. */

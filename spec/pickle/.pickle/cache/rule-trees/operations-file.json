@@ -1,4 +1,5 @@
 {
+  "digest": "aac46c4281f9b7436af422fd21e0f40cdebec9089b64d0a4d49d4dcebb22543f",
   "key": "2a7187e08ddbf4cd0bf039a6a2e1b00cc556fde7ee0aafcbcb7b3a7b3cfa40ac",
   "restated": "For any call to operations file, the rule's scenarios must pass.",
   "rule": "operations-file",

@@ -1,4 +1,5 @@
 {
+  "digest": "a9bfc53b527b2b93daab3bea1ea4d9a96f3761ec01489a955556a0b8f5e23016",
   "key": "7e611e50419e88373b0cba6e8d9520ba0657ddeb5d59095eae947b645c0dd6e2",
   "restated": "For any call to decl fields, the rule's scenarios must pass.",
   "rule": "decl-fields",

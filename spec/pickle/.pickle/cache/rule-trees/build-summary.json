@@ -1,4 +1,5 @@
 {
+  "digest": "0071121880bfaeb6b188ca6c68e71bc16085c90e2eba7ae13f1eb2afb026b64c",
   "key": "f5a218dd6749cba020b8000b4ca1505e0562be1676795f13b3d3551eb657d729",
   "restated": "For any call to build summary, the rule's scenarios must pass.",
   "rule": "build-summary",

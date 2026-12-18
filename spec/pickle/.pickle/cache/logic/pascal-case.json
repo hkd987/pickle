@@ -1,6 +1,7 @@
 {
   "basis": "3869ddcad5663206f0ddd0369cb85d11a73651f3a866de34de228a1cd04ab056",
   "body": "return words(name)\n  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))\n  .join('');",
+  "digest": "2927b5dd6dc7a2b356f63cd7da56111d89e25a336672c9f1959c0f230b43fc91",
   "key": "a73d54d11ef88f94521a1cf3f7a1a99ef4ad727468ea9267b00661a82079f67a",
   "operation": "pascalCase",
   "rules": [

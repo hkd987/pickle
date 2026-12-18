@@ -1,4 +1,5 @@
 {
+  "digest": "84a3129892e4e9c2a34a9c8894b29c92c9c99ae6b15406eae1dda92721e35ee7",
   "key": "af6f137c7cb726131996404543e0de30c5682ca1c36bbbadbb6cc336f251326f",
   "restated": "For any call to folded steps, the rule's scenarios must pass.",
   "rule": "folded-step",

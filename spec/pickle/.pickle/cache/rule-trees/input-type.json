@@ -1,4 +1,5 @@
 {
+  "digest": "ed3008e5ba5787ff3a4717d5970d27add028ff404956a6743ea78d1fad97689a",
   "key": "49630dfef2275a39b7c9e9c1dd672d3ec6437fe0360f52d7fe2251d0c1a9463e",
   "restated": "For any call to input type, the rule's scenarios must pass.",
   "rule": "input-type",

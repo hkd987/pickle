@@ -1,4 +1,5 @@
 {
+  "digest": "10d20e6d35d197cefab8afd044ddfb5a1238c5a8b7911e52c306e096edf520f9",
   "key": "6cf5541411cf04846797c76ce72134d39e3e00316e8a2daf8fe2e1914f840bea",
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archive-active-project",

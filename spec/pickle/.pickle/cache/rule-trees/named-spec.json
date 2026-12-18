@@ -1,4 +1,5 @@
 {
+  "digest": "1a9f7854a06398b2dcde8c8a70f766baecccbedcaa5f15667c9f455173051a15",
   "key": "147d52b00e4687b989ace0995be34fe0f26914efdd40586c696140efecc187ed",
   "restated": "For any call to named spec, the rule's scenarios must pass.",
   "rule": "named-spec",

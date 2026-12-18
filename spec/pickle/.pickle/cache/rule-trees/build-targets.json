@@ -1,4 +1,5 @@
 {
+  "digest": "7d2e2e994e8eea433a1f819f7618d48ffa8ea41a6253d58bc9ac37e7f30640e1",
   "key": "f8f19d8f66703c8d599954eb25149bba0c36ef46142a338801d4970a82b35e13",
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-targets",

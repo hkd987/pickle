@@ -1,4 +1,5 @@
 {
+  "digest": "f9514ed7d8828983ad758077db8323292863b1e33c2523fbf27f445ddde1bc99",
   "key": "6bda14cb455393c1a995e05c4c601ea57df52411154a240fbf8dec02955a3cbd",
   "restated": "For any call to read scenario, the rule's scenarios must pass.",
   "rule": "scenario-read",

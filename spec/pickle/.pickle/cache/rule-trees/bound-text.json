@@ -1,4 +1,5 @@
 {
+  "digest": "879965ac337dfbbdd7589b7e18ada44dfef72232cf0c506cf8feb74042040a4e",
   "key": "fe1257114e54163f431a6ed5c8cf880b828fd01a41afc7fbe247bf74fb0a6336",
   "restated": "For any call to bound text, the rule's scenarios must pass.",
   "rule": "bound-text",

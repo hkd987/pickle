@@ -1,4 +1,5 @@
 {
+  "digest": "eed46b9285994cd821c99dedab2f370cce7376e8f28f14400fac9747ad4152ff",
   "key": "f7a4e0821747bfdb25ccd737726047f5d45015ea71ca120948a281e74c060ea6",
   "restated": "For any call to read hashes, the rule's scenarios must pass.",
   "rule": "read-hashes",

@@ -1,4 +1,5 @@
 {
+  "digest": "77a196c102bd77a285605b4a8973e959f938e9a07ce1c290ded1c8941230f214",
   "key": "55016b147f01672536b189b3caae52f01a2886cd1538536bc734b46669240738",
   "restated": "For any call to calls file, the rule's scenarios must pass.",
   "rule": "calls-file",

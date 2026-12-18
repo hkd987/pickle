@@ -1,4 +1,5 @@
 {
+  "digest": "077243e1c6ca68a6b9cf815ceb8e2faa5e90c57c57c0eb80acb93354c97566d9",
   "key": "9ad807c347c610f2ac4fd517774bf109c4fd14c6b1a9b7a7e6fab56b626d32e3",
   "restated": "For any call to rule tree prompt, the rule's scenarios must pass.",
   "rule": "rule-tree-task",

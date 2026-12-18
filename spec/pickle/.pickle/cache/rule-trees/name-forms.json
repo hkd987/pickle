@@ -1,4 +1,5 @@
 {
+  "digest": "33aacaa9416ef5cedca563993b3bf73379c93060be8c4b1db601138e51ee9384",
   "key": "43084cb5aed8720990500033d10a5f096e146e66d0fc633ec876d9d8a59bbed2",
   "restated": "For any call to check form, the rule's scenarios must pass.",
   "rule": "name-forms",

@@ -1,4 +1,5 @@
 {
+  "digest": "390e396cd77eb0468db687dce05fb1c3505a3cae72dfe700e76860b2f31da44a",
   "key": "a212e4873ad16ef2da37c1fa0161658e45003f46d81e966999670bac26da982f",
   "restated": "For any call to is camel name, the rule's scenarios must pass.",
   "rule": "camel-names",

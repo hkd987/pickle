@@ -1,4 +1,5 @@
 {
+  "digest": "b81db79da92e34a1afdb8285f5058f17b15810fc8eb9474d73f08589b62bff72",
   "key": "3468f5ebb3ab7a6ac60a99f3a296b7654a05776e3b9357645af801ebdff96477",
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "attribution-order",

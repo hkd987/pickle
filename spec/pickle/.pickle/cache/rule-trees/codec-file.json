@@ -1,4 +1,5 @@
 {
+  "digest": "6910f159abbe26d3c76f79e11d9fa2d208fd2bd4e3b3052b15410db0278fedc9",
   "key": "691670b7c8be9c291861b6f46fe503a9d39c1df497cfa6d62bf89f41dbb9425a",
   "restated": "For any call to codec file, the rule's scenarios must pass.",
   "rule": "codec-file",

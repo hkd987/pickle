@@ -1,4 +1,5 @@
 {
+  "digest": "d73fcd49751ba170016163a8f6fbad22a27da7b129f244ffea3e577a168330e8",
   "key": "322481192f5e4b1bfd1fc09bc8959208caa43084a58146875314c287256f9b8e",
   "restated": "For any call to check ports, the rule's scenarios must pass.",
   "rule": "workflow-ports",

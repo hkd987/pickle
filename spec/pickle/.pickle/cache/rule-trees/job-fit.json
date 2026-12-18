@@ -1,4 +1,5 @@
 {
+  "digest": "0a80741c532ee0ef9fe7e7333c8683d6e6d5f7ffab77db225b7c1daabd681d8a",
   "key": "742911157d4c2aa7e33adcfc4268e62ca8334e2269cc606f98728d469f34ee5b",
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-fit",

@@ -1,4 +1,5 @@
 {
+  "digest": "2f6c94fe27ab4402e6e6c01860770c471d793c2785ecab82ef98b5110ac9d317",
   "key": "f77b2ad646fc7f6212747b8a7f2fe6aa3085bd66864678d7a86a1dde825a65bd",
   "restated": "For any call to surface files, the rule's scenarios must pass.",
   "rule": "surface-files",

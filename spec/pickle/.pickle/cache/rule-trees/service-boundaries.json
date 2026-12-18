@@ -1,4 +1,5 @@
 {
+  "digest": "329360ac94e229d70a4faa0894dcfdbfaf179797278d2d847caaa2c012191d28",
   "key": "83b6c4c653a6d6f79d946c8ac90e9d65d2d833d8e125666224ea24ae32fc7d91",
   "restated": "For any call to architecture file, the rule's scenarios must pass.",
   "rule": "service-boundaries",

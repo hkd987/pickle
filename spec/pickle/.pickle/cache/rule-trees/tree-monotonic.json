@@ -1,4 +1,5 @@
 {
+  "digest": "1ea7e7b542605dc1e4d7cb1b01953f93a97c1715b95dd0ca2f66930a8a356859",
   "key": "6fdf2b7f773b4d8bafe35524703d85f46c12a71147f220b791d161ccdbbff935",
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-monotonic",

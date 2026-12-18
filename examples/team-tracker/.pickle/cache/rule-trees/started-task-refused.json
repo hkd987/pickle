@@ -1,4 +1,5 @@
 {
+  "digest": "13d6a223106b7cc0513f74c9e2176383f01122435771bf338c8ab619b94a51c5",
   "key": "0614a85de8098a7d3351234326b831ed38d603b4254309c88737c42f3b2a61fc",
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "started-task-refused",

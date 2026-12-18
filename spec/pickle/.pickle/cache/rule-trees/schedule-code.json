@@ -1,4 +1,5 @@
 {
+  "digest": "baed98ff3dca51d47aeab6e3f034fb3b74eb0d9a38f4ade8d014d1f04c3fc8e4",
   "key": "33f02adc33ddd8b291c8ae46e5efc9fc69b654d2428b8d2fca88c9123c35e6ec",
   "restated": "For any call to schedule code, the rule's scenarios must pass.",
   "rule": "schedule-code",

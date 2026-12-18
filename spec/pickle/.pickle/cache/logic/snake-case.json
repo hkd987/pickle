@@ -1,6 +1,7 @@
 {
   "basis": "ffe2549431fa2e7bd105dd77513e262c9bacc104c8b402856a803ce711f1fd77",
   "body": "return words(name).join('_');",
+  "digest": "ee7db73b39660545e0b7d77b66def92707c2882374c86d8131efa20da8060782",
   "key": "99c496b0f7248a8b48ae120d8febd8311698e29e0aca22ca542c6b52e0d74ab4",
   "operation": "snakeCase",
   "rules": [

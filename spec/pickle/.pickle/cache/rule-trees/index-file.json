@@ -1,4 +1,5 @@
 {
+  "digest": "b21249561a22aefc610208ed02aa7090a163e5d5220c9ecb7dd3ffb64e269cb5",
   "key": "f5e6bcb46c3c6ce173e712de07c6706f176ebf9586eaa748304a4eb546c0ffe0",
   "restated": "For any call to index file, the rule's scenarios must pass.",
   "rule": "index-file",

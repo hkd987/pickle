@@ -1,4 +1,5 @@
 {
+  "digest": "efbaa9401610b78794530470d760de26b10cb54aa39907dcf4c44a28e2e695f1",
   "key": "882dbac9e79bb1fa4381b189ef968200dea7f356231935924733b8e4d296b317",
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-problem-order",

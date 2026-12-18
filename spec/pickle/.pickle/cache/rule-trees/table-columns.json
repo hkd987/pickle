@@ -1,4 +1,5 @@
 {
+  "digest": "1754f2593cee5ddbf107cec302516efc74fb0ed4f2bfac957b3dca200195dc29",
   "key": "fcb050e14d331631b1ce59bcb126cefd0ccc7a29aa6d4567980b9bb6a7b65983",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "table-columns",

@@ -1,4 +1,5 @@
 {
+  "digest": "e9269348391f5b95ec9f888d79586faffb69c91235ae0b650a07f0eabf44bc62",
   "key": "22ce602d105b24f55b719e814d04587b3c208064d0edc7816f1a691ab35a764a",
   "restated": "For any call to steps contract, the rule's scenarios must pass.",
   "rule": "steps-contract",

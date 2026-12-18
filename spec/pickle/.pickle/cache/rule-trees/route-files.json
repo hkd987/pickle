@@ -1,4 +1,5 @@
 {
+  "digest": "08f269c4e7341abd175c3825cb15249903c661d4af4669e49af197c6a1ac3deb",
   "key": "f253b232d4fe477dbf842b8f00d2232d78f6fb3dcea5e6461e451023ccf9164e",
   "restated": "For any call to route files, the rule's scenarios must pass.",
   "rule": "route-files",

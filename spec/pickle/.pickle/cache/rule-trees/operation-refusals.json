@@ -1,4 +1,5 @@
 {
+  "digest": "3895f51199d049df43d963ea9a907d825965d114f63f2d707badae02da687952",
   "key": "6e7bf628c0010454b0615163740c6e2490f59d42b14d599674b9b63586aaf839",
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-refusals",

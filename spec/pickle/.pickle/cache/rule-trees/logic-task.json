@@ -1,8 +1,13 @@
 {
-  "key": "8b74919d24958ab87370ec98e8da25970a78be8fb0bd7e4faddf7b69ce71cd3a",
+  "digest": "65be69f22274263d6cc3c213f5e54924b4571b26e808fc41274268ab214d4ef3",
+  "key": "374570405748fb952abd98caf744663b26a78953ed3fb0cb4a9ca2ee257104c3",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to logic prompt, the rule's scenarios must pass.",
   "rule": "logic-task",
-  "text": "A logic prompt's task is these lines, joined by line breaks: \"Write the body of:\"; an empty line; three backticks and \"ts\"; \"export async function \" for a workflow, or else \"export function \", then the signature and \" {\"; two spaces and \"// your statements\"; \"}\"; three backticks; an empty line; the task's types lines; its helper lines; \"The rules the function must satisfy, every one:\"; its rule lines; an empty line; \"Requirements:\"; the requirement about money shown below; its result lines; the four requirements shown below that follow them, which for a workflow are the four shown below for a workflow; and, when the task has a repair, the repair's lines for \"body\"; the signature is, for a function, its signature, and for an operation, its name, \"(input: \", its input type, \"): \" and its result type",
+  "text": "A logic prompt's task is these lines, joined by line breaks: \"Write the body of:\"; an empty line; three backticks and \"ts\"; \"export async function \" for a workflow, or else \"export function \", then the signature and \" {\"; two spaces and \"// your statements\"; \"}\"; three backticks; an empty line; the task's types lines; its helper lines; \"The rules the function must satisfy, every one:\"; its rule lines; an empty line; \"Requirements:\"; the requirement about money shown below; its result lines; the five requirements shown below that follow them, which for a workflow are the five shown below for a workflow; and, when the task has a repair, the repair's lines for \"body\"; the signature is, for a function, its signature, and for an operation, its name, \"(input: \", its input type, \"): \" and its result type",
   "tree": {
     "assumes": [],
     "operation": "logicPrompt",

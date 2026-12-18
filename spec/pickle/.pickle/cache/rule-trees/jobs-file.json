@@ -1,4 +1,5 @@
 {
+  "digest": "0246463c4d0889f5b240e9641c4e58ac4024c647270131d7b4baf9b78bfa6cfe",
   "key": "fc7f5ba1ee91d97e121a1fdde8ceace8df8a8e38057380022689b0ab30e1ea03",
   "restated": "For any call to jobs file, the rule's scenarios must pass.",
   "rule": "jobs-file",

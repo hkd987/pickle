@@ -25,6 +25,10 @@ Run `bun run pickle check --dir <project>` first: anything it reports, a build s
 - **"not in the cache" on a release build.** Something in a cache key changed since the last dev
   build: a rule's text, a function's reads, the shape, or a feature file. Run a dev build and commit
   the cache. A release build never asks a model: never make it.
+- **`cache-entry` errors.** An entry's digest is missing or does not match what it holds, so
+  someone or something changed it after pickle wrote it (a hand edit, a merge, a script). Restore
+  it from git, or delete it and run a dev build. Do not reseal it by hand: the seal is what shows
+  the change (docs/trust.md).
 - **`assumptions-leave-no-input`.** The `Assumes:` lines of the rules about one operation, taken
   together, leave an empty range. The message names the rules; fix their assumptions.
 - **The same repair twice.** Read the rejected files, not just the log line. Fix the rule, the

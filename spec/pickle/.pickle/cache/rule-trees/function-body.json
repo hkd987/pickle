@@ -1,4 +1,5 @@
 {
+  "digest": "086b2d9d334e9511e636f180ae6f27e57ce0a2c4389d8f5aad194cc956418e70",
   "key": "b2928b398bca54291a37495ce226b4592015880686bafc67304e4e13a6017cd4",
   "restated": "For any call to body block, the rule's scenarios must pass.",
   "rule": "function-body",

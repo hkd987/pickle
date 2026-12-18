@@ -1,6 +1,7 @@
 {
   "basis": "7271dbb8b763fc1eef958ea2350fac773539332b49127d173d59d6b33acd6322",
   "body": "const isService = kind === 'service';\nconst paths: T.JsonObject = isService\n  ? {\n      '@pickle/profile': ['./lib/profile/index.ts'],\n      '@pickle/runtime': ['./lib/runtime/index.ts'],\n      '@pickle/ui': ['./lib/ui/index.ts'],\n    }\n  : {\n      '@pickle/profile': ['./lib/profile/index.ts'],\n      '@pickle/runtime': ['./lib/runtime/index.ts'],\n    };\nconst lib: readonly string[] = isService ? ['dom', 'es2023'] : ['es2023'];\nconst value: T.Json = {\n  compilerOptions: {\n    allowImportingTsExtensions: true,\n    exactOptionalPropertyTypes: true,\n    isolatedModules: true,\n    lib,\n    module: 'preserve',\n    moduleResolution: 'bundler',\n    noEmit: true,\n    noFallthroughCasesInSwitch: true,\n    noImplicitOverride: true,\n    noImplicitReturns: true,\n    noPropertyAccessFromIndexSignature: true,\n    noUncheckedIndexedAccess: true,\n    noUnusedLocals: true,\n    noUnusedParameters: true,\n    paths,\n    skipLibCheck: true,\n    strict: true,\n    target: 'es2023',\n    types: ['bun'],\n    verbatimModuleSyntax: true,\n  },\n  include: ['src', 'lib', 'test'],\n};\nreturn prettyJson(value);",
+  "digest": "1c2e3a7cd36cba3070b7ba3421a61ede56083110e89d4686091bf362cc8570b7",
   "key": "b14a0dacd8b8523217322dac51a5433ea5770bb250aa30b101125f2ce51f9f3f",
   "operation": "tsconfigFile",
   "rules": [

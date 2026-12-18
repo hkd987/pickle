@@ -1,4 +1,5 @@
 {
+  "digest": "d79c532de6e07ddc12667072b59485cc738558939e278af2b6dd62016b5daa7e",
   "key": "c13ae681dedaa5761995d4f619b7ae4018cf9bda6f7380f560a4cb0418744fae",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "record-field",

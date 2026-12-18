@@ -1,4 +1,5 @@
 {
+  "digest": "8612fe13c78d0fabc9a62b0577b781c4119b099c40d2ce68cfa6a33386722467",
   "key": "6259f5394536c0660d7d63057f02fd917a72b8d09cb7818248faf657d76828cf",
   "restated": "For any call to request type, the rule's scenarios must pass.",
   "rule": "request-type",

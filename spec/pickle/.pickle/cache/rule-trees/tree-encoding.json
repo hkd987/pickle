@@ -1,4 +1,5 @@
 {
+  "digest": "491b181376092fcfdb7400acdb96477ace9fb6e4284ed9fb02c63132b5db7229",
   "key": "489f204498481bb98a6c814c7cf0a559f55789750d654145d6af603c49a5b5ec",
   "restated": "For any call to encode rule tree, the rule's scenarios must pass.",
   "rule": "tree-encoding",

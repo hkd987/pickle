@@ -1,4 +1,5 @@
 {
+  "digest": "e666dac953b03776a7647d6fc2add86ab2b0a6ea663a9d1118b93634c17bb474",
   "key": "57c68369e35a969bf80e9f811f28169b70381cc8348f55ff9a450bbc261aa334",
   "restated": "For any call to reopen, the rule's scenarios must pass.",
   "rule": "reopen-archived-project",

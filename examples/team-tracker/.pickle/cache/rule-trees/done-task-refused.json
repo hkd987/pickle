@@ -1,4 +1,5 @@
 {
+  "digest": "33b443534d15ef462748b9b87cb73e43dc11aa0980d73507185c8cc84d82ccda",
   "key": "123df69caf09a9e7600c600381e72adceb412a89959b2bae4663e5006e1a8941",
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "done-task-refused",

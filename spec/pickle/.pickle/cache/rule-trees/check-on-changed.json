@@ -1,4 +1,5 @@
 {
+  "digest": "1acace8f5e923690905519b96af33e28f99d783887253dfa8b9e4090fa3d30ab",
   "key": "ee9fecc85413147252e5428e56c663a611f1eff1cb395ed55aa9977a650908fe",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "check-on-changed",

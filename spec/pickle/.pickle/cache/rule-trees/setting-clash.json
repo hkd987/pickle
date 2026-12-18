@@ -1,4 +1,5 @@
 {
+  "digest": "6942d26fbae200d67fafb5faebf9c871683ffececf9de354b4a5a9869d2dabe0",
   "key": "33e387e6f21afa93bc153dcf4755dc88c1dc07e8e9dc49dedf770b4941fc41a6",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "setting-clash",

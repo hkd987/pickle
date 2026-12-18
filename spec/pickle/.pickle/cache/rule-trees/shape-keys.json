@@ -1,4 +1,5 @@
 {
+  "digest": "d89fac9950883d0ceccd0f912cffa6294ce11c06267b238908426e8fd70500db",
   "key": "fa34004c7a967e6440ba0f95e402d542f5e836c64f11fefd72a601421b40fccd",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-keys",

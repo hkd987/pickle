@@ -1,4 +1,5 @@
 {
+  "digest": "6deed419760a5da8cde51a36ac1b3f96c923ba1e3847aae96a6e132cafec8e9b",
   "key": "7ad5ef6d4d7d5db94e205399d17652b8bcc72bc1c411a49fc6847824d50a8a07",
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limit-while",

@@ -1,7 +1,8 @@
 {
-  "basis": "d3b6eb766754e5dc51e09c7227b1c880dfdf29f44431236b9982b78eed2d0144",
-  "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const failed: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(failed));\n  return 1;\n}\nconst kind = project.config.kind;\nconst callables = kind === 'library' ? project.shape.functions.length : project.shape.operations.length;\nconst outcome: T.CheckOutcome = {\n  problems: loaded.problems,\n  project: {\n    name: project.config.name,\n    kind,\n    features: project.features.length,\n    rules: project.rules.length,\n    callables,\n  },\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn 0;",
-  "key": "a6cf209026091897e8977ad794104142263e3d10f5a6925631a2c574a0c9736d",
+  "basis": "ef7e9666f2ceca909f3474a99330f32b49095fe08c9ccc43abda6a0ec0cb699f",
+  "body": "const folder = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(folder);\nconst loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const outcome: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(outcome));\n  return 1;\n}\nconst faults = await cacheFaults(ports, '.pickle/cache');\nconst counts: T.ProjectCounts = {\n  name: project.config.name,\n  kind: project.config.kind,\n  features: project.features.length,\n  rules: project.rules.length,\n  callables: project.config.kind === 'library' ? project.shape.functions.length : project.shape.operations.length,\n};\nconst outcome: T.CheckOutcome = {\n  problems: [...loaded.problems, ...faults],\n  project: counts,\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn faults.length === 0 ? 0 : 1;",
+  "digest": "878edfde5d5b295aeee9e05863746178a1391a820eb921c32aff65ef657e9de8",
+  "key": "a77e252362c19cb3b9c68872158928fd828326e2c8b64a418e457fb145ff7873",
   "operation": "checkCommand",
   "rules": [
     "check-command"

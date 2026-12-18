@@ -1,4 +1,5 @@
 {
+  "digest": "250c7cf42334e8b21db8ee1b440898cd547ff3e5527b89c59d757813b24d2805",
   "key": "bf8410f878279f19511a0cf625e9752abd22243ae7e9565ba560fdb96f77c785",
   "restated": "For any call to fields type, the rule's scenarios must pass.",
   "rule": "fields-type",

@@ -1,4 +1,5 @@
 {
+  "digest": "732933fabc5eaba1ded26a9a5dcb5fdc84e5d13eb5861997458f22a48cc452e9",
   "key": "a5858039e686c7f016c0c79d952fe9cc5e39819a29f0c24357696b8ecbe87a68",
   "restated": "For any call to prepare units, the rule's scenarios must pass.",
   "rule": "prepare-units",

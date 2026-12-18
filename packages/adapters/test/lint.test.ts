@@ -140,6 +140,26 @@ describe('lintLogic', () => {
     expect(steps('export const s = (): number => {', '  try {', '    return 1;', '  } finally {', '    void 0;', '  }', '};')).toEqual([]);
   });
 
+  // digestText copied a cache entry's fields with rest[key] = value, so a field named __proto__
+  // became the copy's prototype and dropped out of the text its digest covers.
+  test('flags assigning with a computed key in logic, but not with a literal key, nor in steps', () => {
+    const diagnostics = logic(
+      'export function f(keys: readonly string[]): Record<string, number> {',
+      '  const out: Record<string, number> = {};',
+      "  out['fixed'] = 1;",
+      '  out[0] = 2;',
+      '  for (const k of keys) {',
+      '    out[k] = 3;',
+      '    out[k] += 4;',
+      '  }',
+      '  return out;',
+      '}',
+    );
+    const message = 'Assigns with a computed key: with a key from data, "__proto__" replaces the prototype instead of becoming a field. Build objects with Object.fromEntries, lists with map or a spread.';
+    expect(found(diagnostics)).toEqual([[6, message], [7, message]]);
+    expect(steps('export const s = (k: string): Record<string, number> => {', '  const out: Record<string, number> = {};', '  out[k] = 1;', '  return out;', '};')).toEqual([]);
+  });
+
   test('flags Math.random but not other Math functions', () => {
     expect(found(logic('export const r = Math.random();', 'export const m = Math.floor(1.5);'))).toEqual([[1, 'Uses Math.random: results must depend only on the input.']]);
   });

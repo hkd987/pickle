@@ -1,6 +1,7 @@
 {
   "basis": "4c32bc14fa9acace92148c0af63e2d62dfe1d859550412626b3a1c685596cb05",
   "body": "if (input.task.status !== 'todo') {\n  return { refused: 'taskStarted' };\n}\nif (input.to.status === 'archived') {\n  return { refused: 'projectArchived' };\n}\nreturn { project: input.to.id };",
+  "digest": "a14f7a95bde833b421f6e5c1cf61949f43b24021932c7a0ec5f4344ba4b1e93e",
   "key": "155ba9a108c5d688037ffe5fd4109e4530d9be0943cdb2fd208d864bf3cda295",
   "operation": "move",
   "rules": [

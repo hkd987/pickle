@@ -1,4 +1,5 @@
 {
+  "digest": "9070c3b0c18c3d96f0d96a0f83b6db40c04a4fe36acdad1ab1a6ef4c1c30912c",
   "key": "54745742f1340747d2e569ac5f0ed8a5c7546831eda253b1de117a9328deb2e2",
   "restated": "For any call to transitions const, the rule's scenarios must pass.",
   "rule": "transitions-constant",

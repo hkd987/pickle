@@ -1,4 +1,5 @@
 {
+  "digest": "0c1ff37a9cad6dc87eef7c696fd18414f064ad5886b18a0a84ac60d8d3766d10",
   "key": "0028eb06d1edd9b8f5f621218f4eccdd15557e5dff164a8d4785673670ee59ce",
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "failures-of-scenarios",

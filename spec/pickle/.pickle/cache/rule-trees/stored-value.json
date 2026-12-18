@@ -1,4 +1,5 @@
 {
+  "digest": "777403f91863278c8f308e2aa1afa7827534cb1638ac813bbcd515b76296b19a",
   "key": "91173615903d09e12ba62d72de1eacbdcb506d8a80aa655b3ab688ea111364a9",
   "restated": "For any call to store expr, the rule's scenarios must pass.",
   "rule": "stored-value",

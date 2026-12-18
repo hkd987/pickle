@@ -1,7 +1,8 @@
 Feature: Building a project
   A build loads a project, gets a tree for each rule, a body for each callable and step definitions
   for each feature with scenarios, runs the gate loop over them, saves what passed, and reports. A
-  build stops before the gates when the project cannot be loaded, when its profile is missing, when
+  build stops before the gates when the project cannot be loaded, when an entry in its cache was
+  changed after pickle wrote it (features/sealed-cache.feature), when its profile is missing, when
   a rule's tree has an error, or when the model asked a question instead of giving a tree.
 
   A build reaches every port the workflows it runs reach, and two more methods: the model port says
@@ -14,10 +15,11 @@ Feature: Building a project
   double-it and twice-it, in features/double.feature, are about them. The project's shape file
   holds the text "shape: doubler", its feature file the text "Feature: Doubling", and it has no
   adapters of its own. The hash port gives the hashes a step lists, in order, the last one again
-  for any further text. A cache file holds nothing unless a step gives it an entry. The model gives
-  the answers a step lists, in order, and the data port reads a json block's text as the JSON value
-  it holds. The model port says it has spent no requests and no cost unless a step says otherwise.
-  The library port gives no runtime files. The type check and every lint find nothing.
+  for any further text. A cache file holds nothing unless a step gives it an entry, and the cache
+  port lists the files steps give entries for, in order of their paths. The model gives the answers
+  a step lists, in order, and the data port reads a json block's text as the JSON value it holds.
+  The model port says it has spent no requests and no cost unless a step says otherwise. The
+  library port gives no runtime files. The type check and every lint find nothing.
 
   Background:
     Given the project's settings:
@@ -118,10 +120,11 @@ Feature: Building a project
       And the model was asked once, for rule-tree, "twice-it" and the model "sonnet"
 
   @id:save-units
-  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, takes the misbound rules for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; then, for each tree unit in order, when a misbinding is its rule's, whatever the unit's status, it writes to the cache, in the rule-tree file for the rule's id, the entry with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; and "misbound", with the fields "tree", the unit's tree encoded, and "reached", the misbinding's reached names; otherwise, when the unit has a tree whose operation has no failures among the loop's last attribution's logic failures, it saves the unit for the shape; then each of the loop's logic units that has no failures; then each of its steps units that has no failures; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
+  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, takes the misbound rules for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; then, for each tree unit in order, when a misbinding is its rule's, whatever the unit's status, it writes to the cache, in the rule-tree file for the rule's id, the entry, sealed, with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; and "misbound", with the fields "tree", the unit's tree encoded, and "reached", the misbinding's reached names; otherwise, when the unit has a tree whose operation has no failures among the loop's last attribution's logic failures, it saves the unit for the shape and the build settings' model; then each of the loop's logic units that has no failures, for the build settings' model; then each of its steps units that has no failures, for the build settings' test model; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry, sealed, with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
 
     Scenario: a body that still fails keeps its rule's tree out of the cache
       Given each rule's tree unit has its tree, the key "k" and the status generated
+      And the hash port answers "d"
       And the loop ended with these units:
         """
         [{"logic": "double", "body": "return n + n;", "status": "repaired", "attempts": 2, "failures": ["it fails"]},
@@ -133,9 +136,15 @@ Feature: Building a project
       When the units are saved with the hashes [{"unit": "function:double", "hash": "h1"}, {"unit": "function:twice", "hash": "h2"}]
       Then it gives 4
       And the cache's files written are, in order, ["rule-trees/twice-it.json", "logic/twice.json", "steps/double.json", "examples/double-it.json"]
+      And the entry written to "rule-trees/twice-it.json" is:
+        """
+        {"key": "k", "rule": "twice-it", "text": "twice-it text", "restated": "For any call to twice, the rule's scenarios must pass.", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "origin": {"status": "generated", "model": "sonnet"}, "digest": "d"}
+        """
+      And the entry written to "logic/twice.json" has the origin {"status": "generated", "model": "sonnet"} and the digest "d"
+      And the entry written to "steps/double.json" has the origin {"status": "generated", "model": "haiku"} and the digest "d"
       And the entry written to "examples/double-it.json" is:
         """
-        {"rule": "double-it", "signature": "{\"function:double\":\"h1\"}", "examples": [{"n": 3}]}
+        {"rule": "double-it", "signature": "{\"function:double\":\"h1\"}", "examples": [{"n": 3}], "digest": "d"}
         """
 
     Scenario: units reused from the cache are not written again
@@ -167,12 +176,13 @@ Feature: Building a project
         [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["twice"]},
          {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["double", "double"]}]
         """
+      And the hash port answers "d"
       When the units are saved with the hashes []
       Then it gives 1
       And the cache's files written are, in order, ["rule-trees/twice-it.json"]
       And the entry written to "rule-trees/twice-it.json" is:
         """
-        {"key": "k", "rule": "twice-it", "text": "twice-it text", "misbound": {"tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "reached": ["double"]}}
+        {"key": "k", "rule": "twice-it", "text": "twice-it text", "misbound": {"tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "reached": ["double"]}, "digest": "d"}
         """
 
   @id:stopped-report
@@ -299,17 +309,17 @@ Feature: Building a project
         """
 
   @id:build-project
-  Rule: Building a loaded project, for the problems loading found and the build's mode, first reports "pickle ", the mode, " build: ", the project's name, " (", the number of its rules, " rules, " and, for a library, the number of the shape's functions and " functions", otherwise the number of its operations and " operations", then ")"; then it gets the library files for the project's folder and settings, and when they cannot be had, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the error no-profile with the reason as its message and no location, gives no files, and writes no report; otherwise it takes the build's version and the shape's hashes, and prepares the units with those hashes; the build's problems are the loading problems, then the tree problems of the tree units for the shape, then the empty ranges of the shape for the project's rules and the trees the tree units have, in order; its questions are each tree unit's questions, in order, each with its rule's id; when none of the problems is an error and there are no questions, it writes each prepared logic unit, in order, with the shape, the project's rules, those trees, no failures and the build settings' model, then writes each prepared steps unit, in order, for the project's kind with the testing surface of the library files, no failures and the build settings' test model, each carrying what the cache holds forward only in a dev build, runs the gate loop over the written units and the prepared examples for the task of the project's settings, shape, features and rules, those trees, the project's adapters, the library files, the layout of the project's folder, the mode, the version and the project's command line when it has one, and saves the units with the hashes, the tree units and the loop; the report is the build's report from the project, the version, the mode, the prepared units, the loop when it ran, the questions, the problems, what the model port says was spent, asked after the units are saved, and the library files; the reporter port writes it to the layout's report file, and the build gives it with the loop's files, or none when the gates did not run
+  Rule: Building a loaded project, for the problems loading found and the build's mode, first reports "pickle ", the mode, " build: ", the project's name, " (", the number of its rules, " rules, " and, for a library, the number of the shape's functions and " functions", otherwise the number of its operations and " operations", then ")"; then it finds the faults of the cache in ".pickle/cache", and when there are any, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the faults, gives no files, and writes no report; otherwise it gets the library files for the project's folder and settings, and when they cannot be had, the build stops with the report of a build that stopped, for the project's name, the mode, and the loading problems followed by the error no-profile with the reason as its message and no location, gives no files, and writes no report; otherwise it takes the build's version and the shape's hashes, and prepares the units with those hashes; the build's problems are the loading problems, then the tree problems of the tree units for the shape, then the empty ranges of the shape for the project's rules and the trees the tree units have, in order; its questions are each tree unit's questions, in order, each with its rule's id; when none of the problems is an error and there are no questions, it writes each prepared logic unit, in order, with the shape, the project's rules, those trees, no failures and the build settings' model, then writes each prepared steps unit, in order, for the project's kind with the testing surface of the library files, no failures and the build settings' test model, each carrying what the cache holds forward only in a dev build, runs the gate loop over the written units and the prepared examples for the task of the project's settings, shape, features and rules, those trees, the project's adapters, the library files, the layout of the project's folder, the mode, the version and the project's command line when it has one, and saves the units with the hashes, the tree units and the loop; the report is the build's report from the project, the version, the mode, the prepared units, the loop when it ran, the questions, the problems, what the model port says was spent, asked after the units are saved, and the library files; the reporter port writes it to the layout's report file, and the build gives it with the loop's files, or none when the gates did not run
 
     Scenario: every unit from the cache, and the gates pass
       Given the hash port answers "k"
       And the cache's files hold:
         """
-        {"rule-trees/double-it.json": {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}},
-         "rule-trees/twice-it.json": {"key": "k", "rule": "twice-it", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}},
-         "logic/double.json": {"key": "k", "operation": "double", "rules": ["double-it"], "body": "return n * 2;"},
-         "logic/twice.json": {"key": "k", "operation": "twice", "rules": ["twice-it"], "body": "return double(double(n));"},
-         "steps/double.json": {"key": "k", "feature": "features/double.feature", "source": "export const steps = [];\n"}}
+        {"rule-trees/double-it.json": {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "digest": "k"},
+         "rule-trees/twice-it.json": {"key": "k", "rule": "twice-it", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "digest": "k"},
+         "logic/double.json": {"key": "k", "operation": "double", "rules": ["double-it"], "body": "return n * 2;", "digest": "k"},
+         "logic/twice.json": {"key": "k", "operation": "twice", "rules": ["twice-it"], "body": "return double(double(n));", "digest": "k"},
+         "steps/double.json": {"key": "k", "feature": "features/double.feature", "source": "export const steps = [];\n", "digest": "k"}}
         """
       And the property checks give:
         """
@@ -340,7 +350,7 @@ Feature: Building a project
       Given the hash port answers "k"
       And the cache's file "rule-trees/double-it.json" holds:
         """
-        {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}}
+        {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "digest": "k"}
         """
       And the model answers:
         """
@@ -367,6 +377,28 @@ Feature: Building a project
         """
       And the build gives no files
       And no folder was removed and nothing was written to the cache
+
+    Scenario: an entry changed after pickle wrote it stops the build before anything is read from the cache
+      Given the hash port answers "k"
+      And the cache's files hold:
+        """
+        {"rule-trees/double-it.json": {"key": "k", "rule": "double-it", "tree": {"rule": "double-it", "operation": "double", "assumes": []}, "digest": "k"},
+         "logic/double.json": {"key": "k", "operation": "double", "rules": ["double-it"], "body": "return n * 3;", "digest": "changed"}}
+        """
+      When the project is built for a release build with the loading problems [{"severity": "warning", "code": "no-scenario", "message": "a warning"}]
+      Then the progress reported is:
+        """
+        ["pickle release build: doubler (2 rules, 2 functions)"]
+        """
+      And the report is:
+        """
+        {"service": "doubler", "version": "", "mode": "release", "ok": false, "rounds": 0, "rules": [], "units": [], "failures": [], "questions": [],
+         "problems": [{"severity": "warning", "code": "no-scenario", "message": "a warning"},
+                      {"severity": "error", "code": "cache-entry", "message": "The cache entry was changed after pickle wrote it: its digest does not match. Restore it from git, or delete it and run a dev build to make it again.", "location": {"file": ".pickle/cache/logic/double.json", "line": 1}}],
+         "modelCalls": 0, "costMicroUsd": 0, "templateLines": 0, "modelLines": 0}
+        """
+      And the build gives no files, and the reporter port wrote no report
+      And the model was asked nothing
 
     Scenario: a service whose built-in profile is missing
       Given the project's settings make it a service with the built-in profile "nowhere"

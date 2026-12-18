@@ -1,6 +1,7 @@
 {
   "basis": "2932d99e5cbcbd9f881a531c3e53f1c8f1701b6814fef1336001d9fba5d0d691",
   "body": "if (input.task.status === 'done') {\n  return { refused: 'taskDone' };\n}\nif (input.project.status === 'archived') {\n  return { refused: 'projectArchived' };\n}\nreturn { assignee: input.member };",
+  "digest": "861b0abc3d32ac0af59877db9f827dff8ccc00d0a66d267e65df8ec05d301d13",
   "key": "a5eef3eb589e0c862da99b740e00b447490760278d8a89e907d3d7716c9e2afb",
   "operation": "assign",
   "rules": [

@@ -1,4 +1,5 @@
 {
+  "digest": "9e714c55d7a1ab4acd84426212089683b2a7518641f1c036446a1fa5d70fc0c7",
   "key": "f132a156190d9a480a8e66b873d2efa73810bbd029feb113a2e3e18d0c27c438",
   "restated": "For any call to read contract, the rule's scenarios must pass.",
   "rule": "contract-read",

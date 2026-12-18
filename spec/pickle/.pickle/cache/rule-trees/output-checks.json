@@ -1,4 +1,5 @@
 {
+  "digest": "bcf7dc58247de2dc677096829476f1b5b32ed21191c89be44051bf90cbbc6aec",
   "key": "c3c819c0dfaa46c710af9c9c393599f7db42f8653352c12bbd6ea2c2834549bd",
   "restated": "For any call to output checks, the rule's scenarios must pass.",
   "rule": "output-checks",

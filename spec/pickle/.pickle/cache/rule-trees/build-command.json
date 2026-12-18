@@ -1,4 +1,5 @@
 {
+  "digest": "6300319db1347a0b7ab297979ae6b311fb3fab6c39b48d489c3943d4bf18793b",
   "key": "82b774b8dd16f4deb9a3b6bcec2d5640c5c5dc2c9979b4d5de541cf13b003b2b",
   "restated": "For any call to build command, the rule's scenarios must pass.",
   "rule": "build-command",

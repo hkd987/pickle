@@ -1,6 +1,7 @@
 {
   "basis": "9db965ed9d344d8777ab855c11db5964219562482be3dc1c7eaa0dd41916a21c",
   "body": "const notes = await indexNotes(ports, dir);\nlet content = \"# Index\\n\\n\";\nfor (const note of notes) {\n  const idx = note.path.lastIndexOf(\"/\");\n  const name = note.path.slice(idx + 1);\n  let line = \"- [\" + note.title + \"](\" + name + \")\";\n  for (const tag of note.tags) {\n    line += \" #\" + tag;\n  }\n  content += line + \"\\n\";\n}\nawait ports.files.writeText(dir + \"/index.md\", content);\nreturn notes.length;",
+  "digest": "1ff1b295822392e2adf9fc16fcf622f51e03ea0cf0f8bae1918fff86d4484a80",
   "key": "c5a06f34fd57ee828792006d8d58ee25c6a23e704c816a66e62aede4f014fef0",
   "operation": "writeIndex",
   "rules": [

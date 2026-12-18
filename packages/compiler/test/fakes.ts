@@ -1,8 +1,16 @@
 import type { Diagnostic, Json, ParsedFeature, Problem, PropertyResult, Result, ScenarioResult } from '@pickle/core';
-import { err, ok } from '@pickle/core';
+import { canonicalJson, err, ok } from '@pickle/core';
 import type { CompilerPorts, ModelRequest, RuleIdentity } from '@pickle/ports';
 
 export const ROOT = '/project';
+
+/** The fake hash port: Bun's fast hash, as hex. */
+export const fakeHash = (text: string): string => Bun.hash(text).toString(16);
+
+/** A cache entry as pickle writes it: sealed with the hash of its canonical JSON (spec/pickle/features/sealed-cache.feature). */
+export function sealed(entry: Readonly<Record<string, Json>>): string {
+  return JSON.stringify({ ...entry, digest: fakeHash(canonicalJson(entry)) });
+}
 
 export const identity: RuleIdentity = (text) => {
   const normalized = text.replace(/\s+/gu, ' ').trim();
@@ -176,7 +184,7 @@ export function fakes(files: Map<string, string> = projectFiles(), program: Prog
         yaml: (source) => parseJson(source),
         json: (source) => parseJson(source),
       },
-      hash: (text) => Bun.hash(text).toString(16),
+      hash: fakeHash,
       identity,
       model: {
         name: 'fake',

@@ -1,4 +1,5 @@
 {
+  "digest": "02c955f10a5f575b7821da5821ed39b62943b7617633957860dc20b8100ed57f",
   "key": "3a9eda1ca65f6fdd4b261eb907c5496d3b551e4a1cf5e078e5e9c52916ebab74",
   "restated": "For any call to draft table, the rule's scenarios must pass.",
   "rule": "draft-problems",

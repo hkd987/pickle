@@ -1,4 +1,5 @@
 {
+  "digest": "2f7719a77aa9f4ebaba29127f7dc64ef19e289231261909b1ebcab578c8a66b1",
   "key": "e5167e54ebe782d1436f5a1fbbff3879442b8f347e034c72b482da78c778129c",
   "restated": "For any call to client call, the rule's scenarios must pass.",
   "rule": "client-call",

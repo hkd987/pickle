@@ -1,4 +1,5 @@
 {
+  "digest": "553ee082ddf54e1aba70f777907b9db323f827b7f6db2f40b654911303017469",
   "key": "6970025710243b7b2f6f15e5a696df993b94410c545b5d98ba5d4f1ee8bf0e86",
   "restated": "For any call to write steps, the rule's scenarios must pass.",
   "rule": "write-steps",

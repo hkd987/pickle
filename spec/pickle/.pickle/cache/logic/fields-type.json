@@ -1,6 +1,7 @@
 {
   "basis": "55ef3ff90ada99b79ef994c1c78104e0de382a5f8682344946780e7ac30062fc",
   "body": "return pascalCase(entity) + \"Fields\";",
+  "digest": "d14fd9e75e37cad9dad3bbd9f4c9670b71c3b59597d6f047ec6409761fe22187",
   "key": "2bebd9980ff88a29cd80b1a858da3fdd264d113bcd2296a6289d7b8698984a00",
   "operation": "fieldsType",
   "rules": [

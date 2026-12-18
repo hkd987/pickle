@@ -1,4 +1,5 @@
 {
+  "digest": "50b8a3fd69cbf0efe4f03a636bc380e48e2de697dc01abf557c454af55a18aa3",
   "key": "83ee0a6524adbba73ff84703db279f0b94e0bdaa6302b62e79c887ef4f10e524",
   "restated": "For any call to limits changing, the rule's scenarios must pass.",
   "rule": "limits-changing",

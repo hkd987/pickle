@@ -1,4 +1,5 @@
 {
+  "digest": "d5bb4c755555fae5d8a5b9e1081ed13f080066be7f8e2d9e3dcccea219fa2d21",
   "key": "a5a357e98e4cf69f8eb82bd5bf1e4af9c19194f1675b80dc9eeeeb8979f82325",
   "restated": "For any call to quote, the rule's scenarios must pass.",
   "rule": "quote",

@@ -1,4 +1,5 @@
 {
+  "digest": "b1b953ab2ef224ae417766c3e3c2f61327de3fa5c4ad38ec548c35bfe6f4f079",
   "key": "11a5871e1b8334d8619eeaebf70c5af6fb73793ab5079a7392ff51f5783c1e3e",
   "restated": "For any call to operation reads, the rule's scenarios must pass.",
   "rule": "callable-reads",

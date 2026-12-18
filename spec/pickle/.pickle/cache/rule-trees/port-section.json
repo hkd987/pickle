@@ -1,4 +1,5 @@
 {
+  "digest": "f8cacc56890658000346ede8e597e6e0af2f6b2f5a41bf8b144bc1781022e129",
   "key": "c85ff871d197d2fdf4eed9c0580ab431579e0555b7e7c271bab1d85869c0945f",
   "restated": "For any call to read ports, the rule's scenarios must pass.",
   "rule": "port-section",

@@ -1,4 +1,5 @@
 {
+  "digest": "513ddb3ee9d2f089b94b0f8b43c4357055b7617c4f6d8f1501da3e9fa1892e74",
   "key": "872c85fef210f24c482d708e3791dbbbec9a0360e4b12a132f9267d78492532b",
   "restated": "For any call to named in, the rule's scenarios must pass.",
   "rule": "named-in",

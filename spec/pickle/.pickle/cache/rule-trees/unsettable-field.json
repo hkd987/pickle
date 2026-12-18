@@ -1,4 +1,5 @@
 {
+  "digest": "fb556dbeaea5aedfcb47f04f5d5b18d7631697b0c7ef7a657ad5ce3a1ad2b395",
   "key": "55ea11e68fefe84ca23f6551ae318d754a49e4264d32cfabc0bc1871b089594f",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "unsettable-field",

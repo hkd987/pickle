@@ -1,4 +1,5 @@
 {
+  "digest": "5ebeb9c035703e490a8228569b22a949516bd28f3e567475a458438e5490b12f",
   "key": "5ecc2d4c8fd7b747553df2ddef08a7f3d26f8f763eba1e24322fe564e991f784",
   "restated": "For any call to stopped report, the rule's scenarios must pass.",
   "rule": "stopped-report",

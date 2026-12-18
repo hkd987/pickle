@@ -1,4 +1,5 @@
 {
+  "digest": "2763b7ec306810b7ad4b1a7555d2d3893b4649ba50ab62bb07a09fb45cd456d6",
   "key": "19f7df8de3b73078f13ef96ddc583a4dede8506f077d683aa2064d920c7e569f",
   "restated": "For any call to checked call lines, the rule's scenarios must pass.",
   "rule": "checked-call-lines",

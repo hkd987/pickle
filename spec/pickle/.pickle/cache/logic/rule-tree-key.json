@@ -1,6 +1,7 @@
 {
   "basis": "f095b53e4f63baff9517d5bb16dc8a08c10685d8de8136d0398da37d3afbebe8",
   "body": "const ruleHash = await ports.hash.of(canonicalJson(ruleFingerprint(rule)));\nreturn await ports.hash.of(canonicalJson(ruleTreeKeyInput(ruleHash, model)));",
+  "digest": "52dd058f847e7433a8a46187da9751b80ba686ca0bc2fbb3ca653fa13bc11c06",
   "key": "4b1f3a66a6ea040ef03bd835c2d2fa3042c258c18597626bd0ad577dc739b228",
   "operation": "ruleTreeKey",
   "rules": [

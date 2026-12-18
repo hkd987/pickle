@@ -1,4 +1,5 @@
 {
+  "digest": "d0abc9c8662daf563f33485dec353650b206863d322cc50ff101731cbf32b0c5",
   "key": "ede3b23854aedf7eabd2cdd3a68ee960a7001e0371b07196f401788b5484fb15",
   "restated": "For any call to test data files, the rule's scenarios must pass.",
   "rule": "test-data-files",

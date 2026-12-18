@@ -1,4 +1,5 @@
 {
+  "digest": "18ecacb71b635168d0e389bd053ebeece3edea189a3a368fcb406eef568d4fa1",
   "key": "cf468d6997fffe5803dec851ccb360435f42144a45752a6857283495dc2f9ddb",
   "restated": "For any call to list route code, the rule's scenarios must pass.",
   "rule": "list-route-code",

@@ -1,4 +1,5 @@
 {
+  "digest": "cc50f13762425107565e5c1c92e292b8f3d7d373baf34f63211895028ee35e33",
   "key": "b338f23f9e01d98bb0c56ffbb0bf19987eea315639d3eec3d0c731ae4d911ee8",
   "restated": "For any call to read route code, the rule's scenarios must pass.",
   "rule": "read-route-code",

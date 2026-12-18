@@ -1,6 +1,7 @@
 {
   "basis": "3ba70fcaef00f443f7620141f3e11c35ce6b895f363043491a9728b261c191cc",
   "body": "const list = (name: string, values: readonly number[]): string =>\n  \", \" + name + \": [\" + values.join(\", \") + \"]\";\nreturn (\n  \"{ text: \" +\n  quote(schedule.text) +\n  list(\"seconds\", schedule.seconds) +\n  list(\"minutes\", schedule.minutes) +\n  list(\"hours\", schedule.hours) +\n  list(\"days\", schedule.days) +\n  list(\"months\", schedule.months) +\n  list(\"weekdays\", schedule.weekdays) +\n  \" }\"\n);",
+  "digest": "e5ad6931e7312dd08df792b360c942b17d6ec041c51b564f8cb187fd1403f452",
   "key": "2fec035f57d41708005b4da6c63e9af25c8add612b098230d4c1a094501ba3ff",
   "operation": "scheduleCode",
   "rules": [

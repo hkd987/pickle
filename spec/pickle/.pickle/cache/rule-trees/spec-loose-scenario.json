@@ -1,4 +1,5 @@
 {
+  "digest": "0bb2f8721ad06d93dea8d90961217ab6a9116ef5c597c7ed20df22b19ece1a47",
   "key": "3d1e001800e42251f5317cfb1b3ff2d6c487dfa090098856b45341ac02352fc6",
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-loose-scenario",

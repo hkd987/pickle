@@ -1,8 +1,9 @@
 {
-  "key": "a89bd5fa8a886fe3215b07fa9c7b0ec4f84e5602f29d60bb3d9fc878be985d94",
+  "digest": "765789178342d6b52dd4bdc0720404a01c8510545e560b77a0d851d66f31dd01",
+  "key": "48bf05fb11ddfff030d1fac3c680995259ae542e70c818da4902b7e35bfffcd6",
   "restated": "For any call to save steps, the rule's scenarios must pass.",
   "rule": "save-steps",
-  "text": "Saving a steps unit writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"feature\", the feature's file; and \"source\", its source",
+  "text": "Saving a steps unit, for the model, writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, sealed, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"feature\", the feature's file; \"source\", its source; and \"origin\", with the fields \"status\", the unit's status, and \"model\", the model",
   "tree": {
     "assumes": [],
     "operation": "saveSteps",

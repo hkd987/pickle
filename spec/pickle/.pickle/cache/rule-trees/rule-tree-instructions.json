@@ -1,4 +1,5 @@
 {
+  "digest": "3848404d0ffcc7dfa7eb091ff7bfb6cf25889dfec476e378316e401fa770e3d7",
   "key": "0bff3e1b214c790f33aa4b39709035b8a2525c7d3bf8fecd7c35295f9a1940bf",
   "restated": "For any call to rule tree prompt, the rule's scenarios must pass.",
   "rule": "rule-tree-instructions",

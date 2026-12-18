@@ -1,6 +1,7 @@
 {
   "basis": "b241c12fe92bb6876332586a580be8bea9071b9588af9bcf0793380409cc91d2",
   "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst kind = value['kind'];\nif (kind === 'record' || kind === 'page') {\n  const entity = value['entity'];\n  if (typeof entity !== 'string' || !records.includes(entity)) {\n    return T.err(path + \".entity must name one of the contract's records\");\n  }\n  if (kind === 'record') {\n    return T.ok({ kind: 'record', entity });\n  }\n  return T.ok({ kind: 'page', entity });\n}\nif (kind === 'fields') {\n  const raw = value['fields'];\n  const input: T.Json = raw === undefined ? null : raw;\n  const fields = readContractFields(input, path + '.fields', records);\n  if (!fields.ok) {\n    return T.err(fields.error);\n  }\n  return T.ok({ kind: 'fields', fields: fields.value });\n}\nreturn T.err(path + '.kind must be record, page or fields');",
+  "digest": "97a1e6eb28c6effe5dde2fc359f3ede89ff82fd6ffaac3ad2c41fb74e3834adf",
   "key": "89bf7c83f319309741749ed1e0b0282da98af5dbdb2e6024d57b7d1562ce2389",
   "operation": "readContractReply",
   "rules": [

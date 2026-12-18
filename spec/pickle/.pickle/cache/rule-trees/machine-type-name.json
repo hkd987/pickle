@@ -1,4 +1,5 @@
 {
+  "digest": "91112dafc7ef1027966373860e00cdffdfdb40677a4b6bb0b03986cf7ae98a6b",
   "key": "874707a5ede5d8cf78ba77324d52682bdefe9c011890b94ae57eb94b9b0c06e9",
   "restated": "For any call to machine type, the rule's scenarios must pass.",
   "rule": "machine-type-name",

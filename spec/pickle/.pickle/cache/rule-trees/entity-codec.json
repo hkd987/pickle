@@ -1,4 +1,5 @@
 {
+  "digest": "476352074daa3bf219f09bb9150163abeb17aaa4a68ad0249b2b502adf67eeeb",
   "key": "8ad2800237f66aa2b0589512ad600bb92cf647e72794c88cd0671b33154c4be6",
   "restated": "For any call to entity codec, the rule's scenarios must pass.",
   "rule": "entity-codec",

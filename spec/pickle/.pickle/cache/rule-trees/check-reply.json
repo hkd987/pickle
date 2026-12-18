@@ -1,4 +1,5 @@
 {
+  "digest": "b3995345533587c06f97687731ae90752d76c7eb8a2aee0ae1cc5a5cbc2eb050",
   "key": "5f3ccf6aff675602fa6c09edb156d73de2543ba5f818887ca6fb9fb843f16f91",
   "restated": "For any call to check reply, the rule's scenarios must pass.",
   "rule": "check-reply",

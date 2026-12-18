@@ -1,4 +1,5 @@
 {
+  "digest": "38eb75ef070e7dc0d5ec84378348e81879994845aaba2a47352286943e534083",
   "key": "5007ef5f654e7ebb1e01fd49f7125d62702e0fbc450fce5f8d1d6c00c88e9eca",
   "restated": "For any call to run build, the rule's scenarios must pass.",
   "rule": "run-build",

@@ -1,4 +1,5 @@
 {
+  "digest": "c311983056f66afb41c0181cd3ada31bf81ca68bf41c0f08071d914bfc2b033c",
   "key": "d8d4887d9e6f676c1c0efe47a7b6d4ab4f0da116bf8e48e9fc4d9587820812b1",
   "restated": "For any call to assumed range, the rule's scenarios must pass.",
   "rule": "assumed-range",

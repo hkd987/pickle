@@ -50,6 +50,9 @@ ports:
     # Writes an entry, replacing what the file held.
     write:
       input: { file: text, value: json }
+    # Every entry file the cache holds, relative to its folder, in order of their paths.
+    files:
+      output: text[]
   # The model. The compiler counts each call and what it cost; a release build's model refuses
   # every request.
   model:
@@ -184,20 +187,32 @@ functions:
     uses: [cacheFile, cachedText, stepsPrompt, moduleBlock]
     ports: [cache, model]
   saveRuleTree:
-    input: { unit: TreeUnit, shape: Shape }
+    input: { unit: TreeUnit, shape: Shape, model: text }
     output: bool
-    uses: [cacheFile, restate, encodeRuleTree]
-    ports: [cache]
+    uses: [cacheFile, restate, encodeRuleTree, sealEntry]
+    ports: [cache, hash]
   saveLogic:
-    input: { unit: LogicUnit }
+    input: { unit: LogicUnit, model: text }
     output: bool
-    uses: [cacheFile]
-    ports: [cache]
+    uses: [cacheFile, sealEntry]
+    ports: [cache, hash]
   saveSteps:
-    input: { unit: StepsUnit }
+    input: { unit: StepsUnit, model: text }
     output: bool
-    uses: [cacheFile]
-    ports: [cache]
+    uses: [cacheFile, sealEntry]
+    ports: [cache, hash]
+
+  # Sealed cache entries (features/sealed-cache.feature).
+  sealEntry:
+    input: { entry: json }
+    output: json
+    uses: [digestText]
+    ports: [hash]
+  cacheFaults:
+    input: { folder: text }
+    output: Problem[]
+    uses: [digestText]
+    ports: [cache, hash]
 
   # Running the gates (features/running-gates.feature): workflows over the file system, the code
   # checker, the test runner and the runtime library.
@@ -268,8 +283,8 @@ functions:
   saveUnits:
     input: { project: Project, hashes: 'UnitHash[]', trees: 'TreeUnit[]', loop: Loop }
     output: int
-    uses: [saveRuleTree, saveLogic, saveSteps, callablesNamed, examplesSignature, cacheFile, misboundRules, encodeRuleTree]
-    ports: [cache]
+    uses: [saveRuleTree, saveLogic, saveSteps, callablesNamed, examplesSignature, cacheFile, misboundRules, encodeRuleTree, sealEntry]
+    ports: [cache, hash]
   stoppedReport:
     input: { service: text, mode: BuildMode, problems: 'Problem[]' }
     output: BuildReport
@@ -280,7 +295,7 @@ functions:
   buildProject:
     input: { project: Project, problems: 'Problem[]', mode: BuildMode }
     output: Built
-    uses: [libraryFiles, stoppedReport, buildVersion, shapeHashes, prepareUnits, treeProblems, emptyRanges, writeLogic, writeSteps, testingSurface, layoutOf, gateLoop, saveUnits, buildReport]
+    uses: [cacheFaults, libraryFiles, stoppedReport, buildVersion, shapeHashes, prepareUnits, treeProblems, emptyRanges, writeLogic, writeSteps, testingSurface, layoutOf, gateLoop, saveUnits, buildReport]
     ports: [fs, code, tests, library, hash, cache, model, data, reporter]
   runBuild:
     input: { root: text, mode: BuildMode }
@@ -292,8 +307,8 @@ functions:
   checkCommand:
     input: { dir: text }
     output: int
-    uses: [loadProject, checkSummary]
-    ports: [fs, data, gherkin, identity, shell]
+    uses: [loadProject, cacheFaults, checkSummary]
+    ports: [fs, data, gherkin, identity, cache, hash, shell]
   buildCommand:
     input: { release: bool, dir: text }
     output: int
@@ -1455,6 +1470,11 @@ functions:
     input: { kind: CacheKind, name: text }
     output: text
     uses: [kebabCase, featureSlug]
+  # The text a cache entry's digest is the hash of (features/sealed-cache.feature).
+  digestText:
+    input: { entry: json }
+    output: text
+    uses: [canonicalJson]
   # What a cache entry gives back (features/cache-entries.feature).
   cachedText:
     input: { entry: json, key: text, field: text }

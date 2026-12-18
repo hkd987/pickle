@@ -1,4 +1,5 @@
 {
+  "digest": "a1e833fa77021da880a436311259bfb56837f0cf49e28f95d9251a072bf1a960",
   "key": "84b3bd34b01e7bb538446289c6a852f9438649f2d8fe54854283f6325ba0aebb",
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limit-in-job",

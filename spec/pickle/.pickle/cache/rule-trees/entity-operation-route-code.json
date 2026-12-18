@@ -1,4 +1,5 @@
 {
+  "digest": "2967d78ba35f37d4cdf01fb0cdeaa714fa010ed8c86fbc5d231a574b772c3538",
   "key": "e28e6d34855e867d37d7a6a5701c978ff1bb66dffe3206c11e84417dcb33adf3",
   "restated": "For any call to entity operation route code, the rule's scenarios must pass.",
   "rule": "entity-operation-route-code",

@@ -1,6 +1,7 @@
 {
   "basis": "af7ea8f499f562c9941d0484c9b7a3de6dc3eb0bd61df4b575dc14a6ac5eb549",
   "body": "const op = task.operation;\nif (op.kind === 'operation') {\n  return [\n    'These types are already defined in the types module (do not redeclare or import anything):',\n    '```ts',\n    task.types.trim(),\n    '```',\n    '',\n  ];\n}\nif (!usesTypesModule(op)) {\n  return [];\n}\nconst view = functionView(task.shape, op);\nreturn [\n  \"The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:\",\n  '```ts',\n  typesText(view).trim(),\n  '```',\n  '',\n];",
+  "digest": "1762898fff7ada22645ec768546ada45bf225f233e3cd56302839ed03b484fc9",
   "key": "0fe58520e856becb0f172c25daf347304da42e6f4713221456bc6c3fdcdb025b",
   "operation": "logicTypesLines",
   "rules": [

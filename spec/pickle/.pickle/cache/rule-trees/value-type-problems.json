@@ -1,4 +1,5 @@
 {
+  "digest": "c70d223e1dd709d15a3ac36b9050afade9ad7ab64529f4537ca34196964863f6",
   "key": "9a8bf761d59fff5bd82d89153ab281a62cb6543c7189557c3838d890d2ca2cc7",
   "restated": "For any call to read value type, the rule's scenarios must pass.",
   "rule": "value-type-problems",

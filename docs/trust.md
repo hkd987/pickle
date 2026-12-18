@@ -50,8 +50,10 @@ A build is only as right as these. A mistake in any of them can pass every gate.
   feature file, and a rule is known by its `@id`. A rule that moves keeps its id; a scenario
   moved out of its rule stops counting for it.
 - **The committed cache.** An entry is used only when its key matches what the build would ask
-  for, so a stale entry is never used. An entry edited by hand under the same key is used, and
-  its body must still pass every gate. See the holes below.
+  for, so a stale entry is never used. Every entry is sealed with a digest, and a build or
+  `pickle check` refuses an entry whose digest is missing or does not match. Anyone can work a
+  digest out, so the seal shows an edit; it does not prevent one
+  ([ADR 0017](adr/0017-sealed-cache-entries.md)). See the holes below.
 - **The hand-written parts of pickle:** the command line's wiring, the adapters and the tools.
 
 ## What is not trusted
@@ -76,9 +78,13 @@ Each of these can let a wrong app pass every gate.
   that only a few inputs in that range show can still be missed.
 - **A misread rule.** When a tree is wrong and its `read as:` line is approved without care,
   every later check verifies the wrong claim.
-- **A cache entry edited by hand.** Nothing ties an entry's body to its key, so a body edited
-  under an unchanged key is used. The gates still run on it, but the rule that generated code is
-  never edited by hand rests on review.
+- **A cache entry edited by hand, and sealed again.** An edit that leaves the digest alone fails
+  the build and `pickle check` with `cache-entry` errors. An edit made by someone who also works
+  out the new digest passes both. The gates still run on the edited body, and `CODEOWNERS` asks
+  for a named reviewer on any change under `.pickle/cache`; nothing signs an entry yet. Each entry
+  written since the seal came in records its `origin`: the unit's status when it was saved and
+  the model the settings named. Entries sealed by the one-time migration have no origin, and no
+  entry records pickle's own version, because pickle has had no release yet.
 - **A carried body.** A dev build may keep a body when only what it reads changed; it then handles
   a new case the way its old code happens to, until a gate fails
   ([ADR 0011](adr/0011-carrying-bodies-forward.md)). A release never carries a body.

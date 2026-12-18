@@ -1,4 +1,5 @@
 {
+  "digest": "d538b95fdc98409b4deaec25c326c6bf87ed50debd44b398116673587138005e",
   "key": "6df697c7ff67d913eacfcd126c5838ea68eaef5a0ff12811b558c8a203088c51",
   "restated": "For any call to load row lines, the rule's scenarios must pass.",
   "rule": "load-row-lines",

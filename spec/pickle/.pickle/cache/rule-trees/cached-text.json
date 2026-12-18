@@ -1,4 +1,5 @@
 {
+  "digest": "710ad2a52fb58e84ca04e053d7af637ab92546214e3638d91c9608fc1b784e88",
   "key": "1b2a7ed8ce7a8a4e62442244783767228cb21044abac592eabffdf231194cb14",
   "restated": "For any call to cached text, the rule's scenarios must pass.",
   "rule": "cached-text",

@@ -1,6 +1,7 @@
 {
   "basis": "23883f0f23cc74a4fc3944a44aea6b5c205dc9f4ab35ccbae948abd4bfa17f10",
   "body": "const lines: string[] = [\n  \"/** Every port of the library: a workflow is given the ports it lists. */\",\n  \"export interface Ports {\",\n];\nfor (const port of ports) {\n  lines.push(\"  readonly \" + port.name + \": \" + pascalCase(port.name) + \";\");\n}\nlines.push(\"}\");\nlines.push(\"\");\nreturn lines;",
+  "digest": "9b0770a23ab6a4250a61261439352ec4c16cae1ee98a4068de3459262af1c4e4",
   "key": "88d46c8bcd1e2fbcc1d4f575b4bc5ad80997f47e8d478985ee8954e5b4bd6ecc",
   "operation": "portsLines",
   "rules": [

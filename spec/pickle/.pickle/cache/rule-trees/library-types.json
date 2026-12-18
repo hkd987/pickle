@@ -1,4 +1,5 @@
 {
+  "digest": "fdbb8a64bb8f246325c083c3d649dba45e5f3ea10b50fe83c818def54ec904af",
   "key": "b16dae580e11d08d43aff1d60748ed273c9e9c10237bfcff2e76ded1d7c759f2",
   "restated": "For any call to library types, the rule's scenarios must pass.",
   "rule": "library-types",

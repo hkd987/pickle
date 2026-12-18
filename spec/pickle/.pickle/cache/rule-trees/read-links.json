@@ -1,4 +1,5 @@
 {
+  "digest": "b27772238804b58d89464b1a673d3bfc8cc9e67cb85eeed444a0cf422dda88fe",
   "key": "6a9e6d648110b3f0eed5b65437b17ef54d3de726c8d8fb9681de84f10282a296",
   "restated": "For any call to read links, the rule's scenarios must pass.",
   "rule": "read-links",

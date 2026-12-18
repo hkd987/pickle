@@ -1,4 +1,5 @@
 {
+  "digest": "c1fa1ddc84864c8c1bd9dabf51889d584ae491b690bfbfe300aa5c46a8671ee1",
   "key": "ee7d82536a74f20b1b9e23befedc697bb9216ebb65cf96897969ca799a1c52a1",
   "restated": "For any call to kebab case, calling it again on its result gives the same result.",
   "rule": "kebab-case-is-stable",

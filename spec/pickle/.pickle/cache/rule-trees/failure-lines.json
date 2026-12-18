@@ -1,4 +1,5 @@
 {
+  "digest": "a4410adb16e1edb394c5476fab437da3f5492593ec8b5a169e75b0b135ec4a9a",
   "key": "458669a354e2d4f5171b89fc02d3225cb60c08856755777894d8132fa748c9c1",
   "restated": "For any call to failure lines, the rule's scenarios must pass.",
   "rule": "failure-lines",

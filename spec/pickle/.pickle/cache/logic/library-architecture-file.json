@@ -1,6 +1,7 @@
 {
   "basis": "526020c5876bbcabb71f55a6c79f28dedf4a4a4ea4841ca4724473e17648e614",
   "body": "return prettyJson({\n  modules: [\n    {\n      dependsOn: [],\n      name: 'types',\n      path: 'src/types',\n      reason: 'Types from the shape file.',\n    },\n    {\n      dependsOn: ['types'],\n      name: 'logic',\n      path: 'src/logic',\n      public: ['*.ts'],\n      reason:\n        'Functions: pure, each in its own module, calling only the functions the shape file lets it use.',\n    },\n    {\n      dependsOn: ['logic', 'types'],\n      name: 'library',\n      path: 'src',\n      public: ['index.ts'],\n      reason: \"The library's public module.\",\n    },\n    {\n      dependsOn: [],\n      name: 'runtime',\n      path: 'lib/runtime',\n      reason: \"Pickle's runtime library, copied into the build for the tests' types.\",\n    },\n    {\n      dependsOn: ['types', 'logic', 'runtime'],\n      name: 'tests',\n      path: 'test',\n      reason: 'Generated checks and steps.',\n    },\n  ],\n  vendors: [],\n  version: 1,\n});",
+  "digest": "1b528d2c2beb8be7689812741f8bfac90711603b94af4ff284e5eab484dcfe88",
   "key": "4895fb094167a041aa2aa2a7d9bc806aba6f13daa842cd3656fe8af31948942e",
   "operation": "libraryArchitectureFile",
   "rules": [

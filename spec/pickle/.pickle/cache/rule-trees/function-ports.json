@@ -1,4 +1,5 @@
 {
+  "digest": "5563bce78832abcb704b3a9f3e142e6b931d8f159deb4c7d32184656ca823892",
   "key": "bd54080f25bb43cad07aa698cefffe64fd6b79703de571d4c6bd812f1c37c69c",
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-ports",

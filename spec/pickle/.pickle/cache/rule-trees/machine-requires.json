@@ -1,4 +1,5 @@
 {
+  "digest": "11077cb68202c0c02d3c85a306cf94892e84bdd6de9421b33fd8494a748d495a",
   "key": "258e4f99f3ec61fd770cd6a6f806e498a1fdb2c2f6a7b69457cbc636df0f15e5",
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-requires",

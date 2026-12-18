@@ -1,4 +1,5 @@
 {
+  "digest": "fe58828cbcc6dc219a2ca59c952763d06a0cbc3ad701f5c3d98c45d1a0b96d99",
   "key": "2bbacf93dbf485295cc538347ef975ef515f10dd77e6803bdc1a2fba8513dff3",
   "restated": "For any call to refusal type, the rule's scenarios must pass.",
   "rule": "refusal-type",

@@ -1,4 +1,5 @@
 {
+  "digest": "1f5cdf3a7f88b7046b16c3b698c1e0c118e63a8aedb3a89d3c24889f13d14254",
   "key": "f8a68402f5a93a32a0d2902d1ec355f17acd967a227dae54cb0b75f0eb44dad7",
   "restated": "For any call to contract json, the rule's scenarios must pass.",
   "rule": "contract-data",

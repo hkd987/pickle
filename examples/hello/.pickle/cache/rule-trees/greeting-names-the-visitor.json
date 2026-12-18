@@ -1,4 +1,5 @@
 {
+  "digest": "6f62387ed00871d5c34ccc98a9045a26ebdadb95189cddc429d667e56a7a69d3",
   "key": "44b200180ba3c2ce9c86e25f98b9387094330eca6e54431e12efb729bb32fc47",
   "restated": "For any call to greet, the rule's scenarios must pass.",
   "rule": "greeting-names-the-visitor",

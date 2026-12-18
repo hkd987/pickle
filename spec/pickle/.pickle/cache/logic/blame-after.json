@@ -1,6 +1,7 @@
 {
   "basis": "fd2756a0194ed7f005e8d1f4956d9e9956d82a121a3fd5df8ed00330bb33245a",
   "body": "let result: T.BlameEntry[] = blame.map((e) => ({ key: e.key, party: e.party }));\nfor (const b of blamed) {\n  const applies = b.party === 'steps' || (b.party === 'logic' && sent.includes(b.unit));\n  if (!applies) {\n    continue;\n  }\n  if (result.some((e) => e.key === b.key)) {\n    result = result.map((e) => (e.key === b.key ? { key: e.key, party: b.party } : e));\n  } else {\n    result.push({ key: b.key, party: b.party });\n  }\n}\nreturn result;",
+  "digest": "3b5becd789c848e2d2170aca3ea519c3f19fc60dc7bd7ad1a2b5840c30eff584",
   "key": "647a9897f8dbb73a51856b4adc60594139773a7ba4ba31e6ceacf28db76e1c4a",
   "operation": "blameAfter",
   "rules": [

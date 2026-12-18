@@ -1,0 +1,14 @@
+{
+  "basis": "92fca0386d957cef57f890a3149efa2393eae58c989f1acee5e01111deafd00f",
+  "body": "if (T.isObject(entry)) {\n  const kept = Object.entries(entry).filter((pair) => pair[0] !== 'digest');\n  const rest: T.JsonObject = Object.fromEntries(kept);\n  return canonicalJson(rest);\n}\nreturn canonicalJson(entry);",
+  "digest": "3805f08fe117da77732704aa267eefa12ee1a9ae64c4254c6669304d9154dd84",
+  "key": "d9a1ecc65e49188ad5c011f8056ee8ec5029fff3dcf6cd03cf71e86cc427e2c5",
+  "operation": "digestText",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "rules": [
+    "digest-text"
+  ]
+}

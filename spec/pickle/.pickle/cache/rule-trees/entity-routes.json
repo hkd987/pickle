@@ -1,4 +1,5 @@
 {
+  "digest": "3930b352dd6a95bcc63b6a2440a1d4c8604c7ceb70bd8d2ca95dbfc8dc979fb5",
   "key": "567d406a4f2c71f20888df4ccc35d0517479623fc9bc3d1a7084e53484fca5a1",
   "restated": "For any call to entity routes, the rule's scenarios must pass.",
   "rule": "entity-routes",

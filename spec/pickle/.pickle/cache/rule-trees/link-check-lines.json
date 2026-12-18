@@ -1,4 +1,5 @@
 {
+  "digest": "191f5c689368009f62326ef773204a9d16b4c2ded1aaf4207cdb2d4bd2735efc",
   "key": "4629f076276a0a2e00a8ebf54411fa5033ad9943c0c5ca75feb3b36522271b16",
   "restated": "For any call to link check lines, the rule's scenarios must pass.",
   "rule": "link-check-lines",

@@ -1,4 +1,5 @@
 {
+  "digest": "8aaaee0ac83dc72cf983054f10cb5b0119bd8d4e5ea6e6865560ef67c4e42af5",
   "key": "17e63dfb60d5789662d364a720afb9e160f1a2ad43417151be545e8295fdff73",
   "restated": "For any call to declared type file, the rule's scenarios must pass.",
   "rule": "declared-type-file",

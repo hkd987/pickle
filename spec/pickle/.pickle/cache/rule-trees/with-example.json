@@ -1,4 +1,5 @@
 {
+  "digest": "b1e127f0686e6c341eedf2fbdc86c922df85fdb0e10402cebc65eba501eca35c",
   "key": "79544895186abbdcc3f0974d482504675cb335d9e0f61b32decf1547dd977029",
   "restated": "For any call to with example, the rule's scenarios must pass.",
   "rule": "with-example",

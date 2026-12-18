@@ -1,4 +1,5 @@
 {
+  "digest": "3028c8efb4f53ce7ca9e0796c95f4914f933ccfb283a21f58bf52a644b9eb870",
   "key": "35fa0530a9fde0fb829b4824bc8e73dcbcfe5a5b519bf8262943ab446fdc175c",
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-states",

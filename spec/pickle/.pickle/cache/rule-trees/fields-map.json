@@ -1,4 +1,5 @@
 {
+  "digest": "c573303baf23b7f2edfdfe47441f11bd3c2e1f4457a07148bde4fadc750b15e8",
   "key": "bbec60bf80ff284ed3126123304c59223832160162de070f36d9efe7ae8634ce",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "fields-map",

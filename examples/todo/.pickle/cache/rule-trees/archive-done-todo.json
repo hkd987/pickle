@@ -1,4 +1,5 @@
 {
+  "digest": "f86f4d1044070a9fa9718a38627bfba4821f42b65c23bd1e9e927a2691ac6c6c",
   "key": "ce997036cba7e4c92611f6de717b244378a87b1702379afd284f8b1a9e7c1f24",
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archive-done-todo",

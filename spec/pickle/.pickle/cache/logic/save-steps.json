@@ -1,7 +1,8 @@
 {
-  "basis": "5947aab07885b9bd9b4882730aa34c604f65021f91bc36528687fd15f70d6b67",
-  "body": "if (unit.status === 'reused' || typeof unit.source !== 'string') {\n  return false;\n}\nconst file = unit.feature.file;\nconst withoutExt = file.endsWith('.feature') ? file.slice(0, file.length - '.feature'.length) : file;\nconst withoutRoot = withoutExt.startsWith('features/') ? withoutExt.slice('features/'.length) : withoutExt;\nconst slug = withoutRoot.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst entry: T.JsonObject = {\n  key: unit.key,\n  basis: unit.basis,\n  feature: unit.feature.file,\n  source: unit.source,\n};\nawait ports.cache.write(cacheFile('steps', slug), entry);\nreturn true;",
-  "key": "b13d247301d593059e2b66a243abbfeaeacd2bebb08299bf2bc34228fec23fc3",
+  "basis": "c946319069cbff7f2d91b1509e897375ddfd6dcb5af37bc905e918fbd39b5522",
+  "body": "const source = unit.source;\nif (source === undefined || unit.status === 'reused') {\n  return false;\n}\nconst file = unit.feature.file;\nconst slug = file\n  .replace(/\\.feature$/, '')\n  .replace(/^features\\//, '')\n  .replace(/[^A-Za-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '');\nconst entry: T.Json = {\n  key: unit.key,\n  basis: unit.basis,\n  feature: file,\n  source: source,\n  origin: {\n    status: unit.status,\n    model: model,\n  },\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('steps', slug), sealed);\nreturn true;",
+  "digest": "f6cc7a8d7853c45e71fe01d8b9bfda9aae8e6c67e20a0826653a91944d31bddf",
+  "key": "3441b11c98fde9abed7df3e6d5d1f27627f07d14104028d602e0f13f97f01029",
   "operation": "saveSteps",
   "rules": [
     "save-steps"

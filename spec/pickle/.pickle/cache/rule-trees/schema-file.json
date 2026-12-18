@@ -1,4 +1,5 @@
 {
+  "digest": "0173d67d62533033205e17386a98c1c5cd651b73460a9f16cc6244b5146eea3d",
   "key": "dd89210cbef47b0f478e7d1d982b15652ceed5dad8e648a4cc4b07846f0a2aa4",
   "restated": "For any call to schema file, the rule's scenarios must pass.",
   "rule": "schema-file",

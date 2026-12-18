@@ -1,4 +1,5 @@
 {
+  "digest": "9cbd30be248d8ed7378682f693d47165916c206b83563335edb7f8d0f968a4bd",
   "key": "addea0c3f16b15e34bb0717c4ac3e355ee7527f7e9af2ba2b810a73046ec9560",
   "restated": "For any call to rule fingerprint, the rule's scenarios must pass.",
   "rule": "rule-fingerprint",

@@ -1,4 +1,5 @@
 {
+  "digest": "093bfdc2a50046fe193effbe0bc0bc435f6de18b28ed3fe751de2d6c8e19f9a8",
   "key": "84d761427fe0e1b94e7ebfe7f893393be02c5b6df277bcd61cd7ba9e98b977f8",
   "restated": "For any call to client command, the rule's scenarios must pass.",
   "rule": "client-command",

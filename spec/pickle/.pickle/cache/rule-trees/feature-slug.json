@@ -1,4 +1,5 @@
 {
+  "digest": "47b2d83914dc3a0e8998e9c98c65ddaa919700d8e87668df0a94cd4eb5360c94",
   "key": "de06b581f556478ffe3b13a4bbdf72a8182aca9f0a03db469060574a06d4cb2f",
   "restated": "For any call to feature slug, the rule's scenarios must pass.",
   "rule": "feature-slug",

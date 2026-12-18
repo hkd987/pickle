@@ -1,4 +1,5 @@
 {
+  "digest": "74698ca7aa38b32761744df921a33492934e9958f7789403f45c85336650b704",
   "key": "c88a050eb8d596e59676cbadbd0dfd8a527bb0d03447c23d50bcc6fb4222abc3",
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-keys",

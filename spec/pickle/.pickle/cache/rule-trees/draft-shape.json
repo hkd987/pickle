@@ -1,4 +1,5 @@
 {
+  "digest": "1ad54046d2eecceea9ecd2239a3798469fc88a6e76da220cc88b6cfcb17bdaf0",
   "key": "0a383d870a82228bf2f7f78570d22a8308ef92f173cce90ea36e9d7fab4cc6ad",
   "restated": "For any call to draft shape, the rule's scenarios must pass.",
   "rule": "draft-shape",

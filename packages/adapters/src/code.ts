@@ -37,6 +37,17 @@ interface LintRules {
   readonly allowCatch: boolean;
   readonly allowAsync: boolean;
   readonly allowClasses: boolean;
+  /** Whether `x[k] = v` is allowed. With a key from data, "__proto__" replaces the prototype instead of becoming a field. */
+  readonly allowComputedKeys: boolean;
+}
+
+/** An assignment, plain or compound, to `x[k]` where k is not a literal. */
+function isComputedKeyAssignment(node: ts.Node): boolean {
+  if (!ts.isBinaryExpression(node) || node.operatorToken.kind < ts.SyntaxKind.FirstAssignment || node.operatorToken.kind > ts.SyntaxKind.LastAssignment) {
+    return false;
+  }
+  const target = node.left;
+  return ts.isElementAccessExpression(target) && !ts.isStringLiteral(target.argumentExpression) && !ts.isNumericLiteral(target.argumentExpression);
 }
 
 function isReference(node: ts.Identifier): boolean {
@@ -154,6 +165,8 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
       report(node, 'Uses Math other than as Math.<function>, which hides what it calls: write Math.<function>(...).');
     } else if (ts.isIdentifier(node) && rules.forbidden.has(node.text) && isReference(node)) {
       report(node, `Uses ${node.text}, which is outside what this code may touch.`);
+    } else if (!rules.allowComputedKeys && isComputedKeyAssignment(node)) {
+      report(node, 'Assigns with a computed key: with a key from data, "__proto__" replaces the prototype instead of becoming a field. Build objects with Object.fromEntries, lists with map or a spread.');
     } else if (node.kind === ts.SyntaxKind.DebuggerStatement || ts.isWithStatement(node)) {
       report(node, 'Uses a statement that is not allowed.');
     }
@@ -187,13 +200,13 @@ export function typescriptChecker(options: { readonly typeRoots: readonly string
       );
     },
     lintLogic(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: false, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: false, allowClasses: false, allowComputedKeys: false });
     },
     lintWorkflow(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: true, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: true, allowClasses: false, allowComputedKeys: false });
     },
     lintSteps(file, source) {
-      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowCatch: true, allowAsync: true, allowClasses: false });
+      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowCatch: true, allowAsync: true, allowClasses: false, allowComputedKeys: true });
     },
   };
 }

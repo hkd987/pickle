@@ -1,4 +1,5 @@
 {
+  "digest": "bf4a3193cc38bbd961d9cffe7bf6e857662573eb6f02f71a9244f0449cafab61",
   "key": "9292a37e3d7796e0bc9843e853b711b975da17fade9c6b9d872f7a300368a40f",
   "restated": "For any call to callable label, the rule's scenarios must pass.",
   "rule": "callable-label",

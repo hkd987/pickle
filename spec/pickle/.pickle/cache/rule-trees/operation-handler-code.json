@@ -1,4 +1,5 @@
 {
+  "digest": "e7203919660750d59e335768c694e8ee07c46f9c0f1f042e331865cf01351836",
   "key": "0cc46926c5418bddcf22c8c000c64345a3097a0b645385b6bbbfed102fc065a6",
   "restated": "For any call to operation handler code, the rule's scenarios must pass.",
   "rule": "operation-handler-code",

@@ -1,4 +1,5 @@
 {
+  "digest": "e4291186a4c1f17747dd8b0c083c90b225a4ccb80e6d824a28d9b6c57dc03e6d",
   "key": "b1a8505608a5d40795e432af20f6483c3159d539db68003444f29d9003763f76",
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "move-task-to-do",

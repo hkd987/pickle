@@ -1,4 +1,5 @@
 {
+  "digest": "471e979ce2319a049cb3fb1c1485f0baf582a088b2a14a716a25ca0ced8a8275",
   "key": "3cae6c631517c5270b318766feca652d6a9e48bd00e03f7f376396d3d3eac26a",
   "restated": "For any call to args type, the rule's scenarios must pass.",
   "rule": "args-type",

@@ -1,4 +1,5 @@
 {
+  "digest": "ea683ac935d4bb82cbe445c1242f18e3279caf1f4a7fb4ddf296604d11004611",
   "key": "2ae9032bab79eda5f4e7bd3369b81362cee72e9692bd1c4e948930bc1df56c8e",
   "restated": "For any call to indent, the rule's scenarios must pass.",
   "rule": "indent",

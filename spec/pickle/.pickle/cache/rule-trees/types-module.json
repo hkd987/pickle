@@ -1,4 +1,5 @@
 {
+  "digest": "aa1b11fc53719cb38d2c5654c20c17c64e74a87cf9378922cd9ef43aabdb2e2b",
   "key": "7c49baa48e4e054e2176a213693d3d7ede358c3a48ccc3c94e22454fd52f824b",
   "restated": "For any call to types module, the rule's scenarios must pass.",
   "rule": "types-module",

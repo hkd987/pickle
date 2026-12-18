@@ -1,4 +1,5 @@
 {
+  "digest": "870bdc91dfdb966209a606b3a26e25a420d203481a77219582169897c1342f63",
   "key": "080b1edb34906a0b9cb154b031253c6921a727cff5e10f02e10e07c5563e37ec",
   "restated": "For any call to types text, the rule's scenarios must pass.",
   "rule": "types-text",

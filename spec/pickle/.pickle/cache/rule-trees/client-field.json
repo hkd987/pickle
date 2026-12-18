@@ -1,4 +1,5 @@
 {
+  "digest": "d2d59972cb029360f7e16562c70e6b11f1c51a1fa3b326b9a3e996d8a3ff6782",
   "key": "e814a86edb30915ef2d8e7ab48ff8a534fd9095e70f7b9ab54f8be77cdee51dc",
   "restated": "For any call to client field, the rule's scenarios must pass.",
   "rule": "client-field",

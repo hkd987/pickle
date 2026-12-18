@@ -1,4 +1,5 @@
 {
+  "digest": "18b4d3840ed11bf623c15d53ba77e23d77e2dd540c69965724874d708df94781",
   "key": "234143311eedf9495d472d8334075daacca379476abbb135e84613a3e13a6245",
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "archived-project-assign-refused",

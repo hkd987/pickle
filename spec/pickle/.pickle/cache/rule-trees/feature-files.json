@@ -1,4 +1,5 @@
 {
+  "digest": "d27b40d0b17d47ab2758aac25fc78625164bd36a56c52bec3c18e858222cb9d8",
   "key": "5016ffe5356dad54227ebfe9874373b906ba8671fc6ea160e2d825fd20d3c5f8",
   "restated": "For any call to feature files, the rule's scenarios must pass.",
   "rule": "feature-files",

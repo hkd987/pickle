@@ -1,4 +1,5 @@
 {
+  "digest": "91930745eef36a81a2630c19ddc2c870ae45f6d1670d7def047ecfbe8473520d",
   "key": "3e9adee5d02346ccabbb9c68ec719ac0f33a0684cfda58ca58ee411cf1aa58f4",
   "restated": "For any call to type files, the rule's scenarios must pass.",
   "rule": "type-files",

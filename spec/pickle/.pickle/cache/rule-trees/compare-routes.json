@@ -1,4 +1,5 @@
 {
+  "digest": "de830d6d360d1395d7ebfe538813b2d27f7ab15f5969e2c98b89a707a977b3db",
   "key": "6a61c209e136773c57871977da9b9ec1810da30371b68fa58d526ce6d151e2ba",
   "restated": "For any call to compare routes, the rule's scenarios must pass.",
   "rule": "compare-routes",

@@ -1,4 +1,5 @@
 {
+  "digest": "cdcf30773600885f7048db18a7ee467dffe58973d803c146cd34f6ef9b4cfe17",
   "key": "2fa51b6d2781d8bcb41ae00ac0ece4cb7e61c7dc90ad45bea94f6c8f87c6feb2",
   "restated": "For any call to tree problems, the rule's scenarios must pass.",
   "rule": "rules-without-trees",

@@ -1,4 +1,5 @@
 {
+  "digest": "d6600f2cbbb088e0d4013e6393fb50cf1dd4b1c6617f5c5831b9016c0c5c03d5",
   "key": "4b42f67d0a7e55f1e5d53a12ea7a8a0d83dc54f5148cfb788ccc26983263c2d8",
   "restated": "For any call to index notes, the rule's scenarios must pass.",
   "rule": "index-lists-notes",

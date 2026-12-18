@@ -1,4 +1,5 @@
 {
+  "digest": "0fcc255075e5417406779fa9df7bef77949663b207e023d753796bccaa767e9e",
   "key": "b3f406de9c7c439afd07c074fa166397a45733ba783d5d23820721a182fa417d",
   "restated": "For any call to camel case, the rule's scenarios must pass.",
   "rule": "camel-case",

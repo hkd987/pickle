@@ -1,4 +1,5 @@
 {
+  "digest": "afaff438a2a52786668b845d9cdf84f3781d8eb705255f270493e6f6d4b7de3f",
   "key": "f80a5bd11458e1bbb4a8ef67ca9ae0e7ff4c75a577f75294e9b31f736748f2d1",
   "restated": "For any call to load project, the rule's scenarios must pass.",
   "rule": "project-features",

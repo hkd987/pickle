@@ -1,4 +1,5 @@
 {
+  "digest": "9573cbf68d2adb4025344f98edf8760a9bdd9df5945304cd40bfa02b034be171",
   "key": "37eb9168d15a470f71c07cbd006c082891136a0c19dcd533df87044482541873",
   "restated": "For any call to reachable types, the rule's scenarios must pass.",
   "rule": "reachable-types",

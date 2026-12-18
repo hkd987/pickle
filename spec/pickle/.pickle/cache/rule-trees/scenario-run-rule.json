@@ -1,4 +1,5 @@
 {
+  "digest": "0b46db271392fa98adca77361e3650e0ccd45057a0e79ed6d9e234ca70a9e7b2",
   "key": "23c2a6a8bdcc782c8f1c4576ad78224692769eba81af626d3ec344d752290a51",
   "restated": "For any call to rule of scenario, the rule's scenarios must pass.",
   "rule": "scenario-run-rule",

@@ -1,4 +1,5 @@
 {
+  "digest": "68d0286e0427bd570faa6f6af6522aafdf6ecb64ab486ff26ccd56f6f9bcd8ad",
   "key": "cfffcf9fc982deefceb8048079c0ad8dff21f1f954cc881a1f60a0e52c19fcc4",
   "restated": "For any call to reverse command, the rule's scenarios must pass.",
   "rule": "reverse-command",

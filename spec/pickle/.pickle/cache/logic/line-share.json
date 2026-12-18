@@ -1,6 +1,7 @@
 {
   "basis": "d326406bb66a051c15bfeeb2077449da233e68aedf0cb84824107a515ebfc71c",
   "body": "const countLines = (text: string): number => {\n  let n = 0;\n  for (const line of text.split('\\n')) {\n    if (/\\S/.test(line)) {\n      n += 1;\n    }\n  }\n  return n;\n};\n\nlet template = 0;\nlet model = 0;\nfor (const file of files) {\n  if (file.origin === 'template') {\n    template += countLines(file.content);\n  } else if (file.origin === 'model') {\n    model += countLines(file.content);\n  }\n}\nfor (const text of library) {\n  template += countLines(text);\n}\nreturn { template, model };",
+  "digest": "ee4a1dbbea927530c6805442c9b8bd47615ada5b8b0ec01dcc078ab8c6d75f59",
   "key": "7ae73914d842cfc9ceee8c7da3ba84c85323bef1c20ce0018f15a3b949063072",
   "operation": "lineShare",
   "rules": [

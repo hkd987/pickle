@@ -2,8 +2,9 @@
 
 ## Problems
 
-`pickle check` and `pickle build` report these before they read the shape or the feature files.
-Each is an error, and stops the build.
+`pickle check` and `pickle build` report these about the project's files: pickle.json, the shape
+file, the feature files, the project's own adapters, its profile and its cache. Each is an error,
+and stops the build.
 
 | code          | what it means, and what to do                                                         |
 | ------------- | ------------------------------------------------------------------------------------- |
@@ -14,6 +15,7 @@ Each is an error, and stops the build.
 | `no-features` | no feature file matches the `features` patterns in pickle.json                        |
 | `no-adapter`  | pickle.json binds a port with the project's own adapter, but `adapters/<port>.ts` is missing |
 | `no-profile`  | a service's profile cannot be found: no built-in profile has its name, or its folder holds no TypeScript files; use `builtin:bun-service` |
+| `cache-entry` | a file in `.pickle/cache` was changed after pickle wrote it, has no digest, or is not a JSON object; restore it from git, or delete it and run a dev build. Never edit the cache by hand |
 
 ## What pickle reverse leaves out
 

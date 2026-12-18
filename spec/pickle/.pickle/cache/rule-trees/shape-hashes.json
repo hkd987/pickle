@@ -1,4 +1,5 @@
 {
+  "digest": "f80a0e7151d96a2fb314e39f1a55f06bfcf5d8c382cd41d7ef83fd5abf8555af",
   "key": "2e3468de37808811071e4a286e9c544fdd1db2de9bfa9ee19e23249e5f837861",
   "restated": "For any call to shape hashes, the rule's scenarios must pass.",
   "rule": "shape-hashes",

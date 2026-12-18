@@ -1,4 +1,5 @@
 {
+  "digest": "fd67e95e6748e5f9c7ef5d8e080e5d05cee9f675b2e4278b1b9aae0d260cc590",
   "key": "632ffbff5486e9984e08ff632f8b817a4fbae8f9d0ad81ee229a78c470800ef1",
   "restated": "For any call to draft table, the rule's scenarios must pass.",
   "rule": "draft-fields",

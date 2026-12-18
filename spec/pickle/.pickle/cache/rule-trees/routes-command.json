@@ -1,4 +1,5 @@
 {
+  "digest": "92fd1c11ebed024dbf7a7043c6754ca32359f8f111a7bc537c646d6191de35db",
   "key": "932fd4f889eb704a9468c7c3e6bff67e6a2228dee596407ef0132baf838c4ddf",
   "restated": "For any call to routes command, the rule's scenarios must pass.",
   "rule": "routes-command",

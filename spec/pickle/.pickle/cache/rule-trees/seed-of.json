@@ -1,4 +1,5 @@
 {
+  "digest": "a21316e4ad4724ccd1a019fd7a94e17ad9f2f40cc13c1a1349d6e3bea016dcde",
   "key": "5d7379613157f68e738b912f25ef30a008905a8bf1a4904f2c2f1e8a857583ac",
   "restated": "For any call to seed of, the rule's scenarios must pass.",
   "rule": "seed-of",

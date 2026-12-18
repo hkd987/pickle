@@ -1,4 +1,5 @@
 {
+  "digest": "5a6dc379d39741052b22a025094029490054ae86b7bb7d95d0e4df81edbd7958",
   "key": "b27e4022f248e6c91f0d60880da07ee4ef308c1f770c1de4b9238d2bb218bf3a",
   "restated": "For any call to gate loop, the rule's scenarios must pass.",
   "rule": "gate-loop",

@@ -1,4 +1,5 @@
 {
+  "digest": "5b8a858328e9f384f84a0901197c7501ce95a6f06fadab4a6189c0663f548872",
   "key": "c207b48109b2b9c55636c0d730afe624a322469729888b7b2d2eb0b9d6b2fffe",
   "restated": "For any call to client file, the rule's scenarios must pass.",
   "rule": "client-file",

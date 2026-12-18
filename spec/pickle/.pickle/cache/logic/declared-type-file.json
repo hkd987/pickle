@@ -1,6 +1,7 @@
 {
   "basis": "6b4c5c433ebb54b36dc45c77eb829917450a26e939eae1dc845b6d3cfdc2dfb8",
   "body": "const names = declaredTypeNames(type);\nconst lines = declaredTypeLines(type);\nconst importPart =\n  names.length > 0\n    ? \"import type { \" + names.join(\", \") + \" } from '../index.ts';\\n\\n\"\n    : \"\";\nconst text = header(\"the shape file\") + \"\\n\" + importPart + lines.join(\"\\n\");\nreturn text.trimEnd() + \"\\n\";",
+  "digest": "b579d85f3b06602692b0f26f6774d0d845fd97639fe30b2f95c6afc3b4a16ba4",
   "key": "7090c0873a59cc0e38ffd7eac0adacd7917c2f61a30649128fd7b47c5fd68570",
   "operation": "declaredTypeFile",
   "rules": [

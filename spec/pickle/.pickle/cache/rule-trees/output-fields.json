@@ -1,4 +1,5 @@
 {
+  "digest": "9c26549563a7a0185e3443be5e61a1ed25d4e6d50d1d7718a563a2f7f9b96f94",
   "key": "f1838a480820590d3c2a26c87c39ed202b4e0fc846683a6d584640c3ec65730b",
   "restated": "For any call to output fields, the rule's scenarios must pass.",
   "rule": "output-fields",

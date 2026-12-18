@@ -1,4 +1,5 @@
 {
+  "digest": "c0c4825b9f370fae494f1fe23c3814872c30403a1a150b253fe9706c4e3618a0",
   "key": "fd92970d946f53b878e1405a114c62745bcb141075ddb0c06334aea59a914763",
   "restated": "For any call to client prelude, the rule's scenarios must pass.",
   "rule": "client-prelude",

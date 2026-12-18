@@ -1,4 +1,5 @@
 {
+  "digest": "c33d1a1dc2eb10e9f8f2a155e7028e57817eabbcc23d441382db632029ebb1b1",
   "key": "bd0eebad337046cc2034b5dbf720688b79a4e7405324ae8f69b516eef8ebbc48",
   "restated": "For any call to client contract, the rule's scenarios must pass.",
   "rule": "client-contract",

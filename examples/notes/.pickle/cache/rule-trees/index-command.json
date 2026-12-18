@@ -1,4 +1,5 @@
 {
+  "digest": "3f39ed224d301e204ad433b21060e9968cf6e0d283b87962d57f67712d7a134b",
   "key": "b9ec46558b8499541df311c7801a2af5349085d9d0a8dcb934153ca1efa1a8c3",
   "restated": "For any call to index command, the rule's scenarios must pass.",
   "rule": "index-command",

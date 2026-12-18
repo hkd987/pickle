@@ -1,4 +1,5 @@
 {
+  "digest": "bca65726f8fe69a7e8918f25c4ace989abd22556bab284305b36324c1ea67d86",
   "key": "eb404c72d50b36bbc0f6e62d349233647118bad5cfb375cf88608da47d7bc690",
   "restated": "For any call to cycle from, the rule's scenarios must pass.",
   "rule": "cycles",

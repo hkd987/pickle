@@ -1,4 +1,5 @@
 {
+  "digest": "d66acfe1d841b3e432408a4d0429fcb30e726aeeb36b5e264c92db971d669296",
   "key": "e37906af3e89ca6dc17dedbdd022dd5c2f8b163bbddce5bf9209e29642fe5c57",
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "archived-project-move-refused",

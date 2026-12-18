@@ -1,4 +1,5 @@
 {
+  "digest": "49c2839aacf27c91db8a60b5e39f9dfc1e3d00023fb8355279c596ea60d5af35",
   "key": "eaea30589277741429582734a58c1c85b5e58f31ce5970672f6375bd1f709312",
   "restated": "For any call to steps prompt, the rule's scenarios must pass.",
   "rule": "steps-instructions",

@@ -1,4 +1,5 @@
 {
+  "digest": "6659889746bfb18d089d119600995ecaeaac4da5d746c1b3b90ce911d755e325",
   "key": "4ae41200b70db59d0a3237834d3395d3a58dc46fec57b90140405c4d4e329345",
   "restated": "For any call to list command, the rule's scenarios must pass.",
   "rule": "list-command",

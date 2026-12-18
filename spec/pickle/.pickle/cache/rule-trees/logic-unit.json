@@ -1,4 +1,5 @@
 {
+  "digest": "3ea6128a030df15cb501ad91b679fdbc76dbb01f2126738ccc4cd7b6b5a63f2b",
   "key": "b137c687214bf4bcb7e950a94383cb0736b50cf858d13aecb455ab9002e3743e",
   "restated": "For any call to logic unit, the rule's scenarios must pass.",
   "rule": "logic-unit",

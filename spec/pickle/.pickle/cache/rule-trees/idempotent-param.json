@@ -1,4 +1,5 @@
 {
+  "digest": "4981803c4f7510951dfd6b119d3387912f7b3aadd5bdd8e9fad8724f61724207",
   "key": "662e1040e535912978527aaab43f87f684f4e7524a4c297f988724457776f723",
   "restated": "For any call to idempotent param, the rule's scenarios must pass.",
   "rule": "idempotent-param",

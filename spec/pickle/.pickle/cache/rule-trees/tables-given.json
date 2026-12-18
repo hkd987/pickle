@@ -1,4 +1,5 @@
 {
+  "digest": "2546e96660ab4b9a549e9d7b8b7e110f9677193d453c4af721ad29e67c7e15dd",
   "key": "894c12768f7900d7c1e28ba06d3937750be792d6194fd0c4d54ecf3bab346ece",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "tables-given",

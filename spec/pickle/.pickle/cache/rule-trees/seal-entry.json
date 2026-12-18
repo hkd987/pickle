@@ -1,0 +1,12 @@
+{
+  "digest": "e982288a5c3bba541adbca870f55b764177224af24698e825ce7edbf0fc07bdc",
+  "key": "1bdcae4a378d4db5d24aaf4660e91afdb6be1bb5d7734af4436835d99b863f52",
+  "restated": "For any call to seal entry, the rule's scenarios must pass.",
+  "rule": "seal-entry",
+  "text": "Sealing a cache entry gives, when the entry is an object, its fields other than \"digest\", in their order, followed by \"digest\", the hash port's answer for the entry's digest text; a value that is not an object is given as it is, and the hash port is asked nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "sealEntry",
+    "rule": "seal-entry"
+  }
+}

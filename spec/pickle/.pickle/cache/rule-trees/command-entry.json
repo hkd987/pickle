@@ -1,4 +1,5 @@
 {
+  "digest": "0420bf06c60d7004c8073434e757d2e50154d6367ce2ecbd4690e6689bd18a1d",
   "key": "c60e8fe833026f3c4dabd3f3225d8a9352300a855966fca000f755ec39c545f6",
   "restated": "For any call to read command line, the rule's scenarios must pass.",
   "rule": "command-entry",

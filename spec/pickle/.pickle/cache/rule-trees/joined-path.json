@@ -1,4 +1,5 @@
 {
+  "digest": "a49f3ecf0758647c471de560fa1010efbe08411444bdb5bffcdf98931e97a576",
   "key": "afbfdf92f766a3e66c7017137a88165bfe12a91a54a18def433ec49a1d52e1f0",
   "restated": "For any call to join path, the rule's scenarios must pass.",
   "rule": "joined-path",

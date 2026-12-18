@@ -1,4 +1,5 @@
 {
+  "digest": "adaf1c046a8382ffd194c0a52625f0369a093b50f7ca803fdd5a8336bc66cdd1",
   "key": "ec9e6f75b7253d16849073abf3c8183f4e6d9a2e29cd27c674f0430bbd507c9b",
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "only-a-lead-moves",

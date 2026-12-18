@@ -1,4 +1,5 @@
 {
+  "digest": "a69c340157be27b66206ed84cf4b5a066c08bc892a1a3f873142b3492047a369",
   "key": "223ab81c49e669b107b8ba2e008cb5a0d4a233d1d639e7757423cf4be2bea68a",
   "restated": "For any call to prompt type words, the rule's scenarios must pass.",
   "rule": "prompt-type-words",

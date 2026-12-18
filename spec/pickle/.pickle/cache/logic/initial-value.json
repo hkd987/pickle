@@ -1,6 +1,7 @@
 {
   "basis": "4c11591df42b2e3918916b98d7acbe8737975c65d7b5db033535d9d5f87c2b1a",
   "body": "switch (type.kind) {\n  case 'machine': {\n    const name = type.machine;\n    for (const m of shape.machines) {\n      if (m.name === name) {\n        return \"'\" + m.initial + \"'\";\n      }\n    }\n    return \"''\";\n  }\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return \"''\";\n      case 'money':\n      case 'int':\n      case 'bool':\n        return '0';\n    }\n    return '0';\n  }\n}\nreturn '0';",
+  "digest": "f1f77bf840125be1bbd29fa96d7faec1f498dd6ec3483e553a7546dca3099384",
   "key": "7103c06393d3dbf17bdb2f3b59d14c5086dcdef8c8dd1f086a7b4a873f297d25",
   "operation": "initialValue",
   "rules": [

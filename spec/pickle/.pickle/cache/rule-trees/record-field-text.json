@@ -1,4 +1,5 @@
 {
+  "digest": "4c5e7dab7c86f8b94c21fef0ed4e346b9ea1a597ea0ed9f30dd5301e79ec6405",
   "key": "f2bfaeea8cd4ce7d7331973c1fd4cbe1a04a891136733d0b9c3cb68ed7c08232",
   "restated": "For any call to record field text, the rule's scenarios must pass.",
   "rule": "record-field-text",

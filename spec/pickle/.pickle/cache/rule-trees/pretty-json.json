@@ -1,4 +1,5 @@
 {
+  "digest": "a8dd3c9b112400c0657f77ddfb7e1b7b3d3a1e743a5dce896380052f9346b834",
   "key": "2fdc53d2a2adde86307e84e85b190daf894a36503b3d6c94aafb1f083ea1124f",
   "restated": "For any call to pretty json, the rule's scenarios must pass.",
   "rule": "pretty-json",

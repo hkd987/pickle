@@ -1,4 +1,5 @@
 {
+  "digest": "1ddadb90381cabb023c9d2d7b817f2f66bbb333d08f39c69b862537b2bd725cb",
   "key": "cd1a736f239dfa65c72abb92c1afd354656fa2149ba28212bb15717c4997afec",
   "restated": "For any call to steps key input, the rule's scenarios must pass.",
   "rule": "steps-key",

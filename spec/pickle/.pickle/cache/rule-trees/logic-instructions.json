@@ -1,4 +1,5 @@
 {
+  "digest": "b251419751b96abb2f0f38c051e240dc191aad3bc99d846f1d5684704d248244",
   "key": "988867205c339f1698c16e1694e4e387cd76716f995ee8cbf1b20e1aab33aace",
   "restated": "For any call to logic prompt, the rule's scenarios must pass.",
   "rule": "logic-instructions",

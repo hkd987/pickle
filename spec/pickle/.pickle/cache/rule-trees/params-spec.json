@@ -1,4 +1,5 @@
 {
+  "digest": "5868ee93d06473a452684c994dc31d44981fdf8b910cba3d6e257b53fa266f38",
   "key": "2cbfea8bf578847590de29c48f39c636a278b24bc60808746bafb98ac6004f04",
   "restated": "For any call to params spec, the rule's scenarios must pass.",
   "rule": "params-spec",

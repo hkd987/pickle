@@ -1,6 +1,7 @@
 {
   "basis": "03e188beacd73b7aecd776cd80d9f8a29187c06e46a5f259ce8c5ea18f59423f",
   "body": "if (!T.isJsonArray(value)) {\n  return T.err('The property report must be a list.');\n}\nconst results: T.PropertyResult[] = [];\nfor (const item of value) {\n  if (!T.isObject(item)) {\n    return T.err('Each property result must be an object.');\n  }\n  const rule = item['rule'];\n  const operation = item['operation'];\n  const runs = item['runs'];\n  const status = T.CHECK_STATUS_VALUES.find((s) => s === item['status']);\n  if (\n    typeof rule !== 'string' ||\n    typeof operation !== 'string' ||\n    status === undefined ||\n    typeof runs !== 'number' ||\n    !Number.isInteger(runs) ||\n    Math.abs(runs) > 999999999999999\n  ) {\n    return T.err('A property result is malformed: ' + JSON.stringify(item));\n  }\n  const message = item['message'];\n  const counter = item['counterexample'];\n  const base = { rule, operation, status, runs };\n  const withCounter =\n    counter !== undefined ? { ...base, counterexample: counter } : base;\n  const full: T.PropertyResult =\n    typeof message === 'string' ? { ...withCounter, message } : withCounter;\n  results.push(full);\n}\nreturn T.ok(results);",
+  "digest": "f5fcde2e19ab80628fd055de5746cfe59265cda631c5f539874d54f3f28e5610",
   "key": "2ee98ff6b47c8278379faeb660e9cf6d98ab232599f962423fd9472d9da57804",
   "operation": "decodePropertyResults",
   "rules": [

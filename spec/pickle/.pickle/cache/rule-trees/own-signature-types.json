@@ -1,4 +1,5 @@
 {
+  "digest": "5664f52ccf1e5567574bf97193796ca482c0afed277965baae67aabf54a35fcb",
   "key": "cffc65e8ad4eeb2b2be021abaae517e7e1d6a8322a966f8356d519450778ae34",
   "restated": "For any call to own signature types, the rule's scenarios must pass.",
   "rule": "own-signature-types",

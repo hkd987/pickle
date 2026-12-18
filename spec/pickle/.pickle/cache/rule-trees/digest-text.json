@@ -1,0 +1,16 @@
+{
+  "digest": "8dca98ebcde6173c5f4c2acc2671e1340800d1a1ec934e7ae642c4ba79533338",
+  "key": "0ac1ccad256620288582412ab90610ede39540b3c0335587a63d86dfbfeb4936",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to digest text, the rule's scenarios must pass.",
+  "rule": "digest-text",
+  "text": "The digest text of a cache entry is the canonical JSON text of the entry with its \"digest\" field left out when the entry is an object, every other field kept whatever its name, and the canonical JSON text of the entry itself otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "digestText",
+    "rule": "digest-text"
+  }
+}

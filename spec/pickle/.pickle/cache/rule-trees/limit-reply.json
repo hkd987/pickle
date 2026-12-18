@@ -1,4 +1,5 @@
 {
+  "digest": "e3a0c6ca7ab028e8304474a659d351ee2e8e3fd939f6789ad3dcb4bab4f0a1df",
   "key": "6c39db5fe9d98f54d43f054d2619a12c97ec542edbfdca77e2d98fed557b23e8",
   "restated": "For any call to limit reply, the rule's scenarios must pass.",
   "rule": "limit-reply",

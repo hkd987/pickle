@@ -1,4 +1,5 @@
 {
+  "digest": "cf7952b349b924847ac3bb1dd3a17eea123deaca83ebd631197a107eb09542a4",
   "key": "9afabf39125e13bbe8b0a824a02dd7b585326f2c0ed29735fb06c9aa883ecb74",
   "restated": "For any call to library contract json, the rule's scenarios must pass.",
   "rule": "library-contract-data",

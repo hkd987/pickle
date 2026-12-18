@@ -1,4 +1,5 @@
 {
+  "digest": "9c38cce75793398dcc5165e336a267b72f04ec798ec46447cdd48dad5cf4f2d0",
   "key": "cc1ab786d4a212398316b526f3a9cc2a1fd76244a4e1df232242198d5e341efa",
   "restated": "For any call to rename, the rule's scenarios must pass.",
   "rule": "rename-needs-words",

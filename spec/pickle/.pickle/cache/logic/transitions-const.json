@@ -1,6 +1,7 @@
 {
   "basis": "8729e653e814ea592b566bb2e708a84228f2f358eb07ac32c013b7ff06004f8e",
   "body": "return snakeCase(machine).toUpperCase() + \"_TRANSITIONS\";",
+  "digest": "802696e94e7f580724d397678686090356b7de1c1defa38e0db030fa679be471",
   "key": "c1622536c7d0152adbacb13d98257fabb5762b041d7241d72965aa7a376b2665",
   "operation": "transitionsConst",
   "rules": [

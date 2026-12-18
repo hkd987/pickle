@@ -1,4 +1,5 @@
 {
+  "digest": "f6985e276f5a32bef96afad5857e21849edae8293e132205f62307d01d9c1229",
   "key": "0a4dabd541658acdc515e561a676f107a05bd2bef252759ea908212d5f8310b5",
   "restated": "For any call to call arrow, the rule's scenarios must pass.",
   "rule": "call-arrow",

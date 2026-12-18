@@ -1,4 +1,5 @@
 {
+  "digest": "0fecabee6ec90c3b5e4b5996f71e6609a569d184fa0029f3e32b9175f55ceb98",
   "key": "14293cf03a64e6041de8065d163ef0e7113dd78d48a14bb033db4953246c1622",
   "restated": "For any call to page file, the rule's scenarios must pass.",
   "rule": "page-file",

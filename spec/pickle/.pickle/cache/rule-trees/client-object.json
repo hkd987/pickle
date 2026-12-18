@@ -1,4 +1,5 @@
 {
+  "digest": "5cee3f819a14a99a1b809f935a3b4bc844dff97d543be2f9eb8b4747cab97b3d",
   "key": "a7dc4ae2a22d2ba7a0107a076a85d55b1fea456c294e07d054a82d8b4e7c5c64",
   "restated": "For any call to client object, the rule's scenarios must pass.",
   "rule": "client-object",

@@ -1,4 +1,5 @@
 {
+  "digest": "1f99a2a952fda65ebf975652adc6dd636049189422cae97d26b5400dc2acc4c7",
   "key": "006b4c583d3bfdc7222c6e040ed0bdef588ea3aea09e5254be776728fe6adc4f",
   "restated": "For any call to type line, the rule's scenarios must pass.",
   "rule": "type-line",

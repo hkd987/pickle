@@ -1,4 +1,5 @@
 {
+  "digest": "f4f4dca2863926b2e1dc0d68a874a06a4fff3e51918000627e3c7c4e4304ffbe",
   "key": "ba8fbe136a9c629bfabe9dacbf480a9f1640465c15eb378fb462e853a2c3c0de",
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "profile-builtin",

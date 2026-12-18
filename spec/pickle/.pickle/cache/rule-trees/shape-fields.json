@@ -1,4 +1,5 @@
 {
+  "digest": "b95ba6d00a1e2490fa83193a452d7bcbb00437f32fa0d075031b48b48ec41920",
   "key": "1e375992007dd5ac1d677f4a798648bc096a846cfca1d99092d7071993970d95",
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "shape-fields",

@@ -1,4 +1,5 @@
 {
+  "digest": "69f34333e077b08f4c667442a834a63bed5692239ffbd7a0abba6c1775c16163",
   "key": "9f7293bdc1e4964ac342d2fc29ae22938f4b84ce1b0df4c5ece643f6a027158a",
   "restated": "For any call to waits for, the rule's scenarios must pass.",
   "rule": "waits-for",

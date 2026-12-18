@@ -1,4 +1,5 @@
 {
+  "digest": "6064aace5398c1f71971ea77729eec1debc5b28a51e9cc3a66adade974138de9",
   "key": "ad45635d678bef1d3884c116b843f1ad3f50be17714313328dc89e657b91fe22",
   "restated": "For any call to schema command, the rule's scenarios must pass.",
   "rule": "schema-command",

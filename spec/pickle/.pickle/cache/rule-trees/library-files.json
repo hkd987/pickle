@@ -1,4 +1,5 @@
 {
+  "digest": "4f939a200b5f7971a7d2f7d0810780c8f6a036777d5994105aca0ccb97fc995b",
   "key": "2173936c9d3f8fa4d681177954fa937e618ef590bd8218dcd2dccd39888d19ad",
   "restated": "For any call to library files, the rule's scenarios must pass.",
   "rule": "library-files",

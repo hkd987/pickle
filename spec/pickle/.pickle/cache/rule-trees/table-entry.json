@@ -1,4 +1,5 @@
 {
+  "digest": "04118b9854dc6050fa1bdac40b07669ae141d1c159f596e638e2ba177dca9fa3",
   "key": "9d8c66c0dd1b6a0b86f844b388296831db5869abe92a26d87883d5fbffa1bf45",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "table-entry",

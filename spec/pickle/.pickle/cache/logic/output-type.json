@@ -1,6 +1,7 @@
 {
   "basis": "4f2eb3b45da4d4f9f5182279629e2dff06cbf6d981cea5a59029d707a8415c49",
   "body": "return pascalCase(operation) + \"Output\";",
+  "digest": "a0b59186fc0d7b1bfb78c8a0e9cafff1f08528a92b6df5d6bd1135c5f85e8b02",
   "key": "59e19de8185cc64c3452c81203ef0aa2f089f80cdeced5e9dac125349dd2ceda",
   "operation": "outputType",
   "rules": [

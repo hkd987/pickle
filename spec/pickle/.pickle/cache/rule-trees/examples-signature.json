@@ -1,4 +1,5 @@
 {
+  "digest": "46dd740a403230440cb05093f28c4df576eb07ac7932c4fc8f1d4fb27a5e0407",
   "key": "44c2461297916f15fd204bdd88bc1bcbec4a12f605abb0bae04173f48270eea5",
   "restated": "For any call to examples signature, the rule's scenarios must pass.",
   "rule": "examples-signature",

@@ -1,4 +1,5 @@
 {
+  "digest": "b885efa921a48d2413c7292b9bde64655785eb1827bceb9c81526033cc2eb382",
   "key": "740ae10aaed7cec23bcb464d397bd2c63becfaaa2f6ea566fef854bf8b91e2f8",
   "restated": "For any call to method line, the rule's scenarios must pass.",
   "rule": "method-line",

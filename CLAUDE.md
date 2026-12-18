@@ -6,8 +6,10 @@ When a mistake happens more than once, turn it into a deterministic check first:
 `eslint.config.js`, a test, or a step in `check:root`. Write it here only if no check can catch it.
 
 Each of these was a repeated mistake, and each now has a check. Don't remove a check to get green:
-- **Computed-key assignment** (`obj[k] = v`, which lets `__proto__` replace the prototype). Lint rule.
-  Build objects with `Object.fromEntries`.
+- **Computed-key assignment** (`obj[k] = v`, which lets `__proto__` replace the prototype). A lint
+  rule in `eslint.config.js` for hand-written code, and the same rule in the generated-code lint
+  (`packages/adapters/src/code.ts`), which caught it in a generated `digestText`. Build objects with
+  `Object.fromEntries`.
 - **`Array.isArray`** (widens JSON arrays to `any[]`). Lint rule. Use `isJsonArray` in core and
   `isJsonList` in the runtime.
 - **A port added to `CompilerPorts` but not wired.** The `PORT_NAMES` type test in ports, plus the CLI

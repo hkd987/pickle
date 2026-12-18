@@ -1,4 +1,5 @@
 {
+  "digest": "5889acf64113b07b7bb3af10d8e77c8e7b85519e1323a7cec342f3609c8dc8dc",
   "key": "2e683a86a767e298ac5d5b9f3586c1ed3e1370ba833fe345e63ad57c923838e4",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "tables-map",

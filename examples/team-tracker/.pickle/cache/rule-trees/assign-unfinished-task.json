@@ -1,4 +1,5 @@
 {
+  "digest": "9dbc11c6fa45984863d5ec8e33ccee5c74e1b79506e7bbbf9b3a4218c0349bd8",
   "key": "09f2f0477209728a8193b69e9ecf23db4a3b02eba3127a28af0aa56f82862bf3",
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "assign-unfinished-task",

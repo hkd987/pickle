@@ -1,4 +1,5 @@
 {
+  "digest": "999c0cf14dec06595d71cc23d5b73ad99139c5872b36de61727626d665bc9cf7",
   "key": "a19c9ebcbcee14f3626159eb58a8f717a37a7d931228595d780e35c544c3ff7e",
   "restated": "For any call to write logic, the rule's scenarios must pass.",
   "rule": "write-logic",

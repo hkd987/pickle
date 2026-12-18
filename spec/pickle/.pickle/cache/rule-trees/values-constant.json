@@ -1,4 +1,5 @@
 {
+  "digest": "ff4384396cce903c500bbac24deb3253fbfaf2b05ad42a68daf2d89470928898",
   "key": "2f3578f5d79ea5235d61e4825bb2582a95a0e68beefcbb4f9363eede1d593796",
   "restated": "For any call to values const, the rule's scenarios must pass.",
   "rule": "values-constant",

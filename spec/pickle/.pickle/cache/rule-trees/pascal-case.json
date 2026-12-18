@@ -1,4 +1,5 @@
 {
+  "digest": "c3a0c301ff5c970016a6b354935636a9b5aaa563a8f091d5c349ba2885e4bbd2",
   "key": "963eed933a6079eaaf841d9a8114c9ac07036cddd55dfc22ae21e4769c694c97",
   "restated": "For any call to pascal case, the rule's scenarios must pass.",
   "rule": "pascal-case",

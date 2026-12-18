@@ -1,4 +1,5 @@
 {
+  "digest": "7bd60c56c011588f646006a1588524090be99d7d704c60fbd3d65fc7476a8430",
   "key": "ac69f4364817506138c58e0f02d77cc8abf621772e04a2b0e3e8ef9a878018f8",
   "restated": "For any call to read schedule, the rule's scenarios must pass.",
   "rule": "schedule-fields",

@@ -1,0 +1,10 @@
+{
+  "basis": "275d89e54321b7160533fc4c82b729077d4c4bcffed7aabb99cbe49aadc27072",
+  "body": "if (!T.isObject(entry)) {\n  return entry;\n}\nconst text = digestText(entry);\nconst digest = await ports.hash.of(text);\nconst fields: [string, T.Json][] = [];\nfor (const [key, value] of Object.entries(entry)) {\n  if (key !== 'digest') {\n    fields.push([key, value]);\n  }\n}\nfields.push(['digest', digest]);\nconst sealed: T.JsonObject = Object.fromEntries(fields);\nreturn sealed;",
+  "digest": "ec388389378f44bd8360ded6d8f6f4bcb17eebb4bee67c601d58aaf63cb29000",
+  "key": "5830b17dfa881226dfe2f5921ab3c4b41552b9fa16469f1dd6c06811d9af3b23",
+  "operation": "sealEntry",
+  "rules": [
+    "seal-entry"
+  ]
+}

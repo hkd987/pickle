@@ -1,4 +1,5 @@
 {
+  "digest": "7e3856f98e808f873e411291887231642b844e060def7c649502df451a9b60b8",
   "key": "e0cf6645074fc2f1bc0ebba104726ea9375872bdd19c329ad3e74ac1581aae93",
   "restated": "For any call to edit, the rule's scenarios must pass.",
   "rule": "edit-trims-message",

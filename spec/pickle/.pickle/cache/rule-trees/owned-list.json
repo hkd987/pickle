@@ -1,4 +1,5 @@
 {
+  "digest": "aaa34f2dc2aac84f33794db411e8166c160977a4a48d7b3b06caee9f3162413f",
   "key": "c03a5fe1f050239bb89369fdc3c3c552ab752e2fdef8647445349ba66ab7b6c4",
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owned-list",

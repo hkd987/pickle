@@ -1,4 +1,5 @@
 {
+  "digest": "b2fd4eeed3a8621515250305d72537c524fbdef835ca8356e96a18e650823d9d",
   "key": "b09e9479bc82b37e0fbb6b527fe4ace988d158f4683b8195b37a5c4f1fe185b4",
   "restated": "For any call to check fields, the rule's scenarios must pass.",
   "rule": "check-fields",

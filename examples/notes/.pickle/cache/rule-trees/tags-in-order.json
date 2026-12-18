@@ -1,4 +1,5 @@
 {
+  "digest": "3b8d2c54154e6876f8028722c352aa747d974185c5f81e1d2a6ba6c6ce99e9d7",
   "key": "109115dbde0e31b3e20d802f7c0e89b135f22b16cf4900b91f620942add559e7",
   "restated": "For any call to note tags, the rule's scenarios must pass.",
   "rule": "tags-in-order",

@@ -1,6 +1,7 @@
 {
   "basis": "ec0c3ea29e0cbd5c9261f6fd9f53cac85731d8745d92817c1e04fe02e257d6fd",
   "body": "if (input.todo.status === 'done') {\n  return { status: 'archived' };\n}\nreturn { status: input.todo.status };",
+  "digest": "753d23b56ed6ef0e3135b1ca41031f86773ee7a7b8c08f06eb00a6977a1b02ad",
   "key": "27159ded3a28de065639180827a7e44d611e3503972a0253d87f127406052649",
   "operation": "archive",
   "rules": [

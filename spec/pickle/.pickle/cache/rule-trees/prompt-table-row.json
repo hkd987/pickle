@@ -1,4 +1,5 @@
 {
+  "digest": "b20c0cc1c97a69fc3fa59cec86b93f02ba230777bf1717e21e0497c85c62321a",
   "key": "4c1f615a2e603853db43c29778218fb85f9e42c256ec27c243d5a68412f4fe65",
   "restated": "For any call to table row, the rule's scenarios must pass.",
   "rule": "prompt-table-row",

@@ -13,17 +13,11 @@ export async function stepsUnit(ports: Pick<T.Ports, 'hash'>, kind: T.AppKind, n
   const contractHash = await ports.hash.of(contract);
   const keyInput = stepsKeyInput(feature.source, contractHash, model);
   const key = await ports.hash.of(canonicalJson(keyInput));
-  const rest: Record<string, T.Json> = {};
-  if (T.isObject(keyInput)) {
-    for (const k of Object.keys(keyInput)) {
-      if (k !== 'contract') {
-        const v = keyInput[k];
-        if (v !== undefined) {
-          rest[k] = v;
-        }
-      }
-    }
-  }
+  const rest: T.Json = T.isObject(keyInput)
+    ? Object.fromEntries(
+        Object.entries(keyInput).filter(([k]) => k !== 'contract'),
+      )
+    : {};
   const basis = await ports.hash.of(canonicalJson(rest));
   return {
     feature,

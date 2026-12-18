@@ -1,4 +1,5 @@
 {
+  "digest": "570ad430878305ae4112069395ad994fdd120799cf0c2f95ea0f71021b81c810",
   "key": "41db15f4b0893b8142437150cc6869e6820dd8008e4ea092e3cdd5badd7b438f",
   "restated": "For any call to screens contract file, the rule's scenarios must pass.",
   "rule": "screens-contract-file",

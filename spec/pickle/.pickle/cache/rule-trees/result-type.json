@@ -1,4 +1,5 @@
 {
+  "digest": "febf6bf93ff333ffb99dfcf1f0de10f68bfa61ccdd249071a739f2ef8ae89c17",
   "key": "4a611e4171eeaf4e8417e40477295be4f26b6b27eba87aa6d540502203bf4504",
   "restated": "For any call to result type, the rule's scenarios must pass.",
   "rule": "result-type",

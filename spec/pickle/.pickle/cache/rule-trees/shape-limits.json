@@ -1,4 +1,5 @@
 {
+  "digest": "4b78fad1893fb18c8c712c1087029942587d4b1cd4db85daaa132417728c67d0",
   "key": "7360cce0a678d3a8e42a358721a4e8fdb934e00d5b3e2bc30dc211685c738bd4",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-limits",

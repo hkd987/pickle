@@ -1,4 +1,5 @@
 {
+  "digest": "c7cce585ce41865bf348d10eb1d69483014e015ce2e41f4942d46ec2d7674f28",
   "key": "e07f06dc0f31341b6d3eb29c35b908d80e2275197986171889e18c1ed1db0d5b",
   "restated": "For any call to field machine, the rule's scenarios must pass.",
   "rule": "field-machine",

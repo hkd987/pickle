@@ -1,4 +1,5 @@
 {
+  "digest": "a61067b00d59f9233dce7324848f73cbc8931e88ec012cf7b1fb3dc6232755c2",
   "key": "5e33a3ba4d23716307f225e3873ad892457ec7cc948e9240263bdd3c4481510d",
   "restated": "For any call to assumption checks, the rule's scenarios must pass.",
   "rule": "assumption-checks",

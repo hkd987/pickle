@@ -1,4 +1,5 @@
 {
+  "digest": "713a114d1ac2ebb15873578214995d084689c1edda6778b2804cc69f2cf48a64",
   "key": "180987f496116ebf6020648a68668fee9554c5c62cac0f7aff669fd832d383b3",
   "restated": "For any call to screens file, the rule's scenarios must pass.",
   "rule": "screens-file",

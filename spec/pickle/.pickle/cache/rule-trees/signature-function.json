@@ -1,4 +1,5 @@
 {
+  "digest": "e821eef2feeb68043288d0e8ae2c631f3bf5794438e7c2ab9b5fac72d8aa50b8",
   "key": "787207a4baf9592ff3ad040b44cbbe3098812312b81d2d1f7efacdfd0b78032c",
   "restated": "For any call to signature fields, the rule's scenarios must pass.",
   "rule": "signature-function",

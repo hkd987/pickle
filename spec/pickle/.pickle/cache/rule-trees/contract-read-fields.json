@@ -1,4 +1,5 @@
 {
+  "digest": "e711dcdbb1e7ae674ee426f9fde4acca4b8a6552deabc6f6146002a00a8f433a",
   "key": "c58c4dbb83313af689ebbb28d5d6d5b7f4be85d5d3b8fdbf8bf4070ba365bb0b",
   "restated": "For any call to read contract fields, the rule's scenarios must pass.",
   "rule": "contract-read-fields",

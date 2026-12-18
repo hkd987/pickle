@@ -1,4 +1,5 @@
 {
+  "digest": "639119ed720a68f1a1c99821bade4c3271cf960e54a6f219e10453d6cebf056c",
   "key": "42593f835f7ff5f8d4b5f61bae049dd1ba6d1b23d4afbf3b6abc1171a527677d",
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "uses-and-internal",

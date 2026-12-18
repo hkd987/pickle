@@ -1,4 +1,5 @@
 {
+  "digest": "9abd8aba9e4e1aff6af6480f788f0865d7f96c1b15b4db969227ea3a713590e5",
   "key": "5b9501ae4ea8c9f4780197cb590d3399dc58a574821456f4bee466d8fe3e146d",
   "restated": "For any call to reopen, the rule's scenarios must pass.",
   "rule": "active-project-refused",

@@ -1,6 +1,7 @@
 {
   "basis": "6bcd1c45521e923794eec306ef02a556b6ae2883e667488a15c1478b4603c1d0",
   "body": "switch (reply.kind) {\n  case 'record':\n    return reply.entity;\n  case 'page':\n    return 'ClientPage<' + reply.entity + '>';\n  case 'fields':\n    return clientObject(reply.fields);\n}",
+  "digest": "6bb375fe23b517b494b7ad6cb55c414d01111d023226b850513c1fa6f31176fb",
   "key": "5566115f8cebd2649f3703736acfbde83c79602250a376d4899d26965451d688",
   "operation": "clientValue",
   "rules": [

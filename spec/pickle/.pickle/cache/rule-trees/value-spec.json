@@ -1,4 +1,5 @@
 {
+  "digest": "ab4fe9551a911ff84b9cad66ea89f673e9dc9ccbb0d4b05eb1f288648c0058bd",
   "key": "534742ac20a414a8c9d98971cd2a696f7a3d38aa57ec3ef4f25ff8335d940af6",
   "restated": "For any call to value spec, the rule's scenarios must pass.",
   "rule": "value-spec",

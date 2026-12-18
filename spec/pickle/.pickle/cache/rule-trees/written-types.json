@@ -1,4 +1,5 @@
 {
+  "digest": "3a004f296388ab04ddce45220626f9ad7ae1cc8e65ce6d9663bb4cb53e39101e",
   "key": "038842375eb5a6464f4a8af36767d55a3871354c1dace7e27eec60014c3fb82c",
   "restated": "For any call to ts type, the rule's scenarios must pass.",
   "rule": "written-types",

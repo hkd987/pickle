@@ -1,6 +1,7 @@
 {
   "basis": "1f9ce044baaf2e2d96fde18809e9839fecfe2b48a8644ba4151b01066aeec542",
   "body": "const badSource = 'profile.source: must be \"builtin:<name>\" or \"path:<folder>\"';\nif (!T.isObject(value)) {\n  return { problems: [badSource] };\n}\nconst source = value['source'];\nif (typeof source !== 'string') {\n  return { problems: [badSource] };\n}\nconst problems: string[] = [];\nfor (const key of Object.keys(value)) {\n  if (key !== 'source') {\n    problems.push('profile.' + key + ': unknown key');\n  }\n}\nif (source.startsWith('builtin:')) {\n  if (problems.length > 0) {\n    return { problems };\n  }\n  return { profile: { kind: 'builtin', name: source.slice('builtin:'.length) }, problems };\n}\nif (source.startsWith('path:')) {\n  const path = source.slice('path:'.length);\n  if (path === '' || path.startsWith('/') || path.split('/').includes('..')) {\n    problems.push('profile.source: a path profile must be a folder inside the repository');\n  }\n  if (problems.length > 0) {\n    return { problems };\n  }\n  return { profile: { kind: 'path', path }, problems };\n}\nif (source.startsWith('npm:') || source.startsWith('git:')) {\n  problems.push('profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:');\n} else {\n  problems.push(badSource);\n}\nreturn { problems };",
+  "digest": "dd9ff15cd8be2de2d601278410f251ec0e1410c9757fa596de5248a94cfe9c02",
   "key": "2a9654ca17d0cfd09866d641b3125a255bbb4de3cf417e769269e00a13627676",
   "operation": "readProfile",
   "rules": [

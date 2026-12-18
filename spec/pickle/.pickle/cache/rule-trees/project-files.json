@@ -1,4 +1,5 @@
 {
+  "digest": "816f0e13fb402163eb653141f1ca28627ec1b07fb10fc38a5056f5f191442027",
   "key": "9459e1f36f69c9f60803e067710003b6b02ec3ad8f4801dcc4221ad25ad1d243",
   "restated": "For any call to project files, the rule's scenarios must pass.",
   "rule": "project-files",

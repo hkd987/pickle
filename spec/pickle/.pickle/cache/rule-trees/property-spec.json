@@ -1,4 +1,5 @@
 {
+  "digest": "d845a04ed4e6149aa76e393e4add977e4333e8fa6292ebbd74534138c84a1250",
   "key": "b8fac43f7cfc23d79f4eebceb34526406481631cdcb7abc67021eb6302118124",
   "restated": "For any call to property spec, the rule's scenarios must pass.",
   "rule": "property-spec",

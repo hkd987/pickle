@@ -1,4 +1,5 @@
 {
+  "digest": "99fd5e414cec25730deabac4eb24718a16310b0a1b0e20139765ffb348612d0b",
   "key": "8aa140ffb869c95e5aeada57569c1433bf9ab3d2e0ba7ca9e5ba46cddaf42334",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-filter-names",

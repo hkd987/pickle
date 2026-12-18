@@ -1,4 +1,5 @@
 {
+  "digest": "a9e14c784c439456cb0076b5b009ebcd99e3a3dcc072ec523ed2e7030364c961",
   "key": "7af6cd334f5bc01107a49440f05ca010cafb018c5e831f6cf68370d0650e2674",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "owned-adopted",

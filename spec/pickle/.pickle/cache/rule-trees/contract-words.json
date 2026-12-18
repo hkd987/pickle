@@ -1,4 +1,5 @@
 {
+  "digest": "3a7561c628a0b143a9c0d133440f119a5181fd3b5205edb94878e55322f42c77",
   "key": "71d0ffecc57c5c1612b5d59750b39b22872e4aacaf8f6725bc90d7cc5ec4832d",
   "restated": "For any call to contract markdown, the rule's scenarios must pass.",
   "rule": "contract-words",

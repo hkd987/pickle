@@ -1,4 +1,5 @@
 {
+  "digest": "fd910ee3f06913de994a0a95d7728612aeec10ef801a29b0cbac0b5f54c77075",
   "key": "5dbd15bb97794b13a36ecb36e9ba1fdf567357eb91ad09fde9a8b890b83d2796",
   "restated": "For any call to read variants, the rule's scenarios must pass.",
   "rule": "variants",

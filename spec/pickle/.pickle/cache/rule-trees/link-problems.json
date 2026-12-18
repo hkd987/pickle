@@ -1,4 +1,5 @@
 {
+  "digest": "cf52274a38c74c91cf248fc19eebddaf8948469e18629543b3cd7fe46cf1610f",
   "key": "27c5715b52db992e4349c8406de7ff2f9b617475887dafbd9389f066e997bb12",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-problems",

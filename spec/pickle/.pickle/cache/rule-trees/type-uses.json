@@ -1,4 +1,5 @@
 {
+  "digest": "20f8d26c28871981b314d7a11988f76410b6df3dd2b386f5b691da13c6543671",
   "key": "82181f326ad590dc3e821ad4a3f80a1df148b4cd4f6b1c9f7e4ec3ba853b9bf0",
   "restated": "For any call to type uses, the rule's scenarios must pass.",
   "rule": "type-uses",

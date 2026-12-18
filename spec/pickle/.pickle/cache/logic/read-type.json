@@ -1,6 +1,7 @@
 {
   "basis": "78d5d510a027a21ff0adf0a72758ae2fff05afb26aad2fc7a648aa74f6d9ca1b",
   "body": "if (typeof value !== 'string') {\n  return T.err({\n    severity: 'error',\n    code: 'bad-type',\n    message: where + ' must name a type: one of money, int, text, bool, a machine or an entity.',\n  });\n}\nfor (const s of T.SCALAR_TYPE_VALUES) {\n  if (s === value) {\n    return T.ok({ kind: 'scalar', scalar: s });\n  }\n}\nif (machines.includes(value)) {\n  return T.ok({ kind: 'machine', machine: value });\n}\nif (entities.includes(value)) {\n  return T.ok({ kind: 'scalar', scalar: 'int', link: value });\n}\nif (value.trim().endsWith('[]')) {\n  return T.err({\n    severity: 'error',\n    code: 'list-in-record',\n    message: where + ' is a list; lists are allowed only in function signatures.',\n  });\n}\nreturn T.err({\n  severity: 'error',\n  code: 'unknown-type',\n  message: where + ' has type \"' + value + '\", which is neither money, int, text, bool, a declared machine nor an entity.',\n});",
+  "digest": "420222f9cda0e8c0ff9edce618a273c1cf15e95559e0fddcbfa3efe05b1f3ae4",
   "key": "659e4affe3842f68fd75e9ad90241184e2b2f7715b42c51190b1bf6a54df19a4",
   "operation": "readType",
   "rules": [

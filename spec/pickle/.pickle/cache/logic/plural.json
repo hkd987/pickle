@@ -1,6 +1,7 @@
 {
   "basis": "7807f7c43990f86c3e817c6eca6c91b4c380f3cf83598e03fc9798b2bb50eec5",
   "body": "if (word.length >= 2 && word.endsWith(\"y\")) {\n  const prev = word.charAt(word.length - 2);\n  if (prev !== \"a\" && prev !== \"e\" && prev !== \"i\" && prev !== \"o\" && prev !== \"u\") {\n    return word.slice(0, word.length - 1) + \"ies\";\n  }\n}\nif (\n  word.endsWith(\"s\") ||\n  word.endsWith(\"x\") ||\n  word.endsWith(\"z\") ||\n  word.endsWith(\"ch\") ||\n  word.endsWith(\"sh\")\n) {\n  return word + \"es\";\n}\nreturn word + \"s\";",
+  "digest": "13da44ff7cd170777781098993782762e254e61ef901383709de86104f873189",
   "key": "81459466d6a1ee8e0f3c950b5ee7c0d0b54a03a9fd0c6af5a42dd6004fc43e9b",
   "operation": "plural",
   "rules": [

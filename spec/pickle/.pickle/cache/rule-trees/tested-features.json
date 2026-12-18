@@ -1,4 +1,5 @@
 {
+  "digest": "b3db3f3e2e5208dcb196f3d18aae7f088bb304ff99adb9c1e93a37d84900b1b5",
   "key": "5b5ef340886a53d911d4360f9566947612edfdbfb9049c68c7691bcc34c3763f",
   "restated": "For any call to tested features, the rule's scenarios must pass.",
   "rule": "tested-features",

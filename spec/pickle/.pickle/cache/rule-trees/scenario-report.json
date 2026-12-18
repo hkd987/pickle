@@ -1,4 +1,5 @@
 {
+  "digest": "60697a637184c3c57dbedbf6b538394001edee8d8a569a317a446cacc7a8ef85",
   "key": "f8d9c3d207d7748f839cd3a407f1f71749f2b1b6a77a7666a6c63cd4539609cf",
   "restated": "For any call to decode scenario results, the rule's scenarios must pass.",
   "rule": "scenario-report",

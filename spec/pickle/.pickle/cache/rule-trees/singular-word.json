@@ -1,4 +1,5 @@
 {
+  "digest": "efd25a359618bb2e39d8f4812e69815ee2d10ba3b4e8a325161b10e4a64d97c4",
   "key": "8a2ddcbb6d0759a5c6b83fba1c3cb40a99d9f69b01c98ac4ad4329ee10af1d20",
   "restated": "For any call to singular, the rule's scenarios must pass.",
   "rule": "singular-word",

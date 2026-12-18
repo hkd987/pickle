@@ -1,4 +1,5 @@
 {
+  "digest": "95414ac66b094623a1004054d1ba2f7f769e9724e465873ea156b3ad13344c53",
   "key": "5c0aafcefd846ad61db3990097a0304987623cac8dd6e32c2ae157e23c2d0347",
   "restated": "For any call to describe assumption, the rule's scenarios must pass.",
   "rule": "restate-assumption",

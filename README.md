@@ -115,7 +115,9 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 | `none`               | no model: anything not in the cache fails                           |
 
 `PICKLE_CLAUDE_COMMAND` names another command to run in place of `claude`. Commit `.pickle/cache`
-after a dev build. A release build reads only that folder.
+after a dev build. A release build reads only that folder. Each entry in it is sealed with a digest
+of its contents, and a build or `pickle check` stops on an entry changed by hand
+([docs/trust.md](docs/trust.md)).
 
 ## vinegar: a Claude Code plugin
 
@@ -274,7 +276,8 @@ Design decisions are recorded in [docs/adr](docs/adr), and all but one are built
   and limits;
 - [0014](docs/adr/0014-brownfield-from-a-running-service.md) starting from a running service;
   [0015](docs/adr/0015-a-typed-client-from-the-contract.md) a typed client;
-  [0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md) screens and a design library.
+  [0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md) screens and a design library;
+- [0017](docs/adr/0017-sealed-cache-entries.md) sealed cache entries.
 
 [0006, SQL from a known schema](docs/adr/0006-sql-from-a-known-schema.md), is a proposal, not yet
 built.

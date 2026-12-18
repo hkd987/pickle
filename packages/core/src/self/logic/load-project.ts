@@ -118,7 +118,7 @@ export async function loadProject(ports: Pick<T.Ports, 'fs' | 'data' | 'gherkin'
       }
     }
   }
-  listed.sort();
+  listed.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const parsed: T.ParsedFeature[] = [];
   if (listed.length === 0) {
     problems.push({

@@ -1,4 +1,5 @@
 {
+  "digest": "25be85cff60f58c0e4023fa4bdfc1fb89071f1e08e6a24c08e1ba44887c3bd8c",
   "key": "004dd592daffa914caae75b2ebedaee249fb7c348693f21c05e22e75cc73eedf",
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-transitions",

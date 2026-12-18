@@ -1,4 +1,5 @@
 {
+  "digest": "a650d94360f06bf8126d37e5dc03c19d7523744a3850408b4c370edfe22d76b9",
   "key": "e58aae9acb0761a5f513843bf9f188f7dad6c04f6268808a8e02b74514ddcee4",
   "restated": "For any call to blame after, the rule's scenarios must pass.",
   "rule": "blame-after",

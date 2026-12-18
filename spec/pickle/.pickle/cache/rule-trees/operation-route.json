@@ -1,4 +1,5 @@
 {
+  "digest": "b00ded6275574340bb937228c8652f4cccb51c62f7d81db23350cd1bbf484d70",
   "key": "749e34e41cf3ad41449ceb284f5a7019534262dbec810e9ca9af77cfd2c8936f",
   "restated": "For any call to operation route, the rule's scenarios must pass.",
   "rule": "operation-route",

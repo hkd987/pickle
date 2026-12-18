@@ -1,4 +1,5 @@
 {
+  "digest": "c6ae021f3a962e06fb375d4ae1465273477fd03978d68e75e9126b7c1831f6ab",
   "key": "bc8ff0fe26f96e0a6cb1ec022a72eac8c70305e650fb22c05101f0de91a4800c",
   "restated": "For any call to give back where the days kept is at least 0, and the days kept is at most the loan's days before plus 180143985094819, the rule's scenarios must pass.",
   "rule": "back-on-time",

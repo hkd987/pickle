@@ -1,4 +1,5 @@
 {
+  "digest": "cd9c564d509a038684d756dbcf83ad8f64dbb7389702d41e733aaa89d2f196be",
   "key": "d5ebfddeb5eb2b356cbb291a3a659a1eaf179484fe9ce749683c68618deefa6f",
   "restated": "For any call to transition routes, the rule's scenarios must pass.",
   "rule": "transition-routes",

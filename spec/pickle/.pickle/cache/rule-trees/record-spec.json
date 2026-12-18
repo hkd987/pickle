@@ -1,4 +1,5 @@
 {
+  "digest": "5a7512c1a5f2f270f58344c16f3f9fc3565108a1b450484992a81832c166a510",
   "key": "294aecc298ac2b1b03787e20ae9747fcdd17f08d90896303245ee85b40eccc2a",
   "restated": "For any call to record spec, the rule's scenarios must pass.",
   "rule": "record-spec",

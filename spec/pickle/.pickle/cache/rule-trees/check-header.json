@@ -1,4 +1,5 @@
 {
+  "digest": "47af728f37f4556a82fd35fe3f18d9b2853b359c3689324a7c73718795f4f76c",
   "key": "af756a97db01306d1672d332d9db2d3c726a39f49635f7600153595bc0106690",
   "restated": "For any call to check header, the rule's scenarios must pass.",
   "rule": "check-header",

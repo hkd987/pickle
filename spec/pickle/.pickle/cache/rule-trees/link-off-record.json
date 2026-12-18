@@ -1,4 +1,5 @@
 {
+  "digest": "27b79163fd69a23b8cfdbab4e5c2b5e9b6aa66d2ce6c11dbcaafcd4dbc6f2e53",
   "key": "896909b5e025f4994fdae2f0901259ca20a5f69f8177cf16b8a4b59be08308fa",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-off-record",

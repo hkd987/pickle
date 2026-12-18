@@ -1,4 +1,5 @@
 {
+  "digest": "0b40dd1dc23b4ccb8d3d43b01a8b86d61bebeb709dd107f736f0b9d9d0eb32ba",
   "key": "e1fed68771db07062b20a2311d459c2f8853b0c7a0999bff3a6676af8717bf45",
   "restated": "For any call to apply coupon, the rule's scenarios must pass.",
   "rule": "discount-takes-percent-off",

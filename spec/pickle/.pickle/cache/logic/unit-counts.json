@@ -1,6 +1,7 @@
 {
   "basis": "c5fd5f5cb3b5171d1da21a6be6f710e4faabe9b46ea38e21403e52507fdc7c8d",
   "body": "const kinds: readonly { readonly kind: T.UnitKind; readonly label: string }[] = [\n  { kind: 'rule-tree', label: 'rule trees' },\n  { kind: 'logic', label: 'logic' },\n  { kind: 'steps', label: 'steps' },\n];\nconst parts: string[] = [];\nfor (const k of kinds) {\n  let total = 0;\n  let reused = 0;\n  let carried = 0;\n  let generated = 0;\n  let repaired = 0;\n  let failed = 0;\n  for (const u of units) {\n    if (u.kind !== k.kind) continue;\n    total += 1;\n    if (u.status === 'reused') reused += 1;\n    else if (u.status === 'carried') carried += 1;\n    else if (u.status === 'generated') generated += 1;\n    else if (u.status === 'repaired') repaired += 1;\n    else if (u.status === 'failed') failed += 1;\n  }\n  parts.push(\n    `${k.label} ${total} (${reused} reused, ${carried} carried, ${generated} generated, ${repaired} repaired, ${failed} failed)`,\n  );\n}\nreturn parts.join('; ');",
+  "digest": "9a7cfe9a4ef94a14b8da45361d17ef6fb9c5aba358c006449503c17fc12d6c20",
   "key": "2c51982be23673e1f6f6635284bb0825044764cf4c3de96f8dc29e54cd080ad3",
   "operation": "unitCounts",
   "rules": [

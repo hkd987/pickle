@@ -1,6 +1,7 @@
 {
   "basis": "35277e8cbc24d5dc214482b054b0590304764685e6a92a73e216b4db83a3f71d",
   "body": "return typesModule(shape, true);",
+  "digest": "9053610fea5e4405c375682295663ad6afd183a7cb6c8902ec80b8e1e573a39b",
   "key": "8ba74cf5b4cc4c0cc40cba9136bfb5335b369651f5ccb6177ae6cd74fd68b680",
   "operation": "typesText",
   "rules": [

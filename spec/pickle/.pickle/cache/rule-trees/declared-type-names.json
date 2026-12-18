@@ -1,4 +1,5 @@
 {
+  "digest": "c0459a1af099acc61c35fbfb0bfd7410dbdf35a2eaf81a56f8e68d95be3679f9",
   "key": "18a9f03ac58adbcb15f059f82dc39b774917af574b21b8f143d8711a6816d227",
   "restated": "For any call to declared type names, the rule's scenarios must pass.",
   "rule": "declared-type-names",

@@ -1,4 +1,5 @@
 {
+  "digest": "aececf4cba4a39f3ac4149cb4cf5a1312abd1c540b310a17b88dc157626728df",
   "key": "345aaa34d1fdcb9bbfdeed7b2a3d289eddb5f394f662e557b318b67e67be0666",
   "restated": "For any call to shape calls, the rule's scenarios must pass.",
   "rule": "shape-calls",

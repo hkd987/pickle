@@ -1,4 +1,5 @@
 {
+  "digest": "0d59020ec3f237cb2bea90453cda41b0454cdc65282709723ee5e9a8986d1abe",
   "key": "2db5c4d440d85823b6470838b85de9fbf4e4e03ec62771709719eeab469bbd45",
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-bounds",

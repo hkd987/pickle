@@ -1,4 +1,5 @@
 {
+  "digest": "34e076d2d83f7b75dc515ab39e1f5f98dc89b6a7f698304635b472ca7f50c27b",
   "key": "4da18170381c37f08fc3280399f2bac3c4efb604ea9abf96f1e21a045f8d3f4e",
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-level",

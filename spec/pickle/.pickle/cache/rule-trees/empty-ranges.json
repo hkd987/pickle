@@ -1,4 +1,5 @@
 {
+  "digest": "fb5bd2271f59a4b8ce86ba701525820d8bba60970d7741c5464bb87c8aa14977",
   "key": "47fe2c9367fc280801c16f3110d70af977d0b0b9d5d3ef5a9312ac8aaaf4d025",
   "restated": "For any call to empty ranges, the rule's scenarios must pass.",
   "rule": "empty-ranges",

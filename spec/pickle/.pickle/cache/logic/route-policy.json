@@ -1,6 +1,7 @@
 {
   "basis": "79ef3c46dfb97c8570d4b2d5e4fb30dbf935b771872d684e24140fef79a78092",
   "body": "if (access === 'public') {\n  return \"{ access: 'public', reason: \" + quote('declared public in the shape file') + \" }\";\n}\nif (roles.length === 0) {\n  return \"{ access: 'authenticated' }\";\n}\nreturn \"{ access: 'authenticated', roles: [\" + roles.map((r) => quote(r)).join(', ') + \"] }\";",
+  "digest": "7ecef9d0a348386fe7043b7c0db68e4968e3b59dfb87c0a8f5d1a761dc9d5234",
   "key": "fca25c1a808ea81f0c0465e03f8c006fe18760659c82fa48a4b2655b6a5d76cc",
   "operation": "routePolicy",
   "rules": [

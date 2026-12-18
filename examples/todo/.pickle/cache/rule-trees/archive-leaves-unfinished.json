@@ -1,4 +1,5 @@
 {
+  "digest": "ffa02a5f7d967c825283198c0d116cbc972941c061025def92923817d333c293",
   "key": "8eefea881ada4a342d4929aa65d5c53967137939981f02b31f305b4aa9c87653",
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archive-leaves-unfinished",

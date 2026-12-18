@@ -1,6 +1,7 @@
 {
   "basis": "eeb43d8e7271aee3facc26962a4535f5e383a94caeeba07616c2e48ceb190c19",
   "body": "const fields = fieldsType(entity.name);\nconst lines: string[] = [];\nlines.push('export type ' + fields + ' = {');\nfor (const field of entity.fields) {\n  const base = tsType(field.type, '');\n  const nullable = field.optional === true ? ' | null' : '';\n  lines.push('  readonly ' + field.name + ': ' + base + nullable + ';');\n}\nlines.push('};');\nlines.push('export type ' + pascalCase(entity.name) + ' = ' + fields + ' & { readonly id: number };');\nlines.push('');\nreturn lines;",
+  "digest": "6798b895458abd7ed33112b33a113e45c493134225a330d0fb7494cec9ff78d8",
   "key": "23756635fdb2c6b43e7e77a9900aad1533acf9da63c5f3b9adebc1defb2019c8",
   "operation": "entityTypeLines",
   "rules": [

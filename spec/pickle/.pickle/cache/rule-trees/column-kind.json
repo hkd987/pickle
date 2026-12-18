@@ -1,4 +1,5 @@
 {
+  "digest": "69784fd6c68b14c35475d39dc17e6a36aa9a3f966e44a84bad0ffdfb01a14a95",
   "key": "57280fb3f01525adcc5c5c516b81b4a39d4995e8331618207c267af0debe6b60",
   "restated": "For any call to column kind, the rule's scenarios must pass.",
   "rule": "column-kind",

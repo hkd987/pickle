@@ -1,4 +1,5 @@
 {
+  "digest": "2c74569419144534fcff5ccb7a7651f7163b143a02ab785139f7404c24d6859c",
   "key": "5f741fed4e215faea23c0aef00faf820c7c5d7f325c95f2ffa2faecf5f83aa14",
   "restated": "For any call to contract routes, the rule's scenarios must pass.",
   "rule": "contract-routes",

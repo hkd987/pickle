@@ -1,4 +1,5 @@
 {
+  "digest": "557b2fae440b2c48a31265b63a1350bc11c22442cbae4c845df0c30bcaaeb57a",
   "key": "6b941ed5a94f69663f504677b615d44bed7c146a3cee1a15d0f325574649cba0",
   "restated": "For any call to client record, the rule's scenarios must pass.",
   "rule": "client-record",

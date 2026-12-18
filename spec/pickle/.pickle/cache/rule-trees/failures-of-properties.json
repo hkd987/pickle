@@ -1,4 +1,5 @@
 {
+  "digest": "d5fe42819f3ea3051c49bdb61dcc17ad88ec29c9001a6f4c562b86f3c5de8513",
   "key": "b47b67c183f56f6f0ac3bd21cc01e248fb3d60341c8edcf18e851cc5e9c31dc4",
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "failures-of-properties",

@@ -1,4 +1,5 @@
 {
+  "digest": "e09ae8a06c463dcd72b4b67d7d7d579f956a0e990c5a408e0fcc10b15b595b7a",
   "key": "623c1350c85aee3bed5b5e8742ee01c621fe19780361c2eda4386a5471b5426d",
   "restated": "For any call to check files, the rule's scenarios must pass.",
   "rule": "check-files",

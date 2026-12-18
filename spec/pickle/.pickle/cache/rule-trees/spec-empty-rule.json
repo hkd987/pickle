@@ -1,4 +1,5 @@
 {
+  "digest": "bd2b0cdf40d7f6cafea50c4538317fde9deb7de4f6cde1bab5f1a5ce4a6d3649",
   "key": "ac3faeb2d65762f1142c3ea6014170163e235a9cb1eb64122fca1ae180ca927c",
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-empty-rule",

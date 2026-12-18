@@ -1,6 +1,7 @@
 {
   "basis": "bf04e4c335867569f278896fff2f22ab803aa94e6629e02252f68b84d511bbc6",
   "body": "switch (type.kind) {\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'money':\n      case 'int':\n      case 'bool':\n        return 'integer';\n      case 'text':\n        return 'text';\n    }\n    return 'text';\n  }\n  case 'machine':\n    return 'text';\n}\nreturn 'text';",
+  "digest": "8f47c267e39d9046a382788057e0162c94b8e13960ea091f94e2d7082d9c5dc0",
   "key": "7c3d7d3e2fc40756b370e192ea87b1da71f3f24bbae5cd962d59ca0f7a6319c6",
   "operation": "columnKind",
   "rules": [

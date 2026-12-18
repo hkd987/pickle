@@ -1,4 +1,5 @@
 {
+  "digest": "c7a1371f88b70d7bbb37f4e8fea2d04347bf7bb4ef09bbb63ba1d872e8290fb3",
   "key": "3e49a371e634e942b79131f7a253ce39fe1292351510ac091816e46071979fc0",
   "restated": "For any call to read method, the rule's scenarios must pass.",
   "rule": "method-name",

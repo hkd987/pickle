@@ -1,4 +1,5 @@
 {
+  "digest": "c74490047186e53fd70bde604deb3c568162a2f30e77c7e6718da47700df6c92",
   "key": "f34fb4547c28696c34b4f59dad6bd06001378e4dbe335807a6ae47599e127cba",
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limit-entry",

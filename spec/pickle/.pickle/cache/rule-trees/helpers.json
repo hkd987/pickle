@@ -1,4 +1,5 @@
 {
+  "digest": "afa81c57501588240a1232286a90eec5ecebd8b773e5e96fa4bb46c0c1c0bcf1",
   "key": "a36b54f84e76b693f32ed5286ebb4be26434e95e105ce62c2c73b60fb7c3b0e1",
   "restated": "For any call to helpers of, the rule's scenarios must pass.",
   "rule": "helpers",

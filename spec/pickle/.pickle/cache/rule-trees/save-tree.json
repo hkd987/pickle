@@ -1,8 +1,9 @@
 {
-  "key": "52ac23a74da02401c50507513223e2c429f214b2def5adc33768b32a7d563379",
+  "digest": "f2f54c89fc06dd4c5a896ace4aecf0092a44304ad389a905571de5cb6740cfe2",
+  "key": "f2aa75fb0236c02759d0de59910c6a4e160bfeccc99affe6988dc3eda82ce4f2",
   "restated": "For any call to save rule tree, the rule's scenarios must pass.",
   "rule": "save-tree",
-  "text": "Saving a rule's tree unit, for the shape, writes its entry only when the unit has a tree and its status is not reused, and answers whether it wrote; the entry goes to the rule-tree file for the rule's id, with these fields in this order: \"key\", the unit's key; \"rule\", the rule's id; \"text\", the rule's text; \"restated\", the tree restated for the shape; and \"tree\", the tree written as JSON",
+  "text": "Saving a rule's tree unit, for the shape and the model, writes its entry only when the unit has a tree and its status is not reused, and answers whether it wrote; the entry goes to the rule-tree file for the rule's id, sealed, with these fields in this order: \"key\", the unit's key; \"rule\", the rule's id; \"text\", the rule's text; \"restated\", the tree restated for the shape; \"tree\", the tree written as JSON; and \"origin\", with the fields \"status\", the unit's status, and \"model\", the model",
   "tree": {
     "assumes": [],
     "operation": "saveRuleTree",

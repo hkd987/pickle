@@ -1,4 +1,5 @@
 {
+  "digest": "8dc502ba2b9bba1c9bc9fa473edc6e28f6363d4932354c4e2162679ac7b64536",
   "key": "0eb1bcac2949c2328d5f4cb7c2d5dc62779290bfc585b26ee0e1e9c6e2f4c9ec",
   "restated": "For any call to routes file, the rule's scenarios must pass.",
   "rule": "routes-file",

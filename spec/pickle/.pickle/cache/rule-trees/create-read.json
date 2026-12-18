@@ -1,4 +1,5 @@
 {
+  "digest": "4f867a0592ccb1eeb8258a7a73dc8aec7a9261be4ed52c7679f4f3b1640ae86f",
   "key": "73519c74347e35ce9999e6106880b4d6b15539ff96e7bde953eb472cbb4454e0",
   "restated": "For any call to create read, the rule's scenarios must pass.",
   "rule": "create-read",

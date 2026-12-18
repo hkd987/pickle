@@ -1,4 +1,5 @@
 {
+  "digest": "7e707a8fd5edffc1303e06f7b691acf2727d682cdd4895b5610c9fa9ddc67712",
   "key": "1512de19209bdff5546de81e93ccd77452ca83acd0a6e0169e61f6156ed1e592",
   "restated": "For any call to generate app, the rule's scenarios must pass.",
   "rule": "generate-app",

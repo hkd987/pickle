@@ -1,4 +1,5 @@
 {
+  "digest": "81c052c1e4f4d690b65301729e9b263bac344b843d2ef9238fdcb7323c4c00b7",
   "key": "f963aadf4bd4f0be93947df5c8664be33c42b80c27a50fa673c4b5d3a67ccdb4",
   "restated": "For any call to rename, the rule's scenarios must pass.",
   "rule": "finished-todo-keeps-title",

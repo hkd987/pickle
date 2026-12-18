@@ -1,4 +1,5 @@
 {
+  "digest": "b6818616d27ad7a907e72c23860551e4b5fe683f1c226a0ca8decd4e5c201ad6",
   "key": "fa1a3749fd7bd75a7bdd3c6ea6bd270a1ae9731f72115ed67f24d0cfbed5e0e8",
   "restated": "For any call to project adapters, the rule's scenarios must pass.",
   "rule": "project-adapters",

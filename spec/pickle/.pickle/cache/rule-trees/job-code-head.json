@@ -1,4 +1,5 @@
 {
+  "digest": "5c756bb817924691b3467d4f87e3dec4d62075c3d606662be65d2dbb457e6724",
   "key": "c80c0a906651d251ca1dc1d12832f9602dbb3add7798d3f616c63b27bb1bdc43",
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-code-head",

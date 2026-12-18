@@ -1,6 +1,7 @@
 {
   "basis": "6611d331859f3199eb1e04c22c4c3f37565d1fb8f18c228613cd7fdf6501de4f",
   "body": "return /^[a-z][a-z0-9_]*$/.test(name);",
+  "digest": "8425f5cce3e41925eeee5bb204f670800c368863092d9d7cbc08c98c17138663",
   "key": "9b2f1d5f0eba1aa1e7faf4b53845fd7d33c11f81f106d6dd7619c370c0c298dc",
   "operation": "isStateName",
   "rules": [

@@ -1,4 +1,5 @@
 {
+  "digest": "89d5d84d6d333489ff051b3b69f4f0469ee8e838c33f91dac7103a8cf3e1ce9b",
   "key": "d9e521639f2ccb78f85f2780c0dda7c375410c6cb3611a3535ea308eb8b5fbc0",
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limits-map",

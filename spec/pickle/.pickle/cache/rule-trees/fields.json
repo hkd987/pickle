@@ -1,4 +1,5 @@
 {
+  "digest": "28b93fd8841691057d556340d2eafc9d80c3bed5f150c2259f73bb604d80beed",
   "key": "eaf5df9f64c209d6a0a2b0923e25f51f531658dc429af6a87e77664a0f73fc3d",
   "restated": "For any call to read fields, the rule's scenarios must pass.",
   "rule": "fields",

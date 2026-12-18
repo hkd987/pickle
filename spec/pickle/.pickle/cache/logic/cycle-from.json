@@ -1,6 +1,7 @@
 {
   "basis": "c43bf2b4e115db31e6931e2b7b54ca77ddce781b4162b71c22c4e75f2c631e26",
   "body": "const byName = new Map<string, T.TypeDecl>();\nfor (const decl of types) {\n  if (!byName.has(decl.name)) {\n    byName.set(decl.name, decl);\n  }\n}\nif (!byName.has(start)) {\n  return [];\n}\nconst visited = new Set<string>([start]);\nconst visit = (name: string, path: readonly string[]): readonly string[] => {\n  const decl = byName.get(name);\n  if (decl === undefined) {\n    return [];\n  }\n  for (const use of typeUses(decl)) {\n    if (use === start) {\n      return [...path, start];\n    }\n    if (visited.has(use)) {\n      continue;\n    }\n    visited.add(use);\n    if (!byName.has(use)) {\n      continue;\n    }\n    const found = visit(use, [...path, use]);\n    if (found.length > 0) {\n      return found;\n    }\n  }\n  return [];\n};\nreturn visit(start, [start]);",
+  "digest": "fef46d84ee2e0929b87e676ce27d6a6c4380cd11ef79877c6aef9851b4437fcd",
   "key": "05cd3af8c7872ff49327c23955a8d3a54043529a7fb568c247ff2074502e91e7",
   "operation": "cycleFrom",
   "rules": [

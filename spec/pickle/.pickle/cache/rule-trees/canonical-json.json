@@ -1,4 +1,5 @@
 {
+  "digest": "8f944167b7db770e1c0b67bfce3b975f72d1d68c16cd5a9093baf4a4ead21d47",
   "key": "dfd2da0afb6ff2e08c264009ef8ebff57e98c6ddcd5c6fba4b933eff4315ede2",
   "restated": "For any call to canonical json, the rule's scenarios must pass.",
   "rule": "canonical-json",

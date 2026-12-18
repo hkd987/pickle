@@ -1,6 +1,7 @@
 {
   "basis": "10e9af84b62c66df7d0ff8954fe9d71bba7c6bff15879d025dd4a12a74b76120",
   "body": "const parts: string[] = [];\nlet open = 0;\nlet close = 0;\nlet current = \"\";\nfor (const ch of text) {\n  if (ch === \"<\") {\n    open += 1;\n    current += ch;\n  } else if (ch === \">\") {\n    close += 1;\n    current += ch;\n  } else if (ch === \",\" && open === close) {\n    parts.push(current.trim());\n    current = \"\";\n  } else {\n    current += ch;\n  }\n}\nparts.push(current.trim());\nreturn parts;",
+  "digest": "6092830188fb784646fcd4ec6bcba84d946514227dbde3fb7bfea47842c654c8",
   "key": "fb7853845950fb6a801258c79fc04e36450b9571b13df168b6243595a174a9da",
   "operation": "splitTopLevel",
   "rules": [

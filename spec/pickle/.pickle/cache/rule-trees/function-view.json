@@ -1,4 +1,5 @@
 {
+  "digest": "5b9a769a58f50bbfa5ecc14a208b12b57e4d9cf77222796cecda12a2e1f0c8a7",
   "key": "4ccff792807810a4d698ae13976342bbdc366abcc93a83f804725a08a66ef688",
   "restated": "For any call to function view, the rule's scenarios must pass.",
   "rule": "function-view",

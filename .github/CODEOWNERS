@@ -1,0 +1,4 @@
+# A cache entry is model output that passed the gates, and a release build uses it as it is. A
+# change to one needs a named reviewer (docs/trust.md). This takes effect when branch protection
+# requires a review from code owners.
+**/.pickle/cache/** @hkd987

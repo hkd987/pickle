@@ -1,4 +1,5 @@
 {
+  "digest": "4d64a47d55f1f019d6bb865c7b73190d5be8201d67d85a0c7a4cfd3c66ca95ab",
   "key": "8734eb1d0001c03ebeacdfbfb09b77782a7fd0a2797a011aa17f55f40b8187a8",
   "restated": "For any call to signature types, the rule's scenarios must pass.",
   "rule": "signature-types",

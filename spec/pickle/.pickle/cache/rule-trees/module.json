@@ -1,4 +1,5 @@
 {
+  "digest": "121439bf2b263492e717a362db50c16586874f14952683f0b2571ec3bf8c75c1",
   "key": "f1354e91f29387219d58a19a7552c6912fd9826477b3b043f282c10dcb50a3c5",
   "restated": "For any call to module block, the rule's scenarios must pass.",
   "rule": "module",

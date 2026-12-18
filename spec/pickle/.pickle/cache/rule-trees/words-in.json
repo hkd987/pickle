@@ -1,4 +1,5 @@
 {
+  "digest": "69f3ac77927c598eaa2d15cc990fc75358b883dae7af3cfe5c312d9e4de7ba6c",
   "key": "4218354d7d143393dace0fbc86e24bb65cecab7f3902c75fbfef46faa114428d",
   "restated": "For any call to words in, the rule's scenarios must pass.",
   "rule": "words-in",

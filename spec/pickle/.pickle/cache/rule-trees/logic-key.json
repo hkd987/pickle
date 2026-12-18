@@ -1,4 +1,5 @@
 {
+  "digest": "b8c13b85c211064232b8cc0c133c4849bb5609749e97c4ce4af1af90398b82fc",
   "key": "15302fbee545e095a843c41bea20a027f4364b67acfa60f235b023b60d660648",
   "restated": "For any call to logic key input, the rule's scenarios must pass.",
   "rule": "logic-key",

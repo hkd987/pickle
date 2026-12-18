@@ -1,4 +1,5 @@
 {
+  "digest": "40ad2ed5a60b93c569335d6de29d55ca8b8e186ccb462dc278755dc4415fae5f",
   "key": "792391c4ddfcfe35a7576a97cbfe18f14d4bcadf86e3b99b03db780641e2918f",
   "restated": "For any call to edit, the rule's scenarios must pass.",
   "rule": "edit-needs-words",

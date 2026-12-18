@@ -1,4 +1,5 @@
 {
+  "digest": "2c41f3c5d12c0dceaba8ef427fae7e885e21f7e31b7a070af07cc9bf5b06bdbb",
   "key": "d19d5e31ced1e552d12d71af4a7e5595d8b69d21a4bd25f95601129f2619d980",
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-monotonic",

@@ -18,7 +18,7 @@ export function attribute(run: T.GateRun, logic: readonly string[], steps: reado
   const logicList: { unit: string; failures: string[] }[] = [];
   const stepsList: { unit: string; failures: string[] }[] = [];
   const internal: string[] = [...run.harness];
-  const counterexamples: T.Counterexample[] = [];
+  let counterexamples: T.Counterexample[] = [];
   const blamed: T.Blamed[] = [];
 
   const add = (list: { unit: string; failures: string[] }[], unit: string, text: string): void => {
@@ -61,11 +61,12 @@ export function attribute(run: T.GateRun, logic: readonly string[], steps: reado
     }
     add(logicList, unit, text);
     if (example !== undefined) {
-      const idx = counterexamples.findIndex((c) => c.rule === p.rule);
-      if (idx >= 0) {
-        counterexamples[idx] = { rule: p.rule, example };
+      if (counterexamples.some((c) => c.rule === p.rule)) {
+        counterexamples = counterexamples.map((c) =>
+          c.rule === p.rule ? { rule: p.rule, example } : c,
+        );
       } else {
-        counterexamples.push({ rule: p.rule, example });
+        counterexamples = [...counterexamples, { rule: p.rule, example }];
       }
     }
   }

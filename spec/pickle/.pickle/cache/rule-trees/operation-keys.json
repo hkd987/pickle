@@ -1,4 +1,5 @@
 {
+  "digest": "14a6766f981b15a283af07a474c8a2a2232b43452d3ed90c39d9a5118dae9056",
   "key": "aa74906654251aedcaeb36e8dd0b70b9bdbd451e8c05611a55a260a5cb577eda",
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-keys",

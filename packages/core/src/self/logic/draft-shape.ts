@@ -30,6 +30,7 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
   }
 
   const warnings: (T.Problem | undefined)[] = [];
+  const emptyWarnings = new Map<number, T.Problem>();
   const firstKept: T.KeptTable[] = [];
   let alive: Item[] = [];
 
@@ -76,7 +77,7 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
     }
   }
 
-  const drafts: (T.DraftTable | undefined)[] = [];
+  const drafts = new Map<number, T.DraftTable>();
   let finalAlive: Item[] = [];
   for (;;) {
     const keptList: T.KeptTable[] = alive.map((it) => ({
@@ -90,7 +91,7 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
     const empties = current.filter((c) => c.d.fields.length === 0);
     if (empties.length === 0) {
       for (const c of current) {
-        drafts[c.it.i] = c.d;
+        drafts.set(c.it.i, c.d);
       }
       finalAlive = alive;
       break;
@@ -98,10 +99,13 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
     const emptySet = new Set<number>();
     for (const e of empties) {
       emptySet.add(e.it.i);
-      warnings[e.it.i] = warn(
-        e.it.table.name,
-        'reverse-empty',
-        'no column but its id makes a field, and an entity needs one.',
+      emptyWarnings.set(
+        e.it.i,
+        warn(
+          e.it.table.name,
+          'reverse-empty',
+          'no column but its id makes a field, and an entity needs one.',
+        ),
       );
     }
     alive = alive.filter((it) => !emptySet.has(it.i));
@@ -110,7 +114,7 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
   const entities: T.DraftEntity[] = [];
   const machines: T.DraftMachine[] = [];
   for (const it of finalAlive) {
-    const d = drafts[it.i];
+    const d = drafts.get(it.i);
     if (d === undefined) {
       continue;
     }
@@ -122,11 +126,11 @@ export function draftShape(snapshot: T.Snapshot): T.Draft {
 
   const problems: T.Problem[] = [];
   for (let i = 0; i < tables.length; i++) {
-    const w = warnings[i];
+    const w = warnings[i] ?? emptyWarnings.get(i);
     if (w !== undefined) {
       problems.push(w);
     } else {
-      const d = drafts[i];
+      const d = drafts.get(i);
       if (d !== undefined) {
         for (const p of d.problems) {
           problems.push(p);

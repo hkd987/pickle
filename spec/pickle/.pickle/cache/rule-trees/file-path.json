@@ -1,4 +1,5 @@
 {
+  "digest": "4f56d2ab141de96c61cbab54c913b163e9e183a8d80019066d6337a7f6226eeb",
   "key": "ed2291d3e036e6e78af36d2f4a2964a9c3a6de271788b92ed882d84358d20839",
   "restated": "For any call to file path, the rule's scenarios must pass.",
   "rule": "file-path",

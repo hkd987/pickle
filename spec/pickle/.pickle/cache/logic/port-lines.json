@@ -1,6 +1,7 @@
 {
   "basis": "b6b51ce25206e0ab45821bff5a8957c7227b4479d0d9a5f159ca6f38a4a005fb",
   "body": "const lines: string[] = [];\nlines.push('/** The port ' + port.name + ': the code that imports the library provides it. */');\nlines.push('export interface ' + pascalCase(port.name) + ' {');\nfor (const method of port.methods) {\n  const params = method.params\n    .map((p) => p.name + ': ' + tsType(p.type, ''))\n    .join(', ');\n  let answer = 'void';\n  if (method.output !== undefined) {\n    answer = tsType(method.output, '');\n    if (method.optional) {\n      answer = answer + ' | undefined';\n    }\n  }\n  lines.push('  ' + method.name + '(' + params + '): Promise<' + answer + '>;');\n}\nlines.push('}');\nlines.push('');\nreturn lines;",
+  "digest": "a33ab5ca81a58cd872a591b99a76e8c1fbb8a8c9ad6a01618a7abc6fdb3b82a7",
   "key": "6b214635c70ff4336e2ba18ff376f098611ac639a9e045e4eab1a5542009fd78",
   "operation": "portLines",
   "rules": [

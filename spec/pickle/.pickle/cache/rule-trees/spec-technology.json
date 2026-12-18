@@ -1,4 +1,5 @@
 {
+  "digest": "5cdbdbbb48823692e5e80f2b8828a09c8d83abe2b386b73e0acbb9fe5bcd34c7",
   "key": "2e1b34c886d9335f9f8003903af69dcc4e8764ee62eaead443d8f07c56ef7403",
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-technology",

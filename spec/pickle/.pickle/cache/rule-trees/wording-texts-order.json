@@ -1,4 +1,5 @@
 {
+  "digest": "26f4ae74f2641bea3d11297d3ce01f250f4ed00106d547ffe5b5b0610e32a718",
   "key": "5745a4d946c81baa5cd22420ef2c781a9de777b60d1862e52a196aedbc3f6a29",
   "restated": "For any call to wording texts, the rule's scenarios must pass.",
   "rule": "wording-texts-order",

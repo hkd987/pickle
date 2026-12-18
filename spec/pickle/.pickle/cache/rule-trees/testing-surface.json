@@ -1,4 +1,5 @@
 {
+  "digest": "90a2d6d7410e23f4ba3f27d323835408e2c3330d239ce7dbcc9d6ef241faa599",
   "key": "c69d22ec8530589bded6085a90481e23a37af1dd3b1accf98d26afedb825e797",
   "restated": "For any call to testing surface, the rule's scenarios must pass.",
   "rule": "testing-surface",

@@ -1,4 +1,5 @@
 {
+  "digest": "887f1f440953c828ea7838c40bd016bfa500121e0ce17c3ba8caa77e579725e1",
   "key": "c318e2cf5191837617bbf66450304909a20c9cd620153dcbe868a360ae45767e",
   "restated": "For any call to same path, the rule's scenarios must pass.",
   "rule": "same-path",

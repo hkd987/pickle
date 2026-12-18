@@ -1,4 +1,5 @@
 {
+  "digest": "2a0d0f8c4f2f5a35c88f144884170d4d6678b43508cf0882e625e91b1da473d0",
   "key": "c05b0f2a09c0effa5cdb2c391069f641e17bb73abbd23e04c98b701bd0ed2822",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-fields",

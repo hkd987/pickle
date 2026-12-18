@@ -1,4 +1,5 @@
 {
+  "digest": "65d9f8f2572322aabcb37a36827584cbcc9625887c3cd5f9704395631bab5d5a",
   "key": "7e7e6cc1262c184f94882562934575b083c383857688630c7e2d98b1e656bf65",
   "restated": "For any call to function types, the rule's scenarios must pass.",
   "rule": "function-types",

@@ -1,6 +1,7 @@
 {
   "basis": "fa37f006a9b02e148fba61f58b8fcba18707093fa95352638eb930540a1c5add",
   "body": "if (input.loan.status === 'returned') {\n  return { refused: 'alreadyReturned' };\n}\nconst lateDays = input.daysKept - input.loan.days;\nconst lateFee = lateDays > 0 ? Math.round(lateDays * 50) : 0;\nreturn { status: 'returned', lateFee: lateFee };",
+  "digest": "aac57ad79f4e228d02502b652a0c08721b60fb907a75f29ca8d03631c46361cf",
   "key": "45ed77036e9cb0aea5c7c17a1fe576f181c351ea70555acacf867b4287065216",
   "operation": "giveBack",
   "rules": [

@@ -1,4 +1,5 @@
 {
+  "digest": "ef6463e19923334c1e2d08c3d62cb55887fc4f59bba34f3fbd0469f98c449f9c",
   "key": "806e2d5db8f85a3f685d2f21a54efc3031ce50166b5bb7460709a4a64b3a583d",
   "restated": "For any call to is reserved name, the rule's scenarios must pass.",
   "rule": "reserved-names",

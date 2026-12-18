@@ -1,6 +1,7 @@
 {
   "basis": "2ac8400c5f86feb6e80363d9b2bbf8144874b2df2832a1ed28542c785fbc93a6",
   "body": "return { message: \"Hello, \" + input.name + \"!\" };",
+  "digest": "dd84a520ea4a79b5ab2bea87f7c9caca130cd633c86be228cb858ed931a3bd38",
   "key": "ff7a4a0c72528f3e72998b847d730fa5084e14d0d3170c5df92fad7014844fbb",
   "operation": "greet",
   "rules": [

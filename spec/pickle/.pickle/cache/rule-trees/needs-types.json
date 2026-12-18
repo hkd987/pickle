@@ -1,4 +1,5 @@
 {
+  "digest": "87771dd7564b6211b8b98c4ec911efe8dcaea1e8cd6dba5747718d8f9f33681b",
   "key": "2829e23ed4b7c189a5bd42886ed5c71273e6c6b014fb6072cd74392a948fc39e",
   "restated": "For any call to needs types, the rule's scenarios must pass.",
   "rule": "needs-types",

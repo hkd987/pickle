@@ -1,4 +1,5 @@
 {
+  "digest": "40616b431a8e065508cb95c9d365c9a8c02929dd6fd5dd53a4c0bed458cc9726",
   "key": "ba68abc9e47eb802f8925ee022113e8029efa2554844e47a57bb74772952d936",
   "restated": "For any call to read routes, the rule's scenarios must pass.",
   "rule": "read-function",

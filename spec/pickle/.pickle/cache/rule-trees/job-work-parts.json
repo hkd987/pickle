@@ -1,4 +1,5 @@
 {
+  "digest": "1bf9fc1e2911a1bb69ce03359e8395a12a4819e74381d6659e2e9ffecca276b8",
   "key": "191dc0dbccad6810057a2514a505f3ab56e5eb24c06b96ac21008f69893ec9b1",
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-parts",

@@ -1,4 +1,5 @@
 {
+  "digest": "aee682992e03453a7f76a851bf374d35e207ce27068a492c2fe6d9094eb3adac",
   "key": "492de71606c6b52bdf5758eff9935f217237a9aa1ae224cd466fcfa5ec2209fd",
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-bad-ids",

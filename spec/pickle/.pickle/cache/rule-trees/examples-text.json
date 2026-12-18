@@ -1,4 +1,5 @@
 {
+  "digest": "4013c3900af0ed9957720b07a03e8346496be012058816264e3246dbfd41938c",
   "key": "4736f36ebe75f55b84b23895d45d07bad609a0788d5c008903c1e2c1666368fb",
   "restated": "For any call to examples text, the rule's scenarios must pass.",
   "rule": "examples-text",

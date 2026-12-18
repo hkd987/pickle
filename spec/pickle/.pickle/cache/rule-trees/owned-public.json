@@ -1,4 +1,5 @@
 {
+  "digest": "e9c5908ca6c30565b2a1642b8605a003a1b44d1743d077a11a1204f55870c17e",
   "key": "493d597e3d35b3a89c5164a70dc477fd9db31dd6d03e2217803e47313c967fcf",
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owned-public",

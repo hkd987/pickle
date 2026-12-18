@@ -1,4 +1,5 @@
 {
+  "digest": "2ca05316c077cf0e4e7f81d6c665713662e92aaa0d8ffa6ce1259ead5f2e9f06",
   "key": "bf708466c54d4380227a6bb4522dd975b2887c5c7f04a28de8ed53c46e194e9e",
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-feature-read",

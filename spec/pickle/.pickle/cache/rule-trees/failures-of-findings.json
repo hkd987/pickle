@@ -1,4 +1,5 @@
 {
+  "digest": "e25b8c5724f880f882be54f621cd198478cc3783e3de29fd24f12d184e02c047",
   "key": "ecceeeb41e5e40ab520120809d869ec8444e36cfa6743db3c716320d071d2746",
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "failures-of-findings",

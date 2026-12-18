@@ -1,6 +1,7 @@
 {
   "basis": "99bdcdf2105a16af6148d828cefb18af93cf98435cf6d33a0d3cfe79614e0bba",
   "body": "const lines: string[] = [];\nconst seen: string[] = [];\nfor (const tree of trees) {\n  for (const assumption of tree.assumes) {\n    const condition = assumedCondition(assumption);\n    if (seen.includes(condition)) {\n      continue;\n    }\n    seen.push(condition);\n    const text = describeAssumption(assumption, shape, operation);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(text) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
+  "digest": "1bd6d9cd1230f0fcf837bfe70fa6c159995c3c4a8282433c584b0cefb48f787c",
   "key": "3e80131f22c9d47685a98e8d26cbd3d7b6f57a487d08663487702d7811ae8d4e",
   "operation": "assumptionChecks",
   "rules": [

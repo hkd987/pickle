@@ -1,6 +1,7 @@
 {
   "basis": "164bffd06a9ea5571c53ea0c481a1f3343193e8da93f5d310c12ae87ca0d9b55",
   "body": "const out = typeText(fn.output);\nlet found = '';\nlet count = 0;\nfor (const p of fn.params) {\n  if (typeText(p.type) === out) {\n    count += 1;\n    found = p.name;\n  }\n}\nreturn count === 1 ? found : '';",
+  "digest": "89566e6a0b4558c385b8fead0609549d60f7cc0a1e7300870a087e207b5d4fc4",
   "key": "b33fbf0a6967ee124cca610dd869a6d1f22d62dc91f99a75b70aa0891cdfd11b",
   "operation": "idempotentParam",
   "rules": [

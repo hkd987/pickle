@@ -1,4 +1,5 @@
 {
+  "digest": "36dd95af57c0fa0be8c4681279c01bab9f5ab1054d19ec8d0dc4c5d896993559",
   "key": "145af5d14cbf14e9e479845c8e70423120963af5406404c3187bdf5ecdb9a466",
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "profile-later",

@@ -1,4 +1,5 @@
 {
+  "digest": "5ac1b2993f60d3a70fdf915bf4bd06933c570776e1001b726fd307b1ec75597d",
   "key": "ff8af40f5b5ab0b618cae63925dd7a26ee9b347af525885d55934114803f3a1b",
   "restated": "For any call to type entry, the rule's scenarios must pass.",
   "rule": "type-entry",

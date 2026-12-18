@@ -1,4 +1,5 @@
 {
+  "digest": "4382ab84cf1c7eaeeda7648ea323e8e5d75bd0f01cb9b4d53f4f777e3677035f",
   "key": "8bf835d534959ee2212e14f9403399326ca8df483c0f42091a53a9ee770dbb5b",
   "restated": "For any call to contract type, the rule's scenarios must pass.",
   "rule": "contract-type",

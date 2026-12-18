@@ -1,4 +1,5 @@
 {
+  "digest": "3b58f48dcac16ebff1f811ee3fbc711a6fd3cdd72587f7a31ef4398cd89b5b43",
   "key": "6b38eee2484cac31ca1d0bc6a757007080ec5571ffaa2f6badce0a09cc4ab5f5",
   "restated": "For any call to keep rejected, the rule's scenarios must pass.",
   "rule": "keep-rejected",

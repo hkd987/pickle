@@ -1,4 +1,5 @@
 {
+  "digest": "1b1d13536261b9384e9e740297a16d8e2153eebc2306600b5159f4ea6a5cb549",
   "key": "b07f62c1bd6646384b5be21c3955254212a72f9e82c52203dbdbfa1985d512b8",
   "restated": "For any call to app input, the rule's scenarios must pass.",
   "rule": "app-input",

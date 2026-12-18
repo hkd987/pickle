@@ -1,4 +1,5 @@
 {
+  "digest": "315672616f7d22cb63f673e2b37f6d23b2f0b6401ae34793bd715e1a40082e2b",
   "key": "e212b636ba47e9839b3fe62ba1df581fd8b4ec5fa220df162409cff8d012c2a1",
   "restated": "For any call to rule lines, the rule's scenarios must pass.",
   "rule": "rule-read-as-line",

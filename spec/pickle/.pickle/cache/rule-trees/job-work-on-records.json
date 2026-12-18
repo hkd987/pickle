@@ -1,4 +1,5 @@
 {
+  "digest": "07b5c1d5d4d9403b4ce20f674e652f1279c12f917b043d55c974f4475ce0b432",
   "key": "ee5af850da4519f3bb928692ece386ac796b009e0cf35254da93bc916111fa8c",
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-on-records",

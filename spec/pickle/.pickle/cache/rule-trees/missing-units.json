@@ -1,4 +1,5 @@
 {
+  "digest": "503b446fa990e796f63633c4821545fb0f39635fc422758c00488491905a31c7",
   "key": "03b8b726bdf504e6480ad00364e52a854da261d4f4d39cdbb6878be8710a584d",
   "restated": "For any call to with missing, the rule's scenarios must pass.",
   "rule": "missing-units",

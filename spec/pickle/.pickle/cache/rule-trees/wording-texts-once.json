@@ -1,4 +1,5 @@
 {
+  "digest": "735e39980e60979269991a3214c82e70dc08818fd7e47b001e15e12c44edc772",
   "key": "a5ab072e40765db0f903bcba0966a0809b91390c916df22dbc137f8a74476cb3",
   "restated": "For any call to wording texts, the rule's scenarios must pass.",
   "rule": "wording-texts-once",

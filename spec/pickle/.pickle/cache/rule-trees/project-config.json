@@ -1,4 +1,5 @@
 {
+  "digest": "15c489758fb97d5bdeb395dca7dab218d63c1c92019fb6180584c1761e0277d4",
   "key": "034ba62bbe6a212f3f4e8360982e7e39535c1b64ba21b87b0c76c2abcf063eed",
   "restated": "For any call to load project, the rule's scenarios must pass.",
   "rule": "project-config",

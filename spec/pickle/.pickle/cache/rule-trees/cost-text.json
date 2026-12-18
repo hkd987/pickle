@@ -1,4 +1,5 @@
 {
+  "digest": "4041c0e2aa6e0a028bb1e69c77004de8982d02abb77a2cd91d4815dc3e8a8b69",
   "key": "5c347a11f48184ff4ead806f3067eb8babb5a0502b1ea0ee4ec69bd00d0ef97a",
   "restated": "For any call to cost text, the rule's scenarios must pass.",
   "rule": "cost-text",

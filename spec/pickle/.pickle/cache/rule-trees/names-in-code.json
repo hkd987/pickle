@@ -1,4 +1,5 @@
 {
+  "digest": "8497ff1dda3be5945d2029d1b3a282e5d77e1e4ff4e30a00015f080e77930e3f",
   "key": "7247b9c9fc28c5a768b0db7e2062015d740d12cb7a5ed2a66e00828ef0958500",
   "restated": "For any call to check name, the rule's scenarios must pass.",
   "rule": "names-in-code",

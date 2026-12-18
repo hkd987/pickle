@@ -1,6 +1,7 @@
 {
   "basis": "7ed3272ffaad169a9446db858b9e5102297c4f35aa3d98caf6517156d2a94269",
   "body": "const spaced = entity\n  .replace(/([a-z0-9])([A-Z])/g, '$1 $2')\n  .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');\nconst words = spaced\n  .split(/[^A-Za-z0-9]+/)\n  .filter((w) => w.length > 0)\n  .map((w) => w.toLowerCase());\nreturn camelCase(words.join(' '));",
+  "digest": "4ff8047e9bea39abce6211e15b0134feb65247be98c7b6566bb2053ac102f1be",
   "key": "cace5add04692cae648f5c0cdc26c6dec4c5686ecfe85e03655384d02c412eb8",
   "operation": "entityParam",
   "rules": [

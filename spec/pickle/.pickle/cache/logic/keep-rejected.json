@@ -1,6 +1,7 @@
 {
   "basis": "e3a4998517af841af212ba5c1f25bb827ccf50791446b51012b0137a043bee68",
   "body": "const dir = joinPath([rejected, 'round-' + String(round + 1)]);\nconst file = files.find((f) => f.path === path);\nif (file !== undefined) {\n  await ports.fs.writeText(joinPath([dir, path]), file.content);\n}\nconst text = failures.length === 0 ? '\\n' : failures.join('\\n\\n') + '\\n';\nawait ports.fs.writeText(joinPath([dir, path + '.failures.txt']), text);\nreturn file !== undefined;",
+  "digest": "6ef16dc2d67a01a3ff6ef108e94026b575550e53d51a18e6c18f4818d9fbdf5e",
   "key": "4b9837c751726a1a94ba53ffea8de7525def1d24cd4d35c6e408bf80c9d4c9f3",
   "operation": "keepRejected",
   "rules": [

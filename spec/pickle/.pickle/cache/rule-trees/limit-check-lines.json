@@ -1,4 +1,5 @@
 {
+  "digest": "1f66e9b5f0ea6761bf1b09c1f61010c9c62250eaede3f1b763e89101c5d74838",
   "key": "d07da528fb26d33c1a622fd3f16baa1da8d66213d953f5083e434e0b5b61515d",
   "restated": "For any call to limit check lines, the rule's scenarios must pass.",
   "rule": "limit-check-lines",

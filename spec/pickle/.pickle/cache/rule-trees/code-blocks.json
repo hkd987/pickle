@@ -1,4 +1,5 @@
 {
+  "digest": "a48ab2f8592f12a9a7f4e6b8c23517bb7cd6cd38e6749a98fe367822762bb080",
   "key": "cd4335be89b13504708b2e4d0603821234db2d67fa0298ecbccd7bd6d958e2a5",
   "restated": "For any call to code block, the rule's scenarios must pass.",
   "rule": "code-blocks",

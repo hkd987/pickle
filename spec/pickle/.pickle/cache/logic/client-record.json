@@ -1,6 +1,7 @@
 {
   "basis": "3fdf4f86ac3de168c7ea10c45ef66260effcc6054504875037731fc8e21a5c10",
   "body": "const header: readonly string[] = [\n  \"/** A \" + record.name + \", as the service gives it back. */\",\n  \"export interface \" + record.name + \" {\",\n];\nconst body: readonly string[] = record.fields.map(\n  (field: T.ContractField): string => \"  \" + clientField(field) + \";\",\n);\nreturn [...header, ...body, \"}\"];",
+  "digest": "b72fabd6370d0769496a479fe62268f427f31f4a9b463270bdc3cebcbd1eac4e",
   "key": "ea7f2ca12384ba0eba7fcb70a3a8792c49f914b16177bad60627485cae57d101",
   "operation": "clientRecord",
   "rules": [

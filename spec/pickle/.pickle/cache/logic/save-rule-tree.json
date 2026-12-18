@@ -1,7 +1,8 @@
 {
-  "basis": "32c1266e2f714ef1579c675e3511c1a952a8d135cc7f8176d0e471ecdd7d28d9",
-  "body": "if (unit.tree === undefined || unit.status === 'reused') {\n  return false;\n}\nconst file = cacheFile('rule-tree', unit.rule.id);\nawait ports.cache.write(file, {\n  key: unit.key,\n  rule: unit.rule.id,\n  text: unit.rule.text,\n  restated: restate(unit.tree, shape),\n  tree: encodeRuleTree(unit.tree),\n});\nreturn true;",
-  "key": "16cb4fbe975ed22d729294c8ce1e1e053e7af1df14d0d2abbb88952567dc7b87",
+  "basis": "1a9a5172610f4e078b2bd8a074a98c4223328cf0a12bc90491c7ff16c44b8691",
+  "body": "const tree = unit.tree;\nif (tree === undefined || unit.status === 'reused') {\n  return false;\n}\nconst entry: T.Json = {\n  key: unit.key,\n  rule: unit.rule.id,\n  text: unit.rule.text,\n  restated: restate(tree, shape),\n  tree: encodeRuleTree(tree),\n  origin: { status: unit.status, model: model },\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('rule-tree', unit.rule.id), sealed);\nreturn true;",
+  "digest": "e750b34d1a7b7b748f1d6fcf17346dbebb824bfbf0f222001fa6cb588f1cca1f",
+  "key": "43f93e803ce718a0ed19d7331020e30307cc23e5639cbec9ad2b0cdec0f23a2d",
   "operation": "saveRuleTree",
   "rules": [
     "save-tree"

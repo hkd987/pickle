@@ -1,4 +1,5 @@
 {
+  "digest": "107d25a97b16394b2a42cd020df74e25911c91cd45992d6d7e5477f1a683e83d",
   "key": "9d079f52cf0a1d2159b9e2a819a31b9041b8bcbcec3e131d2dabb24f0899ba2c",
   "restated": "For any call to value types file, the rule's scenarios must pass.",
   "rule": "value-types-file",

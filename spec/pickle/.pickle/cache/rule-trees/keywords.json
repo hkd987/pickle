@@ -1,4 +1,5 @@
 {
+  "digest": "9ed9d78dc4cf1ff8638bbd2374fa1c723df3591332e15d827764f38ac9f78574",
   "key": "7e9aecec7b05f7023a880bce9558b5ac1d14d9a31631e407bd46ea8c0df0dd15",
   "restated": "For any call to is keyword, the rule's scenarios must pass.",
   "rule": "keywords",

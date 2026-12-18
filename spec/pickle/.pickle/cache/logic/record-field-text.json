@@ -1,6 +1,7 @@
 {
   "basis": "563bcddd18a600b3aabcdcf7662dd2afed522a59fee6fb22a2bb183e222a3677",
   "body": "return \"readonly \" + field.name + (field.optional ? \"?\" : \"\") + \": \" + tsType(field.type, \"\");",
+  "digest": "7f3d0098e5c3dc80039862c43a8bd6340bb82bc96b83dee190a9bb1ae5507c6c",
   "key": "3564b3d37f69680ea7678c1c112933c217820b68390fcd002bbb71adab92c54d",
   "operation": "recordFieldText",
   "rules": [

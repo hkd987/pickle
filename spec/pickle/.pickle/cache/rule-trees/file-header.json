@@ -1,4 +1,5 @@
 {
+  "digest": "39e34b50997c089bc021d107faa2c0ce49f0e7809dc3d92da0a61fd9001c1a58",
   "key": "32a462298b6ba82a2259f166a6a24e7eb2caf88fd8673ce41e9468f9cb202779",
   "restated": "For any call to header, the rule's scenarios must pass.",
   "rule": "file-header",

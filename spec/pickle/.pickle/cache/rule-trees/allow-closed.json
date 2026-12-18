@@ -1,4 +1,5 @@
 {
+  "digest": "4dfc83f36fa1ce1554a4ade26c6a4a161e444d74b2065c5a17034832d82938c6",
   "key": "bfa09bdefc3f33f4aa3e213b0183a94b2323f9563d01568aca2f235caf303c8e",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-closed",

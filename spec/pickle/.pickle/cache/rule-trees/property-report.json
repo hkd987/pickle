@@ -1,4 +1,5 @@
 {
+  "digest": "59f55557b1fb8cf0f6fc034ea3d7241e5afaf7ceae85ac3c8e2596e4ee2cb167",
   "key": "ebac54151dc838cadd35de581cb9f08d797df39a636461561bbf2c9303ec8a44",
   "restated": "For any call to decode property results, the rule's scenarios must pass.",
   "rule": "property-report",

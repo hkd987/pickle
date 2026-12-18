@@ -1,4 +1,5 @@
 {
+  "digest": "cb88f41e41fe65a706a65eb9303f2e6231d3d930e243ec6c13e56319d1591525",
   "key": "9edefc01f95631c077d72418100057469b788b2d45fbfec9517ed59e72fb5782",
   "restated": "For any call to is state name, the rule's scenarios must pass.",
   "rule": "state-names",

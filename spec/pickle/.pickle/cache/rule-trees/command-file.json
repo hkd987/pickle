@@ -1,4 +1,5 @@
 {
+  "digest": "74f2b2b282e14226873a5211bdb4ff9c2585f82443c4e0a589c052422a5479cd",
   "key": "642e47a9cff6e34368bd58197d15ae0832163a50a702a65a709d684e83b879a2",
   "restated": "For any call to command file, the rule's scenarios must pass.",
   "rule": "command-file",

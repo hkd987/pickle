@@ -1,4 +1,5 @@
 {
+  "digest": "7e88e4730e4566a7efe2c83dfd0852f51e7fe05ba342fcc98e057798ba9e74a4",
   "key": "9efc716fcb6d5e8bcb5573e8dd475de5503af3ff4eea1881f6fb8072b34ff1ca",
   "restated": "For any call to describe assumption, the rule's scenarios must pass.",
   "rule": "restate-amounts",

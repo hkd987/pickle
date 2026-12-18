@@ -1,4 +1,5 @@
 {
+  "digest": "35c12c5754e3b90bee06f9fa4a1c1f8cc8d92459bffdfa3bdc3208311f75df0e",
   "key": "289b397abcc0833b84645db6cd49f768c235673e2369a050418cd768f24f5a60",
   "restated": "For any call to check uses, the rule's scenarios must pass.",
   "rule": "uses-check",

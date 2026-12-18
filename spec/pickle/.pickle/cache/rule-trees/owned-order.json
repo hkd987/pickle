@@ -1,4 +1,5 @@
 {
+  "digest": "3e0e506977fe706281cd190e36500453861cb30784d5de426997207ee29a3050",
   "key": "569a3a184611e3c97d31e1556c4debb6b3b1db3d6c80192924faf3b3b9ea580f",
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owned-order",

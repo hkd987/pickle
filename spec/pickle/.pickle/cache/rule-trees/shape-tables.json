@@ -1,4 +1,5 @@
 {
+  "digest": "5a271501170ca7353ca52ffaca7960002891e527f3558fe85eb86fb5b197792a",
   "key": "fb850710543c4cb74fe2dd2d01238762fe1061a1c8b94c454e34d21ce0f4be98",
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "shape-tables",

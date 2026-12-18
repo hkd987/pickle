@@ -1,4 +1,5 @@
 {
+  "digest": "7f0b8ad96f585c31f269cc0553db1f8c191255e6b24350227728457e5cd01a16",
   "key": "8e1e2d7e14553388e86252ac78eb6312404e9296d3bf79afe5665f8b327753b8",
   "restated": "For any call to decl spec, the rule's scenarios must pass.",
   "rule": "decl-spec",

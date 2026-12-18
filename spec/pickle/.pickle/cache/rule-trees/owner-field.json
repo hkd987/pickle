@@ -1,4 +1,5 @@
 {
+  "digest": "7f1e6ac5892d52af461e3911897e54f041d7b35fcaf15aef21bd3de3a5621ca0",
   "key": "0f3ba01c9114bb593e7822b749af10b302f258ed8b67a020e2c5fe1af8e88253",
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owner-field",

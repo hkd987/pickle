@@ -1,4 +1,5 @@
 {
+  "digest": "9f6e8f28490e4a60e3d06bc88d46301135ae6a89d47a3efbfd766c49e5fb0c26",
   "key": "dba7d3821b0d423d5ec698cdfea5def88c4af46cb7304070a70985bfb401959a",
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-parameters",

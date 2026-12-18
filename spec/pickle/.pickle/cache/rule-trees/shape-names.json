@@ -1,4 +1,5 @@
 {
+  "digest": "bac96e40c0a188cbddb5bbcae9de6cdbdf0dbb661f7ac27f2d20258465cfab26",
   "key": "57eb179c985cff8a27d9c069b36fc1160af0b18139e5d8ce1d3144c890d84692",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-names",

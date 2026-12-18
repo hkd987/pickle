@@ -1,4 +1,5 @@
 {
+  "digest": "d71eefcc9509560a5e5c4144b894d260ef54ff15bf1d753a48e4097a4fe141de",
   "key": "e6a3b41a9e6d40d9188028bb014faec53f53c7105cf35cfdfa2b303eae6960c1",
   "restated": "For any call to logic header, the rule's scenarios must pass.",
   "rule": "logic-header",

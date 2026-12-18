@@ -1,4 +1,5 @@
 {
+  "digest": "be84096efaea051a46f4b25d984835e9fe153e2921cdb353b1b580dd26b44b19",
   "key": "838e337629f0590b83d473359bb5a3ab38dddefd3ec7fcdad44417e0ef8011a7",
   "restated": "For any call to finite types, the rule's scenarios must pass.",
   "rule": "finite-types",

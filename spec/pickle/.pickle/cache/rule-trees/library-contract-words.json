@@ -1,4 +1,5 @@
 {
+  "digest": "bde7811f3e74c42f791fa2848c88cd6bbd5e9c68f7ded3d9cdee565fd437a245",
   "key": "dfd7c168f52d6c9e840ad677db2bc0d67efe31cf94b196787f01c338718256fb",
   "restated": "For any call to library contract markdown, the rule's scenarios must pass.",
   "rule": "library-contract-words",

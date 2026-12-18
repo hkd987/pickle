@@ -1,6 +1,7 @@
 {
   "basis": "ad09a5a13b8de8fd59587debd1e809de172cac24571f9569891ee5e1bad05662",
   "body": "switch (type.kind) {\n  case 'scalar':\n    return type.scalar;\n  case 'machine':\n    return type.machine;\n  case 'named':\n    return type.name;\n  case 'json':\n    return 'json';\n  case 'list':\n    return typeText(type.of) + '[]';\n  case 'result':\n    return 'result<' + typeText(type.value) + ', ' + typeText(type.error) + '>';\n}",
+  "digest": "e94e699a12a39e5d1848e98a16eb8b0324edaace432931ab68f6f04053502a35",
   "key": "325ca3e71047a7de51605ce11a50a35a68d3de94c26fd9466aeb1b4a4b31900e",
   "operation": "typeText",
   "rules": [

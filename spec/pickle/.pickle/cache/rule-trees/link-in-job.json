@@ -1,4 +1,5 @@
 {
+  "digest": "266b1c9dc9f7ed62358a6a95f5369e8fc436e4bf064a8b31a73f63cc15c1102e",
   "key": "faf82c5bdd2a59d2e9205fa79b5ae26e078200006e9fa9488f62d934dda657f3",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-in-job",

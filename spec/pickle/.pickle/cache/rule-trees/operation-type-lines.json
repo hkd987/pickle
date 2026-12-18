@@ -1,4 +1,5 @@
 {
+  "digest": "d5dc225745046df2ccb64dd28b73cbfd28cdeb3ac3228ace85ac4b54228c701b",
   "key": "10881c2c401805b1ca600bb9f1150a471dc74129ad8de02d78d0e01c841ea50c",
   "restated": "For any call to operation type lines, the rule's scenarios must pass.",
   "rule": "operation-type-lines",

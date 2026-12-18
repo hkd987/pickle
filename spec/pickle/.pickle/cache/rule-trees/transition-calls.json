@@ -1,4 +1,5 @@
 {
+  "digest": "e39981745fcb424b759a21a248252ef12c5c33d3d222154dbb6ce5d81c01ec7b",
   "key": "681a17862de348f7c04df887051f94848201274704c2744c0b3368e8b4d1c361",
   "restated": "For any call to transition calls, the rule's scenarios must pass.",
   "rule": "transition-calls",

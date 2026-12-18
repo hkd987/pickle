@@ -1,4 +1,5 @@
 {
+  "digest": "63dd15d41d9b8814b1f2d1c797c42fcb20b9a3971ffa01b346a1d86f1a32679c",
   "key": "abab27dd966b1fee579be88772bfffad1f1809e4308460fad304d7281dc5b501",
   "restated": "For any call to shape units, the rule's scenarios must pass.",
   "rule": "shape-units",

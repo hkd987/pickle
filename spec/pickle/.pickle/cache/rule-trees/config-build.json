@@ -1,4 +1,5 @@
 {
+  "digest": "c77ab715cf37e13b1f4618d2a19f29b545c80a3eb719afe37f707d6e6a04ba70",
   "key": "ebd259041a0b5dd9e423beed01aba9d18b309739cb6c42c2f62cdfdca5042070",
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "config-build",

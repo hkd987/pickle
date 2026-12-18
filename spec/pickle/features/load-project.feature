@@ -6,13 +6,16 @@ Feature: Loading a project
   Loading is a workflow. It reaches the project's folder only through the fs port, reads JSON and
   YAML through the data port, parses feature files through the gherkin port, and asks Leadline how
   to word each text of a feature file through the identity port. pickle's check command loads a project
-  too: it asks the shell port for the folder's absolute path and writes what it found through it. A path is the project's folder and
-  the file's path in it, joined as paths are joined.
+  too: it asks the shell port for the folder's absolute path, checks the project's cache
+  (features/sealed-cache.feature), and writes what it found through it. A path is the project's
+  folder and the file's path in it, joined as paths are joined.
 
   In these scenarios the project's folder is "/p". A path holds a file only when a step gives it
   one, nothing exists unless a step says so, and a folder lists no files unless a step lists them.
   The data port reads a file's text as the JSON value it holds, unless a step says it refuses it;
   a shape file is written in JSON, which is also YAML. A problem located nowhere has no location.
+  The cache holds no files unless a step gives it entries, and then the cache port lists them in
+  order of their paths; the hash port gives the hash a step names for any text.
 
   Background:
     Given the project's folder is "/p"
@@ -460,7 +463,7 @@ Feature: Loading a project
       And there is no project
 
   @id:check-command
-  Rule: Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the exit code is 0 when loading gave a project, and 1 otherwise
+  Rule: Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems, followed, when loading gave a project, by the faults of the cache in ".pickle/cache", and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the cache is not looked at when loading gave no project; the exit code is 0 when loading gave a project and the cache has no faults, and 1 otherwise
 
     Background:
       Given the file "/p/features/totals.feature" holds the source of this feature, which the gherkin port gives for it:
@@ -498,6 +501,36 @@ Feature: Loading a project
         warning: features/totals.feature:3: Rule "totals are never negative" has no scenario, so no end-to-end test checks it.
         shop: 1 feature file, 1 rule, 1 operation
         check passed
+        """
+
+    Scenario: a cache entry changed after pickle wrote it fails the check
+      Given the shell gives "/p" as the absolute path of "shop"
+      And the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
+        """
+        ["features/totals.feature"]
+        """
+      And the hash port answers "d1"
+      And the cache's files hold:
+        """
+        {"logic/ping.json": {"key": "k1", "body": "return { ok: false };", "digest": "d0"},
+         "rule-trees/never-negative.json": {"key": "k2", "rule": "never-negative", "digest": "d1"}}
+        """
+      When the command line is run with "check --dir shop"
+      Then it exits with 1
+      And the shell was given these lines to write, each followed by a line feed:
+        """
+        warning: features/totals.feature:3: Rule "totals are never negative" has no scenario, so no end-to-end test checks it.
+        error: .pickle/cache/logic/ping.json:1: The cache entry was changed after pickle wrote it: its digest does not match. Restore it from git, or delete it and run a dev build to make it again.
+        shop: 1 feature file, 1 rule, 1 operation
+        check failed
         """
 
     Scenario: checking the folder the command runs in, which has no pickle.json

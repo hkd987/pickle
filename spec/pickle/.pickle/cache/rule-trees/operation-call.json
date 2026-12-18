@@ -1,4 +1,5 @@
 {
+  "digest": "c3f4ec92544a5c244d62352880c87fee8d7e18319ce5145951b478232e18f62a",
   "key": "72966447488185bfa9699dafaf072bd6f52d6ce66b06defe6a836fd1dd4e4cdf",
   "restated": "For any call to operation call, the rule's scenarios must pass.",
   "rule": "operation-call",

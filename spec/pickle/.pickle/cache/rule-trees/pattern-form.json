@@ -1,4 +1,5 @@
 {
+  "digest": "554442f04b2a2fd62d3732bce730d2b581eeaebba08020434027bee373c49669",
   "key": "056bea7a1f0a0060d314cc0da9d58735a0851a1569a441ae3ad0cbee281099fe",
   "restated": "For any call to pattern form, the rule's scenarios must pass.",
   "rule": "pattern-form",

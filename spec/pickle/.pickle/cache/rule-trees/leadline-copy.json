@@ -1,4 +1,5 @@
 {
+  "digest": "33c9277522d2bce46189d34fe020f4fcd03a6e1f432bc25b7207b70558db90e3",
   "key": "71d08bb9e4d302378b3e432a3fbe4ca74102b94299496c15dc2672c2252e8ee7",
   "restated": "For any call to leadline feature, the rule's scenarios must pass.",
   "rule": "leadline-copy",

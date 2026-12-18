@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { cacheFile } from '@pickle/core';
 import { build } from '../src/index.ts';
-import { fakes, FEATURE, LOGIC_REPLY, passing, projectFiles, ROOT, STEPS_REPLY } from './fakes.ts';
+import { fakes, FEATURE, LOGIC_REPLY, passing, projectFiles, ROOT, sealed, STEPS_REPLY } from './fakes.ts';
 
 const cachePath = (file: string): string => `${ROOT}/.pickle/cache/${file}`;
 
@@ -71,13 +71,61 @@ describe('a rule whose scenarios never call what its tree names', () => {
     const entry: unknown = JSON.parse(files.get(cachePath(cacheFile('rule-tree', 'percent-off'))) ?? 'null');
     expect(entry).toMatchObject({ rule: 'percent-off', misbound: { tree: { operation: 'applyCoupon' }, reached: ['create', 'get'] } });
     // No tree: the entry is never reused as one. The cache writes its keys sorted.
-    expect(Object.keys(entry ?? {})).toEqual(['key', 'misbound', 'rule', 'text']);
+    expect(Object.keys(entry ?? {})).toEqual(['digest', 'key', 'misbound', 'rule', 'text']);
 
     const again = fakes(files);
     const second = await build(again.ports, ROOT, 'dev');
     expect(again.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['rule-tree:percent-off']);
     expect(JSON.stringify(again.calls[0]?.prompt)).toContain('Its scenarios call create, get, and none of those is or uses the one this tree names.');
     expect(second.report.ok).toBe(true);
+  });
+});
+
+// spec/pickle/features/sealed-cache.feature: an entry changed after pickle wrote it is refused.
+describe('the sealed cache', () => {
+  test('a dev build seals each entry it writes and records where it came from', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const logic: unknown = JSON.parse(files.get(cachePath(cacheFile('logic', 'applyCoupon'))) ?? 'null');
+    expect(logic).toMatchObject({ operation: 'applyCoupon', origin: { status: 'generated' } });
+    const { digest, ...rest } = logic as { digest: string };
+    expect(sealed(rest)).toBe(JSON.stringify({ ...rest, digest }));
+  });
+
+  test('an entry edited by hand stops the next build before any unit is read', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const path = cachePath(cacheFile('logic', 'applyCoupon'));
+    files.set(path, (files.get(path) ?? '').replace('input.cart.total', '0'));
+    const release = fakes(files);
+    release.modelAvailable = false;
+    const { report, files: built } = await build(release.ports, ROOT, 'release');
+    expect(report.ok).toBe(false);
+    expect(report.problems).toEqual([
+      {
+        severity: 'error',
+        code: 'cache-entry',
+        message: 'The cache entry was changed after pickle wrote it: its digest does not match. Restore it from git, or delete it and run a dev build to make it again.',
+        location: { file: '.pickle/cache/logic/apply-coupon.json', line: 1 },
+      },
+    ]);
+    expect(built).toEqual([]);
+    expect(release.calls).toEqual([]);
+  });
+
+  test('restoring the entry, or deleting it and building again, clears the fault', async () => {
+    const files = projectFiles();
+    await build(fakes(files).ports, ROOT, 'dev');
+    const path = cachePath(cacheFile('logic', 'applyCoupon'));
+    const original = files.get(path) ?? '';
+    files.set(path, original.replace('input.cart.total', '0'));
+    expect((await build(fakes(files).ports, ROOT, 'dev')).report.ok).toBe(false);
+    files.set(path, original);
+    expect((await build(fakes(files).ports, ROOT, 'dev')).report.ok).toBe(true);
+    files.delete(path);
+    const again = fakes(files);
+    expect((await build(again.ports, ROOT, 'dev')).report.ok).toBe(true);
+    expect(again.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['logic:applyCoupon']);
   });
 });
 

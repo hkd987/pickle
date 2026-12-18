@@ -1,4 +1,5 @@
 {
+  "digest": "0f7c15e33d258867c1f6336bcdff81b917cfc933a001d2848f2c8bde16e12a96",
   "key": "633055e9349b0e86c9c45c9ccceaac9e5b46902cf13c41586c17bb1e89450f7b",
   "restated": "For any call to client value, the rule's scenarios must pass.",
   "rule": "client-value",

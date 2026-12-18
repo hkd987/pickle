@@ -1,6 +1,7 @@
 {
   "basis": "5b74d796bac704476dc7f56a3c46903be4444d38ff3da092aab85a0590301ac3",
   "body": "return {\n  service: name,\n  records: shape.entities.map((entity) => contractRecord(shape, entity)),\n  calls: shapeCalls(shape),\n};",
+  "digest": "8bca6d2d7d70258cc2fb23dd3ae1e8af0b88bf8472205fe751457a84858a53cc",
   "key": "abb71ea5936d639123bd55b55ccafe29745ea5bee32e953e6d0e4079811dad38",
   "operation": "clientContract",
   "rules": [

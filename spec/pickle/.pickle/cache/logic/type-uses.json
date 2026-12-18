@@ -1,6 +1,7 @@
 {
   "basis": "3a651a2d15c7e4d5342807652fc3ef3548e8f40da025018317b1a808f67bbb59",
   "body": "switch (decl.kind) {\n  case 'enum':\n    return [];\n  case 'record': {\n    const out: string[] = [];\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n  case 'union': {\n    const out: string[] = [];\n    for (const v of decl.variants) {\n      if (v.record !== undefined) out.push(v.record);\n    }\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n}",
+  "digest": "db632a2323c48d0426a86d48c87b84949a30399dc0865b3cbf81375fa1f7e6ed",
   "key": "29069fcaf3b17740adf2cbfe9d8795433ecb39764f3633440dc52003e737abf7",
   "operation": "typeUses",
   "rules": [

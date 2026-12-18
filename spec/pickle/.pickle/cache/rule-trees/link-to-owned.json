@@ -1,4 +1,5 @@
 {
+  "digest": "30e6042ee4785903196bf06166ccf408489be5625dc6b515e9f96e7417925b83",
   "key": "4273efcf373fcda59063ab0e1a27c981f36c7925a8b4e011385505257abcdf49",
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-to-owned",

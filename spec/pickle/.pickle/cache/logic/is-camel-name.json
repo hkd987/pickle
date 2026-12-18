@@ -1,6 +1,7 @@
 {
   "basis": "26b5ba98d74f3be4d5132a0f7d53fab5df64dde393bd8085bbe1b4ccb7b6bb7b",
   "body": "return /^[a-z][a-zA-Z0-9]*$/.test(name);",
+  "digest": "2fee285511fdde8697a7d0c1f1cedbad6ff4bc7ea7d43c201ca34e94a3979e53",
   "key": "8edee24130e542c29bf469b930450aa58345f10dd79639505ad6446c3ff0b376",
   "operation": "isCamelName",
   "rules": [

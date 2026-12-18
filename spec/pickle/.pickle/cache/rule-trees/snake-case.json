@@ -1,4 +1,5 @@
 {
+  "digest": "31068dbdfea165072eeafdbd42a68309875472f008c99b1ed0939078562ac08d",
   "key": "f63df7ac3fe401536e214a5a1284ce4456b3cb0300b7042c1bd896a16303a888",
   "restated": "For any call to snake case, the rule's scenarios must pass.",
   "rule": "snake-case",

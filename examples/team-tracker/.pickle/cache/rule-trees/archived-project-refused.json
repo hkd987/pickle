@@ -1,4 +1,5 @@
 {
+  "digest": "c2511f7b499c76d2186741b74e775035518962363e0db5742695fe23dc445ab3",
   "key": "507abb3642328710086b0c9800b57bfa74941a0d7bbf0318a094ce16f7013675",
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archived-project-refused",

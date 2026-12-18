@@ -1,4 +1,5 @@
 {
+  "digest": "3aa192c55497433792bacbc25578fc3ee8b32a5776832481adc2df9f92160cac",
   "key": "e71190745af19a217f3fc605319446acacc1d6f9bfc404ceda2c9ede1ed267d3",
   "restated": "For any call to operation codec, the rule's scenarios must pass.",
   "rule": "operation-codec",

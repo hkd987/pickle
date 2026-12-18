@@ -1,4 +1,5 @@
 {
+  "digest": "e2f82bd33a3d240b3cb3c8e5f792bfbac7c37a6f25cbf2b4736efebd9c6692ae",
   "key": "9da9e9206c22484dd98e7e6f96709aefae42205f1bf80ea585ec34d2cc55d181",
   "restated": "For any call to cache file, the rule's scenarios must pass.",
   "rule": "cache-file",

@@ -1,6 +1,7 @@
 {
   "basis": "5153aa53acb7d14ccc0676d2d3e1648d75199d38ad6e8661af392da0af46f267",
   "body": "let hash = 2166136261;\nfor (let i = 0; i < rule.length; i++) {\n  hash = (hash ^ rule.charCodeAt(i)) >>> 0;\n  hash = Math.imul(hash, 16777619) >>> 0;\n}\nreturn hash >>> 0;",
+  "digest": "c7d02818a8ce042ddeb537cb28cb25d5c8355ebd67ecaae8fbacff55e8fe76c9",
   "key": "a99eb037622e993bb0d10d6a15fd3ecb09ae669ffcfd5e52e0c217bc1e5464b7",
   "operation": "seedOf",
   "rules": [

@@ -1,4 +1,5 @@
 {
+  "digest": "5017d8cf457151b585a0a458fabcf782c41b8ba37a59f052310625dc2207ff3b",
   "key": "5664b8470e553cd92e35fa3f32d6b2c74d34bf3769d46b477a886c64c4f5e73a",
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-shape",
