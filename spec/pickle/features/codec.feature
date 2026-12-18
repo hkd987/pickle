@@ -551,8 +551,26 @@ Feature: The codec
         ]
         """
 
+  @id:assumed-condition
+  Rule: An assumption's condition is the path it is on, " >= " and its bound for its min when it has a min, and the path it is on, " <= " and its bound for its max when it has a max, separated by " && "; with no ref, a bound is the amount as JavaScript's String writes it; with a ref, a bound is the ref, then nothing when the amount is zero, " + " and the amount when it is above zero, or " - " and the amount with its minus sign left off when it is below zero
+
+    Scenario Outline: the condition of an assumption
+      When the condition of the assumption <assumption> is written
+      Then the condition is "<condition>"
+
+      Examples:
+        | assumption                                                                 | condition                                                       |
+        | {"on": "input.percent", "min": 0, "max": 100}                              | input.percent >= 0 && input.percent <= 100                      |
+        | {"on": "input.cart.total", "min": -150}                                    | input.cart.total >= -150                                        |
+        | {"on": "input.ways", "max": 12}                                            | input.ways <= 12                                                |
+        | {"on": "input.daysKept", "ref": "input.loan.days", "max": 180143985094819} | input.daysKept <= input.loan.days + 180143985094819             |
+        | {"on": "input.x", "ref": "input.y", "min": -5, "max": 0}                   | input.x >= input.y - 5 && input.x <= input.y                    |
+        | {"on": "input.x", "ref": "input.y", "min": 0}                              | input.x >= input.y                                              |
+        | {"on": "input.x", "ref": "input.y", "min": 3, "max": -999999999999999}     | input.x >= input.y + 3 && input.x <= input.y - 999999999999999  |
+        | {"on": "input.x", "max": -999999999999999}                                 | input.x <= -999999999999999                                     |
+
   @id:assumption-checks
-  Rule: An operation's assumption checks are, for each assumption of each rule tree in order, three lines: "  if (!(", its condition, ")) {"; "    unmet.push(", the assumption described for the operation and quoted, ");"; and "  }"; where its condition is the assumed value, " >= " and its minimum when it has one, and the assumed value, " <= " and its maximum when it has one, separated by " && "; an assumption whose condition is the same as an earlier one's is left out
+  Rule: An operation's assumption checks are, for each assumption of each rule tree in order, three lines: "  if (!(", its condition, ")) {"; "    unmet.push(", the assumption described for the operation and quoted, ");"; and "  }"; an assumption whose condition is the same as an earlier one's is left out
 
     Scenario: an assumption that two trees share is checked once
       When the assumption checks of the operation "applyCoupon" are written with these rule trees:
@@ -587,6 +605,29 @@ Feature: The codec
         [
          "  if (!(input.ways <= 12)) {",
          "    unmet.push('the ways is at most 12');",
+         "  }"
+        ]
+        """
+
+    Scenario: an assumption that bounds one input by another
+      When the assumption checks of the operation "splitBill" are written with these rule trees:
+        """
+        [
+         {"rule":"ways-within-total","operation":"splitBill","assumes":[{"on":"input.ways","min":1},{"on":"input.ways","ref":"input.total","max":0}]},
+         {"rule":"ways-at-most-total","operation":"splitBill","assumes":[{"on":"input.ways","ref":"input.total","max":0},{"on":"input.ways","max":0}]}
+        ]
+        """
+      Then the lines are:
+        """
+        [
+         "  if (!(input.ways >= 1)) {",
+         "    unmet.push('the ways is at least 1');",
+         "  }",
+         "  if (!(input.ways <= input.total)) {",
+         "    unmet.push('the ways is at most the total');",
+         "  }",
+         "  if (!(input.ways <= 0)) {",
+         "    unmet.push('the ways is at most 0');",
          "  }"
         ]
         """

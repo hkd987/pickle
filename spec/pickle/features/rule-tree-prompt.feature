@@ -96,10 +96,10 @@ Feature: Rule-tree prompts
         {
           "operation": "<the function the rule constrains>",
           "pattern": null,
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
         """
 
@@ -152,10 +152,10 @@ Feature: Rule-tree prompts
         {
           "operation": "<the function the rule constrains>",
           "pattern": {"kind": "idempotent"},
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
         """
 
@@ -196,10 +196,10 @@ Feature: Rule-tree prompts
         {
           "operation": "<the operation the rule constrains>",
           "pattern": {"kind": "bounds", "on": "<output path>", "min": {"value": <integer>} or {"ref": "<path>"}, "max": {"value": <integer>} or {"ref": "<path>"}} (give min, max or both),
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
 
         Your previous answer failed the checks:
@@ -268,10 +268,10 @@ Feature: Rule-tree prompts
         {
           "operation": "<the operation the rule constrains>",
           "pattern": null,
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
         """
 
@@ -312,10 +312,10 @@ Feature: Rule-tree prompts
         {
           "operation": "<the operation the rule constrains>",
           "pattern": {"kind": "bounds", "on": "<output path>", "min": {"value": <integer>} or {"ref": "<path>"}, "max": {"value": <integer>} or {"ref": "<path>"}} (give min, max or both),
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
         """
 
@@ -341,9 +341,9 @@ Feature: Rule-tree prompts
         {
           "operation": "<the function the rule constrains>",
           "pattern": null,
-          "assumes": [{"on": "<input path>", "min": <integer>, "max": <integer>}],
+          "assumes": [{"on": "<input path>", "ref": "<input path>", "min": <integer>, "max": <integer>}],
           "ambiguities": []
         }
-        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); use [] when there are none.
+        "assumes" records the rule's Assumes: lines only, each as a range on one numeric input path (min, max or both); when a line bounds that path by another numeric input, "ref" names the other input's path and min and max count from its value, so "at most the total plus 3" is "max": 3 with "ref" naming the total; otherwise leave "ref" out; use [] when there are none.
         "ambiguities" lists questions for the person who wrote the rule, only when the rule can honestly be read in two ways that change the answer; otherwise [].
         """

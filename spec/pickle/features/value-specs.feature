@@ -210,7 +210,7 @@ Feature: Value specs
         | {"kind":"result","value":{"kind":"scalar","scalar":"bool"},"error":{"kind":"list","of":{"kind":"scalar","scalar":"text"}}} | {"max":1}                            | { kind: 'result', value: { kind: 'bool' }, error: { kind: 'list', of: { kind: 'text' } } } |
 
   @id:assumed-range
-  Rule: The range the assumptions give a path has, as its minimum, the greatest of the minimums of the assumptions on that path that have one, and as its maximum, the least of their maximums; it leaves out the minimum when none of them has one, and the maximum when none has one
+  Rule: The range the assumptions give a path comes from the assumptions on that path with no ref, since one with a ref bounds the path by another input's value and gives it no fixed range; the range has, as its minimum, the greatest of the minimums of those assumptions that have one, and as its maximum, the least of their maximums; it leaves out the minimum when none of them has one, and the maximum when none has one
 
     Scenario Outline: the range assumed on a path
       When the range assumed on "<path>" is found in the assumptions <assumptions>
@@ -224,6 +224,8 @@ Feature: Value specs
         | input.percent    | [{"on":"input.percent","min":0},{"on":"input.percent","min":10},{"on":"input.percent","max":90},{"on":"input.percent","max":50}] | {"min":10,"max":50} |
         | input.cart.total | [{"on":"input.percent","min":-3},{"on":"input.cart.total","max":9}]                                                              | {"max":9}           |
         | input.percent    | [{"on":"input.percent"}]                                                                                                         | {}                  |
+        | input.percent    | [{"on":"input.percent","ref":"input.total","min":0,"max":5},{"on":"input.percent","max":90}]                                     | {"max":90}          |
+        | input.percent    | [{"on":"input.percent","ref":"input.total","min":0}]                                                                             | {}                  |
 
   @id:object-spec
   Rule: The spec of an entity's fields, under a prefix and with a padding, is "{ kind: 'object', fields: {", a line break, the fields' lines separated by line breaks, a line break, the padding, and "} }"; a field's line is the padding, two spaces, its name, ": ", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, with ", limit: " and its limit put before that spec's last " }" when it is an int or money field with a limit, written for a field that may hold null inside "{ kind: 'nullable', of: " and " }", and ","

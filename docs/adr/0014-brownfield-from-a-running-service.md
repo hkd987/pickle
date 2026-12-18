@@ -355,10 +355,38 @@ differential test is the proof that the path works.
   read as each does on its own. Seven mutants of the old service and three of the new shape each
   fail the test. The store contract checks that 2^53 - 1 and a million characters round-trip on
   SQLite and Postgres.
-- Two differences are left, each a gap in pickle: the bound on the days kept holds for every
-  loan, as an `Assumes:` line cannot bound one input by another (the build asked rather than
+- Two differences were left, each a gap in pickle: the bound on the days kept held for every
+  loan, as an `Assumes:` line could not bound one input by another (the build asked rather than
   guess when one did); and the new service refuses a request over 1 MB, where the old one takes
-  up to Bun's 128 MB.
+  up to Bun's 128 MB. The first is closed below.
+
+### Closing a gap in the rules: one input bounded by another
+
+- A late fee is 50 cents for each day kept past the loan's days, so the most days kept whose fee
+  fits in 2^53 - 1 cents depends on the loan. An assumption could only bound one input by fixed
+  numbers, so `returning.feature` bounded the days kept by the most that fits for every loan, and
+  the new service refused a loan of 7 days kept 180,143,985,094,820 days, whose fee fits.
+- An assumption in a rule tree may now name a `ref`: another numeric input that bounds it, with
+  its min and max counted from that input's value. "The days kept is at most the loan's days plus
+  180,143,985,094,819" is `{"on": "input.daysKept", "ref": "input.loan.days", "max":
+  180143985094819}`. One function, `assumedCondition`, writes the condition for both the
+  service's precondition check and the rule's property check, so the two cannot drift apart.
+- The service checks it like any other assumption, after it loads the record, and refuses with 422
+  a request outside it. A property check draws inputs from fixed ranges, so it takes the bounded
+  assumptions as one more test, `assumes`, and leaves out a drawn input or a stored example that
+  does not meet them; a monotonic check tests the raised input too. Only assumptions with no `ref`
+  give a field its range. Assumptions are the same, for being kept once, when their field, ref,
+  min and max are, and a range left empty is reported per field and ref.
+- The rule-tree prompt shows `ref` in its format, and says when to use it. pickle's spec gained
+  one rule, `assumed-condition`, and changed eight; its dev build took 31 model calls ($2.44) and
+  two gate rounds, and four more ($0.42) to take out a padding guess the model added to
+  `checkFile`, by saying the input spec is used just as written. On 20,000 random rule trees, the
+  new modules agreed with the old ones wherever no assumption has a ref, and with references
+  written apart from the spec wherever one does; two mutants of the harness were each caught.
+- `examples/lending` now says the bound that way. Its rebuild took four model calls. Both services
+  charge a loan of 7 days kept 180,143,985,094,826 days 9,007,199,254,740,950 cents, and one day
+  more the new one refuses. Two mutants of pickle's `assumedCondition`, one that counts the bound a
+  day short and one that drops the ref, each fail the differential test.
 
 ### Closing a gap in the draft: what each column holds
 

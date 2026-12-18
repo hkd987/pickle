@@ -503,7 +503,7 @@ Feature: Rule trees
         """
 
   @id:tree-assumptions
-  Rule: A rule tree's assumes are read only for a rule with Assumes: lines, since a rule assumes only what those lines say; for such a rule, the assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order; for a rule with no Assumes: lines, a tree's assumes are ignored, and it assumes nothing
+  Rule: A rule tree's assumes are read only for a rule with Assumes: lines, since a rule assumes only what those lines say; for such a rule, the assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its ref, when given, is the input field it is bounded by, named "assumes[", the index, and "].ref"; when its on and its ref are both read and are the same field, it is the problem "assumes[", the index, "] bounds its field by itself; a ref must name another field."; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their ref when given, their min when given, and their max when given, in order; for a rule with no Assumes: lines, a tree's assumes are ignored, and it assumes nothing
 
     Scenario Outline: ignoring the assumptions of a rule with no Assumes: lines
       Given the rule "r" with no pattern
@@ -540,6 +540,9 @@ Feature: Rule trees
         | [{"on": "input.percent", "min": 5, "max": 5}]                             | [{"on": "input.percent", "min": 5, "max": 5}]                         |
         | [{"on": "input.percent", "min": 0}, {"on": "input.cart.total", "min": -1}] | [{"on": "input.percent", "min": 0}, {"on": "input.cart.total", "min": -1}] |
         | []                                                                        | []                                                                    |
+        | [{"on": "input.percent", "ref": "input.cart.total", "max": 0}]            | [{"on": "input.percent", "ref": "input.cart.total", "max": 0}]        |
+        | [{"max": 5, "min": -5, "ref": "input.percent", "on": "input.cart.total"}] | [{"on": "input.cart.total", "ref": "input.percent", "min": -5, "max": 5}] |
+        | [{"on": "input.percent", "ref": null, "min": 0}]                          | [{"on": "input.percent", "min": 0}]                                   |
 
     Scenario Outline: refusing assumptions
       Given the rule "r" with no pattern and the assumption "The percent is between 0 and 100"
@@ -565,6 +568,11 @@ Feature: Rule trees
         | [{"on": "input.percent", "min": 5, "max": 1}]                   | ["assumes[0] has min 5 above max 1."]                                                                                     |
         | [{"on": "output.total", "min": "x"}]                            | ["assumes[0].on must be one of input.cart.total, input.percent; got \"output.total\".", "assumes[0] needs an integer \"min\", \"max\" or both."] |
         | [{"on": "input.percent", "min": 0}, [], {"on": "input.percent", "min": -3, "max": -4}] | ["assumes[1] must be an object.", "assumes[2] has min -3 above max -4."]                                    |
+        | [{"on": "input.percent", "ref": "input.percent", "max": 0}]     | ["assumes[0] bounds its field by itself; a ref must name another field."]                                                 |
+        | [{"on": "input.percent", "ref": "output.discount", "max": 0}]   | ["assumes[0].ref must be one of input.cart.total, input.percent; got \"output.discount\"."]                               |
+        | [{"on": "input.percent", "ref": 3, "max": 0}]                   | ["assumes[0].ref must be one of input.cart.total, input.percent; got 3."]                                                 |
+        | [{"on": "input.percent", "ref": "input.cart.total"}]            | ["assumes[0] needs an integer \"min\", \"max\" or both."]                                                                 |
+        | [{"on": "input.code", "ref": "input.code", "min": 9, "max": 1}] | ["assumes[0].on must be one of input.cart.total, input.percent; got \"input.code\".", "assumes[0].ref must be one of input.cart.total, input.percent; got \"input.code\".", "assumes[0] has min 9 above max 1."] |
 
   @id:tree-problems
   Rule: A rule tree's problems come in this order: its ambiguities', its operation's, its pattern's, then its assumptions'; a rule tree with any problem is refused with all of them
@@ -621,6 +629,7 @@ Feature: Rule trees
         | conservation | {"rule": "r", "operation": "splitBill", "pattern": {"kind": "conservation", "from": ["input.total"], "to": ["output.share", "output.remainder"]}, "assumes": []}                                                                | {"rule": "r", "operation": "splitBill", "pattern": {"kind": "conservation", "from": ["input.total"], "to": ["output.share", "output.remainder"]}, "assumes": []}                            |
         | idempotent   | {"rule": "r", "operation": "suspend", "pattern": {"kind": "idempotent"}, "assumes": []}                                                                                                                                        | {"rule": "r", "operation": "suspend", "pattern": {"kind": "idempotent"}, "assumes": []}                                                                                                    |
         | total        | {"rule": "r", "operation": "score", "pattern": {"kind": "total"}, "assumes": [{"on": "input.hitCount", "min": 0, "max": 10}]}                                                                                                  | {"rule": "r", "operation": "score", "pattern": {"kind": "total"}, "assumes": [{"on": "input.hitCount", "min": 0, "max": 10}]}                                                              |
+        | monotonic    | {"rule": "r", "operation": "splitBill", "pattern": {"kind": "monotonic", "in": "input.total", "on": "output.share", "direction": "increasing"}, "assumes": [{"on": "input.people", "ref": "input.total", "max": -1}]}         | {"rule": "r", "operation": "splitBill", "pattern": {"kind": "monotonic", "in": "input.total", "on": "output.share", "direction": "increasing"}, "assumes": [{"on": "input.people", "ref": "input.total", "max": -1}]} |
 
     Scenario: writing a rule tree with no pattern
       Given the rule "r" with no pattern

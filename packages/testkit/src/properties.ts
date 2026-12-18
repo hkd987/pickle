@@ -216,6 +216,25 @@ function sampleArbitrary(check: RuleCheck<JsonValue, JsonValue>): Arbitrary<Json
   });
 }
 
+/**
+ * Whether a sample meets the rule's assumptions that bound one input by another. A monotonic
+ * sample must meet them both as drawn and with its input raised.
+ */
+function meets(check: RuleCheck<JsonValue, JsonValue>, sample: JsonValue): boolean {
+  const assumes = check.assumes;
+  if (assumes === undefined) {
+    return true;
+  }
+  const input = monotonicInput(check.property, sample);
+  if (!assumes(input)) {
+    return false;
+  }
+  if (check.property.kind !== 'monotonic' || !isFields(sample) || typeof sample['higher'] !== 'number') {
+    return true;
+  }
+  return assumes(withValue({ input: inputFields(input) }, check.property.in, sample['higher'])['input'] ?? null);
+}
+
 /** Runs one rule's property check with its fixed seed, replaying stored counterexamples first. */
 export function runCheck(check: RuleCheck<JsonValue, JsonValue>): PropertyVerdict {
   const base = { rule: check.rule, operation: check.operation };
@@ -223,13 +242,19 @@ export function runCheck(check: RuleCheck<JsonValue, JsonValue>): PropertyVerdic
   const checking: Checking = { output: check.output, types: check.types ?? {}, refuses: check.refuses ?? [] };
   try {
     for (const example of check.examples) {
+      if (!meets(check, example)) {
+        continue;
+      }
       const problem = violation(check.property, checking, call, example);
       if (problem !== undefined) {
         return { ...base, status: 'failed', runs: 0, counterexample: example, message: problem };
       }
     }
     const details = fc.check(
-      fc.property(sampleArbitrary(check), (sample) => violation(check.property, checking, call, sample) === undefined),
+      fc.property(sampleArbitrary(check), (sample) => {
+        fc.pre(meets(check, sample));
+        return violation(check.property, checking, call, sample) === undefined;
+      }),
       { seed: check.seed, numRuns: check.runs },
     );
     if (!details.failed) {

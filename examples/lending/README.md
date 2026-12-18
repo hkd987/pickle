@@ -43,8 +43,10 @@ Then a person added what only the code knows, reading the functions each route r
 - `fields` holds what the old service checks when it makes a record: a name or an email must not
   be blank, a tool's deposit is never below 0, and a loan is for 1 to 28 days. Those days are held
   closer than the limit drafted from their `INTEGER` column, so that limit went.
-- `features/returning.feature` assumes the days kept is at most 180,143,985,094,819, the most
-  whose late fee, at 50 cents a day, fits in 2^53 - 1 cents for any loan.
+- `features/returning.feature` assumes the days kept is at most the loan's days plus
+  180,143,985,094,819: the most days past them whose late fee, at 50 cents a day, fits in
+  2^53 - 1 cents. The line bounds one input by another, so the service checks it against the loan
+  it loaded, and the property check draws only inputs that meet it.
 
 The build took one round and five model calls, with no repairs.
 
@@ -74,14 +76,23 @@ entry is removed.
 
 | Name | The old service | The new one | What pickle needs |
 | --- | --- | --- | --- |
-| assumes-between-inputs | Charges a loan of 7 days kept 180,143,985,094,820 days 9,007,199,254,740,650 cents, which fits | Refuses days kept past 180,143,985,094,819 for every loan | An `Assumes:` line that bounds one input by another: the days kept by the loan's days plus 180,143,985,094,819. The build asks when a rule says so, and does not guess |
 | request-size | Takes a request of up to 128 MB, Bun's default | Refuses a request over 1 MB with 413 | A service's own request size |
 
-Where they differ by design: days kept far past the bound, such as 999,999,999,999,999. The old
-service takes them and charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds
-every whole number; the new one refuses them with 422, as the rule's `Assumes:` line says.
+Where they differ by design: days kept past the loan's days plus 180,143,985,094,819, from one day
+past, such as a loan of 7 days kept 180,143,985,094,827 days, to far past, such as
+999,999,999,999,999. The old service takes them and charges a fee past 2^53 - 1 cents, where a
+JavaScript number no longer holds every whole number; the new one refuses them with 422, as the
+rule's `Assumes:` line says.
 
 Closed so far:
+- **assumes-between-inputs**: the new service refused days kept past 180,143,985,094,819 for every
+  loan, so a loan of 7 days kept 180,143,985,094,820 days, whose fee of 9,007,199,254,740,650 cents
+  fits, was charged by the old service and refused by the new. An assumption may now be bounded by
+  another input: its `ref` names that input, and its min and max count from its value. The line
+  "the days kept is at most the loan's days plus 180,143,985,094,819" reads that way, and both
+  services now charge a loan of 7 days kept 180,143,985,094,826 days 9,007,199,254,740,950 cents.
+  One day more, the new one refuses. Two mutants of pickle each fail the test: one that counts the
+  bound one day short, and one that drops what bounds it. The rebuild took four model calls.
 - **value-bounds**: the old service took a name of any length and a deposit up to 2^53 - 1 cents,
   and the new one refused a text past 10,000 characters and money past 9,999,999,999,999 cents. A
   record the old service stored past them, read by the new one from the same tables, was answered

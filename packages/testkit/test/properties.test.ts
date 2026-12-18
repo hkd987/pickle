@@ -335,3 +335,51 @@ describe('operations that refuse', () => {
     expect(verdict.status).toBe('passed');
   });
 });
+
+describe('assumptions that bound one input by another', () => {
+  // A late fee of 50 cents a day past the loan's days, which must stay within 1,000 cents: true only
+  // while the days kept are at most the loan's days plus 20.
+  const loan: ValueSpec = { kind: 'object', fields: { days: { kind: 'int', min: 1, max: 28 }, kept: { kind: 'int', min: 0, max: 100 } } };
+  const fee = (input: JsonValue): JsonValue => ({ total: Math.max(0, numberAt(input, 'kept') - numberAt(input, 'days')) * 50 });
+  const capped: PropertySpec = { kind: 'bounds', on: ['output', 'total'], max: { value: 1000 } };
+  const within = (input: JsonValue): boolean => numberAt(input, 'kept') <= numberAt(input, 'days') + 20;
+
+  test('a check fails on an input past the bound when the rule assumes nothing', () => {
+    const verdict = runCheck(ruleCheck({ input: loan, output: totalOnly, property: capped, call: fee }));
+    expect(verdict.status).toBe('failed');
+    expect(within(verdict.counterexample ?? null)).toBe(false);
+  });
+
+  test('an input that does not meet the assumption is not tried, and a stored one is skipped', () => {
+    const tried: JsonValue[] = [];
+    const verdict = runCheck(
+      ruleCheck({
+        input: loan,
+        output: totalOnly,
+        property: capped,
+        assumes: within,
+        examples: [{ days: 1, kept: 90 }],
+        call: (input) => {
+          tried.push(input);
+          return fee(input);
+        },
+      }),
+    );
+    expect(verdict.status).toBe('passed');
+    expect(tried.length).toBeGreaterThan(0);
+    expect(tried.every(within)).toBe(true);
+  });
+
+  test('a monotonic check raises an input only as far as the assumption allows', () => {
+    const rising: PropertySpec = { kind: 'monotonic', in: ['input', 'kept'], on: ['output', 'total'], direction: 'increasing' };
+    const tried: JsonValue[] = [];
+    const wrapping = (input: JsonValue): JsonValue => {
+      tried.push(input);
+      return within(input) ? fee(input) : { total: 0 };
+    };
+    expect(runCheck(ruleCheck({ input: loan, output: totalOnly, property: rising, call: wrapping })).status).toBe('failed');
+    tried.length = 0;
+    expect(runCheck(ruleCheck({ input: loan, output: totalOnly, property: rising, call: wrapping, assumes: within })).status).toBe('passed');
+    expect(tried.every(within)).toBe(true);
+  });
+});

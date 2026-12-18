@@ -27,7 +27,7 @@ Feature: The inputs a rule is checked on
       """
 
   @id:tree-as-checked
-  Rule: A rule tree as checked, among a list of rule trees, is the tree itself unless the first of the shape's callables with the name it names is an operation; then it is the tree with, as its assumptions, those of each tree in the list that names that operation, in the list's order, and then the tree's own, leaving out each assumption on the same field, with the same min and the same max, as an earlier one
+  Rule: A rule tree as checked, among a list of rule trees, is the tree itself unless the first of the shape's callables with the name it names is an operation; then it is the tree with, as its assumptions, those of each tree in the list that names that operation, in the list's order, and then the tree's own, leaving out each assumption on the same field, with the same ref, the same min and the same max, as an earlier one, where two of them are the same when both are left out or both are given and equal
 
     Scenario: a rule with no assumptions is checked on those of the other rules about its operation
       When the rule tree {"rule": "refuses-no-people", "operation": "splitBill", "assumes": []} is taken as checked among these rule trees:
@@ -58,6 +58,16 @@ Feature: The inputs a rule is checked on
         ]
         """
       Then the rule tree as checked is {"rule": "b", "operation": "splitBill", "assumes": [{"on": "input.people", "min": 1}, {"on": "input.people", "max": 20}, {"on": "input.people", "min": 1, "max": 20}]}
+
+    Scenario: assumptions that differ only in what bounds them are all kept
+      When the rule tree {"rule": "b", "operation": "splitBill", "assumes": [{"on": "input.people", "ref": "input.total", "max": 0}]} is taken as checked among these rule trees:
+        """
+        [
+         {"rule": "a", "operation": "splitBill", "assumes": [{"on": "input.people", "max": 0}, {"on": "input.people", "ref": "input.total", "max": 0}]},
+         {"rule": "b", "operation": "splitBill", "assumes": [{"on": "input.people", "ref": "input.total", "max": 0}]}
+        ]
+        """
+      Then the rule tree as checked is {"rule": "b", "operation": "splitBill", "assumes": [{"on": "input.people", "max": 0}, {"on": "input.people", "ref": "input.total", "max": 0}]}
 
     Scenario: the rules of other operations add nothing
       When the rule tree {"rule": "b", "operation": "splitBill", "assumes": []} is taken as checked among these rule trees:

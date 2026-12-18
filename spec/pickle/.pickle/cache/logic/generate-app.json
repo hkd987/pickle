@@ -1,7 +1,7 @@
 {
   "basis": "fc840b2f90fa73ec5a04210a960acd9384584d8b45aa4ec25b0c03156f62ff2d",
   "body": "const all: T.GeneratedFile[] = [\n  ...typeFiles(app.kind, app.shape),\n  ...logicFiles(app),\n  ...surfaceFiles(app),\n  ...testDataFiles(app.shape),\n  ...checkFiles(app),\n  ...featureFiles(app),\n  ...projectFiles(app.kind, app.name, app.shape),\n];\nconst indexed = all.map((file, index) => ({ file, index }));\nindexed.sort((a, b) => {\n  if (a.file.path < b.file.path) return -1;\n  if (a.file.path > b.file.path) return 1;\n  return a.index - b.index;\n});\nreturn indexed.map((entry) => entry.file);",
-  "key": "1f24525c897124a16e6b5320114af14bcd2f5e06bb681014e37d4b47cd778cf1",
+  "key": "4f72c7732ae1acacf441fdb9461aa749b9a46f111c90b61736232d640384d4a7",
   "operation": "generateApp",
   "rules": [
     "generate-app"

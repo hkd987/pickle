@@ -1,5 +1,5 @@
 {
-  "key": "3181adb69ec1e423c8e7c528394a7acda20eb2690ff47b0727615331af0b63ff",
+  "key": "489f204498481bb98a6c814c7cf0a559f55789750d654145d6af603c49a5b5ec",
   "restated": "For any call to encode rule tree, the rule's scenarios must pass.",
   "rule": "tree-encoding",
   "text": "A rule tree is written as JSON as its rule, its operation, its pattern when it has one, and its assumptions, as it holds them, except that a bounds pattern writes each bound it has as the model writes it: a value as {\"value\": the value} and a reference as {\"ref\": the path}; reading the JSON back for the same rule gives the same tree",

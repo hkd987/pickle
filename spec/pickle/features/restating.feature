@@ -48,7 +48,7 @@ Feature: Reading a rule tree back in words
         | {"on": "input.hitCount", "max": 10}     | score       | the hit count is at most 10               |
 
   @id:restate-assumption
-  Rule: An assumption reads as the words of the field it is on in the signature of the operation or function, or its path when the signature has no field with that path, then " is ", then "at least " and its min, when it has one, and "at most " and its max, when it has one, joined by " and "; a path the signature does not have is taken to be an int
+  Rule: An assumption reads as the words of the field it is on in the signature of the operation or function, or its path when the signature has no field with that path, then " is ", then "at least " and its min, when it has one, and "at most " and its max, when it has one, joined by " and "; a path the signature does not have is taken to be an int; when the assumption has a ref, its min and its max each read instead as the words of the ref, found the same way as the words of the field, then nothing when the amount is zero, " plus " and the amount when it is above zero, or " minus " and the amount with its minus sign left off when it is below zero, each amount written for the field the assumption is on
 
     Scenario Outline: reading an assumption
       When the assumption <assumption> about "<operation>" is read
@@ -62,6 +62,11 @@ Feature: Reading a rule tree back in words
         | {"on": "output.discount", "max": 250}                | applyCoupon | the resulting discount is at most 2.50                     |
         | {"on": "input.unknown", "max": 300}                  | applyCoupon | input.unknown is at most 300                               |
         | {"on": "input.total", "min": 100}                    | splitBill   | the total is at least 1.00                                 |
+        | {"on": "input.people", "ref": "input.total", "max": 0} | splitBill | the people is at most the total                            |
+        | {"on": "input.cart.total", "ref": "input.percent", "min": -150, "max": 250} | applyCoupon | the cart's total before is at least the percent minus 1.50 and at most the percent plus 2.50 |
+        | {"on": "input.percent", "ref": "input.cart.total", "min": 3, "max": -7} | applyCoupon | the percent is at least the cart's total before plus 3 and at most the cart's total before minus 7 |
+        | {"on": "input.percent", "ref": "input.unknown", "min": 0} | applyCoupon | the percent is at least input.unknown                    |
+        | {"on": "input.people", "ref": "input.total", "min": 1, "max": 180143985094819} | splitBill | the people is at least the total plus 1 and at most the total plus 180143985094819 |
 
     Scenario: an assumption with no min and no max
       When the assumption {"on": "input.percent"} about "applyCoupon" is read

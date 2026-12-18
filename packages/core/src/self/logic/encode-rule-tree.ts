@@ -15,48 +15,47 @@ export function encodeRuleTree(tree: T.RuleTree): T.Json {
     }
   };
 
-  const encodeAssumption = (a: T.Assumption): T.Json => {
-    const out: { [key: string]: T.Json } = { on: a.on };
-    if (a.min !== undefined) {
-      out['min'] = a.min;
-    }
-    if (a.max !== undefined) {
-      out['max'] = a.max;
-    }
-    return out;
-  };
-
   const encodePattern = (p: T.PatternSpec): T.Json => {
     switch (p.kind) {
-      case 'bounds': {
-        const out: { [key: string]: T.Json } = { kind: 'bounds', on: p.on };
-        if (p.min !== undefined) {
-          out['min'] = encodeBound(p.min);
-        }
-        if (p.max !== undefined) {
-          out['max'] = encodeBound(p.max);
-        }
-        return out;
-      }
+      case 'bounds':
+        return {
+          kind: 'bounds',
+          on: p.on,
+          ...(p.min !== undefined ? { min: encodeBound(p.min) } : {}),
+          ...(p.max !== undefined ? { max: encodeBound(p.max) } : {}),
+        };
       case 'monotonic':
-        return { kind: 'monotonic', in: p.in, on: p.on, direction: p.direction };
+        return {
+          kind: 'monotonic',
+          in: p.in,
+          on: p.on,
+          direction: p.direction,
+        };
       case 'idempotent':
         return { kind: 'idempotent' };
       case 'conservation':
-        return { kind: 'conservation', from: [...p.from], to: [...p.to] };
+        return {
+          kind: 'conservation',
+          from: p.from.map((s) => s),
+          to: p.to.map((s) => s),
+        };
       case 'total':
         return { kind: 'total' };
     }
   };
 
-  const result: { [key: string]: T.Json } = {
+  const encodeAssumption = (a: T.Assumption): T.Json => ({
+    on: a.on,
+    ...(a.ref !== undefined ? { ref: a.ref } : {}),
+    ...(a.min !== undefined ? { min: a.min } : {}),
+    ...(a.max !== undefined ? { max: a.max } : {}),
+  });
+
+  return {
     rule: tree.rule,
     operation: tree.operation,
+    ...(tree.pattern !== undefined ? { pattern: encodePattern(tree.pattern) } : {}),
+    assumes: tree.assumes.map(encodeAssumption),
   };
-  if (tree.pattern !== undefined) {
-    result['pattern'] = encodePattern(tree.pattern);
-  }
-  result['assumes'] = tree.assumes.map(encodeAssumption);
-  return result;
   // --- end of body ---
 }

@@ -226,7 +226,7 @@ Feature: What a build reports about its rules
         """
 
   @id:empty-ranges
-  Rule: For each rule whose tree names an operation or function, the first of the shape's callables with that name, take its tree as checked among all the trees, and for each field its assumptions are on, in the order they first come, the greatest of their mins and the least of their maxes; when there is a min and a max and the greatest min is above the least max, and no problem was made yet for that field of that operation, or for a function, of that rule, it is an error assumptions-leave-no-input at the rule's location; for an operation it names the rules, in the order they are given, whose trees name the operation and assume something on the field, a rule's tree being the first tree with its id, and its effect is "so ", the operation and " would refuse every request"; for a function it names the rule, and its effect is "so no check of the rule can draw an input"; and its message is "Rule " and the id, or "Rules " and the ids joined by ", ", then " assumes " or " assume ", the assumption on the field from that min to that max, described for the callable exactly as the description reads, ", which no input can be, ", the effect, and ". Read back each rule's assumptions, and fix its Assumes: lines."
+  Rule: For each rule whose tree names an operation or function, the first of the shape's callables with that name, take its tree as checked among all the trees, and for each field its assumptions are on together with their ref, or no ref, in the order they first come, the greatest of the mins and the least of the maxes of its assumptions on that field with that ref; when there is a min and a max and the greatest min is above the least max, and no problem was made yet for that field and ref of that operation, or for a function, of that rule, it is an error assumptions-leave-no-input at the rule's location; for an operation it names the rules, in the order they are given, whose trees name the operation and assume something on the field with that ref, a rule's tree being the first tree with its id, and its effect is "so ", the operation and " would refuse every request"; for a function it names the rule, and its effect is "so no check of the rule can draw an input"; and its message is "Rule " and the id, or "Rules " and the ids joined by ", ", then " assumes " or " assume ", the assumption on the field, with that ref when there is one, from that min to that max, described for the callable exactly as the description reads, ", which no input can be, ", the effect, and ". Read back each rule's assumptions, and fix its Assumes: lines."
 
     Scenario: two rules about an operation leave no percent between them
       When these rules and trees are checked for empty ranges:
@@ -263,6 +263,23 @@ Feature: What a build reports about its rules
         ]
         """
 
+    Scenario: two rules bound one input by another so that none is left
+      When these rules and trees are checked for empty ranges:
+        """
+        {
+          "rules": [{"id": "near-the-total", "line": 12}, {"id": "far-from-the-total", "line": 20}, {"id": "small-percent", "line": 30}],
+          "trees": [
+            {"rule": "near-the-total", "operation": "applyCoupon", "assumes": [{"on": "input.percent", "ref": "input.cart.total", "max": 1}, {"on": "input.percent", "min": 2}]},
+            {"rule": "far-from-the-total", "operation": "applyCoupon", "assumes": [{"on": "input.percent", "ref": "input.cart.total", "min": 5}]},
+            {"rule": "small-percent", "operation": "applyCoupon", "assumes": [{"on": "input.percent", "max": 9}]}
+          ]
+        }
+        """
+      Then the problems are:
+        """
+        [{"severity": "error", "code": "assumptions-leave-no-input", "message": "Rules near-the-total, far-from-the-total assume the percent is at least the cart's total before plus 5 and at most the cart's total before plus 1, which no input can be, so applyCoupon would refuse every request. Read back each rule's assumptions, and fix its Assumes: lines.", "location": {"file": "features/coupons.feature", "line": 12}}]
+        """
+
     Scenario Outline: ranges that leave an input
       When these rules and trees are checked for empty ranges:
         """
@@ -276,6 +293,8 @@ Feature: What a build reports about its rules
         | [{"on": "input.percent", "min": 10, "max": 10}]                       |
         | [{"on": "input.percent", "min": 50}, {"on": "input.percent", "min": 80}] |
         | [{"on": "input.percent", "max": 5}]                                   |
+        | [{"on": "input.percent", "min": 50}, {"on": "input.percent", "ref": "input.cart.total", "max": 10}] |
+        | [{"on": "input.percent", "ref": "input.cart.total", "min": 50}, {"on": "input.percent", "ref": "input.cart.total", "max": 50}] |
 
     Scenario: a tree that names nothing in the shape is passed over
       When these rules and trees are checked for empty ranges:

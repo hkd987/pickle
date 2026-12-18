@@ -1,8 +1,8 @@
 {
-  "key": "f513e4245c2fd3c69dc1736160b03d1ebd5fb67e4d17a28b5bcbaf67e361ec2d",
+  "key": "d8d4887d9e6f676c1c0efe47a7b6d4ab4f0da116bf8e48e9fc4d9587820812b1",
   "restated": "For any call to assumed range, the rule's scenarios must pass.",
   "rule": "assumed-range",
-  "text": "The range the assumptions give a path has, as its minimum, the greatest of the minimums of the assumptions on that path that have one, and as its maximum, the least of their maximums; it leaves out the minimum when none of them has one, and the maximum when none has one",
+  "text": "The range the assumptions give a path comes from the assumptions on that path with no ref, since one with a ref bounds the path by another input's value and gives it no fixed range; the range has, as its minimum, the greatest of the minimums of those assumptions that have one, and as its maximum, the least of their maximums; it leaves out the minimum when none of them has one, and the maximum when none has one",
   "tree": {
     "assumes": [],
     "operation": "assumedRange",

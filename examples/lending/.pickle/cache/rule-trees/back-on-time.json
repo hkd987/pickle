@@ -1,14 +1,18 @@
 {
-  "key": "a91f8234c2d037f661742c2a80079d9e75d1b57ae55ca05efcf0109ccbfadca0",
-  "restated": "For any call to give back where the days kept is at least 0 and at most 180143985094819, the rule's scenarios must pass.",
+  "key": "bc8ff0fe26f96e0a6cb1ec022a72eac8c70305e650fb22c05101f0de91a4800c",
+  "restated": "For any call to give back where the days kept is at least 0, and the days kept is at most the loan's days before plus 180143985094819, the rule's scenarios must pass.",
   "rule": "back-on-time",
   "text": "Giving back a loan that is out, kept for no more days than the loan's days, makes it returned with a late fee of 0.00",
   "tree": {
     "assumes": [
       {
-        "max": 180143985094819,
         "min": 0,
         "on": "input.daysKept"
+      },
+      {
+        "max": 180143985094819,
+        "on": "input.daysKept",
+        "ref": "input.loan.days"
       }
     ],
     "operation": "giveBack",

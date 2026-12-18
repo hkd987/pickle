@@ -239,6 +239,7 @@ export { commandFile } from './logic/command-file.ts';
 export { entityCodec } from './logic/entity-codec.ts';
 export { boundText } from './logic/bound-text.ts';
 export { outputChecks } from './logic/output-checks.ts';
+export { assumedCondition } from './logic/assumed-condition.ts';
 export { assumptionChecks } from './logic/assumption-checks.ts';
 export { operationCodec } from './logic/operation-codec.ts';
 export { wordsIn } from './logic/words-in.ts';

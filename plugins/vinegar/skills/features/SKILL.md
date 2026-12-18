@@ -93,7 +93,10 @@ Feature: Cart discounts
 ```
 
 An `Assumes:` line under a rule states a precondition, as a range of a number in the input. Write
-one `Assumes:` line for each precondition.
+one `Assumes:` line for each precondition. A line may also bound one number by another, such as
+`Assumes: the days kept is at most the loan's days plus 365`: its amounts count from the other
+number, which may be a field of the record the operation acts on. Write such a bound on a line of
+its own, apart from the fixed range of the same number.
 
 - **In a service**, an operation refuses a request outside any assumption that any rule makes about
   it, before its logic runs, with 422 and `{"error": "precondition-failed"}`. So the property of
@@ -118,7 +121,9 @@ refusal passes only when one of them refuses it; otherwise the operation answers
   in the shape file (see the `shape` skill), and write a rule that says when the request is
   refused. The logic gives that reason, nothing is saved, and the reply is
   `{"error": "refused", "reason": "notEnoughPoints"}`. Never answer a refusal with 200 and a field
-  such as `redeemed: false`.
+  such as `redeemed: false`. Keep an `Assumes:` line that bounds one number by another for a limit
+  no request may pass, such as a fee that must fit in its field: it is refused with
+  `precondition-failed`, and gives the caller no reason to act on.
 
 ```gherkin
 Feature: Redeeming rewards

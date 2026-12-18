@@ -1,7 +1,7 @@
 {
   "basis": "383e14f8cbeba45abab25530e5ac9c0d7473aa18b97c3ac1031c883bb1e70be8",
   "body": "const files: T.GeneratedFile[] = [];\nfor (const feature of app.features) {\n  const proved: T.ProvedRule[] = [];\n  for (const rule of feature.rules) {\n    if (rule.level !== 'proved') continue;\n    const tree = app.trees.find((t) => t.rule === rule.id);\n    if (tree === undefined) continue;\n    if (callablesNamed(app.shape, tree.operation).length === 0) continue;\n    proved.push({ line: rule.location.line, operation: tree.operation });\n  }\n  files.push({\n    path: filePath({ kind: 'feature', file: feature.file }),\n    content: leadlineFeature(feature.source, proved),\n    origin: 'template',\n  });\n  const steps = app.steps.find((s) => s.feature === feature.file);\n  if (steps !== undefined) {\n    files.push({\n      path: filePath({ kind: 'steps', feature: feature.file }),\n      content: steps.source,\n      origin: 'model',\n    });\n  }\n}\nreturn files;",
-  "key": "449beebfdfe9f81fcb053ffe1dda4c595cb1f1c99c72cfeae1ddf731507be5b9",
+  "key": "45177d9dde928dbe0f0353305aa32474efc71dd0295bc46f2f59ffbf52b2382d",
   "operation": "featureFiles",
   "rules": [
     "feature-files"

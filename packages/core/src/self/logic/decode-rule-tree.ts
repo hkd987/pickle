@@ -12,7 +12,7 @@
 //   tree-conservation: A conservation pattern's from lists input fields and its to lists output fields, each named "pattern.from[" or "pattern.to[", its index, and "]"; when either is not a list, or is an empty list, it is the problem 'A conservation pattern needs "from" (input fields) and "to" (output fields).', after the problems of the fields from lists and then to lists; the pattern is read as its kind and its from and to fields, in order
 //   tree-idempotent: An idempotent pattern needs, for a function, exactly one parameter whose type is written the same as its result's type, or it is the problem "An idempotent rule needs a function with exactly one parameter of its result's type (", the result's type as the shape file writes it, "), to feed the result back into."; and for an operation, an entity it acts on, no output, and at least one change, or it is the problem "An idempotent rule needs an operation that only changes fields of its entity."; the pattern is read as its kind alone
 //   tree-total: A total pattern is read as its kind alone; a round-trip pattern is the problem "Round-trip rules span two operations and arrive in version 2; use another pattern or remove the tag."
-//   tree-assumptions: A rule tree's assumes are read only for a rule with Assumes: lines, since a rule assumes only what those lines say; for such a rule, the assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their min when given, and their max when given, in order; for a rule with no Assumes: lines, a tree's assumes are ignored, and it assumes nothing
+//   tree-assumptions: A rule tree's assumes are read only for a rule with Assumes: lines, since a rule assumes only what those lines say; for such a rule, the assumes, left out, are none; otherwise they must be a list, or they are the problem '"assumes" must be a list.'; each assumption, by its index, must be a mapping, or it is the problem "assumes[", the index, "] must be an object."; it is on an input field, named "assumes[", the index, and "].on"; its ref, when given, is the input field it is bounded by, named "assumes[", the index, and "].ref"; when its on and its ref are both read and are the same field, it is the problem "assumes[", the index, "] bounds its field by itself; a ref must name another field."; its min and its max, each when it is given, must be a whole number of at most 999999999999999 either way from zero, and it needs at least one of them, or it is the problem "assumes[", the index, '] needs an integer "min", "max" or both.'; a min above the max is the problem "assumes[", the index, "] has min ", the min, " above max ", the max, and "."; the problems of an assumption come in that order; an assumption with a problem is left out, and the others are read as their field, their ref when given, their min when given, and their max when given, in order; for a rule with no Assumes: lines, a tree's assumes are ignored, and it assumes nothing
 //   tree-problems: A rule tree's problems come in this order: its ambiguities', its operation's, its pattern's, then its assumptions'; a rule tree with any problem is refused with all of them
 //   tree-read: A rule tree with no problems is read as the rule's id, the name of the operation or function it names, its pattern when the rule has a @pattern tag, and its assumptions when the rule has Assumes: lines, with the questions kept from its ambiguities; anything else the tree holds is ignored
 // The signature comes from the shape file; the body came from the model and passed every gate.
@@ -27,103 +27,121 @@ export function decodeRuleTree(value: T.Json, rule: T.SpecRule, shape: T.Shape):
   if (!T.isObject(value)) {
     return T.err(['The record must be a JSON object.']);
   }
+  const tree: T.JsonObject = value;
   const get = (o: T.JsonObject, k: string): T.Json | undefined => {
-    const x = o[k];
-    return x === null ? undefined : x;
+    const v: T.Json | undefined = o[k];
+    return v === null ? undefined : v;
   };
-  const js = (v: T.Json | undefined): string => {
-    if (v === undefined) return 'null';
-    const s = JSON.stringify(v);
-    return s === undefined ? 'null' : s;
-  };
-  const isInt = (v: T.Json | undefined): v is number =>
+  const show = (v: T.Json | undefined): string => (v === undefined ? 'null' : JSON.stringify(v));
+  const isWhole = (v: T.Json | undefined): v is number =>
     typeof v === 'number' && Number.isInteger(v) && Math.abs(v) <= 999999999999999;
 
   // ambiguities
-  let questions: string[] = [];
-  const rawAmb = get(value, 'ambiguities');
+  const questions: string[] = [];
+  const rawAmb = get(tree, 'ambiguities');
   if (rawAmb !== undefined) {
-    if (!T.isJsonArray(rawAmb)) {
-      problems.push('"ambiguities" must be a list of questions.');
-    } else {
-      const qs: string[] = [];
-      let bad = false;
-      for (const q of rawAmb) {
-        if (typeof q !== 'string') {
-          bad = true;
-        } else if (q.trim() !== '') {
-          qs.push(q);
+    if (T.isJsonArray(rawAmb)) {
+      let allText = true;
+      for (const item of rawAmb) {
+        if (typeof item !== 'string') {
+          allText = false;
         }
       }
-      if (bad) {
-        problems.push('"ambiguities" must be a list of questions.');
+      if (allText) {
+        for (const item of rawAmb) {
+          if (typeof item === 'string' && item.trim() !== '') {
+            questions.push(item);
+          }
+        }
       } else {
-        questions = qs;
+        problems.push('"ambiguities" must be a list of questions.');
       }
+    } else {
+      problems.push('"ambiguities" must be a list of questions.');
     }
   }
 
   // operation
-  const opValue = get(value, 'operation');
+  const opName = get(tree, 'operation');
   let callable: T.Callable | undefined = undefined;
-  if (typeof opValue === 'string') {
-    for (const o of shape.operations) {
-      if (callable === undefined && o.name === opValue) callable = o;
-    }
-    for (const f of shape.functions) {
-      if (callable === undefined && f.name === opValue) callable = f;
+  if (typeof opName === 'string') {
+    const op = shape.operations.find((o) => o.name === opName);
+    if (op !== undefined) {
+      callable = op;
+    } else {
+      const fn = shape.functions.find((f) => f.name === opName);
+      if (fn !== undefined) {
+        callable = fn;
+      }
     }
   }
   if (callable === undefined) {
-    const names = [...shape.operations.map((o) => o.name), ...shape.functions.map((f) => f.name)];
     const what =
       shape.functions.length === 0
         ? 'operations'
         : shape.operations.length === 0
           ? 'functions'
           : 'operations and functions';
+    const names = [...shape.operations.map((o) => o.name), ...shape.functions.map((f) => f.name)];
     problems.push(
-      '"operation" must name one of the shape file\'s ' + what + ': ' + names.join(', ') + '; got ' + js(opValue) + '.',
+      '"operation" must name one of the shape file\'s ' + what + ': ' + names.join(', ') + '; got ' + show(opName) + '.',
     );
     return T.err(problems);
   }
   const target: T.Callable = callable;
+  const signature = signatureFields(shape, target);
 
-  const numeric = signatureFields(shape, target).filter(
-    (f) => f.type.kind === 'scalar' && (f.type.scalar === 'money' || f.type.scalar === 'int'),
-  );
   const choicesFor = (side: 'input' | 'output' | 'either'): string[] =>
-    numeric.filter((f) => side === 'either' || f.side === side).map((f) => f.path);
-  const checkField = (v: T.Json | undefined, where: string, side: 'input' | 'output' | 'either'): string | undefined => {
+    signature
+      .filter(
+        (f) =>
+          f.type.kind === 'scalar' &&
+          (f.type.scalar === 'money' || f.type.scalar === 'int') &&
+          (side === 'either' || f.side === side),
+      )
+      .map((f) => f.path);
+
+  const checkField = (v: T.Json | undefined, name: string, side: 'input' | 'output' | 'either'): string | undefined => {
     const choices = choicesFor(side);
-    if (typeof v === 'string' && choices.includes(v)) return v;
+    if (typeof v === 'string' && choices.includes(v)) {
+      return v;
+    }
     problems.push(
-      where + ' must be one of ' + (choices.length === 0 ? '(no numeric field)' : choices.join(', ')) + '; got ' + js(v) + '.',
+      name + ' must be one of ' + (choices.length === 0 ? '(no numeric field)' : choices.join(', ')) + '; got ' + show(v) + '.',
     );
     return undefined;
   };
-  const readBound = (v: T.Json | undefined, where: string): T.Bound | undefined => {
-    if (v === undefined) return undefined;
-    const msg = where + ' must be {"value": <integer>} or {"ref": <field path>}.';
-    if (!T.isObject(v)) {
-      problems.push(msg);
+
+  const readBound = (v: T.Json | undefined, name: string): T.Bound | undefined => {
+    if (v === undefined) {
       return undefined;
     }
-    const val = v['value'];
-    if (isInt(val)) return { kind: 'value', value: val };
-    const ref = v['ref'];
-    if (typeof ref === 'string') {
-      const r = checkField(ref, where + '.ref', 'either');
-      return r === undefined ? undefined : { kind: 'ref', ref: r };
+    const fail = (): undefined => {
+      problems.push(name + ' must be {"value": <integer>} or {"ref": <field path>}.');
+      return undefined;
+    };
+    if (!T.isObject(v)) {
+      return fail();
     }
-    problems.push(msg);
-    return undefined;
+    const bv = get(v, 'value');
+    if (isWhole(bv)) {
+      return { kind: 'value', value: bv };
+    }
+    const br = get(v, 'ref');
+    if (typeof br === 'string') {
+      const r = checkField(br, name + '.ref', 'either');
+      if (r === undefined) {
+        return undefined;
+      }
+      return { kind: 'ref', ref: r };
+    }
+    return fail();
   };
 
   // pattern
   let pattern: T.PatternSpec | undefined = undefined;
-  if (rule.pattern !== undefined) {
-    const tag = rule.pattern;
+  const wanted = rule.pattern;
+  if (wanted !== undefined) {
     const isWorkflow = target.kind === 'function' && target.ports !== undefined && target.ports.length > 0;
     if (isWorkflow) {
       problems.push(
@@ -132,15 +150,15 @@ export function decodeRuleTree(value: T.Json, rule: T.SpecRule, shape: T.Shape):
           '", which only scenarios check; a rule with a @pattern tag must be about a function that lists no ports.',
       );
     } else {
-      const pat = get(value, 'pattern');
-      if (!T.isObject(pat) || pat['kind'] !== tag) {
-        problems.push('"pattern.kind" must be "' + tag + '", the rule\'s @pattern tag.');
+      const p = get(tree, 'pattern');
+      if (!T.isObject(p) || p['kind'] !== wanted) {
+        problems.push('"pattern.kind" must be "' + wanted + '", the rule\'s @pattern tag.');
       } else {
-        switch (tag) {
+        switch (wanted) {
           case 'bounds': {
-            const on = checkField(get(pat, 'on'), 'pattern.on', 'output');
-            const min = readBound(get(pat, 'min'), 'pattern.min');
-            const max = readBound(get(pat, 'max'), 'pattern.max');
+            const on = checkField(get(p, 'on'), 'pattern.on', 'output');
+            const min = readBound(get(p, 'min'), 'pattern.min');
+            const max = readBound(get(p, 'max'), 'pattern.max');
             if (min === undefined && max === undefined) {
               problems.push('A bounds pattern needs "min", "max" or both.');
             }
@@ -155,64 +173,64 @@ export function decodeRuleTree(value: T.Json, rule: T.SpecRule, shape: T.Shape):
             break;
           }
           case 'monotonic': {
-            const inn = checkField(get(pat, 'in'), 'pattern.in', 'input');
-            const on = checkField(get(pat, 'on'), 'pattern.on', 'output');
-            const dir = get(pat, 'direction');
-            let direction: T.Direction | undefined = undefined;
-            if (dir === 'increasing' || dir === 'decreasing') {
-              direction = dir;
-            } else {
+            const inn = checkField(get(p, 'in'), 'pattern.in', 'input');
+            const on = checkField(get(p, 'on'), 'pattern.on', 'output');
+            const dir = get(p, 'direction');
+            if (dir !== 'increasing' && dir !== 'decreasing') {
               problems.push('pattern.direction must be "increasing" or "decreasing".');
-            }
-            if (inn !== undefined && on !== undefined && direction !== undefined) {
-              pattern = { kind: 'monotonic', in: inn, on, direction };
+            } else if (inn !== undefined && on !== undefined) {
+              pattern = { kind: 'monotonic', in: inn, on, direction: dir };
             }
             break;
           }
           case 'conservation': {
-            const fromRaw = get(pat, 'from');
-            const toRaw = get(pat, 'to');
             const from: string[] = [];
             const to: string[] = [];
-            let allOk = true;
-            if (T.isJsonArray(fromRaw)) {
-              fromRaw.forEach((item, i) => {
+            const rawFrom = get(p, 'from');
+            const rawTo = get(p, 'to');
+            let bad = false;
+            if (T.isJsonArray(rawFrom)) {
+              rawFrom.forEach((item, i) => {
                 const r = checkField(item, 'pattern.from[' + i + ']', 'input');
-                if (r === undefined) allOk = false;
-                else from.push(r);
+                if (r !== undefined) {
+                  from.push(r);
+                }
               });
             }
-            if (T.isJsonArray(toRaw)) {
-              toRaw.forEach((item, i) => {
+            if (T.isJsonArray(rawTo)) {
+              rawTo.forEach((item, i) => {
                 const r = checkField(item, 'pattern.to[' + i + ']', 'output');
-                if (r === undefined) allOk = false;
-                else to.push(r);
+                if (r !== undefined) {
+                  to.push(r);
+                }
               });
             }
-            if (!T.isJsonArray(fromRaw) || !T.isJsonArray(toRaw) || fromRaw.length === 0 || toRaw.length === 0) {
+            if (!T.isJsonArray(rawFrom) || rawFrom.length === 0 || !T.isJsonArray(rawTo) || rawTo.length === 0) {
+              bad = true;
               problems.push('A conservation pattern needs "from" (input fields) and "to" (output fields).');
-              allOk = false;
             }
-            if (allOk) pattern = { kind: 'conservation', from, to };
+            if (!bad) {
+              pattern = { kind: 'conservation', from, to };
+            }
             break;
           }
           case 'idempotent': {
+            let good = true;
             if (target.kind === 'function') {
               if (idempotentParam(target) === '') {
+                good = false;
                 problems.push(
                   "An idempotent rule needs a function with exactly one parameter of its result's type (" +
                     typeText(target.output) +
                     '), to feed the result back into.',
                 );
-              } else {
-                pattern = { kind: 'idempotent' };
               }
-            } else {
-              if (target.on !== undefined && target.output.length === 0 && target.changes.length > 0) {
-                pattern = { kind: 'idempotent' };
-              } else {
-                problems.push('An idempotent rule needs an operation that only changes fields of its entity.');
-              }
+            } else if (target.on === undefined || target.output.length > 0 || target.changes.length === 0) {
+              good = false;
+              problems.push('An idempotent rule needs an operation that only changes fields of its entity.');
+            }
+            if (good) {
+              pattern = { kind: 'idempotent' };
             }
             break;
           }
@@ -234,52 +252,59 @@ export function decodeRuleTree(value: T.Json, rule: T.SpecRule, shape: T.Shape):
   // assumptions
   const assumes: T.Assumption[] = [];
   if (rule.assumes.length > 0) {
-    const raw = get(value, 'assumes');
+    const raw = get(tree, 'assumes');
     if (raw !== undefined) {
       if (!T.isJsonArray(raw)) {
         problems.push('"assumes" must be a list.');
       } else {
         raw.forEach((item, i) => {
-          const name = 'assumes[' + i + ']';
+          const label = 'assumes[' + i + ']';
           if (!T.isObject(item)) {
-            problems.push(name + ' must be an object.');
+            problems.push(label + ' must be an object.');
             return;
           }
-          let bad = false;
-          const on = checkField(get(item, 'on'), name + '.on', 'input');
-          if (on === undefined) bad = true;
-          const minRaw = get(item, 'min');
-          const maxRaw = get(item, 'max');
-          const minOk = isInt(minRaw);
-          const maxOk = isInt(maxRaw);
-          const minBad = minRaw !== undefined && !minOk;
-          const maxBad = maxRaw !== undefined && !maxOk;
-          if (minBad || maxBad || (minRaw === undefined && maxRaw === undefined)) {
-            problems.push(name + ' needs an integer "min", "max" or both.');
-            bad = true;
-          } else if (isInt(minRaw) && isInt(maxRaw) && minRaw > maxRaw) {
-            problems.push(name + ' has min ' + minRaw + ' above max ' + maxRaw + '.');
-            bad = true;
+          const before = problems.length;
+          const on = checkField(get(item, 'on'), label + '.on', 'input');
+          const rawRef = get(item, 'ref');
+          const ref = rawRef === undefined ? undefined : checkField(rawRef, label + '.ref', 'input');
+          if (on !== undefined && ref !== undefined && on === ref) {
+            problems.push(label + ' bounds its field by itself; a ref must name another field.');
           }
-          if (bad || on === undefined) return;
-          assumes.push({
-            on,
-            ...(isInt(minRaw) ? { min: minRaw } : {}),
-            ...(isInt(maxRaw) ? { max: maxRaw } : {}),
-          });
+          const rawMin = get(item, 'min');
+          const rawMax = get(item, 'max');
+          const minOk = rawMin === undefined || isWhole(rawMin);
+          const maxOk = rawMax === undefined || isWhole(rawMax);
+          const min = isWhole(rawMin) ? rawMin : undefined;
+          const max = isWhole(rawMax) ? rawMax : undefined;
+          if (!minOk || !maxOk || (min === undefined && max === undefined)) {
+            problems.push(label + ' needs an integer "min", "max" or both.');
+          } else if (min !== undefined && max !== undefined && min > max) {
+            problems.push(label + ' has min ' + min + ' above max ' + max + '.');
+          }
+          if (problems.length === before && on !== undefined) {
+            assumes.push({
+              on,
+              ...(ref !== undefined ? { ref } : {}),
+              ...(min !== undefined ? { min } : {}),
+              ...(max !== undefined ? { max } : {}),
+            });
+          }
         });
       }
     }
   }
 
-  if (problems.length > 0) return T.err(problems);
-
-  const tree: T.RuleTree = {
-    rule: rule.id,
-    operation: target.name,
-    ...(pattern !== undefined ? { pattern } : {}),
-    assumes,
-  };
-  return T.ok({ tree, ambiguities: questions });
+  if (problems.length > 0) {
+    return T.err(problems);
+  }
+  return T.ok({
+    tree: {
+      rule: rule.id,
+      operation: target.name,
+      ...(pattern !== undefined ? { pattern } : {}),
+      assumes,
+    },
+    ambiguities: questions,
+  });
   // --- end of body ---
 }

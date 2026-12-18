@@ -111,8 +111,8 @@ const FIELDS: Readonly<Record<Exclude<Kind, 'Loans'>, Readonly<Record<string, st
 };
 const TABLES = { Member: 'members', Tool: 'tools', Loan: 'loans' } as const;
 
-/** The most days kept whose late fee, 50 cents a day, fits in 2^53 - 1 cents (features/returning.feature). */
-const MOST_DAYS_KEPT = 180_143_985_094_819;
+/** The most days past a loan's days whose late fee, 50 cents a day, fits in 2^53 - 1 cents (features/returning.feature). */
+const MOST_DAYS_PAST = 180_143_985_094_819;
 
 /** A value as an ask says it: long text by its length. */
 const said = (value: unknown): string => (typeof value === 'string' && value.length > 40 ? `${JSON.stringify(value.slice(0, 10))}... (${String(value.length)} characters)` : JSON.stringify(value));
@@ -356,7 +356,7 @@ describe('the new lending service beside the old one', () => {
       const roll = draw(10);
       return roll === 0 ? undefined : roll === 1 ? -1 - draw(100) : roll === 2 ? Number.MAX_SAFE_INTEGER - draw(1000) : roll === 3 ? 2 ** 53 + 2 * draw(1000) : draw(5000);
     };
-    const daysKept = (): number => (draw(20) === 0 ? MOST_DAYS_KEPT - draw(1000) : draw(61) - 1);
+    const daysKept = (): number => (draw(20) === 0 ? MOST_DAYS_PAST - draw(1000) : draw(61) - 1);
     const differences: string[] = [];
     let took = 0;
     for (let i = 0; i < 400; i += 1) {
@@ -407,7 +407,7 @@ describe('the new lending service beside the old one', () => {
       ask.read('Tool', awl),
       ask.read('Tool', anvil),
       ask.lend(member, anvil, 7),
-      ask.giveBack(loan, MOST_DAYS_KEPT),
+      ask.giveBack(loan, 7 + MOST_DAYS_PAST),
       ask.read('Loan', loan),
       ask.loansOf(member),
     ]);
@@ -416,7 +416,7 @@ describe('the new lending service beside the old one', () => {
     const held = await rows('old');
     // Postgres gives a bigint column as text, so the row's numbers are read back as numbers.
     expect(Number((held['tools']?.at(-1) as Record<string, unknown> | undefined)?.['deposit_cents'])).toBe(Number.MAX_SAFE_INTEGER);
-    expect(Number((held['loans']?.at(-1) as Record<string, unknown> | undefined)?.['late_fee_cents'])).toBe((MOST_DAYS_KEPT - 7) * 50);
+    expect(Number((held['loans']?.at(-1) as Record<string, unknown> | undefined)?.['late_fee_cents'])).toBe(MOST_DAYS_PAST * 50);
     expect(await rows('new')).toEqual(held);
   }, 60_000);
 
@@ -499,9 +499,18 @@ describe('the new lending service beside the old one', () => {
     expect((await rows('new'))['loans']?.length).toBe(loansBefore.new);
   }, 60_000);
   // A late fee must fit in its field, 2^53 - 1 cents, so the new service refuses days kept past the
-  // most whose fee fits for any loan (features/returning.feature). The old service takes them, and
-  // far past, charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds every
-  // whole number.
+  // loan's days plus the most days whose fee fits (features/returning.feature). The old service
+  // takes them, and charges a fee past 2^53 - 1 cents, where a JavaScript number no longer holds
+  // every whole number.
+  test('a loan of 7 days kept one day past the most whose late fee fits: the old service charges a fee past 2^53 - 1 cents, the new one refuses', async () => {
+    const back = await lendForAWeekAndGiveBack(7 + MOST_DAYS_PAST + 1);
+    expect([back.old.status, back.new.status]).toEqual([200, 422]);
+    expect(back.new.body).toMatchObject({ error: 'precondition-failed' });
+    expect(JSON.stringify(back.new.body)).toContain("the days kept is at most the loan's days before plus 180143985094819");
+    const fee = Number(known('Loan', back.old.body)['late_fee_cents']);
+    expect(fee).toBeGreaterThan(Number.MAX_SAFE_INTEGER);
+  }, 60_000);
+
   test('days kept far past the most whose late fee fits: the old service charges a fee past 2^53 - 1 cents, the new one refuses', async () => {
     const back = await lendForAWeekAndGiveBack(999_999_999_999_999);
     expect([back.old.status, back.new.status]).toEqual([200, 422]);
@@ -519,14 +528,6 @@ describe('the new lending service beside the old one', () => {
  * here, so their ids part ways: each request names the records its own service made.
  */
 describe('what the new service does not do yet as the old one does', () => {
-  test("assumes-between-inputs: a loan of 7 days kept one day past the bound owes a fee that fits; the old service charges it, the new one refuses", async () => {
-    const back = await lendForAWeekAndGiveBack(MOST_DAYS_KEPT + 1);
-    expect([back.old.status, back.new.status]).toEqual([200, 422]);
-    const fee = Number(known('Loan', back.old.body)['late_fee_cents']);
-    expect(fee).toBe((MOST_DAYS_KEPT + 1 - 7) * 50);
-    expect(fee).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER);
-  }, 60_000);
-
   test('request-size: the old service takes a request of more than 1 MB; the new one refuses it', async () => {
     const replies = await send(ask.addMember('n'.repeat(1_000_001)));
     expect([replies.old.status, replies.new.status]).toEqual([201, 413]);

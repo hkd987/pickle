@@ -2,6 +2,7 @@
 
 export type Assumption = {
   readonly on: string;
+  readonly ref?: string;
   readonly min?: number;
   readonly max?: number;
 };

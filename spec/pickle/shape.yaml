@@ -1122,10 +1122,13 @@ functions:
     input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
     output: text[]
     uses: [outputFields, valuesConst, boundText, quote, restate]
+  assumedCondition:
+    input: { assumption: Assumption }
+    output: text
   assumptionChecks:
     input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
     output: text[]
-    uses: [quote, describeAssumption]
+    uses: [quote, describeAssumption, assumedCondition]
   operationCodec:
     input: { shape: Shape, operation: Operation, trees: 'RuleTree[]' }
     output: text[]
@@ -1195,11 +1198,11 @@ functions:
   checkFile:
     input: { rule: SpecRule, tree: RuleTree, shape: Shape, operation: Operation, settings: CheckSettings, examples: 'json[]' }
     output: text
-    uses: [checkHeader, kebabCase, inputType, outputType, refusalType, resultType, quote, inputSpec, outputFields, valueSpec, propertySpec, examplesText]
+    uses: [checkHeader, kebabCase, inputType, outputType, refusalType, resultType, quote, inputSpec, outputFields, valueSpec, propertySpec, examplesText, assumedCondition]
   functionCheckFile:
     input: { rule: SpecRule, tree: RuleTree, shape: Shape, fn: Fn, settings: CheckSettings, examples: 'json[]' }
     output: text
-    uses: [typeImports, checkHeader, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, propertySpec, examplesText, callArrow]
+    uses: [typeImports, checkHeader, kebabCase, argsType, tsType, quote, paramsSpec, valueSpec, propertySpec, examplesText, callArrow, assumedCondition]
   workflowLines:
     input: { shape: Shape }
     output: text[]
@@ -2297,9 +2300,11 @@ types:
         from: text[]
         to: text[]
       total: {}
-  # A precondition from an Assumes: line, over one numeric input.
+  # A precondition from an Assumes: line, over one numeric input. ref, when given, is another
+  # numeric input the line bounds it by, and min and max are then measured from that input's value.
   Assumption:
     on: text
+    ref?: text
     min?: int
     max?: int
   # The least and the most a generated number may be; either may be left out.

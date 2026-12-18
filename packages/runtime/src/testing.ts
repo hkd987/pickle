@@ -67,6 +67,12 @@ export interface RuleCheck<I, O> {
    * of `output`, and a refused call changes nothing, so the property is not checked on it.
    */
   readonly refuses?: readonly string[];
+  /**
+   * Whether an input meets the assumptions that bound one input by another, such as the days kept
+   * being at most the loan's days plus a number. A range cannot say those, so an input that does
+   * not meet them is not tried. Left out when the rule assumes none.
+   */
+  readonly assumes?: (input: I) => boolean;
   call(input: I): O;
 }
 

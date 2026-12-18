@@ -1,8 +1,8 @@
 {
-  "key": "f66be378c1a8bbd4519a01a41377d872b2c45610ccd53cd395ce3fb104cf9df7",
+  "key": "5e33a3ba4d23716307f225e3873ad892457ec7cc948e9240263bdd3c4481510d",
   "restated": "For any call to assumption checks, the rule's scenarios must pass.",
   "rule": "assumption-checks",
-  "text": "An operation's assumption checks are, for each assumption of each rule tree in order, three lines: \" if (!(\", its condition, \")) {\"; \" unmet.push(\", the assumption described for the operation and quoted, \");\"; and \" }\"; where its condition is the assumed value, \" >= \" and its minimum when it has one, and the assumed value, \" <= \" and its maximum when it has one, separated by \" && \"; an assumption whose condition is the same as an earlier one's is left out",
+  "text": "An operation's assumption checks are, for each assumption of each rule tree in order, three lines: \" if (!(\", its condition, \")) {\"; \" unmet.push(\", the assumption described for the operation and quoted, \");\"; and \" }\"; an assumption whose condition is the same as an earlier one's is left out",
   "tree": {
     "assumes": [],
     "operation": "assumptionChecks",

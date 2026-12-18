@@ -1,8 +1,8 @@
 {
-  "key": "881adb9cc9c00e5973dcbdfcda735c6b99cc012bbc586cade65c19c726464690",
+  "key": "5c0aafcefd846ad61db3990097a0304987623cac8dd6e32c2ae157e23c2d0347",
   "restated": "For any call to describe assumption, the rule's scenarios must pass.",
   "rule": "restate-assumption",
-  "text": "An assumption reads as the words of the field it is on in the signature of the operation or function, or its path when the signature has no field with that path, then \" is \", then \"at least \" and its min, when it has one, and \"at most \" and its max, when it has one, joined by \" and \"; a path the signature does not have is taken to be an int",
+  "text": "An assumption reads as the words of the field it is on in the signature of the operation or function, or its path when the signature has no field with that path, then \" is \", then \"at least \" and its min, when it has one, and \"at most \" and its max, when it has one, joined by \" and \"; a path the signature does not have is taken to be an int; when the assumption has a ref, its min and its max each read instead as the words of the ref, found the same way as the words of the field, then nothing when the amount is zero, \" plus \" and the amount when it is above zero, or \" minus \" and the amount with its minus sign left off when it is below zero, each amount written for the field the assumption is on",
   "tree": {
     "assumes": [],
     "operation": "describeAssumption",

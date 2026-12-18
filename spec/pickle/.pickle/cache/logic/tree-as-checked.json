@@ -1,7 +1,7 @@
 {
-  "basis": "0912348c978381b8b7c66465eaa6ecffa2150e25df2de90de5be7e8180fffb09",
-  "body": "const first = callablesNamed(shape, tree.operation)[0];\nif (first === undefined || first.kind !== 'operation') {\n  return tree;\n}\nconst all: T.Assumption[] = [];\nfor (const other of trees) {\n  if (other.operation === tree.operation) {\n    for (const a of other.assumes) {\n      all.push(a);\n    }\n  }\n}\nfor (const a of tree.assumes) {\n  all.push(a);\n}\nconst kept: T.Assumption[] = [];\nfor (const a of all) {\n  let seen = false;\n  for (const k of kept) {\n    if (k.on === a.on && k.min === a.min && k.max === a.max) {\n      seen = true;\n      break;\n    }\n  }\n  if (!seen) {\n    kept.push(a);\n  }\n}\nreturn { ...tree, assumes: kept };",
-  "key": "da3141c0bcc4965d326d9259816992bfe8fe5778b44b50c594adb5c9c7c33b4f",
+  "basis": "3e8c9df344e3e21fccf4b77eb215098111b4c2fa143e5499d4ab8803b398e239",
+  "body": "const found = callablesNamed(shape, tree.operation);\nconst first = found[0];\nif (first === undefined || first.kind !== 'operation') {\n  return tree;\n}\nconst merged: T.Assumption[] = [];\nconst add = (a: T.Assumption): void => {\n  for (const m of merged) {\n    if (m.on === a.on && m.ref === a.ref && m.min === a.min && m.max === a.max) {\n      return;\n    }\n  }\n  merged.push(a);\n};\nfor (const other of trees) {\n  if (other.operation === tree.operation) {\n    for (const a of other.assumes) {\n      add(a);\n    }\n  }\n}\nfor (const a of tree.assumes) {\n  add(a);\n}\nreturn { ...tree, assumes: merged };",
+  "key": "c24493cd27274162981e7aedd2daf8d84a8cfbabcefaea331ae8e482203ff804",
   "operation": "treeAsChecked",
   "rules": [
     "tree-as-checked"
