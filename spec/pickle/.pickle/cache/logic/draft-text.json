@@ -1,0 +1,9 @@
+{
+  "basis": "0949b75797bf0ebc73e231f59b8bb6a51cb5688ea0df4559a3277b35705f1b37",
+  "body": "const lines: string[] = [\n  \"# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\",\n  \"# read from. Add what only you know: who may call what, the operations and their rules, and how\",\n  \"# each machine's states may change.\",\n];\nif (draft.entities.length === 0) {\n  lines.push(\"entities: {}\");\n} else {\n  lines.push(\"entities:\");\n  for (const e of draft.entities) {\n    if (e.fields.length === 0) {\n      lines.push(\"  \" + e.name + \": {}\");\n    } else {\n      lines.push(\"  \" + e.name + \":\");\n      for (const f of e.fields) {\n        lines.push(\"    \" + f.name + \": \" + f.type);\n      }\n    }\n  }\n}\nif (draft.machines.length > 0) {\n  lines.push(\"\");\n  lines.push(\"machines:\");\n  for (const m of draft.machines) {\n    lines.push(\"  \" + m.name + \":\");\n    lines.push(\"    states: [\" + m.states.join(\", \") + \"]\");\n    lines.push(\"    transitions: []\");\n  }\n}\nif (draft.entities.length > 0) {\n  lines.push(\"\");\n  lines.push(\"tables:\");\n  for (const e of draft.entities) {\n    lines.push(\"  \" + e.name + \":\");\n    lines.push(\"    table: \" + e.table);\n    const changed = e.fields.filter((f) => f.column !== f.name);\n    if (changed.length > 0) {\n      lines.push(\"    columns:\");\n      for (const f of changed) {\n        lines.push(\"      \" + f.name + \": \" + f.column);\n      }\n    }\n  }\n}\nreturn lines.join(\"\\n\") + \"\\n\";",
+  "key": "d59b35a244aa8977566129815cb62533a6a5a2fe444073a04e8d14f09cd7b3ed",
+  "operation": "draftText",
+  "rules": [
+    "draft-text"
+  ]
+}

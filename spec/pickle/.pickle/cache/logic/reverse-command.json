@@ -1,0 +1,9 @@
+{
+  "basis": "d9d1c39f6e68d3ab93326b221de010ef29a1ae3c50f2617235b40b516edda8ae",
+  "body": "const base = await ports.shell.absolute(dir === '' ? '.' : dir);\nconst lockPath = T_join(base, 'schema.lock.json');\n\nfunction T_join(a: string, b: string): string {\n  return joinPath([a, b]);\n}\n\nconst text = await ports.fs.readText(lockPath);\nif (text === undefined) {\n  await ports.shell.write('pickle: there is no schema.lock.json in ' + base + '; run pickle schema first\\n');\n  return 1;\n}\nconst parsed = await ports.data.json(text);\nif (!parsed.ok) {\n  await ports.shell.write('pickle: ' + lockPath + ' is not JSON: ' + parsed.error + '\\n');\n  return 1;\n}\nconst snap = readSnapshot(parsed.value);\nif (!snap.ok) {\n  await ports.shell.write('pickle: ' + lockPath + ' is not a schema pickle can read: ' + snap.error + '\\n');\n  return 1;\n}\nconst draft = draftShape(snap.value);\nfor (const problem of draft.problems) {\n  await ports.shell.write(problemLine(problem) + '\\n');\n}\nconst shapePath = joinPath([base, 'shape.yaml']);\nconst body = draftText(draft);\nif (await ports.fs.exists(shapePath)) {\n  await ports.shell.write(body);\n  await ports.shell.write('pickle: ' + shapePath + ' is already there, so the draft above was not written\\n');\n} else {\n  await ports.fs.writeText(shapePath, body);\n  const e = draft.entities.length;\n  const m = draft.machines.length;\n  await ports.shell.write(\n    'wrote ' + shapePath + ': ' + e + (e === 1 ? ' entity' : ' entities') + ', ' + m + (m === 1 ? ' machine' : ' machines') + '\\n',\n  );\n}\nlet failed = false;\nfor (const problem of draft.problems) {\n  if (problem.severity === 'error') {\n    failed = true;\n  }\n}\nreturn failed ? 1 : 0;",
+  "key": "526869d96587c6575ca3f4c02404b4855c591b464b602ac8774d5a7071f3491b",
+  "operation": "reverseCommand",
+  "rules": [
+    "reverse-command"
+  ]
+}

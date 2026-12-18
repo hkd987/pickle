@@ -40,9 +40,12 @@ port that the importing app provides. [Its README](examples/notes/README.md) sho
 `pickle check --dir <project>` lists every problem in pickle.json, the shape file and the feature
 files, with its file and line. It builds nothing and asks no model, so run it after every edit.
 
+To start from a service you already run ([ADR 0014](docs/adr/0014-brownfield-from-a-running-service.md)),
 `pickle schema --dir <project>` reads the tables, keys and foreign keys of the Postgres database
-`PICKLE_DATABASE_URL` names into the project's `schema.lock.json`. It is the first step of
-[starting from a service you already run](docs/adr/0014-brownfield-from-a-running-service.md).
+`PICKLE_DATABASE_URL` names into the project's `schema.lock.json`. Then `pickle reverse --dir <project>`
+drafts a shape file from it, with no database and no model: an entity that adopts each table, with
+its links, money and states, and a list of what it could not keep. A service built from the draft
+reads and writes the same rows as the old one.
 
 A dev build (`pickle build` without `--release`) asks a model for anything missing from
 `.pickle/cache`. Choose the model with `PICKLE_MODEL_PROVIDER`:

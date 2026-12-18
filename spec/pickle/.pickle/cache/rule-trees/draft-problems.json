@@ -1,0 +1,11 @@
+{
+  "key": "0a1234e3d529bed28cf6ee9a8f43d405d79f351adf0ae94d1ddffec6bb858fee",
+  "restated": "For any call to draft table, the rule's scenarios must pass.",
+  "rule": "draft-problems",
+  "text": "The problems of the draft of a kept table are, first, for each of its foreign keys that does not link, in order, a foreign key linking when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id, the warning reverse-link with the message 'The foreign key of \"', the table's name, '\" on ', its columns separated by a comma and a space, ' is not a link: pickle links one column to the id of a table it keeps.'; then, for each column it leaves out, in order, a problem with the code and reason it was left out for, and the message 'The column \"', the table's name, '.', the column's name, '\" is left out: ', the reason, and then, when the column may hold null or the database fills it in, \" The database fills it in for new records.\", as a warning, and otherwise \" The new service could not add a record without it.\", as an error",
+  "tree": {
+    "assumes": [],
+    "operation": "draftTable",
+    "rule": "draft-problems"
+  }
+}

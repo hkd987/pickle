@@ -36,25 +36,31 @@ reading it again is a change a person reviews.
 ### Step 2: the draft shape
 
 `pickle reverse --dir <project>` turns the snapshot into a draft shape file, with no database and
-no model. Each table whose key is one integer column becomes an entity that adopts it, under
-`tables`. Each column becomes a field: integers become `int`, text becomes `text`, booleans become
-`bool`. A foreign key to another table's key becomes a link. A text column whose CHECK constraint
-lists values becomes a machine field, with those values as its states and no transitions:
-transitions are behaviour, and they come in step 3. Names follow pickle's style: `loans` becomes
-`Loan`, `member_id` becomes the link `member`, `due_on` becomes `dueOn`, and `columns` maps each
-field back to its column.
+no model. Each table whose key is the one column `id`, holding whole numbers that the database fills
+in, becomes an entity that adopts it, under `tables`: that is the id pickle's store reads and
+writes. Each other column becomes a field. A foreign key from one column to the `id` of a table the
+draft keeps becomes a link. Whole numbers become `int`, or `money` when the column's name ends in
+`_cents`, since pickle's money is whole cents. Text becomes `text`. A text column whose values the
+database lists (`status IN ('out', 'returned')`) becomes a machine field, with those values as its
+states and no transitions: transitions are behaviour, and they come in step 3. Names follow
+pickle's style: `loans` becomes `Loan`, `member_id` becomes the link `member`, `late_fee_cents`
+becomes `lateFee`, and `columns` maps each field back to its column.
 
 What the draft cannot keep is reported, each with a code, as the rest of pickle reports problems: a
-table without one integer key, a column that may hold null (a pickle field never holds null), a
-type pickle has no field for, and a foreign key to a column that is not a key. A column the draft
-cannot keep but that has a default is left out, with a warning: the old rows keep it, and the
-database fills it in for new ones. One without a default is an error, because the new service
-could not insert a row.
+table without such an id, a column that may hold null (a pickle field never holds null), a type
+pickle has no field for, a name the shape file cannot hold, and a foreign key that is not a link.
+Booleans and enum types are among the types left out for now, because pickle's store keeps a bool
+in a whole-number column and a machine's state as text. A column the draft leaves out is a warning
+when the database fills it in for new rows, because it has a default or may hold null: the old rows
+keep it, and new ones get the default. Otherwise it is an error, because the new service could not
+add a row, and `pickle reverse` exits with 1. A table left out is a warning: the old service keeps
+serving it.
 
 The draft is written to `shape.yaml` only when the project has no shape file, and printed
 otherwise. It is a draft: the person reads it, adds what only they know (who may call what, which
-records are owned), and commits it. Turning a snapshot into a draft is pure, so it is built by
-pickle from `spec/pickle`, like the rest of the compiler.
+records are owned), and commits it. It keeps pickle's defaults: every route needs a signed-in
+caller, and every field is given when a record is made. Turning a snapshot into a draft is pure, so
+it is built by pickle from `spec/pickle`, like the rest of the compiler.
 
 ### Step 3: routes and rules
 
@@ -134,3 +140,16 @@ differential test is the proof that the path works.
 - `brownfield.test.ts` runs `pickle schema` as a person would, against a database made from
   `examples/legacy-lending/schema.sql`, and checks the file it writes, that a second run writes the
   same bytes, and that a database it cannot reach writes nothing.
+
+### Step 2: `pickle reverse`
+
+- `singular`, `draftTable`, `draftShape`, `draftText` and the `reverse` command are in
+  `spec/pickle` (`features/reverse.feature`), built by pickle. Each rule states its own terms (a
+  whole-number type, a text type, a plain name, a foreign key that links), because a body's model
+  sees the rule and its scenarios and not the feature's description: the first build left the plain
+  name's `true`, `false` and `null` out of `draftShape` for exactly that reason, and was stopped.
+- The scenarios' expected values were checked against a reference written apart from the spec
+  before the build, and the built functions against the same reference on 20,000 random snapshots.
+- `brownfield.test.ts` drafts the lending service's tables, builds the draft as a release with no
+  model, and runs it beside the old service on one database: each reads the rows the other writes,
+  and neither changes a table. The new service keeps pickle's defaults, so callers sign in.

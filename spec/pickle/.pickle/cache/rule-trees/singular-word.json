@@ -1,0 +1,11 @@
+{
+  "key": "8a2ddcbb6d0759a5c6b83fba1c3cb40a99d9f69b01c98ac4ad4329ee10af1d20",
+  "restated": "For any call to singular, the rule's scenarios must pass.",
+  "rule": "singular-word",
+  "text": "The singular of a word that ends in ies after a character other than a, e, i, o or u replaces that ies with y; otherwise a word that ends in sses, shes, ches, xes or zzes drops its last two characters; otherwise a word that ends in s after a character other than s, u or i drops that s; any other word is kept as it is",
+  "tree": {
+    "assumes": [],
+    "operation": "singular",
+    "rule": "singular-word"
+  }
+}

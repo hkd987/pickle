@@ -1,0 +1,11 @@
+{
+  "key": "f78336bc71ccb8a5797480f3907c17112ab0f2ef527930b527a227409336651c",
+  "restated": "For any call to draft text, the rule's scenarios must pass.",
+  "rule": "draft-text",
+  "text": "A draft's text is these lines, each followed by a line feed: the three comment lines shown below; \"entities:\", and then, for each entity in order, \" \", its name and \":\" followed by, for each of its fields, \" \", the field's name, \": \" and its type, or, when it has no fields, the one line \" \", its name and \": {}\"; or, when the draft has no entities, the one line \"entities: {}\" in place of all these; then, when it has machines, an empty line, \"machines:\", and for each machine in order \" \", its name and \":\", \" states: [\", its states separated by a comma and a space, and \"]\", and \" transitions: []\"; then, when it has entities, an empty line, \"tables:\", and for each entity in order \" \", its name and \":\", \" table: \" and its table, and, when any of its fields holds a column other than its own name, \" columns:\" and, for each such field in order, \" \", its name, \": \" and its column",
+  "tree": {
+    "assumes": [],
+    "operation": "draftText",
+    "rule": "draft-text"
+  }
+}

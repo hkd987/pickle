@@ -127,3 +127,25 @@ Feature: Greetings
 
 Then add the next behaviour: its data to the shape file, its rules and scenarios to a feature file,
 and check and build again.
+
+## Starting from a service you already run
+
+When the service exists and keeps its data in Postgres, let pickle read the tables before you
+write a shape file:
+
+```sh
+PICKLE_DATABASE_URL=<postgres url> bun run pickle schema --dir <project>
+bun run pickle reverse --dir <project>
+```
+
+`pickle schema` writes `schema.lock.json`: commit it. `pickle reverse` writes a draft
+`shape.yaml` from it, with no database and no model. Each table becomes an entity that adopts it,
+with its links, money (`*_cents` columns) and listed values as states. It prints a warning or an
+error for each table or column it left out. An error means the new service could not add a row,
+so `pickle reverse` exits with 1: give that column a default in the database, or keep that table
+out of the project. The draft never replaces a shape file that is already there; it is printed
+instead.
+
+Then read the draft as you would your own. Its machines have no transitions, every route needs a
+signed-in caller, and it has no operations: those are behaviour, and they go in feature files, as
+for any project. Put the URL in the environment, never in a file you commit.

@@ -1,0 +1,9 @@
+{
+  "basis": "4c3813ea7e8f3132799ea4851d4cb23203360376a9382c1ec82e21c3a60a6154",
+  "body": "const n = word.length;\nif (n >= 4 && word.endsWith(\"ies\")) {\n  const c = word.charAt(n - 4);\n  if (c !== \"a\" && c !== \"e\" && c !== \"i\" && c !== \"o\" && c !== \"u\") {\n    return word.slice(0, n - 3) + \"y\";\n  }\n}\nif (\n  word.endsWith(\"sses\") ||\n  word.endsWith(\"shes\") ||\n  word.endsWith(\"ches\") ||\n  word.endsWith(\"xes\") ||\n  word.endsWith(\"zzes\")\n) {\n  return word.slice(0, n - 2);\n}\nif (n >= 2 && word.endsWith(\"s\")) {\n  const p = word.charAt(n - 2);\n  if (p !== \"s\" && p !== \"u\" && p !== \"i\") {\n    return word.slice(0, n - 1);\n  }\n}\nreturn word;",
+  "key": "920d3eefaed324496411a0518b8613e5c38c4b29755ddeee9ac8381b3daffa3c",
+  "operation": "singular",
+  "rules": [
+    "singular-word"
+  ]
+}

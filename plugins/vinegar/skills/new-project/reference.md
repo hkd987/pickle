@@ -14,3 +14,25 @@ Each is an error, and stops the build.
 | `no-features` | no feature file matches the `features` patterns in pickle.json                        |
 | `no-adapter`  | pickle.json binds a port with the project's own adapter, but `adapters/<port>.ts` is missing |
 | `no-profile`  | a service's profile cannot be found: no built-in profile has its name, or its folder holds no TypeScript files; use `builtin:bun-service` |
+
+## What pickle reverse leaves out
+
+`pickle reverse` reports these as it drafts a shape file from `schema.lock.json`. A table left out
+is a warning: the old service keeps serving it. A column left out is a warning when the database
+fills it in for new rows, because it has a default or may hold null, and an error otherwise,
+because the new service could not add a row without it.
+
+| code                   | what it means, and what to do |
+| ---------------------- | ----------------------------- |
+| `reverse-key`          | the table's key is not the one column `id`; pickle adopts only such tables, so leave it to the old service |
+| `reverse-id`           | the table's `id` does not hold whole numbers (smallint, integer or bigint) |
+| `reverse-id-default`   | the database does not fill in the table's `id`; make it an identity column or give it a default |
+| `reverse-table-name`   | the table's name is not letters, digits and underscores, not starting with a digit |
+| `reverse-entity-name`  | the table would be an entity whose name pickle reserves, such as `Class` from `classes`; adopt it by hand under another name in `tables` |
+| `reverse-entity-clash` | two tables would be the same entity, such as `tool` and `tools`; adopt the second by hand under another name |
+| `reverse-null`         | the column may hold null, and a pickle field never does; make it NOT NULL, or leave it to the old service |
+| `reverse-column-name`  | the column's name is not letters, digits and underscores, not starting with a digit |
+| `reverse-type`         | pickle has no field for the column's type, such as a date, a boolean, a uuid or an enum type |
+| `reverse-field-name`   | the column would be a field whose name pickle reserves, such as `type`; add the field by hand under another name, with `columns` mapping it to the column |
+| `reverse-field-clash`  | two columns would be the same field, such as `member_id` and `member`; add the second by hand under another name |
+| `reverse-link`         | a foreign key is not a link: it has more than one column, refers to a table the draft left out, or refers to a column other than `id`; its columns are kept as plain fields |

@@ -4,12 +4,14 @@ import type * as T from './types/index.ts';
 import { checkCommand } from './logic/check-command.ts';
 import { buildCommand } from './logic/build-command.ts';
 import { schemaCommand } from './logic/schema-command.ts';
+import { reverseCommand } from './logic/reverse-command.ts';
 
 /** A call of the command line: the command and its options. */
 export type CommandCall =
   | { readonly command: 'check'; readonly dir: string }
   | { readonly command: 'build'; readonly release: boolean; readonly dir: string }
-  | { readonly command: 'schema'; readonly dir: string };
+  | { readonly command: 'schema'; readonly dir: string }
+  | { readonly command: 'reverse'; readonly dir: string };
 
 /** The ports the commands' workflows take, which the code that runs the command line binds. */
 export type CommandPorts = Pick<T.Ports, 'fs' | 'data' | 'gherkin' | 'identity' | 'shell' | 'code' | 'tests' | 'library' | 'hash' | 'cache' | 'model' | 'reporter' | 'database'>;
@@ -38,6 +40,7 @@ export const commandUsage = [
   '  pickle check [--dir <folder>]               Find every problem in the project, without building or asking a model',
   '  pickle build [--release] [--dir <folder>]   Build and verify the project; --release asks no model',
   '  pickle schema [--dir <folder>]              Read the schema of the database PICKLE_DATABASE_URL names into the project\'s schema.lock.json',
+  '  pickle reverse [--dir <folder>]             Draft the project\'s shape file from its schema.lock.json, without a database or a model',
   '  pickle help                                 Show this help',
   '',
   'A dev build asks the model for what is not in .pickle/cache; a release build asks no model.',
@@ -87,6 +90,13 @@ const commands: readonly CommandEntry[] = [
       { name: 'dir', flag: '--dir', value: 'folder' },
     ],
     call: (values) => ({ command: 'schema', dir: values.text('dir') }),
+  },
+  {
+    name: 'reverse',
+    options: [
+      { name: 'dir', flag: '--dir', value: 'folder' },
+    ],
+    call: (values) => ({ command: 'reverse', dir: values.text('dir') }),
   },
 ];
 
@@ -161,5 +171,7 @@ function runCall(call: CommandCall, ports: CommandPorts): Promise<number> {
       return buildCommand(ports, call.release, call.dir);
     case 'schema':
       return schemaCommand(ports, call.dir);
+    case 'reverse':
+      return reverseCommand(ports, call.dir);
   }
 }

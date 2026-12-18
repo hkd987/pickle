@@ -1,10 +1,13 @@
 // The reverse path, from a running service to a pickle project (docs/adr/0014-brownfield-from-a-running-service.md),
 // run the way a person would: the pickle command line against the database of examples/legacy-lending.
+// The tests run in order, each on what the one before it wrote: the snapshot, then the draft, then
+// a service built from the draft that runs beside the old one.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REPO, pickle, scratch } from '../src/index.ts';
+import { REPO, type Reply, client, pickle, releaseBuild, scratch, serve } from '../src/index.ts';
+import { identityProvider } from '../src/identity.ts';
 
 const server = process.env['PICKLE_TEST_POSTGRES_URL'] ?? '';
 const database = `brownfield_${process.pid}`;
@@ -34,11 +37,12 @@ afterAll(async () => {
   await admin.close();
 });
 
+const project = (): string => join(folder.dir, 'lending');
+
 describe('pickle schema', () => {
   test("writes the lending service's tables to schema.lock.json, the same bytes each time", async () => {
-    const project = join(folder.dir, 'lending');
-    const file = join(project, 'schema.lock.json');
-    const first = await pickle(['schema', '--dir', project], { PICKLE_DATABASE_URL: url });
+    const file = join(project(), 'schema.lock.json');
+    const first = await pickle(['schema', '--dir', project()], { PICKLE_DATABASE_URL: url });
     expect(first).toEqual({ code: 0, out: `wrote ${file}: 3 tables\n`, err: '' });
     const text = await readFile(file, 'utf8');
     const id = { defaulted: true, name: 'id', nullable: false, type: 'bigint' };
@@ -79,7 +83,7 @@ describe('pickle schema', () => {
         },
       ],
     });
-    const again = await pickle(['schema', '--dir', project], { PICKLE_DATABASE_URL: url });
+    const again = await pickle(['schema', '--dir', project()], { PICKLE_DATABASE_URL: url });
     expect(again.code).toBe(0);
     expect(await readFile(file, 'utf8')).toBe(text);
   }, 60_000);
@@ -87,10 +91,111 @@ describe('pickle schema', () => {
   test('a database it cannot reach writes nothing and says why', async () => {
     const parsed = new URL(url);
     parsed.pathname = '/no_such_database_here';
-    const project = join(folder.dir, 'unreachable');
-    const run = await pickle(['schema', '--dir', project], { PICKLE_DATABASE_URL: parsed.toString() });
+    const elsewhere = join(folder.dir, 'unreachable');
+    const run = await pickle(['schema', '--dir', elsewhere], { PICKLE_DATABASE_URL: parsed.toString() });
     expect(run.code).toBe(1);
     expect(run.out).toStartWith("pickle: cannot read the database's schema: ");
-    expect(await Bun.file(join(project, 'schema.lock.json')).exists()).toBe(false);
+    expect(await Bun.file(join(elsewhere, 'schema.lock.json')).exists()).toBe(false);
   }, 60_000);
+});
+
+const DRAFT = `# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was
+# read from. Add what only you know: who may call what, the operations and their rules, and how
+# each machine's states may change.
+entities:
+  Loan:
+    member: Member
+    tool: Tool
+    days: int
+    status: LoanStatus
+    lateFee: money
+  Member:
+    name: text
+  Tool:
+    name: text
+    deposit: money
+
+machines:
+  LoanStatus:
+    states: [out, returned]
+    transitions: []
+
+tables:
+  Loan:
+    table: loans
+    columns:
+      member: member_id
+      tool: tool_id
+      lateFee: late_fee_cents
+  Member:
+    table: members
+  Tool:
+    table: tools
+    columns:
+      deposit: deposit_cents
+`;
+
+describe('pickle reverse', () => {
+  test('drafts a shape that adopts each table, and says what it left out', async () => {
+    const run = await pickle(['reverse', '--dir', project()]);
+    const shape = join(project(), 'shape.yaml');
+    expect(run).toEqual({
+      code: 0,
+      out: [
+        'warning: The column "members.email" is left out: it may hold null, and a pickle field never does. The database fills it in for new records.',
+        'warning: The column "members.joined_at" is left out: pickle has no field for its type, "timestamp with time zone". The database fills it in for new records.',
+        `wrote ${shape}: 3 entities, 1 machine`,
+        '',
+      ].join('\n'),
+      err: '',
+    });
+    expect(await readFile(shape, 'utf8')).toBe(DRAFT);
+    const again = await pickle(['reverse', '--dir', project()]);
+    expect(again.code).toBe(0);
+    expect(again.out).toEndWith(`${DRAFT}pickle: ${shape} is already there, so the draft above was not written\n`);
+  }, 60_000);
+});
+
+describe('a service built from the draft, beside the old one', () => {
+  test('reads and writes the rows the old service keeps, and changes no table', async () => {
+    await writeFile(join(project(), 'pickle.json'), JSON.stringify({ schemaVersion: 1, name: 'lending', profile: { source: 'builtin:bun-service' } }));
+    await mkdir(join(project(), 'features'), { recursive: true });
+    await writeFile(join(project(), 'features', 'lending.feature'), 'Feature: Lending\n  Members borrow tools, and return them.\n');
+    expect(await pickle(['check', '--dir', project()])).toEqual({ code: 0, out: 'lending: 1 feature file, 0 rules, 0 operations\ncheck passed\n', err: '' });
+    const app = await releaseBuild(project(), join(folder.dir, 'built'));
+    const before = await readFile(join(project(), 'schema.lock.json'), 'utf8');
+    const idp = await identityProvider('lending');
+    const old = await serve(join(REPO, 'examples', 'legacy-lending'), { DATABASE_URL: url });
+    const fresh = await serve(app, { PICKLE_DATABASE_URL: url, PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: 'lending' });
+    try {
+      const callOld = client(() => old, null);
+      const callNew = client(() => fresh, await idp.tokenFor('ada'));
+      const body = (reply: Reply, status: number): unknown => {
+        expect(reply.status).toBe(status);
+        return reply.body;
+      };
+      const ada = body(await callNew('POST', '/members', { name: 'Ada' }), 201) as { id: number };
+      expect(body(await callOld('GET', `/members/${ada.id}`), 200)).toEqual({ id: ada.id, name: 'Ada', email: null });
+      const drill = body(await callOld('POST', '/tools', { name: 'drill', deposit_cents: 500 }), 201) as { id: number };
+      expect(body(await callNew('GET', `/tools/${drill.id}`), 200)).toEqual({ id: drill.id, name: 'drill', deposit: 500 });
+      const lent = body(await callOld('POST', '/loans', { member_id: ada.id, tool_id: drill.id, days: 7 }), 201) as { id: number };
+      expect(body(await callNew('GET', `/loans/${lent.id}`), 200)).toEqual({ id: lent.id, member: ada.id, tool: drill.id, days: 7, status: 'out', lateFee: 0 });
+      const saw = body(await callNew('POST', '/tools', { name: 'saw', deposit: 250 }), 201) as { id: number };
+      const second = body(await callNew('POST', '/loans', { member: ada.id, tool: saw.id, days: 3, lateFee: 0 }), 201) as { id: number };
+      expect(body(await callOld('GET', `/loans?member_id=${ada.id}`), 200)).toEqual([
+        { id: lent.id, member_id: ada.id, tool_id: drill.id, days: 7, status: 'out', late_fee_cents: 0 },
+        { id: second.id, member_id: ada.id, tool_id: saw.id, days: 3, status: 'out', late_fee_cents: 0 },
+      ]);
+      // The draft keeps the links: the new service refuses a loan to a member who does not exist,
+      // as the database would. Its rules are not drafted: a loan may be moved by no route yet.
+      expect((await callNew('POST', '/loans', { member: 999, tool: saw.id, days: 3, lateFee: 0 })).status).toBe(422);
+      expect(body(await callNew('POST', `/loans/${lent.id}/status`, { to: 'returned' }), 409)).toEqual({ error: 'transition-not-allowed', field: 'status', from: 'out', to: 'returned' });
+    } finally {
+      await fresh.stop();
+      await old.stop();
+      await idp.stop();
+    }
+    expect((await pickle(['schema', '--dir', project()], { PICKLE_DATABASE_URL: url })).code).toBe(0);
+    expect(await readFile(join(project(), 'schema.lock.json'), 'utf8')).toBe(before);
+  }, 180_000);
 });

@@ -1,0 +1,396 @@
+Feature: A draft shape from a database's schema
+  pickle reverse turns a project's schema.lock.json into a draft shape file, with no database and no
+  model (docs/adr/0014-brownfield-from-a-running-service.md). Each table it keeps becomes an entity
+  that adopts the table, so a service pickle builds from the draft reads and writes the rows the old
+  service keeps. What it cannot keep is reported, so the person knows what stands between their
+  schema and pickle; it is an error only when the new service could not add a record without it.
+
+  Snapshots, drafts, tables and problems are written as JSON. A whole-number type is smallint,
+  integer or bigint, exactly. A text type is text, or any type that starts with character, such as
+  character varying(40). A plain name is ASCII letters, digits and underscores, not starting with a
+  digit, and not true, false or null in any letter case: a name the shape file can hold as it is.
+  A foreign key links when it has one column, the table it refers to is kept, and it refers to
+  exactly the column id.
+
+  @id:singular-word
+  Rule: The singular of a word that ends in ies after a character other than a, e, i, o or u replaces that ies with y; otherwise a word that ends in sses, shes, ches, xes or zzes drops its last two characters; otherwise a word that ends in s after a character other than s, u or i drops that s; any other word is kept as it is
+
+    Scenario Outline: making a word singular
+      When the singular of "<word>" is taken
+      Then the singular is "<singular>"
+
+      Examples:
+        | word       | singular  |
+        | loans      | loan      |
+        | members    | member    |
+        | categories | category  |
+        | keys       | key       |
+        | boxes      | box       |
+        | classes    | class     |
+        | wishes     | wish      |
+        | matches    | match     |
+        | buzzes     | buzz      |
+        | status     | status    |
+        | bus        | bus       |
+        | analysis   | analysis  |
+        | address    | address   |
+        | staff      | staff     |
+        | loan_items | loan_item |
+        | Loans      | Loan      |
+        | ies        | ie        |
+        | s          | s         |
+        |            |           |
+
+  @id:draft-tables
+  Rule: A draft keeps or leaves out each table of a snapshot, in order; a table is left out with the first of these warnings that applies, each with the message 'The table "', its name, '" is left out: ' and its reason: reverse-key when its key is not exactly the one column id, with the reason "its key is not one column named id."; reverse-id when the first of its columns named id is not of a whole-number type, which is smallint, integer or bigint, exactly, or it has none, with "its id column does not hold whole numbers."; reverse-id-default when the database does not fill in that column, with "the database does not fill in its id, so a new record would have none."; reverse-table-name when its name is not a plain name, which is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, with "its name is not letters, digits and underscores, not starting with a digit."; reverse-entity-name when its entity name, the Pascal case of the singular of its name, is not a Pascal name or is reserved or a keyword, with 'it would be the entity "', that name, '", which is not a name pickle can use.'; and reverse-entity-clash when a table kept before it has the same entity name, with 'it would be the entity "', that name, '", as the table "', that table's name, '" is.'; every other table is kept, with its entity name
+
+    Scenario Outline: keeping a table or leaving it out
+      When a draft is made from the tables [<table>]
+      Then the draft is <draft>
+
+      Examples:
+        | table | draft |
+        | {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name"}]}], "machines": [], "problems": []} |
+        | {"name": "categories", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [{"name": "Category", "table": "categories", "fields": []}], "machines": [], "problems": []} |
+        | {"name": "loan_items", "columns": [{"name": "id", "type": "smallint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [{"name": "LoanItem", "table": "loan_items", "fields": []}], "machines": [], "problems": []} |
+        | {"name": "tools", "columns": [{"name": "code", "type": "text", "nullable": false, "defaulted": false}], "key": ["code"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"tools\" is left out: its key is not one column named id."}]} |
+        | {"name": "pairs", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "other", "type": "bigint", "nullable": false, "defaulted": false}], "key": ["id", "other"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"pairs\" is left out: its key is not one column named id."}]} |
+        | {"name": "logs", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": [], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-key", "message": "The table \"logs\" is left out: its key is not one column named id."}]} |
+        | {"name": "tags", "columns": [{"name": "id", "type": "text", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id", "message": "The table \"tags\" is left out: its id column does not hold whole numbers."}]} |
+        | {"name": "tags", "columns": [{"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id", "message": "The table \"tags\" is left out: its id column does not hold whole numbers."}]} |
+        | {"name": "tags", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-id-default", "message": "The table \"tags\" is left out: the database does not fill in its id, so a new record would have none."}]} |
+        | {"name": "tool box", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"tool box\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "2fa", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"2fa\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "Null", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-table-name", "message": "The table \"Null\" is left out: its name is not letters, digits and underscores, not starting with a digit."}]} |
+        | {"name": "classes", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"classes\" is left out: it would be the entity \"Class\", which is not a name pickle can use."}]} |
+        | {"name": "_", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-entity-name", "message": "The table \"_\" is left out: it would be the entity \"\", which is not a name pickle can use."}]} |
+
+    Scenario: two tables that would be the same entity
+      When a draft is made from these tables:
+        """
+        [{"name": "tool", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []},
+         {"name": "tools", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]
+        """
+      Then the draft is:
+        """
+        {"entities": [{"name": "Tool", "table": "tool", "fields": []}],
+         "machines": [],
+         "problems": [{"severity": "warning", "code": "reverse-entity-clash", "message": "The table \"tools\" is left out: it would be the entity \"Tool\", as the table \"tool\" is."}]}
+        """
+
+  @id:draft-shape
+  Rule: A draft's entities are its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields the draft of that table gives, made with its entity name and every kept table with its entity name, in order; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems the draft of the table gives
+
+    Scenario: drafting the lending service's tables
+      When a draft is made from these tables:
+        """
+        [{"name": "loans",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                      {"name": "member_id", "type": "bigint", "nullable": false, "defaulted": false},
+                      {"name": "tool_id", "type": "bigint", "nullable": false, "defaulted": false},
+                      {"name": "days", "type": "integer", "nullable": false, "defaulted": false},
+                      {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]},
+                      {"name": "late_fee_cents", "type": "bigint", "nullable": false, "defaulted": true}],
+          "key": ["id"],
+          "links": [{"columns": ["member_id"], "table": "members", "references": ["id"]}, {"columns": ["tool_id"], "table": "tools", "references": ["id"]}]},
+         {"name": "members",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                      {"name": "name", "type": "text", "nullable": false, "defaulted": false},
+                      {"name": "email", "type": "text", "nullable": true, "defaulted": false},
+                      {"name": "joined_at", "type": "timestamp with time zone", "nullable": false, "defaulted": true}],
+          "key": ["id"],
+          "links": []},
+         {"name": "schema_migrations", "columns": [{"name": "version", "type": "text", "nullable": false, "defaulted": false}], "key": ["version"], "links": []},
+         {"name": "tools",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                      {"name": "name", "type": "text", "nullable": false, "defaulted": false},
+                      {"name": "deposit_cents", "type": "bigint", "nullable": false, "defaulted": true}],
+          "key": ["id"],
+          "links": []}]
+        """
+      Then the draft is:
+        """
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "member", "type": "Member", "column": "member_id"},
+                                                                   {"name": "tool", "type": "Tool", "column": "tool_id"},
+                                                                   {"name": "days", "type": "int", "column": "days"},
+                                                                   {"name": "status", "type": "LoanStatus", "column": "status"},
+                                                                   {"name": "lateFee", "type": "money", "column": "late_fee_cents"}]},
+                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name"}]},
+                      {"name": "Tool", "table": "tools", "fields": [{"name": "name", "type": "text", "column": "name"}, {"name": "deposit", "type": "money", "column": "deposit_cents"}]}],
+         "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}],
+         "problems": [{"severity": "warning", "code": "reverse-null", "message": "The column \"members.email\" is left out: it may hold null, and a pickle field never does. The database fills it in for new records."},
+                      {"severity": "warning", "code": "reverse-type", "message": "The column \"members.joined_at\" is left out: pickle has no field for its type, \"timestamp with time zone\". The database fills it in for new records."},
+                      {"severity": "warning", "code": "reverse-key", "message": "The table \"schema_migrations\" is left out: its key is not one column named id."}]}
+        """
+
+    Scenario: a link to a table that is left out is a plain column
+      When a draft is made from these tables:
+        """
+        [{"name": "loans",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "tool_id", "type": "bigint", "nullable": false, "defaulted": false}],
+          "key": ["id"],
+          "links": [{"columns": ["tool_id"], "table": "tools", "references": ["id"]}]},
+         {"name": "tools", "columns": [{"name": "id", "type": "uuid", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]
+        """
+      Then the draft is:
+        """
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "toolId", "type": "int", "column": "tool_id"}]}],
+         "machines": [],
+         "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on tool_id is not a link: pickle links one column to the id of a table it keeps."},
+                      {"severity": "warning", "code": "reverse-id", "message": "The table \"tools\" is left out: its id column does not hold whole numbers."}]}
+        """
+
+  @id:draft-fields
+  Rule: The draft of a kept table, made with its entity name E and the kept tables, makes a field from each of its columns but those named id, in order, or leaves the column out, where a whole-number type is smallint, integer or bigint, exactly, a text type is text or any type that starts with character, a plain name is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, and a foreign key links when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id: a column that may hold null is left out as reverse-null with the reason "it may hold null, and a pickle field never does."; one whose name is not a plain name, as reverse-column-name with "its name is not letters, digits and underscores, not starting with a digit."; otherwise the first of these that applies makes its field: the only column of one of the table's foreign keys that links, the first such, makes a field whose type is the entity name the kept tables give the table the key refers to, named the camel case of the column's name without its last three characters when that name ends in _id after at least one character, and of its whole name otherwise; a column of a whole-number type whose name ends in _cents after at least one character makes a field of type money named the camel case of its name without _cents; one of a whole-number type, a field of type int named the camel case of its name; one of a text type with at least one value, each a state name other than true, false and null, and none listed twice, a field named the camel case of its name whose type is a machine named E followed by the Pascal case of the field's name, with the values as its states in their order; one of a text type, a field of type text named the camel case of its name; and any other column is left out as reverse-type with the reason 'pickle has no field for its type, "', its type, '".'; a field whose name is not a camel name, or is reserved or a keyword, leaves its column out as reverse-field-name with the reason 'it would be the field "', the name, '", which is not a name pickle can use.', and one whose name a field made before it has, as reverse-field-clash with the reason 'it would be the field "', the name, '", as the column "', that field's column, '" is.'; every field holds the column it was made from, and the draft of the table's machines are those of its fields, in the order of its fields
+
+    Scenario Outline: drafting a column
+      When the table {"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, <column>], "key": ["id"], "links": [{"columns": ["member_id"], "table": "members", "references": ["id"]}]} is drafted as Loan, with the kept tables [{"table": "loans", "entity": "Loan"}, {"table": "members", "entity": "Member"}]
+      Then the draft of the table is <draft>
+
+      Examples:
+        | column | draft |
+        | {"name": "member_id", "type": "bigint", "nullable": false, "defaulted": false} | {"fields": [{"name": "member", "type": "Member", "column": "member_id"}], "machines": [], "problems": []} |
+        | {"name": "days", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "days"}], "machines": [], "problems": []} |
+        | {"name": "Days", "type": "smallint", "nullable": false, "defaulted": false} | {"fields": [{"name": "days", "type": "int", "column": "Days"}], "machines": [], "problems": []} |
+        | {"name": "late_fee_cents", "type": "bigint", "nullable": false, "defaulted": true} | {"fields": [{"name": "lateFee", "type": "money", "column": "late_fee_cents"}], "machines": [], "problems": []} |
+        | {"name": "_cents", "type": "integer", "nullable": false, "defaulted": false} | {"fields": [{"name": "cents", "type": "int", "column": "_cents"}], "machines": [], "problems": []} |
+        | {"name": "fee_cents", "type": "text", "nullable": false, "defaulted": false} | {"fields": [{"name": "feeCents", "type": "text", "column": "fee_cents"}], "machines": [], "problems": []} |
+        | {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]} | {"fields": [{"name": "status", "type": "LoanStatus", "column": "status"}], "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}], "problems": []} |
+        | {"name": "shelf_label", "type": "character varying(40)", "nullable": false, "defaulted": false, "values": ["top", "bottom_2"]} | {"fields": [{"name": "shelfLabel", "type": "LoanShelfLabel", "column": "shelf_label"}], "machines": [{"name": "LoanShelfLabel", "states": ["top", "bottom_2"]}], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["Big", "small"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["yes", "null"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["a", "b", "a"]} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
+        | {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": []} | {"fields": [{"name": "kind", "type": "text", "column": "kind"}], "machines": [], "problems": []} |
+        | {"name": "code", "type": "character(3)", "nullable": false, "defaulted": false} | {"fields": [{"name": "code", "type": "text", "column": "code"}], "machines": [], "problems": []} |
+        | {"name": "mood", "type": "mood", "nullable": false, "defaulted": false, "values": ["calm", "busy"]} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-type", "message": "The column \"loans.mood\" is left out: pickle has no field for its type, \"mood\". The new service could not add a record without it."}]} |
+        | {"name": "paid", "type": "boolean", "nullable": false, "defaulted": true} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"loans.paid\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}]} |
+        | {"name": "email", "type": "text", "nullable": true, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-null", "message": "The column \"loans.email\" is left out: it may hold null, and a pickle field never does. The database fills it in for new records."}]} |
+        | {"name": "member_id", "type": "bigint", "nullable": true, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-null", "message": "The column \"loans.member_id\" is left out: it may hold null, and a pickle field never does. The database fills it in for new records."}]} |
+        | {"name": "due-on", "type": "date", "nullable": false, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-column-name", "message": "The column \"loans.due-on\" is left out: its name is not letters, digits and underscores, not starting with a digit. The new service could not add a record without it."}]} |
+        | {"name": "type", "type": "text", "nullable": false, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-field-name", "message": "The column \"loans.type\" is left out: it would be the field \"type\", which is not a name pickle can use. The new service could not add a record without it."}]} |
+        | {"name": "_id", "type": "bigint", "nullable": false, "defaulted": true} | {"fields": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-field-name", "message": "The column \"loans._id\" is left out: it would be the field \"id\", which is not a name pickle can use. The database fills it in for new records."}]} |
+        | {"name": "total", "type": "numeric(10,2)", "nullable": false, "defaulted": false} | {"fields": [], "machines": [], "problems": [{"severity": "error", "code": "reverse-type", "message": "The column \"loans.total\" is left out: pickle has no field for its type, \"numeric(10,2)\". The new service could not add a record without it."}]} |
+
+    Scenario: foreign keys that do not link, and two columns that would be one field
+      When the table is drafted as Loan, with the kept tables [{"table": "loans", "entity": "Loan"}, {"table": "members", "entity": "Member"}, {"table": "tools", "entity": "Tool"}]:
+        """
+        {"name": "loans",
+         "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                     {"name": "member_id", "type": "bigint", "nullable": false, "defaulted": false},
+                     {"name": "member", "type": "text", "nullable": false, "defaulted": false},
+                     {"name": "tool_code", "type": "text", "nullable": false, "defaulted": false},
+                     {"name": "shelf", "type": "integer", "nullable": false, "defaulted": false},
+                     {"name": "slot", "type": "integer", "nullable": false, "defaulted": true},
+                     {"name": "kind", "type": "text", "nullable": false, "defaulted": false, "values": ["short", "long"]}],
+         "key": ["id"],
+         "links": [{"columns": ["tool_code"], "table": "tools", "references": ["code"]},
+                   {"columns": ["member_id"], "table": "members", "references": ["id"]},
+                   {"columns": ["shelf", "slot"], "table": "shelves", "references": ["aisle", "slot"]}]}
+        """
+      Then the draft of the table is:
+        """
+        {"fields": [{"name": "member", "type": "Member", "column": "member_id"},
+                    {"name": "toolCode", "type": "text", "column": "tool_code"},
+                    {"name": "shelf", "type": "int", "column": "shelf"},
+                    {"name": "slot", "type": "int", "column": "slot"},
+                    {"name": "kind", "type": "LoanKind", "column": "kind"}],
+         "machines": [{"name": "LoanKind", "states": ["short", "long"]}],
+         "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on tool_code is not a link: pickle links one column to the id of a table it keeps."},
+                      {"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on shelf, slot is not a link: pickle links one column to the id of a table it keeps."},
+                      {"severity": "error", "code": "reverse-field-clash", "message": "The column \"loans.member\" is left out: it would be the field \"member\", as the column \"member_id\" is. The new service could not add a record without it."}]}
+        """
+
+  @id:draft-problems
+  Rule: The problems of the draft of a kept table are, first, for each of its foreign keys that does not link, in order, a foreign key linking when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id, the warning reverse-link with the message 'The foreign key of "', the table's name, '" on ', its columns separated by a comma and a space, ' is not a link: pickle links one column to the id of a table it keeps.'; then, for each column it leaves out, in order, a problem with the code and reason it was left out for, and the message 'The column "', the table's name, '.', the column's name, '" is left out: ', the reason, and then, when the column may hold null or the database fills it in, " The database fills it in for new records.", as a warning, and otherwise " The new service could not add a record without it.", as an error
+
+    Scenario: a column the database fills in, and one it does not
+      When the table is drafted as Tool, with the kept tables [{"table": "tools", "entity": "Tool"}]:
+        """
+        {"name": "tools",
+         "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                     {"name": "added", "type": "date", "nullable": false, "defaulted": true},
+                     {"name": "serial", "type": "uuid", "nullable": false, "defaulted": false},
+                     {"name": "notes", "type": "jsonb", "nullable": true, "defaulted": false}],
+         "key": ["id"],
+         "links": []}
+        """
+      Then the draft of the table is:
+        """
+        {"fields": [],
+         "machines": [],
+         "problems": [{"severity": "warning", "code": "reverse-type", "message": "The column \"tools.added\" is left out: pickle has no field for its type, \"date\". The database fills it in for new records."},
+                      {"severity": "error", "code": "reverse-type", "message": "The column \"tools.serial\" is left out: pickle has no field for its type, \"uuid\". The new service could not add a record without it."},
+                      {"severity": "warning", "code": "reverse-null", "message": "The column \"tools.notes\" is left out: it may hold null, and a pickle field never does. The database fills it in for new records."}]}
+        """
+
+  @id:draft-text
+  Rule: A draft's text is these lines, each followed by a line feed: the three comment lines shown below; "entities:", and then, for each entity in order, "  ", its name and ":" followed by, for each of its fields, "    ", the field's name, ": " and its type, or, when it has no fields, the one line "  ", its name and ": {}"; or, when the draft has no entities, the one line "entities: {}" in place of all these; then, when it has machines, an empty line, "machines:", and for each machine in order "  ", its name and ":", "    states: [", its states separated by a comma and a space, and "]", and "    transitions: []"; then, when it has entities, an empty line, "tables:", and for each entity in order "  ", its name and ":", "    table: " and its table, and, when any of its fields holds a column other than its own name, "    columns:" and, for each such field in order, "      ", its name, ": " and its column
+
+    Scenario: the text of the lending service's draft
+      When the text of this draft is written:
+        """
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "member", "type": "Member", "column": "member_id"},
+                                                                   {"name": "days", "type": "int", "column": "days"},
+                                                                   {"name": "status", "type": "LoanStatus", "column": "status"},
+                                                                   {"name": "lateFee", "type": "money", "column": "late_fee_cents"}]},
+                      {"name": "Member", "table": "members", "fields": [{"name": "name", "type": "text", "column": "name"}]},
+                      {"name": "Tag", "table": "tags", "fields": []}],
+         "machines": [{"name": "LoanStatus", "states": ["out", "returned"]}, {"name": "LoanKind", "states": ["short"]}],
+         "problems": [{"severity": "error", "code": "reverse-type", "message": "left out"}]}
+        """
+      Then the text is these lines, each followed by a line feed:
+        """
+        # A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was
+        # read from. Add what only you know: who may call what, the operations and their rules, and how
+        # each machine's states may change.
+        entities:
+          Loan:
+            member: Member
+            days: int
+            status: LoanStatus
+            lateFee: money
+          Member:
+            name: text
+          Tag: {}
+
+        machines:
+          LoanStatus:
+            states: [out, returned]
+            transitions: []
+          LoanKind:
+            states: [short]
+            transitions: []
+
+        tables:
+          Loan:
+            table: loans
+            columns:
+              member: member_id
+              lateFee: late_fee_cents
+          Member:
+            table: members
+          Tag:
+            table: tags
+        """
+
+    Scenario: the text of a draft with no entities
+      When the text of this draft is written:
+        """
+        {"entities": [], "machines": [], "problems": []}
+        """
+      Then the text is these lines, each followed by a line feed:
+        """
+        # A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was
+        # read from. Add what only you know: who may call what, the operations and their rules, and how
+        # each machine's states may change.
+        entities: {}
+        """
+
+  @id:reverse-command
+  Rule: Running the reverse command for a folder reads the file schema.lock.json in the absolute path the shell port gives for the folder, or for "." when the folder is empty text; when there is no such file, it writes through the shell port the line "pickle: there is no schema.lock.json in ", that path, "; run pickle schema first" and exits with 1; when the data port refuses the file's text as JSON, the line "pickle: ", the file's path, " is not JSON: " and the error, and exits with 1; when reading a snapshot from its JSON fails, the line "pickle: ", the file's path, " is not a schema pickle can read: " and the error, and exits with 1; otherwise it makes a draft from the snapshot's tables and writes the problem line of each of its problems, in order, each as a line; then, when the file shape.yaml in that path exists, it writes the draft's text and then the line "pickle: ", the shape file's path, " is already there, so the draft above was not written"; otherwise it writes the draft's text to that file and then the line "wrote ", the file's path, ": ", the number of entities and " entity", or " entities" when the number is not 1, ", ", the number of machines and " machine", or " machines" when the number is not 1; it then exits with 1 when any of the draft's problems is an error, and with 0 otherwise; it writes no file but that shape file
+
+    Scenario: writing the draft
+      Given the shell gives "/p" as the absolute path of "lending"
+      And the file "/p/schema.lock.json" holds:
+        """
+        {"tables": [{"name": "loans",
+                     "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                                 {"name": "member_id", "type": "bigint", "nullable": false, "defaulted": false},
+                                 {"name": "status", "type": "text", "nullable": false, "defaulted": true, "values": ["out", "returned"]},
+                                 {"name": "returned_at", "type": "timestamp with time zone", "nullable": true, "defaulted": false}],
+                     "key": ["id"],
+                     "links": [{"columns": ["member_id"], "table": "members", "references": ["id"]}]},
+                    {"name": "members",
+                     "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "name", "type": "text", "nullable": false, "defaulted": false}],
+                     "key": ["id"],
+                     "links": []}]}
+        """
+      And there is no file "/p/shape.yaml"
+      When the command line is run with "reverse --dir lending"
+      Then it exits with 0
+      And these files were written, in order:
+        """
+        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Loan:\n    member: Member\n    status: LoanStatus\n  Member:\n    name: text\n\nmachines:\n  LoanStatus:\n    states: [out, returned]\n    transitions: []\n\ntables:\n  Loan:\n    table: loans\n    columns:\n      member: member_id\n  Member:\n    table: members\n"]]
+        """
+      And the shell was given these texts to write, in order:
+        """
+        ["warning: The column \"loans.returned_at\" is left out: it may hold null, and a pickle field never does. The database fills it in for new records.\n",
+         "wrote /p/shape.yaml: 2 entities, 1 machine\n"]
+        """
+
+    Scenario: a project that has a shape file is shown the draft, and an error fails the command
+      Given the shell gives "/here" as the absolute path of "."
+      And the file "/here/schema.lock.json" holds:
+        """
+        {"tables": [{"name": "tools",
+                     "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "serial", "type": "uuid", "nullable": false, "defaulted": false}],
+                     "key": ["id"],
+                     "links": []}]}
+        """
+      And the file "/here/shape.yaml" exists
+      When the command line is run with "reverse"
+      Then it exits with 1
+      And no file was written
+      And the shell was given these texts to write, in order:
+        """
+        ["error: The column \"tools.serial\" is left out: pickle has no field for its type, \"uuid\". The new service could not add a record without it.\n",
+         "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Tool: {}\n\ntables:\n  Tool:\n    table: tools\n",
+         "pickle: /here/shape.yaml is already there, so the draft above was not written\n"]
+        """
+
+    Scenario: drafting one entity and no machines
+      Given the shell gives "/p" as the absolute path of "shop"
+      And the file "/p/schema.lock.json" holds:
+        """
+        {"tables": [{"name": "orders", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}], "key": ["id"], "links": []}]}
+        """
+      And there is no file "/p/shape.yaml"
+      When the command line is run with "reverse --dir shop"
+      Then it exits with 0
+      And these files were written, in order:
+        """
+        [["/p/shape.yaml", "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Order: {}\n\ntables:\n  Order:\n    table: orders\n"]]
+        """
+      And the shell was given these texts to write, in order:
+        """
+        ["wrote /p/shape.yaml: 1 entity, 0 machines\n"]
+        """
+
+    Scenario: no schema.lock.json
+      Given the shell gives "/p" as the absolute path of "lending"
+      And there is no file "/p/schema.lock.json"
+      When the command line is run with "reverse --dir lending"
+      Then it exits with 1
+      And no file was written
+      And the shell was given these texts to write, in order:
+        """
+        ["pickle: there is no schema.lock.json in /p; run pickle schema first\n"]
+        """
+
+    Scenario: a schema.lock.json that is not JSON
+      Given the shell gives "/p" as the absolute path of "lending"
+      And the file "/p/schema.lock.json" holds this text, which the data port refuses as JSON with "Unexpected end of JSON input":
+        """
+        {"tables": [
+        """
+      When the command line is run with "reverse --dir lending"
+      Then it exits with 1
+      And no file was written
+      And the shell was given these texts to write, in order:
+        """
+        ["pickle: /p/schema.lock.json is not JSON: Unexpected end of JSON input\n"]
+        """
+
+    Scenario: a schema.lock.json that is not a schema
+      Given the shell gives "/p" as the absolute path of "lending"
+      And the file "/p/schema.lock.json" holds:
+        """
+        {"tables": [{"name": "tools"}]}
+        """
+      When the command line is run with "reverse --dir lending"
+      Then it exits with 1
+      And no file was written
+      And the shell was given these texts to write, in order:
+        """
+        ["pickle: /p/schema.lock.json is not a schema pickle can read: tables[0].columns must be a list\n"]
+        """
