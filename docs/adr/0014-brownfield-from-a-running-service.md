@@ -117,7 +117,7 @@ differential test is the proof that the path works.
 ### The example
 
 - `examples/legacy-lending` is written by hand: Bun, Postgres through `Bun.SQL`, its own
-  `schema.sql`, a router of `if` statements, and its rules in its handlers. Its schema has what a
+  `schema.sql`, its routes in the `routes` object `Bun.serve` takes, and its rules in its handlers. Its schema has what a
   real one has and pickle has no field for: an email that may hold null, and a join time the
   database fills in.
 - `legacy-lending-acceptance.test.ts` checks every route and rule on a Postgres database of its

@@ -79,6 +79,19 @@ describe('members and tools', () => {
       expect((await call('POST', '/tools', { name: 'Hammer', deposit_cents: deposit })).status).toBe(400);
     }
   });
+
+  test('a route or a method it does not have, or an id that is not a whole number from 1, is not found', async () => {
+    for (const [method, path] of [
+      ['GET', '/members'],
+      ['GET', '/nothing'],
+      ['DELETE', '/loans'],
+      ['GET', '/loans/1/return'],
+      ['GET', '/members/0'],
+      ['GET', '/tools/abc'],
+    ] as const) {
+      expect(await call(method, path)).toEqual({ status: 404, body: { error: 'not found' } });
+    }
+  });
 });
 
 describe('lending', () => {

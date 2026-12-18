@@ -27,6 +27,9 @@ It makes its tables from [schema.sql](schema.sql) when it starts.
 | `POST /loans/:id/return` `{"days_kept"}` | 200 the loan, `returned`, with 50 cents for each day kept past its days; 409 `already returned`; 404 |
 
 A lend locks the member's and the tool's rows, so two lends at once cannot both pass the checks.
+Any other route or method, and an id that is not a whole number from 1, is 404
+`{"error": "not found"}`. Its routes are the `routes` object that `Bun.serve` takes, which pickle's
+route reader finds in the syntax tree, as it finds `app.post('/path', handler)` in Express or Hono.
 
 ## What a reverse path has to cope with
 

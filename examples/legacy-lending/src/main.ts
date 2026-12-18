@@ -72,7 +72,25 @@ const MEMBER = 'id, name, email';
 const TOOL = 'id, name, deposit_cents';
 const LOAN = 'id, member_id, tool_id, days, status, late_fee_cents';
 
-export function routes(sql: SQL): (request: Request) => Promise<Response> {
+type Handler = (request: Bun.BunRequest) => Promise<Response>;
+
+/** Answers an HttpError with its status and message, and anything else with a 500 that is logged. */
+function handle(work: Handler): Handler {
+  return async (request) => {
+    try {
+      return await work(request);
+    } catch (error) {
+      if (error instanceof HttpError) {
+        return send(error.status, { error: error.message });
+      }
+      console.error(JSON.stringify({ level: 'error', msg: 'request failed', error: String(error) }));
+      return send(500, { error: 'internal error' });
+    }
+  };
+}
+
+/** The service's routes, in the form Bun.serve takes them: each path, with a handler for each method. */
+export function routes(sql: SQL): Record<string, Partial<Record<'GET' | 'POST', Handler>>> {
   async function one(query: Promise<Record<string, unknown>[]>, what: string): Promise<Response> {
     const [row] = await query;
     if (row === undefined) {
@@ -154,27 +172,14 @@ export function routes(sql: SQL): (request: Request) => Promise<Response> {
     return send(200, rows.map(plain));
   }
 
-  return async (request) => {
-    const url = new URL(request.url);
-    const [, first, second, third] = url.pathname.split('/');
-    const method = request.method;
-    try {
-      if (first === 'members' && second === undefined && method === 'POST') return await createMember(request);
-      if (first === 'members' && second !== undefined && third === undefined && method === 'GET') return await one(sql.unsafe(`SELECT ${MEMBER} FROM members WHERE id = $1`, [id(second)]), 'member');
-      if (first === 'tools' && second === undefined && method === 'POST') return await createTool(request);
-      if (first === 'tools' && second !== undefined && third === undefined && method === 'GET') return await one(sql.unsafe(`SELECT ${TOOL} FROM tools WHERE id = $1`, [id(second)]), 'tool');
-      if (first === 'loans' && second === undefined && method === 'POST') return await lend(request);
-      if (first === 'loans' && second === undefined && method === 'GET') return await loansOf(url);
-      if (first === 'loans' && second !== undefined && third === undefined && method === 'GET') return await one(sql.unsafe(`SELECT ${LOAN} FROM loans WHERE id = $1`, [id(second)]), 'loan');
-      if (first === 'loans' && second !== undefined && third === 'return' && method === 'POST') return await giveBack(request, id(second));
-      return send(404, { error: 'not found' });
-    } catch (error) {
-      if (error instanceof HttpError) {
-        return send(error.status, { error: error.message });
-      }
-      console.error(JSON.stringify({ level: 'error', msg: 'request failed', error: String(error) }));
-      return send(500, { error: 'internal error' });
-    }
+  return {
+    '/members': { POST: handle((request) => createMember(request)) },
+    '/members/:id': { GET: handle((request) => one(sql.unsafe(`SELECT ${MEMBER} FROM members WHERE id = $1`, [id(request.params['id'])]), 'member')) },
+    '/tools': { POST: handle((request) => createTool(request)) },
+    '/tools/:id': { GET: handle((request) => one(sql.unsafe(`SELECT ${TOOL} FROM tools WHERE id = $1`, [id(request.params['id'])]), 'tool')) },
+    '/loans': { POST: handle((request) => lend(request)), GET: handle((request) => loansOf(new URL(request.url))) },
+    '/loans/:id': { GET: handle((request) => one(sql.unsafe(`SELECT ${LOAN} FROM loans WHERE id = $1`, [id(request.params['id'])]), 'loan')) },
+    '/loans/:id/return': { POST: handle((request) => giveBack(request, id(request.params['id']))) },
   };
 }
 
@@ -187,6 +192,6 @@ if (import.meta.main) {
   }
   const sql = new SQL({ url, max: 4, bigint: true });
   await sql.unsafe(await Bun.file(join(import.meta.dir, '..', 'schema.sql')).text());
-  const server = Bun.serve({ port: Number(value ?? 8080), fetch: routes(sql) });
+  const server = Bun.serve({ port: Number(value ?? 8080), routes: routes(sql), fetch: () => send(404, { error: 'not found' }) });
   console.error(JSON.stringify({ level: 'info', msg: 'listening', port: server.port }));
 }
