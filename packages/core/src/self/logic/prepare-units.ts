@@ -20,54 +20,64 @@ export async function prepareUnits(ports: Pick<T.Ports, 'hash' | 'cache' | 'mode
   const testModel = project.config.build.testModel;
   const shape = project.shape;
 
-  const treeUnits: T.TreeUnit[] = [];
+  const trees: T.TreeUnit[] = [];
   for (const rule of project.rules) {
     const key = await ruleTreeKey(ports, rule, model);
     const unit = await ruleTreeUnit(ports, rule, shape, key, model);
-    treeUnits.push(unit);
+    trees.push(unit);
   }
 
-  const checks: T.RuleCheck[] = [];
-  for (const unit of treeUnits) {
-    if (unit.tree !== undefined) {
-      checks.push({ rule: unit.rule, tree: unit.tree });
-    }
-  }
-
+  const allCallables = callables(shape);
   const logic: T.LogicUnit[] = [];
-  for (const callable of callables(shape)) {
-    const rules: T.RuleCheck[] = [];
-    for (const check of checks) {
-      if (check.tree.operation === callable.name) {
-        rules.push(check);
+  for (const callable of allCallables) {
+    const checks: T.RuleCheck[] = [];
+    for (const unit of trees) {
+      const tree = unit.tree;
+      if (tree !== undefined && tree.operation === callable.name) {
+        checks.push({ rule: unit.rule, tree });
       }
     }
-    logic.push(await logicUnit(ports, shape, callable, rules, hashes, model));
+    const unit = await logicUnit(ports, shape, callable, checks, hashes, model);
+    logic.push(unit);
   }
 
-  const trees: T.RuleTree[] = checks.map((check) => check.tree);
+  const ruleTrees: T.RuleTree[] = [];
+  for (const unit of trees) {
+    if (unit.tree !== undefined) {
+      ruleTrees.push(unit.tree);
+    }
+  }
+
   const steps: T.StepsUnit[] = [];
   for (const feature of testedFeatures(project.features)) {
-    steps.push(
-      await stepsUnit(ports, project.config.kind, project.config.name, shape, feature, trees, testModel),
+    const unit = await stepsUnit(
+      ports,
+      project.config.kind,
+      project.config.name,
+      shape,
+      feature,
+      ruleTrees,
+      testModel,
     );
+    steps.push(unit);
   }
 
   const examples: T.RuleExamples[] = [];
-  for (const check of checks) {
-    const named = callablesNamed(shape, check.tree.operation);
+  for (const unit of trees) {
+    const tree = unit.tree;
+    if (tree === undefined) {
+      continue;
+    }
+    const named = callablesNamed(shape, tree.operation);
     const callable = named[0];
     if (callable === undefined) {
       continue;
     }
-    const signature = examplesSignature(shape, callable, hashes);
-    const entry = await ports.cache.read(cacheFile('examples', check.rule.id));
-    examples.push({
-      rule: check.rule.id,
-      examples: cachedExamples(entry === undefined ? null : entry, signature),
-    });
+    const entry = await ports.cache.read(cacheFile('examples', unit.rule.id));
+    const found = cachedExamples(entry === undefined ? null : entry, examplesSignature(shape, callable, hashes));
+    examples.push({ rule: unit.rule.id, examples: found });
   }
 
-  return { trees: treeUnits, logic, steps, examples };
+  return { trees, logic, steps, examples };
   // --- end of body ---
 }

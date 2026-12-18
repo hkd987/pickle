@@ -122,7 +122,7 @@ functions:
   loadProject:
     input: { root: text }
     output: Loaded
-    uses: [projectAdapters, joinPath, decodeConfig, technologyWords, readShape, kindProblems, wordingTexts, readSpec, foldedSteps]
+    uses: [projectAdapters, joinPath, decodeConfig, technologyWords, readShape, kindProblems, readCommandLine, wordingTexts, readSpec, foldedSteps]
     ports: [fs, data, gherkin, identity]
 
   # Building units (features/build-units.feature): workflows over the cache, the model and the hash.
@@ -457,6 +457,11 @@ functions:
   readOwned:
     input: { value: json, entities: 'Entity[]', operations: 'Operation[]', jobs: 'Job[]' }
     output: OwnedRead
+  # A library's command line (features/command-lines.feature, docs/adr/0010-command-lines.md).
+  readCommandLine:
+    input: { value: json, shape: Shape, kind: AppKind }
+    output: CommandLineRead
+    uses: [kebabCase]
   readShape:
     input: { value: json }
     output: ShapeRead
@@ -1626,6 +1631,27 @@ types:
   ShapeRead:
     shape?: Shape
     problems: Problem[]
+  # A library's command line (docs/adr/0010-command-lines.md): its name, what it does in a line,
+  # the notes its usage ends with, and its commands, in order.
+  CommandLine:
+    name: text
+    summary: text
+    notes: text[]
+    commands: Command[]
+  # A command: its name, its line of help, the workflow it runs, and its options, in order.
+  Command:
+    name: text
+    help: text
+    runs: text
+    options: CommandOption[]
+  # An option of a command: a flag when it has no value, and otherwise the name of the value it
+  # takes, such as folder.
+  CommandOption:
+    name: text
+    value?: text
+  CommandLineRead:
+    commandLine?: CommandLine
+    problems: Problem[]
   # One entry of the shape that a hash is computed over: its id, such as entity:Cart, and what the
   # hash reads.
   ShapeUnit:
@@ -2075,7 +2101,8 @@ types:
     files: TextFile[]
     problems: Problem[]
   # A project, read from its folder: pickle.json, the shape file and its text, the feature files and
-  # their rules, and the files of its own adapters, by their paths in the adapters folder.
+  # their rules, the files of its own adapters, by their paths in the adapters folder, and, for a
+  # library run as a command, its command line.
   Project:
     root: text
     config: Config
@@ -2084,6 +2111,7 @@ types:
     features: Feature[]
     rules: SpecRule[]
     adapters: TextFile[]
+    commandLine?: CommandLine
   # What loading a project gives: the project, when nothing stops a build, and every problem found.
   Loaded:
     project?: Project

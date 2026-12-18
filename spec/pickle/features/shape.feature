@@ -12,7 +12,7 @@ Feature: The shape file
   it has some.
 
   @id:shape-keys
-  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned and externals are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
+  Rule: The shape file is a mapping; anything else is refused as bad-shape with the message "The shape file must be a mapping with entities, machines and operations.", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, externals and command are an unknown-key problem with the message "The shape file has unknown keys: ", those keys in order joined by a comma and a space, and "."; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove "externals" for now.'
 
     Scenario Outline: refusing a shape file
       When this shape file is read:
@@ -56,6 +56,7 @@ Feature: The shape file
         | {"types": null, "public": null}                                                |
         | {"jobs": {}}                                                                   |
         | {"jobs": null}                                                                 |
+        | {"command": {"name": "notes"}}                                                 |
 
   @id:shape-entities
   Rule: The shape file's entities map each entity's name to its fields, read in order, and entities that are not a mapping are none; an entity's name must be a name in PascalCase that is neither reserved nor a keyword, checked as "Entity " and the name; an entity with the name of a machine is a name-clash problem with the message '"', the name, '" is both an entity and a machine.'; an entity whose name in kebab case is codec, jobs, operations or routes is a file-clash problem with the message "Entity ", the name, ' would have a routes file named like one pickle writes for the whole service; choose another name.'; its fields are read at "entities." and its name, with the machines; an entity with no fields is an empty-entity problem with the message "Entity ", the name, and " needs at least one field."; its problems come in that order

@@ -1551,6 +1551,33 @@ the cache store reads and writes JSON files.
 - **A made-up problem code is caught.** One scenario used a warning code pickle never reports, and
   the vinegar check failed because no reference explains it. The scenario now uses `no-scenario`.
 
+### 4c, part 1: reading a command line
+
+Rung 4c turns pickle's own `check` and `build` into commands that pickle writes.
+[ADR 0010](adr/0010-command-lines.md) has the design: a library's shape file may declare a
+`command` line, and each of its commands runs a workflow whose parameters are the options in order.
+A flag is a bool. An option with a `<placeholder>` is text. The workflow gives the exit code.
+
+This part only reads the command line. `features/command-lines.feature` has three rules:
+`command-line` for the mapping, `command-entry` for each command and its options, and `command-runs`
+for the workflow a command runs. They report five problem codes: `command-in-service`,
+`bad-command-line`, `bad-command`, `bad-option` and `command-mismatch`. `loadProject` reads the
+command line after the shape and keeps it on the `Project`.
+
+The command line is not part of the `Shape` on purpose. About a hundred bodies read the shape, and a
+new field there would have changed all their cache keys.
+
+- **A rule that names a new key regenerates its reader.** `shape-keys` now allows `command`, so
+  `readShape` was asked again. The new body was a full rewrite, and it failed a scenario once before
+  it passed. Before the swap, a throwaway differential test ran the old and new `readShape` on 20,000
+  shape files: the five real ones, mutated by dropping keys, renaming keys and replacing values.
+  Over 12,000 of them had problems. The outputs were identical. The one intended difference is a
+  `command` key, which is no longer an unknown key.
+- **A type change regenerates whatever reads the type.** `Project` gained `commandLine`, so every
+  workflow that reads a project was asked again: `buildVersion`, `prepareUnits`, `saveUnits`,
+  `buildReport`, `buildProject` and `runBuild`. Stage 2 shows the same apps, reports and logs for
+  all four examples.
+
 ## Changing a self-hosted module
 
 1. Edit `spec/pickle`.

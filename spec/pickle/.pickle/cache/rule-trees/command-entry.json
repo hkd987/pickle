@@ -1,0 +1,11 @@
+{
+  "key": "c60e8fe833026f3c4dabd3f3225d8a9352300a855966fca000f755ec39c545f6",
+  "restated": "For any call to read command line, the rule's scenarios must pass.",
+  "rule": "command-entry",
+  "text": "A command of a command line is refused as the problem bad-command, with the message 'Command \"', its name, '\" must be named in kebab case, not help, and have help and runs, and options if it takes any.', when its name is not in kebab case or is help, or its value is not a mapping, has keys other than help, runs and options, has help or runs that is not text, or has options that are neither left out, null nor a mapping; otherwise each of its options, in order, is a flag when its value is \"flag\", and takes a value when its value is text that starts with \"<\" and ends with \">\" with a name in kebab case between them, which is the name of its value; any other option is the problem bad-option, with the message 'Option \"', its name, '\" of command \"', the command's name, '\" must be flag, or a placeholder such as <folder>.'; a command with options left out or null has none; the problems of a command line's commands come in the order of its commands, and of a command's options in the order of its options",
+  "tree": {
+    "assumes": [],
+    "operation": "readCommandLine",
+    "rule": "command-entry"
+  }
+}

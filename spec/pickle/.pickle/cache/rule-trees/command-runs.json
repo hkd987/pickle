@@ -1,0 +1,11 @@
+{
+  "key": "1b55970d04c5b130c613f69c7bfffed9af6b0e1b075d930d095a6da8fdd7d617",
+  "restated": "For any call to read command line, the rule's scenarios must pass.",
+  "rule": "command-runs",
+  "text": "A command whose options are all read runs the function of the shape that its runs names; when the shape has no such function, or the function lists no ports, or its parameters are not the command's options with the same names in the same order, each a bool for a flag and text for an option that takes a value, or it does not give an int, that is the problem command-mismatch, with the message 'Command \"', its name, '\" runs ', its runs, \", which must be a workflow that takes the command's options in order, a flag as bool and any other as text, and gives an int.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "readCommandLine",
+    "rule": "command-runs"
+  }
+}

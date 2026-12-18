@@ -152,7 +152,7 @@ Feature: Loading a project
         """
 
   @id:project-shape
-  Rule: With a valid pickle.json, loading reads its own adapters, and then the shape file at the project's folder joined with the shape file's path in pickle.json; when reading it answers nothing, that is a no-shape problem with the message "The shape file ", its path, " is missing."; when the data port refuses its text as YAML, that is a bad-shape problem with the message its path, " is not valid YAML: " and the data port's reason; each of these is an error at line 1 of the shape file's path; otherwise the problems are those of reading the YAML value as a shape, followed, when that gives a shape, by that shape's problems for the kind of app pickle.json says, each at line 1 of the shape file's path unless it has a location of its own; the adapters' problems come first, then the shape's
+  Rule: With a valid pickle.json, loading reads its own adapters, and then the shape file at the project's folder joined with the shape file's path in pickle.json; when reading it answers nothing, that is a no-shape problem with the message "The shape file ", its path, " is missing."; when the data port refuses its text as YAML, that is a bad-shape problem with the message its path, " is not valid YAML: " and the data port's reason; each of these is an error at line 1 of the shape file's path; otherwise the problems are those of reading the YAML value as a shape, followed, when that gives a shape, by that shape's problems for the kind of app pickle.json says, and then, when the YAML value is a mapping with a command, by the problems of reading that command as a command line for the shape and that kind of app, each at line 1 of the shape file's path unless it has a location of its own; the adapters' problems come first, then the shape's
 
     Scenario: a missing shape file
       Given the file "/p/pickle.json" holds:
@@ -235,6 +235,38 @@ Feature: Loading a project
          {"severity": "error", "code": "no-features", "message": "No feature files match features/**/*.feature.", "location": {"file": "pickle.json", "line": 1}}]
         """
 
+    Scenario: a service with a command line
+      Given the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}, "command": {"name": "shop", "summary": "sells things.", "commands": {}}}
+        """
+      When the project is loaded
+      Then the problems are:
+        """
+        [{"severity": "error", "code": "command-in-service", "message": "A service has no command line of its own: it runs with serve and run. Take \"command\" out of the shape file.", "location": {"file": "shape.yaml", "line": 1}},
+         {"severity": "error", "code": "no-features", "message": "No feature files match features/**/*.feature.", "location": {"file": "pickle.json", "line": 1}}]
+        """
+
+    Scenario: a library's command line that does not fit its workflow
+      Given the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "notes", "kind": "library"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"functions": {"count": {"input": {"text": "text"}, "output": "int"}}, "command": {"name": "notes", "summary": "counts.", "commands": {"count": {"help": "Count", "runs": "count", "options": {"text": "<text>"}}}}}
+        """
+      When the project is loaded
+      Then the problems are:
+        """
+        [{"severity": "error", "code": "command-mismatch", "message": "Command \"count\" runs count, which must be a workflow that takes the command's options in order, a flag as bool and any other as text, and gives an int.", "location": {"file": "shape.yaml", "line": 1}},
+         {"severity": "error", "code": "no-features", "message": "No feature files match features/**/*.feature.", "location": {"file": "pickle.json", "line": 1}}]
+        """
+
     Scenario: the adapters' problems come before the shape's
       Given the file "/p/pickle.json" holds:
         """
@@ -311,18 +343,10 @@ Feature: Loading a project
       And there is no project
 
   @id:project-loaded
-  Rule: The project's rules come from reading its parsed features, in order, with the wordings the identity port gives for their wording texts, asked in order, pickle's technology words and pickle.json's subject words; the problems of that reading come after the parse problems, followed by the folded-step problems of the parsed features with those wordings; loading gives a project only when the shape was read and no problem is an error, and the project then holds the project's folder, pickle.json decoded, the shape, the shape file's text, the features and rules read, and the adapters' files; the problems come in every case
+  Rule: The project's rules come from reading its parsed features, in order, with the wordings the identity port gives for their wording texts, asked in order, pickle's technology words and pickle.json's subject words; the problems of that reading come after the parse problems, followed by the folded-step problems of the parsed features with those wordings; loading gives a project only when the shape was read and no problem is an error, and the project then holds the project's folder, pickle.json decoded, the shape, the shape file's text, the features and rules read, the adapters' files, and the command line read from the shape file, when it has one; the problems come in every case
 
     Background:
-      Given the file "/p/pickle.json" holds:
-        """
-        {"schemaVersion": 1, "name": "shop"}
-        """
-      And the file "/p/shape.yaml" holds:
-        """
-        {"operations": {"ping": {"output": {"ok": "bool"}}}}
-        """
-      And the file "/p/features/totals.feature" holds the source of this feature, which the gherkin port gives for it:
+      Given the file "/p/features/totals.feature" holds the source of this feature, which the gherkin port gives for it:
         """
         {"file": "features/totals.feature", "source": "Feature: Totals\n  @id:never-negative\n  Rule: Totals are never negative\n", "name": "Totals",
          "tags": [], "background": [], "scenarios": [],
@@ -337,7 +361,15 @@ Feature: Loading a project
         """
 
     Scenario: a project, with the warnings found in it
-      Given the folder "/p" lists these files for "features/**/*.feature":
+      Given the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
         """
         ["features/totals.feature", "features/gone.feature"]
         """
@@ -368,6 +400,7 @@ Feature: Loading a project
         """
         []
         """
+      And the project has no command line
       And the texts worded are:
         """
         ["Totals", "Totals are never negative", "", "never-negative"]
@@ -377,8 +410,39 @@ Feature: Loading a project
         ["/p/pickle.json", "/p/shape.yaml", "/p/features/gone.feature", "/p/features/totals.feature"]
         """
 
+    Scenario: a library with a command line
+      Given the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "notes", "kind": "library"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"ports": {"files": {"list": {"input": {"dir": "text"}, "output": "text[]"}}},
+         "functions": {"indexCommand": {"input": {"dir": "text", "dryRun": "bool"}, "output": "int", "ports": ["files"]}},
+         "command": {"name": "notes", "summary": "indexes a folder of notes.", "commands": {"index": {"help": "Index the notes in a folder", "runs": "indexCommand", "options": {"dir": "<folder>", "dryRun": "flag"}}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
+        """
+        ["features/totals.feature"]
+        """
+      When the project is loaded
+      Then the project's name is "notes"
+      And the project's command line is:
+        """
+        {"name": "notes", "summary": "indexes a folder of notes.", "notes": [],
+         "commands": [{"name": "index", "help": "Index the notes in a folder", "runs": "indexCommand", "options": [{"name": "dir", "value": "folder"}, {"name": "dryRun"}]}]}
+        """
+
     Scenario: an error anywhere means no project
-      Given the folder "/p" lists these files for "features/**/*.feature":
+      Given the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
         """
         ["features/broken.feature", "features/totals.feature"]
         """

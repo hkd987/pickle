@@ -1,8 +1,8 @@
 {
-  "key": "2aea2ba481ec25a20a7558b3e945a1f30cb869aa0182377819b397480619d366",
+  "key": "3ff206d9551a988367f0fc738750f771be6d322b781e4ed48beff8810785000f",
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-keys",
-  "text": "The shape file is a mapping; anything else is refused as bad-shape with the message \"The shape file must be a mapping with entities, machines and operations.\", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned and externals are an unknown-key problem with the message \"The shape file has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove \"externals\" for now.'",
+  "text": "The shape file is a mapping; anything else is refused as bad-shape with the message \"The shape file must be a mapping with entities, machines and operations.\", and declares no shape; keys other than entities, machines, operations, jobs, functions, types, ports, public, owned, externals and command are an unknown-key problem with the message \"The shape file has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; externals that map at least one name are an externals-unsupported problem with the message 'External systems declared by contract arrive in version 2; remove \"externals\" for now.'",
   "tree": {
     "assumes": [],
     "operation": "readShape",

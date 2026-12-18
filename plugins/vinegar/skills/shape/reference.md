@@ -98,4 +98,9 @@ build.
 | `unknown-operation`      | a job's `run` naming no declared operation                                      |
 | `same-entity`            | a job whose `into` names the entity it reads; it makes a record of another      |
 | `job-mismatch`           | a job whose operation does not fit it; the message says how                     |
+| `command-in-service`     | a service with a `command`; a service runs with `serve` and `run`, so take it out |
+| `bad-command-line`       | a `command` without a name in kebab case, a summary and at least one command     |
+| `bad-command`            | a command not named in kebab case, named `help`, or without `help` and `runs`    |
+| `bad-option`             | an option that is neither `flag` nor a placeholder such as `<folder>`            |
+| `command-mismatch`       | a command whose workflow does not take its options in order, a flag as `bool` and any other as `text`, or does not give an `int` |
 | `file-clash`             | an entity named codec, jobs, operations or routes, whose files would clash with the service's own |
