@@ -1,5 +1,5 @@
 {
-  "key": "963b7935806687e32b95e34a62ca10a661a6fa1b4342294cf04d7e2f9fb2b4cb",
+  "key": "8a797d5ac6bfff4a5b807a02cf1e861a3a4ec4ead990b0fc650f00d99426509a",
   "restated": "For any call to contract markdown, the rule's scenarios must pass.",
   "rule": "contract-words",
   "text": "A service's contract in words is \"# \", the service's name and \": public surface\", an empty line, the five lines of the preamble shown below, an empty line, \"## Routes\", an empty line, and then a line for each of the shape's routes, in order, each line followed by a line break; a route's line is \"- \", a backtick, its method, a space, its path and a backtick, then \" (public)\" when its access is public, \": \" and its summary, then, when it is not a GET route, \" Body: {\", each field of its body as a quote, its name, a quote, \": \" and its type, separated by \", \", and \"}.\", and then \" Reply: \", its reply and \".\"",

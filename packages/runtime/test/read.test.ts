@@ -19,6 +19,9 @@ import {
   readObject,
   readText,
   rowId,
+  PAGE_LIMIT,
+  nextAfter,
+  readList,
 } from '../src/read.ts';
 
 describe('json guards', () => {
@@ -217,6 +220,78 @@ describe('rowId', () => {
 
   test.each([[{ id: 0 }], [{ id: -1 }], [{ id: 1.5 }], [{ id: '7' }], [{ id: null }], [{}]])('is undefined for %p', (row) => {
     expect(rowId(row)).toBeUndefined();
+  });
+});
+
+describe('readList', () => {
+  test('with no parameters asks for the first page of every record', () => {
+    const problems: string[] = [];
+    expect(readList({}, ['project'], problems)).toEqual({ limit: PAGE_LIMIT, after: 0, where: {} });
+    expect(problems).toEqual([]);
+  });
+
+  test('reads limit, after and each filter given', () => {
+    const problems: string[] = [];
+    expect(readList({ limit: '2', after: '40', project: '3' }, ['project', 'owner'], problems)).toEqual({ limit: 2, after: 40, where: { project: 3 } });
+    expect(readList({ limit: '100', after: '0', owner: '999999999999999' }, ['project', 'owner'], problems)).toEqual({ limit: 100, after: 0, where: { owner: 999_999_999_999_999 } });
+    expect(problems).toEqual([]);
+  });
+
+  test.each([['0'], ['101'], ['-1'], ['1.5'], ['1e1'], ['01'], [' 5'], [''], ['ten']])('refuses the limit %p', (limit) => {
+    const problems: string[] = [];
+    expect(readList({ limit }, [], problems)).toBeUndefined();
+    expect(problems).toEqual(['"limit" must be a whole number from 1 to 100.']);
+  });
+
+  test.each([['-1'], ['00'], ['1000000000000000'], ['2.0'], ['']])('refuses the after %p', (after) => {
+    const problems: string[] = [];
+    expect(readList({ after }, [], problems)).toBeUndefined();
+    expect(problems).toEqual(['"after" must be a whole number from 0 to 999999999999999.']);
+  });
+
+  test('refuses a filter that is not an id', () => {
+    const problems: string[] = [];
+    expect(readList({ project: '0' }, ['project'], problems)).toBeUndefined();
+    expect(problems).toEqual(['"project" must be a whole number from 1 to 999999999999999.']);
+  });
+
+  test('refuses a name that is neither paging nor a filter, so a misspelt filter never lists everything', () => {
+    const problems: string[] = [];
+    expect(readList({ projet: '3', limit: '2' }, ['project'], problems)).toBeUndefined();
+    expect(problems).toEqual(['"projet" is not a query parameter here; expected only: limit, after, project.']);
+  });
+
+  test('reports every problem at once, after any already found', () => {
+    const problems = ['earlier'];
+    expect(readList({ limit: '0', after: 'x', nope: '1' }, [], problems)).toBeUndefined();
+    expect(problems).toEqual([
+      'earlier',
+      '"nope" is not a query parameter here; expected only: limit, after.',
+      '"limit" must be a whole number from 1 to 100.',
+      '"after" must be a whole number from 0 to 999999999999999.',
+    ]);
+  });
+
+  test("reads only the query's own names: a filter named like a built-in property is absent until given", () => {
+    const problems: string[] = [];
+    expect(readList({}, ['constructor', 'toString'], problems)).toEqual({ limit: PAGE_LIMIT, after: 0, where: {} });
+    expect(readList(Object.fromEntries([['constructor', '4']]), ['constructor'], problems)).toEqual({ limit: PAGE_LIMIT, after: 0, where: { constructor: 4 } });
+    expect(problems).toEqual([]);
+  });
+});
+
+describe('nextAfter', () => {
+  const rows = [{ id: 4 }, { id: 9 }, { id: 12 }];
+
+  test('is the id of the last row on the page when more rows were read than the limit', () => {
+    expect(nextAfter(rows, 2)).toBe(9);
+    expect(nextAfter(rows, 1)).toBe(4);
+  });
+
+  test('is null when the page is the last', () => {
+    expect(nextAfter(rows, 3)).toBeNull();
+    expect(nextAfter(rows, 100)).toBeNull();
+    expect(nextAfter([], 1)).toBeNull();
   });
 });
 

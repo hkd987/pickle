@@ -53,14 +53,14 @@ function operations(db: Database, ownershipOf: Ownership, scope: () => Scope): O
       const rows: unknown[] = db.query(`SELECT * FROM ${name(table)} WHERE id > $after${only.sql} ORDER BY id LIMIT $limit`).all({ $after: after, $limit: limit, ...only.bind });
       return Promise.resolve(shownRows(table, rows));
     },
-    find(table: string, where: Row, limit: number): Promise<readonly Row[]> {
+    find(table: string, where: Row, limit: number, after = 0): Promise<readonly Row[]> {
       ownerUntouched(ownershipOf, table, where);
       const keys = Object.keys(where);
       const only = filter(table);
-      const conditions = keys.map((k) => `${name(k)} IS $${k}`).join(' AND ');
+      const conditions = keys.map((k) => ` AND ${name(k)} IS $${k}`).join('');
       const rows: unknown[] = db
-        .query(`SELECT * FROM ${name(table)} WHERE ${keys.length === 0 ? '1' : conditions}${only.sql} ORDER BY id LIMIT $_limit`)
-        .all({ ...bindings(where), ...only.bind, $_limit: limit });
+        .query(`SELECT * FROM ${name(table)} WHERE id > $_after${conditions}${only.sql} ORDER BY id LIMIT $_limit`)
+        .all({ ...bindings(where), ...only.bind, $_after: after, $_limit: limit });
       return Promise.resolve(shownRows(table, rows));
     },
     remove(table: string, id: number): Promise<boolean> {

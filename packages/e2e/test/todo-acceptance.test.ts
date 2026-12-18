@@ -298,6 +298,103 @@ describe('each person sees and changes only their own todos', () => {
   });
 });
 
+describe('a list is read a page at a time', () => {
+  /** Cy, signed in only for these tests, so their list holds exactly the todos made here. */
+  let asCy: Call;
+  const made: number[] = [];
+
+  interface Page {
+    readonly ids: readonly number[];
+    readonly next: number | null;
+  }
+
+  async function page(as: Call, query: string): Promise<Page> {
+    const listed = await as('GET', `/todos${query}`);
+    expect(listed.status).toBe(200);
+    const body = listed.body;
+    if (typeof body !== 'object' || body === null || !('items' in body) || !('next' in body) || !Array.isArray(body.items)) {
+      throw new Error(`Not a page: ${JSON.stringify(body)}`);
+    }
+    const { items, next } = body;
+    if (next !== null && typeof next !== 'number') {
+      throw new Error(`Not a next: ${JSON.stringify(next)}`);
+    }
+    return { ids: items.map((item: unknown) => todoOf(item).id), next };
+  }
+
+  /** Every page from the first, following next, with `limit` on each when one is given. */
+  async function everyPage(as: Call, limit: number | null): Promise<readonly Page[]> {
+    const pages: Page[] = [];
+    let after: number | null = null;
+    do {
+      const query = [limit === null ? [] : [`limit=${limit}`], after === null ? [] : [`after=${after}`]].flat().join('&');
+      const got = await page(as, query.length === 0 ? '' : `?${query}`);
+      pages.push(got);
+      after = got.next;
+    } while (after !== null && pages.length < 50);
+    return pages;
+  }
+
+  beforeAll(async () => {
+    asCy = client(() => service, await idp.tokenFor('cy'));
+    for (let i = 0; i < 150; i += 1) {
+      const created = await asCy('POST', '/todos', { title: `page ${i}` });
+      expect(created.status).toBe(201);
+      made.push(todoOf(created.body).id);
+    }
+  }, 60_000);
+
+  test('pages of 40 hold every todo once, in the order they were made, and the last page says it is the last', async () => {
+    const pages = await everyPage(asCy, 40);
+    expect(pages.map((p) => p.ids.length)).toEqual([40, 40, 40, 30]);
+    expect(pages.flatMap((p) => p.ids)).toEqual(made);
+    expect(pages.map((p) => p.next)).toEqual([...[39, 79, 119].map((i) => made[i] ?? -1), null]);
+  });
+
+  test('without a limit a page holds 100, and next goes on from the hundredth', async () => {
+    const first = await page(asCy, '');
+    expect(first.ids).toEqual(made.slice(0, 100));
+    expect(first.next).toBe(made[99] ?? -1);
+    const second = await page(asCy, `?after=${first.next}`);
+    expect(second).toEqual({ ids: made.slice(100), next: null });
+  });
+
+  test('a page of exactly the last records says it is the last; after the last id the page is empty', async () => {
+    expect(await page(asCy, `?limit=50&after=${made[99]}`)).toEqual({ ids: made.slice(100), next: null });
+    expect(await page(asCy, `?after=${made[149]}`)).toEqual({ ids: [], next: null });
+    expect(await page(asCy, '?limit=1')).toEqual({ ids: made.slice(0, 1), next: made[0] ?? -1 });
+  });
+
+  test('a todo made while someone pages through is seen once, at the end', async () => {
+    const first = await page(asCy, '?limit=100');
+    const late = await create('made while paging');
+    const created = await asCy('POST', '/todos', { title: 'late' });
+    const lateCy = todoOf(created.body).id;
+    const rest = await page(asCy, `?after=${first.next}`);
+    expect(rest).toEqual({ ids: [...made.slice(100), lateCy], next: null });
+    expect(rest.ids).not.toContain(late.id);
+    made.push(lateCy);
+  });
+
+  test("paging never reaches anyone else's todos, wherever it starts", async () => {
+    const bos = await everyPage(asBo, 100);
+    expect(bos.flatMap((p) => p.ids).filter((id) => made.includes(id))).toEqual([]);
+    expect((await page(asBo, `?after=${(made[0] ?? 1) - 1}&limit=100`)).ids.filter((id) => made.includes(id))).toEqual([]);
+  });
+
+  test.each([
+    ['?limit=0', '"limit" must be a whole number from 1 to 100.'],
+    ['?limit=101', '"limit" must be a whole number from 1 to 100.'],
+    ['?limit=1.5', '"limit" must be a whole number from 1 to 100.'],
+    ['?after=-1', '"after" must be a whole number from 0 to 999999999999999.'],
+    ['?after=', '"after" must be a whole number from 0 to 999999999999999.'],
+    ['?page=2', '"page" is not a query parameter here; expected only: limit, after.'],
+    ['?limit=1&limit=2', '"limit" is given more than once.'],
+  ])('%s answers 400 and names the problem', async (query, problem) => {
+    expect(await asCy('GET', `/todos${query}`)).toMatchObject({ status: 400, body: { error: 'invalid-request', problems: [problem] } });
+  });
+});
+
 describe("the service logs through the project's own logger", () => {
   test('every line is in its format, a refused sign-in says why, and no token is ever written', async () => {
     const token = await idp.tokenFor('ada', { aud: 'another-api' });

@@ -73,7 +73,7 @@ Feature: A service's public surface
       Then the words are "list of one of "
 
   @id:entity-routes
-  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record; to list them, GET to the same path, with the summary "List ", the name and " records (at most 100).", an empty body and the reply '200 with {"items": [', the name and ', ...]}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"
+  Rule: An entity's routes are three, each with the entity's access: to create one, POST to "/" and the entity's collection path, with the summary "Create a ", the entity's name and ".", a body of each field that is not a machine field, in order, with its name and its type in words, and the reply "201 with " and the entity's record; to list them, GET to the same path, with the summary "List ", the name and " records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.", an empty body and the reply '200 with {"items": [', the name and ', ...], "next": int or null}'; and to read one, GET to the same path and "/:id", with the summary "Read one ", the name and ".", an empty body and the reply "200 with ", the record and "; 404 when there is none"; the entity's record is "the ", its name, " {", then '"id": int' and each field as a quote, its name, a quote, ": " and its type in words, separated by ", ", and "}"
 
     Scenario: the routes of an entity
       When the routes of the entity "Cart" are listed
@@ -81,7 +81,7 @@ Feature: A service's public surface
         """
         [
          {"method":"POST","path":"/carts","access":"authenticated","summary":"Create a Cart.","body":[{"name":"total","type":"money"},{"name":"note","type":"text"}],"reply":"201 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid | void, \"note\": text}"},
-         {"method":"GET","path":"/carts","access":"authenticated","summary":"List Cart records (at most 100).","body":[],"reply":"200 with {\"items\": [Cart, ...]}"},
+         {"method":"GET","path":"/carts","access":"authenticated","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":[],"reply":"200 with {\"items\": [Cart, ...], \"next\": int or null}"},
          {"method":"GET","path":"/carts/:id","access":"authenticated","summary":"Read one Cart.","body":[],"reply":"200 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid | void, \"note\": text}; 404 when there is none"}
         ]
         """
@@ -92,7 +92,7 @@ Feature: A service's public surface
         """
         [
          {"method":"POST","path":"/line-items","access":"public","summary":"Create a LineItem.","body":[{"name":"qty","type":"int"},{"name":"gift","type":"bool"}],"reply":"201 with the LineItem {\"id\": int, \"qty\": int, \"gift\": bool}"},
-         {"method":"GET","path":"/line-items","access":"public","summary":"List LineItem records (at most 100).","body":[],"reply":"200 with {\"items\": [LineItem, ...]}"},
+         {"method":"GET","path":"/line-items","access":"public","summary":"List LineItem records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":[],"reply":"200 with {\"items\": [LineItem, ...], \"next\": int or null}"},
          {"method":"GET","path":"/line-items/:id","access":"public","summary":"Read one LineItem.","body":[],"reply":"200 with the LineItem {\"id\": int, \"qty\": int, \"gift\": bool}; 404 when there is none"}
         ]
         """
@@ -103,7 +103,7 @@ Feature: A service's public surface
         """
         [
          {"method":"POST","path":"/lamps","access":"public","summary":"Create a Lamp.","body":[],"reply":"201 with the Lamp {\"id\": int, \"glowLevel\": one of off | on, \"chime\": one of quiet, \"power\": one of }"},
-         {"method":"GET","path":"/lamps","access":"public","summary":"List Lamp records (at most 100).","body":[],"reply":"200 with {\"items\": [Lamp, ...]}"},
+         {"method":"GET","path":"/lamps","access":"public","summary":"List Lamp records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":[],"reply":"200 with {\"items\": [Lamp, ...], \"next\": int or null}"},
          {"method":"GET","path":"/lamps/:id","access":"public","summary":"Read one Lamp.","body":[],"reply":"200 with the Lamp {\"id\": int, \"glowLevel\": one of off | on, \"chime\": one of quiet, \"power\": one of }; 404 when there is none"}
         ]
         """
@@ -114,7 +114,7 @@ Feature: A service's public surface
         """
         [
          {"method":"POST","path":"/boxes","access":"authenticated","summary":"Create a Box.","body":[],"reply":"201 with the Box {\"id\": int}"},
-         {"method":"GET","path":"/boxes","access":"authenticated","summary":"List Box records (at most 100).","body":[],"reply":"200 with {\"items\": [Box, ...]}"},
+         {"method":"GET","path":"/boxes","access":"authenticated","summary":"List Box records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":[],"reply":"200 with {\"items\": [Box, ...], \"next\": int or null}"},
          {"method":"GET","path":"/boxes/:id","access":"authenticated","summary":"Read one Box.","body":[],"reply":"200 with the Box {\"id\": int}; 404 when there is none"}
         ]
         """
@@ -237,7 +237,7 @@ Feature: A service's public surface
         """
         {"service": "shop", "money": "whole cents", "routes": [
          {"method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","body":[{"name":"total","type":"money"}],"reply":"201 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid}"},
-         {"method":"GET","path":"/carts","access":"public","summary":"List Cart records (at most 100).","body":null,"reply":"200 with {\"items\": [Cart, ...]}"},
+         {"method":"GET","path":"/carts","access":"public","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","body":null,"reply":"200 with {\"items\": [Cart, ...], \"next\": int or null}"},
          {"method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","body":null,"reply":"200 with the Cart {\"id\": int, \"total\": money, \"status\": one of open | paid}; 404 when there is none"},
          {"method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","body":[{"name":"to","type":"one of open | paid"}],"reply":"200 with the updated Cart; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
          {"method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","body":[{"name":"ways","type":"int"}],"reply":"200 with {\"share\": money}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"},
@@ -263,20 +263,20 @@ Feature: A service's public surface
         ## Routes
 
         - `POST /carts`: Create a Cart. Body: {"total": money, "note": text}. Reply: 201 with the Cart {"id": int, "total": money, "status": one of open | paid | void, "note": text}.
-        - `GET /carts`: List Cart records (at most 100). Reply: 200 with {"items": [Cart, ...]}.
+        - `GET /carts`: List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Cart, ...], "next": int or null}.
         - `GET /carts/:id`: Read one Cart. Reply: 200 with the Cart {"id": int, "total": money, "status": one of open | paid | void, "note": text}; 404 when there is none.
         - `POST /carts/:id/status`: Move status to another state. Allowed: open -> paid, open -> void. New records start as open. Body: {"to": one of open | paid | void}. Reply: 200 with the updated Cart; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /line-items` (public): Create a LineItem. Body: {"qty": int, "gift": bool}. Reply: 201 with the LineItem {"id": int, "qty": int, "gift": bool}.
-        - `GET /line-items` (public): List LineItem records (at most 100). Reply: 200 with {"items": [LineItem, ...]}.
+        - `GET /line-items` (public): List LineItem records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [LineItem, ...], "next": int or null}.
         - `GET /line-items/:id` (public): Read one LineItem. Reply: 200 with the LineItem {"id": int, "qty": int, "gift": bool}; 404 when there is none.
         - `POST /lamps` (public): Create a Lamp. Body: {}. Reply: 201 with the Lamp {"id": int, "glowLevel": one of off | on, "chime": one of quiet, "power": one of }.
-        - `GET /lamps` (public): List Lamp records (at most 100). Reply: 200 with {"items": [Lamp, ...]}.
+        - `GET /lamps` (public): List Lamp records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Lamp, ...], "next": int or null}.
         - `GET /lamps/:id` (public): Read one Lamp. Reply: 200 with the Lamp {"id": int, "glowLevel": one of off | on, "chime": one of quiet, "power": one of }; 404 when there is none.
         - `POST /lamps/:id/glow-level` (public): Move glowLevel to another state. Allowed: off -> on, on -> off. New records start as off. Body: {"to": one of off | on}. Reply: 200 with the updated Lamp; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /lamps/:id/chime` (public): Move chime to another state. Allowed: . New records start as quiet. Body: {"to": one of quiet}. Reply: 200 with the updated Lamp; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /lamps/:id/power` (public): Move power to another state. Allowed: . New records start as ?. Body: {"to": one of }. Reply: 200 with the updated Lamp; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /boxes`: Create a Box. Body: {}. Reply: 201 with the Box {"id": int}.
-        - `GET /boxes`: List Box records (at most 100). Reply: 200 with {"items": [Box, ...]}.
+        - `GET /boxes`: List Box records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Box, ...], "next": int or null}.
         - `GET /boxes/:id`: Read one Box. Reply: 200 with the Box {"id": int}; 404 when there is none.
         - `POST /carts/:id/apply-coupon`: Operation applyCoupon on one Cart; it changes total, note. Body: {"code": text}. Reply: 200 with {"cart": the updated Cart, "discount": money}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         - `POST /http-servers/:id/reset` (public): Operation reset on one HTTPServer. Body: {}. Reply: 200 with {"httpServer": the updated HTTPServer, "ok": bool, "mode": one of off | on}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.

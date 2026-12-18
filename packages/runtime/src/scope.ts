@@ -16,7 +16,7 @@ export function plainTx(tx: ScopedTx): EntityStoreTx {
     insert: (table, values) => tx.insert(table, values),
     get: (table, id) => tx.get(table, id),
     list: (table, limit, after) => tx.list(table, limit, after),
-    find: (table, where, limit) => tx.find(table, where, limit),
+    find: (table, where, limit, after) => tx.find(table, where, limit, after),
     update: (table, id, values) => tx.update(table, id, values),
     remove: (table, id) => tx.remove(table, id),
   };
@@ -29,7 +29,7 @@ export function scopedStore(store: EntityStore, scope: Scope): Store {
     insert: (table, values) => transaction((tx) => tx.insert(table, values)),
     get: (table, id) => transaction((tx) => tx.get(table, id)),
     list: (table, limit, after) => transaction((tx) => tx.list(table, limit, after)),
-    find: (table, where, limit) => transaction((tx) => tx.find(table, where, limit)),
+    find: (table, where, limit, after) => transaction((tx) => tx.find(table, where, limit, after)),
     update: (table, id, values) => transaction((tx) => tx.update(table, id, values)),
     remove: (table, id) => transaction((tx) => tx.remove(table, id)),
     transaction,

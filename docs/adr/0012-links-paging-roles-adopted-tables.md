@@ -1,0 +1,138 @@
+# 12. Links between entities, paged lists, roles, and tables a service adopts
+
+Status: accepted. Built in four steps: paging (built), links, roles, adopted tables. Each step lists
+what it changed when it lands, under "Built". `examples/team-tracker` uses all four, and its
+acceptance test proves them on Postgres.
+
+## Context
+
+The examples so far have entities that stand alone. Real services need four more things:
+- One record often points at another: a task belongs to a project, a comment to a task.
+- A list must be read a page at a time. The list routes stop at 100 records, and nothing reaches
+  the rest.
+- Who may do what depends on more than being signed in: a team lead opens projects, a member does
+  not. ADR 5 planned roles and left them unbuilt.
+- A service often starts next to data that already exists, such as a staff directory kept by
+  another system. Today pickle creates every table it uses.
+
+Each needs the shape language, the templates, the runtime and the stores. None of it is code the
+model writes.
+
+## Decision
+
+### Paged lists
+
+Every list route takes two query parameters:
+- `limit`: how many records, from 1 to 100. It defaults to 100.
+- `after`: an id. The page holds only records with greater ids.
+
+The reply is `{ "items": [...], "next": id }`. Pass `next` as `after` to get the next page. It is
+`null` when the page is the last one. Records come in id order, the order they were created, so a
+record created while a client pages through is seen once, at the end. A `limit` or `after` that is
+not a whole number in range answers 400, with a problem naming it. So does any other name the
+route does not take, so a misspelt filter never lists every record, and a name given twice.
+
+The store already lists by id with a limit and an `after` id. The runtime gains the query
+parameters, `RouteRequest.query`, and the list route template reads them.
+
+### Links
+
+A field whose type is an entity's name links to a record of that entity:
+
+```yaml
+entities:
+  Task:
+    project: Project
+    title: text
+```
+
+- A link holds the linked record's id, a whole number, in the request, in the reply and in the
+  logic. It is stored as an integer column.
+- Before a record is created or changed, every link it holds must name a record the caller can
+  see, checked in the same transaction as the write. When one does not, the reply is 422,
+  `{ "error": "link-not-found", "field": "project", "entity": "Project", "id": 7 }`. The same
+  check runs on an operation's input links, before the logic.
+- A link may be an operation's input and may be in its `changes`, so assigning a task to someone is
+  an ordinary operation.
+- The list route of an entity with links takes the link's name as a filter: `GET /tasks?project=3`
+  lists that project's tasks, paged like any list.
+- An entity that is not owned may not link to one that is (`link-to-owned`). Everyone could
+  otherwise see which private record it points at.
+- A job's `into` entity may not have links (`link-in-job`). A job makes those records from initial
+  values, and a link has none.
+
+The database does not enforce links yet. No route deletes a record, so a linked record does not
+go away through the service. A foreign key would also have to cope with a link column added to a
+table that already has rows, which have nothing to link to.
+
+### Roles
+
+```yaml
+roles: [lead, member]
+allow:
+  Project: [lead]
+  closeProject: [lead]
+  Task.status: [lead, member]
+```
+
+- `roles` lists the roles the service knows.
+- `allow` names what needs a role, and which roles may do it:
+  - an entity's name means creating one;
+  - an operation's name means calling it;
+  - an entity's name, a dot and a machine field's name means moving that field.
+- What `allow` does not name stays open to every signed-in caller. Reading and listing are never
+  limited by role. Ownership already decides whose records a caller sees.
+- A caller without one of the roles gets 403,
+  `{ "error": "forbidden", "message": "This needs the role lead." }`.
+- `allow` may not name a public operation, an entity that is not declared, or a role `roles` does
+  not list.
+- `Principal` gains `roles`. The token adapter reads them from `PICKLE_API_TOKENS`, as
+  `name:lead+member=token`. The identity-provider adapter reads the `roles` claim, or the claim
+  `PICKLE_OIDC_ROLES_CLAIM` names. That claim is a list of names or one text of names separated by
+  spaces. A role the shape does not list is ignored.
+- Scenarios sign in with roles through the testing world, so a rule such as "only a lead may close
+  a project" is checked like any other.
+
+### Adopted tables
+
+```yaml
+tables:
+  Member:
+    table: staff
+    columns: { name: full_name, email: email_address }
+```
+
+- `tables` maps an entity to a table that already exists, and its fields to that table's columns. A
+  field it does not map keeps its own name as its column.
+- `migrate` never creates, alters or secures an adopted table. It checks that the table exists, that
+  it has an integer `id` column and a column for each field, and that each column's kind fits its
+  field. It refuses to start with a message that names what is missing.
+- An owned entity cannot be adopted (`owned-adopted`): pickle would have to add an owner column to
+  a table it does not own.
+- Rows are read and written by column, so the codec maps fields to columns. Generated code above the
+  codec sees field names only.
+
+## Built
+
+### Step 1: paged lists
+
+- **Runtime.** `RouteRequest.query` holds the URL's query parameters; the pipeline answers 400
+  when a name comes twice. `readList(query, filters, problems)` reads `limit`, `after` and each
+  link filter, and refuses any other name. `nextAfter(rows, limit)` gives the reply's `next`.
+- **Stores.** `find` takes `after`, like `list`, so a filtered list pages too. The conformance
+  suite checks it on SQLite and on Postgres, under owner scope.
+- **Template.** The list route reads one row more than the limit. When that row exists, the page
+  is not the last, with no count of the table. It calls `find` with an empty filter until links
+  add one, so the template changes once.
+- **Contract.** A list route's summary names `limit` and `after`, and its reply names `next`.
+- **Acceptance.** The todo example's tests page through 150 todos on Postgres
+  ([acceptance](../acceptance.md#what-paging-found)).
+
+## Consequences
+
+- Each list reply gains `next`. A client that reads only `items` keeps working, as the examples'
+  acceptance tests did, but it sees only the first page.
+- Templates do all of it. The model still writes logic, rule trees and step definitions only, and
+  a link is a number to it.
+- Records shared by a group, and roles that depend on the record (a lead of this project only), are
+  not part of this decision. Group ownership is the next step for both.

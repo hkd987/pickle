@@ -72,6 +72,10 @@ From this shape, pickle writes these routes: `POST /carts`, `GET /carts`, `GET /
 `POST /operations/split-bill`. After a build, `.pickle/build/app/contract.md` describes every route,
 body and reply.
 
+A list route gives a page at a time, oldest first: `{"items": [...], "next": 42}`. `?limit=` takes 1
+to 100 (100 when absent). Pass a page's `next` as `?after=` to get the page after it; `next` is
+`null` on the last page. A scenario about many records pages the same way.
+
 ## Jobs
 
 A job runs an operation without a caller: on a schedule, or each time a record enters a state.

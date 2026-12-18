@@ -76,7 +76,7 @@ Feature: Entity route files
         """
 
   @id:list-route-code
-  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access, ","; "  handle: async () => {"; "    const problems: string[] = [];"; "    const rows = await ports.store.list(TABLE, LIST_LIMIT);"; "    const items = rows.flatMap((row) => {"; "      const record = decode", its name in Pascal case, "Row(row, problems);"; "      return record === undefined ? [] : [record];"; "    });"; "    if (problems.length > 0) {"; "      ports.logger.error('stored-record-invalid', { table: TABLE, problems });"; "      return internalError();"; "    }"; "    return reply(200, { items });"; "  },"; and "}"
+  Rule: An entity's list route is these lines, joined by line breaks: "{"; "  method: 'GET',"; "  path: '/", its collection path, "',"; "  policy: ", the policy for its access, ","; "  handle: async (request) => {"; "    const problems: string[] = [];"; "    const list = readList(request.query, [], problems);"; "    if (list === undefined) {"; "      return invalid(problems);"; "    }"; "    const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);"; "    const items = rows.slice(0, list.limit).flatMap((row) => {"; "      const record = decode", its name in Pascal case, "Row(row, problems);"; "      return record === undefined ? [] : [record];"; "    });"; "    if (problems.length > 0) {"; "      ports.logger.error('stored-record-invalid', { table: TABLE, problems });"; "      return internalError();"; "    }"; "    return reply(200, { items, next: nextAfter(rows, list.limit) });"; "  },"; and "}"
 
     Scenario: the route that lists carts
       When the list route of the entity "Cart" is written
@@ -86,10 +86,14 @@ Feature: Entity route files
           method: 'GET',
           path: '/carts',
           policy: { access: 'authenticated' },
-          handle: async () => {
+          handle: async (request) => {
             const problems: string[] = [];
-            const rows = await ports.store.list(TABLE, LIST_LIMIT);
-            const items = rows.flatMap((row) => {
+            const list = readList(request.query, [], problems);
+            if (list === undefined) {
+              return invalid(problems);
+            }
+            const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+            const items = rows.slice(0, list.limit).flatMap((row) => {
               const record = decodeCartRow(row, problems);
               return record === undefined ? [] : [record];
             });
@@ -97,7 +101,7 @@ Feature: Entity route files
               ports.logger.error('stored-record-invalid', { table: TABLE, problems });
               return internalError();
             }
-            return reply(200, { items });
+            return reply(200, { items, next: nextAfter(rows, list.limit) });
           },
         }
         """
@@ -110,10 +114,14 @@ Feature: Entity route files
           method: 'GET',
           path: '/line-items',
           policy: { access: 'public', reason: 'declared public in the shape file' },
-          handle: async () => {
+          handle: async (request) => {
             const problems: string[] = [];
-            const rows = await ports.store.list(TABLE, LIST_LIMIT);
-            const items = rows.flatMap((row) => {
+            const list = readList(request.query, [], problems);
+            if (list === undefined) {
+              return invalid(problems);
+            }
+            const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+            const items = rows.slice(0, list.limit).flatMap((row) => {
               const record = decodeLineItemRow(row, problems);
               return record === undefined ? [] : [record];
             });
@@ -121,7 +129,7 @@ Feature: Entity route files
               ports.logger.error('stored-record-invalid', { table: TABLE, problems });
               return internalError();
             }
-            return reply(200, { items });
+            return reply(200, { items, next: nextAfter(rows, list.limit) });
           },
         }
         """
@@ -379,7 +387,7 @@ Feature: Entity route files
         """
 
   @id:entity-routes-file
-  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; "const LIST_LIMIT = 100;"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields whose machine the shape has, the route that moves it with that machine, then the route of each operation on it. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, notFound, onlyKeys when it has a machine field, preconditionFailed when any operation is on it, readEnum when it has a machine field, readId, readObject when it has a machine field, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants", sorted in order of their UTF-16 code units
+  Rule: An entity's routes file is the header of a file generated from "the shape file"; "import type { Ports, Route } from '@pickle/runtime';"; "import { ", its runtime names separated by ", ", " } from '@pickle/runtime';"; for each operation on it, "import { ", the operation's name, " } from '../logic/", the operation's name in kebab case, ".ts';"; "import type { ", the type names it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the machine constants it uses separated by ", ", " } from '../types/index.ts';" when it uses any; "import { ", the codec names it uses separated by ", ", " } from './codec.ts';"; an empty line; "const TABLE = '", its table name, "';"; an empty line; "export function ", its parameter name, "Routes(ports: Ports): readonly Route[] {"; "  return ["; its routes, with four spaces before each line that is not empty, separated by "," and a line break, and then ","; "  ];"; "}"; and an empty line; all joined by line breaks. Its routes are its create, list and read routes, then, for each of its machine fields whose machine the shape has, the route that moves it with that machine, then the route of each operation on it. Its runtime names are, in this order: canTransition when it has a machine field, internalError, invalid, nextAfter, notFound, onlyKeys when it has a machine field, preconditionFailed when any operation is on it, readEnum when it has a machine field, readId, readList, readObject when it has a machine field, reply, and transitionNotAllowed when it has a machine field. The names it uses are those that are whole words of its routes, a word being a run of letters A to Z, digits and underscores: its type names are taken from its name in Pascal case and then the input type of each operation on it, in that order; its machine constants from the values and transitions constants of the machine each of its machine fields names, each once, sorted in order of their UTF-16 code units; and its codec names from "decode", its name in Pascal case and "Create", "decode", its name in Pascal case and "Row", its parameter name and "Fields", its parameter name and "Row", and, for each operation on it, "decode", its name in Pascal case and "Request", "unmet", its name in Pascal case and "Assumptions", and "broken", its name in Pascal case and "Invariants", sorted in order of their UTF-16 code units
 
     Scenario: the routes of an entity with a machine field and operations
       When the routes file of the entity "Cart" is written
@@ -388,7 +396,7 @@ Feature: Entity route files
         // Generated by pickle from the shape file. Do not edit: change the shape file instead.
 
         import type { Ports, Route } from '@pickle/runtime';
-        import { canTransition, internalError, invalid, notFound, onlyKeys, preconditionFailed, readEnum, readId, readObject, reply, transitionNotAllowed } from '@pickle/runtime';
+        import { canTransition, internalError, invalid, nextAfter, notFound, onlyKeys, preconditionFailed, readEnum, readId, readList, readObject, reply, transitionNotAllowed } from '@pickle/runtime';
         import { applyCoupon } from '../logic/apply-coupon.ts';
         import { pay } from '../logic/pay.ts';
         import type { Cart, ApplyCouponInput, PayInput } from '../types/index.ts';
@@ -396,7 +404,6 @@ Feature: Entity route files
         import { brokenApplyCouponInvariants, brokenPayInvariants, cartFields, cartRow, decodeApplyCouponRequest, decodeCartCreate, decodeCartRow, decodePayRequest, unmetApplyCouponAssumptions, unmetPayAssumptions } from './codec.ts';
 
         const TABLE = 'cart';
-        const LIST_LIMIT = 100;
 
         export function cartRoutes(ports: Ports): readonly Route[] {
           return [
@@ -418,10 +425,14 @@ Feature: Entity route files
               method: 'GET',
               path: '/carts',
               policy: { access: 'authenticated' },
-              handle: async () => {
+              handle: async (request) => {
                 const problems: string[] = [];
-                const rows = await ports.store.list(TABLE, LIST_LIMIT);
-                const items = rows.flatMap((row) => {
+                const list = readList(request.query, [], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
                   const record = decodeCartRow(row, problems);
                   return record === undefined ? [] : [record];
                 });
@@ -429,7 +440,7 @@ Feature: Entity route files
                   ports.logger.error('stored-record-invalid', { table: TABLE, problems });
                   return internalError();
                 }
-                return reply(200, { items });
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
             {
@@ -577,11 +588,10 @@ Feature: Entity route files
         // Generated by pickle from the shape file. Do not edit: change the shape file instead.
 
         import type { Ports, Route } from '@pickle/runtime';
-        import { internalError, invalid, notFound, readId, reply } from '@pickle/runtime';
+        import { internalError, invalid, nextAfter, notFound, readId, readList, reply } from '@pickle/runtime';
         import { boxRow, decodeBoxCreate, decodeBoxRow } from './codec.ts';
 
         const TABLE = 'box';
-        const LIST_LIMIT = 100;
 
         export function boxRoutes(ports: Ports): readonly Route[] {
           return [
@@ -603,10 +613,14 @@ Feature: Entity route files
               method: 'GET',
               path: '/boxes',
               policy: { access: 'public', reason: 'declared public in the shape file' },
-              handle: async () => {
+              handle: async (request) => {
                 const problems: string[] = [];
-                const rows = await ports.store.list(TABLE, LIST_LIMIT);
-                const items = rows.flatMap((row) => {
+                const list = readList(request.query, [], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
                   const record = decodeBoxRow(row, problems);
                   return record === undefined ? [] : [record];
                 });
@@ -614,7 +628,7 @@ Feature: Entity route files
                   ports.logger.error('stored-record-invalid', { table: TABLE, problems });
                   return internalError();
                 }
-                return reply(200, { items });
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
             {
@@ -651,14 +665,13 @@ Feature: Entity route files
         // Generated by pickle from the shape file. Do not edit: change the shape file instead.
 
         import type { Ports, Route } from '@pickle/runtime';
-        import { canTransition, internalError, invalid, notFound, onlyKeys, preconditionFailed, readEnum, readId, readObject, reply, transitionNotAllowed } from '@pickle/runtime';
+        import { canTransition, internalError, invalid, nextAfter, notFound, onlyKeys, preconditionFailed, readEnum, readId, readList, readObject, reply, transitionNotAllowed } from '@pickle/runtime';
         import { recount } from '../logic/recount.ts';
         import type { LineItem, RecountInput } from '../types/index.ts';
         import { LIGHT_TRANSITIONS, LIGHT_VALUES } from '../types/index.ts';
         import { brokenRecountInvariants, decodeLineItemCreate, decodeLineItemRow, decodeRecountRequest, lineItemFields, lineItemRow, unmetRecountAssumptions } from './codec.ts';
 
         const TABLE = 'line_item';
-        const LIST_LIMIT = 100;
 
         export function lineItemRoutes(ports: Ports): readonly Route[] {
           return [
@@ -680,10 +693,14 @@ Feature: Entity route files
               method: 'GET',
               path: '/line-items',
               policy: { access: 'public', reason: 'declared public in the shape file' },
-              handle: async () => {
+              handle: async (request) => {
                 const problems: string[] = [];
-                const rows = await ports.store.list(TABLE, LIST_LIMIT);
-                const items = rows.flatMap((row) => {
+                const list = readList(request.query, [], problems);
+                if (list === undefined) {
+                  return invalid(problems);
+                }
+                const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);
+                const items = rows.slice(0, list.limit).flatMap((row) => {
                   const record = decodeLineItemRow(row, problems);
                   return record === undefined ? [] : [record];
                 });
@@ -691,7 +708,7 @@ Feature: Entity route files
                   ports.logger.error('stored-record-invalid', { table: TABLE, problems });
                   return internalError();
                 }
-                return reply(200, { items });
+                return reply(200, { items, next: nextAfter(rows, list.limit) });
               },
             },
             {

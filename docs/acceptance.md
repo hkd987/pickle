@@ -74,10 +74,24 @@ service. They found three mistakes in the tests themselves:
 - **The owner column comes last.** pickle adds `owner` after an owned entity's own fields; the
   test expected it first.
 
+## What paging found
+
+Every list route now gives a page at a time ([ADR 12](adr/0012-links-paging-roles-adopted-tables.md)).
+The todo tests sign in a third person, make 150 todos as them, and check these things over HTTP:
+- Pages of 40 hold every todo exactly once, in the order they were made.
+- Each page's `next` is the id of its last todo, and the last page's `next` is null.
+- A page asked for without a limit holds 100.
+- A todo made while someone pages through is seen once, at the end.
+- Paging never reaches another person's todos, wherever it starts.
+- A bad `limit` or `after`, a name the route does not know, or a name given twice answers 400,
+  naming the problem.
+
+They found no bug in the built service. The gates found one in pickle before the tests ran: the
+operations file runs each operation as a command by building a request by hand, and it had no
+query parameters. hello's typecheck refused it, and the template now passes an empty query.
+
 ## Known gaps
 
-- **A list stops at 100.** `GET /todos` replies with the first 100 records and has no way to
-  reach the rest. Paging is next. (Jobs read every record: they page through the table.)
 - **Tries of a failing message follow one another at once.** Five tries take well under a second,
   so a fault that lasts longer than that still ends in a dead letter.
 - **A notice doesn't say which todo it is about.** A record a job makes has no link back to the

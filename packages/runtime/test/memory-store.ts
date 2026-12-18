@@ -71,10 +71,10 @@ export function memoryStore(): MemoryStore {
             .map((r) => shown(key, r)),
         );
       },
-      find(key, where, limit) {
+      find(key, where, limit, after = 0) {
         return Promise.resolve(
           seen(key)
-            .filter((r) => Object.entries(where).every(([k, v]) => r[k] === v))
+            .filter((r) => Number(r['id']) > after && Object.entries(where).every(([k, v]) => r[k] === v))
             .slice(0, limit)
             .map((r) => shown(key, r)),
         );

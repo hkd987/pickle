@@ -158,11 +158,11 @@ Feature: App rules and contracts
         ## Routes
 
         - `POST /carts`: Create a Cart. Body: {"total": money}. Reply: 201 with the Cart {"id": int, "total": money, "status": one of open | paid}.
-        - `GET /carts`: List Cart records (at most 100). Reply: 200 with {"items": [Cart, ...]}.
+        - `GET /carts`: List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Cart, ...], "next": int or null}.
         - `GET /carts/:id`: Read one Cart. Reply: 200 with the Cart {"id": int, "total": money, "status": one of open | paid}; 404 when there is none.
         - `POST /carts/:id/status`: Move status to another state. Allowed: open -> paid. New records start as open. Body: {"to": one of open | paid}. Reply: 200 with the updated Cart; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /line-items` (public): Create a LineItem. Body: {"qty": int}. Reply: 201 with the LineItem {"id": int, "qty": int}.
-        - `GET /line-items` (public): List LineItem records (at most 100). Reply: 200 with {"items": [LineItem, ...]}.
+        - `GET /line-items` (public): List LineItem records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [LineItem, ...], "next": int or null}.
         - `GET /line-items/:id` (public): Read one LineItem. Reply: 200 with the LineItem {"id": int, "qty": int}; 404 when there is none.
         - `POST /carts/:id/apply-coupon`: Operation applyCoupon on one Cart; it changes total. Body: {"percent": int}. Reply: 200 with {"cart": the updated Cart}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         """
@@ -346,11 +346,11 @@ Feature: App rules and contracts
         ## Routes
 
         - `POST /carts`: Create a Cart. Body: {"total": money}. Reply: 201 with the Cart {"id": int, "total": money, "status": one of open | paid}.
-        - `GET /carts`: List Cart records (at most 100). Reply: 200 with {"items": [Cart, ...]}.
+        - `GET /carts`: List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [Cart, ...], "next": int or null}.
         - `GET /carts/:id`: Read one Cart. Reply: 200 with the Cart {"id": int, "total": money, "status": one of open | paid}; 404 when there is none.
         - `POST /carts/:id/status`: Move status to another state. Allowed: open -> paid. New records start as open. Body: {"to": one of open | paid}. Reply: 200 with the updated Cart; 409 {"error": "transition-not-allowed", "field", "from", "to"} when the move is not allowed.
         - `POST /line-items` (public): Create a LineItem. Body: {"qty": int}. Reply: 201 with the LineItem {"id": int, "qty": int}.
-        - `GET /line-items` (public): List LineItem records (at most 100). Reply: 200 with {"items": [LineItem, ...]}.
+        - `GET /line-items` (public): List LineItem records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before. Reply: 200 with {"items": [LineItem, ...], "next": int or null}.
         - `GET /line-items/:id` (public): Read one LineItem. Reply: 200 with the LineItem {"id": int, "qty": int}; 404 when there is none.
         - `POST /carts/:id/apply-coupon`: Operation applyCoupon on one Cart; it changes total. Body: {"percent": int}. Reply: 200 with {"cart": the updated Cart}; 404 when there is none; 422 {"error": "precondition-failed", "unmet": [...]} when a rule's precondition does not hold.
         """

@@ -1,5 +1,5 @@
 {
-  "key": "474cc4898cdefd4fed65cca345d23c7a7dc6e379bca132286dd2b64054effe19",
+  "key": "2d92ea76b785e70c68c278fbe597795ab6184e9f93433dd7d1c48f0368a9d6ad",
   "restated": "For any call to contract text, the rule's scenarios must pass.",
   "rule": "contract-text",
   "text": "An app's contract in words is, for a library, the library contract in words of its name and shape, and for a service, the service contract in words of its name and shape",

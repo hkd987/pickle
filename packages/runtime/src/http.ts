@@ -12,6 +12,8 @@ export type RoutePolicy = { readonly access: 'authenticated' } | { readonly acce
 
 export interface RouteRequest {
   readonly params: Readonly<Record<string, string>>;
+  /** The URL's query parameters. Each name comes once: the pipeline refuses a name given twice. */
+  readonly query: Readonly<Record<string, string>>;
   readonly body: JsonValue | undefined;
   readonly principal: Principal | undefined;
 }
@@ -200,9 +202,22 @@ export function toJson(value: unknown): JsonValue {
   return null;
 }
 
-async function handled(match: Match, body: JsonValue | undefined, principal: Principal | undefined, requestId: string, adapters: Adapters): Promise<Reply> {
+/**
+ * The URL's query parameters, by name. A name given twice is refused, so a route never reads one
+ * of the values and silently drops the other.
+ */
+export function readQuery(url: URL): { readonly query: Readonly<Record<string, string>> } | Reply {
+  const names = [...url.searchParams.keys()];
+  const repeated = [...new Set(names.filter((name, i) => names.indexOf(name) !== i))];
+  if (repeated.length > 0) {
+    return invalid(repeated.map((name) => `"${name}" is given more than once.`));
+  }
+  return { query: Object.fromEntries(url.searchParams) };
+}
+
+async function handled(match: Match, request: Omit<RouteRequest, 'params'>, requestId: string, adapters: Adapters): Promise<Reply> {
   try {
-    return await match.route.handle({ params: match.params, body, principal });
+    return await match.route.handle({ ...request, params: match.params });
   } catch (error) {
     adapters.logger.error('handler-failed', {
       requestId,
@@ -253,8 +268,15 @@ export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: A
             result = reply(401, { error: 'unauthenticated', message: 'Sign in to call this route.' });
           } else {
             const read = await readBody(request);
+            const query = readQuery(url);
             const scoped = forCaller(routes, adapters, principal, request.method, url.pathname);
-            result = 'status' in read ? read : scoped === undefined ? internalError() : await handled(scoped, read.body, principal, requestId, adapters);
+            if ('status' in read) {
+              result = read;
+            } else if ('status' in query) {
+              result = query;
+            } else {
+              result = scoped === undefined ? internalError() : await handled(scoped, { query: query.query, body: read.body, principal }, requestId, adapters);
+            }
           }
         }
       } catch (error) {

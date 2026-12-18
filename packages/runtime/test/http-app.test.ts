@@ -85,6 +85,31 @@ describe('routing', () => {
     expect(result.status).toBe(200);
     expect(result.body).toEqual({ params: { id: 'a b' }, body: null, subject: null });
     expect(h.seen[0]?.body).toBeUndefined();
+    expect(h.seen[0]?.query).toEqual({ ignored: '1' });
+  });
+
+  test('a route gets the query parameters, decoded, by name', async () => {
+    const h = harness();
+    expect((await call(h, 'GET', '/items/1?limit=2&after=40&note=a%20b&empty=')).status).toBe(200);
+    expect(h.seen[0]?.query).toEqual({ limit: '2', after: '40', note: 'a b', empty: '' });
+    expect((await call(h, 'GET', '/items/1')).status).toBe(200);
+    expect(h.seen[1]?.query).toEqual({});
+  });
+
+  test('a query parameter given twice answers 400 and the route never runs', async () => {
+    const h = harness();
+    const result = await call(h, 'GET', '/items/1?limit=1&after=2&limit=3&after=2');
+    expect(result.status).toBe(400);
+    expect(result.body).toEqual({ error: 'invalid-request', problems: ['"limit" is given more than once.', '"after" is given more than once.'] });
+    expect(h.seen).toEqual([]);
+  });
+
+  test('a query parameter named __proto__ is a name like any other, never the prototype', async () => {
+    const h = harness();
+    expect((await call(h, 'GET', '/items/1?__proto__=x')).status).toBe(200);
+    const query = h.seen[0]?.query ?? {};
+    expect(Object.keys(query)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(query)).toBe(Object.prototype);
   });
 
   test('two routes may share a path with different methods', async () => {

@@ -152,6 +152,18 @@ export function storeContract(open: OpenStore): void {
         await store.insert('carts', { total: 8 });
         await store.insert('carts', { total: 9 });
         expect(await store.find('carts', {}, 10)).toEqual(await store.list('carts', 10));
+        expect(await store.find('carts', {}, 1, 1)).toEqual(await store.list('carts', 1, 1));
+      }));
+
+    test('after an id gives the matching rows whose id is greater, so pages cover every match once', () =>
+      withStore(async (store) => {
+        for (const status of ['open', 'paid', 'open', 'open', 'paid', 'open']) {
+          await store.insert('carts', { total: 1, status });
+        }
+        expect((await store.find('carts', { status: 'open' }, 2, 0)).map((r) => r['id'])).toEqual([1, 3]);
+        expect((await store.find('carts', { status: 'open' }, 2, 3)).map((r) => r['id'])).toEqual([4, 6]);
+        expect(await store.find('carts', { status: 'open' }, 2, 6)).toEqual([]);
+        expect((await store.find('carts', { status: 'paid', total: 1 }, 10, 2)).map((r) => r['id'])).toEqual([5]);
       }));
 
     test('can match on the id', () =>
@@ -476,6 +488,8 @@ export function storeContract(open: OpenStore): void {
       expect(await as(alice).find('todos', { title: 'eggs' }, 10)).toEqual([]);
       expect(await as(bob).find('todos', {}, 10)).toEqual([{ id: ids.b1, title: 'eggs' }]);
       expect(await as(alice).list('todos', 10, ids.a1)).toEqual([{ id: ids.a2, title: 'bread' }]);
+      expect(await as(alice).find('todos', {}, 10, ids.a1)).toEqual([{ id: ids.a2, title: 'bread' }]);
+      expect(await as(bob).find('todos', {}, 10, ids.a1)).toEqual([{ id: ids.b1, title: 'eggs' }]);
       await port.close();
     });
 

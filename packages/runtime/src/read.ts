@@ -117,6 +117,72 @@ export function rowId(row: Row): number | undefined {
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined;
 }
 
+/** The most records a list route gives at once, and how many it gives when not asked for fewer. */
+export const PAGE_LIMIT = 100;
+
+/** What a list route was asked for: at most `limit` records that hold `where`, whose ids are greater than `after`. */
+export interface ListQuery {
+  readonly limit: number;
+  readonly after: number;
+  readonly where: Row;
+}
+
+/**
+ * A query parameter that is a whole number from `least` to `most`, written plainly: digits only, no
+ * leading zero. `fallback` when it is absent. Only the query's own names count, so a parameter
+ * named like an object's built-in property is never found when it was not given.
+ */
+function wholeParam(query: Readonly<Record<string, string>>, key: string, range: readonly [number, number], fallback: number | undefined, problems: string[]): number | undefined {
+  if (!Object.hasOwn(query, key)) {
+    return fallback;
+  }
+  const value = query[key] ?? '';
+  const number = Number(value);
+  const [least, most] = range;
+  if (/^(0|[1-9][0-9]{0,14})$/u.test(value) && number >= least && number <= most) {
+    return number;
+  }
+  problems.push(`"${key}" must be a whole number from ${least} to ${most}.`);
+  return undefined;
+}
+
+/**
+ * Reads a list route's query parameters:
+ * - `limit`: how many records, from 1 to PAGE_LIMIT; PAGE_LIMIT when it is absent.
+ * - `after`: an id; only records with greater ids are listed. 0 when it is absent.
+ * - each of `filters`: a link the records must hold, as the linked record's id.
+ * Any other name is a problem, so a misspelt filter never lists every record.
+ */
+export function readList(query: Readonly<Record<string, string>>, filters: readonly string[], problems: string[]): ListQuery | undefined {
+  const before = problems.length;
+  const allowed = ['limit', 'after', ...filters];
+  for (const key of Object.keys(query)) {
+    if (!allowed.includes(key)) {
+      problems.push(`"${key}" is not a query parameter here; expected only: ${allowed.join(', ')}.`);
+    }
+  }
+  const limit = wholeParam(query, 'limit', [1, PAGE_LIMIT], PAGE_LIMIT, problems);
+  const after = wholeParam(query, 'after', [0, INT_LIMIT], 0, problems);
+  const where = filters.flatMap((name) => {
+    const id = wholeParam(query, name, [1, INT_LIMIT], undefined, problems);
+    return id === undefined ? [] : [[name, id] as const];
+  });
+  if (limit === undefined || after === undefined || problems.length > before) {
+    return undefined;
+  }
+  return { limit, after, where: Object.fromEntries(where) };
+}
+
+/**
+ * The `next` of a list reply, given the rows read with one more than `limit`: when there are more
+ * rows than `limit`, the id of the last row on the page, to pass as `after` for the next page;
+ * otherwise null, since this page is the last.
+ */
+export function nextAfter(rows: readonly Row[], limit: number): number | null {
+  const last = rows.length > limit ? rows[limit - 1] : undefined;
+  return last === undefined ? null : (rowId(last) ?? null);
+}
+
 export function flag(value: boolean): number {
   return value ? 1 : 0;
 }

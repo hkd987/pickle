@@ -61,11 +61,11 @@ function operations(query: Query, ownershipOf: Ownership, scope: () => Scope): O
       const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id > $1 ORDER BY id LIMIT $2`, [after, limit]);
       return shownRows(table, rows);
     },
-    async find(table: string, where: Row, limit: number): Promise<readonly Row[]> {
+    async find(table: string, where: Row, limit: number, after = 0): Promise<readonly Row[]> {
       ownerUntouched(ownershipOf, table, where);
       const keys = Object.keys(where);
-      const filter = keys.length === 0 ? '' : ` WHERE ${keys.map((k, i) => `${name(k)} IS NOT DISTINCT FROM $${String(i + 1)}`).join(' AND ')}`;
-      const { rows } = await query(`SELECT * FROM ${name(table)}${filter} ORDER BY id LIMIT $${String(keys.length + 1)}`, [...keys.map((k) => where[k] ?? null), limit]);
+      const filter = keys.map((k, i) => ` AND ${name(k)} IS NOT DISTINCT FROM $${String(i + 3)}`).join('');
+      const { rows } = await query(`SELECT * FROM ${name(table)} WHERE id > $1${filter} ORDER BY id LIMIT $2`, [after, limit, ...keys.map((k) => where[k] ?? null)]);
       return shownRows(table, rows);
     },
     async remove(table: string, id: number): Promise<boolean> {
