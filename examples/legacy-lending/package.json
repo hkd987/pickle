@@ -1,0 +1,8 @@
+{
+  "name": "legacy-lending",
+  "private": true,
+  "description": "A lending service written by hand, without pickle: the existing service pickle's reverse path starts from.",
+  "scripts": {
+    "start": "bun src/main.ts serve"
+  }
+}
