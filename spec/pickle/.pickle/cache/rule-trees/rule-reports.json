@@ -1,8 +1,8 @@
 {
-  "key": "f9c0f877841a445ae89d63d880b3f00dae9746b49d5ac454e63d9144bff5e12e",
+  "key": "4ce2deec536a865f7b2ed2cdc3d110147f5d190d6210efc95e8fb41b52e42892",
   "restated": "For any call to rule reports, the rule's scenarios must pass.",
   "rule": "rule-reports",
-  "text": "A build reports each of its rules, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass or the logic of its tree's operation still fails, and verified otherwise",
+  "text": "The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise",
   "tree": {
     "assumes": [],
     "operation": "ruleReports",

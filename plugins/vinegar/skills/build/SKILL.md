@@ -65,6 +65,11 @@ report is in `.pickle/build/report.json`.
 - **`error:` lines before any rule.** The project has a problem `check` would show. Fix it first.
 - **"Function ... has no rule" or "Operation ... has no rule".** No rule went to it. Write a rule
   that opens with its subject, or reword one that went to the wrong function.
+- **"rule ...: none of its scenarios calls ...".** The rule's tree names one operation or
+  function, but the rule's scenarios passed without calling it, or a function that uses it. The
+  next dev build asks for the tree again and says what the scenarios called. If the line comes
+  back, open the rule with the subject its scenarios test, or move the scenarios to the rule they
+  test.
 - **`question about rule ...`.** The model found the rule unclear. Make the rule exact, then build
   again.
 - **The same `repair:` failure twice.** The model keeps reading the rule or a step the same wrong

@@ -46,6 +46,7 @@ export * from './declared/property-result.ts';
 export * from './declared/scenario-status.ts';
 export * from './declared/failed-step.ts';
 export * from './declared/scenario-result.ts';
+export * from './declared/misbinding.ts';
 export * from './declared/location.ts';
 export * from './declared/severity.ts';
 export * from './declared/problem.ts';

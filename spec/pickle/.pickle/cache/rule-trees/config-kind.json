@@ -1,8 +1,8 @@
 {
-  "key": "b947f80b2c4ff17f1a3e45c1f9da2271c8f60cca5276cc81e2d029ca6e37aa83",
+  "key": "b26b3db308b6f2d9dbff5171c93cfab73fc0de1294e1807452001844d810dd5b",
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-kind",
-  "text": "pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message \"kind: must be one of service, library\"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave \"profile\" out', and its profile is still read; and a library whose adapters list at least one is a problem with the message 'adapters: a library has no ports to bind; leave \"adapters\" out'",
+  "text": "pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message \"kind: must be one of service, library\"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave \"profile\" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave \"adapters\" out', even when the adapters have a problem of their own",
   "tree": {
     "assumes": [],
     "operation": "decodeConfig",

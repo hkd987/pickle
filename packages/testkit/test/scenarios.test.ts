@@ -196,3 +196,33 @@ describe('statuses other than passed and failed', () => {
     expect(services.map((s) => s.closed)).toEqual([true]);
   });
 });
+
+// The build's misbound-rules gate reads what each scenario reached (spec/pickle/features/rule-reports.feature).
+describe('what each scenario reached', () => {
+  test('a verdict lists the routes its scenario reached, in the order first reached, and only when there are some', async () => {
+    const { newService } = lab();
+    const routes = [
+      { name: 'add', method: 'POST', path: '/add' },
+      { name: 'count', method: 'GET', path: '/count' },
+    ];
+    const source = `Feature: Counter
+
+  Scenario: adding then counting
+    When I add 2
+    Then the count is 2
+
+  Scenario: counting alone
+    Then the count is 0
+
+  Scenario: stopped before a request
+    Given a step nobody wrote
+`;
+    const feature: FeatureUnderTest = { file: 'features/counter.feature', source, steps: counterSteps([]) };
+    const verdicts = await runScenarios({ features: [feature], newService: async () => ({ ...(await newService()), routes }), token: TOKEN });
+    expect(verdicts.map((v) => [v.scenario, v.status, v.reached, v.commanded])).toEqual([
+      ['adding then counting', 'passed', ['add', 'count'], undefined],
+      ['counting alone', 'passed', ['count'], undefined],
+      ['stopped before a request', 'undefined', undefined, undefined],
+    ]);
+  });
+});

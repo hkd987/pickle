@@ -10,4 +10,6 @@ export type ScenarioResult = {
   readonly status: ScenarioStatus;
   readonly step?: FailedStep;
   readonly message?: string;
+  readonly reached?: readonly string[];
+  readonly commanded?: boolean;
 };

@@ -74,6 +74,11 @@ imports something `src/self` does not define yet.
   such rule a function of its own, named for exactly what it reads (`readContractType` for "A
   contract type at a path P is read from..."), used by the function the scenarios call. Check the
   `read as:` lines once it passes.
+- **"rule ...: none of its scenarios calls ...".** The rule's tree names a function its scenarios
+  never reach, directly or through a function that uses it. Any build that finds this, a release
+  too, marks the rule's cache entry, and the next dev build asks for the tree again with what the
+  scenarios called. If it comes back, the rule does not open with its subject: reword it so the
+  first words name the function, as `ruleReports`' rule now does.
 - **A body keeps failing the same way across functions.** The prompt or a template is at fault.
   Prompts are built from the `prompt` features in `spec/pickle/features`; change them there and go
   round the loop again.

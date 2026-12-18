@@ -5,5 +5,5 @@ export type { FeatureUnderTest, ScenarioRun, ScenarioVerdict } from './scenarios
 export { runScenarios } from './scenarios.ts';
 export type { FakePort, FakePorts } from './ports.ts';
 export { BrokenFake, createFakePorts } from './ports.ts';
-export type { CommandLineUnderTest, ServiceUnderTest } from './world.ts';
-export { AssertionFailure, createWorld } from './world.ts';
+export type { CommandLineUnderTest, Reached, RouteUnderTest, ServiceUnderTest } from './world.ts';
+export { AssertionFailure, createWorld, nothingReached, routeNamed } from './world.ts';

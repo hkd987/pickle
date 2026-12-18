@@ -55,7 +55,7 @@ Feature: What a build reports about its rules
       """
 
   @id:rule-reports
-  Rule: A build reports each of its rules, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass or the logic of its tree's operation still fails, and verified otherwise
+  Rule: The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise
 
     Scenario: the gates ran, one rule passed and one failed its property check
       When the build reports on these rules:
@@ -74,10 +74,10 @@ Feature: What a build reports about its rules
             {"rule": "score-counts", "operation": "score", "status": "passed", "runs": 200}
           ],
           "scenarios": [
-            {"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed"},
+            {"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["create", "applyCoupon"]},
             {"feature": "features/coupons.feature", "scenario": "a loose scenario", "line": 20, "status": "failed"},
             {"feature": "features/scoring.feature", "scenario": "three hits", "line": 4, "status": "passed"},
-            {"feature": "features/coupons.feature", "scenario": "a small coupon", "line": 12, "status": "passed"}
+            {"feature": "features/coupons.feature", "scenario": "a small coupon", "line": 12, "status": "passed", "reached": ["applyCoupon"]}
           ],
           "failing": []
         }
@@ -90,8 +90,8 @@ Feature: What a build reports about its rules
             "restated": "For any call to apply coupon, the rule's scenarios must pass.",
             "property": {"rule": "coupon-caps", "operation": "applyCoupon", "status": "passed", "runs": 200},
             "scenarios": [
-              {"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed"},
-              {"feature": "features/coupons.feature", "scenario": "a small coupon", "line": 12, "status": "passed"}
+              {"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["create", "applyCoupon"]},
+              {"feature": "features/coupons.feature", "scenario": "a small coupon", "line": 12, "status": "passed", "reached": ["applyCoupon"]}
             ],
             "verdict": "verified"
           },
@@ -112,14 +112,33 @@ Feature: What a build reports about its rules
         """
       And the gates found:
         """
-        {"properties": [], "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed"}], "failing": ["applyCoupon"]}
+        {"properties": [], "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["applyCoupon"]}], "failing": ["applyCoupon"]}
         """
       Then the rule reports are:
         """
         [{
           "id": "coupon-caps", "text": "A coupon takes at most the total", "level": "standard", "operation": "applyCoupon",
           "restated": "For any call to apply coupon, the rule's scenarios must pass.",
-          "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed"}],
+          "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["applyCoupon"]}],
+          "verdict": "failed"
+        }]
+        """
+
+    Scenario: a rule whose scenarios passed without calling its operation fails
+      When the build reports on these rules:
+        """
+        [{"rule": "coupon-caps", "tree": {"rule": "coupon-caps", "operation": "applyCoupon", "assumes": []}, "problems": [], "questions": []}]
+        """
+      And the gates found:
+        """
+        {"properties": [], "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["create", "get"]}], "failing": []}
+        """
+      Then the rule reports are:
+        """
+        [{
+          "id": "coupon-caps", "text": "A coupon takes at most the total", "level": "standard", "operation": "applyCoupon",
+          "restated": "For any call to apply coupon, the rule's scenarios must pass.",
+          "scenarios": [{"feature": "features/coupons.feature", "scenario": "a big coupon", "line": 7, "status": "passed", "reached": ["create", "get"]}],
           "verdict": "failed"
         }]
         """
@@ -224,6 +243,107 @@ Feature: What a build reports about its rules
           {"severity": "error", "code": "function-without-rule", "message": "Function score has no rule, so nothing says what it should do. Add a Rule: about it to a feature file."}
         ]
         """
+
+  @id:misbound-rules
+  Rule: A rule is misbound when the first tree whose rule is its id names one of the shape's operations, or, when the shape has no operations, one of its functions; and the scenario runs whose rule it is, among the results, are at least one, all passed, none ran the command line, and none of the names they reached is the name the tree names or that of a function that uses it, where a function uses each function in its uses and each that those use, at any depth; a misbinding is the rule's id, the name its tree names, and the names its runs reached, each once, in the order they first come; the misbindings follow the order of the features and of the rules in each
+
+    Scenario Outline: rules whose scenarios call what their trees name, or that are not checked
+      When the misbound rules are found for these trees and scenario results:
+        """
+        {
+          "trees": [{"rule": "coupon-caps", "operation": "applyCoupon", "assumes": []}, {"rule": "score-counts", "operation": "score", "assumes": []}],
+          "results": <results>
+        }
+        """
+      Then there are no misbindings
+
+      Examples:
+        | results                                                                                                                                                                                                                                                       |
+        | []                                                                                                                                                                                                                                                            |
+        | [{"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["create", "applyCoupon", "get"]}, {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "status": "passed", "reached": ["create", "get"]}] |
+        | [{"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "failed", "reached": ["create"]}, {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "status": "passed", "reached": ["create"]}]                              |
+        | [{"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["create"], "commanded": true}, {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "status": "passed", "reached": ["get"]}]             |
+        | [{"feature": "features/scoring.feature", "scenario": "c", "line": 4, "status": "passed", "reached": ["create"]}]                                                                                                                                             |
+        | [{"feature": "features/coupons.feature", "scenario": "loose", "line": 20, "status": "passed"}]                                                                                                                                                              |
+        | [{"feature": "coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["applyCoupon"]}, {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "status": "passed"}, {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "example": 14, "status": "passed", "reached": ["applyCoupon"]}] |
+
+    Scenario: a rule whose scenarios never call its operation
+      When the misbound rules are found for these trees and scenario results:
+        """
+        {
+          "trees": [{"rule": "coupon-caps", "operation": "applyCoupon", "assumes": []}, {"rule": "coupon-caps", "operation": "score", "assumes": []}],
+          "results": [
+            {"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["create", "get"]},
+            {"feature": "features/coupons.feature", "scenario": "b", "line": 12, "status": "passed", "reached": ["get", "moveStatus"]}
+          ]
+        }
+        """
+      Then the misbindings are:
+        """
+        [{"rule": "coupon-caps", "operation": "applyCoupon", "reached": ["create", "get", "moveStatus"]}]
+        """
+
+    Scenario: a rule whose scenarios call nothing
+      When the misbound rules are found for these trees and scenario results:
+        """
+        {
+          "trees": [{"rule": "coupon-caps", "operation": "applyCoupon", "assumes": []}],
+          "results": [{"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed"}]
+        }
+        """
+      Then the misbindings are:
+        """
+        [{"rule": "coupon-caps", "operation": "applyCoupon", "reached": []}]
+        """
+
+    Scenario: in a library, a rule on a function its scenarios reach through the functions they call
+      Given this shape:
+        """
+        {"entities": [], "machines": [], "operations": [], "types": [], "functions": [
+          {"kind": "function", "name": "decodeConfig", "params": [{"name": "value", "type": {"kind": "json"}}], "output": {"kind": "json"}, "uses": ["readProfile"], "internal": false},
+          {"kind": "function", "name": "readProfile", "params": [{"name": "value", "type": {"kind": "json"}}], "output": {"kind": "json"}, "uses": ["readBuild"], "internal": true},
+          {"kind": "function", "name": "readBuild", "params": [{"name": "value", "type": {"kind": "json"}}], "output": {"kind": "json"}, "uses": [], "internal": true},
+          {"kind": "function", "name": "readShape", "params": [{"name": "text", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "json"}, "uses": ["readShape", "readBuild"], "internal": false},
+          {"kind": "function", "name": "projectAdapters", "params": [{"name": "root", "type": {"kind": "scalar", "scalar": "text"}}], "output": {"kind": "json"}, "uses": [], "internal": false}
+        ]}
+        """
+      When the misbound rules are found for these trees and scenario results:
+        """
+        {
+          "trees": [{"rule": "coupon-caps", "operation": "readBuild", "assumes": []}, {"rule": "score-counts", "operation": "projectAdapters", "assumes": []}],
+          "results": [
+            {"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["decodeConfig"]},
+            {"feature": "features/scoring.feature", "scenario": "c", "line": 4, "status": "passed", "reached": ["readShape", "decodeConfig", "readShape"]}
+          ]
+        }
+        """
+      Then the misbindings are:
+        """
+        [{"rule": "score-counts", "operation": "projectAdapters", "reached": ["readShape", "decodeConfig"]}]
+        """
+
+    Scenario: a rule whose tree names nothing in the shape is not checked
+      When the misbound rules are found for these trees and scenario results:
+        """
+        {
+          "trees": [{"rule": "coupon-caps", "operation": "redeem", "assumes": []}],
+          "results": [{"feature": "features/coupons.feature", "scenario": "a", "line": 7, "status": "passed", "reached": ["create"]}]
+        }
+        """
+      Then there are no misbindings
+
+  @id:misbinding-line
+  Rule: A misbinding's line is "rule ", its rule, ": none of its scenarios calls ", the name its tree names, ", the ", "operation" when the shape has an operation of that name and "function" otherwise, " its tree names, or a function that uses it; they call ", the names they reached joined by ", ", or "nothing" when there are none, ". The next dev build asks for its tree again."
+
+    Scenario Outline: the line of a misbinding
+      When the line of the misbinding <misbinding> is written
+      Then the line is "<line>"
+
+      Examples:
+        | misbinding                                                                                  | line                                                                                                                                                     |
+        | {"rule": "coupon-caps", "operation": "applyCoupon", "reached": ["create", "get"]}          | rule coupon-caps: none of its scenarios calls applyCoupon, the operation its tree names, or a function that uses it; they call create, get. The next dev build asks for its tree again. |
+        | {"rule": "config-adapters", "operation": "score", "reached": ["decodeConfig"]}             | rule config-adapters: none of its scenarios calls score, the function its tree names, or a function that uses it; they call decodeConfig. The next dev build asks for its tree again. |
+        | {"rule": "coupon-caps", "operation": "applyCoupon", "reached": []}                         | rule coupon-caps: none of its scenarios calls applyCoupon, the operation its tree names, or a function that uses it; they call nothing. The next dev build asks for its tree again. |
 
   @id:empty-ranges
   Rule: For each rule whose tree names an operation or function, the first of the shape's callables with that name, take its tree as checked among all the trees, and for each field its assumptions are on together with their ref, or no ref, in the order they first come, the greatest of the mins and the least of the maxes of its assumptions on that field with that ref; when there is a min and a max and the greatest min is above the least max, and no problem was made yet for that field and ref of that operation, or for a function, of that rule, it is an error assumptions-leave-no-input at the rule's location; for an operation it names the rules, in the order they are given, whose trees name the operation and assume something on the field with that ref, a rule's tree being the first tree with its id, and its effect is "so ", the operation and " would refuse every request"; for a function it names the rule, and its effect is "so no check of the rule can draw an input"; and its message is "Rule " and the id, or "Rules " and the ids joined by ", ", then " assumes " or " assume ", the assumption on the field, with that ref when there is one, from that min to that max, described for the callable exactly as the description reads, ", which no input can be, ", the effect, and ". Read back each rule's assumptions, and fix its Assumes: lines."

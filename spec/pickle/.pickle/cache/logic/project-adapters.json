@@ -1,10 +1,9 @@
 {
-  "basis": "9d2ba12fdc723b82a2e208c5aa3aad6400a3a85e1e436b370a22e3717269a275",
-  "body": "if (config.adapters.length === 0) {\n  return { files: [], problems: [] };\n}\nconst dir = joinPath([root, 'adapters']);\nconst problems: T.Problem[] = [];\nfor (const port of config.adapters) {\n  const modulePath = joinPath([dir, port + '.ts']);\n  const present = await ports.fs.exists(modulePath);\n  if (!present) {\n    problems.push({\n      severity: 'error',\n      code: 'no-adapter',\n      message: 'pickle.json says the project binds ' + port + ' itself, but adapters/' + port + '.ts is missing.',\n      location: { file: 'pickle.json', line: 1 },\n    });\n  }\n}\nconst listed = await ports.fs.glob(dir, '**/*');\nconst files: T.TextFile[] = [];\nfor (const path of listed) {\n  const content = await ports.fs.readText(joinPath([dir, path]));\n  if (content !== undefined) {\n    files.push({ path, content });\n  }\n}\nreturn { files, problems };",
-  "key": "628aa056599abe04cdf5b8ba8f6494d5901546a976be0a78cc803c5d380fd743",
+  "basis": "7ca494c7a013d8df23f7aa5180baca295c3192408264cf35f0b755f7fafba0f8",
+  "body": "if (config.adapters.length === 0) {\n  return { files: [], problems: [] };\n}\nconst dir = joinPath([root, 'adapters']);\nconst problems: T.Problem[] = [];\nfor (const port of config.adapters) {\n  const modulePath = joinPath([root, 'adapters', port + '.ts']);\n  const present = await ports.fs.exists(modulePath);\n  if (!present) {\n    problems.push({\n      severity: 'error',\n      code: 'no-adapter',\n      message: 'pickle.json says the project binds ' + port + ' itself, but adapters/' + port + '.ts is missing.',\n      location: { file: 'pickle.json', line: 1 },\n    });\n  }\n}\nconst listed = await ports.fs.glob(dir, '**/*');\nconst files: T.TextFile[] = [];\nfor (const path of listed) {\n  const content = await ports.fs.readText(joinPath([dir, path]));\n  if (content !== undefined) {\n    files.push({ path, content });\n  }\n}\nreturn { files, problems };",
+  "key": "ef2d1ada08afeb81431333db2c5c1220a1360f7a8fa27c5ce4b8f2dc163e7d16",
   "operation": "projectAdapters",
   "rules": [
-    "config-adapters",
     "project-adapters"
   ]
 }

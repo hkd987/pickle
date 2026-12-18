@@ -1,11 +1,11 @@
 {
   "key": "3dd967db3711c90475f2e085fc8352a1abd80537d123e8460708b534298d41cd",
-  "restated": "For any call to project adapters, the rule's scenarios must pass.",
+  "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-adapters",
   "text": "pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, design, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message \"adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets\"",
   "tree": {
     "assumes": [],
-    "operation": "projectAdapters",
+    "operation": "decodeConfig",
     "rule": "config-adapters"
   }
 }

@@ -10,7 +10,8 @@ The model writes only three things:
 - the step definitions.
 
 Templates write everything else. Deterministic gates decide whether the generated code is accepted:
-type check, lint, property checks and every scenario. When a gate fails, pickle repairs the code within
+type check, lint, property checks and every scenario, and each rule's scenarios must call the
+operation or function its tree names. When a gate fails, pickle repairs the code within
 a fixed number of rounds. When it cannot decide something alone, it asks the spec owner a question in
 plain words.
 

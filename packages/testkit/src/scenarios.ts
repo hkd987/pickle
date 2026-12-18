@@ -5,7 +5,7 @@ import { CucumberExpression, ParameterTypeRegistry } from '@cucumber/cucumber-ex
 import type { StepArgs, StepDefinition } from '@pickle/runtime';
 import { describeError } from './properties.ts';
 import type { ServiceUnderTest } from './world.ts';
-import { AssertionFailure, createWorld } from './world.ts';
+import { AssertionFailure, createWorld, nothingReached } from './world.ts';
 
 export interface FeatureUnderTest {
   /** The feature's file, as reported back: `features/discounts.feature`. */
@@ -24,6 +24,10 @@ export interface ScenarioVerdict {
   readonly status: 'passed' | 'failed' | 'undefined' | 'ambiguous' | 'errored';
   readonly step?: { readonly keyword: string; readonly text: string; readonly line: number };
   readonly message?: string;
+  /** The operations, functions and workflows the scenario called, each once in the order first called. */
+  readonly reached?: readonly string[];
+  /** Present when the scenario ran the command line, whose workflows are not listed in `reached`. */
+  readonly commanded?: true;
 }
 
 export interface ScenarioRun {
@@ -138,7 +142,13 @@ async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIn
   } catch (error) {
     return { ...base, status: 'errored', message: `The service could not start: ${describeError(error)}` };
   }
-  const world = createWorld(service, run.token, run.tokenFor);
+  const reached = nothingReached();
+  const world = createWorld(service, run.token, run.tokenFor, reached);
+  // What the scenario reached, read when its verdict is made: after the steps it ran.
+  const reach = (): Pick<ScenarioVerdict, 'reached' | 'commanded'> => ({
+    ...(reached.names.length === 0 ? {} : { reached: [...reached.names] }),
+    ...(reached.commanded ? { commanded: true } : {}),
+  });
   try {
     for (const step of pickle.steps) {
       const ast = index.steps.get(step.astNodeIds[0] ?? '');
@@ -149,7 +159,7 @@ async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIn
       });
       const [match] = matches;
       if (match === undefined) {
-        return { ...base, status: 'undefined', step: where, message: `No step definition matches "${step.text}".` };
+        return { ...base, status: 'undefined', step: where, message: `No step definition matches "${step.text}".`, ...reach() };
       }
       if (matches.length > 1) {
         return {
@@ -157,6 +167,7 @@ async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIn
           status: 'ambiguous',
           step: where,
           message: `Several step definitions match "${step.text}": ${matches.map((m) => m.d.definition.expression).join(' | ')}`,
+          ...reach(),
         };
       }
       const values = match.args.map((a) => a.getValue(null));
@@ -166,10 +177,10 @@ async function runPickle(feature: FeatureUnderTest, pickle: Pickle, index: AstIn
         await withTimeout(match.d.definition.run(world, args), run.stepTimeoutMs ?? 10_000, `The step "${step.text}"`);
       } catch (error) {
         const status = error instanceof AssertionFailure ? 'failed' : 'errored';
-        return { ...base, status, step: where, message: describeError(error) };
+        return { ...base, status, step: where, message: describeError(error), ...reach() };
       }
     }
-    return { ...base, status: 'passed' };
+    return { ...base, status: 'passed', ...reach() };
   } finally {
     await service.close();
   }

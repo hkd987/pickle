@@ -82,8 +82,8 @@ describe('regressions', () => {
       diagnostics: [[]],
       properties: [[failed('even', 'isEven'), failed('odd', 'isOdd')], [passed('even', 'isEven'), passed('odd', 'isOdd')]],
       scenarios: [[
-        { feature: 'features/parity.feature', scenario: 'zero is even', line: 5, status: 'passed' as const },
-        { feature: 'features/parity.feature', scenario: 'one is odd', line: 10, status: 'passed' as const },
+        { feature: 'features/parity.feature', scenario: 'zero is even', line: 5, status: 'passed' as const, reached: ['isEven'] },
+        { feature: 'features/parity.feature', scenario: 'one is odd', line: 10, status: 'passed' as const, reached: ['isOdd'] },
       ]],
     };
     const f = fakes(files, program, [feature]);
@@ -120,7 +120,8 @@ describe('regressions', () => {
     const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
     const property = (rule: string, fn: string, status: 'passed' | 'failed') =>
       status === 'passed' ? { rule, operation: fn, status, runs: 100 } : { rule, operation: fn, status, runs: 1, counterexample: { amount: 100 }, message: `${fn} is wrong` };
-    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/prices.feature', scenario: name, line, status });
+    // price uses tax, so a scenario that calls price reaches both rules' functions.
+    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/prices.feature', scenario: name, line, status, reached: ['price'] });
     const program = {
       replies: new Map([
         ['rule-tree:price-adds-tax', [tree('price')]],
@@ -181,7 +182,7 @@ describe('regressions', () => {
     const tree = (fn: string): string => `\`\`\`json\n{"operation": "${fn}", "pattern": null, "assumes": [], "ambiguities": []}\n\`\`\``;
     const property = (rule: string, fn: string, status: 'passed' | 'failed') =>
       status === 'passed' ? { rule, operation: fn, status, runs: 100 } : { rule, operation: fn, status, runs: 1, counterexample: { n: 3 }, message: `${fn} is wrong` };
-    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/ring.feature', scenario: name, line, status });
+    const scenario = (name: string, line: number, status: 'passed' | 'failed') => ({ feature: 'features/ring.feature', scenario: name, line, status, reached: ['ringA'] });
     const wrong = [property('a-rule', 'ringA', 'failed'), property('b-rule', 'ringB', 'passed'), property('c-rule', 'ringC', 'passed')];
     const right = [property('a-rule', 'ringA', 'passed'), property('b-rule', 'ringB', 'passed'), property('c-rule', 'ringC', 'passed')];
     const program = {

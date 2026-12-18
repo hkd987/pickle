@@ -89,7 +89,7 @@ Feature: Building units
         """
 
   @id:rule-tree-unit
-  Rule: A rule's tree unit, for a rule, the shape, its key and a model, keeps that rule and key; it is reused when the entry the cache holds in the rule-tree file for the rule's id has exactly that "key", and its "tree", or null when it has none, reads for the rule and the shape as a tree with no questions: the unit is then that tree with the status reused and no problems or questions, and the model is asked nothing; otherwise the model is asked at most twice, for rule-tree, the rule's id and the model, with the rule-tree prompt for the rule and the shape, the second time with a repair whose previous answer is the first answer and whose failures are the first answer's failures; when the model gives no answer, the unit fails at once with the first answer's failures, if any, followed by the model's reason as its problems; an answer's tree is its json code block, parsed by the data port, read for the rule and the shape; an answer fails with the code block's reason when it has no json block, with "The json block does not parse: " and the data port's reason when the block does not parse, and with the reader's problems when the tree is refused; an answer whose tree reads with questions ends the unit as failed with those questions and no problems; one that reads with none gives the unit its tree, with the status generated and no problems; when both answers fail, the unit fails with the second answer's failures as its problems; a failed unit has no tree
+  Rule: A rule's tree unit, for a rule, the shape, its key and a model, keeps that rule and key; it is reused when the entry the cache holds in the rule-tree file for the rule's id has exactly that "key", and its "tree", or null when it has none, reads for the rule and the shape as a tree with no questions: the unit is then that tree with the status reused and no problems or questions, and the model is asked nothing; otherwise the model is asked at most twice, for rule-tree, the rule's id and the model, with the rule-tree prompt for the rule and the shape: the first time with no repair, unless that entry has exactly that "key" and a "misbound" object whose "tree" is an object and whose "reached" is a list of text, when it has a repair whose previous answer is "```json", a line break, the canonical JSON text of that tree, a line break and "```", and whose one failure is "Its scenarios call ", the reached names joined by ", ", or "nothing" when there are none, ", and none of those is or uses the one this tree names. Name the operation or function whose behaviour the rule describes: one its scenarios call, or one that those use."; the second time with a repair whose previous answer is the first answer and whose failures are the first answer's failures; when the model gives no answer, the unit fails at once with the first answer's failures, if any, followed by the model's reason as its problems; an answer's tree is its json code block, parsed by the data port, read for the rule and the shape; an answer fails with the code block's reason when it has no json block, with "The json block does not parse: " and the data port's reason when the block does not parse, and with the reader's problems when the tree is refused; an answer whose tree reads with questions ends the unit as failed with those questions and no problems; one that reads with none gives the unit its tree, with the status generated and no problems; when both answers fail, the unit fails with the second answer's failures as its problems; a failed unit has no tree
 
     Scenario: a tree the cache holds under the same key
       Given the cache's file "rule-trees/double-it.json" holds:
@@ -116,6 +116,64 @@ Feature: Building units
       Then the unit's tree is {"rule": "double-it", "operation": "double", "assumes": []}
       And the unit's status is generated, with no problems and no questions
       And the model was asked once, for rule-tree, "double-it" and the model "sonnet", with the rule-tree prompt for the rule and the shape
+
+    Scenario: a tree its scenarios never called is asked for again, with what they called
+      Given the cache's file "rule-trees/double-it.json" holds:
+        """
+        {"key": "k1", "rule": "double-it", "text": "Doubling a number gives twice the number", "misbound": {"tree": {"rule": "double-it", "operation": "triple", "assumes": []}, "reached": ["twice", "half"]}}
+        """
+      And the model answers:
+        """
+        ```json
+        {"operation": "double"}
+        ```
+        """
+      When the rule's tree unit is got with the key "k1" and the model "sonnet"
+      Then the unit's tree is {"rule": "double-it", "operation": "double", "assumes": []}
+      And the unit's status is generated, with no problems and no questions
+      And the model's first request has the rule-tree prompt for the rule and the shape with this repair:
+        """
+        {"previous": "```json\n{\"assumes\":[],\"operation\":\"triple\",\"rule\":\"double-it\"}\n```", "failures": ["Its scenarios call twice, half, and none of those is or uses the one this tree names. Name the operation or function whose behaviour the rule describes: one its scenarios call, or one that those use."]}
+        """
+
+    Scenario Outline: a misbound entry asks with no repair when it is not for this key or not whole
+      Given the cache's file "rule-trees/double-it.json" holds:
+        """
+        <entry>
+        """
+      And the model answers:
+        """
+        ```json
+        {"operation": "double"}
+        ```
+        """
+      When the rule's tree unit is got with the key "k1" and the model "sonnet"
+      Then the unit's status is generated, with no problems and no questions
+      And the model was asked once, for rule-tree, "double-it" and the model "sonnet", with the rule-tree prompt for the rule and the shape
+
+      Examples:
+        | entry                                                                                                             |
+        | {"key": "old", "rule": "double-it", "misbound": {"tree": {"rule": "double-it", "operation": "triple"}, "reached": []}} |
+        | {"key": "k1", "rule": "double-it", "misbound": {"tree": "triple", "reached": []}}                               |
+        | {"key": "k1", "rule": "double-it", "misbound": {"tree": {"operation": "triple"}, "reached": ["twice", 2]}}       |
+        | {"key": "k1", "rule": "double-it", "misbound": {"tree": {"operation": "triple"}}}                               |
+
+    Scenario: a misbound entry whose scenarios called nothing
+      Given the cache's file "rule-trees/double-it.json" holds:
+        """
+        {"key": "k1", "misbound": {"tree": {"operation": "triple"}, "reached": []}}
+        """
+      And the model answers:
+        """
+        ```json
+        {"operation": "double"}
+        ```
+        """
+      When the rule's tree unit is got with the key "k1" and the model "sonnet"
+      Then the model's first request has the rule-tree prompt for the rule and the shape with this repair:
+        """
+        {"previous": "```json\n{\"operation\":\"triple\"}\n```", "failures": ["Its scenarios call nothing, and none of those is or uses the one this tree names. Name the operation or function whose behaviour the rule describes: one its scenarios call, or one that those use."]}
+        """
 
     Scenario: an answer with no json block, then a good one
       Given the model answers "I think it doubles." and then:

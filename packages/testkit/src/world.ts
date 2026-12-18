@@ -20,10 +20,45 @@ export type CommandLineUnderTest = (
   io: { readonly out: (text: string) => void; readonly err: (text: string) => void },
 ) => Promise<number>;
 
+/** One of a service's routes, by the name of what it calls: an operation's route is named for the operation. */
+export interface RouteUnderTest {
+  readonly name: string;
+  readonly method: string;
+  /** The route's path, with a segment such as `:id` for any one segment. */
+  readonly path: string;
+}
+
+/**
+ * What a scenario called through the world: the names of the routes it requested, the functions it
+ * called and the workflows it ran, each once in the order first called; and whether it ran the
+ * command line, whose workflows the world does not see.
+ */
+export interface Reached {
+  readonly names: string[];
+  commanded: boolean;
+}
+
+/** An empty record of what a scenario called. */
+export function nothingReached(): Reached {
+  return { names: [], commanded: false };
+}
+
+/** The name of the first route that answers a request with this method and path, if any. */
+export function routeNamed(routes: readonly RouteUnderTest[], method: string, path: string): string | undefined {
+  const parts = (path.split('?')[0] ?? '').split('/');
+  const route = routes.find((r) => {
+    const want = r.path.split('/');
+    return r.method === method && want.length === parts.length && want.every((segment, i) => (segment.startsWith(':') ? (parts[i] ?? '') !== '' : segment === parts[i]));
+  });
+  return route?.name;
+}
+
 /** The app under test, as the scenario runner sees it: a request handler, and a library's functions. */
 export interface ServiceUnderTest {
   handle(request: Request): Promise<Response>;
   close(): Promise<void>;
+  /** A service's routes, so that a request is known by what it calls. */
+  readonly routes?: readonly RouteUnderTest[];
   /** A library's functions, which steps call through `World.call`. */
   readonly calls?: readonly FunctionCall<JsonValue, JsonValue>[];
   /** A library's workflows, which steps run through `World.run`. */
@@ -94,10 +129,21 @@ function callFunction(service: ServiceUnderTest, fn: string, args: readonly Json
   return output;
 }
 
-
-
-/** The World step definitions use: the service's public HTTP surface and a scenario's memory. */
-export function createWorld(service: ServiceUnderTest, token: string, tokenFor: (roles: readonly string[]) => string = () => token): World {
+/**
+ * The World step definitions use: the service's public HTTP surface and a scenario's memory. What
+ * the scenario calls through it is added to `reached`.
+ */
+export function createWorld(
+  service: ServiceUnderTest,
+  token: string,
+  tokenFor: (roles: readonly string[]) => string = () => token,
+  reached: Reached = nothingReached(),
+): World {
+  const reach = (name: string | undefined): void => {
+    if (name !== undefined && !reached.names.includes(name)) {
+      reached.names.push(name);
+    }
+  };
   let lastReply: HttpReply | undefined;
   const memory = new Map<string, JsonValue>();
   const workflows = service.workflows ?? [];
@@ -113,6 +159,7 @@ export function createWorld(service: ServiceUnderTest, token: string, tokenFor: 
     if (body !== undefined) {
       headers.set('content-type', 'application/json');
     }
+    reach(routeNamed(service.routes ?? [], method, path));
     const response = await service.handle(
       new Request(`http://service.test${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }),
     );
@@ -178,12 +225,21 @@ export function createWorld(service: ServiceUnderTest, token: string, tokenFor: 
       return found;
     },
     cents: (dollars) => Math.round(dollars * 100),
-    call: (fn, args) => callFunction(service, fn, args),
-    run: (workflow, args) => runWorkflow(workflows, fakes, workflow, args, (message) => new AssertionFailure(message)),
+    call: (fn, args) => {
+      reach((service.calls ?? []).find((c) => c.name === fn)?.name);
+      return callFunction(service, fn, args);
+    },
+    run: (workflow, args) => {
+      reach(workflows.find((w) => w.name === workflow)?.name);
+      return runWorkflow(workflows, fakes, workflow, args, (message) => new AssertionFailure(message));
+    },
     answer: (port, method, output, args) => {
       fakes.answer(port, method, output, args);
     },
-    command: (args) => runCommand(service.command, fakes.portsFor((service.ports ?? []).map((port) => port.name)), args),
+    command: (args) => {
+      reached.commanded = true;
+      return runCommand(service.command, fakes.portsFor((service.ports ?? []).map((port) => port.name)), args);
+    },
     calls: (port, method) => fakes.calls(port, method),
     expectEqual: (actual, expected, what) => {
       if (canonical(actual) !== canonical(expected)) {

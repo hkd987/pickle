@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { FunctionCall, JsonValue } from '@pickle/runtime';
 import { isFields } from '@pickle/runtime';
 import type { ServiceUnderTest } from '../src/world.ts';
-import { AssertionFailure, createWorld } from '../src/world.ts';
+import { AssertionFailure, createWorld, nothingReached, routeNamed } from '../src/world.ts';
 import { rejection, thrown } from './helpers.ts';
 
 interface Seen {
@@ -210,6 +210,41 @@ function messageOf(error: unknown): string {
   return error.message;
 }
 
+// The build's misbound-rules gate reads what each scenario reached (spec/pickle/features/rule-reports.feature).
+describe('what a scenario reached', () => {
+  const routes = [
+    { name: 'listOrders', method: 'GET', path: '/orders' },
+    { name: 'getOrder', method: 'GET', path: '/orders/:id' },
+    { name: 'placeOrder', method: 'POST', path: '/orders' },
+  ];
+
+  test('a request names the first route of its method whose segments match, the query left out', () => {
+    expect(routeNamed(routes, 'GET', '/orders?limit=5')).toBe('listOrders');
+    expect(routeNamed(routes, 'GET', '/orders/42')).toBe('getOrder');
+    expect(routeNamed(routes, 'POST', '/orders')).toBe('placeOrder');
+    expect(routeNamed(routes, 'GET', '/orders/')).toBeUndefined();
+    expect(routeNamed(routes, 'GET', '/orders/42/items')).toBeUndefined();
+    expect(routeNamed(routes, 'POST', '/orders/42')).toBeUndefined();
+    expect(routeNamed([], 'GET', '/orders')).toBeUndefined();
+  });
+
+  test('requests add the routes they reach, each once, in the order first reached', async () => {
+    const reached = nothingReached();
+    const world = createWorld({ ...recordingService().service, routes }, 't', () => 't', reached);
+    await world.request('POST', '/orders', { item: 'tea' });
+    await world.request('GET', '/orders/1');
+    await world.requestAnonymously('POST', '/orders', {});
+    await world.request('GET', '/health');
+    expect(reached).toEqual({ names: ['placeOrder', 'getOrder'], commanded: false });
+  });
+
+  test('a service with no routes reaches nothing', async () => {
+    const reached = nothingReached();
+    await createWorld(recordingService().service, 't', () => 't', reached).request('GET', '/orders');
+    expect(reached).toEqual({ names: [], commanded: false });
+  });
+});
+
 describe('calling a library function', () => {
   const words: FunctionCall<JsonValue, JsonValue> = {
     name: 'words',
@@ -234,6 +269,15 @@ describe('calling a library function', () => {
 
   test('returns the result for arguments in order', () => {
     expect(world.call('words', ['apply coupon'])).toEqual(['apply', 'coupon']);
+  });
+
+  test('a call adds the function it calls to what the scenario reached, and an unknown one adds nothing', () => {
+    const reached = nothingReached();
+    const recorded = createWorld(library, 'token', () => 'token', reached);
+    recorded.call('words', ['a b']);
+    thrown(() => recorded.call('nope', ['x']));
+    recorded.call('words', ['c']);
+    expect(reached).toEqual({ names: ['words'], commanded: false });
   });
 
   test('a call the step got wrong is an error, not a failure of the code', () => {

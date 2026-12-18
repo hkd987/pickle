@@ -1,0 +1,9 @@
+{
+  "basis": "154adbf5bd4b9c41bebb3dc8099fca76586d04a06248b77332089b57e6104d47",
+  "body": "const isOperation = shape.operations.some((op) => op.name === misbinding.operation);\nconst kind = isOperation ? 'operation' : 'function';\nconst reached = misbinding.reached.length > 0 ? misbinding.reached.join(', ') : 'nothing';\nreturn 'rule ' + misbinding.rule + ': none of its scenarios calls ' + misbinding.operation + ', the ' + kind + ' its tree names, or a function that uses it; they call ' + reached + '. The next dev build asks for its tree again.';",
+  "key": "a56d438ea9cd24da2343e7b7a3d9834fabaae0723ac3076422ba85aa493a474f",
+  "operation": "misbindingLine",
+  "rules": [
+    "misbinding-line"
+  ]
+}

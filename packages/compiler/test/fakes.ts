@@ -105,8 +105,9 @@ export function passing(): Programmed {
     ],
     scenarios: [
       [
-        { feature: 'features/discounts.feature', scenario: 'full discount', line: 7, status: 'passed' },
-        { feature: 'features/discounts.feature', scenario: 'ten percent', line: 12, status: 'passed' },
+        // A real harness records what each scenario called (features/rule-reports.feature, misbound-rules).
+        { feature: 'features/discounts.feature', scenario: 'full discount', line: 7, status: 'passed', reached: ['applyCoupon'] },
+        { feature: 'features/discounts.feature', scenario: 'ten percent', line: 12, status: 'passed', reached: ['applyCoupon'] },
       ],
     ],
   };

@@ -4,7 +4,7 @@ import { isFields, isJsonList } from '@pickle/runtime';
 import type { FakePort } from '../src/ports.ts';
 import { BrokenFake } from '../src/ports.ts';
 import type { CommandLineUnderTest, ServiceUnderTest } from '../src/world.ts';
-import { AssertionFailure, createWorld } from '../src/world.ts';
+import { AssertionFailure, createWorld, nothingReached } from '../src/world.ts';
 import { rejection, thrown } from './helpers.ts';
 
 /** The ports of a notes library: files may have no text for a path, and writing answers nothing. */
@@ -220,5 +220,26 @@ describe('running a command line on fake ports', () => {
     const error = await rejection(createWorld(library, 't').command(['gather']));
     expect(error).not.toBeInstanceOf(AssertionFailure);
     expect(messageOf(error)).toBe('This library has no command line: its shape file declares no command.');
+  });
+});
+
+// The build's misbound-rules gate reads what each scenario reached (spec/pickle/features/rule-reports.feature).
+describe('what a scenario reached', () => {
+  test('running a workflow adds its name; an unknown one adds nothing', async () => {
+    const reached = nothingReached();
+    const world = createWorld(library, 't', () => 't', reached);
+    world.answer('files', 'list', []);
+    await world.run('gather', ['notes']);
+    await rejection(world.run('scatter', ['notes']));
+    await world.run('gather', ['more']);
+    expect(reached).toEqual({ names: ['gather'], commanded: false });
+  });
+
+  test('running the command line marks the scenario as commanded', async () => {
+    const reached = nothingReached();
+    const world = createWorld({ ...library, command: commandLine }, 't', () => 't', reached);
+    world.answer('files', 'list', []);
+    await world.command(['gather', 'notes']);
+    expect(reached.commanded).toBe(true);
   });
 });

@@ -118,7 +118,7 @@ Feature: Building a project
       And the model was asked once, for rule-tree, "twice-it" and the model "sonnet"
 
   @id:save-units
-  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, saves, in order, each tree unit that has a tree whose operation has no failures among the loop's last attribution's logic failures, for the shape; then each of the loop's logic units that has no failures; then each of its steps units that has no failures; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
+  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, takes the misbound rules for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; then, for each tree unit in order, when a misbinding is its rule's, whatever the unit's status, it writes to the cache, in the rule-tree file for the rule's id, the entry with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; and "misbound", with the fields "tree", the unit's tree encoded, and "reached", the misbinding's reached names; otherwise, when the unit has a tree whose operation has no failures among the loop's last attribution's logic failures, it saves the unit for the shape; then each of the loop's logic units that has no failures; then each of its steps units that has no failures; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
 
     Scenario: a body that still fails keeps its rule's tree out of the cache
       Given each rule's tree unit has its tree, the key "k" and the status generated
@@ -152,6 +152,29 @@ Feature: Building a project
       Then it gives 0
       And nothing was written to the cache
 
+    Scenario: a rule whose scenarios passed without calling what its tree names is marked to be asked again
+      Given each rule's tree unit has its tree, the key "k" and the status reused
+      And the loop ended with these units:
+        """
+        [{"logic": "double", "body": "return n * 2;", "status": "reused", "attempts": 0, "failures": []},
+         {"logic": "twice", "body": "return double(double(n));", "status": "reused", "attempts": 0, "failures": []},
+         {"steps": "features/double.feature", "source": "export const steps = [];\n", "status": "reused", "attempts": 0, "failures": []}]
+        """
+      And the loop's last attribution has no logic failures
+      And the loop's examples are []
+      And the loop's scenario results are:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["twice"]},
+         {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["double", "double"]}]
+        """
+      When the units are saved with the hashes []
+      Then it gives 1
+      And the cache's files written are, in order, ["rule-trees/twice-it.json"]
+      And the entry written to "rule-trees/twice-it.json" is:
+        """
+        {"key": "k", "rule": "twice-it", "text": "twice-it text", "misbound": {"tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "reached": ["double"]}}
+        """
+
   @id:stopped-report
   Rule: The report of a build that stopped before it got its units, for a service's name, the mode and the problems, has that name as its service, an empty version and the mode; it is not ok and ran 0 rounds; it has no rules, units, failures or questions; it has the problems; and it has 0 model calls, a cost of 0, and 0 template and 0 model lines
 
@@ -164,7 +187,7 @@ Feature: Building a project
         """
 
   @id:build-report
-  Rule: A build's report, from its parts, has the project's name as its service, the version and the mode; it is ok when the gate loop ran and the failure lines of its last attribution are none; its rounds are the loop's, or 0 when it did not run; its rules are the rule reports for the tree units, the project's features and its shape, with, when the loop ran, the gates: the loop's property and scenario results, and as failing the unit of each entry of its last attribution's logic failures, in order; its units are each tree unit, as a rule-tree unit named by its rule's id, with its status, and no attempts when it was reused and one otherwise; then each logic unit, the loop's when it ran and the prepared ones otherwise, as a logic unit named by its callable's name, with the status failed when it has failures and its own status otherwise, and its attempts; then each steps unit, chosen likewise, as a steps unit named by its feature's file, with its status and attempts decided likewise; its failures are the failure lines of the loop's last attribution, or none when it did not run; it has the questions and problems as given; its model calls and cost are those spent; and its template and model lines are those of the line share of the loop's files, or of no files when it did not run, with the text of each runtime file and then of each profile file of the library
+  Rule: A build's report, from its parts, has the project's name as its service, the version and the mode; it is ok when the gate loop ran, the failure lines of its last attribution are none, and no rule is misbound for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; its rounds are the loop's, or 0 when it did not run; its rules are the rule reports for the tree units, the project's features and its shape, with, when the loop ran, the gates: the loop's property and scenario results, and as failing the unit of each entry of its last attribution's logic failures, in order; its units are each tree unit, as a rule-tree unit named by its rule's id, with its status, and no attempts when it was reused and one otherwise; then each logic unit, the loop's when it ran and the prepared ones otherwise, as a logic unit named by its callable's name, with the status failed when it has failures and its own status otherwise, and its attempts; then each steps unit, chosen likewise, as a steps unit named by its feature's file, with its status and attempts decided likewise; its failures are the failure lines of the loop's last attribution, followed by the line of each of those misbindings, for the shape, or none when it did not run; it has the questions and problems as given; its model calls and cost are those spent; and its template and model lines are those of the line share of the loop's files, or of no files when it did not run, with the text of each runtime file and then of each profile file of the library
 
     Background:
       Given the version is "0.0.0+abc" and the library's runtime files are [{"path": "json.ts", "content": "one\n"}] and its profile files [{"path": "app.ts", "content": "two\nthree\n"}]
@@ -189,7 +212,7 @@ Feature: Building a project
         """
       And the loop's scenario results are:
         """
-        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed"}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed"}]
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
         """
       And the model port says it has spent 3 requests, costing 4500
       When the report is made for a dev build with no questions and no problems
@@ -198,10 +221,10 @@ Feature: Building a project
         {"service": "doubler", "version": "0.0.0+abc", "mode": "dev", "ok": true, "rounds": 2,
          "rules": [{"id": "double-it", "text": "double-it text", "level": "standard", "operation": "double", "restated": "For any call to double, the rule's scenarios must pass.",
                     "property": {"rule": "double-it", "operation": "double", "status": "passed", "runs": 50},
-                    "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed"}], "verdict": "verified"},
+                    "scenarios": [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}], "verdict": "verified"},
                    {"id": "twice-it", "text": "twice-it text", "level": "standard", "operation": "twice", "restated": "For any call to twice, the rule's scenarios must pass.",
                     "property": {"rule": "twice-it", "operation": "twice", "status": "passed", "runs": 50},
-                    "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed"}], "verdict": "verified"}],
+                    "scenarios": [{"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}], "verdict": "verified"}],
          "units": [{"kind": "rule-tree", "name": "double-it", "status": "reused", "attempts": 0}, {"kind": "rule-tree", "name": "twice-it", "status": "reused", "attempts": 0},
                    {"kind": "logic", "name": "double", "status": "repaired", "attempts": 2}, {"kind": "logic", "name": "twice", "status": "reused", "attempts": 0},
                    {"kind": "steps", "name": "features/double.feature", "status": "generated", "attempts": 1}],
@@ -228,6 +251,34 @@ Feature: Building a project
          {"kind": "steps", "name": "features/double.feature", "status": "generated", "attempts": 1}]
         """
       And the verdict of the rule double-it is failed
+
+    Scenario: a build whose scenarios passed without calling what a rule's tree names
+      Given each rule's tree unit has its tree, the key "k" and the status reused
+      And the prepared units are a logic unit for each function and a steps unit for the feature, each with the status failed and no attempts
+      And the loop ran 2 rounds and ended with these units:
+        """
+        [{"logic": "double", "body": "return n * 2;", "status": "reused", "attempts": 0, "failures": []},
+         {"logic": "twice", "body": "return double(double(n));", "status": "reused", "attempts": 0, "failures": []},
+         {"steps": "features/double.feature", "source": "export const steps = [];\n", "status": "reused", "attempts": 0, "failures": []}]
+        """
+      And the loop's last attribution has no failures
+      And the loop's files are:
+        """
+        []
+        """
+      And the loop's property results are:
+        """
+        []
+        """
+      And the loop's scenario results are:
+        """
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["twice"]},
+         {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["double"]}]
+        """
+      When the report is made for a dev build with no questions and no problems
+      Then the report is not ok, with 2 rounds and the failures ["rule twice-it: none of its scenarios calls twice, the function its tree names, or a function that uses it; they call double. The next dev build asks for its tree again."]
+      And the verdict of the rule double-it is verified
+      And the verdict of the rule twice-it is failed
 
     Scenario: a build stopped by a question
       Given the tree unit for double-it has its tree, the key "k" and the status reused
@@ -266,7 +317,7 @@ Feature: Building a project
         """
       And the scenarios give:
         """
-        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed"}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed"}]
+        [{"feature": "features/double.feature", "scenario": "double-it scenario", "line": 6, "status": "passed", "reached": ["double"]}, {"feature": "features/double.feature", "scenario": "twice-it scenario", "line": 12, "status": "passed", "reached": ["twice"]}]
         """
       When the project is built for a dev build with no loading problems
       Then the progress reported is:
@@ -346,13 +397,13 @@ Feature: Building a project
       And the build gives no files, and the reporter port wrote no report
 
   @id:build-command
-  Rule: Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise
+  Rule: Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise
 
     Scenario: a build from the command line, in a folder with no pickle.json
       Given the shell gives "/q" as the absolute path of "work", where no file is
       When the command line is run with "build --dir work"
       Then it exits with 1
-      And the shell was given these lines to write, each followed by a line feed:
+      And the shell wrote, in one write, these lines, each followed by a line feed:
         """
         error: pickle.json:1: There is no pickle.json here. Run pickle in the project's folder.
         build failed

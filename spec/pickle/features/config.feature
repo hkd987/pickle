@@ -216,7 +216,7 @@ Feature: The project's pickle.json
         | 3 |
 
   @id:config-kind
-  Rule: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters list at least one is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out'
+  Rule: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out', even when the adapters have a problem of their own
 
     Scenario Outline: reading the kind
       When pickle.json holds:
@@ -255,6 +255,8 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": null} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out", "profile.source: must be \"builtin:<name>\" or \"path:<folder>\""] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["logger"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["design"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["bogus"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out", "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": []} | [] |
 
   @id:config-adapters
   Rule: pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, design, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"

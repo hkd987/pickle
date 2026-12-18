@@ -51,6 +51,36 @@ describe('a dev build', () => {
   });
 });
 
+// spec/pickle/features/rule-reports.feature, misbound-rules: a tree must name what its scenarios call.
+describe('a rule whose scenarios never call what its tree names', () => {
+  test('fails the build, and the next dev build asks for its tree again with what they called', async () => {
+    const files = projectFiles();
+    const program = {
+      ...passing(),
+      scenarios: [[
+        { feature: 'features/discounts.feature', scenario: 'full discount', line: 7, status: 'passed' as const, reached: ['applyCoupon'] },
+        { feature: 'features/discounts.feature', scenario: 'ten percent', line: 12, status: 'passed' as const, reached: ['create', 'get'] },
+      ]],
+    };
+    const first = await build(fakes(files, program).ports, ROOT, 'dev');
+    expect(first.report.ok).toBe(false);
+    expect(first.report.failures).toEqual([
+      'rule percent-off: none of its scenarios calls applyCoupon, the operation its tree names, or a function that uses it; they call create, get. The next dev build asks for its tree again.',
+    ]);
+    expect(first.report.rules.map((r) => [r.id, r.verdict])).toEqual([['never-negative', 'verified'], ['percent-off', 'failed']]);
+    const entry: unknown = JSON.parse(files.get(cachePath(cacheFile('rule-tree', 'percent-off'))) ?? 'null');
+    expect(entry).toMatchObject({ rule: 'percent-off', misbound: { tree: { operation: 'applyCoupon' }, reached: ['create', 'get'] } });
+    // No tree: the entry is never reused as one. The cache writes its keys sorted.
+    expect(Object.keys(entry ?? {})).toEqual(['key', 'misbound', 'rule', 'text']);
+
+    const again = fakes(files);
+    const second = await build(again.ports, ROOT, 'dev');
+    expect(again.calls.map((c) => `${c.purpose}:${c.unit}`)).toEqual(['rule-tree:percent-off']);
+    expect(JSON.stringify(again.calls[0]?.prompt)).toContain('Its scenarios call create, get, and none of those is or uses the one this tree names.');
+    expect(second.report.ok).toBe(true);
+  });
+});
+
 describe('a release build', () => {
   test('passes from the committed cache alone', async () => {
     const files = projectFiles();
@@ -211,8 +241,8 @@ describe('a library build', () => {
       diagnostics: [[]],
       properties: [[failed('words-split', 'words'), failed('kebab-joins', 'kebabCase')], [passed('words-split', 'words'), passed('kebab-joins', 'kebabCase')]],
       scenarios: [[
-        { feature: 'features/words.feature', scenario: 'two words', line: 5, status: 'passed' as const },
-        { feature: 'features/words.feature', scenario: 'joined', line: 10, status: 'passed' as const },
+        { feature: 'features/words.feature', scenario: 'two words', line: 5, status: 'passed' as const, reached: ['words'] },
+        { feature: 'features/words.feature', scenario: 'joined', line: 10, status: 'passed' as const, reached: ['kebabCase'] },
       ]],
     };
     const f = fakes(files, program, [feature]);
@@ -258,8 +288,8 @@ describe('a library build', () => {
       diagnostics: [[]],
       properties: [[{ rule: 'title', operation: 'noteTitle', status: 'passed' as const, runs: 100 }]],
       scenarios: [[
-        { feature: 'features/notes.feature', scenario: 'heading', line: 5, status: 'passed' as const },
-        { feature: 'features/notes.feature', scenario: 'two notes', line: 10, status: 'passed' as const },
+        { feature: 'features/notes.feature', scenario: 'heading', line: 5, status: 'passed' as const, reached: ['noteTitle'] },
+        { feature: 'features/notes.feature', scenario: 'two notes', line: 10, status: 'passed' as const, reached: ['countNotes'] },
       ]],
     };
     const f = fakes(files, program, [feature]);

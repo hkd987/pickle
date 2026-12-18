@@ -64,6 +64,8 @@ function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly 
       `import { tables } from ${lit(join(appDir, 'src/schema.ts'))};`,
       `const contractFile = Bun.file(${lit(join(appDir, 'contract.json'))});`,
       'const contract = (await contractFile.exists()) ? await contractFile.json() : { routes: [] };',
+      // Each call's route, by its name: a request on an operation's route reached that operation.
+      'const callRoutes = (contract.calls ?? []).map((call) => ({ name: call.name, method: call.method, path: call.path }));',
       "const roles = [...new Set(contract.routes.flatMap((route) => route.roles ?? []))].sort();",
       'const roleSets = roles.reduce((sets, role) => sets.concat(sets.map((set) => [...set, role])), [[]]);',
       `const tokenFor = (held) => { const kept = roles.filter((role) => held.includes(role)); return kept.length === roles.length ? ${lit(token)} : ${lit(`${token}-`)} + (kept.length === 0 ? 'without-roles' : kept.join('.')); };`,
@@ -79,7 +81,7 @@ function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly 
       '    if (standIns.length > 0) await adapters.store.migrate(standIns);',
       '    await adapters.store.migrate(tables);',
       '    const app = buildApp(routes, adapters);',
-      '    return { handle: (request) => app.handle(request), close: () => adapters.store.close() };',
+      '    return { handle: (request) => app.handle(request), close: () => adapters.store.close(), routes: callRoutes };',
       '  },',
     ],
   };

@@ -1,8 +1,8 @@
 {
-  "key": "9920cf3b862cdd099b5bd74142783520482b15561680932b17c9f99675081324",
+  "key": "82b774b8dd16f4deb9a3b6bcec2d5640c5c5dc2c9979b4d5de541cf13b003b2b",
   "restated": "For any call to build command, the rule's scenarios must pass.",
   "rule": "build-command",
-  "text": "Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise",
+  "text": "Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise",
   "tree": {
     "assumes": [],
     "operation": "buildCommand",

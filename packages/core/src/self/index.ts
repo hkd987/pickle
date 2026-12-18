@@ -319,6 +319,8 @@ export { blameAfter } from './logic/blame-after.ts';
 export { repairLine } from './logic/repair-line.ts';
 export { waitLine } from './logic/wait-line.ts';
 export { ruleReports } from './logic/rule-reports.ts';
+export { misboundRules } from './logic/misbound-rules.ts';
+export { misbindingLine } from './logic/misbinding-line.ts';
 export { treeProblems } from './logic/tree-problems.ts';
 export { emptyRanges } from './logic/empty-ranges.ts';
 export { lineShare } from './logic/line-share.ts';

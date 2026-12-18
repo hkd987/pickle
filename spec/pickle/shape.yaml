@@ -171,7 +171,7 @@ functions:
   ruleTreeUnit:
     input: { rule: SpecRule, shape: Shape, key: text, model: text }
     output: TreeUnit
-    uses: [cacheFile, decodeRuleTree, ruleTreePrompt, codeBlock]
+    uses: [cacheFile, decodeRuleTree, ruleTreePrompt, codeBlock, canonicalJson]
     ports: [cache, model, data]
   writeLogic:
     input: { unit: LogicUnit, shape: Shape, rules: 'SpecRule[]', trees: 'RuleTree[]', failures: 'text[]', model: text, carry: bool }
@@ -268,7 +268,7 @@ functions:
   saveUnits:
     input: { project: Project, hashes: 'UnitHash[]', trees: 'TreeUnit[]', loop: Loop }
     output: int
-    uses: [saveRuleTree, saveLogic, saveSteps, callablesNamed, examplesSignature, cacheFile]
+    uses: [saveRuleTree, saveLogic, saveSteps, callablesNamed, examplesSignature, cacheFile, misboundRules, encodeRuleTree]
     ports: [cache]
   stoppedReport:
     input: { service: text, mode: BuildMode, problems: 'Problem[]' }
@@ -276,7 +276,7 @@ functions:
   buildReport:
     input: { parts: ReportParts }
     output: BuildReport
-    uses: [ruleReports, failureLines, lineShare]
+    uses: [ruleReports, failureLines, lineShare, misboundRules, misbindingLine]
   buildProject:
     input: { project: Project, problems: 'Problem[]', mode: BuildMode }
     output: Built
@@ -1497,7 +1497,14 @@ functions:
   ruleReports:
     input: { task: ReportTask }
     output: RuleReport[]
-    uses: [restate, treeAsChecked, ruleOfScenario]
+    uses: [restate, treeAsChecked, ruleOfScenario, misboundRules]
+  misboundRules:
+    input: { features: 'Feature[]', trees: 'RuleTree[]', shape: Shape, results: 'ScenarioResult[]' }
+    output: Misbinding[]
+    uses: [ruleOfScenario]
+  misbindingLine:
+    input: { misbinding: Misbinding, shape: Shape }
+    output: text
   treeProblems:
     input: { outcomes: 'TreeOutcome[]', shape: Shape }
     output: Problem[]
@@ -1548,6 +1555,8 @@ types:
     line: int
   # One scenario run: one example row of an outline counts as one run. The line is that of the
   # Scenario or Scenario Outline, which is how rules are found; example is the line of the row.
+  # reached names what the run called: a service's routes by what they call, a library's functions
+  # and workflows; commanded is true when it ran the command line, whose workflows it cannot name.
   ScenarioResult:
     feature: text
     scenario: text
@@ -1556,6 +1565,14 @@ types:
     status: ScenarioStatus
     step?: FailedStep
     message?: text
+    reached?: text[]
+    commanded?: bool
+  # A rule whose scenarios all passed without calling what its tree names (features/rule-reports.feature):
+  # the rule's id, the name its tree names, and what its scenarios called.
+  Misbinding:
+    rule: text
+    operation: text
+    reached: text[]
 
   # ---------------------------------------------------------------------------------------------
   # Pickle's model: what feature files and the shape file say, and what the compiler derives.
