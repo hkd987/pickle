@@ -25,6 +25,8 @@ bun run pickle routes --dir examples/lending --from examples/legacy-lending/src/
 Then a person added what only the code knows, reading the functions each route reaches:
 - `out -> returned` is the loan's one move, and `allow` closes `Loan.status`, so only giving a
   loan back moves it.
+- `allow` closes `Loan.lateFee` too. A lend cannot name a late fee, a loan starts with none, and
+  only giving it back works one out, as in the old service.
 - `giveBack` is the old return, and `features/returning.feature` holds its rules: no late fee
   when a tool comes back in time, 50 cents for each day past the loan's days, and a loan cannot
   be given back twice. `return` is a word pickle keeps for itself, so the operation has a new
@@ -63,5 +65,13 @@ entry is removed.
 | --- | --- | --- | --- |
 | create-checks | Refuses a blank name, a deposit below zero, and days outside 1 to 28 | Takes them | Rules that check a record before it is made |
 | create-defaults | Makes a tool with no deposit, at 0 | Refuses a tool with no deposit | A field the create route may leave out, with its starting value |
-| operation-only-fields | Starts every loan with no late fee, whatever the request says | Takes the late fee the request gives | A field only operations set, as `allow` closes a machine field |
 | nullable-columns | Keeps a member's email | Has no field for it | A field that may hold nothing |
+
+Closed so far:
+- **operation-only-fields**: the new service took the late fee a lend gave. `allow: Loan.lateFee:
+  []` now leaves the fee to `giveBack`, so the differential test lends with the same fields on
+  both sides. A lend that names a late fee is still answered differently: the old service ignores
+  the field, and the new one refuses it with 400, as it refuses any field it does not take.
+  Neither stores the fee, and the test checks both. The rebuild took three gate rounds and two
+  model calls: the step definitions still sent a late fee when they made a loan, and the build
+  took it out.

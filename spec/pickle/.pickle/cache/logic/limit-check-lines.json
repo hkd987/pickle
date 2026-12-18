@@ -1,7 +1,7 @@
 {
   "basis": "413c46054da751343ec44880ebdd1df69a9f0bbbdba473ab46eadda80675a8e1",
   "body": "const changing = limitsChanging(entity, fields);\nif (changing.length === 0) {\n  return [];\n}\nconst parts: string[] = [];\nfor (const limit of changing) {\n  const linkField = entity.fields.find((f) => f.name === limit.link);\n  let linksTo = '';\n  if (linkField !== undefined) {\n    switch (linkField.type.kind) {\n      case 'scalar':\n        linksTo = linkField.type.link === undefined ? '' : linkField.type.link;\n        break;\n      case 'machine':\n        linksTo = '';\n        break;\n    }\n  }\n  let text =\n    \"{ entity: '\" +\n    entity.name +\n    \"', table: TABLE, link: '\" +\n    limit.link +\n    \"', linksTo: '\" +\n    linksTo +\n    \"', atMost: \" +\n    String(limit.atMost);\n  if (limit.counting !== undefined) {\n    const states = limit.counting.states.map((s) => \"'\" + s + \"'\").join(', ');\n    text += \", counting: { field: '\" + limit.counting.field + \"', states: [\" + states + '] }';\n  }\n  text += ' }';\n  parts.push(text);\n}\nreturn [\n  'const limited = await reachedLimit(tx, [' + parts.join(', ') + '], ' + before + ', ' + after + ');',\n  'if (limited !== undefined) {',\n  '  return limited;',\n  '}',\n];",
-  "key": "e56e4d476711db92480edc262a8b00bb8abc3c97c1a0ffeeef6bf1bf75f0284e",
+  "key": "71d76a4cf0e6f0a52f73c96764f9b0fcdacd13009f78567cf9894db141669853",
   "operation": "limitCheckLines",
   "rules": [
     "limit-check-lines"

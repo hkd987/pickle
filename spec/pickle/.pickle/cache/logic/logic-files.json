@@ -1,7 +1,7 @@
 {
   "basis": "6e1e4739936e1dca744e1f230a4ae1213b72572ab83c255536a50ed566b8ef47",
   "body": "const files: T.GeneratedFile[] = [];\nfor (const callable of callables(app.shape)) {\n  const found = app.bodies.find((b) => b.name === callable.name);\n  const body = found === undefined ? missingBody() : found.body;\n  const origin: T.Origin = found === undefined ? 'template' : 'model';\n  const rules = rulesOf(callable, app.features, app.trees);\n  const path = filePath({ kind: 'logic', name: callable.name });\n  if (callable.kind === 'operation') {\n    files.push({ path, content: logicFile(callable, rules, body), origin });\n  } else {\n    files.push({ path, content: functionFile(callable, rules, body), origin });\n  }\n}\nreturn files;",
-  "key": "c811838c09fcefec99b7c65590aa2bb2bbdc2cd6ecdfd0f060abe16534240eb3",
+  "key": "ae24d8b2c6f602551b4e967c73f3d85f33d10c92400d7306c0bfc0a52e1eca2d",
   "operation": "logicFiles",
   "rules": [
     "logic-files"

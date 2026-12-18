@@ -40,7 +40,7 @@ Feature: The codec
       """
 
   @id:entity-codec
-  Rule: An entity's codec lines are, in order: "/** A stored ", its name, ", read back and checked. */"; "export function decode", its name in Pascal case, "Row(row: Row, problems: string[]): ", its name in Pascal case, " | undefined {"; "  const id = rowId(row);"; for each field, "  const ", its name, " = ", the call that reads it from "row" as stored, and ";"; "  if (", the conditions that id and each field is undefined, as "<name> === undefined", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { id, ", the field names separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Row(fields: ", its fields type, "): Row {"; "  return { ", each field as its name, ": " and the expression that stores "fields." and its name, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Fields(record: ", its name in Pascal case, "): ", its fields type, " {"; "  return { ", each field as its name, ": record." and its name, separated by ", ", " };"; "}"; an empty line; "/** The body of a request that creates a ", its name, ". ", each of its machine fields as its name, " starts as " and its initial value, separated by "; ", " */"; "export function decode", its name in Pascal case, "Create(body: JsonValue | undefined, problems: string[]): ", its fields type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", the names of its fields that are not machine fields, quoted and separated by ", ", "], problems);"; for each of those fields, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each of those fields is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", each field, as its name, or for a machine field its name, ": " and its initial value, separated by ", ", " };"; "}"; and an empty line
+  Rule: An entity's codec lines are, in order: "/** A stored ", its name, ", read back and checked. */"; "export function decode", its name in Pascal case, "Row(row: Row, problems: string[]): ", its name in Pascal case, " | undefined {"; "  const id = rowId(row);"; for each field, "  const ", its name, " = ", the call that reads it from "row" as stored, and ";"; "  if (", the conditions that id and each field is undefined, as "<name> === undefined", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", "id" and the field names, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Row(fields: ", its fields type, "): Row {"; "  return { ", each field as its name, ": " and the expression that stores "fields." and its name, separated by ", ", " };"; "}"; an empty line; "export function ", its parameter name, "Fields(record: ", its name in Pascal case, "): ", its fields type, " {"; "  return { ", each field as its name, ": record." and its name, separated by ", ", " };"; "}"; an empty line; "/** The body of a request that creates a ", its name, ". ", each of its fields that is not sent, in order, as its name, " starts as " and its starting value, separated by "; ", " */"; "export function decode", its name in Pascal case, "Create(body: JsonValue | undefined, problems: string[]): ", its fields type, " | undefined {"; "  const source = readObject(body, problems);"; "  onlyKeys(source, [", the names of its fields that are sent, quoted and separated by ", ", "], problems);"; for each of those fields, "  const ", its name, " = ", the call that reads it from "source" as sent, and ";"; "  if (", the conditions that each of those fields is undefined and "problems.length > 0", separated by " || ", ") {"; "    return undefined;"; "  }"; "  return { ", each field, as its name when it is sent, and otherwise as its name, ": " and its starting value, separated by ", ", " };"; "}"; and an empty line; a field is sent unless it is a machine field or the entity's closed list names it; the starting value of a machine field is its type's initial value, and of any other field false for a bool and otherwise its type's initial value
 
     Scenario: the codec lines of an entity with a machine field
       When the codec lines of the entity "Cart" are written
@@ -79,6 +79,148 @@ Feature: The codec
          "    return undefined;",
          "  }",
          "  return { total, status: 'open', note, gift };",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: the codec lines of an entity with closed fields
+      Given this shape:
+        """
+        {"machines": [
+          {"name":"LoanStatus","states":["out","back"],"initial":"out","transitions":[{"from":"out","to":"back"}],"requires":[]}
+         ],
+         "entities": [
+          {"name":"Loan","fields":[{"name":"fee","type":{"kind":"scalar","scalar":"money"}},{"name":"days","type":{"kind":"scalar","scalar":"int"}},{"name":"status","type":{"kind":"machine","machine":"LoanStatus"}},{"name":"note","type":{"kind":"scalar","scalar":"text"}},{"name":"late","type":{"kind":"scalar","scalar":"bool"}}],"access":"authenticated","closed":["late","fee","note"]}
+         ],
+         "operations": [
+          {"kind":"operation","name":"giveBack","on":"Loan","input":[],"changes":["status","fee","note","late"],"output":[],"access":"authenticated"}
+         ],
+         "functions": [],
+         "types": []}
+        """
+      When the codec lines of the entity "Loan" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Loan, read back and checked. */",
+         "export function decodeLoanRow(row: Row, problems: string[]): Loan | undefined {",
+         "  const id = rowId(row);",
+         "  const fee = readMoney(row, 'fee', problems);",
+         "  const days = readInt(row, 'days', problems);",
+         "  const status = readEnum(row, 'status', LOAN_STATUS_VALUES, problems);",
+         "  const note = readText(row, 'note', problems);",
+         "  const late = readFlag(row, 'late', problems);",
+         "  if (id === undefined || fee === undefined || days === undefined || status === undefined || note === undefined || late === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, fee, days, status, note, late };",
+         "}",
+         "",
+         "export function loanRow(fields: LoanFields): Row {",
+         "  return { fee: fields.fee, days: fields.days, status: fields.status, note: fields.note, late: flag(fields.late) };",
+         "}",
+         "",
+         "export function loanFields(record: Loan): LoanFields {",
+         "  return { fee: record.fee, days: record.days, status: record.status, note: record.note, late: record.late };",
+         "}",
+         "",
+         "/** The body of a request that creates a Loan. fee starts as 0; status starts as 'out'; note starts as ''; late starts as false */",
+         "export function decodeLoanCreate(body: JsonValue | undefined, problems: string[]): LoanFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, ['days'], problems);",
+         "  const days = readInt(source, 'days', problems);",
+         "  if (days === undefined || problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { fee: 0, days, status: 'out', note: '', late: false };",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: the codec lines of an entity whose every field is closed
+      Given this shape:
+        """
+        {"machines": [],
+         "entities": [
+          {"name":"Tally","fields":[{"name":"count","type":{"kind":"scalar","scalar":"int"}}],"access":"public","closed":["count"]}
+         ],
+         "operations": [
+          {"kind":"operation","name":"bump","on":"Tally","input":[],"changes":["count"],"output":[],"access":"public"}
+         ],
+         "functions": [],
+         "types": []}
+        """
+      When the codec lines of the entity "Tally" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Tally, read back and checked. */",
+         "export function decodeTallyRow(row: Row, problems: string[]): Tally | undefined {",
+         "  const id = rowId(row);",
+         "  const count = readInt(row, 'count', problems);",
+         "  if (id === undefined || count === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id, count };",
+         "}",
+         "",
+         "export function tallyRow(fields: TallyFields): Row {",
+         "  return { count: fields.count };",
+         "}",
+         "",
+         "export function tallyFields(record: Tally): TallyFields {",
+         "  return { count: record.count };",
+         "}",
+         "",
+         "/** The body of a request that creates a Tally. count starts as 0 */",
+         "export function decodeTallyCreate(body: JsonValue | undefined, problems: string[]): TallyFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, [], problems);",
+         "  if (problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return { count: 0 };",
+         "}",
+         ""
+        ]
+        """
+
+    Scenario: the codec lines of an entity with no fields
+      Given this shape:
+        """
+        {"machines": [], "entities": [{"name":"Box","fields":[],"access":"authenticated"}], "operations": [], "functions": [], "types": []}
+        """
+      When the codec lines of the entity "Box" are written
+      Then the lines are:
+        """
+        [
+         "/** A stored Box, read back and checked. */",
+         "export function decodeBoxRow(row: Row, problems: string[]): Box | undefined {",
+         "  const id = rowId(row);",
+         "  if (id === undefined) {",
+         "    return undefined;",
+         "  }",
+         "  return { id };",
+         "}",
+         "",
+         "export function boxRow(fields: BoxFields): Row {",
+         "  return {  };",
+         "}",
+         "",
+         "export function boxFields(record: Box): BoxFields {",
+         "  return {  };",
+         "}",
+         "",
+         "/** The body of a request that creates a Box.  */",
+         "export function decodeBoxCreate(body: JsonValue | undefined, problems: string[]): BoxFields | undefined {",
+         "  const source = readObject(body, problems);",
+         "  onlyKeys(source, [], problems);",
+         "  if (problems.length > 0) {",
+         "    return undefined;",
+         "  }",
+         "  return {  };",
          "}",
          ""
         ]

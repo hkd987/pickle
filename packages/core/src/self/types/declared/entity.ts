@@ -9,6 +9,7 @@ export type Entity = {
   readonly owned?: boolean;
   readonly createRoles?: readonly string[];
   readonly moveRoles?: readonly FieldRoles[];
+  readonly closed?: readonly string[];
   readonly adopts?: Adoption;
   readonly limits?: readonly Limit[];
 };

@@ -1,8 +1,8 @@
 {
-  "key": "ceddfdaa24c0e86ff1fafa7f24bb7cb7ff32a93112552fe32280fd1991e8fb01",
+  "key": "7782e0b2b87b009ce808f03fad80530c2e1efc6c2671eb2e940a2154d3d56279",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-map",
-  "text": "allow maps names to the roles that may do what each names, and allow left out or null maps none; allow that is not a mapping is a bad-allow problem with the message '\"allow\" must map what needs a role to the roles that may do it, such as Project: [lead].', and maps none; a name whose value is not a list of text is a bad-allow problem with the message '\"allow.', the name, '\" must list at least one role.', and needs no role, and so is a name whose value is an empty list, unless the name is one of an entity's machine fields, which an empty list closes",
+  "text": "allow maps names to the roles that may do what each names, and allow left out or null maps none; allow that is not a mapping is a bad-allow problem with the message '\"allow\" must map what needs a role to the roles that may do it, such as Project: [lead].', and maps none; a name whose value is not a list of text is a bad-allow problem with the message '\"allow.', the name, '\" must list at least one role.', and needs no role, and so is a name whose value is an empty list, unless the name is one of an entity's fields",
   "tree": {
     "assumes": [],
     "operation": "readRoles",

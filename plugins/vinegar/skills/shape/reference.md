@@ -87,9 +87,9 @@ build.
 | `bad-roles`              | `roles` that is not a list of names                                             |
 | `bad-role`               | a role that is not lowercase letters, digits and underscores                    |
 | `duplicate-role`         | a role listed twice under `roles`                                               |
-| `bad-allow`              | `allow` that is not a mapping, or a name in it with no role that is not a machine field |
-| `never-moves`            | `allow` closing a machine field (`Task.status: []`) no operation changes        |
-| `unknown-allow`          | `allow` naming no entity, operation or entity's machine field (`Task.status`)   |
+| `bad-allow`              | `allow` that is not a mapping; an entity or operation with no role; roles for a field that is not a machine field; a link |
+| `never-moves`            | `allow` closing a field (`Task.status: []`) no operation changes                |
+| `unknown-allow`          | `allow` naming no entity, operation or entity's field (`Task.status`)           |
 | `unknown-role`           | `allow` giving a role that `roles` does not list                                |
 | `allow-public`           | `allow` naming something that needs no sign-in                                  |
 | `bad-tables`             | `tables` that is not a mapping                                                  |

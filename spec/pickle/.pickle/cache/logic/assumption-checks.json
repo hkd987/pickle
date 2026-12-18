@@ -1,7 +1,7 @@
 {
   "basis": "af565a54648965f3931576b8c6eab567f79ee4f331332afd24b0e203db543e5d",
   "body": "const lines: string[] = [];\nconst seen = new Set<string>();\nfor (const tree of trees) {\n  for (const assumption of tree.assumes) {\n    const parts: string[] = [];\n    if (assumption.min !== undefined) {\n      parts.push(assumption.on + ' >= ' + String(assumption.min));\n    }\n    if (assumption.max !== undefined) {\n      parts.push(assumption.on + ' <= ' + String(assumption.max));\n    }\n    if (parts.length === 0) {\n      continue;\n    }\n    const condition = parts.join(' && ');\n    if (seen.has(condition)) {\n      continue;\n    }\n    seen.add(condition);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(describeAssumption(assumption, shape, operation)) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
-  "key": "d7ffeebe849156b6a32c12f3680b1fef22ff2660a57e7422fdbcfdc70d3edd91",
+  "key": "e7521eced2838944dabc5518f31e8f097f00bcd00c530462fcbdd3fb449837c2",
   "operation": "assumptionChecks",
   "rules": [
     "assumption-checks"

@@ -1,0 +1,11 @@
+{
+  "examples": [
+    {
+      "entities": [],
+      "jobs": [],
+      "operations": []
+    }
+  ],
+  "rule": "link-problems",
+  "signature": "{\"function:linkProblems\":\"4d2d61d0632f1267a04d7d0068ecbd92f8ddca6514a69143b09dfc004281d28e\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Adoption\":\"9efe73250ddd35bb81c0fc175bae11ca890dca21e4aba0a2204dcea85ea74dfe\",\"type:Counting\":\"2e3cd907a6c998ebaed876eedd4bc355a01046d44623611956b06750b15997a9\",\"type:Entity\":\"ae38f7c98e881522efb5ecc42e7045b8a1dd21604ac365159c3ae4c63481cde6\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldColumn\":\"2befa2583ee598ab1658a0573fa7efca922929804e1dddfaeb5e9d4285478533\",\"type:FieldRoles\":\"b53ddd81ddadb16c59a99b17e32a2a8608cbd90aa6e09f3afc951456425e9012\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Job\":\"25ee8cce44e752dbea5266dc1bea2823bb264f542e18168d64601c1c7b01b81d\",\"type:Limit\":\"6e869c4eaa67913ee9a8841fd3801e4f6de0cd488644cec78f3de5c002570d32\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Schedule\":\"d9f0d5e6ad6759f4a70c5b12a3f8733b83f756526455a9bb3cad90b1234926a1\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:Trigger\":\"5dd259b53d6f63766f548cca46287d20633d8c8bb7ce09af00a5d1d2a8329d11\"}"
+}

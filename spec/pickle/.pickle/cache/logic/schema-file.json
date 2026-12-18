@@ -1,7 +1,7 @@
 {
   "basis": "9a1dfe89c6f80983742b946f616e4a2142cdfb23360c8426f635019226acdbc3",
   "body": "const lines: string[] = [];\nlines.push(\"\");\nlines.push(\"import type { TableSpec } from '@pickle/runtime';\");\nlines.push(\"\");\nlines.push(\"export const tables: readonly TableSpec[] = [\");\nfor (const entity of shape.entities) {\n  lines.push(\"  {\");\n  lines.push(\"    name: \" + quote(tableName(entity.name)) + \",\");\n  const adopts = entity.adopts;\n  if (adopts !== undefined) {\n    lines.push(\"    adopts: \" + quote(adopts.table) + \",\");\n  }\n  lines.push(\"    columns: [\");\n  for (const field of entity.fields) {\n    let text =\n      \"      { name: \" +\n      quote(field.name) +\n      \", kind: '\" +\n      columnKind(field.type) +\n      \"', initial: \" +\n      initialValue(field.type, shape);\n    if (adopts !== undefined) {\n      const mapped = adopts.columns.find((c) => c.field === field.name);\n      if (mapped !== undefined) {\n        text += \", column: \" + quote(mapped.column);\n      }\n    }\n    text += \" },\";\n    lines.push(text);\n  }\n  lines.push(\"    ],\");\n  if (entity.owned === true) {\n    lines.push(\"    owned: true,\");\n  }\n  lines.push(\"  },\");\n}\nlines.push(\"];\");\nreturn header(\"the shape file\") + lines.map((l) => l + \"\\n\").join(\"\");",
-  "key": "b40b7a677248ae143513375b0e13985497886e77f514f5a2cb79e49e3dbec182",
+  "key": "ecfc9d311e418d326157ea2b6f1e74f1c93774a27f00836dd7ffa2d75c497cad",
   "operation": "schemaFile",
   "rules": [
     "schema-file"

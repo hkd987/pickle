@@ -1,0 +1,11 @@
+{
+  "key": "c05b0f2a09c0effa5cdb2c391069f641e17bb73abbd23e04c98b701bd0ed2822",
+  "restated": "For any call to read roles, the rule's scenarios must pass.",
+  "rule": "allow-fields",
+  "text": "Only a machine field is given roles, and a link is never named: a list that names one or more roles for one of an entity's fields that is neither a machine field nor a link is a bad-allow problem with the message '\"allow.', the name, '\" names roles, but ', the field's name, ' is not a machine field; an empty list closes it, so that only operations change it.'; a list of text, empty or not, for one of an entity's fields that is a link is a bad-allow problem with the message '\"allow.', the name, '\" names a link; a ', the entity's name, ' is given its ', the field's name, ' when it is made, so a link cannot be closed or given roles.'; either needs no role and closes nothing",
+  "tree": {
+    "assumes": [],
+    "operation": "readRoles",
+    "rule": "allow-fields"
+  }
+}

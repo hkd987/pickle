@@ -1,0 +1,45 @@
+{
+  "examples": [
+    {
+      "examples": [],
+      "operation": {
+        "access": "authenticated",
+        "changes": [],
+        "input": [],
+        "kind": "operation",
+        "name": "",
+        "output": []
+      },
+      "rule": {
+        "assumes": [],
+        "feature": "",
+        "id": "",
+        "level": "standard",
+        "location": {
+          "file": "",
+          "line": 0
+        },
+        "scenarios": [],
+        "text": ""
+      },
+      "settings": {
+        "runs": 0,
+        "seed": 0
+      },
+      "shape": {
+        "entities": [],
+        "functions": [],
+        "machines": [],
+        "operations": [],
+        "types": []
+      },
+      "tree": {
+        "assumes": [],
+        "operation": "",
+        "rule": ""
+      }
+    }
+  ],
+  "rule": "check-file",
+  "signature": "{\"function:checkFile\":\"f6154e9f7fe079f21c09f926d2cbebfeb88beae9c533e8ce443304c8c2159d7c\",\"function:checkHeader\":\"ed200f05ab4519a6c25a9448658d9ec7ce85f0fd194814d8bd4da63120462d9f\",\"function:examplesText\":\"faeca038ab3e0faebabb9e5482f292749d8d5abb99c4478b6cc5de944f5d1657\",\"function:inputSpec\":\"ffd6cf9b3ed7d94c01ac89e9c98e8c6dad870355f183502528df72761f861b52\",\"function:inputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:kebabCase\":\"273bcacb9e5835a53000bdd028595130976931eee2515402a74935bbc95705f2\",\"function:outputFields\":\"d65e2ffdeee4a7287f9ddd16de2e56abc90721efb3d3e7c3b60c94f8d7b14d8f\",\"function:outputType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:propertySpec\":\"aa8d04f679fa875f56d615f41b8d3286780a01b4a446f090ec1ddc3316c765c0\",\"function:quote\":\"3f713d1676fdcc88c9cf5c5ec1b03f0b713b1d8992017db910d34cc30908d1e6\",\"function:refusalType\":\"8548d11bdca9c1892f36694bd1d8477a19b7ce98db084b998e408c1fe8559110\",\"function:resultType\":\"40332e8facda8a9f55f6cd0c078db49d351ca3d0f7e2fcf73c1445d9c826523b\",\"function:valueSpec\":\"edd12f25fcd947464d1da89419fe04ebefd83e00c80b77c5cb759f92292c30b9\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Adoption\":\"9efe73250ddd35bb81c0fc175bae11ca890dca21e4aba0a2204dcea85ea74dfe\",\"type:Assumption\":\"f101a419ed4fe901bd7b2d05fe6041ef3946ea9949b80c9591a1bdedef20faf4\",\"type:AssuranceLevel\":\"2041b9c75dd8f0f5b051962c1a386c0d9080a4aebdc29dbd7f4f56fd1ded34a9\",\"type:Bound\":\"5954ab1d91db0d70a798b830675c961c11ebaf9e2fa615b6fb46b828b9118d52\",\"type:Callable\":\"5779cb26ef2fbebd590798aa3f165fb6bec06b0d2b4f32f788476962ec7b2cb8\",\"type:CheckSettings\":\"66c3d3409779f2a810a6092f39b56137b0805dbe0d03abfd7ed942174f764c33\",\"type:Counting\":\"2e3cd907a6c998ebaed876eedd4bc355a01046d44623611956b06750b15997a9\",\"type:Direction\":\"c8bb85adf3cc4fd09d9c4f5e606e09e9716ca8bd66982c2393fbb0c490f7e112\",\"type:Entity\":\"ae38f7c98e881522efb5ecc42e7045b8a1dd21604ac365159c3ae4c63481cde6\",\"type:ExamplesTable\":\"05d88d09e36b4000bd086390c44d6c312331b999be43b20882e8c3a0d3d07202\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldColumn\":\"2befa2583ee598ab1658a0573fa7efca922929804e1dddfaeb5e9d4285478533\",\"type:FieldRoles\":\"b53ddd81ddadb16c59a99b17e32a2a8608cbd90aa6e09f3afc951456425e9012\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Fn\":\"1ac40cc5cc4bd6385d0ca20169bc3195d23d16495ab7bd675657d8f002eeec72\",\"type:Job\":\"25ee8cce44e752dbea5266dc1bea2823bb264f542e18168d64601c1c7b01b81d\",\"type:Limit\":\"6e869c4eaa67913ee9a8841fd3801e4f6de0cd488644cec78f3de5c002570d32\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Machine\":\"db373380671ae2ae82ab95b8ba66b441d0446445ebc179110bae54d32ebc845b\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Param\":\"bd716ca4d60f76e0bf2da15894db4071cc5abf994cf21275713f816b8bcc05cd\",\"type:Pattern\":\"07078bb6f6122f731a12b9a94f0d2fc751d8f712b8cdbf9b6e7cc10ae4427836\",\"type:PatternSpec\":\"0db0b4f3d5122cef3962e3644ead8ffc753fdf8c5ab0ef64188ef4588f0edcb7\",\"type:Port\":\"3a4a00e745261268f35475b3db8c5750a08a27a8260c6295d37b139c5bf68d25\",\"type:PortMethod\":\"13761361635ca5dc659f3a00359cc2c272eaf1ec2b61e818168d7b722650cc63\",\"type:Range\":\"6b7d99173c3f459186492ea70df41fbf2ed1d7bbf04d590ed149b6ba2cb3266b\",\"type:RecordField\":\"cdf68824dae9b820d583ec708f0f7083ff9f9255b4137dfa05cd01953d75091c\",\"type:Requirement\":\"0fa55adc839f37bd3a91766d4e4403b8441143ec207afaaa42ae4d946970bd7c\",\"type:RuleTree\":\"84395eb968481c2ff55cc4744a4f27c5ebeae756234a6e6fcffb6864bb57bb66\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Scenario\":\"d3347ff147f4ad12d1ca62579d1e47b9f1fb8b2586df1d6e7e4f258a83274cb7\",\"type:Schedule\":\"d9f0d5e6ad6759f4a70c5b12a3f8733b83f756526455a9bb3cad90b1234926a1\",\"type:Shape\":\"3db043707da55f73b95f7bc148b1f23cdd0577617ed7303173b8a11d6c33577a\",\"type:SpecRule\":\"a8b16170ff6035b780998eb0ff0c90bfd2c5dbc047c57ca6d88e8359f1d04ecd\",\"type:Step\":\"03734f3dfd9ee4227306f39c5865ec3699212f9d88019a66d92e35d4564a6837\",\"type:Transition\":\"f2e7d68fb11854b339dc46c62cee11dd5d941a31000294cc41d0179376456803\",\"type:Trigger\":\"5dd259b53d6f63766f548cca46287d20633d8c8bb7ce09af00a5d1d2a8329d11\",\"type:TypeDecl\":\"70f7fdbb8fecd4f8a2020c9ebec586870de464043173c37b5b2dffe249d6911a\",\"type:ValueType\":\"9508aa29446deb650bebf2390da5ecf8489b2164001ff9bd1f338c0dd71a9a55\",\"type:Variant\":\"fa170f5cbf6e769687370a31902bd476d6029d877fa03c7a8c577d9ea9140cc2\"}"
+}

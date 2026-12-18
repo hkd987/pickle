@@ -201,3 +201,25 @@ differential test is the proof that the path works.
   a field the create may leave out with a starting value, a field only operations set, and a field
   that may hold nothing. These are the next changes to the shape language; each one that lands
   turns its entry into an agreement.
+
+### Closing a gap: fields only operations set
+
+- `allow` closes any field that is not a link, not only a machine field: `Loan.lateFee: []`. The
+  body that creates a record leaves a closed field out, a new record starts with it at its type's
+  zero (`0`, `""` or `false`), and only the operations that change it do. The contract's create
+  summary says so ("lateFee starts as 0, and only operations change it."), and that is what the
+  model writing step definitions reads. A closed field no operation changes is `never-moves`, as
+  for a machine field. Roles on a field that is not a machine field, and any list for a link, are
+  `bad-allow`: a record is given its links when it is made.
+- The change rewrote three of pickle's own bodies (`readRoles`, `entityCodec`, `entityRoutes`) and
+  carried 124 others forward, since only the `Entity` type they read had changed. Before the
+  build, a reference written apart from the spec agreed with every expected value in the changed
+  scenarios. After it, the new modules agreed with the references on 20,000 random shapes, and
+  the old ones differed only where the change meant them to. The one drift found was in an entity
+  with no fields, whose row decoder the new body wrote as `{ id }` where the rule said `{ id,  }`.
+  The rule and a scenario now pin `{ id }`.
+- `examples/lending` closes `Loan.lateFee`, so the differential test lends with the same fields on
+  both sides, and the operation-only-fields entry is now a check that agrees: a lend that names a
+  late fee stores none in either service. They still answer it differently, by design: the old
+  service ignores a field it does not read, and pickle's create refuses any field it does not
+  take. A mutant of the old service that stores the fee fails the check.

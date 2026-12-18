@@ -1,8 +1,8 @@
 {
-  "key": "711dc49a68ba28960480d297c027f91bdc84b76e59fbabd95d9774da3a7baee0",
+  "key": "26ddc23802cdf5392b77a189adc2cd821121b9936ad650e27137f010ab0221fa",
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "roles-given",
-  "text": "The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them, and a closed field's are none; an entity or operation that needs no role leaves those out, except that an entity keeps each field it closes in moveRoles",
+  "text": "The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an entity with a field allow closes that is not a machine field has closed, the names of those fields in the order the entity declares its fields; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them, and a closed field's are none; an entity or operation that needs no role leaves those out, except that an entity keeps each machine field it closes in moveRoles; an entity that closes no field but machine fields leaves out closed",
   "tree": {
     "assumes": [],
     "operation": "readRoles",

@@ -3,6 +3,7 @@
 # from schema.lock.json; a person added the rest, from the old service's code (routes.lock.json
 # lists the routes it was read from):
 #   - a loan moves from out to returned, and only giving it back moves it (allow closes the field);
+#   - a loan starts with no late fee, and only giving it back sets one (allow closes that field too);
 #   - giveBack is the old POST /loans/:id/return, with its late fee (features/returning.feature);
 #   - a tool is out on one loan at a time, and a member has at most three tools out (limits).
 #
@@ -38,6 +39,7 @@ operations:
 
 allow:
   Loan.status: []
+  Loan.lateFee: []
 
 limits:
   Loan.tool:

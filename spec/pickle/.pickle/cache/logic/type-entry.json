@@ -1,7 +1,7 @@
 {
   "basis": "6160477a108cb451e276ffb4965654255a0ac3ed98271947eb455ed3f1d2bfec",
   "body": "const fieldEntry = (f: T.RecordField): T.Json => ({\n  name: f.name,\n  type: typeWords(f.type, shape),\n  optional: f.optional,\n});\nswitch (type.kind) {\n  case 'enum':\n    return { name: type.name, values: [...type.values] };\n  case 'record': {\n    const fields = type.fields.map(fieldEntry);\n    if (type.tag !== undefined) {\n      return { name: type.name, kind: type.tag, fields };\n    }\n    return { name: type.name, fields };\n  }\n  case 'union': {\n    const variants = type.variants.map((v): T.Json => {\n      const fields = v.fields.map(fieldEntry);\n      if (v.record !== undefined) {\n        return { kind: v.name, record: v.record, fields };\n      }\n      return { kind: v.name, fields };\n    });\n    return { name: type.name, variants };\n  }\n}",
-  "key": "fc2358b1bc67029bb9edeefa2fe0678f6b368559553aed7783dece8c3dee39cf",
+  "key": "ab0d4c0594354176d1967bc0fcfc8fa0676282de4aec58fc1ad02b97c8896919",
   "operation": "typeEntry",
   "rules": [
     "type-entry"

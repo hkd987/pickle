@@ -1,7 +1,7 @@
 {
   "basis": "32c1266e2f714ef1579c675e3511c1a952a8d135cc7f8176d0e471ecdd7d28d9",
   "body": "if (unit.tree === undefined || unit.status === 'reused') {\n  return false;\n}\nconst file = cacheFile('rule-tree', unit.rule.id);\nawait ports.cache.write(file, {\n  key: unit.key,\n  rule: unit.rule.id,\n  text: unit.rule.text,\n  restated: restate(unit.tree, shape),\n  tree: encodeRuleTree(unit.tree),\n});\nreturn true;",
-  "key": "b35bcd0324e955767f7616dbf23c5b650e6349066c1c5c65c05f85e318976713",
+  "key": "22145b04b817d657260e2b03cc9828b76737b8ee72ae3fd8b497a98ad8360499",
   "operation": "saveRuleTree",
   "rules": [
     "save-tree"

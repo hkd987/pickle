@@ -1624,10 +1624,12 @@ types:
   # An entity of a service. An owned entity's records each belong to the user who created them
   # (features/ownership.feature): owned is true, and left out for an entity that is not owned.
   # createRoles are the roles that may create one, and moveRoles the roles that may move each of its
-  # machine fields (features/roles.feature); each is left out when no role is needed. adopts is the
-  # table that already holds its records (features/tables.feature), left out when pickle keeps them.
-  # limits are how many of its records may link to one record (features/limits.feature), left out
-  # when it has none.
+  # machine fields (features/roles.feature); each is left out when no role is needed. closed names
+  # the fields that are not machine fields which allow leaves to operations: a record starts with
+  # each at its type's zero, and only operations change it; it is left out when there are none.
+  # adopts is the table that already holds its records (features/tables.feature), left out when
+  # pickle keeps them. limits are how many of its records may link to one record
+  # (features/limits.feature), left out when it has none.
   Entity:
     name: text
     fields: Field[]
@@ -1635,6 +1637,7 @@ types:
     owned?: bool
     createRoles?: text[]
     moveRoles?: FieldRoles[]
+    closed?: text[]
     adopts?: Adoption
     limits?: Limit[]
   # A limit on an entity's records (features/limits.feature): at most atMost of them may name one

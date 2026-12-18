@@ -400,7 +400,7 @@ allow:
 ```
 
 - `allow` names an entity (creating one of its records), an operation (calling it), or an entity, a
-  dot and one of its machine fields (moving that field). A caller who holds none of the roles gets
+  dot and one of its fields (moving a machine field, or closing a field). A caller who holds none of the roles gets
   403: `{"error": "forbidden", "message": "This needs the role lead."}`. The service refuses before
   it reads the request.
 - What `allow` does not name is open to anyone signed in. Reading and listing records never need a
@@ -410,6 +410,11 @@ allow:
   every move. Close a field when a move must check something, such as a loan that is returned only
   through `markReturned`, which works out the late fee. An operation on the entity must change the
   field, or it would never move (`never-moves`).
+- A field that is not a machine field closes the same way, such as `Loan.lateFee: []`. The body that
+  creates a record leaves it out, a new record starts with it at zero (`0`, `""` or `false`), and
+  only the operations that change it do. Close a field a rule works out, so that no caller can set
+  it by hand. Only machine fields take roles, and a link cannot be closed: a record is given its
+  links when it is made.
 - A role is lowercase letters, digits and underscores. The sign-in gives the caller's roles: the
   identity provider's token lists them in the claim `PICKLE_AUTH_ROLES_CLAIM` names (`roles` when it
   is not set), and `PICKLE_API_TOKENS` writes them as `ada:lead+member=<token>`. A role the shape
@@ -444,6 +449,7 @@ public: [Page]
 roles: [lead, Admin, lead]
 
 allow:
+  Ghost: [lead]
   Task.title: [lead]
   rename: [owner]
   Task: []
@@ -452,8 +458,9 @@ allow:
 ```
 
 - `Admin` is not a role name (`bad-role`), and `lead` is listed twice (`duplicate-role`).
-- `Task.title` is not a machine field (`unknown-allow`). Changing a field is an operation's work:
-  name the operation instead.
+- The shape has no `Ghost` (`unknown-allow`).
+- `Task.title` is not a machine field, so it takes no roles (`bad-allow`). Changing a field is an
+  operation's work: name the operation instead, or close the field with `Task.title: []`.
 - `rename` needs `owner`, which `roles` does not list (`unknown-role`).
 - `Task` lists no role (`bad-allow`). Leave it out to let anyone signed in create a task.
 - `Task.status` lists no role, so it is closed, but no operation changes it, so it would never

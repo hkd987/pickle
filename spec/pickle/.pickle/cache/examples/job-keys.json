@@ -1,0 +1,13 @@
+{
+  "examples": [
+    {
+      "entities": [],
+      "machines": [],
+      "name": "",
+      "operations": [],
+      "value": null
+    }
+  ],
+  "rule": "job-keys",
+  "signature": "{\"function:checkName\":\"6e8974b28dae3eb8c392a68f3e125ead7470df138737f4744d43f27b6d6920df\",\"function:readJob\":\"812278ec3dcf4c0e0a494c0f74d71d0477dc34e226cce9324fd987fcd2c993f1\",\"function:readSchedule\":\"b516b99fc67b1277123e53b28054220d4f671467b1dc7da77d0c0e37ddf806d0\",\"type:Access\":\"23d100a5ee67ce519801c5ea0b39f33ddda43258c40ea5bd73236d743ba4d35a\",\"type:Adoption\":\"9efe73250ddd35bb81c0fc175bae11ca890dca21e4aba0a2204dcea85ea74dfe\",\"type:Counting\":\"2e3cd907a6c998ebaed876eedd4bc355a01046d44623611956b06750b15997a9\",\"type:Entity\":\"ae38f7c98e881522efb5ecc42e7045b8a1dd21604ac365159c3ae4c63481cde6\",\"type:Field\":\"2807bf67bfef8e9d3fb9f38ac3d7b3f1bf5fb0fcbb4f9f31f65aa952dd51584f\",\"type:FieldColumn\":\"2befa2583ee598ab1658a0573fa7efca922929804e1dddfaeb5e9d4285478533\",\"type:FieldRoles\":\"b53ddd81ddadb16c59a99b17e32a2a8608cbd90aa6e09f3afc951456425e9012\",\"type:FieldType\":\"315cb4fe173e634ff3a750c6a9a46f72812e185e41722644b7c372a4e20b925a\",\"type:Job\":\"25ee8cce44e752dbea5266dc1bea2823bb264f542e18168d64601c1c7b01b81d\",\"type:JobRead\":\"51338776d45821a54882bf1567796cb9e85c512ff1f39ef6d3dcab617aa9666e\",\"type:Limit\":\"6e869c4eaa67913ee9a8841fd3801e4f6de0cd488644cec78f3de5c002570d32\",\"type:Location\":\"0a1f6ce98c2a8aebe68f5f3fed739d035158d68d89a4cd41b97c0fddc7db1bd2\",\"type:Machine\":\"db373380671ae2ae82ab95b8ba66b441d0446445ebc179110bae54d32ebc845b\",\"type:NameForm\":\"716f02a9502bbd29a0fc199f52a696dcd90f9e7e60331823885beda66c699761\",\"type:Operation\":\"b9113ae724e60eb417f2bc5fc648b51682e69b915dc956248405c187f44f0862\",\"type:Problem\":\"fa485eed7696262f20ccae354afe5c53f211d4c4cceb4f156b9dfc85009366b4\",\"type:Requirement\":\"0fa55adc839f37bd3a91766d4e4403b8441143ec207afaaa42ae4d946970bd7c\",\"type:ScalarType\":\"8ddb6ac47ff5110e14702a18510ef12f531ca6c74270a18a704d903934974167\",\"type:Schedule\":\"d9f0d5e6ad6759f4a70c5b12a3f8733b83f756526455a9bb3cad90b1234926a1\",\"type:ScheduleRead\":\"d0fa21e3846a7889dfdd56416cdd1bc8ef8473a89e7037d9fa6e2c8166e844f0\",\"type:Severity\":\"e918f0c7ca1ae223709e5631cc2f3403ceccd708c604711e37e8316e2ab95710\",\"type:Transition\":\"f2e7d68fb11854b339dc46c62cee11dd5d941a31000294cc41d0179376456803\",\"type:Trigger\":\"5dd259b53d6f63766f548cca46287d20633d8c8bb7ce09af00a5d1d2a8329d11\"}"
+}

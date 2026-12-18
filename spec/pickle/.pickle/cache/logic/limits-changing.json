@@ -1,7 +1,7 @@
 {
   "basis": "ac250f86acba881d25d2d18aa404bf9f37d27dd11c0c5d6a77697f4a38035b30",
   "body": "const limits = entity.limits;\nif (limits === undefined) {\n  return [];\n}\nreturn limits.filter(\n  (limit) =>\n    fields.includes(limit.link) ||\n    (limit.counting !== undefined && fields.includes(limit.counting.field)),\n);",
-  "key": "82d59129fc083ac78cadc7133b5b0bad7a67d689837c22e371265534285e0aed",
+  "key": "254a3adbe1633ddf217f0bf3c0cfcef3ec47007c50ed5337f092033fb909a1bd",
   "operation": "limitsChanging",
   "rules": [
     "limits-changing"

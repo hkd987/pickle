@@ -1,7 +1,7 @@
 {
   "basis": "c6de386b5be57e817a5bd03a952d6dceec76263f4ba5cccb0608fef977eae05c",
   "body": "return callables(shape).filter((c) => c.name === name);",
-  "key": "305f203261ead62ac5249f66930554269580366ad2138330d115b4cc542dd978",
+  "key": "034a75fb67777b5eaef4d3423b4f4e4dd3d67b53f885fdfc5e7b8a4f6cc2b45d",
   "operation": "callablesNamed",
   "rules": [
     "callables-named"

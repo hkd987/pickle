@@ -111,12 +111,10 @@ const ask = {
     new: ['POST', '/tools', { name, deposit }],
     gives: 'Tool',
   }),
-  // The new service's create takes a loan's late fee, so a lend says it is 0, as the old service
-  // makes it (see operation-only-fields below).
   lend: (member: number, tool: number, days: number): Ask => ({
     says: `lend tool ${String(tool)} to member ${String(member)} for ${String(days)} days`,
     old: ['POST', '/loans', { member_id: member, tool_id: tool, days }],
-    new: ['POST', '/loans', { member, tool, days, lateFee: 0 }],
+    new: ['POST', '/loans', { member, tool, days }],
     gives: 'Loan',
   }),
   giveBack: (loan: number, daysKept: number): Ask => ({
@@ -330,6 +328,31 @@ describe('the new lending service beside the old one', () => {
       expect([tookOld, tookNew]).toEqual(lends === lendsOfOneTool ? [1, 1] : [3, 3]);
     }
   }, 60_000);
+
+  // Only giving a loan back sets its late fee, in both services. They refuse a lend that names
+  // one differently: the old service ignores a field it does not read, and the new one refuses
+  // any field its create does not take. This comes last: the loans' ids part ways after it.
+  test('a lend cannot set the late fee: neither service stores one', async () => {
+    const before = await counts();
+    const made = await run([ask.addMember('Ned'), ask.addTool('clamp', 100)]);
+    expect(made.differences).toEqual([]);
+    const [member, tool] = [before.Member + 1, before.Tool + 1];
+    const loansBefore = { old: (await rows('old'))['loans']?.length, new: (await rows('new'))['loans']?.length };
+    const replies = await send({
+      says: 'lend a tool, saying its late fee is 5.00',
+      old: ['POST', '/loans', { member_id: member, tool_id: tool, days: 7, late_fee_cents: 500 }],
+      new: ['POST', '/loans', { member, tool, days: 7, lateFee: 500 }],
+      gives: 'Loan',
+    });
+    expect([replies.old.status, replies.new.status]).toEqual([201, 400]);
+    expect(known('Loan', replies.old.body)['late_fee_cents']).toBe(0);
+    const oldLoans = (await rows('old'))['loans'] ?? [];
+    expect(oldLoans.length).toBe((loansBefore.old ?? 0) + 1);
+    // Postgres gives a bigint column as text, so the row's numbers are read back as numbers.
+    const lent = oldLoans.at(-1) as Record<string, unknown> | undefined;
+    expect([lent?.['member_id'], lent?.['tool_id'], lent?.['late_fee_cents']].map(Number)).toEqual([member, tool, 0]);
+    expect((await rows('new'))['loans']?.length).toBe(loansBefore.new);
+  }, 60_000);
 });
 
 /**
@@ -362,7 +385,7 @@ describe('what the new service does not do yet as the old one does', () => {
       const replies = await send({
         says: `lend a tool for ${String(days)} days`,
         old: ['POST', '/loans', { member_id: ids.old.member, tool_id: ids.old.tool, days }],
-        new: ['POST', '/loans', { member: ids.new.member, tool: ids.new.tool, days, lateFee: 0 }],
+        new: ['POST', '/loans', { member: ids.new.member, tool: ids.new.tool, days }],
         gives: 'Loan',
       });
       expect(statuses(replies)).toEqual([400, 201]);
@@ -372,18 +395,6 @@ describe('what the new service does not do yet as the old one does', () => {
   test('create-defaults: the old service makes a tool with no deposit; pickle takes every field on create', async () => {
     const replies = await send({ says: 'add a tool with no deposit', old: ['POST', '/tools', { name: 'tape' }], new: ['POST', '/tools', { name: 'tape' }], gives: 'Tool' });
     expect([replies.old.status, taken(replies.new)]).toEqual([201, false]);
-  }, 60_000);
-
-  test('operation-only-fields: the new service takes a late fee on create; the old one starts every loan at 0', async () => {
-    const ids = await fresh();
-    const replies = await send({
-      says: 'lend a tool, saying its late fee is 5.00',
-      old: ['POST', '/loans', { member_id: ids.old.member, tool_id: ids.old.tool, days: 7, late_fee_cents: 500 }],
-      new: ['POST', '/loans', { member: ids.new.member, tool: ids.new.tool, days: 7, lateFee: 500 }],
-      gives: 'Loan',
-    });
-    expect(statuses(replies)).toEqual([201, 201]);
-    expect([known('Loan', replies.old.body)['late_fee_cents'], inOldWords('Loan', replies.new.body)['late_fee_cents']]).toEqual([0, 500]);
   }, 60_000);
 
   test("nullable-columns: a member's email is kept by the old service; pickle has no field that holds null", async () => {
