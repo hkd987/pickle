@@ -847,7 +847,37 @@ functions:
   contractJson:
     input: { name: text, shape: Shape }
     output: json
-    uses: [contractRoutes]
+    uses: [contractRoutes, clientContract]
+
+  # A service's contract as types, from which a typed client is made
+  # (features/client-contract.feature).
+  contractType:
+    input: { type: FieldType, shape: Shape }
+    output: ContractType
+  contractRecord:
+    input: { shape: Shape, entity: Entity }
+    output: ContractRecord
+    uses: [contractType]
+  entityCalls:
+    input: { shape: Shape, entity: Entity }
+    output: ContractCall[]
+    uses: [entityRoutes, collectionPath, camelCase, contractType]
+  transitionCalls:
+    input: { shape: Shape, entity: Entity }
+    output: ContractCall[]
+    uses: [transitionRoutes, collectionPath, camelCase, pascalCase, contractType]
+  operationCall:
+    input: { shape: Shape, operation: Operation }
+    output: ContractCall
+    uses: [operationRoute, collectionPath, camelCase, entityParam, contractType]
+  shapeCalls:
+    input: { shape: Shape }
+    output: ContractCall[]
+    uses: [entityCalls, transitionCalls, operationCall]
+  clientContract:
+    input: { name: text, shape: Shape }
+    output: ClientContract
+    uses: [contractRecord, shapeCalls]
   contractMarkdown:
     input: { name: text, shape: Shape }
     output: text
@@ -2222,6 +2252,60 @@ types:
     body: BodyField[]
     reply: text
     roles?: text[]
+
+  # A service's contract as types (features/client-contract.feature). The type of a value: a
+  # scalar, the id of a record of an entity, one of a machine's states, or an entity's record.
+  ContractType:
+    union:
+      scalar:
+        scalar: ScalarType
+      link:
+        entity: text
+      state:
+        states: text[]
+      record:
+        entity: text
+  # A field of a record, a query or an input: nullable is true when it may hold null, and optional
+  # when a request may leave it out; each is left out when it is not so.
+  ContractField:
+    name: text
+    type: ContractType
+    nullable?: bool
+    optional?: bool
+  # An entity's record: its id, and then its fields.
+  ContractRecord:
+    name: text
+    fields: ContractField[]
+  # What a call gives back: a record of an entity, a page of its records, or an object of fields.
+  CallReply:
+    union:
+      record:
+        entity: text
+      page:
+        entity: text
+      fields:
+        fields: ContractField[]
+  # One call of a typed client, made from a route: the group and name a client calls it by, the
+  # route's method, path, access, summary and roles, the fields of its query and of its input, the
+  # status it answers with, what it gives back, and the reasons it may refuse for.
+  ContractCall:
+    group: text
+    name: text
+    method: HttpMethod
+    path: text
+    access: Access
+    summary: text
+    roles?: text[]
+    query: ContractField[]
+    input: ContractField[]
+    status: int
+    reply: CallReply
+    reasons: text[]
+  # A service's contract as types: its name, the record of each entity, and a call for each route.
+  ClientContract:
+    service: text
+    records: ContractRecord[]
+    calls: ContractCall[]
 
   # The generated app's own files. A rule marked for proof: the line of its Rule: keyword, and the
   # operation its evidence is about.

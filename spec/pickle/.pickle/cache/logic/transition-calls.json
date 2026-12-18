@@ -1,0 +1,9 @@
+{
+  "basis": "73699a1df3ec2feb9515a9d627ab6e810e68be40be5bbb4526dc80a2e7b6a8b6",
+  "body": "const fields = entity.fields.filter((f) => {\n  if (f.type.kind !== 'machine') {\n    return false;\n  }\n  const rule = entity.moveRoles?.find((m) => m.field === f.name);\n  return !(rule !== undefined && rule.roles.length === 0);\n});\nconst routes = transitionRoutes(shape, entity);\nconst group = camelCase(collectionPath(entity.name));\nconst calls: T.ContractCall[] = [];\nroutes.forEach((route, i) => {\n  const field = fields[i];\n  if (field === undefined) {\n    return;\n  }\n  const base: T.ContractCall = {\n    group,\n    name: 'move' + pascalCase(field.name),\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    query: [],\n    input: [{ name: 'to', type: contractType(field.type, shape) }],\n    status: 200,\n    reply: { kind: 'record', entity: entity.name },\n    reasons: [],\n  };\n  calls.push(route.roles !== undefined ? { ...base, roles: route.roles } : base);\n});\nreturn calls;",
+  "key": "12744ac53f06395f3ac6ae48c51fff8531aea5cfa512f695a0c2701b69852ea2",
+  "operation": "transitionCalls",
+  "rules": [
+    "transition-calls"
+  ]
+}

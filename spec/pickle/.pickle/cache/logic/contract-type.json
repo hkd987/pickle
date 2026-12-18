@@ -1,0 +1,9 @@
+{
+  "basis": "3dce07918b92bbb2f51a79213f2d3eaaa4287c0ed4c2ab46a17808e0ba0b1e5b",
+  "body": "switch (type.kind) {\n  case 'machine': {\n    const machineName = type.machine;\n    const found = shape.machines.find((m) => m.name === machineName);\n    return { kind: 'state', states: found ? found.states : [] };\n  }\n  case 'scalar': {\n    if (type.link !== undefined) {\n      return { kind: 'link', entity: type.link };\n    }\n    return { kind: 'scalar', scalar: type.scalar };\n  }\n}",
+  "key": "dbb55ca2b37538437ec52a6c211660db98b374c698a7348c817ff1150310d519",
+  "operation": "contractType",
+  "rules": [
+    "contract-type"
+  ]
+}

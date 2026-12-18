@@ -1,0 +1,11 @@
+{
+  "key": "8bf835d534959ee2212e14f9403399326ca8df483c0f42091a53a9ee770dbb5b",
+  "restated": "For any call to contract type, the rule's scenarios must pass.",
+  "rule": "contract-type",
+  "text": "A field's type as the contract says it is, for a machine field, a state with the states of the first of the shape's machines with the field's machine name, and no states when no machine has that name; for a field that is a link, a link to the entity it links to; and otherwise a scalar with the field's scalar",
+  "tree": {
+    "assumes": [],
+    "operation": "contractType",
+    "rule": "contract-type"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "47d82fef43b7c2a536ba3e8dd9ab5afd92a589a566b57b92c309c5b0f36ebf94",
+  "restated": "For any call to entity calls, the rule's scenarios must pass.",
+  "rule": "entity-calls",
+  "text": "An entity's calls are one for each of its three routes, in order, each with the group, the entity's collection path in camel case, and the route's method, path, access and summary, and its roles when it has any: create, with no query, an input of each field that is neither a machine field nor closed, in order, with its name, its type as the contract says it, nullable true when the field may hold null, and optional true when the field may hold null or the first of the entity's settings for the field gives it a start, each left out otherwise, status 201, a reply of a record of the entity, and no reasons; list, with a query of limit and after, each an optional scalar int, and then each of the entity's fields that is a link, in order, an optional link with the field's name, no input, status 200, a reply of a page of the entity's records, and no reasons; and get, with no query, no input, status 200, a reply of a record of the entity, and no reasons; a field is closed when it is not a machine field and the entity's closed list names it",
+  "tree": {
+    "assumes": [],
+    "operation": "entityCalls",
+    "rule": "entity-calls"
+  }
+}

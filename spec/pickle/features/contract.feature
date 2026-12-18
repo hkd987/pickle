@@ -468,7 +468,7 @@ Feature: A service's public surface
       Then there are no routes
 
   @id:contract-data
-  Rule: A service's contract as data is an object with "service", the service's name, "money", "whole cents", and "routes", the shape's routes in order, each an object with its "method", "path", "access", "summary", "body" and "reply", and then its "roles" when it has roles, where a GET route's body is null and any other route's body is a list of objects, each with a field's "name" and "type"
+  Rule: A service's contract as data is an object with "service", the service's name, "money", "whole cents", "routes", the shape's routes in order, each an object with its "method", "path", "access", "summary", "body" and "reply", and then its "roles" when it has roles, where a GET route's body is null and any other route's body is a list of objects, each with a field's "name" and "type"; and then "records" and "calls", the records and the calls of the service's client contract, in order, each object with its keys in the order its type lists its fields, and a field its type may leave out written only when it is given
 
     Scenario: a service's contract as data
       Given this shape:
@@ -491,6 +491,17 @@ Feature: A service's public surface
          {"method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","body":[{"name":"to","type":"one of open | paid"}],"reply":"200 with the updated Cart; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed"},
          {"method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","body":[{"name":"ways","type":"int"}],"reply":"200 with {\"share\": money}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold","roles":["lead"]},
          {"method":"POST","path":"/operations/ping","access":"public","summary":"Operation ping.","body":[],"reply":"200 with {}; 422 {\"error\": \"precondition-failed\", \"unmet\": [...]} when a rule's precondition does not hold"}
+        ],
+        "records": [
+         {"name":"Cart","fields":[{"name":"id","type":{"kind":"scalar","scalar":"int"}},{"name":"total","type":{"kind":"scalar","scalar":"money"}},{"name":"status","type":{"kind":"state","states":["open","paid"]}}]}
+        ],
+        "calls": [
+         {"group":"carts","name":"create","method":"POST","path":"/carts","access":"public","summary":"Create a Cart.","query":[],"input":[{"name":"total","type":{"kind":"scalar","scalar":"money"}}],"status":201,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
+         {"group":"carts","name":"list","method":"GET","path":"/carts","access":"public","summary":"List Cart records, oldest first. Query: limit, 1 to 100 (default 100); after, the next of the page before.","query":[{"name":"limit","type":{"kind":"scalar","scalar":"int"},"optional":true},{"name":"after","type":{"kind":"scalar","scalar":"int"},"optional":true}],"input":[],"status":200,"reply":{"kind":"page","entity":"Cart"},"reasons":[]},
+         {"group":"carts","name":"get","method":"GET","path":"/carts/:id","access":"public","summary":"Read one Cart.","query":[],"input":[],"status":200,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
+         {"group":"carts","name":"moveStatus","method":"POST","path":"/carts/:id/status","access":"public","summary":"Move status to another state. Allowed: open -> paid. New records start as open.","query":[],"input":[{"name":"to","type":{"kind":"state","states":["open","paid"]}}],"status":200,"reply":{"kind":"record","entity":"Cart"},"reasons":[]},
+         {"group":"operations","name":"splitBill","method":"POST","path":"/operations/split-bill","access":"authenticated","summary":"Operation splitBill.","roles":["lead"],"query":[],"input":[{"name":"ways","type":{"kind":"scalar","scalar":"int"}}],"status":200,"reply":{"kind":"fields","fields":[{"name":"share","type":{"kind":"scalar","scalar":"money"}}]},"reasons":[]},
+         {"group":"operations","name":"ping","method":"POST","path":"/operations/ping","access":"public","summary":"Operation ping.","query":[],"input":[],"status":200,"reply":{"kind":"fields","fields":[]},"reasons":[]}
         ]}
         """
 

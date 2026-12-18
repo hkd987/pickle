@@ -1,0 +1,9 @@
+{
+  "basis": "d3ed0759d260a2fc7f9817a127d486bfa51a480c828c043a2e969d4f1a1ca082",
+  "body": "const route = operationRoute(shape, operation);\nconst inputFields: readonly T.ContractField[] = operation.input.map((field) => ({\n  name: field.name,\n  type: contractType(field.type, shape),\n}));\nconst outputFields: readonly T.ContractField[] = operation.output.map((field) => ({\n  name: field.name,\n  type: contractType(field.type, shape),\n}));\nconst roles = operation.roles;\nconst rolesPart: { readonly roles?: readonly string[] } =\n  roles !== undefined && roles.length > 0 ? { roles } : {};\nconst reasons: readonly string[] = operation.refuses ?? [];\nconst entityName = operation.on;\n\nif (entityName !== undefined) {\n  const recordField: T.ContractField = {\n    name: entityParam(entityName),\n    type: { kind: 'record', entity: entityName },\n  };\n  return {\n    group: camelCase(collectionPath(entityName)),\n    name: operation.name,\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    ...rolesPart,\n    query: [],\n    input: inputFields,\n    status: 200,\n    reply: { kind: 'fields', fields: [recordField, ...outputFields] },\n    reasons,\n  };\n}\n\nreturn {\n  group: 'operations',\n  name: operation.name,\n  method: route.method,\n  path: route.path,\n  access: route.access,\n  summary: route.summary,\n  ...rolesPart,\n  query: [],\n  input: inputFields,\n  status: 200,\n  reply: { kind: 'fields', fields: outputFields },\n  reasons,\n};",
+  "key": "c6b8418d7ced15fabe0b9796b6cbd280842d83a22110b4144e7c317fe80614b2",
+  "operation": "operationCall",
+  "rules": [
+    "operation-call"
+  ]
+}

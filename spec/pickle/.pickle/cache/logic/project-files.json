@@ -1,7 +1,7 @@
 {
   "basis": "9a8da03db26a781049f41dc2a7da9c96ee44929e57b75377b24f5d2370a275b2",
   "body": "let contractData: T.Json;\nlet boundaries: string;\nswitch (kind) {\n  case 'library':\n    contractData = libraryContractJson(name, shape);\n    boundaries = libraryArchitectureFile();\n    break;\n  case 'service':\n    contractData = contractJson(name, shape);\n    boundaries = architectureFile();\n    break;\n}\nreturn [\n  {\n    path: filePath({ kind: 'contract-json' }),\n    content: prettyJson(contractData),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'contract-md' }),\n    content: contractText(kind, name, shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'tsconfig' }),\n    content: tsconfigFile(),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'architecture' }),\n    content: boundaries,\n    origin: 'template',\n  },\n];",
-  "key": "011cf1740ce0819f2ec8e8501e053b09450fd55e845d51f8722115ebefd46076",
+  "key": "09523ab60797978edb66bb7c5021a8e5f503178ff23d4f92cbcea07b9a26cba0",
   "operation": "projectFiles",
   "rules": [
     "project-files"

@@ -1,0 +1,11 @@
+{
+  "key": "345aaa34d1fdcb9bbfdeed7b2a3d289eddb5f394f662e557b318b67e67be0666",
+  "restated": "For any call to shape calls, the rule's scenarios must pass.",
+  "rule": "shape-calls",
+  "text": "A shape's calls are, for each of its entities in order, the entity's calls and then its transition calls, and then the call of each of its operations, in order",
+  "tree": {
+    "assumes": [],
+    "operation": "shapeCalls",
+    "rule": "shape-calls"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "key": "651af83785d50faffa1ab34d580575dc3e7edcf010bd8e5a113499dc97aa18b8",
+  "restated": "For any call to contract record, the rule's scenarios must pass.",
+  "rule": "contract-record",
+  "text": "An entity's record as the contract says it has the entity's name and its fields: first one named id, a scalar int, and then each of the entity's fields, in order, with its name, its type as the contract says it, and nullable true when the field may hold null, nullable being left out otherwise",
+  "tree": {
+    "assumes": [],
+    "operation": "contractRecord",
+    "rule": "contract-record"
+  }
+}

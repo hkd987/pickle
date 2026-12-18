@@ -1,0 +1,9 @@
+{
+  "basis": "5b74d796bac704476dc7f56a3c46903be4444d38ff3da092aab85a0590301ac3",
+  "body": "return {\n  service: name,\n  records: shape.entities.map((entity) => contractRecord(shape, entity)),\n  calls: shapeCalls(shape),\n};",
+  "key": "904ade5e2f0becdc92a336fb45a5b2bf7651ae616d04bde8443c2e81206f9ef1",
+  "operation": "clientContract",
+  "rules": [
+    "client-contract"
+  ]
+}

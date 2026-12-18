@@ -1,0 +1,11 @@
+{
+  "key": "bd0eebad337046cc2034b5dbf720688b79a4e7405324ae8f69b516eef8ebbc48",
+  "restated": "For any call to client contract, the rule's scenarios must pass.",
+  "rule": "client-contract",
+  "text": "A service's client contract has the service's name, the record of each of the shape's entities, in order, and the shape's calls",
+  "tree": {
+    "assumes": [],
+    "operation": "clientContract",
+    "rule": "client-contract"
+  }
+}
