@@ -174,6 +174,12 @@ describe('runCli', () => {
     expect(c.err.join('')).toContain('Unknown PICKLE_MODEL_PROVIDER');
   });
 
+  test('a number of model calls at once that is not a whole number stops the build before it starts', async () => {
+    const c = capture(['build'], { env: { PICKLE_MODEL_PROVIDER: 'none', PICKLE_MODEL_CALLS: '0' } });
+    expect(await runCli(c.io)).toBe(2);
+    expect(c.err.join('')).toBe('PICKLE_MODEL_CALLS must be a whole number from 1 to 999, not "0".\n');
+  });
+
   test('a build of a folder with no project fails with the reason', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pickle-cli-'));
     try {

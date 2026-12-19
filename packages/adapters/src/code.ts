@@ -6,7 +6,7 @@ import type { Diagnostic, Json } from '@pickle/core';
 import { isJsonArray } from '@pickle/core';
 import type { CodeChecker } from '@pickle/ports';
 import { bunData } from './basics.ts';
-import { adapterParts, digest, fileParts, folderParts, importParts, readMemo, writeMemo } from './memo.ts';
+import { adapterParts, digest, fileParts, folderParts, gatesFolder, importParts, readMemo, writeMemo } from './memo.ts';
 import type * as TypeScriptCode from './typescript-code.ts';
 
 const IMPLEMENTATION = join(import.meta.dir, 'typescript-code.ts');
@@ -88,10 +88,12 @@ function keptLints(memoFile: string | undefined): (kind: string, lint: Lint) => 
  * The type gate and the lints, on the TypeScript compiler API. A type check that passed is kept
  * with the list of files outside the app its program read. The next check of the same app is
  * skipped when the app, those files, the compiler and this adapter are byte for byte the same.
+ * Otherwise the check is incremental: TypeScript's build-info file, kept beside the memo, lets it
+ * check again only the files that changed and those a change can reach.
  */
 export function typescriptChecker(options: {
   readonly typeRoots: readonly string[];
-  /** Whether a type check whose every input is unchanged reuses the last pass. Default true. */
+  /** Whether a type check reuses the last pass when nothing changed, and the last check's state when something did. Default true. */
   readonly memo?: boolean;
   /** Where lints that passed are kept between builds; left out, every lint runs. */
   readonly lintMemo?: string;
@@ -108,7 +110,7 @@ export function typescriptChecker(options: {
           return [];
         }
       }
-      const { diagnostics, read } = typescriptCode().typeCheckApp(appDir, options.typeRoots);
+      const { diagnostics, read } = typescriptCode().typeCheckApp(appDir, options.typeRoots, memo ? join(gatesFolder(appDir), 'types.tsbuildinfo') : undefined);
       if (memo && diagnostics.length === 0) {
         const outside = read.filter((file) => !file.startsWith(`${resolve(appDir)}/`)).sort();
         await writeMemo(appDir, 'types', new Map<string, Json>([['pass', digest([...base, ...(await fileParts(outside))])], ['outside', outside.join('\n')]]));

@@ -1,4 +1,5 @@
-import { relative } from 'node:path';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, relative } from 'node:path';
 import ts from 'typescript';
 import type { Diagnostic } from '@pickle/core';
 
@@ -176,15 +177,45 @@ function lint(file: string, source: string, rules: LintRules): readonly Diagnost
 }
 
 /** The type gate: every diagnostic of the app's own program, and every file the program read. */
-export function typeCheckApp(appDir: string, typeRoots: readonly string[]): { readonly diagnostics: readonly Diagnostic[]; readonly read: readonly string[] } {
+interface Checked {
+  readonly diagnostics: readonly Diagnostic[];
+  readonly read: readonly string[];
+}
+
+/**
+ * Type-checks an app. Given a build-info file, the check is incremental: TypeScript keeps each
+ * file's version and diagnostics there, and checks again only the files that changed and the
+ * files a change can reach, as `tsc --incremental` does. The file is written after the check.
+ */
+export function typeCheckApp(appDir: string, typeRoots: readonly string[], buildInfo?: string): Checked {
   const configPath = `${appDir}/tsconfig.json`;
   const read = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path));
   if (read.error !== undefined) {
     return { diagnostics: [{ file: 'tsconfig.json', line: 1, message: ts.flattenDiagnosticMessageText(read.error.messageText, '\n') }], read: [] };
   }
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, appDir, { typeRoots: [...typeRoots] });
-  const program = ts.createProgram({ rootNames: parsed.fileNames, options: parsed.options });
-  const diagnostics = [...parsed.errors, ...ts.getPreEmitDiagnostics(program)];
+  if (buildInfo === undefined) {
+    const program = ts.createProgram({ rootNames: parsed.fileNames, options: parsed.options });
+    return checked(appDir, [...parsed.errors, ...ts.getPreEmitDiagnostics(program)], program);
+  }
+  const options: ts.CompilerOptions = { ...parsed.options, incremental: true, tsBuildInfoFile: buildInfo };
+  const host = keptFilesHost(options);
+  const program = ts.createProgram({ rootNames: parsed.fileNames, options, host });
+  const builder = builderFrom(program, host, options);
+  const diagnostics = ts.sortAndDeduplicateDiagnostics([
+    ...builder.getConfigFileParsingDiagnostics(),
+    ...builder.getOptionsDiagnostics(),
+    ...builder.getSyntacticDiagnostics(),
+    ...builder.getGlobalDiagnostics(),
+    ...builder.getSemanticDiagnostics(),
+  ]);
+  builder.emit(undefined, (fileName, text) => {
+    writeAtomically(fileName, text);
+  });
+  return checked(appDir, [...parsed.errors, ...diagnostics], program);
+}
+
+function checked(appDir: string, diagnostics: readonly ts.Diagnostic[], program: ts.Program): Checked {
   return {
     diagnostics: diagnostics.map((d) => {
       const message = ts.flattenDiagnosticMessageText(d.messageText, '\n');
@@ -196,6 +227,64 @@ export function typeCheckApp(appDir: string, typeRoots: readonly string[]): { re
     }),
     read: program.getSourceFiles().map((file) => file.fileName),
   };
+}
+
+/**
+ * The builder for a program, with the state the last check left in the build-info file. A file
+ * that cannot be read as that state, damaged or from another TypeScript, means a full check.
+ */
+function builderFrom(program: ts.Program, host: ts.CompilerHost, options: ts.CompilerOptions): ts.EmitAndSemanticDiagnosticsBuilderProgram {
+  try {
+    return ts.createEmitAndSemanticDiagnosticsBuilderProgram(program, host, ts.readBuilderProgram(options, host));
+  } catch (error) {
+    process.stderr.write(`pickle: could not read the last type check's state, so every file is checked: ${error instanceof Error ? error.message : String(error)}\n`);
+    return ts.createEmitAndSemanticDiagnosticsBuilderProgram(program, host);
+  }
+}
+
+function writeAtomically(fileName: string, text: string): void {
+  mkdirSync(dirname(fileName), { recursive: true });
+  const temporary = `${fileName}.${process.pid}.tmp`;
+  writeFileSync(temporary, text, 'utf8');
+  renameSync(temporary, fileName);
+}
+
+interface KeptFile {
+  readonly form: string;
+  readonly file: ts.SourceFile;
+}
+
+/** The files the last incremental check in this process parsed, for one set of compiler options. */
+let keptFiles: { readonly options: string; readonly files: ReadonlyMap<string, KeptFile> } | undefined;
+
+/**
+ * A compiler host that hands back a file the last check parsed when its text and the way it is
+ * parsed are unchanged, as TypeScript's watch mode does. A repair round then parses only what it
+ * rewrote. Only the files this check reads are kept for the next.
+ */
+function keptFilesHost(options: ts.CompilerOptions): ts.CompilerHost {
+  const host = ts.createIncrementalCompilerHost(options);
+  const parse = host.getSourceFile.bind(host);
+  const key = JSON.stringify([ts.version, options]);
+  const before = keptFiles?.options === key ? keptFiles.files : new Map<string, KeptFile>();
+  const files = new Map<string, KeptFile>();
+  keptFiles = { options: key, files };
+  host.getSourceFile = (fileName, languageVersionOrOptions, onError, shouldCreateNewSourceFile) => {
+    const form = typeof languageVersionOrOptions === 'object'
+      ? JSON.stringify([languageVersionOrOptions.languageVersion, languageVersionOrOptions.impliedNodeFormat ?? null, languageVersionOrOptions.jsDocParsingMode ?? null])
+      : String(languageVersionOrOptions);
+    const kept = before.get(fileName);
+    if (kept?.form === form && shouldCreateNewSourceFile !== true && ts.sys.readFile(fileName) === kept.file.text) {
+      files.set(fileName, kept);
+      return kept.file;
+    }
+    const file = parse(fileName, languageVersionOrOptions, onError, shouldCreateNewSourceFile);
+    if (file !== undefined) {
+      files.set(fileName, { form, file });
+    }
+    return file;
+  };
+  return host;
 }
 
 export function lintLogic(file: string, source: string): readonly Diagnostic[] {

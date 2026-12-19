@@ -65,7 +65,7 @@ Run them as `bun run pickle <command>`. `--dir` names the project folder.
 | command | what it does |
 | --- | --- |
 | `check [--dir <folder>]` | Lists every problem in the project, with its file and line. Builds nothing and asks no model, so run it after every edit. |
-| `build [--release] [--dir <folder>]` | Builds the project and runs the gates. `--release` asks no model. |
+| `build [--release] [--dir <folder>]` | Builds the project and runs the gates. `--release` asks no model. When nothing it reads has changed since a build that passed, it prints that build's summary and says so; `PICKLE_ALWAYS_BUILD=1` runs it anyway. |
 | `schema [--dir <folder>]` | Reads the tables of the Postgres database `PICKLE_DATABASE_URL` names into `schema.lock.json`. |
 | `reverse [--dir <folder>]` | Drafts a shape file from `schema.lock.json`. Needs no database and no model. |
 | `routes [--dir <folder>] [--from <file>]` | Reads the routes a TypeScript file declares into `routes.lock.json`, and compares them with the shape. |
@@ -252,6 +252,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0018](docs/adr/0018-proofs-on-the-model.md) | Proofs on Leadline's model of a function, and the prover port |
 | [0019](docs/adr/0019-keeping-gate-passes.md) | A gate's pass is kept, and reused while every byte it read is the same |
 | [0020](docs/adr/0020-model-calls-at-once.md) | A dev build asks the model for independent pieces at once |
+| [0021](docs/adr/0021-kept-builds-and-incremental-types.md) | A build with nothing changed is not run again, and the type check checks only what changed |
 
 ## Done means pickle builds pickle
 

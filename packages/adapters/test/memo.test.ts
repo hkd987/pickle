@@ -159,6 +159,69 @@ describe('a type check kept between runs', () => {
   }, 60_000);
 });
 
+describe('an incremental type check', () => {
+  const amount = "export type Amount = number;\nexport const a: Amount = 1;\n";
+  const useAmount = "import { a } from './a.ts';\n\nexport const b: number = a;\n";
+
+  /** Checks the app in a fresh process, which has only the build-info file to go on. */
+  async function checkElsewhere(appDir: string): Promise<unknown> {
+    const script = join(dirname(appDir), 'check.ts');
+    const adapters = join(import.meta.dir, '..', 'src', 'index.ts');
+    await writeFile(script, `import { typescriptChecker } from ${JSON.stringify(adapters)};\nconsole.log(JSON.stringify(await typescriptChecker({ typeRoots: [] }).typeCheck(${JSON.stringify(appDir)})));\n`, 'utf8');
+    const child = Bun.spawn([process.execPath, script], { stdout: 'pipe', stderr: 'pipe' });
+    const [out, exit] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+    expect(exit).toBe(0);
+    return JSON.parse(out) as unknown;
+  }
+
+  test('keeps TypeScript\'s state beside the memo, and a changed type still reaches the files that use it', async () => {
+    const appDir = await newApp({ 'tsconfig.json': TSCONFIG, 'src/a.ts': amount, 'src/b.ts': useAmount });
+    const checker = typescriptChecker({ typeRoots: [] });
+    expect(await checker.typeCheck(appDir)).toEqual([]);
+    expect(await Bun.file(join(dirname(appDir), 'gates', 'types.tsbuildinfo')).exists()).toBe(true);
+    await writeFiles(appDir, { 'src/a.ts': "export type Amount = string;\nexport const a: Amount = '1';\n" });
+    expect(await checker.typeCheck(appDir)).toEqual([{ file: 'src/b.ts', line: 3, message: "Type 'string' is not assignable to type 'number'." }]);
+    await writeFiles(appDir, { 'src/a.ts': amount });
+    expect(await checker.typeCheck(appDir)).toEqual([]);
+  }, 60_000);
+
+  test('an error in a file that did not change is still reported, here and in a fresh process', async () => {
+    const appDir = await newApp({ 'tsconfig.json': TSCONFIG, 'src/a.ts': amount, 'src/b.ts': "export const b: number = 'one';\n" });
+    const checker = typescriptChecker({ typeRoots: [] });
+    const error = [{ file: 'src/b.ts', line: 1, message: "Type 'string' is not assignable to type 'number'." }];
+    expect(await checker.typeCheck(appDir)).toEqual(error);
+    await writeFiles(appDir, { 'src/a.ts': `// a comment\n${amount}` });
+    expect(await checker.typeCheck(appDir)).toEqual(error);
+    await writeFiles(appDir, { 'src/a.ts': `// another comment\n${amount}` });
+    expect(await checkElsewhere(appDir)).toEqual(error);
+    await writeFiles(appDir, { 'src/b.ts': useAmount });
+    expect(await checkElsewhere(appDir)).toEqual([]);
+  }, 60_000);
+
+  test('an import of a file that is missing passes once the file is written, though the importing file did not change', async () => {
+    const appDir = await newApp({ 'tsconfig.json': TSCONFIG, 'src/b.ts': useAmount });
+    const checker = typescriptChecker({ typeRoots: [] });
+    expect(await checker.typeCheck(appDir)).toEqual([{ file: 'src/b.ts', line: 1, message: "Cannot find module './a.ts' or its corresponding type declarations." }]);
+    await writeFiles(appDir, { 'src/a.ts': amount });
+    expect(await checker.typeCheck(appDir)).toEqual([]);
+  }, 60_000);
+
+  test('a damaged state file means every file is checked', async () => {
+    const appDir = await newApp({ 'tsconfig.json': TSCONFIG, 'src/a.ts': amount, 'src/b.ts': useAmount });
+    const checker = typescriptChecker({ typeRoots: [] });
+    expect(await checker.typeCheck(appDir)).toEqual([]);
+    const state = join(dirname(appDir), 'gates', 'types.tsbuildinfo');
+    const kept = (await Bun.file(state).json()) as { readonly version: string };
+    for (const damaged of ['not json', JSON.stringify({ version: kept.version, fileNames: 3, fileInfos: 'none' })]) {
+      await writeFile(state, damaged, 'utf8');
+      await writeFiles(appDir, { 'src/b.ts': `${useAmount}export const c: string = 1;\n` });
+      expect(await checker.typeCheck(appDir)).toEqual([{ file: 'src/b.ts', line: 4, message: "Type 'number' is not assignable to type 'string'." }]);
+      await writeFiles(appDir, { 'src/b.ts': useAmount });
+      expect(await checker.typeCheck(appDir)).toEqual([]);
+    }
+  }, 60_000);
+});
+
 describe('lints kept between runs', () => {
   const clean = "import type { TotalInput } from '../types/index.ts';\n\nexport function total(input: TotalInput): number {\n  return input.amount;\n}\n";
   const impure = "export function total(): number {\n  return Date.now();\n}\n";

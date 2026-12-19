@@ -154,9 +154,13 @@ export async function writeMemo(appDir: string, gate: string, results: ReadonlyM
   }
 }
 
-/** The memo sits beside the app, in the build folder, which a build does not remove. */
+/** The memos sit beside the app, in the build folder, which a build does not remove. */
+export function gatesFolder(appDir: string): string {
+  return join(dirname(appDir), 'gates');
+}
+
 function memoFile(appDir: string, gate: string): string {
-  return join(dirname(appDir), 'gates', `${gate}.json`);
+  return join(gatesFolder(appDir), `${gate}.json`);
 }
 
 /** This module's own source, and the source of the adapter that uses it, so a change to either starts afresh. */

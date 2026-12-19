@@ -98,6 +98,15 @@ A build is only as right as these. A mistake in any of them can pass every gate.
   rests on the gates being deterministic, and on each key covering all a run reads
   ([ADR 0019](adr/0019-keeping-gate-passes.md)). Only passes are kept. A fresh checkout, as in CI,
   keeps none and runs every gate; so does deleting `.pickle/build/gates`.
+- **The incremental type check.** A type check that does run checks again only the files that
+  changed and those a change can reach. It trusts TypeScript's incremental mode to find them
+  ([ADR 0021](adr/0021-kept-builds-and-incremental-types.md)).
+- **Kept builds.** A build that passed and asked no model is kept with a hash of what it read.
+  That is every file in the project's folder, pickle's own source, the installed packages'
+  versions, Bun's version and the variables a build reads. `pickle build` with the same hash
+  prints the kept summary, says it did not run, and runs no gate. A project with a
+  `leadline.json` always builds, and so does any build with `PICKLE_ALWAYS_BUILD=1` set
+  ([ADR 0021](adr/0021-kept-builds-and-incremental-types.md)).
 - **The hand-written parts of pickle:** the command line's wiring, the adapters and the tools.
 
 ## What is not trusted
@@ -147,6 +156,10 @@ Each of these can let a wrong app pass every gate.
   a name made at run time, could change its verdict without changing its key. Logic may do no
   I/O, and the testkit and the runtime do neither today. A scenario that passes only sometimes is
   also kept once it passes, until the app changes.
+- **A kept build whose hash leaves something out.** The hash does not look inside `node_modules`
+  folders. In pickle's own, it covers the version each installed package declares, so an edit
+  that keeps the version is not seen. In one in the project's folder, it covers only the
+  project's own files, such as its lock file. After such an edit, set `PICKLE_ALWAYS_BUILD=1`.
 - **A rule tagged `@prove` that is not proved.** It passes like any other rule, with the assurance
   `checked`. The summary's `proof:` line says why it was not proved. A project with no
   `leadline.json` proves nothing, and its build still passes.

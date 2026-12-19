@@ -48,6 +48,9 @@ While it runs, a build prints what it asks for and what goes back:
   model, with the failure it must fix.
 - `wait: logic for describe until area pass`: a function held back until the functions it calls
   pass.
+- `pickle: nothing this build reads has changed since the last one, ...`: no gate ran. The last
+  build passed, and no file of the project or of pickle has changed since, so its summary is shown
+  again. Set `PICKLE_ALWAYS_BUILD=1` to run the build anyway.
 
 At the end, a line for each rule:
 
