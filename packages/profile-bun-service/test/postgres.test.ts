@@ -144,12 +144,14 @@ describe('the Postgres store', () => {
     const other = new SQL({ url, max: 1 });
     const grab = (): Promise<unknown> => other.begin((tx) => tx.unsafe('SELECT id FROM counters WHERE id = $1 FOR UPDATE NOWAIT', [id]));
     try {
-      const refused = await grab().then(() => '', (error: unknown) => (error instanceof Error ? error.message : String(error)));
-      expect(refused).toMatch(/could not obtain lock/);
+      await expect(grab()).rejects.toThrow(/could not obtain lock/);
       release(undefined);
       await done;
       expect(await grab()).toHaveLength(1);
     } finally {
+      // Whatever failed above, the lock is let go, so no later test waits on its transaction.
+      release(undefined);
+      await done;
       await other.close();
       await store.close();
     }
