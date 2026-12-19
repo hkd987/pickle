@@ -3,10 +3,10 @@ import type { Codebase, DatabaseSchema } from '@pickle/adapters';
 import { noModel, postgresSchema, typescriptRoutes } from '@pickle/adapters';
 import type { CommandBinding, CommandCall } from '@pickle/core';
 import { err, runCommandLine } from '@pickle/core';
-import { openSession, sessionPorts } from '@pickle/compiler';
+import { MODEL_CALLS_AT_ONCE, openSession, sessionPorts } from '@pickle/compiler';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import type { Env } from './wiring.ts';
-import { modelProvider, realPorts } from './wiring.ts';
+import { modelCalls, modelProvider, realPorts } from './wiring.ts';
 
 export interface CliIo {
   readonly argv: readonly string[];
@@ -47,6 +47,10 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     if (typeof model === 'string') {
       return Promise.resolve({ ok: false, error: model });
     }
+    const calls = modelCalls(io.env, MODEL_CALLS_AT_ONCE);
+    if (typeof calls === 'string') {
+      return Promise.resolve({ ok: false, error: calls });
+    }
     const schema = database(io, call);
     if (typeof schema === 'string') {
       return Promise.resolve({ ok: false, error: schema });
@@ -63,7 +67,7 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     };
     // The cache is the project's own, in the folder the command names: the same folder the
     // command's workflow asks the shell for, since resolving "" and "." both give the cwd.
-    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, project)), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
+    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, project, { modelCalls: calls })), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
   };
 }
 

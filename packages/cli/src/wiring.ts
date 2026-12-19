@@ -44,6 +44,15 @@ export function modelProvider(mode: BuildMode, env: Env): ModelProvider | string
   }
 }
 
+/** How many model calls a dev build runs at once: PICKLE_MODEL_CALLS, or the default when it is not set. */
+export function modelCalls(env: Env, fallback: number): number | string {
+  const text = env['PICKLE_MODEL_CALLS'];
+  if (text === undefined || text === '') {
+    return fallback;
+  }
+  return /^[1-9][0-9]{0,2}$/.test(text) ? Number(text) : `PICKLE_MODEL_CALLS must be a whole number from 1 to 999, not "${text}".`;
+}
+
 /**
  * Every port bound to its real adapter. Given the project's folder, the code checker keeps the
  * lints that passed in its build folder, beside the other gates' kept passes.

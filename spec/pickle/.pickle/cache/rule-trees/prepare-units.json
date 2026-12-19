@@ -1,9 +1,13 @@
 {
-  "digest": "732933fabc5eaba1ded26a9a5dcb5fdc84e5d13eb5861997458f22a48cc452e9",
-  "key": "a5858039e686c7f016c0c79d952fe9cc5e39819a29f0c24357696b8ecbe87a68",
+  "digest": "e4f8b330f40bddf64de775d24f7f40ba320f671b88bc4d9bc310e19516b5bcad",
+  "key": "4af4dcfd058f25d9be92714b38aa09b0d17fa61ce1973418f1b3286f81fd9bb7",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to prepare units, the rule's scenarios must pass.",
   "rule": "prepare-units",
-  "text": "Preparing a build's units, for the project and the shape's hashes, gets, in this order: for each of the project's rules, in order, its tree unit, for the rule, the shape, the rule's tree key for the build settings' model, and that model; for each callable of the shape, in order, its logic unit, for the shape, the callable, each rule whose tree, among the tree units, has the callable's name as its operation, in the order of the rules and with that tree, the hashes and the build settings' model; for each feature that needs step definitions, in order, its steps unit, for the project's kind and name, the shape, the feature, the trees the tree units have, in order, and the build settings' test model; and for each rule whose tree's operation names a callable of the shape, in order, the examples the cache gives back from the entry it holds in the examples file for the rule's id, or from null when it holds none, under the examples signature of that callable with the hashes",
+  "text": "Preparing a build's units, for the project and the shape's hashes, gets, first, for each of the project's rules, its tree unit, for the rule, the shape, the rule's tree key for the build settings' model, and that model; then, once every tree unit is got, both for each callable of the shape its logic unit, for the shape, the callable, each rule whose tree, among the tree units, has the callable's name as its operation, in the order of the rules and with that tree, the hashes and the build settings' model, and for each feature that needs step definitions its steps unit, for the project's kind and name, the shape, the feature, the trees the tree units have, in order, and the build settings' test model; and last, for each rule whose tree's operation names a callable of the shape, in order, the examples the cache gives back from the entry it holds in the examples file for the rule's id, or from null when it holds none, under the examples signature of that callable with the hashes; the units of the first step, and those of the second, are each asked for all at once, none waiting for another to be got, since a tree unit may wait on a model, and the tree, logic and steps units keep the order of their rules, callables and features",
   "tree": {
     "assumes": [],
     "operation": "prepareUnits",

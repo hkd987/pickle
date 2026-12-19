@@ -126,6 +126,10 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 | `anthropic` | The Messages API. Needs `ANTHROPIC_API_KEY`. |
 | `none` | No model: anything missing from the cache fails. |
 
+A dev build asks for independent pieces together: every rule tree at once, then every logic body
+and step definition. `PICKLE_MODEL_CALLS` sets how many model calls run at once, 4 by default.
+Set it to 1 if your provider limits your rate.
+
 Commit `.pickle/cache` after a dev build. Each entry in it is sealed with a digest of its
 contents. A build or `pickle check` stops on an entry changed by hand
 ([docs/trust.md](docs/trust.md)).
@@ -247,6 +251,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0017](docs/adr/0017-sealed-cache-entries.md) | Sealed cache entries |
 | [0018](docs/adr/0018-proofs-on-the-model.md) | Proofs on Leadline's model of a function, and the prover port |
 | [0019](docs/adr/0019-keeping-gate-passes.md) | A gate's pass is kept, and reused while every byte it read is the same |
+| [0020](docs/adr/0020-model-calls-at-once.md) | A dev build asks the model for independent pieces at once |
 
 ## Done means pickle builds pickle
 

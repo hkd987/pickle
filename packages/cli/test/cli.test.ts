@@ -8,7 +8,7 @@ import type { DatabaseSchema } from '@pickle/adapters';
 import type { CompilerPorts, ModelProvider } from '@pickle/ports';
 import { PORT_NAMES } from '@pickle/ports';
 import type { CliIo } from '../src/index.ts';
-import { modelProvider, realPorts, runCli } from '../src/index.ts';
+import { modelCalls, modelProvider, realPorts, runCli } from '../src/index.ts';
 
 const HELLO = join(import.meta.dir, '..', '..', '..', 'examples', 'hello');
 
@@ -99,6 +99,21 @@ describe('buildSummary, which the CLI prints after a build', () => {
 
   test('a report with nothing built is one line', () => {
     expect(buildSummary({ ...REPORT, ok: true, rules: [], units: [], failures: [], questions: [], problems: [] })).toBe('build verified\n');
+  });
+});
+
+describe('modelCalls', () => {
+  test('a dev build runs the default number of model calls at once unless PICKLE_MODEL_CALLS says how many', () => {
+    expect(modelCalls({}, 4)).toBe(4);
+    expect(modelCalls({ PICKLE_MODEL_CALLS: '' }, 4)).toBe(4);
+    expect(modelCalls({ PICKLE_MODEL_CALLS: '1' }, 4)).toBe(1);
+    expect(modelCalls({ PICKLE_MODEL_CALLS: '12' }, 4)).toBe(12);
+  });
+
+  test('anything but a whole number from 1 to 999 is explained, not guessed', () => {
+    for (const text of ['0', '-2', '1.5', 'four', '1000', ' 3', '08']) {
+      expect(modelCalls({ PICKLE_MODEL_CALLS: text }, 4)).toBe(`PICKLE_MODEL_CALLS must be a whole number from 1 to 999, not "${text}".`);
+    }
   });
 });
 

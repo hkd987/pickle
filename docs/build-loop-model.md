@@ -52,7 +52,9 @@ The loop sends each failure to the unit that must change:
 - A failing function waits while a function it uses is failing too, unless that one can reach it
   back.
 
-The model then rewrites the units sent back. A rewrite may come back right or wrong. In the
+The model then rewrites the units sent back, all in one step. pickle makes those calls at once,
+since the units sent back in a round do not read each other's new code. A rewrite may come back
+right or wrong. In the
 perfect-repairer configuration, every rewrite comes back right.
 
 TLC tries every way the functions can use each other, cycles included, and every choice of which

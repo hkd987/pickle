@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { cacheFile } from '@pickle/core';
 import { build } from '../src/index.ts';
+import { slots } from '../src/session.ts';
 import { fakes, FEATURE, LOGIC_REPLY, passing, projectFiles, ROOT, sealed, STEPS_REPLY } from './fakes.ts';
 
 const cachePath = (file: string): string => `${ROOT}/.pickle/cache/${file}`;
@@ -433,5 +434,89 @@ describe('assumptions that leave no input', () => {
     expect(report.problems.map((p) => p.message)).toEqual([
       "Rule high assumes the hits is at least 4 and at most 3, which no input can be, so no check of the rule can draw an input. Read back each rule's assumptions, and fix its Assumes: lines.",
     ]);
+  });
+});
+
+describe('model calls at once', () => {
+  /** The fake ports, with a model that takes a moment to answer and counts the calls it is in at once. */
+  function counted(program = passing()): { readonly f: ReturnType<typeof fakes>; readonly mostAtOnce: (purposes: readonly string[]) => number; readonly ports: ReturnType<typeof fakes>['ports'] } {
+    const f = fakes(projectFiles(), program);
+    let running = 0;
+    // For each call, its purpose and how many calls were running once it started, itself included.
+    const starts: { readonly purpose: string; readonly running: number }[] = [];
+    const ports = {
+      ...f.ports,
+      model: {
+        ...f.ports.model,
+        complete: async (request: Parameters<typeof f.ports.model.complete>[0]) => {
+          running += 1;
+          starts.push({ purpose: request.purpose, running });
+          await Bun.sleep(15);
+          try {
+            return await f.ports.model.complete(request);
+          } finally {
+            running -= 1;
+          }
+        },
+      },
+    };
+    const mostAtOnce = (purposes: readonly string[]): number => Math.max(0, ...starts.filter((s) => purposes.includes(s.purpose)).map((s) => s.running));
+    return { f, mostAtOnce, ports };
+  }
+
+  test('the rule trees are asked for together, and so are the first drafts of the logic and the steps once the trees are in', async () => {
+    const { f, mostAtOnce, ports } = counted();
+    const { report } = await build(ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(mostAtOnce(['rule-tree'])).toBe(2);
+    expect(mostAtOnce(['logic', 'steps'])).toBe(2);
+    // The trees come before the units that read them, and every unit keeps its place in the report.
+    expect(f.calls.slice(0, 2).map((c) => c.unit).sort()).toEqual(['never-negative', 'percent-off']);
+    expect(f.calls.slice(2).map((c) => c.purpose).sort()).toEqual(['logic', 'steps']);
+    expect(report.units.map((u) => `${u.kind} ${u.status}`)).toEqual(['rule-tree generated', 'rule-tree generated', 'logic generated', 'steps generated']);
+  });
+
+  test('a repair round rewrites its units together, after its lines are reported in order', async () => {
+    const program = passing();
+    program.diagnostics.unshift([
+      { file: 'src/logic/apply-coupon.ts', line: 12, message: "Type 'string' is not assignable to type 'number'." },
+      { file: 'test/steps/discounts.steps.ts', line: 3, message: "Cannot find name 'world'." },
+    ]);
+    const { f, mostAtOnce, ports } = counted(program);
+    const { report } = await build(ports, ROOT, 'dev');
+    expect(report.ok).toBe(true);
+    expect(report.rounds).toBe(2);
+    const repairs = f.calls.slice(4);
+    expect(repairs.map((c) => c.purpose).sort()).toEqual(['logic', 'steps']);
+    expect(mostAtOnce(['logic', 'steps'])).toBe(2);
+    const lines = f.progress.filter((line) => line.startsWith('  repair:'));
+    expect(lines.map((line) => line.split(':')[1])).toEqual([' logic for applyCoupon', ' steps for features/discounts.feature']);
+  });
+});
+
+describe('slots', () => {
+  test('let at most the given number of calls run, and start the rest in the order they came', async () => {
+    const slot = slots(2);
+    let running = 0;
+    let most = 0;
+    const started: number[] = [];
+    const results = await Promise.all([0, 1, 2, 3, 4].map((n) => slot(async () => {
+      started.push(n);
+      running += 1;
+      most = Math.max(most, running);
+      await Bun.sleep(5);
+      running -= 1;
+      return n * 10;
+    })));
+    expect(results).toEqual([0, 10, 20, 30, 40]);
+    expect(most).toBe(2);
+    expect(started).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  test('a call that fails frees its slot for the next', async () => {
+    const slot = slots(1);
+    const failed = await slot(() => Promise.reject(new Error('boom'))).then(() => '', (error: unknown) => (error instanceof Error ? error.message : String(error)));
+    expect(failed).toBe('boom');
+    expect(await slot(() => Promise.resolve('next'))).toBe('next');
   });
 });

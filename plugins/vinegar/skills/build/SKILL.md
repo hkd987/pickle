@@ -31,7 +31,8 @@ under its exact key, so run a dev build after any change and commit the cache it
 
 `PICKLE_MODEL_PROVIDER` chooses the model: `claude-cli`, the default, runs the `claude` command;
 `anthropic` calls the API and needs `ANTHROPIC_API_KEY`; `none` asks no model, so anything not
-cached fails.
+cached fails. `PICKLE_MODEL_CALLS` sets how many calls run at once (4 by default); set it to 1
+when the provider limits your rate.
 
 **After a dev build that passes, commit `.pickle/cache`.** It holds every rule tree, logic body and
 step definition the build accepted. A release build reads only that folder, so two checkouts of

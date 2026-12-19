@@ -9,19 +9,55 @@ import { loaderPorts } from './project.ts';
 export interface Session {
   readonly ports: CompilerPorts;
   readonly cache: CacheStore;
+  /** Runs one model call once fewer than the session's limit are running. */
+  readonly slot: <T>(work: () => Promise<T>) => Promise<T>;
   modelCalls: number;
   /** In whole millionths of a dollar. */
   costMicroUsd: number;
 }
 
-export function openSession(ports: CompilerPorts, root: string): Session {
-  return { ports, cache: cacheStore(layoutOf(root).cache, ports), modelCalls: 0, costMicroUsd: 0 };
+/** How many model calls run at once by default: enough to overlap their wait, few enough for rate limits. */
+export const MODEL_CALLS_AT_ONCE = 4;
+
+export function openSession(ports: CompilerPorts, root: string, options: { readonly modelCalls?: number } = {}): Session {
+  return { ports, cache: cacheStore(layoutOf(root).cache, ports), slot: slots(options.modelCalls ?? MODEL_CALLS_AT_ONCE), modelCalls: 0, costMicroUsd: 0 };
+}
+
+/**
+ * A gate that lets at most `count` pieces of work run at once; the rest wait their turn, first
+ * come first served. The build asks for independent units together, and this keeps a project with
+ * many new rules from starting a model call for each of them at the same moment.
+ */
+export function slots(count: number): <T>(work: () => Promise<T>) => Promise<T> {
+  let free = Math.max(1, Math.floor(count));
+  const waiting: (() => void)[] = [];
+  return async <T>(work: () => Promise<T>): Promise<T> => {
+    if (free > 0) {
+      free -= 1;
+    } else {
+      await new Promise<void>((resolve) => {
+        waiting.push(resolve);
+      });
+    }
+    try {
+      return await work();
+    } finally {
+      const next = waiting.shift();
+      if (next === undefined) {
+        free += 1;
+      } else {
+        next();
+      }
+    }
+  };
 }
 
 /** Asks the model, counting the call; a release build never gets here with a working provider. */
 export async function ask(session: Session, purpose: ModelPurpose, unit: string, model: string, prompt: Prompt): Promise<Result<string, string>> {
-  session.ports.reporter.progress(`  model: ${purpose} for ${unit}`);
-  const reply = await session.ports.model.complete({ purpose, unit, model, prompt });
+  const reply = await session.slot(() => {
+    session.ports.reporter.progress(`  model: ${purpose} for ${unit}`);
+    return session.ports.model.complete({ purpose, unit, model, prompt });
+  });
   session.modelCalls += 1;
   if (!reply.ok) {
     return err(reply.error);
