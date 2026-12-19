@@ -1,100 +1,144 @@
 # The build loop's TLA+ model
 
-`spec/tla/BuildLoop.tla` models the dev build's gate loop, and the decisions it asks pickle's own
-functions for. pickle builds the loop and those decisions from its spec: `gateLoop` and
-`repairRound` from `spec/pickle/features/gate-loop.feature`, `attribute` from `spec/pickle/features/gate-attribution.feature`, and
-`roundEnds`, `waitsFor` and `blameAfter` from `spec/pickle/features/repair-rounds.feature`. Change
-the model with the rules and the loop. `bun run check` runs TLC on it through `tools/check-tla.ts` (it skips the
-check when Java is not installed; `bun run deps` fetches the pinned TLA+ tools).
+`spec/tla/BuildLoop.tla` is a TLA+ model of the dev build's gate loop. A dev build may ask the
+model (the language model) for code. In each round of the loop, pickle runs the gates: the checks
+that decide whether to keep the code. It then sends what failed back to the model to rewrite.
+TLC, the TLA+ checker, checks that the loop always ends, never wastes a round, and passes only
+right code.
+
+## Run the check
+
+| command | configurations | time |
+| ------- | -------------- | ---- |
+| `bun tools/check-tla.ts` | the two small ones | about 30 seconds |
+| `bun tools/check-tla.ts --full` | the two small ones and the large one | about 30 minutes |
+
+`bun run check` runs `bun tools/check-tla.ts`. The check needs Java, and is skipped when Java is
+not installed. `bun run deps` fetches the pinned TLA+ tools into `.deps/tla`.
+
+## Change it with the code
+
+pickle builds the loop, and the decisions it takes, from its own spec. When you change one of
+these functions, change `spec/tla/BuildLoop.tla` the same way:
+
+| function | what it does | rules in |
+| -------- | ------------ | -------- |
+| `gateLoop` | runs the rounds | `spec/pickle/features/gate-loop.feature` |
+| `repairRound` | sends the failing units back to the model | `spec/pickle/features/gate-loop.feature` |
+| `attribute` | decides which unit each failure goes to | `spec/pickle/features/gate-attribution.feature` |
+| `roundEnds` | decides whether a round ends the build | `spec/pickle/features/repair-rounds.feature` |
+| `waitsFor` | decides which failing functions wait | `spec/pickle/features/repair-rounds.feature` |
+| `blameAfter` | remembers which unit went back last, for each scenario | `spec/pickle/features/repair-rounds.feature` |
+
+The `debug-build` skill, in `.claude/skills`, gives the steps. When TLC finds a violation, it
+prints a trace. Turn the trace into a regression test in
+`packages/compiler/test/regressions.test.ts` before you fix the code.
 
 ## What it models
 
-Each function's body is right or wrong, and so are each feature's step definitions. Each round the
-gates run, and no gate fails what is right:
-- A wrong body fails the property of its rule, when the rule has a property that can see it.
+A unit is what the model writes and the loop sends back: the logic of one function, or the step
+definitions of one feature. In the TLA+ model, each unit is right or wrong. Each round the gates
+run, and no gate fails what is right:
+- A wrong body fails its rule's property check, when the rule has a property that can see it.
   Otherwise it fails a scenario about it.
-- Wrong steps fail a scenario of their feature, which either runs and fails or cannot run.
-- A function that reaches a wrong one through the functions it uses may fail too.
+- Wrong steps fail a scenario of their feature. That scenario either runs and fails, or cannot run.
+- A function that reaches a wrong one, through the functions it uses, may fail too.
 
 The loop sends each failure to the unit that must change:
 - A property failure goes to the logic.
 - A scenario that cannot run goes to the steps.
-- A scenario that runs and fails goes to the logic, unless the logic was the last unit sent back
-  for it. Then it goes to the steps.
-- A failing function waits for a failing function it uses, unless that one can reach it back.
+- A scenario that runs and fails goes to the logic. If the logic was the last unit sent back for
+  that scenario, it goes to the steps instead.
+- A failing function waits while a function it uses is failing too, unless that one can reach it
+  back.
 
-The model then rewrites the units sent back. A rewrite may come back right or wrong, or always
-right in the perfect-repairer configuration.
+The model then rewrites the units sent back. A rewrite may come back right or wrong. In the
+perfect-repairer configuration, every rewrite comes back right.
 
-TLC tries every use graph on the functions, cycles included, and every choice of which rules have
-properties. It also tries every first draft, every gate outcome the rules allow and every rewrite.
+TLC tries every way the functions can use each other, cycles included, and every choice of which
+rules have a property. It also tries every first draft, every gate outcome the rules allow, and
+every rewrite.
 
 ## What must hold
 
-| property        | meaning                                                                              |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `Bounded`       | the loop stops within `repairRetries`                                                  |
-| `Terminates`    | every build ends                                                                       |
-| `NoWastedRound` | a round that does not end the build sends something back to the model                 |
-| `HonestBlame`   | steps are told "the logic was already corrected" only when it was                      |
-| `SoundPass`     | a build that passes has every body and every step definition right                    |
-| `PerfectPasses` | when every rewrite is right, the build passes within the budget                        |
+| property | meaning |
+| -------- | ------- |
+| `Bounded` | the loop runs at most `repairRetries` rounds after the first |
+| `Terminates` | every build ends |
+| `NoWastedRound` | a round that does not end the build sends something back to the model |
+| `HonestBlame` | steps are told "the logic was already corrected" only when it was |
+| `SoundPass` | a build that passes has every body and every step definition right |
+| `PerfectPasses` | when every rewrite is right, the build passes within `repairRetries` |
+
+`Terminates` is a temporal property. The others are invariants.
 
 ## Configurations
 
-| config                     | size                                   | repairer      | budget | states    | time        |
-| -------------------------- | -------------------------------------- | ------------- | ------ | --------- | ----------- |
-| `MCBuildLoop-perfect`      | three functions, three scenarios, two features | always right  | 5      | 111,138   | about 25 s  |
-| `MCBuildLoopPair-any`      | two functions, two scenarios, two features     | right or wrong | 3     | 7,594     | about 4 s   |
-| `MCBuildLoop-any.full`     | three functions, three scenarios, two features | right or wrong | 3     | 1,370,454 | about 30 min |
+| configuration | functions | rewrites | `repairRetries` | states | time |
+| ------------- | --------- | -------- | --------------- | ------ | ---- |
+| `MCBuildLoop-perfect` | three | always right | 5 | 111,138 | about 25 s |
+| `MCBuildLoopPair-any` | two | right or wrong | 3 | 7,594 | about 4 s |
+| `MCBuildLoop-any.full` | three | right or wrong | 3 | 1,370,454 | about 30 min |
 
-`bun run check` runs the first two. `bun tools/check-tla.ts --full` adds the third. Its first run,
-after both fixes below, found no violation; the time is with all four cores of the machine it ran on.
+Each function has one scenario, and there are two features. With three functions, two of the
+scenarios share a feature. The times are on a machine with four cores.
+
+Each file `spec/tla/<module>-<name>.cfg` checks the module named before the hyphen:
+`MCBuildLoop.tla` or `MCBuildLoopPair.tla`. A file ending `.full.cfg` runs only with `--full`.
+The first full run, after both fixes below, found no violation.
 
 ## What it found
 
-The first run of the model, written to match the code as it was, broke two properties. Each is now
-fixed in the compiler, with a regression test in `packages/compiler/test/regressions.test.ts`.
+The first run of the TLA+ model broke two properties. It was written to match the code as it was
+then. Both bugs are now fixed in the compiler, each with a regression test in
+`packages/compiler/test/regressions.test.ts`.
 
-**A scenario's failure went to the steps although its logic was never corrected.** The loop counted
-a scenario's failures, sending odd ones to the logic and even ones to the steps. A function that
-waits for a failing function it uses is not sent back. TLC's trace:
+### A scenario's failure went to the steps, though its logic was never corrected
+
+The loop used to count a scenario's failures, sending odd ones to the logic and even ones to the
+steps. But a function that waits for a failing function it uses is not sent back. TLC's trace:
 1. `c` uses `a`, and every body is wrong. All three scenarios fail and go to the logic. `c` waits
-   for `a`, so `a` and `b` are rewritten.
-2. `c`'s scenario fails again: its second failure, so it went to the steps, with "the logic was
-   already corrected once". `c` had never been rewritten.
+   for `a`, so only `a` and `b` are rewritten.
+2. `c`'s scenario failed again. It was its second failure, so it went to the steps, with "the
+   logic was already corrected once". But `c` had never been rewritten.
 
-Right steps were rewritten, and wrong logic was not, so the build could run out of rounds. The loop
-now remembers which unit went back for each scenario, and records the logic only when the logic was
-actually sent.
+Right steps were rewritten and wrong logic was not, so the build could run out of rounds. The loop
+now remembers which unit went back for each scenario. It records the logic only when the logic
+was sent.
 
-**A cycle could starve a function forever.** A failing function waited for a failing function it
-uses unless that one reached it back *through failing functions*. In the trace below, `b`'s checks
-happened to pass, so the cycle went unseen:
-1. `a` uses `b`, `b` uses `c` and `c` uses `a`. Only `c` is wrong.
+### A cycle could starve a function forever
+
+A failing function used to wait for a failing function it uses, unless that one reached it back
+*through failing functions*. In this trace, `b`'s checks happened to pass, so the loop missed the
+cycle:
+1. `a` uses `b`, `b` uses `c`, and `c` uses `a`. Only `c` is wrong.
 2. `a`'s property fails, because `a` reaches `c`. `c`'s scenario fails.
-3. `c` waits for `a`. `a` is rewritten every round and never passes, because its failure is `c`'s,
-   and `c` is never rewritten.
+3. `c` waits for `a`. `a` is rewritten every round and never passes, because its failure is
+   `c`'s, and `c` is never rewritten.
 
-With a perfect repairer the build still failed after any number of rounds. A function now waits
-only for one that cannot reach it back at all. A failing function that might be failing because of
-it goes back to the model with it.
+Even when every rewrite was right, the build failed after any number of rounds. Now a function
+waits only for one that cannot reach it back at all. So `c` goes back to the model with `a`.
 
-## What the budget buys
+## What the repair budget buys
 
-With every rewrite right, six rounds (`repairRetries` 5) are always enough for three functions in
-two features. Five are not: take a chain `c` uses `b` uses `a`, with every body wrong and both
-features' steps wrong. Each function waits for the one it uses, and a scenario that fails goes to
-the logic before the steps, so the build needs six rounds. The default budget of four rounds
-(`repairRetries` 3) covers the common case: most units pass on their first draft. A project whose
+`repairRetries` in `pickle.json` sets how many rounds may follow the first. The default is 3, so
+four rounds in all.
+
+When every rewrite is right, six rounds (`repairRetries` 5) are always enough for three functions
+in two features. Five are not. Take a chain: `c` uses `b`, and `b` uses `a`. Every body is wrong,
+and both features' steps are wrong. Each function waits for the one it uses, and a failing
+scenario goes to the logic before the steps. So the build needs six rounds.
+
+The default covers the common case, where most units pass on their first draft. A project whose
 worst case is deeper can raise `repairRetries`.
 
 ## What it does not model
 
-- Rule trees: they are built before the loop and are not repaired.
-- Release builds: a release runs one round and repairs nothing. That a release never reaches a
-  model is held by the provider port. The CLI binds `noModel`, and the e2e gate checks it with an
-  empty cache.
-- The cache: a unit is saved only when it passed the last round, and a cached unit is gated like
-  any other.
-- Template faults: a failure in template output stops the build and is never sent to the model.
+- **Rule trees.** They are built before the loop, and the loop does not repair them.
+- **Release builds.** A release build never asks the model. It runs one round and repairs
+  nothing. The model port keeps it from reaching a model: the command line binds `noModel`, and
+  the end-to-end tests check this with an empty cache.
+- **The cache.** A unit is saved only when it passed the last round, and a cached unit is gated
+  like any other.
+- **Template faults.** A failure in code a template wrote, or a test harness that could not report,
+  is pickle's own fault. It stops the build, and never goes to the model.

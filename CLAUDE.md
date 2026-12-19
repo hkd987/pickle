@@ -16,6 +16,8 @@ Each of these was a repeated mistake, and each now has a check. Don't remove a c
   wiring test.
 - **Feature-file line numbers shifted when copying for Leadline.** A core template test. Scenarios are
   matched to rules by line.
+- **Docs that grew hard to read.** The prose limits in `tools/check-docs.ts`: lines of 100
+  characters, paragraphs of 6 lines, sentences of 35 words. Split the sentence; don't raise a limit.
 
 ## Lessons no check can catch
 
