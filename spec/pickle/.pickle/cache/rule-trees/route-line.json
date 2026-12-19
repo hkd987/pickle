@@ -1,9 +1,13 @@
 {
-  "digest": "ccec4eb79341093aebef221132e4426af0ca4a3b015d41cff4e78cedbb64f9ce",
-  "key": "9c8ff936f4b611c1935052a8c5a891186668f800cd3d4a9cc3018025ebf81e76",
+  "digest": "0304fd68ed0b8c0bab026264e4afbe520b8562da846151f441dfc9e5706c20c8",
+  "key": "a0f44e7b59150275bc3252f754cd4f8ad2b5d4bb203089a22c1bfb60148e3430",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to route line, the rule's scenarios must pass.",
   "rule": "route-line",
-  "text": "The line of a route is its method, a space, its path, \" (line \", its line and \")\", then, when its body has fields, \", body: \" and its fields separated by a comma and a space, then, when its query has fields, \", query: \" and its fields separated by a comma and a space",
+  "text": "The line of a route is its method, a space, its path, then, when it has a file, \" (\", its file, \":\", its line and \")\", and otherwise \" (line \", its line and \")\", then, when its body has fields, \", body: \" and its fields separated by a comma and a space, then, when its query has fields, \", query: \" and its fields separated by a comma and a space",
   "tree": {
     "assumes": [],
     "operation": "routeLine",

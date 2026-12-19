@@ -3,7 +3,8 @@ import { describe, expect, test } from 'bun:test';
 import type { Route } from '../src/http.ts';
 import { buildApp, matchPath, reply, toJson } from '../src/http.ts';
 import { isFields } from '../src/json.ts';
-import type { Adapters, LogFields } from '../src/ports.ts';
+import type { Adapters, DatabaseReason, LogFields } from '../src/ports.ts';
+import { DatabaseRefused, isDatabaseRefused } from '../src/ports.ts';
 import { readMoney, onlyKeys } from '../src/read.ts';
 import { runMain } from '../src/main.ts';
 import type { Command } from '../src/main.ts';
@@ -207,5 +208,49 @@ describe('runMain', () => {
     expect(result.out).toBe('{"error":"internal","message":"The service could not complete the request."}\n');
     expect(result.events).toEqual(['bind', 'migrate', 'close']);
     expect(result.logs).toEqual([{ event: 'command-failed', fields: { command: 'go', message: 'disk full at /var/secret' } }]);
+  });
+});
+
+describe('a write the database refuses for a rule of its own table', () => {
+  // A table a shape adopts keeps its own unique indexes and foreign keys, which pickle does not
+  // know. A write one of them refused was a 500 "internal", logged as a failure of the service,
+  // when it is the caller's request that the database will not take.
+  const refusing = (reason: DatabaseReason, message: string): (() => Route[]) => () => [
+    {
+      method: 'POST',
+      path: '/members',
+      policy: { access: 'public', reason: 'a test' },
+      handle: () => Promise.reject(new DatabaseRefused(reason, 'members_email_key', message)),
+    },
+  ];
+
+  test.each([
+    ['duplicate', 'Another record already holds a value this one must not share.'],
+    ['missing-link', 'The record names a record that does not exist.'],
+    ['still-linked', 'Other records still name this record.'],
+    ['invalid', 'The database refused a value of the record.'],
+  ] as const)('%s is a 409 that names the reason, logged as a warning with the rule', async (reason, message) => {
+    const logs: Logged[] = [];
+    const response = await buildApp(refusing(reason, 'duplicate key value violates unique constraint "members_email_key"'), ports(logs)).handle(
+      new Request('http://pickle.test/members', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }),
+    );
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'database-refused', reason, message });
+    const logged = logs.filter((l) => l.event === 'database-refused' || l.event === 'handler-failed');
+    expect(logged).toEqual([
+      {
+        event: 'database-refused',
+        fields: { requestId: 'req', route: 'POST /members', reason, rule: 'members_email_key', message: 'duplicate key value violates unique constraint "members_email_key"' },
+      },
+    ]);
+  });
+
+  test('an error that only looks like one by its name is still a failure of the service', async () => {
+    const logs: Logged[] = [];
+    const fake = Object.assign(new Error('not a refusal'), { name: 'DatabaseRefused', reason: 'anything' });
+    const routes = (): Route[] => [{ method: 'POST', path: '/members', policy: { access: 'public', reason: 'a test' }, handle: () => Promise.reject(fake) }];
+    const response = await buildApp(routes, ports(logs)).handle(new Request('http://pickle.test/members', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }));
+    expect(response.status).toBe(500);
+    expect(isDatabaseRefused(fake)).toBe(false);
   });
 });

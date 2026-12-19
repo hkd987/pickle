@@ -1,9 +1,13 @@
 {
-  "basis": "2cddeda71b49179ed8ebb69e5405955a9b12f79227dff54ecc9a9f4f743fdf15",
-  "body": "let result = route.method + \" \" + route.path + \" (line \" + String(route.line) + \")\";\nif (route.body.length > 0) {\n  result += \", body: \" + route.body.join(\", \");\n}\nif (route.query.length > 0) {\n  result += \", query: \" + route.query.join(\", \");\n}\nreturn result;",
-  "digest": "fe757da87b8d6c7032a6a260d141415eabe0d0c6931534dfa12a5597c19436f3",
-  "key": "c4a24a8ab44e2d10992ece96693d8327aa213d5b78ac7e1237818ebfad903fba",
+  "basis": "6874ec50e2511ba47a2d971e266f9743f4a9a743c9ce442ed8c089f6137f7da8",
+  "body": "const location = route.file !== undefined\n  ? ` (${route.file}:${route.line})`\n  : ` (line ${route.line})`;\nlet result = `${route.method} ${route.path}${location}`;\nif (route.body.length > 0) {\n  result += `, body: ${route.body.join(', ')}`;\n}\nif (route.query.length > 0) {\n  result += `, query: ${route.query.join(', ')}`;\n}\nreturn result;",
+  "digest": "a707d959760ef5d5e06eb7ea7f58f61947f02b3578709671fb27335cdd6620be",
+  "key": "f39081195c583f4c37a28ce99d3e74101042016af89db350f8d6f49c8dd47f8b",
   "operation": "routeLine",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "route-line"
   ]

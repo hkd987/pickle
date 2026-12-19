@@ -1,5 +1,6 @@
 import type { JsonValue } from './json.ts';
-import type { Adapters, EntityStoreTx, Ports, Principal } from './ports.ts';
+import type { Adapters, DatabaseReason, EntityStoreTx, Ports, Principal } from './ports.ts';
+import { isDatabaseRefused } from './ports.ts';
 import { NONE, portsFor, scopeOf } from './scope.ts';
 
 export type HttpMethod = 'GET' | 'POST';
@@ -83,6 +84,18 @@ export function refusal(policy: RoutePolicy, principal: Principal | undefined): 
 /** A link names no record of its entity that the caller can see. */
 export function linkNotFound(field: string, entity: string, id: number): Reply {
   return reply(422, { error: 'link-not-found', field, entity, id, message: `No ${entity} has id ${id}.` });
+}
+
+const REFUSED_BECAUSE: Readonly<Record<DatabaseReason, string>> = {
+  duplicate: 'Another record already holds a value this one must not share.',
+  'missing-link': 'The record names a record that does not exist.',
+  'still-linked': 'Other records still name this record.',
+  invalid: 'The database refused a value of the record.',
+};
+
+/** The database refused the write for a rule of its own table, such as a unique index or a foreign key. */
+export function databaseRefused(reason: DatabaseReason): Reply {
+  return reply(409, { error: 'database-refused', reason, message: REFUSED_BECAUSE[reason] });
 }
 
 /** A field that links to a record: its name, the entity and table it links to, and the id it holds. */
@@ -274,11 +287,12 @@ async function handled(match: Match, request: Omit<RouteRequest, 'params'>, requ
   try {
     return await match.route.handle({ ...request, params: match.params });
   } catch (error) {
-    adapters.logger.error('handler-failed', {
-      requestId,
-      route: `${match.route.method} ${match.route.path}`,
-      message: error instanceof Error ? error.message : String(error),
-    });
+    const route = `${match.route.method} ${match.route.path}`;
+    if (isDatabaseRefused(error)) {
+      adapters.logger.warn('database-refused', { requestId, route, reason: error.reason, rule: error.rule ?? null, message: error.message });
+      return databaseRefused(error.reason);
+    }
+    adapters.logger.error('handler-failed', { requestId, route, message: error instanceof Error ? error.message : String(error) });
     return internalError();
   }
 }

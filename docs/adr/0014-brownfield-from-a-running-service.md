@@ -422,3 +422,61 @@ differential test is the proof that the path works.
 - The lending draft now gives each field its column's limit, and `brownfield.test.ts` expects them.
   Beside the old service, a 20,000-character name written by either service is read by the other,
   and days past what `INTEGER` holds are refused with 400 before they reach the database.
+
+### Running it on large open-source services
+
+`pickle schema`, `pickle reverse` and `pickle routes` were run on eight open-source TypeScript
+services that keep their data in Postgres, from 23 to 163 tables each, and `pickle routes` on five
+more. Their migrations were loaded into a local Postgres as a role with no superuser rights. Each
+command took under a second on each service.
+
+- **What reverse keeps.** It kept 57 of 622 tables. Most of these services give a table a text id
+  that the app makes, such as Prisma's cuid (427 tables), where pickle's ids are whole numbers the
+  database fills in. Others have a key of two columns, or a key not named `id`. Of 7,088 columns,
+  about 57% have a type pickle has a field for. Most of the rest are timestamps (1,418), JSON
+  (549), enums (422), booleans (410) and uuids (114).
+- **A draft that built but could not start.** cal.com's draft kept 45 tables. In 25 of them a
+  column the new service could not fill, such as a `timestamp` with no default, was left out. A
+  service checks the tables it adopts when it starts, so it refused to start. `pickle reverse`
+  now leaves such a table out, with the warning `reverse-cannot-add` after the warnings for its
+  columns. A link to it becomes a plain column. Its problems are all warnings, so it no longer
+  exits with 1. cal.com's draft now keeps 20 tables and starts on cal.com's own schema. Each of
+  its 20 entities lists, 9 add and read back a record, and 6 refuse a link to a missing record
+  with 409.
+- **Link names.** A link column named in camel case, as Prisma names them, gave a link named
+  `userId: User`. `userId` now gives `user`, as `user_id` does.
+- **A write the database refuses.** Documenso's draft answered 500 when a recipient named an
+  envelope that did not exist: the foreign key refused it, and the store threw. A store now turns
+  an error from one of the table's own rules into `DatabaseRefused`. The service answers it with
+  409 and `{"error": "database-refused", "reason": ...}`. The reason is `duplicate`,
+  `missing-link`, `still-linked` or `invalid`, and its log names the rule. The Postgres store's
+  test refuses each one on a table made by hand.
+- **Routes.** The reader found no routes in services written with Fastify route objects, NestJS
+  controllers or Next.js route files. It now reads a folder as well as a file, and follows a
+  router mounted under a prefix into the file it comes from, through an import or a `require`, a
+  Fastify `register` with a prefix, or an Express `use`. A route read from a folder names its
+  file, and its line is shown as `POST /items (src/items.ts:4)`. Body and query fields now also
+  come from a zod, TypeBox, Joi or yup schema, a Fastify `schema`, Hono's `zValidator` and a
+  NestJS DTO class, followed across the files of the folder.
+
+| Service    | Written with | Routes read before | Routes read now        | Writes with body fields |
+| ---------- | ------------ | ------------------ | ---------------------- | ----------------------- |
+| Infisical  | Fastify      | 0                  | 749 of 749             | 278 of 312              |
+| Immich     | NestJS       | 0                  | 319 of 319             | 118 of 139              |
+| cal.com    | NestJS       | 0                  | 175 of 175             | 36 of 70                |
+| Hoppscotch | NestJS       | 0                  | 39 of 39               | 7 of 8                  |
+| Umami      | Next.js      | 0                  | 192 of 192             | 26 of 52                |
+| Formbricks | Next.js      | 0                  | 505                    | 0 of 268                |
+| Ghost      | Express      | a file at a time   | 329 of 338             | 0 of 137                |
+| Directus   | Express      | a file at a time   | 263 of about 274       | 76 of 124               |
+
+The counts after "of" come from a text search of each service's source. What is still missed:
+- A schema imported through a path alias such as `@/types`, or from another package of the
+  repository, gives no fields. That is all of Formbricks's.
+- A handler that hands the request to a function of another module, as Ghost's `http(api.x)`
+  does, gives no fields.
+- A route made by a loop or a factory, such as Directus's few, is not read.
+
+What these services need next from the shape language, in order of the tables it would keep:
+ids that are text or uuids, a time type, booleans and enums on an adopted table, JSON, and tables
+keyed by two links.

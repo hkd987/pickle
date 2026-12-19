@@ -140,7 +140,7 @@ write a shape file:
 ```sh
 PICKLE_DATABASE_URL=<postgres url> bun run pickle schema --dir <project>
 bun run pickle reverse --dir <project>
-bun run pickle routes --dir <project> --from <the file that declares the routes>
+bun run pickle routes --dir <project> --from <the service's source folder, or one file>
 ```
 
 `pickle schema` writes `schema.lock.json`: commit it. `pickle reverse` writes a draft
@@ -149,22 +149,32 @@ with its links, money (`*_cents` columns) and listed values as states. A column 
 becomes a field that may (`email?: text`), and a constant the database fills in becomes the
 field's default under `fields` (`Tool.deposit: {default: 0}`), or a machine's first state. Each
 field gets its column's limit under `fields`: `{limit: 40}` for a `VARCHAR(40)`, 2,147,483,647 for
-an `INTEGER`, so the new service refuses what the database would. It prints a warning or an error
-for each table or column it left out. An error means the new
-service could not add a row, so `pickle reverse` exits with 1: give that column a default in the
-database, or keep that table out of the project. The draft never replaces a shape file that is
-already there; it is printed instead.
+an `INTEGER`, so the new service refuses what the database would. It prints a warning for each
+table or column it left out. A table is left out whole when the new service could not add a row
+to it, such as one with a `uuid` or `timestamp` column that has no default. Then the draft builds
+and the service starts. The draft never replaces a shape file that is already there; it is printed
+instead.
+
+A write that one of the table's own rules refuses, such as a unique key, a foreign key or a check,
+gets the answer 409 with `{"error": "database-refused", "reason": ...}`. The reason is
+`duplicate`, `missing-link`, `still-linked` or `invalid`, and the service's log names the rule.
 
 Then read the draft as you would your own. Its machines have no transitions, every route needs a
 signed-in caller, and it has no operations: those are behaviour, and they go in feature files, as
 for any project. Put the URL in the environment, never in a file you commit.
 
-`pickle routes` reads the routes a TypeScript file declares, from its syntax tree, without running
-it: calls such as `app.post('/path', handler)` (Express, Hono, Fastify) and the routes object of
-`Bun.serve`. It writes them to `routes.lock.json`, each with the body and query fields its handler
-reads and the functions of the file it calls, with the line each starts on. It prints each route
-beside the route the shape gives it, or `the shape has no route for it`. Run it once per file when
-the routes are spread over several. A route the shape has no route for is an operation to write,
+`pickle routes` reads the routes a service declares, from the syntax tree, without running it.
+Give it the service's source folder: it reads every TypeScript and JavaScript file there but tests,
+and follows a router mounted under a prefix into the file it comes from. It reads Express, Hono and
+Fastify calls such as `app.post('/path', handler)`, Fastify route objects, NestJS controllers,
+Next.js route files and the routes object of `Bun.serve`.
+
+It writes them to `routes.lock.json`. Each route has its file, the body and query fields its
+handler reads, and the functions of the file it calls, with the line each starts on. Fields come
+from the code and from a zod, TypeBox, Joi or yup schema, or a NestJS DTO class. It prints each
+route beside the route the shape gives it, or `the shape has no route for it`. A schema imported
+through a path alias such as `@/types` gives no fields. A route the shape has no route for is an
+operation to write,
 or a route whose path pickle names differently: pickle names an operation's route after the
 operation, so an operation `giveBack` on a loan ends in `give-back`, not in the old path's last
 word.

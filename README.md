@@ -68,7 +68,7 @@ Run them as `bun run pickle <command>`. `--dir` names the project folder.
 | `build [--release] [--dir <folder>]` | Builds the project and runs the gates. `--release` asks no model. When nothing it reads has changed since a build that passed, it prints that build's summary and says so; `PICKLE_ALWAYS_BUILD=1` runs it anyway. |
 | `schema [--dir <folder>]` | Reads the tables of the Postgres database `PICKLE_DATABASE_URL` names into `schema.lock.json`. |
 | `reverse [--dir <folder>]` | Drafts a shape file from `schema.lock.json`. Needs no database and no model. |
-| `routes [--dir <folder>] [--from <file>]` | Reads the routes a TypeScript file declares into `routes.lock.json`, and compares them with the shape. |
+| `routes [--dir <folder>] [--from <file or folder>]` | Reads the routes a service's TypeScript or JavaScript source declares into `routes.lock.json`, and compares them with the shape. |
 | `client [--from <file>] [--to <file>]` | Writes a typed client from a service's `contract.json`. |
 
 `schema`, `reverse` and `routes` help you start from a service you already run.

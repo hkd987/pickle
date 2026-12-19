@@ -1,9 +1,13 @@
 {
-  "digest": "273ca41bc53f9d9e0214b17d49cc870c657562f8d4b3650df77e71204ab23381",
-  "key": "ac49a3dc984f568fc7f7ff47c71c05e7d2d733ad587e21c0334acff6a3fa7a92",
+  "digest": "0e743a352e1fb26a1b478f03b5f7aa815e079d8c0cd80e763edb17b196c8b0a2",
+  "key": "8505c79c2a94b3b26928722a3ea734c05d83dd87ad8e67dc6c66b5dcf632092c",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to read routes, the rule's scenarios must pass.",
   "rule": "read-route",
-  "text": "A route at a path P is read from an object with a method that is one of the texts GET, POST, PUT, PATCH, DELETE and ANY, a path that is text that starts with \"/\", a line that is a whole number from 1, a body that is a list of texts, a query that is a list of texts, and reaches that is a list, each item read as a function reached at P, \".reaches[\", its position and \"]\"; they are read in that order, and the first that is wrong fails the route: P and \" must be an object\" when it is not an object, P and \".method must be GET, POST, PUT, PATCH, DELETE or ANY\", P and \".path must be text that starts with /\", P and \".line must be a whole number from 1\", P and \".body must be a list of texts\", P and \".query must be a list of texts\", P and \".reaches must be a list\", or the first function's error",
+  "text": "A route at a path P is read from an object with a method that is one of the texts GET, POST, PUT, PATCH, DELETE and ANY, a path that is text that starts with \"/\", a line that is a whole number from 1, a body that is a list of texts, a query that is a list of texts, reaches that is a list, each item read as a function reached at P, \".reaches[\", its position and \"]\", and, when the object has the key file, a file that is text, which the route keeps; a route read from an object without that key has no file; they are read in that order, and the first that is wrong fails the route: P and \" must be an object\" when it is not an object, P and \".method must be GET, POST, PUT, PATCH, DELETE or ANY\", P and \".path must be text that starts with /\", P and \".line must be a whole number from 1\", P and \".body must be a list of texts\", P and \".query must be a list of texts\", P and \".reaches must be a list\", the first function's error, or P and \".file must be text\"",
   "tree": {
     "assumes": [],
     "operation": "readRoutes",

@@ -1,282 +1,131 @@
 import ts from 'typescript';
+import { dirname, join } from 'node:path';
 import type { Json } from '@pickle/core';
+import type { FileRoutes, FoundRoute, Mount, Names, Parsed, Place, Reached } from './typescript-routes/types.ts';
+import { joined, namedFunctions, namedValues } from './typescript-routes/syntax.ts';
+import { importsOf } from './typescript-routes/frameworks.ts';
+import { readFile } from './typescript-routes/file.ts';
 
-/** A function of the file a route's handler reaches, and the line it starts on. */
-interface Reached {
-  readonly name: string;
-  readonly line: number;
+/** At most this many prefixes are kept for one route, so a router mounted in many places cannot multiply without end. */
+const MOST_PREFIXES = 16;
+
+/** The extensions a module specifier may leave out, in the order a file is looked for. */
+const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts'];
+
+/** The file of the folder a relative module specifier names from a file, trying the extensions and index files a bundler would. */
+function resolved(from: string, specifier: string, files: ReadonlySet<string>): string | undefined {
+  if (!specifier.startsWith('.')) {
+    return undefined;
+  }
+  const base = join(dirname(from), specifier);
+  const bare = base.replace(/\.[cm]?js$/u, '');
+  const candidates = [base, ...EXTENSIONS.map((extension) => `${bare}${extension}`), ...EXTENSIONS.map((extension) => join(base, `index${extension}`))];
+  return candidates.find((candidate) => files.has(candidate));
 }
 
-interface FoundRoute {
-  readonly method: string;
-  readonly path: string;
-  readonly line: number;
-  readonly body: readonly string[];
-  readonly query: readonly string[];
-  readonly reaches: readonly Reached[];
-}
-
-/** The methods a route may name; a call of `all`, as Express and Hono write it, takes every method. */
-const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
-const CALLED = new Map([...METHODS.map((m): [string, string] => [m.toLowerCase(), m]), ['all', 'ANY']]);
-
-type FunctionNode = ts.FunctionLikeDeclaration;
-
-const isFunction = (node: ts.Node): node is FunctionNode => ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isMethodDeclaration(node);
-
-const textOf = (node: ts.Node): string | undefined => (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : undefined);
-
-/** The name a property is declared with, when it is an identifier or a string. */
-function propertyName(name: ts.PropertyName): string | undefined {
-  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined;
-}
-
-/** Every named function of the file, the first of each name, whatever it is nested in. */
-function namedFunctions(file: ts.SourceFile): ReadonlyMap<string, FunctionNode> {
-  const found = new Map<string, FunctionNode>();
-  const visit = (node: ts.Node): void => {
-    if (ts.isFunctionDeclaration(node) && node.name !== undefined && !found.has(node.name.text)) {
-      found.set(node.name.text, node);
-    }
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer !== undefined && isFunction(node.initializer) && !found.has(node.name.text)) {
-      found.set(node.name.text, node.initializer);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  return found;
-}
-
-/** Whether an expression is the request, or something read from it, such as request.body or c.req. */
-function rootedAt(node: ts.Expression, request: string): boolean {
-  let at: ts.Expression = node;
-  while (ts.isPropertyAccessExpression(at) || ts.isElementAccessExpression(at) || ts.isCallExpression(at) || ts.isAwaitExpression(at) || ts.isParenthesizedExpression(at)) {
-    at = ts.isCallExpression(at) ? at.expression : at.expression;
-  }
-  return ts.isIdentifier(at) && at.text === request;
-}
-
-const unwrap = (node: ts.Expression): ts.Expression => (ts.isAwaitExpression(node) || ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node);
-
-/** Whether an expression can be a route's handler: a function, a name, or a call that makes one. */
-function handles(node: ts.Expression): boolean {
-  const at = unwrap(node);
-  return isFunction(at) || ts.isIdentifier(at) || ts.isCallExpression(at);
-}
-
-const firstParam = (fn: FunctionNode): string | undefined => {
-  const first = fn.parameters[0];
-  return first !== undefined && ts.isIdentifier(first.name) ? first.name.text : undefined;
-};
-
-/** Whether a function reads its first parameter's JSON body: it calls .json() on something read from it. */
-function readsBody(fn: FunctionNode): boolean {
-  const request = firstParam(fn);
-  let reads = false;
-  const visit = (node: ts.Node): void => {
-    if (request !== undefined && ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'json' && rootedAt(node.expression.expression, request)) {
-      reads = true;
-    }
-    ts.forEachChild(node, visit);
-  };
-  if (fn.body !== undefined) {
-    visit(fn.body);
-  }
-  return reads;
-}
-
-/** Reads what a route's handler does: the fields of the body and query it reads, and the functions it reaches. */
-class Reader {
-  readonly body: string[] = [];
-  readonly query: string[] = [];
-  readonly reaches: Reached[] = [];
-  private readonly queue: { fn: FunctionNode; request: string | undefined }[] = [];
-  private readonly seen = new Set<FunctionNode>();
-  private readonly file: ts.SourceFile;
-  private readonly functions: ReadonlyMap<string, FunctionNode>;
-
-  constructor(file: ts.SourceFile, functions: ReadonlyMap<string, FunctionNode>) {
-    this.file = file;
-    this.functions = functions;
-  }
-
-  /** Starts from a handler: a function, the name of one, or a call that wraps one. */
-  start(handler: ts.Expression): void {
-    const at = unwrap(handler);
-    if (isFunction(at)) {
-      this.enqueue(at, firstParam(at));
-    } else if (ts.isIdentifier(at)) {
-      const named = this.functions.get(at.text);
-      if (named !== undefined) {
-        this.reach(at.text, named, firstParam(named));
-      }
-    } else if (ts.isCallExpression(at)) {
-      for (const argument of at.arguments) {
-        this.start(argument);
-      }
-      // A wrapper such as handle(work): the request passes through it, so it is reached too, after
-      // the handler it wraps.
-      const wrapper = ts.isIdentifier(at.expression) ? this.functions.get(at.expression.text) : undefined;
-      if (wrapper !== undefined && ts.isIdentifier(at.expression)) {
-        this.reach(at.expression.text, wrapper, undefined);
-      }
-    }
-  }
-
-  run(): void {
-    for (let next = this.queue.shift(); next !== undefined; next = this.queue.shift()) {
-      if (next.fn.body !== undefined) {
-        this.walk(next.fn.body, next.request, new Set());
-      }
-    }
-  }
-
-  private enqueue(fn: FunctionNode, request: string | undefined): void {
-    if (!this.seen.has(fn)) {
-      this.seen.add(fn);
-      this.queue.push({ fn, request });
-    }
-  }
-
-  private reach(name: string, fn: FunctionNode, request: string | undefined): void {
-    if (!this.seen.has(fn)) {
-      this.reaches.push({ name, line: this.file.getLineAndCharacterOfPosition(fn.getStart(this.file)).line + 1 });
-    }
-    this.enqueue(fn, request);
-  }
-
-  private add(list: string[], field: string | undefined): void {
-    if (field !== undefined && !list.includes(field)) {
-      list.push(field);
-    }
-  }
-
-  /** Whether an expression gives the request's body: its JSON, request.body, or a function of the file that reads it. */
-  private isBody(node: ts.Expression, request: string | undefined): boolean {
-    if (request === undefined) {
-      return false;
-    }
-    const at = unwrap(node);
-    if (ts.isPropertyAccessExpression(at) && at.name.text === 'body' && rootedAt(at.expression, request)) {
-      return true;
-    }
-    if (!ts.isCallExpression(at)) {
-      return false;
-    }
-    if (ts.isPropertyAccessExpression(at.expression) && at.expression.name.text === 'json' && rootedAt(at.expression.expression, request)) {
-      return true;
-    }
-    const named = ts.isIdentifier(at.expression) ? this.functions.get(at.expression.text) : undefined;
-    return named !== undefined && at.arguments.some((a) => ts.isIdentifier(a) && a.text === request) && readsBody(named);
-  }
-
-  private walk(node: ts.Node, request: string | undefined, bodies: Set<string>): void {
-    if (ts.isVariableDeclaration(node) && node.initializer !== undefined && this.isBody(node.initializer, request)) {
-      if (ts.isIdentifier(node.name)) {
-        bodies.add(node.name.text);
-      } else if (ts.isObjectBindingPattern(node.name)) {
-        for (const element of node.name.elements) {
-          const name = element.propertyName ?? element.name;
-          this.add(this.body, ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined);
-        }
-      }
-    }
-    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-      const field = ts.isPropertyAccessExpression(node) ? node.name.text : textOf(node.argumentExpression);
-      const owner = node.expression;
-      if ((ts.isIdentifier(owner) && bodies.has(owner.text)) || this.isBody(owner, request)) {
-        this.add(this.body, field);
-      }
-      if (request !== undefined && ts.isPropertyAccessExpression(owner) && owner.name.text === 'query' && rootedAt(owner.expression, request)) {
-        this.add(this.query, field);
-      }
-    }
-    if (ts.isCallExpression(node)) {
-      this.call(node, request, bodies);
-    }
-    ts.forEachChild(node, (child) => {
-      this.walk(child, request, bodies);
-    });
-  }
-
-  private call(node: ts.CallExpression, request: string | undefined, bodies: Set<string>): void {
-    const [first, second] = node.arguments;
-    const callee = node.expression;
-    // f(body, 'field'): a helper that reads one field of the body.
-    if (first !== undefined && second !== undefined && ts.isIdentifier(first) && bodies.has(first.text)) {
-      this.add(this.body, textOf(second));
-    }
-    if (ts.isPropertyAccessExpression(callee) && first !== undefined) {
-      const owner = callee.expression;
-      // url.searchParams.get('field'), and c.req.query('field').
-      if ((callee.name.text === 'get' || callee.name.text === 'getAll') && ts.isPropertyAccessExpression(owner) && owner.name.text === 'searchParams') {
-        this.add(this.query, textOf(first));
-      }
-      if (callee.name.text === 'query' && request !== undefined && rootedAt(owner, request)) {
-        this.add(this.query, textOf(first));
-      }
-    }
-    if (ts.isIdentifier(callee)) {
-      const named = this.functions.get(callee.text);
-      if (named !== undefined) {
-        const at = request === undefined ? -1 : node.arguments.findIndex((a) => ts.isIdentifier(a) && a.text === request);
-        const parameter = at < 0 ? undefined : named.parameters[at];
-        this.reach(callee.text, named, parameter !== undefined && ts.isIdentifier(parameter.name) ? parameter.name.text : undefined);
-      }
-    }
-  }
+interface Located extends FoundRoute {
+  readonly file: string;
 }
 
 /**
- * The routes a TypeScript file declares, in the order it declares them: calls such as
- * app.post('/members', handler), as Express, Hono and Fastify write them, and the routes object
- * Bun.serve takes, { '/members/:id': { GET: handler } }. A call of all, and a path given one
- * function for every method, have the method ANY. A handler is followed into the functions
- * of the same file it calls, to find the fields it reads from the body and the query.
+ * The routes of a folder's source files, each with its file: every file is read as one is, and a
+ * route's path is put under the prefixes its router is mounted at, in its own file or in another
+ * that imports it. Files are read in the order given; paths are relative to the folder, whose own
+ * path is the root. A Next.js route file's path is found from where it is under the root.
  */
+export function routesInFiles(files: readonly { readonly path: string; readonly source: string }[], root = ''): readonly Located[] {
+  const parsed = new Map(
+    files.map(({ path, source }): [string, Parsed] => {
+      const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, path.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+      return [path, { tree, functions: namedFunctions(tree), values: namedValues(tree), imports: importsOf(tree) }];
+    }),
+  );
+  const known = new Set(parsed.keys());
+  const classes = new Map<string, { readonly node: ts.ClassDeclaration; readonly file: string }>();
+  for (const [file, { tree }] of parsed) {
+    const visit = (node: ts.Node): void => {
+      if (ts.isClassDeclaration(node) && node.name !== undefined && !classes.has(node.name.text)) {
+        classes.set(node.name.text, { node, file });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(tree);
+  }
+  const names: Names = {
+    classes,
+    valueOf(file, name) {
+      const here = parsed.get(file);
+      const value = here?.values.get(name);
+      if (value !== undefined) {
+        return { value, file };
+      }
+      const imported = here?.imports.get(name);
+      const from = imported === undefined ? undefined : resolved(file, imported.from, known);
+      const there = from === undefined || imported === undefined ? undefined : parsed.get(from)?.values.get(imported.name);
+      return there === undefined || from === undefined ? undefined : { value: there, file: from };
+    },
+  };
+  const read = new Map([...parsed].map(([path, file]): [string, FileRoutes] => [path, readFile(path, file, names, join(root, path))]));
+  /** The mounts in other files that mount a file: those whose target is imported from it, or which import it themselves. */
+  const mountsOf = new Map<string, { readonly from: string; readonly mount: Mount }[]>();
+  for (const [from, routes] of read) {
+    for (const mount of routes.mounts) {
+      const specifier = mount.module ?? parsed.get(from)?.imports.get(mount.target)?.from;
+      const target = specifier === undefined ? undefined : resolved(from, specifier, known);
+      if (target !== undefined) {
+        mountsOf.set(target, [...(mountsOf.get(target) ?? []), { from, mount }]);
+      }
+    }
+  }
+  const isLocal = (file: string, mount: Mount): boolean => mount.module === undefined && parsed.get(file)?.imports.has(mount.target) !== true;
+  const filePrefixes = (file: string, seen: ReadonlySet<string>): readonly string[] => {
+    const by = (mountsOf.get(file) ?? []).filter(({ from }) => !seen.has(from));
+    if (by.length === 0) {
+      return [''];
+    }
+    return [...new Set(by.flatMap(({ from, mount }) => placePrefixes(from, mount, new Set([...seen, file])).map((prefix) => joined(prefix, read.get(from)?.bases.get(mount.on ?? '') ?? '', mount.prefix))))].slice(0, MOST_PREFIXES);
+  };
+  /** The prefixes a declaration of a file is under: those of the local mounts of its router or the functions around it, else the file's own. */
+  const placePrefixes = (file: string, place: Place, seen: ReadonlySet<string>, local: ReadonlySet<Mount> = new Set()): readonly string[] => {
+    const routes = read.get(file);
+    const via = (routes?.mounts ?? []).filter((mount) => isLocal(file, mount) && !local.has(mount) && (mount.target === place.on || place.inside.includes(mount.target)));
+    if (via.length === 0) {
+      return filePrefixes(file, seen);
+    }
+    return [...new Set(via.flatMap((mount) => placePrefixes(file, mount, seen, new Set([...local, mount])).map((prefix) => joined(prefix, routes?.bases.get(mount.on ?? '') ?? '', mount.prefix))))].slice(0, MOST_PREFIXES);
+  };
+  return files.flatMap(({ path }) =>
+    (read.get(path)?.routes ?? []).flatMap((route) =>
+      placePrefixes(path, route, new Set()).map(
+        (prefix): Located => ({
+          method: route.method,
+          path: joined(prefix, read.get(path)?.bases.get(route.on ?? '') ?? '', route.path),
+          line: route.line,
+          body: route.body,
+          query: route.query,
+          reaches: route.reaches,
+          file: path,
+        }),
+      ),
+    ),
+  );
+}
+
+/** The routes one TypeScript file declares, in the order it declares them, under the prefixes it mounts its own routers at. */
 export function routesIn(fileName: string, source: string): readonly FoundRoute[] {
-  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const functions = namedFunctions(file);
-  const routes: FoundRoute[] = [];
-  const found = (method: string, path: string, at: ts.Node, handler: ts.Expression): void => {
-    const reader = new Reader(file, functions);
-    reader.start(handler);
-    reader.run();
-    const line = file.getLineAndCharacterOfPosition(at.getStart(file)).line + 1;
-    routes.push({ method, path, line, body: reader.body, query: reader.query, reaches: reader.reaches });
-  };
-  const visit = (node: ts.Node): void => {
-    const called = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) ? CALLED.get(node.expression.name.text) : undefined;
-    if (called !== undefined && ts.isCallExpression(node)) {
-      const path = node.arguments[0] === undefined ? undefined : textOf(node.arguments[0]);
-      const handler = node.arguments[node.arguments.length - 1];
-      if (path?.startsWith('/') === true && handler !== undefined && node.arguments.length > 1 && handles(handler)) {
-        found(called, path, node, handler);
-      }
-    }
-    if (ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name) && node.name.text.startsWith('/')) {
-      const path = node.name.text;
-      const value = unwrap(node.initializer);
-      if (ts.isObjectLiteralExpression(value)) {
-        for (const property of value.properties) {
-          const method = ts.isPropertyAssignment(property) ? propertyName(property.name) : undefined;
-          if (ts.isPropertyAssignment(property) && method !== undefined && METHODS.includes(method) && handles(property.initializer)) {
-            found(method, path, property, property.initializer);
-          }
-        }
-      } else if (handles(value)) {
-        found('ANY', path, node, value);
-      }
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  return routes;
+  return routesInFiles([{ path: fileName, source }]).map(({ file: _file, ...route }) => route);
 }
 
 const reachedJson = (reached: Reached): Json => ({ name: reached.name, line: reached.line });
 
+const routeJson = (r: FoundRoute): Json => ({ method: r.method, path: r.path, line: r.line, body: [...r.body], query: [...r.query], reaches: r.reaches.map(reachedJson) });
+
 /** The routes a file declares, as the JSON routes are read from. It only parses the file: nothing in it runs. */
 export function routesJson(fileName: string, source: string): Json {
-  return { routes: routesIn(fileName, source).map((r): Json => ({ method: r.method, path: r.path, line: r.line, body: [...r.body], query: [...r.query], reaches: r.reaches.map(reachedJson) })) };
+  return { routes: routesIn(fileName, source).map(routeJson) };
+}
+
+/** The routes a folder's files declare, each with its file, as the JSON routes are read from. It only parses the files. */
+export function folderRoutesJson(root: string, files: readonly { readonly path: string; readonly source: string }[]): Json {
+  return { files: files.length, routes: routesInFiles(files, root).map((route): Json => ({ ...(routeJson(route) as Record<string, Json>), file: route.file })) };
 }

@@ -9,4 +9,5 @@ export type SourceRoute = {
   readonly body: readonly string[];
   readonly query: readonly string[];
   readonly reaches: readonly SourceFunction[];
+  readonly file?: string;
 };

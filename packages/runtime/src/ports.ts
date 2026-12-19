@@ -113,6 +113,42 @@ export interface Store extends EntityStoreTx {
   transaction<T>(work: (tx: EntityStoreTx) => Promise<T>): Promise<T>;
 }
 
+/**
+ * Why a database refused a write that pickle's own checks let through: the table a shape adopts
+ * can hold rules of its own that pickle does not know, such as a unique index or a foreign key.
+ * A value another record already holds is `duplicate`; a value naming a row that does not exist is
+ * `missing-link`; removing a row other rows still name is `still-linked`; and any other rule of the
+ * table, such as a check, is `invalid`.
+ */
+export type DatabaseReason = 'duplicate' | 'missing-link' | 'still-linked' | 'invalid';
+
+/**
+ * A store throws this when the database refuses a write for one of its own rules. The runtime
+ * answers it as a refusal, 409 `database-refused`, not as a failure of the service.
+ */
+export class DatabaseRefused extends Error {
+  readonly reason: DatabaseReason;
+  /** The name of the database rule that refused it, when the database gives one. It is logged, never sent. */
+  readonly rule: string | undefined;
+
+  constructor(reason: DatabaseReason, rule: string | undefined, message: string) {
+    super(message);
+    this.name = 'DatabaseRefused';
+    this.reason = reason;
+    this.rule = rule;
+  }
+}
+
+/**
+ * Whether an error is a database refusal. It checks the name and reason, not the class, since the
+ * store and the runtime can each load their own copy of this module.
+ */
+export function isDatabaseRefused(error: unknown): error is DatabaseRefused {
+  return error instanceof Error && error.name === 'DatabaseRefused' && 'reason' in error && typeof error.reason === 'string' && REASONS.has(error.reason);
+}
+
+const REASONS: ReadonlySet<string> = new Set<DatabaseReason>(['duplicate', 'missing-link', 'still-linked', 'invalid']);
+
 export interface Principal {
   readonly subject: string;
   /**

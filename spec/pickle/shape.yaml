@@ -2195,6 +2195,7 @@ types:
     body: text[]
     query: text[]
     reaches: SourceFunction[]
+    file?: text
   # A function of a source file, and the line it starts on.
   SourceFunction:
     name: text
@@ -2798,11 +2799,11 @@ command:
       options:
         dir: <folder>
     routes:
-      help: Read the routes a TypeScript file declares into the project's routes.lock.json, and compare them with its shape
+      help: Read the routes a service's source file or folder declares into the project's routes.lock.json, and compare them with its shape
       runs: routesCommand
       options:
         dir: <folder>
-        from: <file>
+        from: <path>
     client:
       help: Write a typed client for a service from its contract.json, without the project or a model
       runs: clientCommand

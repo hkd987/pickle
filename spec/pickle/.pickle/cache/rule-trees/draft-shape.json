@@ -1,9 +1,13 @@
 {
-  "digest": "1ad54046d2eecceea9ecd2239a3798469fc88a6e76da220cc88b6cfcb17bdaf0",
-  "key": "0a383d870a82228bf2f7f78570d22a8308ef92f173cce90ea36e9d7fab4cc6ad",
+  "digest": "41c36f390333e4f7fda967bca787cc651769dd61d8ad256c16a894ea7ea7e43d",
+  "key": "1d970c1a71b40e19130960c61a59ae0afaad52a7057a4b96d68cef22fe85aed5",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to draft shape, the rule's scenarios must pass.",
   "rule": "draft-shape",
-  "text": "A draft's kept tables are the tables it keeps, with their entity names, less those that make no field: the draft of each kept table is made with its entity name and every kept table with its entity name, in order, and while any of those drafts gives no field, every table whose draft gives none is left out, with the warning reverse-empty and the message 'The table \"', its name, '\" is left out: no column but its id makes a field, and an entity needs one.', and the drafts of the tables still kept are made again; a draft's entities are then its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields its draft gives; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems its draft gives",
+  "text": "A draft's kept tables are the tables it keeps, with their entity names, less those that make no field and those the new service could not add a record to: the draft of each kept table is made with its entity name and every kept table with its entity name, in order, and while any of those drafts gives no field or a problem whose severity is error, every table whose draft gives no field is left out, with the warning reverse-empty and the message 'The table \"', its name, '\" is left out: no column but its id makes a field, and an entity needs one.', every other table whose draft gives a problem whose severity is error is left out, with the problems its draft gave, each made a warning, and then the warning reverse-cannot-add with the message 'The table \"', its name, '\" is left out: the new service could not add a record to it.', and the drafts of the tables still kept are made again; a draft's entities are then its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields its draft gives; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warnings when it is left out, and otherwise the problems its draft gives, so none of them is an error",
   "tree": {
     "assumes": [],
     "operation": "draftShape",

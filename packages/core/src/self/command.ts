@@ -45,7 +45,7 @@ export const commandUsage = [
   '  pickle build [--release] [--dir <folder>]        Build and verify the project; --release asks no model',
   '  pickle schema [--dir <folder>]                   Read the schema of the database PICKLE_DATABASE_URL names into the project\'s schema.lock.json',
   '  pickle reverse [--dir <folder>]                  Draft the project\'s shape file from its schema.lock.json, without a database or a model',
-  '  pickle routes [--dir <folder>] [--from <file>]   Read the routes a TypeScript file declares into the project\'s routes.lock.json, and compare them with its shape',
+  '  pickle routes [--dir <folder>] [--from <path>]   Read the routes a service\'s source file or folder declares into the project\'s routes.lock.json, and compare them with its shape',
   '  pickle client [--from <file>] [--to <file>]      Write a typed client for a service from its contract.json, without the project or a model',
   '  pickle help                                      Show this help',
   '',
@@ -108,7 +108,7 @@ const commands: readonly CommandEntry[] = [
     name: 'routes',
     options: [
       { name: 'dir', flag: '--dir', value: 'folder' },
-      { name: 'from', flag: '--from', value: 'file' },
+      { name: 'from', flag: '--from', value: 'path' },
     ],
     call: (values) => ({ command: 'routes', dir: values.text('dir'), from: values.text('from') }),
   },

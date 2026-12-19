@@ -1,5 +1,6 @@
 import { SQL } from 'bun';
-import type { EntityStore, Row, RowValue, Scope, ScopedTx, TableSpec } from '@pickle/runtime';
+import type { DatabaseReason, EntityStore, Row, RowValue, Scope, ScopedTx, TableSpec } from '@pickle/runtime';
+import { DatabaseRefused } from '@pickle/runtime';
 import type { ColumnInfo, Ownership, Places } from './sql.ts';
 import {
   OWNER,
@@ -31,10 +32,41 @@ interface Outcome {
 
 type Query = (text: string, params?: readonly RowValue[]) => Promise<Outcome>;
 
+/** The SQLSTATE codes of Postgres's integrity rules, and what each refusal means to a caller. */
+const INTEGRITY: Readonly<Record<string, DatabaseReason>> = {
+  '23502': 'invalid',
+  '23503': 'missing-link',
+  '23505': 'duplicate',
+  '23514': 'invalid',
+  '23P01': 'duplicate',
+};
+
+/**
+ * A database refusal when Postgres refused a statement for one of a table's integrity rules, and
+ * the error itself otherwise. A foreign key refuses a delete or update of a row others name, and
+ * refuses a row that names a row that does not exist; Postgres tells them apart in its message.
+ */
+export function refusalOf(error: unknown): unknown {
+  if (!(error instanceof Error) || !('errno' in error) || typeof error.errno !== 'string') {
+    return error;
+  }
+  const reason = INTEGRITY[error.errno];
+  if (reason === undefined) {
+    return error;
+  }
+  const rule = 'constraint' in error && typeof error.constraint === 'string' ? error.constraint : undefined;
+  const stillLinked = reason === 'missing-link' && error.message.startsWith('update or delete on table');
+  return new DatabaseRefused(stillLinked ? 'still-linked' : reason, rule, error.message);
+}
+
 function queryOn(sql: SQL): Query {
   return async (text, params = []) => {
-    const result: unknown[] & { count?: number | null } = await sql.unsafe(text, [...params]);
-    return { rows: [...result], count: result.count ?? 0 };
+    try {
+      const result: unknown[] & { count?: number | null } = await sql.unsafe(text, [...params]);
+      return { rows: [...result], count: result.count ?? 0 };
+    } catch (error) {
+      throw refusalOf(error);
+    }
   };
 }
 
@@ -273,6 +305,9 @@ export function postgresStore(url: string): EntityStore {
               await setScope(query, current);
             },
           });
+          // A deferred rule is checked when the transaction commits, so its refusal comes from here.
+        }).catch((error: unknown) => {
+          throw refusalOf(error);
         });
       });
     },

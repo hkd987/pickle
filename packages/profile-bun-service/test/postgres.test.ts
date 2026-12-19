@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import type { EntityStore, Scope, TableSpec } from '@pickle/runtime';
-import { ALL } from '@pickle/runtime';
+import { ALL, isDatabaseRefused } from '@pickle/runtime';
 import { storeFor } from '../src/index.ts';
 import { OWNER_POLICY, RLS_ROLE, postgresStore } from '../src/postgres.ts';
 import type { Tested } from './store-contract.ts';
@@ -397,5 +397,30 @@ describe('adopting a table made by hand on Postgres', () => {
     expect(await reason('staff')).toBe('it does not exist, and pickle never creates a table it adopts.');
     await port.close();
     await direct().unsafe('DROP SCHEMA elsewhere CASCADE');
+  });
+
+  test("a write one of the table's own rules refuses is a database refusal, with the reason and the rule", async () => {
+    await emptied();
+    await direct().unsafe('CREATE TABLE teams (id serial PRIMARY KEY, name text NOT NULL)');
+    await direct().unsafe(
+      'CREATE TABLE staff (id serial PRIMARY KEY, full_name text NOT NULL UNIQUE, age integer NOT NULL DEFAULT 0 CHECK (age < 150), team_id integer NOT NULL DEFAULT 1 REFERENCES teams (id))',
+    );
+    await direct().unsafe("INSERT INTO teams (name) VALUES ('core')");
+    const withTeam: TableSpec = { ...members, columns: [...members.columns, { name: 'team', kind: 'integer', initial: 0, column: 'team_id' }] };
+    const port = postgresStore(url);
+    await port.migrate([withTeam, { name: 'teams', adopts: 'teams', columns: [{ name: 'name', kind: 'text', initial: '' }] }]);
+    const store = tested(port, ALL);
+    await store.insert('members', { name: 'Ada', age: 36, team: 1 });
+    const refused = async (work: Promise<unknown>): Promise<unknown> => {
+      const error: unknown = await work.then(() => undefined, (e: unknown) => e);
+      return isDatabaseRefused(error) ? { reason: error.reason, rule: error.rule } : error;
+    };
+    expect(await refused(store.insert('members', { name: 'Ada', age: 1, team: 1 }))).toEqual({ reason: 'duplicate', rule: 'staff_full_name_key' });
+    expect(await refused(store.insert('members', { name: 'Bo', age: 1, team: 9 }))).toEqual({ reason: 'missing-link', rule: 'staff_team_id_fkey' });
+    expect(await refused(store.update('members', 1, { age: 200 }))).toEqual({ reason: 'invalid', rule: 'staff_age_check' });
+    expect(await refused(store.remove('teams', 1))).toEqual({ reason: 'still-linked', rule: 'staff_team_id_fkey' });
+    // Nothing a refusal stopped was written, and the store still works.
+    expect(await store.list('members', 10)).toEqual([{ id: 1, name: 'Ada', age: 36, team: 1 }]);
+    await port.close();
   });
 });

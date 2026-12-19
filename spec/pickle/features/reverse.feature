@@ -3,7 +3,8 @@ Feature: A draft shape from a database's schema
   model (docs/adr/0014-brownfield-from-a-running-service.md). Each table it keeps becomes an entity
   that adopts the table, so a service pickle builds from the draft reads and writes the rows the old
   service keeps. What it cannot keep is reported, so the person knows what stands between their
-  schema and pickle; it is an error only when the new service could not add a record without it.
+  schema and pickle. A table the new service could not add a record to is left out, so the draft
+  builds and the service starts.
 
   Snapshots, drafts, tables and problems are written as JSON. A whole-number type is smallint,
   integer or bigint, exactly. A text type is text, character or character varying, alone or followed
@@ -82,7 +83,7 @@ Feature: A draft shape from a database's schema
         """
 
   @id:draft-shape
-  Rule: A draft's kept tables are the tables it keeps, with their entity names, less those that make no field: the draft of each kept table is made with its entity name and every kept table with its entity name, in order, and while any of those drafts gives no field, every table whose draft gives none is left out, with the warning reverse-empty and the message 'The table "', its name, '" is left out: no column but its id makes a field, and an entity needs one.', and the drafts of the tables still kept are made again; a draft's entities are then its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields its draft gives; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warning when it is left out, and otherwise the problems its draft gives
+  Rule: A draft's kept tables are the tables it keeps, with their entity names, less those that make no field and those the new service could not add a record to: the draft of each kept table is made with its entity name and every kept table with its entity name, in order, and while any of those drafts gives no field or a problem whose severity is error, every table whose draft gives no field is left out, with the warning reverse-empty and the message 'The table "', its name, '" is left out: no column but its id makes a field, and an entity needs one.', every other table whose draft gives a problem whose severity is error is left out, with the problems its draft gave, each made a warning, and then the warning reverse-cannot-add with the message 'The table "', its name, '" is left out: the new service could not add a record to it.', and the drafts of the tables still kept are made again; a draft's entities are then its kept tables, in order, each named its entity name, with the table as the table it adopts and with the fields its draft gives; the draft's machines are those the drafts of its kept tables give, in order; and its problems are, for each table in order, its warnings when it is left out, and otherwise the problems its draft gives, so none of them is an error
 
     Scenario: drafting the lending service's tables
       When a draft is made from these tables:
@@ -151,7 +152,7 @@ Feature: A draft shape from a database's schema
         | {"name": "categories", "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"categories\" is left out: no column but its id makes a field, and an entity needs one."}]} |
         | {"name": "flags", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "on", "type": "boolean", "nullable": false, "defaulted": false}, {"name": "made_at", "type": "timestamp with time zone", "nullable": false, "defaulted": true}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"flags\" is left out: no column but its id makes a field, and an entity needs one."}]} |
         | {"name": "notices", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"notices\" is left out: no column but its id makes a field, and an entity needs one."}]} |
-        | {"name": "notices", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}, {"name": "seen", "type": "boolean", "nullable": false, "defaulted": true}, {"name": "message", "type": "text", "nullable": true, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [{"name": "Notice", "table": "notices", "fields": [{"name": "message", "type": "text", "column": "message", "optional": true, "limit": 1000000000}]}], "machines": [], "problems": [{"severity": "error", "code": "reverse-field-name", "message": "The column \"notices.type\" is left out: it would be the field \"type\", which is not a name pickle can use. The new service could not add a record without it."}, {"severity": "warning", "code": "reverse-type", "message": "The column \"notices.seen\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}]} |
+        | {"name": "notices", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "type", "type": "text", "nullable": false, "defaulted": false}, {"name": "seen", "type": "boolean", "nullable": false, "defaulted": true}, {"name": "message", "type": "text", "nullable": true, "defaulted": false}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-field-name", "message": "The column \"notices.type\" is left out: it would be the field \"type\", which is not a name pickle can use. The new service could not add a record without it."}, {"severity": "warning", "code": "reverse-type", "message": "The column \"notices.seen\" is left out: pickle has no field for its type, \"boolean\". The database fills it in for new records."}, {"severity": "warning", "code": "reverse-cannot-add", "message": "The table \"notices\" is left out: the new service could not add a record to it."}]} |
         | {"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "status", "type": "text", "nullable": true, "defaulted": false, "values": ["out", "returned"]}], "key": ["id"], "links": []} | {"entities": [], "machines": [], "problems": [{"severity": "warning", "code": "reverse-empty", "message": "The table \"loans\" is left out: no column but its id makes a field, and an entity needs one."}]} |
 
     Scenario: a table left out for making no field is not linked to
@@ -171,8 +172,34 @@ Feature: A draft shape from a database's schema
                       {"severity": "warning", "code": "reverse-empty", "message": "The table \"kinds\" is left out: no column but its id makes a field, and an entity needs one."}]}
         """
 
+    Scenario: a table the new service could not add a record to is left out, and is not linked to
+      When a draft is made from these tables:
+        """
+        [{"name": "loans",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "kit_id", "type": "bigint", "nullable": false, "defaulted": false}],
+          "key": ["id"],
+          "links": [{"columns": ["kit_id"], "table": "kits", "references": ["id"]}]},
+         {"name": "kits",
+          "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true},
+                      {"name": "name", "type": "text", "nullable": false, "defaulted": false},
+                      {"name": "bought_on", "type": "date", "nullable": false, "defaulted": false},
+                      {"name": "rack_id", "type": "bigint", "nullable": false, "defaulted": false}],
+          "key": ["id"],
+          "links": [{"columns": ["rack_id"], "table": "racks", "references": ["id"]}]},
+         {"name": "racks", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, {"name": "label", "type": "text", "nullable": false, "defaulted": false}], "key": ["id"], "links": []}]
+        """
+      Then the draft is:
+        """
+        {"entities": [{"name": "Loan", "table": "loans", "fields": [{"name": "kitId", "type": "int", "column": "kit_id", "limit": 9007199254740991}]},
+                      {"name": "Rack", "table": "racks", "fields": [{"name": "label", "type": "text", "column": "label", "limit": 1000000000}]}],
+         "machines": [],
+         "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on kit_id is not a link: pickle links one column to the id of a table it keeps."},
+                      {"severity": "warning", "code": "reverse-type", "message": "The column \"kits.bought_on\" is left out: pickle has no field for its type, \"date\". The new service could not add a record without it."},
+                      {"severity": "warning", "code": "reverse-cannot-add", "message": "The table \"kits\" is left out: the new service could not add a record to it."}]}
+        """
+
   @id:draft-fields
-  Rule: The draft of a kept table, made with its entity name E and the kept tables, makes a field from each of its columns but those named id, in order, or leaves the column out, where a whole-number type is smallint, integer or bigint, exactly, a text type is text, character or character varying, alone or followed by a whole number in brackets, such as character varying(40), a plain name is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, and a foreign key links when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id: a column whose name is not a plain name is left out as reverse-column-name with the reason "its name is not letters, digits and underscores, not starting with a digit."; otherwise the first of these that applies makes its field: the only column of one of the table's foreign keys that links, the first such, makes a field whose type is the entity name the kept tables give the table the key refers to, named the camel case of the column's name without its last three characters when that name ends in _id after at least one character, and of its whole name otherwise; a column of a whole-number type whose name ends in _cents after at least one character makes a field of type money named the camel case of its name without _cents; one of a whole-number type, a field of type int named the camel case of its name; one of a text type with at least one value, each a state name other than true, false and null, and none listed twice, a field named the camel case of its name whose type is a machine named E followed by the Pascal case of the field's name, whose states are the values in their order, except that when the column's initial is one of the values, that value comes first and the others follow in their order; one of a text type, a field of type text named the camel case of its name; and any other column is left out as reverse-type with the reason 'pickle has no field for its type, "', its type, '".'; a column that may hold null and would make a field whose type is an entity is then left out as reverse-null with the reason "it may hold null, and a link never does.", and one that would make a field whose type is a machine, as reverse-null with "it may hold null, and a machine field never does."; a field whose name is not a camel name, or is reserved or a keyword, leaves its column out as reverse-field-name with the reason 'it would be the field "', the name, '", which is not a name pickle can use.', and one whose name a field made before it has, as reverse-field-clash with the reason 'it would be the field "', the name, '", as the column "', that field's column, '" is.'; every field holds the column it was made from; a field is optional, true, when its column may hold null, and has no optional otherwise; a field of type int or money has a limit, from its column's type: 32767 for smallint, 2147483647 for integer and 9007199254740991 for bigint; a field of type text has as its limit the whole number in brackets at the end of its column's type when there is one from 1 to 1000000000, and 1000000000 otherwise; any other field, a link or a machine field included, has no limit; a field has a start, the column's initial, when the column has an initial that the field can start with: for an int or money, a whole number at most its limit either way from zero, and for a text, a text of at most its limit characters; any other field has no start; and the draft of the table's machines are those of its fields, in the order of its fields
+  Rule: The draft of a kept table, made with its entity name E and the kept tables, makes a field from each of its columns but those named id, in order, or leaves the column out, where a whole-number type is smallint, integer or bigint, exactly, a text type is text, character or character varying, alone or followed by a whole number in brackets, such as character varying(40), a plain name is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, and a foreign key links when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id: a column whose name is not a plain name is left out as reverse-column-name with the reason "its name is not letters, digits and underscores, not starting with a digit."; otherwise the first of these that applies makes its field: the only column of one of the table's foreign keys that links, the first such, makes a field whose type is the entity name the kept tables give the table the key refers to, named the camel case of the column's name without its last three characters when that name ends in _id after at least one character, without its last two characters when it ends in Id after a lowercase ASCII letter or a digit, and of its whole name otherwise; a column of a whole-number type whose name ends in _cents after at least one character makes a field of type money named the camel case of its name without _cents; one of a whole-number type, a field of type int named the camel case of its name; one of a text type with at least one value, each a state name other than true, false and null, and none listed twice, a field named the camel case of its name whose type is a machine named E followed by the Pascal case of the field's name, whose states are the values in their order, except that when the column's initial is one of the values, that value comes first and the others follow in their order; one of a text type, a field of type text named the camel case of its name; and any other column is left out as reverse-type with the reason 'pickle has no field for its type, "', its type, '".'; a column that may hold null and would make a field whose type is an entity is then left out as reverse-null with the reason "it may hold null, and a link never does.", and one that would make a field whose type is a machine, as reverse-null with "it may hold null, and a machine field never does."; a field whose name is not a camel name, or is reserved or a keyword, leaves its column out as reverse-field-name with the reason 'it would be the field "', the name, '", which is not a name pickle can use.', and one whose name a field made before it has, as reverse-field-clash with the reason 'it would be the field "', the name, '", as the column "', that field's column, '" is.'; every field holds the column it was made from; a field is optional, true, when its column may hold null, and has no optional otherwise; a field of type int or money has a limit, from its column's type: 32767 for smallint, 2147483647 for integer and 9007199254740991 for bigint; a field of type text has as its limit the whole number in brackets at the end of its column's type when there is one from 1 to 1000000000, and 1000000000 otherwise; any other field, a link or a machine field included, has no limit; a field has a start, the column's initial, when the column has an initial that the field can start with: for an int or money, a whole number at most its limit either way from zero, and for a text, a text of at most its limit characters; any other field has no start; and the draft of the table's machines are those of its fields, in the order of its fields
 
     Scenario Outline: drafting a column
       When the table {"name": "loans", "columns": [{"name": "id", "type": "bigint", "nullable": false, "defaulted": true}, <column>], "key": ["id"], "links": [{"columns": ["member_id"], "table": "members", "references": ["id"]}]} is drafted as Loan, with the kept tables [{"table": "loans", "entity": "Loan"}, {"table": "members", "entity": "Member"}]
@@ -256,6 +283,30 @@ Feature: A draft shape from a database's schema
          "problems": [{"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on tool_code is not a link: pickle links one column to the id of a table it keeps."},
                       {"severity": "warning", "code": "reverse-link", "message": "The foreign key of \"loans\" on shelf, slot is not a link: pickle links one column to the id of a table it keeps."},
                       {"severity": "error", "code": "reverse-field-clash", "message": "The column \"loans.member\" is left out: it would be the field \"member\", as the column \"member_id\" is. The new service could not add a record without it."}]}
+        """
+
+    Scenario: link columns named in camel case
+      When the table is drafted as Booking, with the kept tables [{"table": "Booking", "entity": "Booking"}, {"table": "users", "entity": "User"}, {"table": "Team", "entity": "Team"}]:
+        """
+        {"name": "Booking",
+         "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true},
+                     {"name": "userId", "type": "integer", "nullable": false, "defaulted": false},
+                     {"name": "team2Id", "type": "integer", "nullable": false, "defaulted": false},
+                     {"name": "hostXId", "type": "integer", "nullable": false, "defaulted": false},
+                     {"name": "roomId", "type": "integer", "nullable": false, "defaulted": false}],
+         "key": ["id"],
+         "links": [{"columns": ["userId"], "table": "users", "references": ["id"]},
+                   {"columns": ["team2Id"], "table": "Team", "references": ["id"]},
+                   {"columns": ["hostXId"], "table": "users", "references": ["id"]}]}
+        """
+      Then the draft of the table is:
+        """
+        {"fields": [{"name": "user", "type": "User", "column": "userId"},
+                    {"name": "team2", "type": "Team", "column": "team2Id"},
+                    {"name": "hostXId", "type": "User", "column": "hostXId"},
+                    {"name": "roomId", "type": "int", "column": "roomId", "limit": 2147483647}],
+         "machines": [],
+         "problems": []}
         """
 
   @id:draft-problems
@@ -358,7 +409,7 @@ Feature: A draft shape from a database's schema
         """
 
   @id:reverse-command
-  Rule: Running the reverse command for a folder reads the file schema.lock.json in the absolute path the shell port gives for the folder, or for "." when the folder is empty text; when there is no such file, it writes through the shell port the line "pickle: there is no schema.lock.json in ", that path, "; run pickle schema first" and exits with 1; when the data port refuses the file's text as JSON, the line "pickle: ", the file's path, " is not JSON: " and the error, and exits with 1; when reading a snapshot from its JSON fails, the line "pickle: ", the file's path, " is not a schema pickle can read: " and the error, and exits with 1; otherwise it makes a draft from the snapshot's tables and writes the problem line of each of its problems, in order, each as a line; then, when the file shape.yaml in that path exists, it writes the draft's text and then the line "pickle: ", the shape file's path, " is already there, so the draft above was not written"; otherwise it writes the draft's text to that file and then the line "wrote ", the file's path, ": ", the number of entities and " entity", or " entities" when the number is not 1, ", ", the number of machines and " machine", or " machines" when the number is not 1; it then exits with 1 when any of the draft's problems is an error, and with 0 otherwise; it writes no file but that shape file
+  Rule: Running the reverse command for a folder reads the file schema.lock.json in the absolute path the shell port gives for the folder, or for "." when the folder is empty text; when there is no such file, it writes through the shell port the line "pickle: there is no schema.lock.json in ", that path, "; run pickle schema first" and exits with 1; when the data port refuses the file's text as JSON, the line "pickle: ", the file's path, " is not JSON: " and the error, and exits with 1; when reading a snapshot from its JSON fails, the line "pickle: ", the file's path, " is not a schema pickle can read: " and the error, and exits with 1; otherwise it makes a draft from the snapshot's tables and writes the problem line of each of its problems, in order, each as a line; then, when the file shape.yaml in that path exists, it writes the draft's text and then the line "pickle: ", the shape file's path, " is already there, so the draft above was not written"; otherwise it writes the draft's text to that file and then the line "wrote ", the file's path, ": ", the number of entities and " entity", or " entities" when the number is not 1, ", ", the number of machines and " machine", or " machines" when the number is not 1; it then exits with 0; it writes no file but that shape file
 
     Scenario: writing the draft
       Given the shell gives "/p" as the absolute path of "lending"
@@ -390,23 +441,28 @@ Feature: A draft shape from a database's schema
          "wrote /p/shape.yaml: 2 entities, 1 machine\n"]
         """
 
-    Scenario: a project that has a shape file is shown the draft, and an error fails the command
+    Scenario: a project that has a shape file is shown the draft, and a table the new service could not add to is left out
       Given the shell gives "/here" as the absolute path of "."
       And the file "/here/schema.lock.json" holds:
         """
         {"tables": [{"name": "tools",
                      "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "name", "type": "character varying(60)", "nullable": false, "defaulted": false}, {"name": "serial", "type": "uuid", "nullable": false, "defaulted": false}],
                      "key": ["id"],
+                     "links": []},
+                    {"name": "kinds",
+                     "columns": [{"name": "id", "type": "integer", "nullable": false, "defaulted": true}, {"name": "label", "type": "character varying(60)", "nullable": false, "defaulted": false}],
+                     "key": ["id"],
                      "links": []}]}
         """
       And the file "/here/shape.yaml" exists
       When the command line is run with "reverse"
-      Then it exits with 1
+      Then it exits with 0
       And no file was written
       And the shell was given these texts to write, in order:
         """
-        ["error: The column \"tools.serial\" is left out: pickle has no field for its type, \"uuid\". The new service could not add a record without it.\n",
-         "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Tool:\n    name: text\n\ntables:\n  Tool:\n    table: tools\n\nfields:\n  Tool.name: {limit: 60}\n",
+        ["warning: The column \"tools.serial\" is left out: pickle has no field for its type, \"uuid\". The new service could not add a record without it.\n",
+         "warning: The table \"tools\" is left out: the new service could not add a record to it.\n",
+         "# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\n# read from. Add what only you know: who may call what, the operations and their rules, and how\n# each machine's states may change.\nentities:\n  Kind:\n    label: text\n\ntables:\n  Kind:\n    table: kinds\n\nfields:\n  Kind.label: {limit: 60}\n",
          "pickle: /here/shape.yaml is already there, so the draft above was not written\n"]
         """
 
