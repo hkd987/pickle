@@ -157,7 +157,7 @@ Feature: Entity route files
               if (missing !== undefined) {
                 return missing;
               }
-              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], undefined, bookingRow(fields));
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', linksToTable: 'room', atMost: 10 }], undefined, bookingRow(fields));
               if (limited !== undefined) {
                 return limited;
               }
@@ -485,7 +485,7 @@ Feature: Entity route files
                 return transitionNotAllowed('glow', booking.glow, to);
               }
               const updated: Booking = { ...booking, glow: to };
-              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
               if (limited !== undefined) {
                 return limited;
               }
@@ -739,7 +739,7 @@ Feature: Entity route files
                 return moved;
               }
               const updated: Booking = { ...booking, room: output.room };
-              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
+              const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', linksToTable: 'room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
               if (limited !== undefined) {
                 return limited;
               }
@@ -1865,7 +1865,7 @@ Feature: Entity route files
                   if (missing !== undefined) {
                     return missing;
                   }
-                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], undefined, bookingRow(fields));
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 2, counting: { field: 'glow', states: ['on'] } }, { entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', linksToTable: 'room', atMost: 10 }], undefined, bookingRow(fields));
                   if (limited !== undefined) {
                     return limited;
                   }
@@ -1947,7 +1947,7 @@ Feature: Entity route files
                     return transitionNotAllowed('glow', booking.glow, to);
                   }
                   const updated: Booking = { ...booking, glow: to };
-                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 2, counting: { field: 'glow', states: ['on'] } }], bookingRow(booking), bookingRow(updated));
                   if (limited !== undefined) {
                     return limited;
                   }
@@ -1997,7 +1997,7 @@ Feature: Entity route files
                     return moved;
                   }
                   const updated: Booking = { ...booking, room: output.room };
-                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
+                  const limited = await reachedLimit(tx, [{ entity: 'Booking', table: TABLE, link: 'room', linksTo: 'Room', linksToTable: 'room', atMost: 10 }], bookingRow(booking), bookingRow(updated));
                   if (limited !== undefined) {
                     return limited;
                   }

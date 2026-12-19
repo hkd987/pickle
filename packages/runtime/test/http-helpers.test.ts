@@ -48,8 +48,8 @@ describe('links', () => {
 });
 
 describe('limits', () => {
-  const open: Limit = { entity: 'Loan', table: 'loan', link: 'member', linksTo: 'Member', atMost: 2, counting: { field: 'status', states: ['requested', 'out'] } };
-  const perTool: Limit = { entity: 'Loan', table: 'loan', link: 'tool', linksTo: 'Tool', atMost: 1 };
+  const open: Limit = { entity: 'Loan', table: 'loan', link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 2, counting: { field: 'status', states: ['requested', 'out'] } };
+  const perTool: Limit = { entity: 'Loan', table: 'loan', link: 'tool', linksTo: 'Tool', linksToTable: 'tool', atMost: 1 };
 
   async function loans(rows: readonly Row[]) {
     const port = memoryStore();
@@ -77,6 +77,7 @@ describe('limits', () => {
       list: (table, limit, after) => tx.list(table, limit, after),
       update: (table, id, values) => tx.update(table, id, values),
       remove: (table, id) => tx.remove(table, id),
+      lock: (table, id) => tx.lock(table, id),
       find: async (table, where, limit, after) => {
         const rows = await tx.find(table, where, limit, after);
         seen.push(rows.length);
@@ -167,6 +168,42 @@ describe('limits', () => {
     const looked: number[] = [];
     expect(await few.all.transaction((tx) => reachedLimit(counted(tx, looked), [open], undefined, { member: 1, tool: 1, status: 'out' }))).toBeUndefined();
     expect(looked).toEqual([0, 1]);
+  });
+});
+
+describe('locks before a limit counts', () => {
+  const byTool: Limit = { entity: 'Loan', table: 'loan', link: 'tool', linksTo: 'Tool', linksToTable: 'tool', atMost: 1 };
+  const byMember: Limit = { entity: 'Loan', table: 'loan', link: 'member', linksTo: 'Member', linksToTable: 'member', atMost: 3 };
+
+  /** A transaction that records each lock and each count, in the order they happen. */
+  function watched(tx: EntityStoreTx, done: string[]): EntityStoreTx {
+    return {
+      ...tx,
+      lock: (table, id) => {
+        done.push(`lock ${table} ${String(id)}`);
+        return tx.lock(table, id);
+      },
+      find: (table, where, limit, after) => {
+        done.push(`count ${table}`);
+        return tx.find(table, where, limit, after);
+      },
+    };
+  }
+
+  test('each record a row newly counts toward is locked once, by table and then id, before any count', async () => {
+    const port = memoryStore();
+    await port.migrate([{ name: 'loan', columns: [{ name: 'member', kind: 'integer', initial: 0 }, { name: 'tool', kind: 'integer', initial: 0 }] }]);
+    const done: string[] = [];
+    await port.all.transaction((tx) => reachedLimit(watched(tx, done), [byTool, byMember, byTool], undefined, { member: 9, tool: 4 }));
+    expect(done).toEqual(['lock member 9', 'lock tool 4', 'count loan', 'count loan', 'count loan']);
+  });
+
+  test('a record the row already counted toward is neither locked nor counted again', async () => {
+    const port = memoryStore();
+    await port.migrate([{ name: 'loan', columns: [{ name: 'member', kind: 'integer', initial: 0 }, { name: 'tool', kind: 'integer', initial: 0 }] }]);
+    const done: string[] = [];
+    await port.all.transaction((tx) => reachedLimit(watched(tx, done), [byTool, byMember], { member: 9, tool: 4 }, { member: 9, tool: 5 }));
+    expect(done).toEqual(['lock tool 5', 'count loan']);
   });
 });
 

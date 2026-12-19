@@ -510,6 +510,8 @@ reply shapes.
   on its own.
 - Six lends of one tool sent at once lend it once on each side. Four lends to one member at once
   leave three out on each.
+- Lends sent at once to both services, on one database, lend each tool once and leave no member
+  four tools out. Both lock the member's and the tool's rows before they count loans.
 - A lend that names a late fee stores none on either side. The old service ignores the field. The
   new one refuses any field its create does not take.
 - The days kept may be at most the loan's days plus the most days whose late fee fits in

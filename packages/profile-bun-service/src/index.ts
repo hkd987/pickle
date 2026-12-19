@@ -90,10 +90,11 @@ export function authFor(settings: Settings, clock: Clock, logger: Logger): Auth 
  * Binds every port to its Bun adapter. PICKLE_DATABASE_URL is a Postgres database to keep records
  * in; without it, PICKLE_DATABASE is the SQLite file (default `data.sqlite`). PICKLE_API_TOKENS are
  * the accepted bearer tokens, or PICKLE_AUTH_ISSUER names an identity provider (see `authFor`), and
- * PICKLE_LOG=silent turns the profile's logging off.
+ * PICKLE_LOG=silent turns logging off.
  *
  * A project's own modules are then bound over these, in the order `OwnAdapters` gives; when the
- * project has its own logger, the profile's sign-in logs to it.
+ * project has its own logger, the profile's sign-in logs to it. PICKLE_LOG=silent is the operator's
+ * word, so it holds over a project's own logger too: that logger is not bound at all.
  */
 export function bindPorts(settings: Settings, own: OwnAdapters = {}): Adapters {
   const clock = systemClock();
@@ -108,7 +109,7 @@ export function bindPorts(settings: Settings, own: OwnAdapters = {}): Adapters {
     random: cryptoRandom(),
     http: bunHttp(),
   };
-  const withLogger: Adapters = own.logger === undefined ? profile : withOwnLogger(profile, own.logger(settings, profile), settings);
+  const withLogger: Adapters = own.logger === undefined || silent ? profile : withOwnLogger(profile, own.logger(settings, profile), settings);
   const withSecrets: Adapters = own.secrets === undefined ? withLogger : { ...withLogger, secrets: own.secrets(settings, withLogger) };
   return own.auth === undefined ? withSecrets : { ...withSecrets, auth: own.auth(settings, withSecrets) };
 }

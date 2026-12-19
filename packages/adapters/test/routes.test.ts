@@ -2,7 +2,8 @@
 // that pickle's brownfield path starts from.
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { routesIn, typescriptRoutes } from '../src/routes.ts';
+import { typescriptRoutes } from '../src/routes.ts';
+import { routesIn } from '../src/typescript-routes.ts';
 
 /** The routes of a source, without the functions their handlers reach. */
 const plain = (source: string): unknown[] => routesIn('app.ts', source).map(({ reaches: _reaches, ...route }) => route);

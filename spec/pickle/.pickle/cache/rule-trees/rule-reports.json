@@ -1,9 +1,13 @@
 {
-  "digest": "a96119afaf66a8ff892a1220a38925c098dfca459ea9abdaa5729798a864442b",
-  "key": "4ce2deec536a865f7b2ed2cdc3d110147f5d190d6210efc95e8fb41b52e42892",
+  "digest": "7b3272a1d45cbae91c3aa0f66337b097572b2bbde750abc84c48eb67786f6076",
+  "key": "1d7f8744b6d68c09ccaafc0e85adf495f575cbb234418d1f38f8b3dbfddd831b",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to rule reports, the rule's scenarios must pass.",
   "rule": "rule-reports",
-  "text": "The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise",
+  "text": "The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario run whose rule it is, in the order of the gates' scenario results, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise",
   "tree": {
     "assumes": [],
     "operation": "ruleReports",

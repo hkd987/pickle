@@ -16,6 +16,7 @@ and stops the build.
 | `no-adapter`  | pickle.json binds a port with the project's own adapter, but `adapters/<port>.ts` is missing |
 | `no-profile`  | a service's profile cannot be found: no built-in profile has its name, or its folder holds no TypeScript files; use `builtin:bun-service` |
 | `cache-entry` | a file in `.pickle/cache` was changed after pickle wrote it, has no digest, or is not a JSON object; restore it from git, or delete it and run a dev build. Never edit the cache by hand |
+| `stale-cache-entry` | a warning: no rule, operation, function or feature file uses a file in `.pickle/cache`, usually because a rule's id was changed or a rule removed; delete that file |
 
 ## What pickle reverse leaves out
 

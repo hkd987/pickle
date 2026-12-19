@@ -232,6 +232,11 @@ functions:
     output: Problem[]
     uses: [digestText]
     ports: [cache, hash]
+  staleCacheEntries:
+    input: { folder: text, rules: 'text[]', callables: 'text[]', features: 'text[]' }
+    output: Problem[]
+    uses: [cacheFile]
+    ports: [cache]
 
   # Running the gates (features/running-gates.feature): workflows over the file system, the code
   # checker, the test runner and the runtime library.
@@ -326,7 +331,7 @@ functions:
   checkCommand:
     input: { dir: text }
     output: int
-    uses: [loadProject, cacheFaults, checkSummary]
+    uses: [loadProject, cacheFaults, staleCacheEntries, checkSummary]
     ports: [fs, data, gherkin, identity, cache, hash, shell]
   buildCommand:
     input: { release: bool, dir: text }
@@ -1027,7 +1032,7 @@ functions:
     output: text
     uses: [header, quote, tableName, columnKind, initialValue]
   mainFile:
-    input: { name: text, version: text, adapters: 'OwnPort[]', ui: bool }
+    input: { name: text, version: text, adapters: 'OwnPort[]', settings: 'Setting[]', ui: bool }
     output: text
     uses: [header, quote]
   tsconfigFile:
@@ -1271,7 +1276,7 @@ functions:
   limitCheckLines:
     input: { entity: Entity, fields: 'text[]', before: text, after: text }
     output: text[]
-    uses: [limitsChanging]
+    uses: [limitsChanging, tableName]
   createRouteCode:
     input: { entity: Entity }
     output: text
@@ -1441,7 +1446,7 @@ functions:
   logicPrompt:
     input: { task: LogicTask }
     output: Prompt
-    uses: [functionSignature, inputType, outputType, resultType, logicTypesLines, helperLines, logicRuleLines, logicResultLines, repairLines]
+    uses: [functionSignature, inputType, resultType, logicTypesLines, helperLines, logicRuleLines, logicResultLines, repairLines]
   # The prompt for a feature's step definitions.
   stepsSurface:
     input: { kind: AppKind }
@@ -2563,6 +2568,8 @@ types:
     examples: RuleExamples[]
     propertyRuns: int
     adapters: OwnPort[]
+    # The settings pickle.json gives: defaults that the environment overrides.
+    settings: Setting[]
     # A library's command line, when its shape file declares one (features/command-files.feature).
     commandLine?: CommandLine
 

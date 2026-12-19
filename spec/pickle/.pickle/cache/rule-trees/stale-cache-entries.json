@@ -1,0 +1,16 @@
+{
+  "digest": "c28104c6d012ae8e3e1f0e1a04a9ccc701da76820f576d520f3824ec965f0c0b",
+  "key": "9bd2a3334395d3bd1f090e287c3bab9890e42a3a02c74203fdebbdfd5b6c6277",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to stale cache entries, the rule's scenarios must pass.",
+  "rule": "stale-cache-entries",
+  "text": "The stale entries of the cache, for the folder it is in, the ids of a project's rules, the names of its operations and functions, and the files of its features, are a problem for each file the cache port lists, in order, that is the cache file of no unit of the project: not the cache file of the rule tree or the stored examples of one of the rule ids, not the cache file of the logic of one of the names, and not the cache file of the steps of one of the feature files, each id, name and file given to the cache file as it is, since the cache file itself writes a name in kebab case and a feature file as its slug; each problem is a warning with the code \"stale-cache-entry\", located at the folder, \"/\" and the file, at line 1, with the message \"No rule, operation, function or feature of the project uses this cache entry. Delete it.\"",
+  "tree": {
+    "assumes": [],
+    "operation": "staleCacheEntries",
+    "rule": "stale-cache-entries"
+  }
+}

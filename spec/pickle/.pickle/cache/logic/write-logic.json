@@ -1,9 +1,13 @@
 {
   "basis": "233bf7c1395210851582230ad80ca1bc44a5e3d9db18949363ac0f57bd448e21",
   "body": "const file = cacheFile('logic', unit.callable.name);\nconst entry = await ports.cache.read(file);\nconst fresh = unit.attempts === 0 && failures.length === 0;\n\nif (fresh && entry !== undefined) {\n  const cached = cachedText(entry, unit.key, 'body');\n  if (cached.ok) {\n    return {\n      callable: unit.callable,\n      rules: unit.rules,\n      key: unit.key,\n      basis: unit.basis,\n      body: cached.value,\n      status: 'reused',\n      attempts: unit.attempts,\n      failures: unit.failures,\n    };\n  }\n}\n\nif (carry && fresh && entry !== undefined && T.isObject(entry)) {\n  const carriedBody = entry['body'];\n  if (entry['basis'] === unit.basis && typeof carriedBody === 'string') {\n    return {\n      callable: unit.callable,\n      rules: unit.rules,\n      key: unit.key,\n      basis: unit.basis,\n      body: carriedBody,\n      status: 'carried',\n      attempts: unit.attempts,\n      failures: unit.failures,\n    };\n  }\n}\n\nlet body: string | undefined = unit.body;\nlet generationError: string | undefined = unit.generationError;\nlet status: T.UnitStatus = unit.status;\nlet attempts = unit.attempts;\nlet repair: T.Repair | undefined =\n  failures.length > 0 ? { previous: unit.body ?? '', failures } : undefined;\n\nconst typesLines = typesText(shape);\nconst helpers = helpersOf(unit.callable, shape, rules, trees);\n\nfor (let i = 0; i < 2; i++) {\n  const task: T.LogicTask = {\n    operation: unit.callable,\n    shape,\n    types: typesLines,\n    rules: unit.rules,\n    helpers,\n    ...(repair !== undefined ? { repair } : {}),\n  };\n  const prompt = logicPrompt(task);\n  attempts += 1;\n  const reply = await ports.model.complete({\n    purpose: 'logic',\n    unit: unit.callable.name,\n    model,\n    prompt,\n  });\n  if (!reply.ok) {\n    generationError = reply.error;\n    break;\n  }\n  const block = bodyBlock(reply.value, unit.callable.name);\n  if (block.ok) {\n    body = block.value;\n    generationError = undefined;\n    status = failures.length > 0 ? 'repaired' : 'generated';\n    break;\n  }\n  generationError = 'the model never answered in the requested format: ' + block.error;\n  repair = { previous: reply.value, failures: [block.error] };\n}\n\nreturn {\n  callable: unit.callable,\n  rules: unit.rules,\n  key: unit.key,\n  basis: unit.basis,\n  ...(body !== undefined ? { body } : {}),\n  ...(generationError !== undefined ? { generationError } : {}),\n  status,\n  attempts,\n  failures: unit.failures,\n};",
-  "digest": "2b5d40175bbba54837175f70fca30ad248ff11a884e6f5ba5d8abb1d94aefa03",
-  "key": "cc4359237ef1b6b7ebd4942c2a7ddea8722958958dd5a71dae386f24c2a9fad4",
+  "digest": "e3697b52cfdda404b4a4d13bcd669a04b2bf6083be2028a07ec64ebad29f56c1",
+  "key": "3f01dacc0181829e0969b11a7d27e79680bf9bf04ed4593433f599ffa5b94ff2",
   "operation": "writeLogic",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "write-logic"
   ]

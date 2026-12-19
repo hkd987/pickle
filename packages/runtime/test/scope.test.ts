@@ -37,7 +37,7 @@ describe('scopedStore', () => {
   test('a transaction gives only the reads and writes: no way to change scope or list owners', async () => {
     const store = await owned();
     const keys = await scopedStore(store, alice).transaction((tx) => Promise.resolve(Object.keys(tx).sort()));
-    expect(keys).toEqual(['find', 'get', 'insert', 'list', 'remove', 'update']);
+    expect(keys).toEqual(['find', 'get', 'insert', 'list', 'lock', 'remove', 'update']);
     const plain = await store.transaction(ALL, (tx) => Promise.resolve(Object.keys(plainTx(tx)).sort()));
     expect(plain).toEqual(keys);
   });

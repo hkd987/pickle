@@ -16,6 +16,7 @@ export { provenReports } from './logic/proven-reports.ts';
 export { proofFailures } from './logic/proof-failures.ts';
 export { sealEntry } from './logic/seal-entry.ts';
 export { cacheFaults } from './logic/cache-faults.ts';
+export { staleCacheEntries } from './logic/stale-cache-entries.ts';
 export { libraryFiles } from './logic/library-files.ts';
 export { writeApp } from './logic/write-app.ts';
 export { runGates } from './logic/run-gates.ts';

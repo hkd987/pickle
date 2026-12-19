@@ -216,7 +216,7 @@ Feature: The project's pickle.json
         | 3 |
 
   @id:config-kind
-  Rule: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out', even when the adapters have a problem of their own
+  Rule: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out', even when the adapters have a problem of their own; and a library given settings, null included, is a problem with the message 'settings: a library reads no settings, because it starts no service; leave "settings" out', and its settings are still read; these problems come in that order
 
     Scenario Outline: reading the kind
       When pickle.json holds:
@@ -256,6 +256,9 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["logger"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["design"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["bogus"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out", "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "settings": {}} | ["settings: a library reads no settings, because it starts no service; leave \"settings\" out"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "settings": null} | ["settings: a library reads no settings, because it starts no service; leave \"settings\" out", "settings: must map names to strings"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": {"source": "builtin:bun-service"}, "adapters": ["logger"], "settings": {"region": "eu"}} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out", "adapters: a library has no ports to bind; leave \"adapters\" out", "settings: a library reads no settings, because it starts no service; leave \"settings\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": []} | [] |
 
   @id:config-adapters
@@ -302,7 +305,7 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "shop", "adapters": ["design", "Design"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
 
   @id:config-settings
-  Rule: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting whose value is not text is a problem with the message "settings.", its name, and ": must be a string"; the settings whose values are text are kept in order, each as its name and its value
+  Rule: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting, in order, whose name is not a letter followed by letters, digits and underscores is a problem with the message "settings.", its name, and ": must be a letter followed by letters, digits and underscores", and then, whose value is not text, a problem with the message "settings.", its name, and ": must be a string"; the settings with neither problem are kept in order, each as its name and its value
 
     Scenario Outline: reading settings
       When pickle.json holds:
@@ -337,6 +340,7 @@ Feature: The project's pickle.json
         | "eu" | ["settings: must map names to strings"] |
         | {"region": 1, "tier": "x", "zone": null} | ["settings.region: must be a string", "settings.zone: must be a string"] |
         | {"region": {"name": "eu"}} | ["settings.region: must be a string"] |
+        | {"__proto__": "x", "1a": "y", "my-region": "z", "_a": 1, "ok_1": "w"} | ["settings.__proto__: must be a letter followed by letters, digits and underscores", "settings.1a: must be a letter followed by letters, digits and underscores", "settings.my-region: must be a letter followed by letters, digits and underscores", "settings._a: must be a letter followed by letters, digits and underscores", "settings._a: must be a string"] |
 
   @id:config-subject-words
   Rule: pickle.json's subjectWords, left out, are none; otherwise they must be a list of text in which each is one of the technology words, written exactly as the list writes it, and they are kept as listed; anything else is a problem with the message "subjectWords: must list technology words in lower case, from: " and the technology words joined by a comma and a space
@@ -468,7 +472,7 @@ Feature: The project's pickle.json
         """
       Then pickle.json is refused with:
         """
-        ["schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "profile: a library has no profile, because it does no I/O; leave \"profile\" out", "settings: must map names to strings", "profile.source: must be \"builtin:<name>\" or \"path:<folder>\"", "build: must be an object"]
+        ["schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "profile: a library has no profile, because it does no I/O; leave \"profile\" out", "settings: a library reads no settings, because it starts no service; leave \"settings\" out", "settings: must map names to strings", "profile.source: must be \"builtin:<name>\" or \"path:<folder>\"", "build: must be an object"]
         """
 
   @id:config-read

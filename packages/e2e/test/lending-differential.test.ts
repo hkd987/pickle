@@ -528,6 +528,57 @@ describe('the new lending service beside the old one', () => {
  * today; when pickle learns to say it, the entry fails, and is removed. The services may disagree
  * here, so their ids part ways: each request names the records its own service made.
  */
+describe('both services on one database', () => {
+  // The old service locks a member's and a tool's rows before it counts their loans. The new one
+  // used to count them under a lock of its own only, so a lend sent to each service at the same
+  // moment could lend one tool twice: it now locks the record a limit counts toward, as the old
+  // service does. Each round sends lends to both services at once, half to each.
+  test('lends sent at once to both lend a tool once, and never leave a member four tools out', async () => {
+    const name = `lending_shared_${tag}`;
+    const admin = new SQL(server);
+    await admin.unsafe(`CREATE DATABASE ${name}`);
+    await admin.close();
+    const db = new SQL({ url: urlOf(name), max: 2 });
+    const old = await serve(join(REPO, 'examples', 'legacy-lending'), { DATABASE_URL: urlOf(name) });
+    try {
+      // The old service makes the tables; the new one adopts them, so it starts second.
+      const fresh = await serve(app, { PICKLE_DATABASE_URL: urlOf(name), PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: 'lending' });
+      try {
+        const sides: Record<Side, Call> = { old: client(() => old, null), new: client(() => fresh, token) };
+        const lendOn = (side: Side, member: number, tool: number): Promise<Reply> => sides[side](...ask.lend(member, tool, 7)[side]);
+        const ROUNDS = 20;
+        const LENDS = 8;
+        // Members 1 to ROUNDS * LENDS lend one tool each round; the members after them lend many.
+        await db.unsafe(`INSERT INTO members (name) SELECT 'member ' || n FROM generate_series(1, ${String(ROUNDS * LENDS + ROUNDS)}) AS n`);
+        await db.unsafe(`INSERT INTO tools (name) SELECT 'tool ' || n FROM generate_series(1, ${String(ROUNDS + ROUNDS * 6)}) AS n`);
+        const replies: Reply[] = [];
+        for (let round = 0; round < ROUNDS; round += 1) {
+          const tool = round + 1;
+          const oneTool = Array.from({ length: LENDS }, (_, i) => lendOn(i % 2 === 0 ? 'old' : 'new', round * LENDS + i + 1, tool));
+          const member = ROUNDS * LENDS + round + 1;
+          const oneMember = Array.from({ length: 6 }, (_, i) => lendOn(i % 2 === 0 ? 'new' : 'old', member, ROUNDS + round * 6 + i + 1));
+          replies.push(...(await Promise.all([...oneTool, ...oneMember])));
+        }
+        const twice: unknown[] = await db.unsafe("SELECT tool_id, count(*)::int AS n FROM loans WHERE status = 'out' GROUP BY tool_id HAVING count(*) > 1");
+        const fourOut: unknown[] = await db.unsafe("SELECT member_id, count(*)::int AS n FROM loans WHERE status = 'out' GROUP BY member_id HAVING count(*) > 3");
+        const [lent] = await db.unsafe<{ n: number }[]>("SELECT count(*)::int AS n FROM loans WHERE status = 'out'");
+        expect({ twice, fourOut }).toEqual({ twice: [], fourOut: [] });
+        // Each round lends its tool once and its member three tools; every other lend is refused, and none fails.
+        expect(lent?.n).toBe(ROUNDS * 4);
+        expect(replies.filter((reply) => ![201, 409, 422].includes(reply.status)).map((reply) => `${String(reply.status)} ${JSON.stringify(reply.body)}`)).toEqual([]);
+      } finally {
+        await fresh.stop();
+      }
+    } finally {
+      await old.stop();
+      await db.close();
+      const cleanup = new SQL(server);
+      await cleanup.unsafe(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      await cleanup.close();
+    }
+  }, 120_000);
+});
+
 describe("the new service's late fee, proved", () => {
   test('back-late is proved on the model: the release build has Leadline re-check its committed proof with Lean', async () => {
     const report: unknown = JSON.parse(await readFile(join(root.dir, 'lending', '.pickle', 'build', 'report.json'), 'utf8'));

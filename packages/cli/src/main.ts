@@ -15,7 +15,7 @@ export interface CliIo {
   readonly out: (text: string) => void;
   readonly err: (text: string) => void;
   /** Replaces the real ports, for tests. */
-  readonly ports?: (model: ModelProvider, progress: (text: string) => void) => CompilerPorts;
+  readonly ports?: (model: ModelProvider, progress: (text: string) => void, project: string) => CompilerPorts;
   /** Replaces the Postgres schema reader, for tests. */
   readonly database?: (url: string) => DatabaseSchema;
   /** Replaces the TypeScript route reader, for tests. */
@@ -51,7 +51,9 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     if (typeof schema === 'string') {
       return Promise.resolve({ ok: false, error: schema });
     }
-    const ports = (io.ports ?? realPorts)(model, io.err);
+    // `pickle client` names no project and reads no cache, so it is given the cwd's, untouched.
+    const project = resolve(io.cwd, 'dir' in call ? call.dir : '');
+    const ports = (io.ports ?? realPorts)(model, io.err, project);
     const shell = {
       write: (text: string) => {
         io.out(text);
@@ -61,9 +63,7 @@ function binding(io: CliIo): (call: CommandCall) => Promise<CommandBinding> {
     };
     // The cache is the project's own, in the folder the command names: the same folder the
     // command's workflow asks the shell for, since resolving "" and "." both give the cwd.
-    // `pickle client` names no project and reads no cache, so it is given the cwd's, untouched.
-    const project = 'dir' in call ? call.dir : '';
-    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, resolve(io.cwd, project))), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
+    return Promise.resolve({ ok: true, value: { ...sessionPorts(openSession(ports, project)), shell, database: schema, codebase: io.codebase ?? typescriptRoutes() } });
   };
 }
 

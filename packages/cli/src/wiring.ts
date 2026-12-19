@@ -44,8 +44,11 @@ export function modelProvider(mode: BuildMode, env: Env): ModelProvider | string
   }
 }
 
-/** Every port bound to its real adapter. */
-export function realPorts(model: ModelProvider, progress: (text: string) => void): CompilerPorts {
+/**
+ * Every port bound to its real adapter. Given the project's folder, the code checker keeps the
+ * lints that passed in its build folder, beside the other gates' kept passes.
+ */
+export function realPorts(model: ModelProvider, progress: (text: string) => void, project?: string): CompilerPorts {
   return {
     fs: localFiles(),
     gherkin: cucumberGherkin(),
@@ -53,7 +56,7 @@ export function realPorts(model: ModelProvider, progress: (text: string) => void
     hash: sha256,
     identity: leadlineIdentity,
     model,
-    code: typescriptChecker({ typeRoots: [join(REPO, 'node_modules', '@types')] }),
+    code: typescriptChecker({ typeRoots: [join(REPO, 'node_modules', '@types')], ...(project === undefined ? {} : { lintMemo: join(project, '.pickle', 'build', 'gates', 'lint.json') }) }),
     tests: bunTestRunner({ testkit: join(PACKAGES, 'testkit', 'src', 'index.ts') }),
     library: folderLibrary({
       runtimeDir: join(PACKAGES, 'runtime', 'src'),

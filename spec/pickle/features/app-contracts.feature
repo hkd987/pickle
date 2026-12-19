@@ -54,7 +54,7 @@ Feature: App rules and contracts
       """
 
   @id:rules-of
-  Rule: A callable's rules are the rules of every feature, in order, whose rule tree names the callable; a rule's tree is the first rule tree with its id, and a rule with no tree names nothing
+  Rule: A callable's rules are the rules of every feature, in order, whose rule tree names the callable; a rule's tree is the first rule tree, in order, with its id, and a rule with no tree names nothing
 
     Scenario: the rules about a function, from every feature in order
       When the rules of the function "kebabCase" are found

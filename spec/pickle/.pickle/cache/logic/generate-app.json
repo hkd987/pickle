@@ -1,9 +1,13 @@
 {
   "basis": "fc840b2f90fa73ec5a04210a960acd9384584d8b45aa4ec25b0c03156f62ff2d",
   "body": "const all: T.GeneratedFile[] = [\n  ...typeFiles(app.kind, app.shape),\n  ...logicFiles(app),\n  ...surfaceFiles(app),\n  ...testDataFiles(app.shape),\n  ...checkFiles(app),\n  ...featureFiles(app),\n  ...projectFiles(app.kind, app.name, app.shape),\n];\nconst indexed = all.map((file, index) => ({ file, index }));\nindexed.sort((a, b) => {\n  if (a.file.path < b.file.path) return -1;\n  if (a.file.path > b.file.path) return 1;\n  return a.index - b.index;\n});\nreturn indexed.map((entry) => entry.file);",
-  "digest": "79b88ef1839ba5d78857eb3a193e3da9a0e8816b26a121f673cdb1fe073ccd2e",
-  "key": "4f72c7732ae1acacf441fdb9461aa749b9a46f111c90b61736232d640384d4a7",
+  "digest": "5f56ad2eac0cf6ff48bd65882db67af3ae70f6e630c5fa80643837d5745d3edc",
+  "key": "0277e73c60c11656eb4eb5d962be90d77f41e1c8cd2bdbc1d259b595a57fb62a",
   "operation": "generateApp",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "generate-app"
   ]

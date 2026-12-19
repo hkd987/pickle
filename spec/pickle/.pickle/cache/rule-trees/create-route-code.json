@@ -1,6 +1,10 @@
 {
-  "digest": "5fcab89014df38bff75e13cfd89686d5d0edfa375d83d490bc0ea7f85ba49ea2",
-  "key": "7f72fb8ceee0e81915033b84a564ac73dff1d1d0fde6d353fc9ff01d2b417e33",
+  "digest": "1444074e728da4f74a0964135d5fa5976550f4a1cfbab232b5c03e11b351ca70",
+  "key": "eb2c1bdb29674eeba8d812076433cae15212c8c7ffc6bb45ac00287cc713104c",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to create route code, the rule's scenarios must pass.",
   "rule": "create-route-code",
   "text": "An entity's create route is these lines, joined by line breaks: \"{\"; \" method: 'POST',\"; \" path: '/\", its collection path, \"',\"; \" policy: \", the policy for its access needing its create roles, or no roles when it has none, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const fields = decode\", its name in Pascal case, \"Create(request.body, problems);\"; \" if (fields === undefined) {\"; \" return invalid(problems);\"; \" }\"; then, when none of its fields is a link, \" const id = await ports.store.insert(TABLE, \", its parameter name, \"Row(fields));\" and \" return reply(201, { ...fields, id });\"; and otherwise \" return ports.store.transaction(async (tx) => {\"; each after six spaces, the link checks named \"missing\" on its fields from \"fields\", and then the limit checks of the entity on the names of its fields, before \"undefined\" and after its parameter name and \"Row(fields)\"; \" const id = await tx.insert(TABLE, \", its parameter name, \"Row(fields));\"; \" return reply(201, { ...fields, id });\"; and \" });\"; then \" },\"; and \"}\"",

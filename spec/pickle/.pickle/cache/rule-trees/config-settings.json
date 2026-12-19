@@ -1,9 +1,13 @@
 {
-  "digest": "358bd293cabe25cc9ab643d8bfa6e0eb12d2ffbd05080d2c22d22973b25be07a",
-  "key": "2e1faf71baeded6ed54932c4deeb2f6e82b3e28d05dd4e1cc69c3d5f10ac7436",
+  "digest": "018aeef8cf888539a0bf957c311caaf8334adb61405eeaf65a5011366264c23c",
+  "key": "bff145d5033d3e787ac2d76645dd436fe1bab9a8a6ea1b2721ee85d437aaff64",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-settings",
-  "text": "pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message \"settings: must map names to strings\"; each setting whose value is not text is a problem with the message \"settings.\", its name, and \": must be a string\"; the settings whose values are text are kept in order, each as its name and its value",
+  "text": "pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message \"settings: must map names to strings\"; each setting, in order, whose name is not a letter followed by letters, digits and underscores is a problem with the message \"settings.\", its name, and \": must be a letter followed by letters, digits and underscores\", and then, whose value is not text, a problem with the message \"settings.\", its name, and \": must be a string\"; the settings with neither problem are kept in order, each as its name and its value",
   "tree": {
     "assumes": [],
     "operation": "decodeConfig",

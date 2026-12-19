@@ -1,9 +1,13 @@
 {
-  "digest": "f9285efdbbf6e55506e709e5a5ada898ecee7e7720191dfd5682b547dcda38c2",
-  "key": "4beeb570d3b64022589f50dc258a4130219315380f3e8a4291eddb6ac3b3eacc",
+  "digest": "87e300c36de6599e9d877b5c6780ac036ff7051bdfce958770b6eada46efe571",
+  "key": "f3e2e9f1dbddcc92950b31884bf2c019b911710b21b7c520fe760c719e72935d",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to rules of, the rule's scenarios must pass.",
   "rule": "rules-of",
-  "text": "A callable's rules are the rules of every feature, in order, whose rule tree names the callable; a rule's tree is the first rule tree with its id, and a rule with no tree names nothing",
+  "text": "A callable's rules are the rules of every feature, in order, whose rule tree names the callable; a rule's tree is the first rule tree, in order, with its id, and a rule with no tree names nothing",
   "tree": {
     "assumes": [],
     "operation": "rulesOf",

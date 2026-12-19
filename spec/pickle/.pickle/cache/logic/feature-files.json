@@ -1,9 +1,13 @@
 {
   "basis": "383e14f8cbeba45abab25530e5ac9c0d7473aa18b97c3ac1031c883bb1e70be8",
   "body": "const files: T.GeneratedFile[] = [];\nfor (const feature of app.features) {\n  const proved: T.ProvedRule[] = [];\n  for (const rule of feature.rules) {\n    if (rule.level !== 'proved') continue;\n    const tree = app.trees.find((t) => t.rule === rule.id);\n    if (tree === undefined) continue;\n    if (callablesNamed(app.shape, tree.operation).length === 0) continue;\n    proved.push({ line: rule.location.line, operation: tree.operation });\n  }\n  files.push({\n    path: filePath({ kind: 'feature', file: feature.file }),\n    content: leadlineFeature(feature.source, proved),\n    origin: 'template',\n  });\n  const steps = app.steps.find((s) => s.feature === feature.file);\n  if (steps !== undefined) {\n    files.push({\n      path: filePath({ kind: 'steps', feature: feature.file }),\n      content: steps.source,\n      origin: 'model',\n    });\n  }\n}\nreturn files;",
-  "digest": "f1de367420232262d1347dc76c63213808aba4d8b71f38a857d3792b6b97e768",
-  "key": "45177d9dde928dbe0f0353305aa32474efc71dd0295bc46f2f59ffbf52b2382d",
+  "digest": "0f12758d56f542388706b5559d4ada1c7cd40c2a9622e68617e1b3a32d4f7776",
+  "key": "621cf47500b929a80c25942ac463aa53617347f5a0c4df6a0d73c85e2435ac82",
   "operation": "featureFiles",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "feature-files"
   ]

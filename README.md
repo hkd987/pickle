@@ -98,7 +98,8 @@ It runs none of the file's code.
 
 ## Run a built service
 
-Start it with `bun <app>/src/main.ts serve`. It reads its settings from the environment:
+Start it with `bun <app>/src/main.ts serve`. It reads its settings from the environment. A
+`settings` mapping in `pickle.json` gives defaults, and the environment overrides each one.
 
 | variable | what it sets |
 | --- | --- |
@@ -110,7 +111,7 @@ Start it with `bun <app>/src/main.ts serve`. It reads its settings from the envi
 | `PICKLE_AUTH_AUDIENCE` | The audience its tokens must name. Needed with `PICKLE_AUTH_ISSUER`. |
 | `PICKLE_AUTH_JWKS_URL` | Where its keys are, when not where its discovery document says. |
 | `PICKLE_AUTH_ROLES_CLAIM` | The claim that holds a caller's roles. Default `roles`. |
-| `PICKLE_LOG` | `silent` turns the default logger off. A project's own logger decides for itself. |
+| `PICKLE_LOG` | `silent` turns logging off, a project's own logger included. |
 
 With neither tokens nor an issuer, nobody is signed in, and only calls open to everyone answer.
 
@@ -245,6 +246,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0016](docs/adr/0016-a-design-library-for-a-service-s-screens.md) | Screens and a design library |
 | [0017](docs/adr/0017-sealed-cache-entries.md) | Sealed cache entries |
 | [0018](docs/adr/0018-proofs-on-the-model.md) | Proofs on Leadline's model of a function, and the prover port |
+| [0019](docs/adr/0019-keeping-gate-passes.md) | A gate's pass is kept, and reused while every byte it read is the same |
 
 ## Done means pickle builds pickle
 

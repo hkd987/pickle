@@ -68,10 +68,9 @@ other writes. They speak different contracts by design: the new one speaks pickl
 | A loan given back twice | 409 `already returned` | 422 `{"error": "refused", "reason": "alreadyReturned"}` |
 | Days kept below 0 | 400 | 422 `precondition-failed` |
 
-The two keep requests from racing in different ways. The old service locks the member's and the
-tool's rows. The new one takes one lock that all of its own transactions share, and counts loans
-without waiting for the old one's row locks. So a lend sent to each service at the same moment
-could lend one tool twice. This follows from the code; no test sends lends to both at once.
+Both services lock the member's and the tool's rows before they count loans. So two lends sent
+at the same moment, one to each service, cannot lend one tool twice. The differential test below
+sends such lends to both on one database.
 
 ## How it was made
 
@@ -189,6 +188,8 @@ took it, the records each replied with, and at the end the rows each left.
 - The random requests also send names over 10,000 characters, and days kept near the bound.
 - Six lends of one tool sent at once lend it once on each side. Four lends to one member sent at
   once leave three tools out on each.
+- Lends sent at once to both services, on one database, lend each tool once and leave no member
+  four tools out.
 - pickle's types stop at 10,000 characters of text and 9,999,999,999,999 cents of money. The test
   sends values past them: names of 10,001 and 900,000 characters, deposits of 10^13 and 2^53 - 1
   cents, and a late fee of 9,007,199,254,740,950 cents.

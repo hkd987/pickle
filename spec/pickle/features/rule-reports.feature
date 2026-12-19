@@ -55,7 +55,7 @@ Feature: What a build reports about its rules
       """
 
   @id:rule-reports
-  Rule: The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario whose rule it is, in order, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise
+  Rule: The rule reports for a report task, made of tree outcomes, the features, the shape and, when the gates ran, what they found, are a report for each rule of the outcomes, in order, with the rule's id, text and level; when it has a tree, the operation the tree names and the tree as checked among every rule's tree, restated; the first property check of the rule, when the gates ran and there is one; each scenario run whose rule it is, in the order of the gates' scenario results, when the gates ran; and its verdict, which is not-built when the gates did not run or it has no tree, failed when its property check or any of its scenarios did not pass, the logic of its tree's operation still fails, or the rule is misbound, for the features, every rule's tree, the shape and the gates' scenario results, and verified otherwise
 
     Scenario: the gates ran, one rule passed and one failed its property check
       When the build reports on these rules:
@@ -245,7 +245,7 @@ Feature: What a build reports about its rules
         """
 
   @id:misbound-rules
-  Rule: A rule is misbound when the first tree whose rule is its id names one of the shape's operations, or, when the shape has no operations, one of its functions; and the scenario runs whose rule it is, among the results, are at least one, all passed, none ran the command line, and none of the names they reached is the name the tree names or that of a function that uses it, where a function uses each function in its uses and each that those use, at any depth; a misbinding is the rule's id, the name its tree names, and the names its runs reached, each once, in the order they first come; the misbindings follow the order of the features and of the rules in each
+  Rule: A rule is misbound when the first tree whose rule is its id names one of the shape's operations, or, when the shape has no operations, one of its functions; and the scenario runs whose rule it is, among the results and in their order, are at least one, all passed, none ran the command line, and none of the names they reached is the name the tree names or that of a function that uses it, where a function uses each function in its uses and each that those use, at any depth; a misbinding is the rule's id, the name its tree names, and the names its runs reached, each once, in the order they first come; the misbindings follow the order of the features and of the rules in each
 
     Scenario Outline: rules whose scenarios call what their trees name, or that are not checked
       When the misbound rules are found for these trees and scenario results:

@@ -1,6 +1,10 @@
 {
-  "digest": "b3db25fef7e45f2f233d6be8f4ea6966310f2e0dc6edaa6312b9032f6e04d60f",
-  "key": "b714d0a61b5a15b1034883326b01175e602efd45b2b0ea6e656df3d1b338daf9",
+  "digest": "81852bba255e5365c65f4f4ffd42dd535f2e0174560024343b0a17b663e3ddff",
+  "key": "272468ec0401460b0ffd66ea119855bc0edbbe9e6f2f37a48d7acabaeef9b2f2",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to transition route code, the rule's scenarios must pass.",
   "rule": "transition-route-code",
   "text": "The route that moves an entity's machine field is these lines, joined by line breaks: \"{\"; \" method: 'POST',\"; \" path: '/\", the entity's collection path, \"/:id/\", the field's name in kebab case, \"',\"; \" policy: \", the policy for the entity's access needing the roles of the first of the entity's move roles whose field is the field's name, or no roles when there is none, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const id = readId(request.params, problems);\"; \" const body = readObject(request.body, problems);\"; \" onlyKeys(body, ['to'], problems);\"; \" const to = readEnum(body, 'to', \", the machine's values constant, \", problems);\"; \" if (id === undefined || to === undefined || problems.length > 0) {\"; \" return invalid(problems);\"; \" }\"; \" return ports.store.transaction(async (tx) => {\"; the lines that load the entity's row, each after six spaces; \" if (!canTransition(\", the machine's transitions constant, \", \", P, \".\", F, \", to)) {\"; \" return transitionNotAllowed('\", F, \"', \", P, \".\", F, \", to);\"; \" }\"; \" const updated: \", the entity's name in Pascal case, \" = { ...\", P, \", \", F, \": to };\"; each after six spaces, the limit checks of the entity on the field's name alone, before P, \"Row(\", P, \")\" and after P and \"Row(updated)\"; \" await tx.update(TABLE, id, \", P, \"Row(updated));\"; \" return reply(200, updated);\"; \" });\"; \" },\"; and \"}\"; where P is the entity's parameter name and F the field's name",

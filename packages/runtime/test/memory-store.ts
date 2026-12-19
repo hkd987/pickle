@@ -89,6 +89,9 @@ export function memoryStore(): MemoryStore {
         t.rows = t.rows.map((r, i) => (i === index ? { ...row, ...values, id } : r));
         return Promise.resolve(true);
       },
+      lock() {
+        return Promise.resolve();
+      },
       remove(key, id) {
         const t = table(key);
         const before = t.rows.length;

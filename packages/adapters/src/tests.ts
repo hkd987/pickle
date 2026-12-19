@@ -1,9 +1,12 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { AppKind, Json, PropertyResult, Result, ScenarioResult } from '@pickle/core';
-import { decodePropertyResults, decodeScenarioResults, err } from '@pickle/core';
+import { decodePropertyResults, decodeScenarioResults, err, ok } from '@pickle/core';
 import type { Library, TestRunner } from '@pickle/ports';
 import { bunData, plain } from './basics.ts';
+import type { ModuleCache } from './memo.ts';
+import { adapterParts, digest, folderParts, importParts, readMemo, writeMemo } from './memo.ts';
 
 export interface TestRunnerOptions {
   /** The testkit's entry file, imported by the harness. */
@@ -11,6 +14,10 @@ export interface TestRunnerOptions {
   /** The bun executable that runs the harness. */
   readonly bun?: string;
   readonly timeoutMs?: number;
+  /** Whether a run whose every input is unchanged reuses the passes the last run kept. Default true. */
+  readonly memo?: boolean;
+  /** The most child processes the property checks are split across. Default: one per core. */
+  readonly workers?: number;
 }
 
 const lit = (text: string): string => JSON.stringify(text);
@@ -151,16 +158,102 @@ async function runHarness(options: TestRunnerOptions, appDir: string, name: stri
   return bunData.json(text);
 }
 
-/** Runs property checks and scenarios in a child Bun process, through the testkit. */
+/** What every run reads besides the app: this runner, the testkit and what it imports, and Bun. */
+async function runnerParts(options: TestRunnerOptions, cache: ModuleCache): Promise<readonly string[]> {
+  return [Bun.version, options.bun ?? process.execPath, ...(await adapterParts(import.meta.path)), ...(await importParts([options.testkit], dirname(options.testkit), cache))];
+}
+
+/** Checks dealt out in turn to at most `count` groups, so that slow and quick checks mix. */
+function deal<T>(items: readonly T[], count: number): readonly (readonly T[])[] {
+  const groups = Array.from({ length: Math.max(1, Math.min(count, items.length)) }, (): T[] => []);
+  items.forEach((item, index) => groups[index % groups.length]?.push(item));
+  return groups;
+}
+
+async function runProperties(options: TestRunnerOptions, appDir: string, checks: readonly string[]): Promise<Result<readonly PropertyResult[], string>> {
+  if (checks.length === 0) {
+    return ok([]);
+  }
+  const groups = deal(checks, options.workers ?? availableParallelism());
+  const reports = await Promise.all(
+    groups.map(async (group, index) => {
+      const name = groups.length === 1 ? 'properties' : `properties-${index + 1}`;
+      const report = await runHarness(options, appDir, name, propertiesHarness(options.testkit, appDir, group));
+      return report.ok ? decodePropertyResults(report.value) : report;
+    }),
+  );
+  const byCheck = new Map<string, PropertyResult>();
+  for (const [index, report] of reports.entries()) {
+    if (!report.ok) {
+      return report;
+    }
+    (groups[index] ?? []).forEach((check, at) => {
+      const result = report.value[at];
+      if (result !== undefined) {
+        byCheck.set(check, result);
+      }
+    });
+  }
+  return ok(checks.flatMap((check) => {
+    const result = byCheck.get(check);
+    return result === undefined ? [] : [result];
+  }));
+}
+
+/**
+ * Runs property checks and scenarios in child Bun processes, through the testkit. Property checks
+ * are split across one process per core. A check, or a whole scenario run, that passed before and
+ * whose every input is unchanged is not run again (see memo.ts).
+ */
 export function bunTestRunner(options: TestRunnerOptions): TestRunner {
+  const memo = options.memo ?? true;
   return {
     async properties(appDir, checks): Promise<Result<readonly PropertyResult[], string>> {
-      const report = await runHarness(options, appDir, 'properties', propertiesHarness(options.testkit, appDir, checks));
-      return report.ok ? decodePropertyResults(report.value) : report;
+      const cache: ModuleCache = new Map();
+      const runner = await runnerParts(options, cache);
+      const keys = await Promise.all(checks.map(async (check) => digest(['properties', check, ...runner, ...(await importParts([join(appDir, check)], appDir, cache))])));
+      const kept = memo ? await readMemo(appDir, 'properties') : new Map<string, Json>();
+      const reused = new Map<string, PropertyResult>();
+      for (const [index, check] of checks.entries()) {
+        const json = kept.get(keys[index] ?? '');
+        const decoded = json === undefined ? undefined : decodePropertyResults([json]);
+        const result = decoded?.ok === true ? decoded.value[0] : undefined;
+        if (result?.status === 'passed') {
+          reused.set(check, result);
+        }
+      }
+      const fresh = await runProperties(options, appDir, checks.filter((check) => !reused.has(check)));
+      if (!fresh.ok) {
+        return fresh;
+      }
+      const results: PropertyResult[] = [];
+      let next = 0;
+      for (const check of checks) {
+        const result = reused.get(check) ?? fresh.value[next++];
+        if (result !== undefined) {
+          results.push(result);
+        }
+      }
+      if (memo) {
+        await writeMemo(appDir, 'properties', new Map(results.flatMap((result, index) => (result.status === 'passed' ? [[keys[index] ?? '', result]] : []))));
+      }
+      return ok(results);
     },
     async scenarios(appDir, features, kind): Promise<Result<readonly ScenarioResult[], string>> {
+      const key = digest(['scenarios', kind, JSON.stringify(features), ...(await runnerParts(options, new Map())), ...(await folderParts(appDir))]);
+      if (memo) {
+        const kept = (await readMemo(appDir, 'scenarios')).get(key);
+        const decoded = kept === undefined ? undefined : decodeScenarioResults(kept);
+        if (decoded?.ok === true) {
+          return decoded;
+        }
+      }
       const report = await runHarness(options, appDir, 'scenarios', scenariosHarness(options.testkit, appDir, features, kind));
-      return report.ok ? decodeScenarioResults(report.value) : report;
+      const decoded = report.ok ? decodeScenarioResults(report.value) : report;
+      if (memo && decoded.ok && decoded.value.every((result) => result.status === 'passed') && report.ok) {
+        await writeMemo(appDir, 'scenarios', new Map([[key, report.value]]));
+      }
+      return decoded;
     },
   };
 }

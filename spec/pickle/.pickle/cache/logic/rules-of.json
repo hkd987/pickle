@@ -1,9 +1,13 @@
 {
-  "basis": "0a316d15015c521e71099188c688085810281e5568c2d167f14ea88ec844cf0d",
-  "body": "const result: T.SpecRule[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    let tree: T.RuleTree | undefined = undefined;\n    for (const candidate of trees) {\n      if (candidate.rule === rule.id) {\n        tree = candidate;\n        break;\n      }\n    }\n    if (tree !== undefined && tree.operation === callable.name) {\n      result.push(rule);\n    }\n  }\n}\nreturn result;",
-  "digest": "c04327f361d109180980b947655c993e9a392f4e9029588c5de5c431e48fc9cd",
-  "key": "442a9c8c06ced50f8bc0156c7f91be7aef5b6da7b3b9b01f2094f13aafa8afe9",
+  "basis": "6f2aaf2e2ad7040bc57589567257b25baf483bd6184c0903fabbd983e1f1af99",
+  "body": "const firstTreeOperation = new Map<string, string>();\nfor (const tree of trees) {\n  if (!firstTreeOperation.has(tree.rule)) {\n    firstTreeOperation.set(tree.rule, tree.operation);\n  }\n}\nconst result: T.SpecRule[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    if (firstTreeOperation.get(rule.id) === callable.name) {\n      result.push(rule);\n    }\n  }\n}\nreturn result;",
+  "digest": "6f0b86767076a2e4f80d00fc667df316aee080c07b6f1588d104719b17832473",
+  "key": "a457e6c09cd9d32d9abcd782d553e4b0655388fc8562900c4acd2f40022d8b79",
   "operation": "rulesOf",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "rules-of"
   ]

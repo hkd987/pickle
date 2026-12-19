@@ -1,9 +1,13 @@
 {
-  "digest": "d9506a49a017f6895ab1642a14e5cc04f82b60478adb4abe54424c018cbe626a",
-  "key": "9e1577fead274007725e2a2c37e73b4d4f939894ceaa603a2ff39a6edf41e6ab",
+  "digest": "6fbd53f8308a5bb29cad1c744480630d2042106d6849c67ceb1d48a651c241ff",
+  "key": "97e694f510401bd24e08c4ab4d035471b7a23d543304e3893948915dfd012b27",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to check command, the rule's scenarios must pass.",
   "rule": "check-command",
-  "text": "Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems, followed, when loading gave a project, by the faults of the cache in \".pickle/cache\", and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the cache is not looked at when loading gave no project; the exit code is 0 when loading gave a project and the cache has no faults, and 1 otherwise",
+  "text": "Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems, followed, when loading gave a project, by the faults of the cache in \".pickle/cache\" and then its stale entries, for the ids of the project's rules, the names of its shape's operations and functions, and the files of its features, and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the cache is not looked at when loading gave no project; the exit code is 0 when loading gave a project and the cache has no faults, and 1 otherwise",
   "tree": {
     "assumes": [],
     "operation": "checkCommand",

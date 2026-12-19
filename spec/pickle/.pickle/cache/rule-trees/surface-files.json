@@ -1,9 +1,13 @@
 {
-  "digest": "2f6c94fe27ab4402e6e6c01860770c471d793c2785ecab82ef98b5110ac9d317",
-  "key": "f77b2ad646fc7f6212747b8a7f2fe6aa3085bd66864678d7a86a1dde825a65bd",
+  "digest": "a50e084eab87f0f45732b53937ea1651a13ab7c27ad2a3ea2cccad40fb1a6a9c",
+  "key": "31c4a44682f4f5b5e9ffb2a81463abaf986dc58b1ec51efd0ade7843102141b4",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to surface files, the rule's scenarios must pass.",
   "rule": "surface-files",
-  "text": "A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version, the ports it binds itself, and whether it has pages, at the main path; then, when it has pages, its page file, of the app's name, at the page path, its screens file, drawn with its own design when it binds design itself, at the screens path, and its screens contract file, of its contract as data, of the app's name and its shape, at the screens-contract path; a service has pages when the client contract of the app's name and its shape has calls; a template writes each",
+  "text": "A library's surface files are its index file, with a types module when it needs one and its command line when it has one, at the index path, then, when it has a command line, its command file, of that command line and its shape, at the command path; a service's surface files are its codec file, of its shape and rule trees, at the codec path, its route files, its schema file at the schema path, and its main file, of the app's name, its version, the ports it binds itself, its settings, and whether it has pages, at the main path; then, when it has pages, its page file, of the app's name, at the page path, its screens file, drawn with its own design when it binds design itself, at the screens path, and its screens contract file, of its contract as data, of the app's name and its shape, at the screens-contract path; a service has pages when the client contract of the app's name and its shape has calls; a template writes each",
   "tree": {
     "assumes": [],
     "operation": "surfaceFiles",

@@ -1,212 +1,122 @@
-import { relative } from 'node:path';
-import ts from 'typescript';
-import type { Diagnostic } from '@pickle/core';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import type { Diagnostic, Json } from '@pickle/core';
+import { isJsonArray } from '@pickle/core';
 import type { CodeChecker } from '@pickle/ports';
+import { bunData } from './basics.ts';
+import { adapterParts, digest, fileParts, folderParts, importParts, readMemo, writeMemo } from './memo.ts';
+import type * as TypeScriptCode from './typescript-code.ts';
 
-/** Globals generated logic may not reach: each is I/O, time, randomness, reflection or escape. */
-const LOGIC_FORBIDDEN = [
-  'Date', 'fetch', 'process', 'Bun', 'Deno', 'globalThis', 'window', 'self', 'eval', 'Function', 'console', 'require', 'module', 'exports',
-  'setTimeout', 'setInterval', 'setImmediate', 'queueMicrotask', 'crypto', 'performance', 'Intl', 'Atomics', 'SharedArrayBuffer',
-  'WebAssembly', 'Worker', 'XMLHttpRequest', 'WebSocket', 'Proxy', 'Reflect', 'navigator', 'localStorage', '__dirname', '__filename',
-];
+const IMPLEMENTATION = join(import.meta.dir, 'typescript-code.ts');
 
-/** Property names that lead from any value to the Function constructor or a prototype. */
-const ESCAPE_PROPERTIES = new Set(['constructor', 'prototype', '__proto__', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__']);
+// Loading the TypeScript compiler takes about 175 ms, most of a short command's time. So it is
+// loaded only when first needed: a command that checks no code never loads it. The lints are
+// synchronous, so the module is loaded with a synchronous require.
+const loadModule = createRequire(import.meta.url);
+let loaded: typeof TypeScriptCode | undefined;
+const typescriptCode = (): typeof TypeScriptCode => (loaded ??= loadModule(IMPLEMENTATION) as typeof TypeScriptCode);
 
-/** Globals step definitions may not reach: they test through the World only. */
-const STEPS_FORBIDDEN = [
-  'Date', 'fetch', 'process', 'Bun', 'Deno', 'globalThis', 'window', 'self', 'eval', 'Function', 'require', 'module', 'exports',
-  'setTimeout', 'setInterval', 'setImmediate', 'crypto', 'performance', 'XMLHttpRequest', 'WebSocket', 'Proxy', 'console', '__dirname', '__filename',
-];
-
-const SUPPRESSION = /@ts-(?:ignore|expect-error|nocheck)|eslint-disable/u;
-
-/** A sibling logic module: generated functions import the functions they use from `./<name>.ts`. */
-const SIBLING = /^\.\/[a-z0-9]+(?:-[a-z0-9]+)*\.ts$/u;
-
-interface LintRules {
-  readonly forbidden: ReadonlySet<string>;
-  /** The one module that may be imported, types only. */
-  readonly importFrom: string;
-  /** Whether value imports from sibling modules are allowed (functions using other functions). */
-  readonly allowSiblings: boolean;
-  /** Whether `import * as T` from `importFrom` is allowed: how a library's function reaches its types module. */
-  readonly allowTypesNamespace: boolean;
-  readonly allowThrow: boolean;
-  /** Whether try statements are allowed: a pure body has nothing to recover from, and a catch there hid a failure. */
-  readonly allowCatch: boolean;
-  readonly allowAsync: boolean;
-  readonly allowClasses: boolean;
-  /** Whether `x[k] = v` is allowed. With a key from data, "__proto__" replaces the prototype instead of becoming a field. */
-  readonly allowComputedKeys: boolean;
+/** What a type check reads besides the app: this adapter, the compiler's version and the type roots it searches. */
+async function checkerParts(typeRoots: readonly string[]): Promise<readonly string[]> {
+  const compiler = await importParts([Bun.resolveSync('typescript', import.meta.dir)], import.meta.dir);
+  const roots = await Promise.all(typeRoots.map(async (root) => [root, ...(await readdir(root).catch(() => ['(none)'])).sort()]));
+  return [...(await adapterParts(import.meta.path, IMPLEMENTATION)), ...compiler, ...roots.flat()];
 }
 
-/** An assignment, plain or compound, to `x[k]` where k is not a literal. */
-function isComputedKeyAssignment(node: ts.Node): boolean {
-  if (!ts.isBinaryExpression(node) || node.operatorToken.kind < ts.SyntaxKind.FirstAssignment || node.operatorToken.kind > ts.SyntaxKind.LastAssignment) {
-    return false;
-  }
-  const target = node.left;
-  return ts.isElementAccessExpression(target) && !ts.isStringLiteral(target.argumentExpression) && !ts.isNumericLiteral(target.argumentExpression);
-}
+type Lint = (file: string, source: string) => readonly Diagnostic[];
 
-function isReference(node: ts.Identifier): boolean {
-  const parent = node.parent;
-  if (ts.isPropertyAccessExpression(parent) && parent.name === node) {
-    return false;
+const readSync = (file: string): string => {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return '(missing)';
   }
-  if (ts.isQualifiedName(parent) && parent.right === node) {
-    return false;
-  }
-  if (
-    (ts.isPropertyAssignment(parent) ||
-      ts.isPropertySignature(parent) ||
-      ts.isPropertyDeclaration(parent) ||
-      ts.isMethodDeclaration(parent) ||
-      ts.isMethodSignature(parent) ||
-      ts.isGetAccessorDeclaration(parent) ||
-      ts.isSetAccessorDeclaration(parent) ||
-      ts.isEnumMember(parent)) &&
-    parent.name === node
-  ) {
-    return false;
-  }
-  if (ts.isBindingElement(parent) && parent.propertyName === node) {
-    return false;
-  }
-  if (ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) {
-    return false;
-  }
-  return true;
-}
+};
 
-/** The property a member access names, when it is written as a name or a string literal. */
-function accessedName(node: ts.Node): string | undefined {
-  if (ts.isPropertyAccessExpression(node)) {
-    return node.name.text;
+/**
+ * Lints that passed, kept in one file between builds. A lint reads only the file it is given, so
+ * its key is a hash of that file's path and content, the lint's kind, and the lint's own code and
+ * compiler. The lints are synchronous, so the kept keys are read and written synchronously. The
+ * file is rewritten after a lint passes that was not kept, with the keys this process used.
+ */
+function keptLints(memoFile: string | undefined): (kind: string, lint: Lint) => Lint {
+  if (memoFile === undefined) {
+    return (_kind, lint) => lint;
   }
-  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
-    return node.argumentExpression.text;
-  }
-  return undefined;
-}
-
-/** `Math` may be used only as `Math.<name>`, so its members cannot be reached in a way the lint cannot see. */
-function isPlainMathUse(node: ts.Identifier): boolean {
-  return ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node && node.parent.name.text !== 'random';
-}
-
-function isAsConst(node: ts.AsExpression): boolean {
-  return ts.isTypeReferenceNode(node.type) && ts.isIdentifier(node.type.typeName) && node.type.typeName.text === 'const';
-}
-
-function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
-  return ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((m) => m.kind === kind);
-}
-
-function lint(file: string, source: string, rules: LintRules): readonly Diagnostic[] {
-  const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const found: Diagnostic[] = [];
-  const report = (node: ts.Node, message: string): void => {
-    found.push({ file, line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1, message });
-  };
-  source.split('\n').forEach((text, index) => {
-    if (SUPPRESSION.test(text)) {
-      found.push({ file, line: index + 1, message: 'Suppression comments are not allowed: fix the code instead.' });
+  let own: string | undefined;
+  let kept: ReadonlySet<string> | undefined;
+  const used = new Set<string>();
+  let writing = false;
+  const write = (): void => {
+    writing = false;
+    try {
+      mkdirSync(dirname(memoFile), { recursive: true });
+      const temporary = `${memoFile}.${process.pid}.tmp`;
+      writeFileSync(temporary, JSON.stringify([...used].sort()), 'utf8');
+      renameSync(temporary, memoFile);
+    } catch {
+      // A memo that cannot be written only means the next build lints again.
     }
-  });
-  const visit = (node: ts.Node): void => {
-    const property = accessedName(node);
-    if (ts.isImportDeclaration(node)) {
-      const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
-      const typeOnly = from === rules.importFrom && node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword;
-      const sibling = rules.allowSiblings && SIBLING.test(from) && node.importClause !== undefined;
-      const bindings = node.importClause?.namedBindings;
-      const namespace =
-        rules.allowTypesNamespace &&
-        from === rules.importFrom &&
-        node.importClause?.name === undefined &&
-        bindings !== undefined &&
-        ts.isNamespaceImport(bindings) &&
-        bindings.name.text === 'T';
-      if (!typeOnly && !sibling && !namespace) {
-        const allowed = [`\`import type\` from '${rules.importFrom}'`, ...(rules.allowTypesNamespace ? [`\`import * as T\` from '${rules.importFrom}'`] : []), ...(rules.allowSiblings ? ['imports of sibling functions'] : [])];
-        const listed = allowed.length > 1 ? `${allowed.slice(0, -1).join(', ')} and ${allowed.at(-1) ?? ''}` : allowed.join('');
-        report(node, `Only ${listed} ${allowed.length > 1 ? 'are' : 'is'} allowed here; found an import from '${from}'.`);
+  };
+  const read = (): ReadonlySet<string> => {
+    const parsed = bunData.json(readSync(memoFile));
+    return new Set(parsed.ok && isJsonArray(parsed.value) ? parsed.value.filter((key) => typeof key === 'string') : []);
+  };
+  return (kind, lint) => (file, source) => {
+    own ??= digest([readSync(import.meta.path), readSync(IMPLEMENTATION), readSync(Bun.resolveSync('typescript/package.json', import.meta.dir))]);
+    kept ??= read();
+    const key = digest([kind, file, source, own]);
+    if (kept.has(key)) {
+      used.add(key);
+      return [];
+    }
+    const found = lint(file, source);
+    if (found.length === 0) {
+      used.add(key);
+      if (!writing) {
+        writing = true;
+        setTimeout(write, 0);
       }
-    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined) {
-      const from = ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '';
-      report(node, `Only \`import type\` from '${rules.importFrom}' is allowed here; found an export from '${from}'.`);
-    } else if (property !== undefined && ESCAPE_PROPERTIES.has(property)) {
-      report(node, `Uses .${property}, which reaches outside what this code may touch.`);
-    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      report(node, 'Dynamic import() is not allowed.');
-    } else if (node.kind === ts.SyntaxKind.AnyKeyword) {
-      report(node, 'Uses `any`: give the value its real type.');
-    } else if (ts.isAsExpression(node) && !isAsConst(node)) {
-      report(node, 'Uses a type assertion (`as`): make the types line up instead.');
-    } else if (ts.isTypeAssertionExpression(node)) {
-      report(node, 'Uses a type assertion: make the types line up instead.');
-    } else if (ts.isNonNullExpression(node)) {
-      report(node, 'Uses a non-null assertion (`!`): handle the missing case.');
-    } else if (ts.isThrowStatement(node) && !rules.allowThrow) {
-      report(node, 'Throws: handle every input and return a result.');
-    } else if (ts.isTryStatement(node) && !rules.allowCatch) {
-      report(node, 'Catches an exception: a pure function has nothing to recover from, and a catch hides the failure the checks must see. Fix what throws instead.');
-    } else if ((ts.isClassDeclaration(node) || ts.isClassExpression(node)) && !rules.allowClasses) {
-      report(node, 'Declares a class: use plain functions and objects.');
-    } else if (ts.isAwaitExpression(node) && !rules.allowAsync) {
-      report(node, 'Uses await: the function is synchronous.');
-    } else if (hasModifier(node, ts.SyntaxKind.AsyncKeyword) && !rules.allowAsync) {
-      report(node, 'Declares an async function: the function is synchronous.');
-    } else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Math' && node.name.text === 'random') {
-      report(node, 'Uses Math.random: results must depend only on the input.');
-    } else if (ts.isIdentifier(node) && node.text === 'Math' && isReference(node) && !isPlainMathUse(node) && !ts.isPropertyAccessExpression(node.parent)) {
-      report(node, 'Uses Math other than as Math.<function>, which hides what it calls: write Math.<function>(...).');
-    } else if (ts.isIdentifier(node) && rules.forbidden.has(node.text) && isReference(node)) {
-      report(node, `Uses ${node.text}, which is outside what this code may touch.`);
-    } else if (!rules.allowComputedKeys && isComputedKeyAssignment(node)) {
-      report(node, 'Assigns with a computed key: with a key from data, "__proto__" replaces the prototype instead of becoming a field. Build objects with Object.fromEntries, lists with map or a spread.');
-    } else if (node.kind === ts.SyntaxKind.DebuggerStatement || ts.isWithStatement(node)) {
-      report(node, 'Uses a statement that is not allowed.');
     }
-    ts.forEachChild(node, visit);
+    return found;
   };
-  visit(sourceFile);
-  return found;
 }
 
-/** The type gate and the lints, on the TypeScript compiler API. */
-export function typescriptChecker(options: { readonly typeRoots: readonly string[] }): CodeChecker {
+/**
+ * The type gate and the lints, on the TypeScript compiler API. A type check that passed is kept
+ * with the list of files outside the app its program read. The next check of the same app is
+ * skipped when the app, those files, the compiler and this adapter are byte for byte the same.
+ */
+export function typescriptChecker(options: {
+  readonly typeRoots: readonly string[];
+  /** Whether a type check whose every input is unchanged reuses the last pass. Default true. */
+  readonly memo?: boolean;
+  /** Where lints that passed are kept between builds; left out, every lint runs. */
+  readonly lintMemo?: string;
+}): CodeChecker {
+  const memo = options.memo ?? true;
+  const kept = keptLints(options.lintMemo);
   return {
-    typeCheck(appDir: string): Promise<readonly Diagnostic[]> {
-      const configPath = `${appDir}/tsconfig.json`;
-      const read = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path));
-      if (read.error !== undefined) {
-        return Promise.resolve([{ file: 'tsconfig.json', line: 1, message: ts.flattenDiagnosticMessageText(read.error.messageText, '\n') }]);
+    async typeCheck(appDir: string): Promise<readonly Diagnostic[]> {
+      const base = memo ? ['types', ...(await checkerParts(options.typeRoots)), ...(await folderParts(appDir))] : [];
+      if (memo) {
+        const kept = await readMemo(appDir, 'types');
+        const outside = kept.get('outside');
+        if (typeof outside === 'string' && kept.get('pass') === digest([...base, ...(await fileParts(outside === '' ? [] : outside.split('\n')))])) {
+          return [];
+        }
       }
-      const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, appDir, { typeRoots: [...options.typeRoots] });
-      const program = ts.createProgram({ rootNames: parsed.fileNames, options: parsed.options });
-      const diagnostics = [...parsed.errors, ...ts.getPreEmitDiagnostics(program)];
-      return Promise.resolve(
-        diagnostics.map((d) => {
-          const message = ts.flattenDiagnosticMessageText(d.messageText, '\n');
-          if (d.file === undefined) {
-            return { file: '(project)', line: 0, message };
-          }
-          const line = d.start === undefined ? 0 : d.file.getLineAndCharacterOfPosition(d.start).line + 1;
-          return { file: relative(appDir, d.file.fileName).split('\\').join('/'), line, message };
-        }),
-      );
+      const { diagnostics, read } = typescriptCode().typeCheckApp(appDir, options.typeRoots);
+      if (memo && diagnostics.length === 0) {
+        const outside = read.filter((file) => !file.startsWith(`${resolve(appDir)}/`)).sort();
+        await writeMemo(appDir, 'types', new Map<string, Json>([['pass', digest([...base, ...(await fileParts(outside))])], ['outside', outside.join('\n')]]));
+      }
+      return diagnostics;
     },
-    lintLogic(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: false, allowClasses: false, allowComputedKeys: false });
-    },
-    lintWorkflow(file, source) {
-      return lint(file, source, { forbidden: new Set(LOGIC_FORBIDDEN), importFrom: '../types/index.ts', allowSiblings: true, allowTypesNamespace: true, allowThrow: false, allowCatch: false, allowAsync: true, allowClasses: false, allowComputedKeys: false });
-    },
-    lintSteps(file, source) {
-      return lint(file, source, { forbidden: new Set(STEPS_FORBIDDEN), importFrom: '@pickle/runtime', allowSiblings: false, allowTypesNamespace: false, allowThrow: true, allowCatch: true, allowAsync: true, allowClasses: false, allowComputedKeys: true });
-    },
+    lintLogic: kept('logic', (file, source) => typescriptCode().lintLogic(file, source)),
+    lintWorkflow: kept('workflow', (file, source) => typescriptCode().lintWorkflow(file, source)),
+    lintSteps: kept('steps', (file, source) => typescriptCode().lintSteps(file, source)),
   };
 }

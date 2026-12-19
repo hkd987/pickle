@@ -45,7 +45,8 @@ When a build ends with `build verified`, all of these held for the code it wrote
 
 A release build (`pickle build --release`) also guarantees that no model was asked anything. It
 binds a model port that refuses every request (`noModel`, bound in `packages/cli/src/wiring.ts`).
-So it builds only from the committed cache, `.pickle/cache`, and runs every gate again. Two
+So it builds only from the committed cache, `.pickle/cache`, and runs every gate again, unless
+that gate already passed on the same bytes on this machine (see the kept passes below). Two
 checkouts of the same commit build the same app, byte for byte
 ([ADR 0003](adr/0003-release-builds-call-no-model.md)).
 
@@ -92,6 +93,11 @@ A build is only as right as these. A mistake in any of them can pass every gate.
   Every entry is sealed with a digest, and a build or `pickle check` refuses an entry whose digest
   is missing or does not match. Anyone can work a digest out, so the seal makes an edit evident,
   not impossible ([ADR 0017](adr/0017-sealed-cache-entries.md)).
+- **Kept passes.** A gate that passed is kept in `.pickle/build/gates`, under a hash of every byte
+  the run read. A later build with the same hash reuses the pass and does not run that gate. This
+  rests on the gates being deterministic, and on each key covering all a run reads
+  ([ADR 0019](adr/0019-keeping-gate-passes.md)). Only passes are kept. A fresh checkout, as in CI,
+  keeps none and runs every gate; so does deleting `.pickle/build/gates`.
 - **The hand-written parts of pickle:** the command line's wiring, the adapters and the tools.
 
 ## What is not trusted
@@ -136,6 +142,11 @@ Each of these can let a wrong app pass every gate.
   passing scenarios that call something. It skips a rule with no scenarios, and a rule whose
   scenarios ran the command line. In a service, it skips a rule whose tree names a function
   rather than an operation.
+- **A kept pass whose key leaves something out.** A property check's key covers the files its
+  imports reach, as Bun resolves them. A check that read a file some other way, or imported one by
+  a name made at run time, could change its verdict without changing its key. Logic may do no
+  I/O, and the testkit and the runtime do neither today. A scenario that passes only sometimes is
+  also kept once it passes, until the app changes.
 - **A rule tagged `@prove` that is not proved.** It passes like any other rule, with the assurance
   `checked`. The summary's `proof:` line says why it was not proved. A project with no
   `leadline.json` proves nothing, and its build still passes.

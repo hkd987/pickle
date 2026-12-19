@@ -94,6 +94,11 @@ function operations(query: Query, ownershipOf: Ownership, placesOf: Places, scop
       const { count } = await query(`DELETE FROM ${tableIn(placesOf, table)} WHERE id = $1`, [id]);
       return count > 0;
     },
+    // The advisory lock keeps this service's own transactions apart; a row lock also holds off any
+    // other writer of the table, such as the service whose table a shape adopts.
+    async lock(table: string, id: number): Promise<void> {
+      await query(`SELECT 1 FROM ${tableIn(placesOf, table)} WHERE id = $1 FOR UPDATE`, [id]);
+    },
     async update(table: string, id: number, values: Row): Promise<boolean> {
       ownerUntouched(ownershipOf, table, values);
       const keys = Object.keys(values).filter((k) => k !== 'id');

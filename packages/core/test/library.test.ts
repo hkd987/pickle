@@ -227,6 +227,7 @@ function libraryApp(shape: Shape, bodies: readonly Body[] = []): readonly Genera
     examples: [{ rule: 'kebab-is-stable', examples: [{ name: 'A' }] }],
     propertyRuns: 20,
     adapters: [],
+    settings: [],
   });
 }
 
@@ -347,6 +348,7 @@ describe('a library app', () => {
       examples: [],
       propertyRuns: 10,
       adapters: [],
+      settings: [],
     }).map((f) => f.path);
     expect(paths).not.toContain('src/types/index.ts');
     expect(paths).toContain('src/index.ts');

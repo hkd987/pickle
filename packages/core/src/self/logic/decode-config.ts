@@ -6,9 +6,9 @@
 //   config-name: pickle.json's name must be text that starts with a lowercase letter from a to z and goes on with lowercase letters from a to z, digits from 0 to 9 and hyphens; anything else, or none, is a problem with the message "name: must be lowercase letters, digits and hyphens, starting with a letter"
 //   config-features: pickle.json's features, left out, are ["features/**/*.feature"]; otherwise they must be a list of at least one piece of text, kept as listed, or they are a problem with the message "features: must list one or more globs"
 //   config-shape: pickle.json's shape, left out, is "shape.yaml"; otherwise it must be text that is not empty, or it is a problem with the message "shape: must be the path of the shape file"
-//   config-kind: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out', even when the adapters have a problem of their own
+//   config-kind: pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message "kind: must be one of service, library"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave "profile" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave "adapters" out', even when the adapters have a problem of their own; and a library given settings, null included, is a problem with the message 'settings: a library reads no settings, because it starts no service; leave "settings" out', and its settings are still read; these problems come in that order
 //   config-adapters: pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, design, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"
-//   config-settings: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting whose value is not text is a problem with the message "settings.", its name, and ": must be a string"; the settings whose values are text are kept in order, each as its name and its value
+//   config-settings: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting, in order, whose name is not a letter followed by letters, digits and underscores is a problem with the message "settings.", its name, and ": must be a letter followed by letters, digits and underscores", and then, whose value is not text, a problem with the message "settings.", its name, and ": must be a string"; the settings with neither problem are kept in order, each as its name and its value
 //   config-subject-words: pickle.json's subjectWords, left out, are none; otherwise they must be a list of text in which each is one of the technology words, written exactly as the list writes it, and they are kept as listed; anything else is a problem with the message "subjectWords: must list technology words in lower case, from: " and the technology words joined by a comma and a space
 //   config-problems: pickle.json's problems come in this order: its keys', its schemaVersion's, its name's, its features', its shape's, its kind's, its settings', its subjectWords', its profile's, its adapters' and its build's; pickle.json with any problem is refused with all of them
 //   config-read: pickle.json with no problems is read as its schemaVersion, name, kind, features, shape, profile, adapters, settings, subjectWords and build
@@ -22,90 +22,93 @@ export function decodeConfig(value: T.Json, technologyWords: readonly string[]):
   if (!T.isObject(value)) {
     return T.err(['pickle.json must be a JSON object']);
   }
-  const problems: string[] = [];
-  const allowed = ['$schema', 'schemaVersion', 'name', 'kind', 'features', 'shape', 'profile', 'adapters', 'settings', 'subjectWords', 'build'];
+  const entries = Object.entries(value);
+  const get = (k: string): T.Json | undefined => {
+    const found = entries.find(([key]) => key === k);
+    return found === undefined ? undefined : found[1];
+  };
+  const has = (k: string): boolean => entries.some(([key]) => key === k);
+  const isPort = (s: unknown): s is T.OwnPort => T.OWN_PORT_VALUES.some((p) => p === s);
 
-  for (const key of Object.keys(value)) {
+  const allowed = ['$schema', 'schemaVersion', 'name', 'kind', 'features', 'shape', 'profile', 'adapters', 'settings', 'subjectWords', 'build'];
+  const problems: string[] = [];
+
+  for (const [key] of entries) {
     if (!allowed.includes(key)) {
       problems.push(key + ': unknown key');
     }
   }
 
-  if (!(typeof value['schemaVersion'] === 'number' && value['schemaVersion'] === 1)) {
+  if (get('schemaVersion') !== 1) {
     problems.push('schemaVersion: must be 1');
   }
 
-  const nameValue = value['name'];
-  let name = '';
-  if (typeof nameValue === 'string' && /^[a-z][a-z0-9-]*$/.test(nameValue)) {
-    name = nameValue;
-  } else {
+  const nameRaw = get('name');
+  const name = typeof nameRaw === 'string' && /^[a-z][a-z0-9-]*$/.test(nameRaw) ? nameRaw : undefined;
+  if (name === undefined) {
     problems.push('name: must be lowercase letters, digits and hyphens, starting with a letter');
   }
 
-  let features: string[] = ['features/**/*.feature'];
-  const featuresValue = value['features'];
-  if (featuresValue !== undefined) {
-    const list: string[] = [];
-    let good = T.isJsonArray(featuresValue) && featuresValue.length > 0;
-    if (T.isJsonArray(featuresValue)) {
-      for (const item of featuresValue) {
-        if (typeof item === 'string') {
-          list.push(item);
-        } else {
-          good = false;
-        }
-      }
-    }
-    if (good) {
-      features = list;
+  const featuresRaw = get('features');
+  let features: readonly string[] = ['features/**/*.feature'];
+  if (featuresRaw !== undefined) {
+    if (T.isJsonArray(featuresRaw) && featuresRaw.length > 0 && featuresRaw.every((f) => typeof f === 'string')) {
+      features = featuresRaw.flatMap((f) => (typeof f === 'string' ? [f] : []));
     } else {
       problems.push('features: must list one or more globs');
     }
   }
 
+  const shapeRaw = get('shape');
   let shape = 'shape.yaml';
-  const shapeValue = value['shape'];
-  if (shapeValue !== undefined) {
-    if (typeof shapeValue === 'string' && shapeValue.length > 0) {
-      shape = shapeValue;
+  if (shapeRaw !== undefined) {
+    if (typeof shapeRaw === 'string' && shapeRaw.length > 0) {
+      shape = shapeRaw;
     } else {
       problems.push('shape: must be the path of the shape file');
     }
   }
 
+  const kindRaw = get('kind');
   let kind: T.AppKind = 'service';
-  const kindValue = value['kind'];
-  if (kindValue !== undefined) {
-    const found = T.APP_KIND_VALUES.find((k) => k === kindValue);
+  if (kindRaw !== undefined) {
+    const found = T.APP_KIND_VALUES.find((k) => k === kindRaw);
     if (found === undefined) {
       problems.push('kind: must be one of service, library');
     } else {
       kind = found;
     }
   }
-  const kindIsLibrary = kindValue === 'library';
-  const profileValue = value['profile'];
-  const adaptersValue = value['adapters'];
-  if (kindIsLibrary) {
-    if (profileValue !== undefined) {
+  const kindValid = kindRaw === undefined || T.APP_KIND_VALUES.some((k) => k === kindRaw);
+  if (kindValid && kind === 'library') {
+    if (has('profile')) {
       problems.push('profile: a library has no profile, because it does no I/O; leave "profile" out');
     }
-    if (T.isJsonArray(adaptersValue) && adaptersValue.length > 0) {
+    const ad = get('adapters');
+    if (ad !== undefined && T.isJsonArray(ad) && ad.length > 0) {
       problems.push('adapters: a library has no ports to bind; leave "adapters" out');
+    }
+    if (has('settings')) {
+      problems.push('settings: a library reads no settings, because it starts no service; leave "settings" out');
     }
   }
 
+  const settingsRaw = get('settings');
   const settings: T.Setting[] = [];
-  const settingsValue = value['settings'];
-  if (settingsValue !== undefined) {
-    if (T.isObject(settingsValue)) {
-      for (const key of Object.keys(settingsValue)) {
-        const item = settingsValue[key];
-        if (typeof item === 'string') {
-          settings.push({ name: key, value: item });
-        } else {
-          problems.push('settings.' + key + ': must be a string');
+  if (settingsRaw !== undefined) {
+    if (T.isObject(settingsRaw)) {
+      for (const [sName, sValue] of Object.entries(settingsRaw)) {
+        let good = true;
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(sName)) {
+          problems.push('settings.' + sName + ': must be a letter followed by letters, digits and underscores');
+          good = false;
+        }
+        if (typeof sValue !== 'string') {
+          problems.push('settings.' + sName + ': must be a string');
+          good = false;
+        }
+        if (good && typeof sValue === 'string') {
+          settings.push({ name: sName, value: sValue });
         }
       }
     } else {
@@ -113,76 +116,59 @@ export function decodeConfig(value: T.Json, technologyWords: readonly string[]):
     }
   }
 
-  let subjectWords: string[] = [];
-  const subjectValue = value['subjectWords'];
-  if (subjectValue !== undefined) {
-    const list: string[] = [];
-    let good = T.isJsonArray(subjectValue);
-    if (T.isJsonArray(subjectValue)) {
-      for (const item of subjectValue) {
-        if (typeof item === 'string' && technologyWords.includes(item)) {
-          list.push(item);
-        } else {
-          good = false;
-        }
-      }
-    }
-    if (good) {
-      subjectWords = list;
+  const swRaw = get('subjectWords');
+  let subjectWords: readonly string[] = [];
+  if (swRaw !== undefined) {
+    if (T.isJsonArray(swRaw) && swRaw.every((w) => typeof w === 'string' && technologyWords.includes(w))) {
+      subjectWords = swRaw.flatMap((w) => (typeof w === 'string' ? [w] : []));
     } else {
       problems.push('subjectWords: must list technology words in lower case, from: ' + technologyWords.join(', '));
     }
   }
 
-  let profile: T.ProfileSource = { kind: 'builtin', name: 'bun-service' };
-  if (profileValue !== undefined) {
-    const read = readProfile(profileValue);
-    for (const p of read.problems) {
+  const profileRaw = get('profile');
+  let profile: T.ProfileSource | undefined = { kind: 'builtin', name: 'bun-service' };
+  if (profileRaw !== undefined) {
+    const r = readProfile(profileRaw);
+    for (const p of r.problems) {
       problems.push(p);
     }
-    if (read.profile !== undefined) {
-      profile = read.profile;
-    }
+    profile = r.profile;
   }
 
-  const adapters: T.OwnPort[] = [];
-  if (adaptersValue !== undefined) {
-    let good = T.isJsonArray(adaptersValue);
-    if (T.isJsonArray(adaptersValue)) {
-      for (const item of adaptersValue) {
-        const port = T.OWN_PORT_VALUES.find((x) => x === item);
-        if (port === undefined || adapters.includes(port)) {
-          good = false;
-        } else {
-          adapters.push(port);
-        }
+  const adaptersRaw = get('adapters');
+  let adapters: readonly T.OwnPort[] = [];
+  if (adaptersRaw !== undefined) {
+    if (T.isJsonArray(adaptersRaw)) {
+      const ports = adaptersRaw.flatMap((a) => (isPort(a) ? [a] : []));
+      const unique = new Set(ports).size === ports.length;
+      if (ports.length === adaptersRaw.length && unique) {
+        adapters = ports;
+      } else {
+        problems.push('adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets');
       }
-    }
-    if (!good) {
-      adapters.length = 0;
+    } else {
       problems.push('adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets');
     }
   }
 
-  let build: T.BuildSettings = {
+  const buildRaw = get('build');
+  let build: T.BuildSettings | undefined = {
     repairRetries: 3,
     model: 'sonnet',
     testModel: 'sonnet',
     propertyRuns: 200,
     targets: ['bun-linux-x64'],
   };
-  const buildValue = value['build'];
-  if (buildValue !== undefined) {
-    const read = readBuild(buildValue);
-    for (const p of read.problems) {
+  if (buildRaw !== undefined) {
+    const r = readBuild(buildRaw);
+    for (const p of r.problems) {
       problems.push(p);
     }
-    if (read.build !== undefined) {
-      build = read.build;
-    }
+    build = r.build;
   }
 
-  if (problems.length > 0) {
+  if (problems.length > 0 || name === undefined || profile === undefined || build === undefined) {
     return T.err(problems);
   }
 

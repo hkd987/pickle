@@ -48,7 +48,8 @@ describe('bunTestRunner', () => {
   // Bun.spawn was outside any catch, so a missing bun rejected instead of returning an error.
   test('a bun that cannot start is an error result', async () => {
     const appDir = join(await dirs.make(), 'app');
-    const error = errorOf(await bunTestRunner({ testkit: TESTKIT, bun: '/no/such/bun' }).properties(appDir, []));
+    // One check, so that a bun must start: with none, nothing runs and there is nothing to fail.
+    const error = errorOf(await bunTestRunner({ testkit: TESTKIT, bun: '/no/such/bun' }).properties(appDir, ['test/checks/any.check.ts']));
     expect(error).toStartWith('The properties run could not start: ');
   });
 });
@@ -94,6 +95,7 @@ describe('generated checks', () => {
       examples: [],
       propertyRuns: 5,
       adapters: [],
+      settings: [],
     });
     const appDir = join(await dirs.make(), 'app');
     for (const file of generated) {

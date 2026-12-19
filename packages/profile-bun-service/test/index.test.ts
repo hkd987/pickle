@@ -103,7 +103,8 @@ describe('process stderr logging', () => {
 });
 
 describe("a project's own adapters", () => {
-  const settings = { PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: 'https://id.example.test', PICKLE_AUTH_AUDIENCE: 'shop' } as const;
+  // No PICKLE_LOG: silent here, since silent means a project's own logger is not started at all.
+  const settings = { PICKLE_DATABASE: ':memory:', PICKLE_AUTH_ISSUER: 'https://id.example.test', PICKLE_AUTH_AUDIENCE: 'shop' } as const;
 
   function recordingLogger(): { readonly logger: Logger; readonly lines: string[] } {
     const lines: string[] = [];

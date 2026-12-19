@@ -463,7 +463,7 @@ Feature: Loading a project
       And there is no project
 
   @id:check-command
-  Rule: Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems, followed, when loading gave a project, by the faults of the cache in ".pickle/cache", and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the cache is not looked at when loading gave no project; the exit code is 0 when loading gave a project and the cache has no faults, and 1 otherwise
+  Rule: Running the check command for a folder loads the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, and writes through the shell port the check summary of what it found: the loading problems, followed, when loading gave a project, by the faults of the cache in ".pickle/cache" and then its stale entries, for the ids of the project's rules, the names of its shape's operations and functions, and the files of its features, and, when loading gave a project, its name, its kind, its number of features and of rules, and its number of functions for a library or of operations for a service; the cache is not looked at when loading gave no project; the exit code is 0 when loading gave a project and the cache has no faults, and 1 otherwise
 
     Background:
       Given the file "/p/features/totals.feature" holds the source of this feature, which the gherkin port gives for it:
@@ -531,6 +531,36 @@ Feature: Loading a project
         error: .pickle/cache/logic/ping.json:1: The cache entry was changed after pickle wrote it: its digest does not match. Restore it from git, or delete it and run a dev build to make it again.
         shop: 1 feature file, 1 rule, 1 operation
         check failed
+        """
+
+    Scenario: a cache entry the project no longer uses is a warning, and the check still passes
+      Given the shell gives "/p" as the absolute path of "shop"
+      And the file "/p/pickle.json" holds:
+        """
+        {"schemaVersion": 1, "name": "shop"}
+        """
+      And the file "/p/shape.yaml" holds:
+        """
+        {"operations": {"ping": {"output": {"ok": "bool"}}}}
+        """
+      And the folder "/p" lists these files for "features/**/*.feature":
+        """
+        ["features/totals.feature"]
+        """
+      And the hash port answers "d1", then "d2"
+      And the cache's files hold:
+        """
+        {"logic/ping.json": {"key": "k1", "body": "return { ok: true };", "digest": "d1"},
+         "rule-trees/totals-stay-positive.json": {"key": "k2", "rule": "totals-stay-positive", "digest": "d2"}}
+        """
+      When the command line is run with "check --dir shop"
+      Then it exits with 0
+      And the shell was given these lines to write, each followed by a line feed:
+        """
+        warning: features/totals.feature:3: Rule "totals are never negative" has no scenario, so no end-to-end test checks it.
+        warning: .pickle/cache/rule-trees/totals-stay-positive.json:1: No rule, operation, function or feature of the project uses this cache entry. Delete it.
+        shop: 1 feature file, 1 rule, 1 operation
+        check passed
         """
 
     Scenario: checking the folder the command runs in, which has no pickle.json

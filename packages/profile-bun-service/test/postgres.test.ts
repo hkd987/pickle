@@ -129,6 +129,32 @@ describe('the Postgres store', () => {
     await Promise.all([a.close(), b.close()]);
   });
 
+  test('a lock holds a row from any other writer until its transaction ends', async () => {
+    const store = await fresh([counters]);
+    const id = await store.transaction(ALL, (tx) => tx.insert('counters', { value: 0 }));
+    const { promise: held, resolve: release } = Promise.withResolvers<undefined>();
+    const { promise: locked, resolve: haveLock } = Promise.withResolvers<undefined>();
+    const done = store.transaction(ALL, async (tx) => {
+      await tx.lock('counters', id);
+      haveLock(undefined);
+      await held;
+    });
+    await locked;
+    // A writer that is not this store, such as another service on the same table.
+    const other = new SQL({ url, max: 1 });
+    const grab = (): Promise<unknown> => other.begin((tx) => tx.unsafe('SELECT id FROM counters WHERE id = $1 FOR UPDATE NOWAIT', [id]));
+    try {
+      const refused = await grab().then(() => '', (error: unknown) => (error instanceof Error ? error.message : String(error)));
+      expect(refused).toMatch(/could not obtain lock/);
+      release(undefined);
+      await done;
+      expect(await grab()).toHaveLength(1);
+    } finally {
+      await other.close();
+      await store.close();
+    }
+  });
+
   test('two stores migrating at once both succeed, and create each table once', async () => {
     await emptied();
     const a = postgresStore(url);

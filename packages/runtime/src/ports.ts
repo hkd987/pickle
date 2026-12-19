@@ -65,6 +65,13 @@ export interface EntityStoreTx {
   update(table: string, id: number, values: Row): Promise<boolean>;
   /** Deletes the row with this id; false when there is none. */
   remove(table: string, id: number): Promise<boolean>;
+  /**
+   * Holds the row with this id until the transaction ends, so that any other writer that locks it,
+   * in this process or another, waits for this transaction. A limit locks the record it counts
+   * toward before it counts. A store whose transactions never interleave with another writer's
+   * needs to do nothing.
+   */
+  lock(table: string, id: number): Promise<void>;
 }
 
 /** A transaction as the runtime sees it: it can also find owners and change its scope. */

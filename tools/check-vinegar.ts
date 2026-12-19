@@ -199,7 +199,7 @@ async function routesOf(shapeSource: string): Promise<(readonly [string, readonl
     await writeFile(join(dir, 'features', 'example.feature'), HELLO_FEATURE);
     const loaded = await loadProject(dir, ports);
     if (loaded.project === undefined) return [];
-    const files = generateApp({ name: 'example', kind: 'service', version: '0', shape: loaded.project.shape, features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [] });
+    const files = generateApp({ name: 'example', kind: 'service', version: '0', shape: loaded.project.shape, features: [], trees: [], bodies: [], steps: [], examples: [], propertyRuns: 10, adapters: [], settings: [] });
     const contract = files.find((f) => f.path === 'contract.md')?.content ?? '';
     return contract.split('\n').flatMap((line) => {
       const m = /^- `(GET|POST|PUT|PATCH|DELETE) (\/[^`\s]*)`/u.exec(line);

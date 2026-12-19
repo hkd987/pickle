@@ -84,6 +84,10 @@ function operations(db: Database, ownershipOf: Ownership, placesOf: Places, scop
         .all({ ...bindings(where), ...only.bind, $_after: after, $_limit: limit });
       return Promise.resolve(shownRows(table, rows));
     },
+    // Every transaction begins IMMEDIATE, which already holds off every other writer of the file.
+    lock(): Promise<void> {
+      return Promise.resolve();
+    },
     remove(table: string, id: number): Promise<boolean> {
       const only = filter(table);
       const result = db.query(`DELETE FROM ${tableIn(placesOf, table)} WHERE id = $id${only.sql}`).run({ $id: id, ...only.bind });

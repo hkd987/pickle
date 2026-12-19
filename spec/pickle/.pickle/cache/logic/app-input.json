@@ -1,9 +1,13 @@
 {
-  "basis": "ecac9953e7278e5ea3820329e96aff275aca051682104fdc269c1cd9484c3e0e",
-  "body": "const bodies: T.Body[] = [];\nfor (const unit of logic) {\n  if (unit.body !== undefined) {\n    bodies.push({ name: unit.callable.name, body: unit.body });\n  }\n}\nconst stepSources: T.StepsSource[] = [];\nfor (const unit of steps) {\n  if (unit.source !== undefined) {\n    stepSources.push({ feature: unit.feature.file, source: unit.source });\n  }\n}\nconst base: T.AppInput = {\n  name: task.config.name,\n  kind: task.config.kind,\n  version: task.version,\n  shape: task.shape,\n  features: task.features,\n  trees: task.trees,\n  bodies,\n  steps: stepSources,\n  examples,\n  propertyRuns: task.config.build.propertyRuns,\n  adapters: task.config.adapters,\n};\nif (task.commandLine !== undefined) {\n  return { ...base, commandLine: task.commandLine };\n}\nreturn base;",
-  "digest": "fd4a5a2fd693aaab140aee75b78b37044a03faccaa08639420484609c8c1a7c7",
-  "key": "e13b2efe985cfa30807729605a067ad526027ae72bd33d31f7998cb425c79b27",
+  "basis": "1eccc74b6812cff953be9a38de34f4676b83016c836587cc086cf45cd3b169b8",
+  "body": "const bodies = logic.flatMap((unit) =>\n  unit.body === undefined ? [] : [{ name: unit.callable.name, body: unit.body }]\n);\nconst stepSources = steps.flatMap((unit) =>\n  unit.source === undefined ? [] : [{ feature: unit.feature.file, source: unit.source }]\n);\nconst base: T.AppInput = {\n  name: task.config.name,\n  kind: task.config.kind,\n  version: task.version,\n  shape: task.shape,\n  features: task.features,\n  trees: task.trees,\n  bodies,\n  steps: stepSources,\n  examples,\n  propertyRuns: task.config.build.propertyRuns,\n  adapters: task.config.adapters,\n  settings: task.config.settings,\n};\nif (task.commandLine === undefined) {\n  return base;\n}\nreturn { ...base, commandLine: task.commandLine };",
+  "digest": "96eb5a7106739933269282adf6563af5200ae2738ab788ee3d08baabe2113d5e",
+  "key": "ac52260427b07c1a85037a20678ce285830a0badc7f83a91a014ffa53d9dc67c",
   "operation": "appInput",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "app-input"
   ]

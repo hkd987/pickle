@@ -82,8 +82,16 @@ export function localFiles(): FileSystem {
       }
     },
     async writeText(path, content) {
-      await mkdir(dirname(path), { recursive: true });
-      await writeFile(path, content, 'utf8');
+      // Most writes land in a folder that exists, so make it only when the first write finds none.
+      try {
+        await writeFile(path, content, 'utf8');
+      } catch (error) {
+        if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+          throw error;
+        }
+        await mkdir(dirname(path), { recursive: true });
+        await writeFile(path, content, 'utf8');
+      }
     },
     async glob(dir, pattern) {
       try {

@@ -1,9 +1,13 @@
 {
-  "basis": "2e2902232acab6d07d7e27771865ac6b2c580e00a84f3ea647a62bdb4fcacdb8",
+  "basis": "c5f6c507ab36e0fd1430ae5d975d82f2e88e6d0c248569b6fb8da7ae82dc9bf5",
   "body": "const suffix = ' Restore it from git, or delete it and run a dev build to make it again.';\nconst problems: T.Problem[] = [];\nconst files = await ports.cache.files();\nfor (const file of files) {\n  const entry = await ports.cache.read(file);\n  let message: string | undefined;\n  if (entry === undefined || !T.isObject(entry)) {\n    message = 'The cache file does not hold a JSON object.';\n  } else {\n    const digest = entry['digest'];\n    if (typeof digest !== 'string') {\n      message = 'The cache entry has no digest.';\n    } else {\n      const expected = await ports.hash.of(digestText(entry));\n      if (expected !== digest) {\n        message = 'The cache entry was changed after pickle wrote it: its digest does not match.';\n      }\n    }\n  }\n  if (message !== undefined) {\n    problems.push({\n      severity: 'error',\n      code: 'cache-entry',\n      message: message + suffix,\n      location: { file: folder + '/' + file, line: 1 },\n    });\n  }\n}\nreturn problems;",
-  "digest": "b4f8c75c06b25c9f62a50997ea18aef663c80835d08643c8437193d5a817fe21",
-  "key": "60d7a091137f6a3ea66b229f3bd97b2cc6ecd026023404a21938cf49e372cf2a",
+  "digest": "b655567c2632f8716ca9c97543cae83b45eec024e44a6c3199b5e11ee2b0406c",
+  "key": "0fde552d558fe812446b4c38ed7e0370be26f4835e3e2f537b5ab8c4bae76097",
   "operation": "cacheFaults",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "cache-faults"
   ]

@@ -1,9 +1,13 @@
 {
-  "digest": "1753d539c920e6ba8100fc2310493391038f6f0b108497ce85711200d27d77af",
-  "key": "b26b3db308b6f2d9dbff5171c93cfab73fc0de1294e1807452001844d810dd5b",
+  "digest": "1ddbca7eb163eea8a09c9a06fa97cc541f7c4af7429f354c3369cc12735e3ea3",
+  "key": "1b713dec14b03eeea1cbf8591006830791355e11b044413d9d7c64b3dab17b52",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-kind",
-  "text": "pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message \"kind: must be one of service, library\"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave \"profile\" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave \"adapters\" out', even when the adapters have a problem of their own",
+  "text": "pickle.json's kind, left out, is service; otherwise it must be service or library, or it is a problem with the message \"kind: must be one of service, library\"; a library given a profile, null included, is a problem with the message 'profile: a library has no profile, because it does no I/O; leave \"profile\" out', and its profile is still read; and a library whose adapters are a list that is not empty, whatever it holds, is a problem with the message 'adapters: a library has no ports to bind; leave \"adapters\" out', even when the adapters have a problem of their own; and a library given settings, null included, is a problem with the message 'settings: a library reads no settings, because it starts no service; leave \"settings\" out', and its settings are still read; these problems come in that order",
   "tree": {
     "assumes": [],
     "operation": "decodeConfig",

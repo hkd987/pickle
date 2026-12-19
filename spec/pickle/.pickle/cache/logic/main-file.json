@@ -1,9 +1,13 @@
 {
-  "basis": "21ffccf41ab03a99e2ccd217d88bc25610e80960d31150f281dda9b9e2dc6838",
-  "body": "const order: readonly T.OwnPort[] = ['auth', 'logger', 'secrets'];\nconst bound: string[] = [];\nfor (const port of order) {\n  if (adapters.includes(port)) {\n    bound.push(port);\n  }\n}\nconst lines: string[] = [];\nlines.push(\"import { runMain } from '@pickle/runtime';\");\nlines.push(\"import { bindPorts } from '@pickle/profile';\");\nfor (const port of bound) {\n  lines.push('import { ' + port + \" } from './adapters/\" + port + \".ts';\");\n}\nlines.push(\"import { commands, jobs, routes } from './http/routes.ts';\");\nlines.push(\"import { tables } from './schema.ts';\");\nif (ui) {\n  lines.push(\"import ui from './ui/index.html';\");\n}\nlines.push('');\nlines.push('process.exitCode = await runMain({');\nlines.push('  name: ' + quote(name) + ',');\nlines.push('  version: ' + quote(version) + ',');\nlines.push('  argv: process.argv.slice(2),');\nlines.push('  settings: process.env,');\nlines.push('  bind: bindPorts,');\nif (bound.length > 0) {\n  lines.push('  own: { ' + bound.join(', ') + ' },');\n}\nlines.push('  routes,');\nlines.push('  commands,');\nlines.push('  tables,');\nlines.push('  jobs,');\nif (ui) {\n  lines.push(\"  pages: { '/ui/': ui },\");\n}\nlines.push('  out: (text) => {');\nlines.push('    process.stdout.write(text);');\nlines.push('  },');\nlines.push('});');\nreturn header('pickle.json') + '\\n' + lines.join('\\n') + '\\n';",
-  "digest": "3108b8b2b7ce412fbb1b5d7376aa1e54df16606977208856e104367d1a7ea34f",
-  "key": "2ff3d6aed4ade09473d48fda333a951306e8d8b15a13bc93c83dcea6ff5098a4",
+  "basis": "caedf220a74ca53cb88951bf1bdd519dd783a72e0c09a4e0f7885ff0d2acc0c4",
+  "body": "const bound = T.OWN_PORT_VALUES.filter((p) => p !== 'design' && adapters.includes(p));\nconst settingsLine = settings.length === 0\n  ? '  settings: process.env,'\n  : '  settings: { ' + settings.map((s) => s.name + ': ' + quote(s.value)).join(', ') + ', ...process.env },';\nconst lines: string[] = [\n  '',\n  \"import { runMain } from '@pickle/runtime';\",\n  \"import { bindPorts } from '@pickle/profile';\",\n  ...bound.map((p) => \"import { \" + p + \" } from './adapters/\" + p + \".ts';\"),\n  \"import { commands, jobs, routes } from './http/routes.ts';\",\n  \"import { tables } from './schema.ts';\",\n  ...(ui ? [\"import ui from './ui/index.html';\"] : []),\n  '',\n  'process.exitCode = await runMain({',\n  '  name: ' + quote(name) + ',',\n  '  version: ' + quote(version) + ',',\n  '  argv: process.argv.slice(2),',\n  settingsLine,\n  '  bind: bindPorts,',\n  ...(bound.length > 0 ? ['  own: { ' + bound.join(', ') + ' },'] : []),\n  '  routes,',\n  '  commands,',\n  '  tables,',\n  '  jobs,',\n  ...(ui ? [\"  pages: { '/ui/': ui },\"] : []),\n  '  out: (text) => {',\n  '    process.stdout.write(text);',\n  '  },',\n  '});',\n];\nreturn header('pickle.json') + lines.map((l) => l + '\\n').join('');",
+  "digest": "e1d895d7da033b43415798a86bc878faeb2874ddce376e716ac8b5f29da66f29",
+  "key": "0b1362862e68077d2ca7898a42df299794b3fd0d313764107bc394c6330eb8bf",
   "operation": "mainFile",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "main-file"
   ]

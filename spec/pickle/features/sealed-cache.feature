@@ -134,6 +134,15 @@ Feature: Sealed cache entries
         ["{\"body\":\"return n * 2;\",\"key\":\"k1\"}", "{\"key\":\"k2\",\"rule\":\"double-it\"}"]
         """
 
+    Scenario: a name in camel case and a feature file with capitals, which the cache file writes in kebab case
+      Given the cache's files hold:
+        """
+        {"logic/apply-coupon.json": {"key": "k1", "digest": "d1"},
+         "steps/cart-rules.json": {"key": "k2", "digest": "d2"}}
+        """
+      When the stale entries of the cache in ".pickle/cache" are found, for the rules ["coupon-caps"], the operations and functions ["applyCoupon"] and the features ["features/CartRules.feature"]
+      Then there are none
+
     Scenario: an empty cache
       When the faults of the cache in ".pickle/cache" are found
       Then there are none
@@ -160,4 +169,53 @@ Feature: Sealed cache entries
       And the hash port was asked for these texts, in order:
         """
         ["{\"body\":\"return n * 2;\",\"key\":\"k1\"}", "{\"body\":\"return n * 4;\",\"key\":\"k2\"}"]
+        """
+
+  @id:stale-cache-entries
+  Rule: The stale entries of the cache, for the folder it is in, the ids of a project's rules, the names of its operations and functions, and the files of its features, are a problem for each file the cache port lists, in order, that is the cache file of no unit of the project: not the cache file of the rule tree or the stored examples of one of the rule ids, not the cache file of the logic of one of the names, and not the cache file of the steps of one of the feature files, each id, name and file given to the cache file as it is, since the cache file itself writes a name in kebab case and a feature file as its slug; each problem is a warning with the code "stale-cache-entry", located at the folder, "/" and the file, at line 1, with the message "No rule, operation, function or feature of the project uses this cache entry. Delete it."
+
+    Scenario: a cache that holds only the project's units
+      Given the cache's files hold:
+        """
+        {"examples/double-it.json": {"key": "k1", "digest": "d1"},
+         "logic/double-twice.json": {"key": "k2", "digest": "d2"},
+         "rule-trees/double-it.json": {"key": "k3", "digest": "d3"},
+         "steps/cart-doubling.json": {"key": "k4", "digest": "d4"}}
+        """
+      When the stale entries of the cache in ".pickle/cache" are found, for the rules ["double-it"], the operations and functions ["doubleTwice"] and the features ["features/cart/doubling.feature"]
+      Then there are none
+
+    Scenario: a name in camel case and a feature file with capitals, which the cache file writes in kebab case
+      Given the cache's files hold:
+        """
+        {"logic/apply-coupon.json": {"key": "k1", "digest": "d1"},
+         "steps/cart-rules.json": {"key": "k2", "digest": "d2"}}
+        """
+      When the stale entries of the cache in ".pickle/cache" are found, for the rules ["coupon-caps"], the operations and functions ["applyCoupon"] and the features ["features/CartRules.feature"]
+      Then there are none
+
+    Scenario: an empty cache
+      When the stale entries of the cache in ".pickle/cache" are found, for the rules ["double-it"], the operations and functions ["double"] and the features ["features/doubling.feature"]
+      Then there are none
+
+    Scenario: entries left behind by a renamed rule, a removed function, a deleted feature and a folder pickle does not write
+      Given the cache's files hold:
+        """
+        {"examples/old-rule.json": {"key": "k1", "digest": "d1"},
+         "logic/double.json": {"key": "k2", "digest": "d2"},
+         "logic/halve.json": {"key": "k3", "digest": "d3"},
+         "notes/double-it.json": {"key": "k4", "digest": "d4"},
+         "rule-trees/double-it.json": {"key": "k5", "digest": "d5"},
+         "rule-trees/old-rule.json": {"key": "k6", "digest": "d6"},
+         "steps/doubling.json": {"key": "k7", "digest": "d7"},
+         "steps/halving.json": {"key": "k8", "digest": "d8"}}
+        """
+      When the stale entries of the cache in ".pickle/cache" are found, for the rules ["double-it"], the operations and functions ["double"] and the features ["features/doubling.feature"]
+      Then they are:
+        """
+        [{"severity": "warning", "code": "stale-cache-entry", "message": "No rule, operation, function or feature of the project uses this cache entry. Delete it.", "location": {"file": ".pickle/cache/examples/old-rule.json", "line": 1}},
+         {"severity": "warning", "code": "stale-cache-entry", "message": "No rule, operation, function or feature of the project uses this cache entry. Delete it.", "location": {"file": ".pickle/cache/logic/halve.json", "line": 1}},
+         {"severity": "warning", "code": "stale-cache-entry", "message": "No rule, operation, function or feature of the project uses this cache entry. Delete it.", "location": {"file": ".pickle/cache/notes/double-it.json", "line": 1}},
+         {"severity": "warning", "code": "stale-cache-entry", "message": "No rule, operation, function or feature of the project uses this cache entry. Delete it.", "location": {"file": ".pickle/cache/rule-trees/old-rule.json", "line": 1}},
+         {"severity": "warning", "code": "stale-cache-entry", "message": "No rule, operation, function or feature of the project uses this cache entry. Delete it.", "location": {"file": ".pickle/cache/steps/halving.json", "line": 1}}]
         """

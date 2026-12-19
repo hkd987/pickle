@@ -39,7 +39,7 @@ and line, builds nothing, and asks no model.
 | `adapters` | The ports a service binds itself, from `auth`, `design`, `logger` and `secrets`. Each needs `adapters/<name>.ts`. | none |
 | `subjectWords` | Technology words this project's feature files may use (see [Feature files](#feature-files)). | none |
 | `build` | `repairRetries` (0 to 10), `model`, `testModel`, `propertyRuns` (10 to 100000) and `targets`. | 3 repairs, the model `sonnet`, 200 property runs, `bun-linux-x64` |
-| `settings` | Names mapped to text. Checked, but no build uses them yet: a service reads its settings from the environment. | none |
+| `settings` | A service's default settings: names mapped to text. A name is a letter followed by letters, digits and underscores. The environment overrides each one. Never put a secret here: `pickle.json` is committed. A library has none. | none |
 
 ## The shape file of a service
 

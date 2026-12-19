@@ -167,6 +167,7 @@ beforeAll(async () => {
     examples: [],
     propertyRuns: 300,
     adapters: [],
+    settings: [],
   });
   files = new Map(generated.map((f) => [f.path, f.content]));
   for (const [path, content] of files) {

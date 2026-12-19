@@ -177,6 +177,7 @@ describe('regressions', () => {
       examples: [],
       propertyRuns: 50,
       adapters: [],
+      settings: [],
     });
     const paths = new Set(files.map((f) => f.path));
     expect([...paths].filter((p) => p.startsWith('src/ui/'))).toEqual(['src/ui/contract.ts', 'src/ui/index.html', 'src/ui/main.ts']);

@@ -58,12 +58,12 @@ Feature: The gate loop
       Then it is the testing types made from "" and ""
 
   @id:app-input
-  Rule: An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, the ports the project's settings say it binds itself, and the task's command line when it has one
+  Rule: An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, the ports the project's config says it binds itself, the settings of the project's config, and the task's command line when it has one
 
     Scenario: the input of a round
       Given twice has no body
       When the app's input is made for a dev build with the examples [{"rule": "double-it", "examples": [{"n": 3}]}]
-      Then the app's input has the name "doubler", the kind library, the version "0.0.0+abc", the shape, the feature, the trees, 50 property runs and no adapters
+      Then the app's input has the name "doubler", the kind library, the version "0.0.0+abc", the shape, the feature, the trees, 50 property runs, no adapters and no settings
       And its bodies are [{"name": "double", "body": "return n * 2;"}]
       And its step definitions are [{"feature": "features/double.feature", "source": "export const steps = [];\n"}]
       And its examples are [{"rule": "double-it", "examples": [{"n": 3}]}]

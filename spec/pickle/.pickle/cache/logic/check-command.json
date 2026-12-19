@@ -1,9 +1,13 @@
 {
-  "basis": "ef7e9666f2ceca909f3474a99330f32b49095fe08c9ccc43abda6a0ec0cb699f",
-  "body": "const folder = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(folder);\nconst loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const outcome: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(outcome));\n  return 1;\n}\nconst faults = await cacheFaults(ports, '.pickle/cache');\nconst counts: T.ProjectCounts = {\n  name: project.config.name,\n  kind: project.config.kind,\n  features: project.features.length,\n  rules: project.rules.length,\n  callables: project.config.kind === 'library' ? project.shape.functions.length : project.shape.operations.length,\n};\nconst outcome: T.CheckOutcome = {\n  problems: [...loaded.problems, ...faults],\n  project: counts,\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn faults.length === 0 ? 0 : 1;",
-  "digest": "878edfde5d5b295aeee9e05863746178a1391a820eb921c32aff65ef657e9de8",
-  "key": "a77e252362c19cb3b9c68872158928fd828326e2c8b64a418e457fb145ff7873",
+  "basis": "6f61d8619bea2d2f525704e86fea8795eff488ad39eafe0e6fbf847c2255ff48",
+  "body": "const target = await ports.shell.absolute(dir === '' ? '.' : dir);\nconst loaded = await loadProject(ports, target);\nconst project = loaded.project;\nif (project === undefined) {\n  const outcome: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(outcome));\n  return 1;\n}\nconst cacheFolder = '.pickle/cache';\nconst faults = await cacheFaults(ports, cacheFolder);\nconst callables = [\n  ...project.shape.operations.map((o) => o.name),\n  ...project.shape.functions.map((f) => f.name),\n];\nconst stale = await staleCacheEntries(\n  ports,\n  cacheFolder,\n  project.rules.map((r) => r.id),\n  callables,\n  project.features.map((f) => f.file),\n);\nconst counts: T.ProjectCounts = {\n  name: project.config.name,\n  kind: project.config.kind,\n  features: project.features.length,\n  rules: project.rules.length,\n  callables:\n    project.config.kind === 'library'\n      ? project.shape.functions.length\n      : project.shape.operations.length,\n};\nconst outcome: T.CheckOutcome = {\n  problems: [...loaded.problems, ...faults, ...stale],\n  project: counts,\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn faults.length === 0 ? 0 : 1;",
+  "digest": "f7138edfbe62597c234aeda519b24b5285ff8c3e2bfc56fbbf7e4ad99b3f277d",
+  "key": "fc7b663d05f3fe45902ab70d161117df94dd9003a5a0171bfcf3e1644e35d102",
   "operation": "checkCommand",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "check-command"
   ]

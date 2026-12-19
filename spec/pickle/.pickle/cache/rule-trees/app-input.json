@@ -1,9 +1,13 @@
 {
-  "digest": "1b1d13536261b9384e9e740297a16d8e2153eebc2306600b5159f4ea6a5cb549",
-  "key": "b07f62c1bd6646384b5be21c3955254212a72f9e82c52203dbdbfa1985d512b8",
+  "digest": "6010de1781a4375a18df01696bfbd1d844152984adc12fe1b44fdae7a68c88e6",
+  "key": "54cf884a3b4f37ae6207e33b47fe81e279c90ce148767e15f5f609d8af0c598b",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to app input, the rule's scenarios must pass.",
   "rule": "app-input",
-  "text": "An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, the ports the project's settings say it binds itself, and the task's command line when it has one",
+  "text": "An app's input, for a loop's task, its logic and steps units and the examples, is the project's name and kind, the task's version, the shape, the features, the trees, a body for each logic unit that has one, in order, as its callable's name and its body, the step definitions of each steps unit that has a source, in order, as its feature's file and its source, the examples, the build settings' property runs, the ports the project's config says it binds itself, the settings of the project's config, and the task's command line when it has one",
   "tree": {
     "assumes": [],
     "operation": "appInput",

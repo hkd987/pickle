@@ -137,8 +137,8 @@ who created it. Nothing else in the project mentions owners: no feature, operati
 - **Its own logger.** `adapters/logger.ts` replaces the profile's logger. It writes one JSON object
   per line to standard error, with the service's name and environment on each line.
 - **Every line goes through it.** That includes a refused sign-in. No token is ever written.
-- **`PICKLE_LOG=silent` has no effect here.** It turns off only the profile's logger, which this
-  project replaces.
+- **`PICKLE_LOG=silent` turns it off.** The operator's word holds over the project's own logger:
+  with it set, the logger is not started at all.
 
 [ADR 0008](../../docs/adr/0008-adapters-a-project-plugs-in.md) explains how a project plugs in its
 own logger, sign-in or secrets.

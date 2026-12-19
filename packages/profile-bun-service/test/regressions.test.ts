@@ -1,7 +1,7 @@
 // Each test here pins a bug that was found and fixed; the comment names what used to happen.
 import { describe, expect, test } from 'bun:test';
 import { tokenAuth } from '../src/auth.ts';
-import { jsonLogger } from '../src/index.ts';
+import { bindPorts, jsonLogger } from '../src/index.ts';
 import { sqliteStore } from '../src/store.ts';
 import { tested } from './store-contract.ts';
 
@@ -36,5 +36,26 @@ describe('jsonLogger', () => {
     logger.info('request', { level: 'error', event: 'forged', time: 'never', path: '/a' });
     const line: unknown = JSON.parse(lines[0] ?? '');
     expect(line).toEqual({ path: '/a', level: 'info', event: 'request', time: '1970-01-01T00:00:00.000Z' });
+  });
+});
+
+describe('bindPorts', () => {
+  // PICKLE_LOG=silent turned off only the profile's logger: a project that bound its own logger
+  // (examples/todo) kept logging every request.
+  test('PICKLE_LOG=silent holds over a project\'s own logger', async () => {
+    const lines: string[] = [];
+    const own = (): { info: (event: string) => void; warn: (event: string) => void; error: (event: string) => void } => ({
+      info: (event) => lines.push(event),
+      warn: (event) => lines.push(event),
+      error: (event) => lines.push(event),
+    });
+    const quiet = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' }, { logger: own });
+    quiet.logger.error('hidden');
+    expect(lines).toEqual([]);
+    const loud = bindPorts({ PICKLE_DATABASE: ':memory:' }, { logger: own });
+    loud.logger.info('shown');
+    expect(lines).toEqual(['shown']);
+    await quiet.store.close();
+    await loud.store.close();
   });
 });

@@ -1,6 +1,10 @@
 {
-  "digest": "4eabcda6a28171194d4e7a86ea977c1281641fd9e19d83b29a9e8ab7bf80216c",
-  "key": "683bb3aaf884df2198b10889ddbcadd169e07decf7eaaacbab311d9e7d4a0157",
+  "digest": "686d78429917e4390c1296ab414b0737e377bf2b48869febbacde6bd75cd9db3",
+  "key": "d15158e38de165c897e55af5efd3febf8f76cfc3ca6ccccc4f91207e878ca06e",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to cache faults, the rule's scenarios must pass.",
   "rule": "cache-faults",
   "text": "The faults of the cache, for the folder it is in, are a problem for each file the cache port lists, in order, whose entry the cache port does not give because the file does not hold a JSON object, whose entry has no \"digest\" that is text, or whose \"digest\" is not the hash port's answer for the entry's digest text, the hash port being asked only for an entry whose \"digest\" is text; each problem is an error with the code \"cache-entry\", located at the folder, \"/\" and the file, at line 1, and its message is \"The cache file does not hold a JSON object.\", \"The cache entry has no digest.\" or \"The cache entry was changed after pickle wrote it: its digest does not match.\", followed by \" Restore it from git, or delete it and run a dev build to make it again.\"",

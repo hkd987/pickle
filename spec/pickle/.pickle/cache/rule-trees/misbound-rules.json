@@ -1,9 +1,13 @@
 {
-  "digest": "27cb88c046ab28fe13e713dcbea696c56f183a9bf0dba132222fb305815c6ee8",
-  "key": "093be77d2c4348dc12a32c4550957102037f0f05604a71b1f54b55bd5d74c4f4",
+  "digest": "b032c602c8ed56df93d89a375e93583a179baf2f0b8174e5bd86b8c658946aa6",
+  "key": "391265b17512cac5fc21ef12428a00f2a9f9956129046f2573357e1d2e6efadd",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to misbound rules, the rule's scenarios must pass.",
   "rule": "misbound-rules",
-  "text": "A rule is misbound when the first tree whose rule is its id names one of the shape's operations, or, when the shape has no operations, one of its functions; and the scenario runs whose rule it is, among the results, are at least one, all passed, none ran the command line, and none of the names they reached is the name the tree names or that of a function that uses it, where a function uses each function in its uses and each that those use, at any depth; a misbinding is the rule's id, the name its tree names, and the names its runs reached, each once, in the order they first come; the misbindings follow the order of the features and of the rules in each",
+  "text": "A rule is misbound when the first tree whose rule is its id names one of the shape's operations, or, when the shape has no operations, one of its functions; and the scenario runs whose rule it is, among the results and in their order, are at least one, all passed, none ran the command line, and none of the names they reached is the name the tree names or that of a function that uses it, where a function uses each function in its uses and each that those use, at any depth; a misbinding is the rule's id, the name its tree names, and the names its runs reached, each once, in the order they first come; the misbindings follow the order of the features and of the rules in each",
   "tree": {
     "assumes": [],
     "operation": "misboundRules",
