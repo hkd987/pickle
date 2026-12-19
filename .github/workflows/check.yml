@@ -38,7 +38,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
 
       # Lean and code-proof, for Leadline's re-check of the proofs the examples commit: fetch-deps
       # installs the toolchain Breeze pins into ~/.elan and builds Breeze's Lean package in

@@ -2,7 +2,7 @@
   "name": "pickle-workspace",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "workspaces": ["packages/*"],
   "scripts": {
     "check": "bun tools/with-postgres.ts nx run-many -t lint typecheck test && bun run check:root",
@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@unsloplabs/cli": "0.7.1",
     "eslint": "10.17.0",
     "nx": "24.1.1",

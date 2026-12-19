@@ -254,7 +254,7 @@ describe('watchStore', () => {
   test('when the transaction fails, its messages go with it', async () => {
     const w = await watched();
     const id = await w.watching.insert('todo', { status: 'open' });
-    expect(
+    await expect(
       w.watching.transaction(async (tx) => {
         await tx.update('todo', id, { status: 'done' });
         throw new Error('stop');
@@ -316,7 +316,7 @@ describe('runScheduled', () => {
       await tx.insert('todo', { title: 'half' });
       return jobFailed('invariant-broken', { operation: 'archive' });
     });
-    expect(runScheduled(fails, store, 1000)).rejects.toThrow('invariant-broken');
+    await expect(runScheduled(fails, store, 1000)).rejects.toThrow('invariant-broken');
     await store.all.transaction(() => Promise.resolve());
     expect(store.rows('todo')).toEqual([]);
     expect(store.rows(JOB_TABLE)).toEqual([]);
@@ -428,7 +428,7 @@ describe('workOne', () => {
   test('a store that fails before any message is taken fails the poll', async () => {
     const { store, ports } = await world();
     const broken: JobPorts = { ...ports, store: { ...store, transaction: () => Promise.reject(new Error('connection lost')) } };
-    expect(workOne([shout], broken)).rejects.toThrow('connection lost');
+    await expect(workOne([shout], broken)).rejects.toThrow('connection lost');
   });
 });
 
@@ -614,7 +614,7 @@ describe('owned tables', () => {
       runs += 1;
       return runs === 2 ? jobFailed('invariant-broken', { operation: 'count' }) : counts.run(tx, rows);
     } };
-    expect(runScheduled(second, store, 1000)).rejects.toThrow('invariant-broken');
+    await expect(runScheduled(second, store, 1000)).rejects.toThrow('invariant-broken');
     await store.all.transaction(() => Promise.resolve());
     expect(store.rows('tally')).toEqual([]);
     expect(store.rows(JOB_TABLE)).toEqual([]);

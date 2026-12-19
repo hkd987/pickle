@@ -13,7 +13,9 @@ const REPO = join(import.meta.dir, '..');
 
 function run(cmd: readonly string[], cwd: string): { readonly code: number; readonly out: string } {
   const result = Bun.spawnSync([...cmd], { cwd, stdout: 'pipe', stderr: 'pipe', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } });
-  return { code: result.exitCode, out: `${result.stdout.toString()}${result.stderr.toString()}` };
+  const out = `${result.stdout.toString()}${result.stderr.toString()}`;
+  // A command a signal stopped has no exit code, and did not succeed.
+  return result.exitCode === null ? { code: -1, out: `${out}\n(stopped by ${String(result.signalCode)})` } : { code: result.exitCode, out };
 }
 
 function must(cmd: readonly string[], cwd: string): void {

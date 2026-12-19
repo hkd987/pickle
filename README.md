@@ -29,7 +29,7 @@ byte for byte.
 
 ## Quick start
 
-You need [Bun](https://bun.sh) 1.4.4. Then:
+You need [Bun](https://bun.sh) 1.5.0. Then:
 
 ```sh
 bun tools/fetch-deps.ts        # pinned tools: Leadline, code-proof and Lean, TLA+
