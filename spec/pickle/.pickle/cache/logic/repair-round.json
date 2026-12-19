@@ -1,12 +1,12 @@
 {
   "basis": "47a9d66bcae4bae5379b35a26b54773e2f62842069c94ecbade610c39f658c30",
   "body": "const failing = logic.filter((u) => u.failures.length > 0).map((u) => u.callable.name);\nconst usesList: T.FunctionUses[] = logic.map((u) => ({\n  name: u.callable.name,\n  uses: u.callable.kind === 'function' ? u.callable.uses : [],\n}));\nconst sent: string[] = [];\nconst logicAgain: boolean[] = [];\nfor (const unit of logic) {\n  const name = unit.callable.name;\n  if (unit.failures.length === 0) {\n    logicAgain.push(false);\n    continue;\n  }\n  const waits = waitsFor(usesList, failing, name);\n  if (waits.length > 0) {\n    await ports.reporter.progress(waitLine(name, waits));\n    logicAgain.push(false);\n    continue;\n  }\n  await ports.reporter.progress(repairLine('logic', name, unit.failures));\n  await keepRejected(\n    ports,\n    task.layout.rejected,\n    round,\n    files,\n    filePath({ kind: 'logic', name }),\n    unit.failures,\n  );\n  sent.push(name);\n  logicAgain.push(true);\n}\nconst stepsAgain: boolean[] = [];\nfor (const unit of steps) {\n  if (unit.failures.length === 0) {\n    stepsAgain.push(false);\n    continue;\n  }\n  const file = unit.feature.file;\n  await ports.reporter.progress(repairLine('steps', file, unit.failures));\n  await keepRejected(\n    ports,\n    task.layout.rejected,\n    round,\n    files,\n    filePath({ kind: 'steps', feature: file }),\n    unit.failures,\n  );\n  stepsAgain.push(true);\n}\nconst surface = testingSurface(task.library);\nconst logicPromises = logic.map((unit, i) =>\n  logicAgain[i] === true\n    ? writeLogic(ports, unit, task.shape, task.rules, task.trees, unit.failures, task.config.build.model, false)\n    : Promise.resolve(unit),\n);\nconst stepsPromises = steps.map((unit, i) =>\n  stepsAgain[i] === true\n    ? writeSteps(ports, unit, task.config.kind, surface, unit.failures, task.config.build.testModel, false)\n    : Promise.resolve(unit),\n);\nconst [newLogic, newSteps] = await Promise.all([Promise.all(logicPromises), Promise.all(stepsPromises)]);\nreturn { logic: newLogic, steps: newSteps, sent };",
-  "digest": "9d75914c52a9ee1f7af3a9af08d580ef678e1324e69c438bd039f54d9f17dc62",
-  "key": "286e5e473b2300021a0d94b1cdd71343297ce675b3ccece78e01d6db063cf276",
+  "digest": "7adef396c9cf2f2f2fe8136823ee78d5f1d4c011be0ebfd3215d25c294796805",
+  "key": "c7aceff503540688d0a06deb70dca50f23a643f5982c7a2d2775bd94d8d76fe9",
   "operation": "repairRound",
   "origin": {
     "model": "sonnet",
-    "status": "generated"
+    "status": "carried"
   },
   "rules": [
     "repair-round"

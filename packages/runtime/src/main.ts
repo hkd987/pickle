@@ -2,6 +2,7 @@ import type { JsonValue } from './json.ts';
 import type { Reply, Route } from './http.ts';
 import { buildApp, internalError, toJson } from './http.ts';
 import type { Job, JobOptions, Running, ScheduledJob } from './jobs.ts';
+import { publishingStore } from './own-ports.ts';
 import { JOB_DEFAULTS, JOB_TABLES, JobFailure, runScheduled, startJobs, watchStore } from './jobs.ts';
 import type { Adapters, BindPorts, OwnAdapters, Pages, Ports, Settings, TableSpec } from './ports.ts';
 import { NONE, portsFor } from './scope.ts';
@@ -52,13 +53,16 @@ function usage(options: MainOptions, ports: Ports | undefined): string {
 }
 
 /**
- * The adapters, with a store that sends queue jobs their messages when there are any; or, when the
- * settings are wrong (sign-in half configured, say), the message that says so.
+ * The adapters, with a store that sends queue jobs their messages when there are any, and tells
+ * the events port what each transaction changed; or, when the settings are wrong (sign-in half
+ * configured, say) or a project's module could not bind, the message that says so.
  */
-function bindAdapters(options: MainOptions): Adapters | { readonly refused: string } {
+async function bindAdapters(options: MainOptions): Promise<Adapters | { readonly refused: string }> {
   try {
-    const adapters = options.bind(options.settings, options.own);
-    return { ...adapters, store: watchStore(adapters.store, options.jobs) };
+    const adapters = await options.bind(options.settings, options.own);
+    const watched = watchStore(adapters.store, options.jobs);
+    const store = publishingStore(watched, options.tables.map((t) => t.name), adapters.events, adapters.logger);
+    return { ...adapters, store };
   } catch (error) {
     return { refused: error instanceof Error ? error.message : String(error) };
   }
@@ -115,7 +119,7 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out('The port must be a whole number from 0 to 65535.\n');
       return 2;
     }
-    const adapters = bindAdapters(options);
+    const adapters = await bindAdapters(options);
     if ('refused' in adapters) {
       options.out(`${adapters.refused}\n`);
       return 2;
@@ -149,7 +153,7 @@ export async function runMain(options: MainOptions): Promise<number> {
       options.out('The input must be valid JSON.\n');
       return 2;
     }
-    const adapters = bindAdapters(options);
+    const adapters = await bindAdapters(options);
     if ('refused' in adapters) {
       options.out(`${adapters.refused}\n`);
       return 2;

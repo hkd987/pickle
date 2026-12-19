@@ -141,7 +141,8 @@ who created it. Nothing else in the project mentions owners: no feature, operati
   with it set, the logger is not started at all.
 
 [ADR 0008](../../docs/adr/0008-adapters-a-project-plugs-in.md) explains how a project plugs in its
-own logger, sign-in or secrets.
+own logger, sign-in or secrets. [Sixteen more modules](../modules/README.md), each run against its
+real server, plug into this service the same way.
 
 ## Its screens
 

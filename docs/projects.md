@@ -8,7 +8,7 @@ with every key and every problem `pickle check` can report.
 pickle.json        name, kind (service or library), features, shape file, profile, adapters, build settings
 shape.yaml         a service's entities, state machines, operations and jobs, or a library's functions
 features/*.feature rules and scenarios: what must be true
-adapters/*.ts      a service's own logger, sign-in, secrets or design module, when pickle.json names one
+adapters/*.ts      a service's own modules for the ports pickle.json names, such as its logger
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
 ```
@@ -36,7 +36,7 @@ and line, builds nothing, and asks no model.
 | `features` | Globs of feature files. | `["features/**/*.feature"]` |
 | `shape` | The path of the shape file. | `shape.yaml` |
 | `profile` | Where a service's default adapters come from: `{ "source": "builtin:bun-service" }`, or `"path:<folder>"` as the source. A library has none. | `builtin:bun-service` |
-| `adapters` | The ports a service binds itself, from `auth`, `design`, `logger` and `secrets`. Each needs `adapters/<name>.ts`. | none |
+| `adapters` | The ports a service binds itself, from `auth`, `design`, `events`, `logger`, `requests` and `secrets`. Each needs `adapters/<name>.ts`. | none |
 | `subjectWords` | Technology words this project's feature files may use (see [Feature files](#feature-files)). | none |
 | `build` | `repairRetries` (0 to 10), `model`, `testModel`, `propertyRuns` (10 to 100000) and `targets`. | 3 repairs, the model `sonnet`, 200 property runs, `bun-linux-x64` |
 | `settings` | A service's default settings: names mapped to text. A name is a letter followed by letters, digits and underscores. The environment overrides each one. Never put a secret here: `pickle.json` is committed. A library has none. | none |
@@ -70,6 +70,7 @@ person only their own todos. On Postgres, a row-level security policy makes the 
 everyone else's rows too, and jobs work for each owner on their own.
 [ADR 0005](adr/0005-authorization.md) explains sign-in and roles, and
 [ADR 0008](adr/0008-adapters-a-project-plugs-in.md) the modules a project plugs in.
+[examples/modules](../examples/modules/README.md) has sixteen of them, each run against its server.
 
 ## The shape file of a library
 

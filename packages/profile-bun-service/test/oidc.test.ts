@@ -150,7 +150,7 @@ describe('roles', () => {
     const { auth, claims } = signIn({ rolesClaim: 'https://team.example/roles' });
     const token = await sign(rsa, claims({ 'https://team.example/roles': ['lead'], roles: ['member'] }));
     expect(await auth.authenticate(`Bearer ${token}`)).toEqual({ subject: 'user-123', roles: ['lead'] });
-    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_AUTH_ROLES_CLAIM: 'groups' });
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_AUTH_ROLES_CLAIM: 'groups' });
     const now = Math.floor(Date.now() / 1000);
     const grouped = await sign(rsa, { iss: idp.issuer, aud: AUDIENCE, sub: 'user-9', exp: now + 300, groups: 'lead', roles: ['member'] });
     expect(await adapters.auth.authenticate(`Bearer ${grouped}`)).toEqual({ subject: 'user-9', roles: ['lead'] });
@@ -314,15 +314,15 @@ describe('settings', () => {
   });
 
   test('bindPorts signs callers in with the provider when PICKLE_AUTH_ISSUER is set', async () => {
-    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE });
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE });
     const now = Math.floor(Date.now() / 1000);
     const token = await sign(rsa, { iss: idp.issuer, aud: AUDIENCE, sub: 'user-9', exp: now + 300 });
     expect(await adapters.auth.authenticate(`Bearer ${token}`)).toEqual({ subject: 'user-9' });
     await adapters.store.close();
   });
 
-  test('bindPorts refuses the provider and fixed tokens together, since a token name could pass for a subject', () => {
-    expect(() => bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_API_TOKENS: 'user-123=x' })).toThrow('not both');
-    expect(() => bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_AUTH_ISSUER: idp.issuer })).toThrow('PICKLE_AUTH_AUDIENCE');
+  test('bindPorts refuses the provider and fixed tokens together, since a token name could pass for a subject', async () => {
+    await expect(bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_AUTH_ISSUER: idp.issuer, PICKLE_AUTH_AUDIENCE: AUDIENCE, PICKLE_API_TOKENS: 'user-123=x' })).rejects.toThrow('not both');
+    await expect(bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_AUTH_ISSUER: idp.issuer })).rejects.toThrow('PICKLE_AUTH_AUDIENCE');
   });
 });

@@ -1,8 +1,8 @@
 {
   "basis": "6e1e4739936e1dca744e1f230a4ae1213b72572ab83c255536a50ed566b8ef47",
   "body": "const files: T.GeneratedFile[] = [];\nfor (const callable of callables(app.shape)) {\n  const found = app.bodies.find((b) => b.name === callable.name);\n  const body = found === undefined ? missingBody() : found.body;\n  const origin: T.Origin = found === undefined ? 'template' : 'model';\n  const rules = rulesOf(callable, app.features, app.trees);\n  const path = filePath({ kind: 'logic', name: callable.name });\n  if (callable.kind === 'operation') {\n    files.push({ path, content: logicFile(callable, rules, body), origin });\n  } else {\n    files.push({ path, content: functionFile(callable, rules, body), origin });\n  }\n}\nreturn files;",
-  "digest": "c1eba799b95c2251fb544764b557cad48b65186c19ba11424d4c41ab1861a20d",
-  "key": "dbc46480ba12978ff67137c45f74efa40e196ada4a8258e1635c688b98a3f932",
+  "digest": "87683765d37072d4da47b5258a8a30dd2e0e26b40ce7f1983b75950b13879d12",
+  "key": "23a46be15c532e31112550d4d0ff51d3f22183a1a9ede59f39fc93a4c79d9eec",
   "operation": "logicFiles",
   "origin": {
     "model": "sonnet",

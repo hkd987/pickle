@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from 'bun:test';
-import type { Adapters, Clock, LogFields, Logger, Secrets } from '@pickle/runtime';
+import type { Basics, Clock, Incoming, LogFields, Logger, Secrets } from '@pickle/runtime';
 import { PORT_CONTRACT_VERSION } from '@pickle/runtime';
 import { PROFILE, bindPorts, cryptoRandom, envSecrets, jsonLogger, sqliteStore, systemClock, tokenAuth } from '../src/index.ts';
 
@@ -9,7 +9,7 @@ function parseLine(line: string | undefined): unknown {
 
 describe('profile identity', () => {
   test('implements the runtime port contract', () => {
-    expect(PROFILE).toEqual({ name: 'bun-service', version: '0.2.0', portContract: PORT_CONTRACT_VERSION });
+    expect(PROFILE).toEqual({ name: 'bun-service', version: '0.3.0', portContract: PORT_CONTRACT_VERSION });
   });
 
   test('re-exports the store and auth adapters', async () => {
@@ -87,9 +87,9 @@ describe('process stderr logging', () => {
     const { bindPorts } = await import('../src/index.ts');
     const write = spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
-      const loud = bindPorts({ PICKLE_DATABASE: ':memory:' });
+      const loud = await bindPorts({ PICKLE_DATABASE: ':memory:' });
       loud.logger.warn('disk-low', { free: 3 });
-      const quiet = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' });
+      const quiet = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' });
       quiet.logger.error('hidden');
       expect(write).toHaveBeenCalledTimes(1);
       const first = write.mock.calls[0]?.[0];
@@ -116,8 +116,8 @@ describe("a project's own adapters", () => {
 
   test("a project's logger replaces the profile's, and the profile's sign-in logs to it", async () => {
     const own = recordingLogger();
-    const given: Adapters[] = [];
-    const adapters = bindPorts(settings, {
+    const given: Basics[] = [];
+    const adapters = await bindPorts(settings, {
       logger: (got, bound) => {
         expect(got).toBe(settings);
         given.push(bound);
@@ -135,7 +135,7 @@ describe("a project's own adapters", () => {
     const own = recordingLogger();
     const secrets: Secrets = { get: (name) => (name === 'VAULT' ? 'opened' : undefined) };
     const seen: string[] = [];
-    const adapters = bindPorts(settings, {
+    const adapters = await bindPorts(settings, {
       auth: (_got, bound) => {
         seen.push(`auth sees ${bound.logger === own.logger ? 'own' : 'profile'} logger and ${String(bound.secrets.get('VAULT'))}`);
         return { authenticate: (header) => Promise.resolve(header === 'Bearer letmein' ? { subject: 'sam' } : undefined) };
@@ -152,10 +152,73 @@ describe("a project's own adapters", () => {
     await adapters.store.close();
   });
 
+  test('a module may take time to bind: the next is bound once it is ready', async () => {
+    const order: string[] = [];
+    const adapters = await bindPorts(
+      { PICKLE_DATABASE: ':memory:' },
+      {
+        logger: async () => {
+          await Bun.sleep(5);
+          order.push('logger');
+          return recordingLogger().logger;
+        },
+        secrets: async () => {
+          await Bun.sleep(5);
+          order.push('secrets');
+          return { get: (name) => (name === 'PICKLE_API_TOKENS' ? 'sam=fetched' : undefined) };
+        },
+      },
+    );
+    expect(order).toEqual(['logger', 'secrets']);
+    expect(await adapters.auth.authenticate('Bearer fetched')).toEqual({ subject: 'sam' });
+    await adapters.store.close();
+  });
+
+  test('requests and events are bound last, each given every adapter bound before it', async () => {
+    const own = recordingLogger();
+    const auth = { authenticate: () => Promise.resolve(undefined) };
+    const seen: string[] = [];
+    const requests = { admit: () => Promise.resolve(undefined), done: () => undefined };
+    const events = { committed: () => Promise.resolve() };
+    const adapters = await bindPorts(
+      { PICKLE_DATABASE: ':memory:' },
+      {
+        events: (_got, bound) => {
+          seen.push(`events sees ${bound.auth === auth ? 'own' : 'profile'} sign-in and ${bound.requests === requests ? 'own' : 'profile'} requests`);
+          return events;
+        },
+        requests: (_got, bound) => {
+          seen.push(`requests sees ${bound.auth === auth ? 'own' : 'profile'} sign-in and ${bound.logger === own.logger ? 'own' : 'profile'} logger`);
+          return requests;
+        },
+        auth: () => auth,
+        logger: () => own.logger,
+      },
+    );
+    expect(seen).toEqual(['requests sees own sign-in and own logger', 'events sees own sign-in and own requests']);
+    expect(adapters.requests).toBe(requests);
+    expect(adapters.events).toBe(events);
+    await adapters.store.close();
+  });
+
+  test("without the project's own, every request is let through and no change is heard", async () => {
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' });
+    const request: Incoming = { requestId: 'r', method: 'GET', path: '/', headers: new Headers(), route: undefined };
+    expect(await adapters.requests.admit(request)).toBeUndefined();
+    await adapters.events.committed([{ table: 't', id: 1, change: 'created', values: {}, subject: undefined }]);
+    await adapters.store.close();
+  });
+
+  test('a module that fails to bind stops the binding with its reason', async () => {
+    const binding = bindPorts({ PICKLE_DATABASE: ':memory:' }, { secrets: () => Promise.reject(new Error('Vault answered 403.')) });
+    await expect(binding).rejects.toThrow('Vault answered 403.');
+  });
+
   test('a port the project leaves to the profile keeps its adapter', async () => {
-    const plain = bindPorts(settings);
-    const own = bindPorts(settings, { secrets: () => ({ get: () => 'x' }) });
-    expect(own.secrets.get('PICKLE_AUTH_AUDIENCE')).toBe('x');
+    const plain = await bindPorts(settings);
+    const own = await bindPorts(settings, { secrets: () => ({ get: (name) => (name === 'VAULT' ? 'x' : undefined) }) });
+    expect(own.secrets.get('VAULT')).toBe('x');
+    expect(own.secrets.get('PICKLE_AUTH_AUDIENCE')).toBeUndefined();
     expect(plain.secrets.get('PICKLE_AUTH_AUDIENCE')).toBe('shop');
     expect(await own.auth.authenticate(undefined)).toBeUndefined();
     await plain.store.close();

@@ -81,7 +81,7 @@ function appUnderTest(kind: AppKind, appDir: string, token: string): { readonly 
     newService: [
       '  tokenFor,',
       '  newService: async () => {',
-      "    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: apiTokens, PICKLE_LOG: 'silent' });",
+      "    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_API_TOKENS: apiTokens, PICKLE_LOG: 'silent' });",
       // A table the service adopts is kept by another system, so the empty scenario store has a
       // stand-in made first: the adopted table, with only the columns the service uses.
       '    const standIns = tables.filter((t) => t.adopts !== undefined).map((t) => ({ name: t.adopts, columns: t.columns.map((c) => ({ name: c.column ?? c.name, kind: c.kind, initial: c.initial })) }));',

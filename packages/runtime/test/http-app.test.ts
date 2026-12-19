@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { RouteRequest, Route } from '../src/http.ts';
 import { buildApp, reply } from '../src/http.ts';
 import type { Adapters, LogFields, Ports, Principal } from '../src/ports.ts';
+import { ADMIT_ALL, NO_EVENTS } from '../src/own-ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 interface LogLine {
@@ -52,6 +53,8 @@ function harness(): Harness {
     },
     random: { id: () => `req-${String(++ids)}` },
     http: { listen: notUsed },
+    requests: ADMIT_ALL,
+    events: NO_EVENTS,
   };
   return { ports, logs, seen: [] };
 }

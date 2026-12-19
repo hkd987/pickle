@@ -13,8 +13,7 @@ export async function projectAdapters(ports: Pick<T.Ports, 'fs'>, root: string, 
   }
   const problems: T.Problem[] = [];
   for (const port of config.adapters) {
-    const modulePath = joinPath([root, 'adapters', port + '.ts']);
-    const present = await ports.fs.exists(modulePath);
+    const present = await ports.fs.exists(joinPath([root, 'adapters', port + '.ts']));
     if (!present) {
       problems.push({
         severity: 'error',
@@ -27,7 +26,7 @@ export async function projectAdapters(ports: Pick<T.Ports, 'fs'>, root: string, 
   const listed = await ports.fs.glob(dir, '**/*');
   const files: T.TextFile[] = [];
   for (const path of listed) {
-    const content = await ports.fs.readText(joinPath([dir, path]));
+    const content = await ports.fs.readText(joinPath([root, 'adapters', path]));
     if (content !== undefined) {
       files.push({ path, content });
     }

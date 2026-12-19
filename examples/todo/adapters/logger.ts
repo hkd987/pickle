@@ -3,9 +3,9 @@
 // and environment on every line. pickle.json names it ("adapters": ["logger"]); the build copies
 // this folder into the app, and the profile binds this module in place of its own logger, so every
 // line the service writes comes through here. See docs/adr/0008-adapters-a-project-plugs-in.md.
-import type { Adapters, LogFields, Logger, Settings } from '@pickle/runtime';
+import type { Basics, LogFields, Logger, Settings } from '@pickle/runtime';
 
-export function logger(settings: Settings, bound: Adapters): Logger {
+export function logger(settings: Settings, bound: Basics): Logger {
   const service = { name: 'todos', environment: settings['TODOS_ENVIRONMENT'] ?? 'development' };
   const write =
     (level: 'info' | 'warn' | 'error') =>

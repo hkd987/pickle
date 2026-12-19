@@ -7,6 +7,7 @@ import { JOB_TABLES, jobFailed, MESSAGE_TABLE } from '../src/jobs.ts';
 import type { Command, MainOptions } from '../src/main.ts';
 import { runMain } from '../src/main.ts';
 import type { Adapters, Handler, LogFields, OwnAdapters, Settings, TableSpec } from '../src/ports.ts';
+import { ADMIT_ALL, NO_EVENTS } from '../src/own-ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 interface Recorder {
@@ -59,6 +60,8 @@ function fakePorts(r: Recorder): Adapters {
         return Promise.resolve({ port: port === 0 ? 4321 : port, stop: () => Promise.resolve() });
       },
     },
+    requests: ADMIT_ALL,
+    events: NO_EVENTS,
   };
 }
 
@@ -86,7 +89,7 @@ async function main(argv: readonly string[], settings: Settings = {}, withComman
     settings,
     bind: (s) => {
       r.binds.push(s);
-      return fakePorts(r);
+      return Promise.resolve(fakePorts(r));
     },
     routes: () => [{ method: 'GET', path: '/ping', policy: { access: 'public', reason: 'health' }, handle: () => Promise.resolve(reply(200, 'pong')) }],
     commands: () => (withCommands ? commands(r) : []),
@@ -285,7 +288,8 @@ describe('jobs', () => {
       version: '1.2.3',
       argv,
       settings: {},
-      bind: () => ({
+      bind: () =>
+        Promise.resolve({
         ...fakePorts({ events: [], out: [], logs, inputs: [], migrated: [], binds: [], handler: undefined, port: undefined }),
         store: {
           ...store,

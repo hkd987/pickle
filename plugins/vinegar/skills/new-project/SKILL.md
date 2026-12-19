@@ -56,19 +56,20 @@ A library, which has no profile because it does no input or output of its own:
 | `features`     | globs of feature files; by default `["features/**/*.feature"]`                      |
 | `shape`        | the shape file; by default `shape.yaml`                                             |
 | `profile`      | a service's adapters: `{ "source": "builtin:bun-service" }`, the default, or `"path:<folder>"` |
-| `adapters`     | the ports a service binds with its own modules: any of `"auth"`, `"design"`, `"logger"` and `"secrets"`, each once |
+| `adapters`     | the ports a service binds with its own modules: any of `"auth"`, `"design"`, `"events"`, `"logger"`, `"requests"` and `"secrets"`, each once |
 | `subjectWords` | technology words the project's subject needs, such as `["json"]` for a library that reads JSON |
 | `settings`     | names mapped to text; checked, but no build uses them yet: a service reads its settings from the environment |
 | `build`        | `repairRetries` (0 to 10, default 3), `propertyRuns` (10 to 100000, default 200), `model` and `testModel` (default `sonnet`), `targets` |
 
 A service that plugs in its own logger, as an enterprise does to ship its logs its own way,
 names it in `adapters` and writes `adapters/logger.ts`, which exports a function named after the
-port. It is given the settings and the adapters bound before it, and returns its own:
+port. It is given the settings and the adapters bound before it, and returns its own. A logger or
+secrets module is given only the `Basics`: the clock, the random ids, the logger and the secrets.
 
 ```ts adapter logger
-import type { Adapters, Logger, Settings } from '@pickle/runtime';
+import type { Basics, Logger, Settings } from '@pickle/runtime';
 
-export function logger(settings: Settings, bound: Adapters): Logger {
+export function logger(settings: Settings, bound: Basics): Logger {
   const service = settings['SERVICE_NAME'] ?? 'unnamed';
   const write = (level: string) => (event: string, fields = {}) => {
     const time = new Date(bound.clock.now()).toISOString();
@@ -78,7 +79,23 @@ export function logger(settings: Settings, bound: Adapters): Logger {
 }
 ```
 
-`auth` and `secrets` work the same way. `design` changes how the service's screens at `/ui/` look:
+The other ports work the same way, and each module may return a promise, to fetch secrets from a
+vault before the service starts. The profile opens the database and its own sign-in with the
+secrets `PICKLE_DATABASE_URL` and `PICKLE_API_TOKENS`, read through the secrets port.
+- `secrets` returns `{ get(name) }`. A name it does not hold comes from the environment.
+- `auth` is given the whole request, headers too, so it can read an API key or a cookie. It can
+  hand a request it does not handle to `bound.auth`, the sign-in bound before it.
+- `requests` has `admit`, which may answer a request before the service does, such as 429 when a
+  caller sends too many, and `done`, which hears how each request ended: for metrics and traces.
+- `events` has `committed`, which hears the records each transaction changed once they are kept:
+  for an audit log, or to tell other services. A change that must never be lost belongs in a queue
+  job instead.
+
+A module may import an npm package that the project's own `package.json` lists, once `bun install`
+has run in the project's folder. pickle's `examples/modules` holds sixteen modules, each run
+against the real server it talks to.
+
+`design` changes how the service's screens at `/ui/` look:
 `adapters/design.ts` exports `design`, a `Design` from `@pickle/ui`, with one function for each
 part a screen shows (a frame, a table, a form, a button and so on), each giving back a DOM element.
 The screens still decide what is shown and what each control does. pickle's own

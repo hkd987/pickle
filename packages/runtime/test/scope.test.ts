@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Adapters, Scope } from '../src/ports.ts';
 import { ALL, NONE, plainTx, portsFor, scopeOf, scopedStore } from '../src/scope.ts';
+import { ADMIT_ALL, NO_EVENTS } from '../src/own-ports.ts';
 import { memoryStore } from './memory-store.ts';
 
 const alice: Scope = { kind: 'owner', subject: 'alice' };
@@ -54,6 +55,8 @@ describe('portsFor', () => {
       clock: { now: () => 7 },
       random: { id: () => 'r' },
       http: { listen: () => Promise.reject(new Error('not used')) },
+      requests: ADMIT_ALL,
+      events: NO_EVENTS,
     };
     const ports = portsFor(adapters, alice);
     expect(ports.clock).toBe(adapters.clock);

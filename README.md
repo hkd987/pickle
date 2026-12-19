@@ -93,8 +93,11 @@ It runs none of the file's code.
 - **Records that belong to one person**, when the shape says `owned: [Todo]`. On Postgres, a
   row-level security policy makes the database refuse other people's rows too.
   ([ADR 0005](docs/adr/0005-authorization.md))
-- **Your own modules** for logging, sign-in, secrets or design, named in `pickle.json`.
-  ([ADR 0008](docs/adr/0008-adapters-a-project-plugs-in.md))
+- **Your own modules** for logging, secrets, sign-in, requests, changes or design, named in
+  `pickle.json`. [Sixteen of them](examples/modules/README.md) are each run against the real server
+  they talk to: Vault, Prometheus, NATS and more.
+  ([ADR 0008](docs/adr/0008-adapters-a-project-plugs-in.md),
+  [ADR 0022](docs/adr/0022-modules-for-requests-and-changes.md))
 
 ## Run a built service
 
@@ -154,7 +157,7 @@ A project is a folder:
 pickle.json        name, kind (service or library), features, shape file, profile, adapters, build settings
 shape.yaml         a service's entities, state machines, operations and jobs, or a library's functions
 features/*.feature rules and scenarios: what must be true
-adapters/*.ts      a service's own logger, sign-in, secrets or design module, when pickle.json names one
+adapters/*.ts      a service's own modules for the ports pickle.json names, such as its logger
 .pickle/cache/     rule trees, logic bodies, step definitions and counterexamples (committed)
 .pickle/build/     the generated app and report.json (not committed)
 ```
@@ -253,6 +256,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0019](docs/adr/0019-keeping-gate-passes.md) | A gate's pass is kept, and reused while every byte it read is the same |
 | [0020](docs/adr/0020-model-calls-at-once.md) | A dev build asks the model for independent pieces at once |
 | [0021](docs/adr/0021-kept-builds-and-incremental-types.md) | A build with nothing changed is not run again, and the type check checks only what changed |
+| [0022](docs/adr/0022-modules-for-requests-and-changes.md) | Modules for requests and changes, and what sixteen real modules found |
 
 ## Done means pickle builds pickle
 

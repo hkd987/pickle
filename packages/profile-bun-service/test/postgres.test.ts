@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
 import type { EntityStore, Scope, TableSpec } from '@pickle/runtime';
 import { ALL, isDatabaseRefused } from '@pickle/runtime';
-import { storeFor } from '../src/index.ts';
+import { bindPorts, storeFor } from '../src/index.ts';
 import { OWNER_POLICY, RLS_ROLE, postgresStore } from '../src/postgres.ts';
 import type { Tested } from './store-contract.ts';
 import { failure, storeContract, tested } from './store-contract.ts';
@@ -179,6 +179,17 @@ describe('the Postgres store', () => {
     await local.migrate([counters]);
     expect(await local.list('counters', 5)).toEqual([]);
     await local.close();
+  });
+
+  test("the profile opens the database a project's secrets module names", async () => {
+    await emptied();
+    const secrets = { get: (name: string) => (name === 'PICKLE_DATABASE_URL' ? url : undefined) };
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' }, { secrets: () => secrets });
+    const store = tested(adapters.store);
+    await store.migrate([counters]);
+    await store.insert('counters', { value: 9 });
+    expect(await direct().unsafe('SELECT value FROM counters')).toEqual([{ value: '9' }]);
+    await store.close();
   });
 });
 

@@ -49,13 +49,31 @@ describe('bindPorts', () => {
       warn: (event) => lines.push(event),
       error: (event) => lines.push(event),
     });
-    const quiet = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' }, { logger: own });
+    const quiet = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent' }, { logger: own });
     quiet.logger.error('hidden');
     expect(lines).toEqual([]);
-    const loud = bindPorts({ PICKLE_DATABASE: ':memory:' }, { logger: own });
+    const loud = await bindPorts({ PICKLE_DATABASE: ':memory:' }, { logger: own });
     loud.logger.info('shown');
     expect(lines).toEqual(['shown']);
     await quiet.store.close();
     await loud.store.close();
+  });
+});
+
+describe('secrets', () => {
+  // A project's secrets module was bound, and the profile never asked it: the store and the API
+  // tokens came from the environment, so a vault module could not hold the database's password.
+  test("the profile's sign-in reads PICKLE_API_TOKENS through a project's secrets module", async () => {
+    const vault = { get: (name: string) => (name === 'PICKLE_API_TOKENS' ? 'ops=from-vault' : undefined) };
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'ops=from-env' }, { secrets: () => vault });
+    expect(await adapters.auth.authenticate('Bearer from-vault')).toEqual({ subject: 'ops' });
+    expect(await adapters.auth.authenticate('Bearer from-env')).toBeUndefined();
+    await adapters.store.close();
+  });
+
+  test('a secret the module does not hold comes from the settings', async () => {
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'ops=from-env' }, { secrets: () => ({ get: () => undefined }) });
+    expect(await adapters.auth.authenticate('Bearer from-env')).toEqual({ subject: 'ops' });
+    await adapters.store.close();
   });
 });

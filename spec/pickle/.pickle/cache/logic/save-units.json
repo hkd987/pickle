@@ -1,9 +1,13 @@
 {
   "basis": "027ef8dbabe41e7fb6834282597b5bcb8b0d624626af9d56c2379d26e942126f",
   "body": "const model = project.config.build.model;\nconst testModel = project.config.build.testModel;\nconst ruleTrees: T.RuleTree[] = [];\nfor (const unit of trees) {\n  if (unit.tree !== undefined) {\n    ruleTrees.push(unit.tree);\n  }\n}\nconst misbindings = misboundRules(project.features, ruleTrees, project.shape, loop.scenarios);\nlet written = 0;\n\nfor (const unit of trees) {\n  const misbinding = misbindings.find((m) => m.rule === unit.rule.id);\n  if (misbinding !== undefined && unit.tree !== undefined) {\n    const entry: T.Json = {\n      key: unit.key,\n      rule: unit.rule.id,\n      text: unit.rule.text,\n      misbound: {\n        tree: encodeRuleTree(unit.tree),\n        reached: misbinding.reached,\n      },\n    };\n    const sealed = await sealEntry(ports, entry);\n    await ports.cache.write(cacheFile('rule-tree', unit.rule.id), sealed);\n    written += 1;\n  } else if (unit.tree !== undefined) {\n    const operation = unit.tree.operation;\n    const failed = loop.last.logic.some((f) => f.unit === operation && f.failures.length > 0);\n    if (!failed) {\n      if (await saveRuleTree(ports, unit, project.shape, model)) {\n        written += 1;\n      }\n    }\n  }\n}\n\nfor (const unit of loop.logic) {\n  if (unit.failures.length === 0) {\n    if (await saveLogic(ports, unit, model)) {\n      written += 1;\n    }\n  }\n}\n\nfor (const unit of loop.steps) {\n  if (unit.failures.length === 0) {\n    if (await saveSteps(ports, unit, testModel)) {\n      written += 1;\n    }\n  }\n}\n\nfor (const item of loop.examples) {\n  if (item.examples.length === 0) {\n    continue;\n  }\n  const unit = trees.find((u) => u.rule.id === item.rule && u.tree !== undefined);\n  if (unit === undefined || unit.tree === undefined) {\n    continue;\n  }\n  const callable = callablesNamed(project.shape, unit.tree.operation)[0];\n  if (callable === undefined) {\n    continue;\n  }\n  const entry: T.Json = {\n    rule: item.rule,\n    signature: examplesSignature(project.shape, callable, hashes),\n    examples: item.examples,\n  };\n  const sealed = await sealEntry(ports, entry);\n  await ports.cache.write(cacheFile('examples', item.rule), sealed);\n  written += 1;\n}\n\nreturn written;",
-  "digest": "cbc4d936cd7a713fcfa884412d582b9f23915919dee8a269621f8203720a438f",
-  "key": "75f93b3c2fb6bd3b1912b55bce016ee7e628236396d4ddd537542925f0e16698",
+  "digest": "2ee9e81ea4ab53c54e4d501badef9e5ed0d654e4e8bb0c5f6b435216a56a9989",
+  "key": "7e7d378b33c677ef27760e2abe85ca89075793c819c8637e768c8b43f98651da",
   "operation": "saveUnits",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "save-units"
   ]

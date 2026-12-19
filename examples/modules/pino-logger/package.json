@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "dependencies": { "pino": "9.6.0" }
+}

@@ -2,12 +2,15 @@
 import { describe, expect, test } from 'bun:test';
 import type { Route } from '../src/http.ts';
 import { buildApp, matchPath, reply, toJson } from '../src/http.ts';
+import { ADMIT_ALL, NO_EVENTS, publishingStore } from '../src/own-ports.ts';
 import { isFields } from '../src/json.ts';
-import type { Adapters, DatabaseReason, LogFields } from '../src/ports.ts';
+import type { Adapters, DatabaseReason, LogFields, RecordChange } from '../src/ports.ts';
 import { DatabaseRefused, isDatabaseRefused } from '../src/ports.ts';
 import { readMoney, onlyKeys } from '../src/read.ts';
 import { runMain } from '../src/main.ts';
 import type { Command } from '../src/main.ts';
+import { ALL } from '../src/scope.ts';
+import { memoryStore } from './memory-store.ts';
 
 interface Logged {
   readonly event: string;
@@ -40,6 +43,8 @@ function ports(logs: Logged[], events: string[] = [], authenticate: Adapters['au
     clock: { now: () => 0 },
     random: { id: () => 'req' },
     http: { listen: notUsed },
+    requests: ADMIT_ALL,
+    events: NO_EVENTS,
   };
 }
 
@@ -158,7 +163,7 @@ describe('runMain', () => {
       bind: () => {
         events.push('bind');
         const p = ports(logs, events);
-        return {
+        return Promise.resolve({
           ...p,
           http: {
             listen: (_handler, at) => {
@@ -166,7 +171,7 @@ describe('runMain', () => {
               return Promise.resolve({ port: at, stop: () => Promise.resolve() });
             },
           },
-        };
+        });
       },
       routes: () => [],
       commands: () => (run === undefined ? [] : [{ name: 'go', summary: 'Go', run }]),
@@ -252,5 +257,26 @@ describe('a write the database refuses for a rule of its own table', () => {
     const response = await buildApp(routes, ports(logs)).handle(new Request('http://pickle.test/members', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }));
     expect(response.status).toBe(500);
     expect(isDatabaseRefused(fake)).toBe(false);
+  });
+});
+
+describe('an update tells the events port what it changed', () => {
+  // pickle's operations write a record whole, so an update told the events port every field of
+  // the record: an audit trail of a todo moved to done showed its title written again. Now the
+  // record is read first, and only the fields whose values changed are told.
+  test('only the changed fields, and nothing for an update that changed none', async () => {
+    const inner = memoryStore();
+    await inner.migrate([{ name: 'todo', columns: [{ name: 'title', kind: 'text', initial: '' }, { name: 'status', kind: 'text', initial: 'open' }] }]);
+    const heard: (readonly RecordChange[])[] = [];
+    const store = publishingStore(inner, ['todo'], { committed: (changes) => Promise.resolve(void heard.push(changes)) }, { info: () => undefined, warn: () => undefined, error: () => undefined });
+    const id = await store.transaction(ALL, (tx) => tx.insert('todo', { title: 'Ship', status: 'open' }));
+    await store.transaction(ALL, (tx) => tx.update('todo', id, { title: 'Ship', status: 'done' }));
+    await store.transaction(ALL, (tx) => tx.update('todo', id, { title: 'Ship', status: 'done' }));
+    expect(heard.map((batch) => batch.map((c) => [c.change, c.values]))).toEqual([[['created', { title: 'Ship', status: 'open' }]], [['updated', { status: 'done' }]]]);
+  });
+
+  test('a service with no events port keeps its store as it was', () => {
+    const inner = memoryStore();
+    expect(publishingStore(inner, ['todo'], NO_EVENTS, { info: () => undefined, warn: () => undefined, error: () => undefined })).toBe(inner);
   });
 });

@@ -3,11 +3,12 @@ import type { JsonValue } from './json.ts';
 /**
  * The ports generated code calls. Generated business logic imports none of them: it is pure. The
  * template-generated request handlers use them, and a profile binds each to an adapter.
- * Version 3 of the port contract; a change here is a major profile change. Version 2 gave every
+ * Version 4 of the port contract; a change here is a major profile change. Version 2 gave every
  * store transaction a scope, and made `authenticate` return a promise; version 3 has the HTTP
- * server serve a service's pages.
+ * server serve a service's pages; version 4 lets binding wait, shows sign-in the whole request, and
+ * adds the `requests` and `events` ports a project binds to watch requests and changes.
  */
-export const PORT_CONTRACT_VERSION = 3;
+export const PORT_CONTRACT_VERSION = 4;
 
 /** A stored value: integers, text and null. Booleans are stored as 0 and 1. */
 export type RowValue = string | number | null;
@@ -158,9 +159,71 @@ export interface Principal {
   readonly roles?: readonly string[];
 }
 
+/**
+ * A request as a project's modules see it. They never see its body, which only the service reads,
+ * or its query string.
+ */
+export interface Incoming {
+  readonly requestId: string;
+  readonly method: string;
+  readonly path: string;
+  readonly headers: Headers;
+  /** The route that will answer it, as `GET /todos/:id`; undefined when no route matches. */
+  readonly route: string | undefined;
+}
+
 export interface Auth {
-  /** The caller named by the Authorization header, or undefined when it names none or is not valid. */
-  authenticate(authorization: string | undefined): Promise<Principal | undefined>;
+  /**
+   * The caller the request names, or undefined when it names none or is not valid. The runtime
+   * always gives the request; the profile's own sign-in reads only the Authorization header.
+   */
+  authenticate(authorization: string | undefined, request?: Incoming): Promise<Principal | undefined>;
+}
+
+/** How a request ended, once the service has answered it. */
+export interface RequestOutcome {
+  readonly status: number;
+  /** Milliseconds from when the request arrived to when it was answered. */
+  readonly ms: number;
+  /** The caller's subject, when they signed in. */
+  readonly subject: string | undefined;
+}
+
+/**
+ * Hears every request: before it is routed, and once it is answered. A project binds it to count,
+ * trace or limit requests. The profile's own lets every request through and hears nothing.
+ */
+export interface Requests {
+  /**
+   * A response that answers the request in place of the service, such as 429 when a caller sends
+   * too many; undefined lets it through. If this throws, the request is answered 500, so a module
+   * that should let requests through when its own server is down must catch that itself.
+   */
+  admit(request: Incoming): Promise<Response | undefined>;
+  /** Called once the request is answered. It is not awaited, and what it throws is only logged. */
+  done(request: Incoming, outcome: RequestOutcome): void | Promise<void>;
+}
+
+/** A record a transaction created, updated or removed. */
+export interface RecordChange {
+  /** The shape's name for the table. */
+  readonly table: string;
+  readonly id: number;
+  readonly change: 'created' | 'updated' | 'removed';
+  /** The values written: those of a new record, the changed ones of an update, none for a removal. */
+  readonly values: Row;
+  /** The subject whose records the change was made among; undefined outside an owner's scope. */
+  readonly subject: string | undefined;
+}
+
+/**
+ * Hears the records each transaction changed, once it has committed: never those of a transaction
+ * that failed. A project binds it to audit changes or tell other services about them. The request
+ * waits for it, but the changes are already kept: what it throws is logged, and the caller still
+ * gets the answer. A change that must never be lost belongs in a queue job, which commits with it.
+ */
+export interface Events {
+  committed(changes: readonly RecordChange[]): Promise<void>;
 }
 
 export type LogFields = Readonly<Record<string, JsonValue>>;
@@ -205,19 +268,28 @@ export interface HttpServer {
   listen(handler: Handler, port: number, pages: Pages): Promise<Listening>;
 }
 
-/** The adapters a profile binds, one for each port. */
-export interface Adapters {
-  readonly store: EntityStore;
-  readonly auth: Auth;
+/** The adapters bound before the store and sign-in: what a project's logger and secrets are given. */
+export interface Basics {
   readonly logger: Logger;
   readonly secrets: Secrets;
   readonly clock: Clock;
   readonly random: Random;
-  readonly http: HttpServer;
 }
 
-/** The ports as generated code sees them: the adapters, with the store scoped by the runtime. */
-export interface Ports extends Omit<Adapters, 'store'> {
+/** The adapters a profile binds, one for each port. */
+export interface Adapters extends Basics {
+  readonly store: EntityStore;
+  readonly auth: Auth;
+  readonly http: HttpServer;
+  readonly requests: Requests;
+  readonly events: Events;
+}
+
+/**
+ * The ports as generated code sees them: the adapters, with the store scoped by the runtime. Only
+ * the runtime calls `requests` and `events`.
+ */
+export interface Ports extends Omit<Adapters, 'store' | 'requests' | 'events'> {
   readonly store: Store;
 }
 
@@ -226,20 +298,25 @@ export type Settings = Readonly<Record<string, string | undefined>>;
 
 /**
  * A module a project writes to bind a port itself (ADR 8). It is given the settings and the
- * adapters bound before it, and returns its adapter.
+ * adapters bound before it, and returns its adapter, or a promise of it when it must first fetch
+ * something, such as secrets from a vault: the service starts once it resolves.
  */
-export type OwnAdapter<T> = (settings: Settings, bound: Adapters) => T;
+export type OwnAdapter<T, Bound = Adapters> = (settings: Settings, bound: Bound) => T | Promise<T>;
 
 /**
- * The ports a project may bind itself, bound in this order: the logger, given the profile's
- * adapters; secrets, given those with the project's logger; and sign-in, given those with the
- * project's secrets too. The profile's own sign-in logs to the project's logger.
+ * The ports a project may bind itself, bound in this order: the logger, given the profile's basics;
+ * secrets, given those with the project's logger. The profile then opens the store and its own
+ * sign-in with the secrets PICKLE_DATABASE_URL and PICKLE_API_TOKENS, read through the secrets
+ * port, and logging to the project's logger. Then sign-in, requests and events, each given every
+ * adapter bound before it.
  */
 export interface OwnAdapters {
-  readonly logger?: OwnAdapter<Logger>;
-  readonly secrets?: OwnAdapter<Secrets>;
+  readonly logger?: OwnAdapter<Logger, Basics>;
+  readonly secrets?: OwnAdapter<Secrets, Basics>;
   readonly auth?: OwnAdapter<Auth>;
+  readonly requests?: OwnAdapter<Requests>;
+  readonly events?: OwnAdapter<Events>;
 }
 
 /** What a profile exports to bind every port: its own adapters, and the project's over them. */
-export type BindPorts = (settings: Settings, own?: OwnAdapters) => Adapters;
+export type BindPorts = (settings: Settings, own?: OwnAdapters) => Promise<Adapters>;

@@ -75,7 +75,7 @@ describe('bindPorts', () => {
   test('wires settings into auth, secrets and a SQLite file, and serves a built app end to end', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pickle-bind-'));
     dirs.push(dir);
-    const adapters = bindPorts({ PICKLE_DATABASE: join(dir, 'app.sqlite'), PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=s3cret', API_KEY: 'k' });
+    const adapters = await bindPorts({ PICKLE_DATABASE: join(dir, 'app.sqlite'), PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=s3cret', API_KEY: 'k' });
     expect(adapters.secrets.get('API_KEY')).toBe('k');
     expect(adapters.secrets.get('PICKLE_API_TOKENS')).toBe('alice=s3cret');
     expect(adapters.clock.now()).toBeGreaterThan(0);
@@ -133,7 +133,7 @@ describe('bindPorts', () => {
   });
 
   test("serves each signed-in caller only their own records of an owned table, and another's as not found", async () => {
-    const adapters = bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=tok-a,bob=tok-b' });
+    const adapters = await bindPorts({ PICKLE_DATABASE: ':memory:', PICKLE_LOG: 'silent', PICKLE_API_TOKENS: 'alice=tok-a,bob=tok-b' });
     await adapters.store.migrate([{ name: 'notes', owned: true, columns: [{ name: 'text', kind: 'text', initial: '' }] }]);
     const routes = (ports: Ports): readonly Route[] => [
       {

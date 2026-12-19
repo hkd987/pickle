@@ -255,14 +255,14 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": null} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out", "profile.source: must be \"builtin:<name>\" or \"path:<folder>\""] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["logger"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["design"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out"] |
-        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["bogus"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out", "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": ["bogus"]} | ["adapters: a library has no ports to bind; leave \"adapters\" out", "adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "settings": {}} | ["settings: a library reads no settings, because it starts no service; leave \"settings\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "settings": null} | ["settings: a library reads no settings, because it starts no service; leave \"settings\" out", "settings: must map names to strings"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "profile": {"source": "builtin:bun-service"}, "adapters": ["logger"], "settings": {"region": "eu"}} | ["profile: a library has no profile, because it does no I/O; leave \"profile\" out", "adapters: a library has no ports to bind; leave \"adapters\" out", "settings: a library reads no settings, because it starts no service; leave \"settings\" out"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": []} | [] |
 
   @id:config-adapters
-  Rule: pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, design, logger and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"
+  Rule: pickle.json's adapters, left out, are none; otherwise they must be a list of text in which each is one of auth, design, events, logger, requests and secrets and none is listed twice, and they are kept as listed; anything else is a problem with the message "adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"
 
     Scenario Outline: reading adapters
       When pickle.json holds:
@@ -281,6 +281,7 @@ Feature: The project's pickle.json
         | {"schemaVersion": 1, "name": "shop", "adapters": ["logger"]} | ["logger"] |
         | {"schemaVersion": 1, "name": "shop", "adapters": ["secrets", "auth", "logger"]} | ["secrets", "auth", "logger"] |
         | {"schemaVersion": 1, "name": "shop", "adapters": ["design"]} | ["design"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["events", "requests"]} | ["events", "requests"] |
         | {"schemaVersion": 1, "name": "names", "kind": "library", "adapters": []} | [] |
 
     Scenario Outline: refusing adapters
@@ -295,14 +296,15 @@ Feature: The project's pickle.json
 
       Examples:
         | config | problems |
-        | {"schemaVersion": 1, "name": "shop", "adapters": "logger"} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": null} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": {"logger": true}} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": ["store"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": ["Logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", 1]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", "auth", "logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
-        | {"schemaVersion": 1, "name": "shop", "adapters": ["design", "Design"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": "logger"} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": null} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": {"logger": true}} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["store"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["Logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", 1]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["logger", "auth", "logger"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["requests", "events", "requests"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
+        | {"schemaVersion": 1, "name": "shop", "adapters": ["design", "Design"]} | ["adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets"] |
 
   @id:config-settings
   Rule: pickle.json's settings, left out, are none; otherwise they must be a mapping, or they are a problem with the message "settings: must map names to strings"; each setting, in order, whose name is not a letter followed by letters, digits and underscores is a problem with the message "settings.", its name, and ": must be a letter followed by letters, digits and underscores", and then, whose value is not text, a problem with the message "settings.", its name, and ": must be a string"; the settings with neither problem are kept in order, each as its name and its value
@@ -462,7 +464,7 @@ Feature: The project's pickle.json
         """
       Then pickle.json is refused with:
         """
-        ["extra: unknown key", "schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "features: must list one or more globs", "shape: must be the path of the shape file", "settings.a: must be a string", "subjectWords: must list technology words in lower case, from: json, yaml, status code", "profile.other: unknown key", "profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:", "adapters: must list the ports the project binds itself, each once, from: auth, design, logger, secrets", "build.unknown: unknown key", "build.repairRetries: must be an integer from 0 to 10", "build.model: must be a non-empty string", "build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64"]
+        ["extra: unknown key", "schemaVersion: must be 1", "name: must be lowercase letters, digits and hyphens, starting with a letter", "features: must list one or more globs", "shape: must be the path of the shape file", "settings.a: must be a string", "subjectWords: must list technology words in lower case, from: json, yaml, status code", "profile.other: unknown key", "profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:", "adapters: must list the ports the project binds itself, each once, from: auth, design, events, logger, requests, secrets", "build.unknown: unknown key", "build.repairRetries: must be an integer from 0 to 10", "build.model: must be a non-empty string", "build.targets: must list one or more of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64, bun-windows-x64"]
         """
 
     Scenario: refusing a library with a profile and other problems

@@ -1,9 +1,13 @@
 {
   "basis": "7ca494c7a013d8df23f7aa5180baca295c3192408264cf35f0b755f7fafba0f8",
-  "body": "const dir = joinPath([root, 'adapters']);\nif (config.adapters.length === 0) {\n  return { files: [], problems: [] };\n}\nconst problems: T.Problem[] = [];\nfor (const port of config.adapters) {\n  const modulePath = joinPath([root, 'adapters', port + '.ts']);\n  const present = await ports.fs.exists(modulePath);\n  if (!present) {\n    problems.push({\n      severity: 'error',\n      code: 'no-adapter',\n      message: 'pickle.json says the project binds ' + port + ' itself, but adapters/' + port + '.ts is missing.',\n      location: { file: 'pickle.json', line: 1 },\n    });\n  }\n}\nconst listed = await ports.fs.glob(dir, '**/*');\nconst files: T.TextFile[] = [];\nfor (const path of listed) {\n  const content = await ports.fs.readText(joinPath([dir, path]));\n  if (content !== undefined) {\n    files.push({ path, content });\n  }\n}\nreturn { files, problems };",
-  "digest": "5946763a8c3d0b4886f91960be70ee484e3e551ebbf0fba6e8041f4fd1651040",
-  "key": "ef2d1ada08afeb81431333db2c5c1220a1360f7a8fa27c5ce4b8f2dc163e7d16",
+  "body": "const dir = joinPath([root, 'adapters']);\nif (config.adapters.length === 0) {\n  return { files: [], problems: [] };\n}\nconst problems: T.Problem[] = [];\nfor (const port of config.adapters) {\n  const present = await ports.fs.exists(joinPath([root, 'adapters', port + '.ts']));\n  if (!present) {\n    problems.push({\n      severity: 'error',\n      code: 'no-adapter',\n      message: 'pickle.json says the project binds ' + port + ' itself, but adapters/' + port + '.ts is missing.',\n      location: { file: 'pickle.json', line: 1 },\n    });\n  }\n}\nconst listed = await ports.fs.glob(dir, '**/*');\nconst files: T.TextFile[] = [];\nfor (const path of listed) {\n  const content = await ports.fs.readText(joinPath([root, 'adapters', path]));\n  if (content !== undefined) {\n    files.push({ path, content });\n  }\n}\nreturn { files, problems };",
+  "digest": "742a8974efa1a5aff62f0c7107180a616ef1fa5ea85c8289f0603f339bd73b32",
+  "key": "aab174329c78c1f1561b552119a1c297bd702555e705fca2d0d18f0e1e3afff5",
   "operation": "projectAdapters",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "project-adapters"
   ]

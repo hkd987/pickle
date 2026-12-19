@@ -13,7 +13,7 @@ const runner = bunTestRunner({ testkit: TESTKIT });
  */
 const STUB_APP: Readonly<Record<string, string>> = {
   'lib/profile/index.ts': [
-    'export function bindPorts(env: Record<string, string>) {',
+    'export async function bindPorts(env: Record<string, string>) {',
     "  if (env.PICKLE_DATABASE !== ':memory:' || env.PICKLE_LOG !== 'silent') throw new Error('unexpected env');",
     '  return { token: env.PICKLE_API_TOKENS, store: { migrate: async (_tables: unknown) => {}, close: async () => {} } };',
     '}',
@@ -228,7 +228,7 @@ function migratingApp(tables: readonly unknown[], migrations: readonly unknown[]
     ...STUB_APP,
     'src/schema.ts': `export const tables = ${JSON.stringify(tables)};\n`,
     'lib/profile/index.ts': [
-      'export function bindPorts(_env: Record<string, string>) {',
+      'export async function bindPorts(_env: Record<string, string>) {',
       '  const migrations: unknown[] = [];',
       '  return { migrations, store: { migrate: async (tables: unknown) => { migrations.push(tables); }, close: async () => {} } };',
       '}',

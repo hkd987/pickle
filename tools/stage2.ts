@@ -4,8 +4,8 @@
 // for review; the exit code is 1 only when the working tree's release build fails where HEAD's
 // passed.
 //
-//   bun tools/stage2.ts [example ...]     (default: every folder in examples/)
-import { cpSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+//   bun tools/stage2.ts [example ...]     (default: every project in examples/)
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -30,7 +30,9 @@ function copyExample(name: string, to: string): void {
   cpSync(join(REPO, 'examples', name), to, { recursive: true, filter: (source) => !source.includes(join('.pickle', 'build')) });
 }
 
-const examples = process.argv.slice(2).length > 0 ? process.argv.slice(2) : readdirSync(join(REPO, 'examples')).sort();
+const examples = process.argv.slice(2).length > 0 ? process.argv.slice(2) : readdirSync(join(REPO, 'examples'))
+        .filter((name) => existsSync(join(REPO, 'examples', name, 'pickle.json')))
+        .sort();
 const work = mkdtempSync(join(tmpdir(), 'pickle-stage2-'));
 const old = join(work, 'head');
 let worse = false;

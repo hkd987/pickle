@@ -1,4 +1,5 @@
-import type { Adapters, Auth, Clock, EntityStore, HttpServer, LogFields, Logger, OwnAdapters, Page, Random, Secrets, Settings } from '@pickle/runtime';
+import type { Adapters, Auth, Basics, Clock, EntityStore, HttpServer, LogFields, Logger, OwnAdapters, Page, Random, Secrets, Settings } from '@pickle/runtime';
+import { ADMIT_ALL, NO_EVENTS } from '@pickle/runtime';
 import { tokenAuth } from './auth.ts';
 import { oidcAuth } from './oidc.ts';
 import { postgresStore } from './postgres.ts';
@@ -10,7 +11,7 @@ export { postgresStore } from './postgres.ts';
 export { sqliteStore } from './store.ts';
 
 /** The profile's identity and the port contract version it implements. */
-export const PROFILE = { name: 'bun-service', version: '0.2.0', portContract: 3 } as const;
+export const PROFILE = { name: 'bun-service', version: '0.3.0', portContract: 4 } as const;
 
 export function systemClock(): Clock {
   return { now: () => Date.now() };
@@ -87,34 +88,45 @@ export function authFor(settings: Settings, clock: Clock, logger: Logger): Auth 
 }
 
 /**
+ * The settings with the two secrets the profile reads, PICKLE_DATABASE_URL and PICKLE_API_TOKENS,
+ * taken from the secrets port. A secret the port does not hold comes from the settings.
+ */
+function withSecrets(settings: Settings, secrets: Secrets): Settings {
+  const secret = (name: string): string | undefined => secrets.get(name) ?? settings[name];
+  return { ...settings, PICKLE_DATABASE_URL: secret('PICKLE_DATABASE_URL'), PICKLE_API_TOKENS: secret('PICKLE_API_TOKENS') };
+}
+
+/**
  * Binds every port to its Bun adapter. PICKLE_DATABASE_URL is a Postgres database to keep records
  * in; without it, PICKLE_DATABASE is the SQLite file (default `data.sqlite`). PICKLE_API_TOKENS are
  * the accepted bearer tokens, or PICKLE_AUTH_ISSUER names an identity provider (see `authFor`), and
  * PICKLE_LOG=silent turns logging off.
  *
- * A project's own modules are then bound over these, in the order `OwnAdapters` gives; when the
- * project has its own logger, the profile's sign-in logs to it. PICKLE_LOG=silent is the operator's
- * word, so it holds over a project's own logger too: that logger is not bound at all.
+ * A project's own modules are bound over these, in the order `OwnAdapters` gives, each awaited.
+ * The store and the profile's sign-in come after the project's logger and secrets: they read
+ * PICKLE_DATABASE_URL and PICKLE_API_TOKENS through the secrets port, and sign-in logs to the
+ * project's logger. PICKLE_LOG=silent is the operator's word, so it holds over a project's own
+ * logger too: that logger is not bound at all.
  */
-export function bindPorts(settings: Settings, own: OwnAdapters = {}): Adapters {
+export async function bindPorts(settings: Settings, own: OwnAdapters = {}): Promise<Adapters> {
   const clock = systemClock();
   const silent = settings['PICKLE_LOG'] === 'silent';
   const json = jsonLogger(clock, silent ? () => undefined : (line) => process.stderr.write(line));
+  const plain: Basics = { logger: json, secrets: envSecrets(settings), clock, random: cryptoRandom() };
+  const logged: Basics = own.logger === undefined || silent ? plain : { ...plain, logger: await own.logger(settings, plain) };
+  const basics: Basics = own.secrets === undefined ? logged : { ...logged, secrets: await own.secrets(settings, logged) };
+  const kept = withSecrets(settings, basics.secrets);
+  // Sign-in first: when its settings are wrong, binding stops before a database is opened.
+  const auth = authFor(kept, clock, basics.logger);
   const profile: Adapters = {
-    store: storeFor(settings),
-    auth: authFor(settings, clock, json),
-    logger: json,
-    secrets: envSecrets(settings),
-    clock,
-    random: cryptoRandom(),
+    ...basics,
+    store: storeFor(kept),
+    auth,
     http: bunHttp(),
+    requests: ADMIT_ALL,
+    events: NO_EVENTS,
   };
-  const withLogger: Adapters = own.logger === undefined || silent ? profile : withOwnLogger(profile, own.logger(settings, profile), settings);
-  const withSecrets: Adapters = own.secrets === undefined ? withLogger : { ...withLogger, secrets: own.secrets(settings, withLogger) };
-  return own.auth === undefined ? withSecrets : { ...withSecrets, auth: own.auth(settings, withSecrets) };
-}
-
-/** The profile's adapters with the project's logger, and the profile's sign-in logging to it. */
-function withOwnLogger(profile: Adapters, logger: Logger, settings: Settings): Adapters {
-  return { ...profile, logger, auth: authFor(settings, profile.clock, logger) };
+  const signed: Adapters = own.auth === undefined ? profile : { ...profile, auth: await own.auth(settings, profile) };
+  const heard: Adapters = own.requests === undefined ? signed : { ...signed, requests: await own.requests(settings, signed) };
+  return own.events === undefined ? heard : { ...heard, events: await own.events(settings, heard) };
 }

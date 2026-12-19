@@ -2209,7 +2209,7 @@ types:
   # or a library (functions, exported from one module, with no profile and no I/O).
   AppKind: [service, library]
   # A port a project may bind with a module of its own, in its adapters folder (ADR 8).
-  OwnPort: [auth, design, logger, secrets]
+  OwnPort: [auth, design, events, logger, requests, secrets]
   # pickle.json, read: what the project is called and what kind of app it builds, where its
   # feature files and shape file are, where its profile comes from, its settings, the technology
   # words its feature files may use, and how pickle builds it.

@@ -1,12 +1,12 @@
 {
   "basis": "1eccc74b6812cff953be9a38de34f4676b83016c836587cc086cf45cd3b169b8",
   "body": "const bodies = logic.flatMap((unit) =>\n  unit.body === undefined ? [] : [{ name: unit.callable.name, body: unit.body }]\n);\nconst stepSources = steps.flatMap((unit) =>\n  unit.source === undefined ? [] : [{ feature: unit.feature.file, source: unit.source }]\n);\nconst base: T.AppInput = {\n  name: task.config.name,\n  kind: task.config.kind,\n  version: task.version,\n  shape: task.shape,\n  features: task.features,\n  trees: task.trees,\n  bodies,\n  steps: stepSources,\n  examples,\n  propertyRuns: task.config.build.propertyRuns,\n  adapters: task.config.adapters,\n  settings: task.config.settings,\n};\nif (task.commandLine === undefined) {\n  return base;\n}\nreturn { ...base, commandLine: task.commandLine };",
-  "digest": "96eb5a7106739933269282adf6563af5200ae2738ab788ee3d08baabe2113d5e",
-  "key": "ac52260427b07c1a85037a20678ce285830a0badc7f83a91a014ffa53d9dc67c",
+  "digest": "b6ddf3a866c326a152f25aa00b58247ea3c3431deb117d2244159e90cce36206",
+  "key": "f1da59d98b28e685dc4f9f5d57d01b08fef767e7d9c7272a785022c28ee4c6e2",
   "operation": "appInput",
   "origin": {
     "model": "sonnet",
-    "status": "generated"
+    "status": "carried"
   },
   "rules": [
     "app-input"

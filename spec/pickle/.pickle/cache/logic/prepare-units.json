@@ -1,12 +1,12 @@
 {
   "basis": "64c5b7ba93273d8be135f2de0939373dc980fdfc63f05a7dc638620007ff6d54",
   "body": "const model = project.config.build.model;\nconst testModel = project.config.build.testModel;\nconst shape = project.shape;\n\nconst treeUnits = await Promise.all(\n  project.rules.map(async (rule) => {\n    const key = await ruleTreeKey(ports, rule, model);\n    return ruleTreeUnit(ports, rule, shape, key, model);\n  }),\n);\n\nconst checksByOperation = new Map<string, T.RuleCheck[]>();\nconst trees: T.RuleTree[] = [];\nfor (const unit of treeUnits) {\n  const tree = unit.tree;\n  if (tree === undefined) {\n    continue;\n  }\n  trees.push(tree);\n  const list = checksByOperation.get(tree.operation);\n  if (list === undefined) {\n    checksByOperation.set(tree.operation, [{ rule: unit.rule, tree }]);\n  } else {\n    list.push({ rule: unit.rule, tree });\n  }\n}\n\nconst [logic, steps] = await Promise.all([\n  Promise.all(\n    callables(shape).map((callable) =>\n      logicUnit(ports, shape, callable, checksByOperation.get(callable.name) ?? [], hashes, model),\n    ),\n  ),\n  Promise.all(\n    testedFeatures(project.features).map((feature) =>\n      stepsUnit(ports, project.config.kind, project.config.name, shape, feature, trees, testModel),\n    ),\n  ),\n]);\n\nconst examplesOrNone = await Promise.all(\n  treeUnits.map(async (unit): Promise<T.RuleExamples | undefined> => {\n    const tree = unit.tree;\n    if (tree === undefined) {\n      return undefined;\n    }\n    const named = callablesNamed(shape, tree.operation);\n    const callable = named[0];\n    if (callable === undefined) {\n      return undefined;\n    }\n    const signature = examplesSignature(shape, callable, hashes);\n    const entry = await ports.cache.read(cacheFile('examples', unit.rule.id));\n    return { rule: unit.rule.id, examples: cachedExamples(entry ?? null, signature) };\n  }),\n);\n\nconst examples: T.RuleExamples[] = [];\nfor (const item of examplesOrNone) {\n  if (item !== undefined) {\n    examples.push(item);\n  }\n}\n\nreturn { trees: treeUnits, logic, steps, examples };",
-  "digest": "051d43ec3fb965c89f3a23083d3940bc3cc5515e203aa80df53d9ae7670406d5",
-  "key": "a887c05c86ac99171429a158ebb686a27cc4eb467f4a1e8ce9cb4a459be3a046",
+  "digest": "6352d2b4e516db607bef69633f8d3774947abccf25e71a5fdb86a9b81ac65a23",
+  "key": "a94420b68626964248582c123ac69000bfe63f17e6ef3cbbcbfeaaeb1df0395e",
   "operation": "prepareUnits",
   "origin": {
     "model": "sonnet",
-    "status": "generated"
+    "status": "carried"
   },
   "rules": [
     "prepare-units"

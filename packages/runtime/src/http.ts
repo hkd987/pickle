@@ -1,5 +1,6 @@
 import type { JsonValue } from './json.ts';
-import type { Adapters, DatabaseReason, EntityStoreTx, Ports, Principal } from './ports.ts';
+import type { Adapters, DatabaseReason, EntityStoreTx, Incoming, Ports, Principal } from './ports.ts';
+import { heard, withRequestId } from './own-ports.ts';
 import { isDatabaseRefused } from './ports.ts';
 import { NONE, portsFor, scopeOf } from './scope.ts';
 
@@ -311,9 +312,9 @@ function forCaller(routes: (ports: Ports) => readonly Route[], adapters: Adapter
 }
 
 /**
- * The request pipeline every generated service runs: route match, the route's auth policy, body
- * parsing and limits, the handler in the caller's scope, and a generic error that never leaks
- * internals. Hand-written and reviewed; never generated.
+ * The request pipeline every generated service runs: the requests port's admission, route match,
+ * the route's auth policy, body parsing and limits, the handler in the caller's scope, and a
+ * generic error that never leaks internals. Hand-written and reviewed; never generated.
  */
 export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: Adapters): App {
   const table = routes(portsFor(adapters, NONE));
@@ -322,17 +323,28 @@ export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: A
       const requestId = adapters.random.id();
       const started = adapters.clock.now();
       const url = new URL(request.url);
-      let result: Reply;
+      const match = find(table, request.method, url.pathname);
+      const incoming: Incoming = {
+        requestId,
+        method: request.method,
+        path: url.pathname,
+        headers: request.headers,
+        route: match === undefined || 'allowed' in match ? undefined : `${match.route.method} ${match.route.path}`,
+      };
+      let result: Reply | Response;
       let headers: Readonly<Record<string, string>> = {};
+      let principal: Principal | undefined;
       try {
-        const match = find(table, request.method, url.pathname);
-        if (match === undefined) {
+        const admitted = await adapters.requests.admit(incoming);
+        if (admitted !== undefined) {
+          result = admitted;
+        } else if (match === undefined) {
           result = notFound('No such route.');
         } else if ('allowed' in match) {
           result = reply(405, { error: 'method-not-allowed', message: `${request.method} is not allowed here.` });
           headers = { allow: match.allowed.join(', ') };
         } else {
-          const principal = await adapters.auth.authenticate(request.headers.get('authorization') ?? undefined);
+          principal = await adapters.auth.authenticate(request.headers.get('authorization') ?? undefined, incoming);
           const refused = refusal(match.route.policy, principal);
           if (refused !== undefined) {
             result = refused;
@@ -358,14 +370,10 @@ export function buildApp(routes: (ports: Ports) => readonly Route[], adapters: A
         });
         result = internalError();
       }
-      adapters.logger.info('request', {
-        requestId,
-        method: request.method,
-        path: url.pathname,
-        status: result.status,
-        ms: adapters.clock.now() - started,
-      });
-      return respond(result, requestId, headers);
+      const ms = adapters.clock.now() - started;
+      adapters.logger.info('request', { requestId, method: request.method, path: url.pathname, status: result.status, ms });
+      heard(adapters, incoming, { status: result.status, ms, subject: principal?.subject });
+      return result instanceof Response ? withRequestId(result, requestId) : respond(result, requestId, headers);
     },
   };
 }
