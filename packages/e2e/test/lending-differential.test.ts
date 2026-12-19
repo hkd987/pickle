@@ -9,6 +9,7 @@
 // which `bun tools/with-postgres.ts` sets (and `bun run check` uses).
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { SQL } from 'bun';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IdentityProvider } from '../src/identity.ts';
 import { identityProvider } from '../src/identity.ts';
@@ -527,6 +528,27 @@ describe('the new lending service beside the old one', () => {
  * today; when pickle learns to say it, the entry fails, and is removed. The services may disagree
  * here, so their ids part ways: each request names the records its own service made.
  */
+describe("the new service's late fee, proved", () => {
+  test('back-late is proved on the model: the release build has Leadline re-check its committed proof with Lean', async () => {
+    const report: unknown = JSON.parse(await readFile(join(root.dir, 'lending', '.pickle', 'build', 'report.json'), 'utf8'));
+    expect(report).toMatchObject({
+      rules: [
+        { id: 'back-on-time', verdict: 'verified', assurance: 'checked' },
+        {
+          id: 'back-late',
+          verdict: 'verified',
+          assurance: 'proved-on-model',
+          proof: {
+            outcome: 'proved-on-model',
+            reason: 'Leadline re-checked the proof on its model of giveBack in .leadline/evidence/giveBack/back-late: no bug found in the encoding',
+          },
+        },
+        { id: 'back-twice', verdict: 'verified', assurance: 'checked' },
+      ],
+    });
+  });
+});
+
 describe('what the new service does not do yet as the old one does', () => {
   test('request-size: the old service takes a request of more than 1 MB; the new one refuses it', async () => {
     const replies = await send(ask.addMember('n'.repeat(1_000_001)));

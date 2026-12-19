@@ -31,7 +31,7 @@ Feature: Returning tools
       Then the loan is returned
       And its late fee is 0.00
 
-  @id:back-late
+  @id:back-late @prove @pattern:total
   Rule: Giving back a loan that is out, kept for more days than the loan's days, makes it returned with a late fee of 0.50 for each day kept past the loan's days
     Assumes: the days kept is at least 0
     Assumes: the days kept is at most the loan's days plus 180,143,985,094,819

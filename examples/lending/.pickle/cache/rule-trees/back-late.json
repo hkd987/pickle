@@ -1,7 +1,11 @@
 {
-  "digest": "8c94c3ccb191df1faa9f7e03f0a4d3d2618ac91b424aabeb7c067239ca32ba83",
-  "key": "6aad0720c2212356f2043be54991a2bfa2d6ce6de21605e9f83740c742617414",
-  "restated": "For any call to give back where the days kept is at least 0, and the days kept is at most the loan's days before plus 180143985094819, the rule's scenarios must pass.",
+  "digest": "9b5f744df9ff6b50943f443f31e4615397972ca6aa89799ce2287d3ec1db7784",
+  "key": "e20688303da03d9e4572b9b75180b1d94a8edd4bf89f20f91218663e8e872538",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to give back where the days kept is at least 0, and the days kept is at most the loan's days before plus 180143985094819, it returns a valid result and never fails.",
   "rule": "back-late",
   "text": "Giving back a loan that is out, kept for more days than the loan's days, makes it returned with a late fee of 0.50 for each day kept past the loan's days",
   "tree": {
@@ -17,6 +21,9 @@
       }
     ],
     "operation": "giveBack",
+    "pattern": {
+      "kind": "total"
+    },
     "rule": "back-late"
   }
 }

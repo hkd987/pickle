@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "symbol": "giveBack",
+  "language": "typescript",
+  "file": ".pickle/build/app/src/logic/give-back.ts",
+  "ruleId": "back-late",
+  "rule": "Giving back a loan that is out, kept for more days than the loan's days, makes it returned with a late fee of 0.50 for each day kept past the loan's days",
+  "pattern": "total",
+  "sourceHash": "sha256:8a29830c407464e924113a8c2fd5382b1d6c5a569148ad30032c9bfdb7cdba03",
+  "ruleHash": "sha256:3398d277a819987252c572feb3f5fc54ca93d57ebe07f340bfd2a7af2262f7f1",
+  "result": "proved",
+  "outcome": "no bug found in the encoding",
+  "lane": "breeze",
+  "theorem": "giveBack_ok",
+  "codeProofCommit": "cfc4616452dbd273e2a14286441f40b89d174c9f",
+  "leanToolchain": "leanprover/lean4:v4.35.0",
+  "evidencePath": ".leadline/evidence/giveBack/back-late",
+  "recordedAt": "2026-12-19T00:48:53.003Z",
+  "durationSeconds": 463
+}

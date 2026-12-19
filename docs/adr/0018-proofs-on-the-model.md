@@ -95,6 +95,28 @@ ran code-proof's Breeze lane on `applyCoupon`, as a release build writes it:
 The proof covers one rule. The pilot's other two rules are `checked`: their scenarios and property
 checks passed.
 
+## The second proof
+
+Lending's `back-late` ("Giving back a loan that is out, kept for more days than the loan's days,
+makes it returned with a late fee of 0.50 for each day kept past the loan's days", pattern `total`)
+is proved on the model too, in `examples/lending/.leadline/evidence`. It differs from the first in
+three ways:
+- **A union result.** `giveBack` returns a refusal or a record. The model writes a `refused` flag
+  and, when it is clear, the new status's tag and the fee, and the claim says the call does not
+  refuse and returns `returned` with a fee of `50 × (days kept − loan's days)` that fits the
+  `lateFee` field.
+- **A bound that ties two inputs.** The second `Assumes:` line bounds the days kept by the loan's
+  days plus 180,143,985,094,819. That bound is what keeps `lateDays * 50` below `2^53`, so the
+  double arithmetic is exact, and what keeps the fee within its field. The route checks it against
+  the loan it loaded before calling.
+- **A domain wider than the shape's.** The shape holds a loan's days to 1 to 28 when a loan is
+  made, but the table is shared with the old service, so the claim covers every `int`.
+
+Breeze's checker passes `giveBack_ok` in about 17 seconds. The differential test ran the model and
+the TypeScript on 128 inputs, and they agreed on all of them. `lending-differential.test.ts` expects
+`proved-on-model`, so CI fails if the re-check cannot run. The rule was proved because a person
+chose it. Lending's other two rules are `checked`.
+
 ## When to look again
 
 If a prover that works on TypeScript itself becomes available, its first target is the strict

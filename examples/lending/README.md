@@ -47,8 +47,17 @@ Then a person added what only the code knows, reading the functions each route r
   180,143,985,094,819: the most days past them whose late fee, at 50 cents a day, fits in
   2^53 - 1 cents. The line bounds one input by another, so the service checks it against the loan
   it loaded, and the property check draws only inputs that meet it.
+- `back-late`, the rule for the late fee, is tagged `@prove @pattern:total`, and `leadline.json`
+  beside `pickle.json` lets Leadline prove it. Its proof is committed under
+  `.leadline/evidence/giveBack/back-late`. On Leadline's model of `giveBack`, a loan that is out
+  and kept past its days is given back with 50 cents for each day past them, and the fee fits its
+  field. That holds for every loan's days and days kept that the `int` type and the `Assumes:`
+  lines admit, including days outside 1 to 28, which only the old service can store. Each build
+  has Leadline re-check the proof with Lean, and prints `proof: proved on the model`.
 
-The build took one round and five model calls, with no repairs.
+The build took one round and five model calls, with no repairs. Tagging `back-late` for a proof
+wrote its tree, its body and the steps of `returning.feature` again: one more round, three model
+calls.
 
 ## How the files connect
 
@@ -58,6 +67,7 @@ The build took one round and five model calls, with no repairs.
 | `shape.yaml` | Entities, the machine, `giveBack`, limits, fields, the tables they adopt | `pickle reverse`, then a person |
 | `routes.lock.json` | The old routes, and what each runs | `pickle routes`, from the old service's code |
 | `features/returning.feature` | The rules of `giveBack` | A person, from the old `giveBack` function |
+| `leadline.json`, `.leadline/evidence` | Where Leadline finds the rules to prove, and the proof of `back-late` | A person; the proof by Leadline's proof lane, once a person approved the rule |
 
 ## Beside the old service
 
