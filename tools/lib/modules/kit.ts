@@ -64,6 +64,9 @@ export interface Trial {
   run(kit: Kit): Promise<void>;
 }
 
+/** Thrown by a trial when this machine cannot run it, though its programs are installed; the trial is skipped with the reason. */
+export class Unavailable extends Error {}
+
 /** A program the trial needs: `<NAME>_BIN` when set, else the name found on PATH. */
 export function program(name: string): string | undefined {
   const variable = `${name.toUpperCase().replace(/[^A-Z0-9]/gu, '_')}_BIN`;

@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { JsonValue } from '../../../packages/runtime/src/json.ts';
 import type { Kit, Trial } from './kit.ts';
-import { call, field, freePort, items, need, parsed, waitFor } from './kit.ts';
+import { call, field, freePort, items, need, parsed, Unavailable, waitFor } from './kit.ts';
 import { receiverNeeds, startReceiver } from './otlp.ts';
 
 /** Creates a todo as ada, checks it was created, and gives the request id the service answered with. */
@@ -116,13 +116,23 @@ const syslog: Trial = {
     );
     // Until rsyslog listens, the probe's datagrams are refused, which is what it waits through.
     const probe = await Bun.udpSocket({ socket: { error: () => undefined } });
-    const server = await kit.start([need('rsyslogd'), '-n', '-f', config, '-i', join(kit.dir, 'rsyslog.pid')], {
-      ready: async () => {
-        probe.send('<14>1 - - probe - - - ready', port, '127.0.0.1');
-        return (await fileText(out)).includes('ready');
-      },
-    });
-    probe.close();
+    const server = await kit
+      .start([need('rsyslogd'), '-n', '-f', config, '-i', join(kit.dir, 'rsyslog.pid')], {
+        ready: async () => {
+          probe.send('<14>1 - - probe - - - ready', port, '127.0.0.1');
+          return (await fileText(out)).includes('ready');
+        },
+      })
+      .catch((error: unknown) => {
+        // Ubuntu's AppArmor profile lets the system rsyslogd read only its own configuration.
+        if (error instanceof Error && error.message.includes('could not open config file')) {
+          throw new Unavailable('rsyslogd may not read a configuration of its own here (on Ubuntu, AppArmor confines it)');
+        }
+        throw error;
+      })
+      .finally(() => {
+        probe.close();
+      });
     const service = await kit.serve({ ...kit.plain, SYSLOG_PORT: String(port) });
     const id = await createTodo(kit, service.url, 'Send to syslog');
     await waitFor(async () => (await fileText(out)).includes(id), 5000, 'the request message').catch(() => undefined);

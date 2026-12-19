@@ -10,7 +10,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Kit, Started, Trial } from './lib/modules/kit.ts';
-import { build, database, freePort, program, project, scratchDir, spawn, waitFor } from './lib/modules/kit.ts';
+import { build, database, freePort, program, project, scratchDir, spawn, Unavailable, waitFor } from './lib/modules/kit.ts';
 import { AUTH_TRIALS } from './lib/modules/trials-auth.ts';
 import { LOGGER_TRIALS } from './lib/modules/trials-logger.ts';
 import { SECRETS_TRIALS } from './lib/modules/trials-secrets.ts';
@@ -33,6 +33,7 @@ async function tryOne(trial: Trial, root: string, cluster: string): Promise<Outc
   const dir = await scratchDir(root, trial.module);
   const problems: string[] = [];
   const notes: string[] = [];
+  let unavailable: string | undefined;
   const running: Started[] = [];
   const db = await database(cluster);
   try {
@@ -88,10 +89,17 @@ async function tryOne(trial: Trial, root: string, cluster: string): Promise<Outc
     };
     await trial.run(kit);
   } catch (error) {
-    problems.push(error instanceof Error ? error.message : String(error));
+    if (error instanceof Unavailable) {
+      unavailable = error.message;
+    } else {
+      problems.push(error instanceof Error ? error.message : String(error));
+    }
   } finally {
     await Promise.all(running.map((r) => r.stop()));
     await db.drop();
+  }
+  if (unavailable !== undefined && problems.length === 0) {
+    return { trial, result: 'skipped', lines: [`cannot run here: ${unavailable}`] };
   }
   return { trial, result: problems.length === 0 ? 'passed' : 'failed', lines: [...notes, ...problems.map((p) => `FAILED: ${p}`)] };
 }
@@ -119,4 +127,5 @@ try {
 }
 const count = (result: Outcome['result']): number => outcomes.filter((o) => o.result === result).length;
 process.stdout.write(`\n${count('passed')} passed, ${count('failed')} failed, ${count('skipped')} skipped\n`);
-process.exitCode = count('failed') > 0 ? 1 : 0;
+// Exits now: a socket or timer a failed trial left open must not keep the check running.
+process.exit(count('failed') > 0 ? 1 : 0);
