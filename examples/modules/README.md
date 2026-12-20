@@ -43,9 +43,12 @@ builds a release with no model, and starts a fresh Postgres database and the mod
 it uses the service over HTTP and checks the effect where the server keeps it.
 
 A module whose server is not installed, or cannot run on the machine, is skipped, and the run
-says why. A server is found on
-`PATH`, or where a variable such as `VAULT_BIN` names it. `bun run check` runs them all too, so CI
-tries every module whose servers it has: those that need only Postgres, files, npm or Node.
+says why. A server is found on `PATH`, or where a variable such as `VAULT_BIN` names it.
+
+`bun run check` runs them all too. CI installs Redis, NATS, Prometheus and Caddy for it, so ten
+modules run there: those, and the ones that need only Postgres, files, npm or Node. It skips
+Fluentd, Vault, moto and the OpenTelemetry receiver, which Ubuntu does not package, and rsyslog,
+which Ubuntu's AppArmor keeps from reading a configuration of its own.
 
 The OpenTelemetry trials use a collector when `OTELCOL_BIN` names one. Otherwise they need
 `OTLP_PYTHON_BIN`, a Python with the `opentelemetry-proto` package. It checks each request against

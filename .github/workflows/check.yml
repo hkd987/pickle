@@ -36,6 +36,17 @@ jobs:
       - name: Postgres
         run: ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update && sudo apt-get install -y postgresql)
 
+      # Servers for the module trials (`bun tools/try-modules.ts`, which `bun run check` runs): the
+      # Redis, NATS, Prometheus and Caddy trials are skipped without them. Installing starts each as a
+      # system service; the trials start their own on free ports, so the services are stopped.
+      - name: Module servers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends redis-server nats-server prometheus caddy
+          for service in redis-server nats-server prometheus caddy; do
+            sudo systemctl disable --now "$service" || true
+          done
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
