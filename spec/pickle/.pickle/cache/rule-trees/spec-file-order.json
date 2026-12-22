@@ -1,6 +1,9 @@
 {
-  "digest": "0674e3094f64463ba8a3111bf5a1470fa84427718a02fbf68a2e39c64da15146",
-  "key": "39a44c869af98c08152d0bf8ac930e898d5911bdb200478b12e715a1f1843e12",
+  "digest": "8b5b9c7f4d7667ed4aa93a9ea758be52fbd003a886de3255c3b3e777d590f966",
+  "key": "e59cfac44cfa844b2d0d26f5c240f39fec372fc243012d6c923a4b179b9393d4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-file-order",
   "text": "Feature files are read in the order of their paths, as JavaScript compares text, code unit by code unit; files with the same path keep the order they were given in",

@@ -1,6 +1,9 @@
 {
-  "digest": "40ad2ed5a60b93c569335d6de29d55ca8b8e186ccb462dc278755dc4415fae5f",
-  "key": "792391c4ddfcfe35a7576a97cbfe18f14d4bcadf86e3b99b03db780641e2918f",
+  "digest": "ca70d4ef8ef0db6c85e899eee682aa4f3c93d1f600b2fc22962cf6681bc695b4",
+  "key": "311386b50119df127ba2276c7326f55fa29913dd8b81430b200808b0161524bc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to edit, the rule's scenarios must pass.",
   "rule": "edit-needs-words",
   "text": "A new message that is empty once the white space at both ends is removed leaves the comment as it was",

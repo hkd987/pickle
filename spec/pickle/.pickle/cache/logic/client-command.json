@@ -1,9 +1,12 @@
 {
-  "basis": "de61ca3927f94ce04947305db48bea03645c1cb10158d8f2780a9f9b7857f863",
+  "basis": "c9b681d066feb988d6082f35e317e996b38b6ed7c238c3ebfe2614f3e0f5b4e9",
   "body": "if (from === '' || to === '') {\n  await ports.shell.write(\"pickle: pickle client needs --from, a service's contract.json, and --to, the file to write the client to\\n\");\n  return 1;\n}\nconst path = await ports.shell.absolute(from);\nconst text = await ports.fs.readText(path);\nif (text === undefined) {\n  await ports.shell.write('pickle: there is no file ' + path + '\\n');\n  return 1;\n}\nconst parsed = await ports.data.json(text);\nif (!parsed.ok) {\n  await ports.shell.write('pickle: ' + path + ' is not JSON: ' + parsed.error + '\\n');\n  return 1;\n}\nconst json = parsed.value;\nif (T.isObject(json) && json['library'] !== undefined) {\n  await ports.shell.write('pickle: ' + path + \" is a library's contract; a library is imported, not called, so it has no client\\n\");\n  return 1;\n}\nconst read = readContract(json);\nif (!read.ok) {\n  await ports.shell.write('pickle: ' + path + ' is not a contract pickle can read: ' + read.error + '\\n');\n  return 1;\n}\nconst contract = read.value;\nconst count = contract.calls.length;\nif (count === 0) {\n  await ports.shell.write('pickle: ' + path + ' has no calls, so there is nothing for a client to call\\n');\n  return 1;\n}\nconst target = await ports.shell.absolute(to);\nawait ports.fs.writeText(target, clientFile(contract));\nawait ports.shell.write('wrote ' + target + ': ' + String(count) + (count === 1 ? ' call' : ' calls') + '\\n');\nreturn 0;",
-  "digest": "3637af9c54b9c6161684473186c17e7f67fdef87708e6d41669dd9d99f9a50ef",
-  "key": "b53891c55a4988ef55939ef34825ae314c72f408d30433375e508a19752f4fb3",
+  "digest": "3277e4aecba63e97eef4fded89031c3f9fe6797cd633ac69620f5c388da8afd7",
+  "key": "77392ce3676f4316f7826e21dd6e42473a63076cadf6c802024bd3b4eb2cd482",
   "operation": "clientCommand",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-command"
   ]

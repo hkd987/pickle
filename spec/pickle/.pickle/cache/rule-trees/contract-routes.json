@@ -1,6 +1,9 @@
 {
-  "digest": "2c74569419144534fcff5ccb7a7651f7163b143a02ab785139f7404c24d6859c",
-  "key": "5f741fed4e215faea23c0aef00faf820c7c5d7f325c95f2ffa2faecf5f83aa14",
+  "digest": "e64bb24f36486de8e9da7c2bb15d4091f704ed4cb2e9fe0d8f963be3d6553d88",
+  "key": "ee691549fa23dc208436d225f2b9bef5e04af4215357931fc0eb19acb64a4e50",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to contract routes, the rule's scenarios must pass.",
   "rule": "contract-routes",
   "text": "A shape's routes are, for each of its entities in order, the entity's routes and then its transition routes, and then the route of each of its operations, in order",

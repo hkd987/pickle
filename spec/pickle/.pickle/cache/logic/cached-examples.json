@@ -1,9 +1,12 @@
 {
-  "basis": "6b1e11bbe42a9bb335b6382bc3bbf605677a639009dab92f58b6ae20c05ce5e5",
+  "basis": "3c3dfb4de0c76b9d3e78b7a807c6d3c4e5db86ef9217464e3a519cb04c475421",
   "body": "if (!T.isObject(entry)) {\n  return [];\n}\nconst examples = entry['examples'];\nif (entry['signature'] !== signature || !T.isJsonArray(examples)) {\n  return [];\n}\nreturn examples;",
-  "digest": "1efb34090203b741e1da667368e3f535e5169410be8085855da086f49ac7e168",
-  "key": "f9144e49be8a9388f9592be7e7470c017d3da728a6a10901c352a796c9305a0a",
+  "digest": "236e6a1cdee7cec8baeda3257385706f867d6681b38351f42224f4a0ef79705f",
+  "key": "5e5b519784ce5087f72bf300f1fedd0d2ad01385e80ab2d72282fd351d2d23f6",
   "operation": "cachedExamples",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "cached-examples"
   ]

@@ -1,7 +1,10 @@
 {
-  "basis": "f162828d87f4ecb44ffe57ceeaccb340ff6259c6b090707a2149370a16ac1172",
-  "digest": "de38c4613c295929720018edd1656b04be5b414acda06bd270d35b1d52fe0829",
+  "basis": "ffade8d1815e3421d99ce8ed3032af4cd5b4105b58cd4d60a9a5344e2e89130a",
+  "digest": "13510fe6e28f6725cf5a8c301ff664b32a5c42c0f5fef1c20460dafcfc141d31",
   "feature": "features/json.feature",
-  "key": "edc5106080b1f6176cc36b71e62f5947077e08dd8c87722ab82429ed3b0a95a6",
+  "key": "c6657c9071b964fd8005acf2828319cb47a85e8ba5058b32d3a55e936f2e54bb",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { JsonValue, StepDefinition } from '@pickle/runtime';\n\nfunction toJson(value: unknown): JsonValue {\n  if (value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number') {\n    return value;\n  }\n  if (Array.isArray(value)) {\n    return value.map((item: unknown) => toJson(item));\n  }\n  if (typeof value === 'object') {\n    return Object.fromEntries(Object.entries(value).map(([key, item]): [string, JsonValue] => [key, toJson(item)]));\n  }\n  throw new Error('The value is not JSON');\n}\n\nfunction parseValue(docString: string | undefined): JsonValue {\n  if (docString === undefined) {\n    throw new Error('The step needs a doc string');\n  }\n  const parsed: unknown = JSON.parse(docString);\n  return toJson(parsed);\n}\n\nfunction expectedText(docString: string | undefined): string {\n  if (docString === undefined) {\n    throw new Error('The step needs a doc string');\n  }\n  return docString;\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'this value is written as canonical JSON:',\n    run: async (world, args) => {\n      world.remember('text', world.call('canonicalJson', [parseValue(args.docString)]));\n    },\n  },\n  {\n    keyword: 'When',\n    expression: 'this value is written as pretty JSON:',\n    run: async (world, args) => {\n      world.remember('text', world.call('prettyJson', [parseValue(args.docString)]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the text is:',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('text'), expectedText(args.docString), 'the text');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the text is these lines, then a line break:',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('text'), expectedText(args.docString) + '\\n', 'the text');\n    },\n  },\n];\n"
 }

@@ -1,6 +1,9 @@
 {
-  "digest": "5b05e36ef196898f9644ae126c3cf06cb6d0cecc76ff7e2ca18378b313d3c21a",
-  "key": "21546677a0d4c47bc783c6e2d4c648dbe2b07aee2c07789cb01b361792ace410",
+  "digest": "3770982bf0b030ec0afcf7decb2575eff9a9ac7de2f1e3da51c292c92f112659",
+  "key": "388a3c11dde34a70d14b179ca98bc8da34299f3f9861ee3637b7cddc44b59a2a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read command line, the rule's scenarios must pass.",
   "rule": "command-line",
   "text": "A shape file's command line is read from the value of its command, for the shape and the kind of app; for a service it is the problem command-in-service, with the message 'A service has no command line of its own: it runs with serve and run. Take \"command\" out of the shape file.', and no command line; for a library, a value that is not a mapping, or that has keys other than name, summary, notes and commands, or whose name is not text in kebab case, or whose summary is not text, or whose notes are neither left out, null nor a list of text, or whose commands are not a mapping of at least one command, is the problem bad-command-line, with the message '\"command\" must have a name in kebab case, a summary, notes as a list of text if it has any, and at least one command.', and no command line; otherwise the problems are those of its commands, each read in the order written, and when there are none the command line has its name, its summary, its notes, none when they are left out or null, and its commands, in order",

@@ -1,9 +1,12 @@
 {
-  "basis": "e88aa0ef92c86a58289c513ec2b062d2ee67296687bf1df653614dbbd03b1b55",
+  "basis": "ac46b084ad30fd41354ee49b02d5b97ddca3ca8a4209f97f1a10065ffa635e13",
   "body": "if (!T.isObject(value)) {\n  return {\n    types: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-types',\n        message: '\"types\" must map type names to records or enums.',\n      },\n    ],\n  };\n}\nconst reserved: readonly string[] = ['Json', 'JsonObject', 'Money', 'Result'];\nconst decls: T.TypeDecl[] = [];\nconst problems: T.Problem[] = [];\nfor (const name of Object.keys(value)) {\n  const entry = value[name];\n  for (const p of checkForm('Type ' + name, name, 'pascal')) {\n    problems.push(p);\n  }\n  if (scope.machines.includes(name)) {\n    problems.push({\n      severity: 'error',\n      code: 'name-clash',\n      message: '\"' + name + '\" is both a type and a machine.',\n    });\n  }\n  if (reserved.includes(name)) {\n    problems.push({\n      severity: 'error',\n      code: 'name-clash',\n      message: '\"' + name + '\" is a type pickle defines itself; choose another name.',\n    });\n  }\n  const read = readDecl(name, entry === undefined ? null : entry, scope);\n  for (const p of read.problems) {\n    problems.push(p);\n  }\n  if (read.decl !== undefined) {\n    decls.push(read.decl);\n  }\n}\nconst tagged = tagRecords(decls);\nfor (const p of tagged.problems) {\n  problems.push(p);\n}\nfor (const p of checkFinite(tagged.types)) {\n  problems.push(p);\n}\nreturn { types: tagged.types, problems };",
-  "digest": "613d4559a0e5fc226b47fef515ec3bab8f8bbc49a5a3716c0e5a69caf665909d",
-  "key": "19aa26f137d6b61dee4ed970baf591ffa43ae8d2add6cccf7a0478809e0196bc",
+  "digest": "a15f53d4ee768d575df8b1ddce197d83a52a29dce1c0bf6a18eb929f072b2c0b",
+  "key": "04ce61f89282567d42ce698f874951c10719788aecdbc80be52ad8ee16532f61",
   "operation": "readTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "types-section"
   ]

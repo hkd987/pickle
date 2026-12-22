@@ -1,6 +1,9 @@
 {
-  "digest": "10edd20d4b1ce579ab8d7ad6ea8b380a3adce77d89c40e115b9e4ded46405b70",
-  "key": "9d02e7c3f1d374a94303cab83879099e3bc65997fe0e8374aba38b3eec0541f7",
+  "digest": "5ee9d168090fb53fe87dbfcc4cea223ea893191e7d91ad7c2fd02644e1498aa9",
+  "key": "8c55a536ebce7fa310885f648410866379e563983727519f106237e746124869",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read type, the rule's scenarios must pass.",
   "rule": "field-types",
   "text": "An entity's or operation's field has a field type: text that is exactly a scalar's name; or else one of the given machines; or else one of the given entities, a link to it, which is an int scalar with the entity as its link; a field type that is not text is refused as bad-type with the message where it is, then \" must name a type: one of money, int, text, bool, a machine or an entity.\"; text that ends in [] once trimmed is refused as list-in-record with the message where it is, then \" is a list; lists are allowed only in function signatures.\"; any other text is refused as unknown-type with the message where it is, then ' has type \"', the text as written, and '\", which is neither money, int, text, bool, a declared machine nor an entity.'",

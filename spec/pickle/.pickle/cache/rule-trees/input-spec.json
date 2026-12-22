@@ -1,6 +1,9 @@
 {
-  "digest": "9af32e983fa5ed7ae6f4fefcbc754417728540250d8718cae8e1ba4cad1f0518",
-  "key": "518118e71c063cf6801274960c6a3a76fe39c7fc69b4f2c76b0cb9d563b26938",
+  "digest": "d247cd8f336d73d211735b3ae2f14734be86f9cd594f1361d5f85b46006f155d",
+  "key": "3ce0dcbfa36292fdff5d182754414220996c8f0886dd2d09d3ad31f3ea95625b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to input spec, the rule's scenarios must pass.",
   "rule": "input-spec",
   "text": "An operation's input spec is \"{ kind: 'object', fields: {\", a line break, its parts separated by line breaks, a line break, and \" } }\"; its parts are, when the shape has the entity it is on, four spaces, the entity's parameter name, \": \", the spec of the entity's fields under \"input.\" and the parameter name, padded by four spaces, and \",\"; then the part of each link it reads that is not from its input; then, for each input field, four spaces, its name, \": \", the spec of its type within the range the assumptions give \"input.\" and its name, and \",\", except that a field that is a link it reads has the part of that link in its place; the part of a link it reads is four spaces, the link's name, \": \", the spec of these fields under \"input.\" and the link's name, padded by four spaces: a field named id whose type is an int that links to the link's entity, and then, when the shape has an entity with the link's entity as its name, the fields of the first such entity; and then \",\"",

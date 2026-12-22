@@ -1,9 +1,12 @@
 {
-  "basis": "032e2473d35841531f99a4a7130da9bd747008d461b9179ea176a0a0245fc5ab",
+  "basis": "4b0b9d57bb507666f2355915690e191f5aab87d1f9afb8608ebeb8eba83b3afe",
   "body": "return pascalCase(machine);",
-  "digest": "5bcc47b83d17328dec2d67ac921f49f834b685d547f5b72cfa7302bccb9b5c94",
-  "key": "e11f26833ce758245ad1c48cf478f323fb87424566e7f56f6d011671e54aa9b5",
+  "digest": "bdffe3ede783cf448b87e0a878d7c3e7b56bd7a8dc5957b8d8f55431df73534e",
+  "key": "5a7c94da1e1df09396dadb7a47698816f16ef5f8818e3db192db1b1361933459",
   "operation": "machineType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "machine-type-name"
   ]

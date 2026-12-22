@@ -1,6 +1,9 @@
 {
-  "digest": "cd9c564d509a038684d756dbcf83ad8f64dbb7389702d41e733aaa89d2f196be",
-  "key": "d5ebfddeb5eb2b356cbb291a3a659a1eaf179484fe9ce749683c68618deefa6f",
+  "digest": "0638aadfa21397d87d088a40e584821012223c4b50a6cff4c16977291392610f",
+  "key": "6585e8612d9be99f1028eaf2c211102061e02fdeb927e1cc9c436c6902420b52",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to transition routes, the rule's scenarios must pass.",
   "rule": "transition-routes",
   "text": "An entity's transition routes are one for each of its machine fields that is not closed, in order, a field being closed when the first of the entity's move roles whose field is the field's name lists no roles, each with the entity's access: POST to \"/\", the entity's collection path, \"/:id/\" and the field's name in kebab case, with the summary \"Move \", the field's name, \" to another state. Allowed: \", each transition of the first of the shape's machines with the field's machine name, as its from state, \" -> \" and its to state, separated by \", \", then \". New records start as \", that machine's initial state, or \"?\" when no machine has that name, and \".\"; a body of one field, named \"to\", whose type is the field's type in words; and the reply \"200 with the updated \", the entity's name, '; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed', then \"; \" and the entity's limit reply for the field's name alone when that is not empty; each has roles, the roles of the first of the entity's move roles whose field is the field's name, when there is one",

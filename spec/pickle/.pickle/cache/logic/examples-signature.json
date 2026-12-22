@@ -1,9 +1,12 @@
 {
-  "basis": "cc9694190bfe02b0017f728228fb3da3997812654913190853468229d3ad0614",
+  "basis": "832af2365d16128370458a064240ac22de3eccb71510ce0538db2cbe38541b28",
   "body": "const reads = operationReads(shape, callable);\nconst unique: string[] = [];\nfor (const r of reads) {\n  if (!unique.includes(r)) {\n    unique.push(r);\n  }\n}\nreturn canonicalJson(readHashes(unique, hashes));",
-  "digest": "da9cbe708ce732802051668dee5598b15fc28b11864e4904bd31dbb29b13f55e",
-  "key": "cb972318fc6ac23217d11fb776222a3c9bbde6f1fbc1f9549c1be944e0b9217d",
+  "digest": "d6c271e16dadf91c8cfe85e249fe3a1695f6cd20f52454af26f18d385a09fda1",
+  "key": "32264c4378f3b4a0334efe76dbc6b3daaf5a19486964a04ce7d991796e47c4e1",
   "operation": "examplesSignature",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "examples-signature"
   ]

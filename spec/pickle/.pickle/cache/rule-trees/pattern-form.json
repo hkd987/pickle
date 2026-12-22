@@ -1,6 +1,9 @@
 {
-  "digest": "554442f04b2a2fd62d3732bce730d2b581eeaebba08020434027bee373c49669",
-  "key": "056bea7a1f0a0060d314cc0da9d58735a0851a1569a441ae3ad0cbee281099fe",
+  "digest": "7a73e6672b1abff29d2e74d7e18c7fce40cc08c48f5ca162efff95eda1f58af3",
+  "key": "618d7ab860828274c56035b2387e0a7331787470767a3690e7fbc9d47ef9d9c9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to pattern form, the rule's scenarios must pass.",
   "rule": "pattern-form",
   "text": "A pattern's form is the text shown below for it: for each supported pattern, the object the model fills in, and for round-trip, which is not supported yet, \"(not supported yet)\"",

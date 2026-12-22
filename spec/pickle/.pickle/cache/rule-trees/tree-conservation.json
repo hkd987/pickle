@@ -1,6 +1,9 @@
 {
-  "digest": "72f5285d9e1a1889c11a5f1d0e8f78dcfd8eafe061173f2cee761d333f2ded93",
-  "key": "f8cd78586f4c00cbcb4dbdcaa23b467d5a6bed6189bbc43ca3f211f7c11bad8d",
+  "digest": "6dee254e3845a50a22bfd906805ac003335f47b9677edbe5a77f2a6f29bd5785",
+  "key": "9404c090984b619124a0b54c7e27e3a436cc6f27016b803c30f136bee7e28a58",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-conservation",
   "text": "A conservation pattern's from lists input fields and its to lists output fields, each named \"pattern.from[\" or \"pattern.to[\", its index, and \"]\"; when either is not a list, or is an empty list, it is the problem 'A conservation pattern needs \"from\" (input fields) and \"to\" (output fields).', after the problems of the fields from lists and then to lists; the pattern is read as its kind and its from and to fields, in order",

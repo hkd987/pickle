@@ -1,9 +1,12 @@
 {
-  "basis": "661ff8fb7540e267fd70ed52745471208081127c32f42752dc63af92fd275ca3",
+  "basis": "18deed7611406dc2fb8909b822582e23c6c568d6c7c82e905944324af3804b95",
   "body": "const folder = dir === '' ? '.' : dir;\nlet count: number;\nif (dryRun) {\n  const notes = await indexNotes(ports, folder);\n  count = notes.length;\n} else {\n  count = await writeIndex(ports, folder);\n}\nconst noun = count === 1 ? ' note' : ' notes';\nconst verb = dryRun ? 'Would index ' : 'Indexed ';\nawait ports.terminal.show(verb + String(count) + noun + ' in ' + folder + '/index.md.');\nreturn 0;",
-  "digest": "993fab84ff029c97af78cd62b0d49c75dd3cd4daea177be3ace01eee806b0aef",
-  "key": "bf592136d8ce302d45e9136c0300e85d456d55a2a1f129fc7c15ecff6ae98028",
+  "digest": "212f82ea6849f263693da1cace743af7b8fe9b5344d76deb852c1e7a027410ab",
+  "key": "5e9aafdabc038293ab0d1a5dbeebaf2ac227eddd0146a35b7c48c685e50521f7",
   "operation": "indexCommand",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "index-command"
   ]

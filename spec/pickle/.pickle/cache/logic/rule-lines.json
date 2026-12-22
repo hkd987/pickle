@@ -1,8 +1,8 @@
 {
-  "basis": "9c3f0518f1cba9e87573ea2c26de80086d09b5cb36d08aa5add2bb3b27f8d5fd",
+  "basis": "71fddd438be696ac0c694448604ee2fc542d40a5c14c9a8d26f8761806307e05",
   "body": "const mark =\n  rule.verdict === 'verified' ? 'ok  ' : rule.verdict === 'failed' ? 'FAIL' : '--  ';\nlet head = '  ' + mark + ' ' + rule.id;\nif (rule.level === 'proved') {\n  head += ' [@prove]';\n}\nif (rule.property !== undefined) {\n  head += ', property ' + rule.property.status + ' (' + rule.property.runs + ' runs)';\n}\nif (rule.scenarios.length > 0) {\n  const passed = rule.scenarios.filter((s) => s.status === 'passed').length;\n  head += ', scenarios ' + passed + '/' + rule.scenarios.length;\n}\nconst lines: string[] = [head];\nif (rule.restated !== undefined) {\n  lines.push('       read as: ' + rule.restated);\n}\nif (rule.proof !== undefined) {\n  const outcome =\n    rule.proof.outcome === 'proved-on-model'\n      ? 'proved on the model'\n      : rule.proof.outcome === 'proved-on-code'\n        ? 'proved on the code'\n        : rule.proof.outcome === 'refuted'\n          ? 'refuted'\n          : 'not proved';\n  lines.push('       proof: ' + outcome + ': ' + rule.proof.reason);\n}\nreturn lines;",
-  "digest": "e7f1cd8bfcf331dcb8203242d0b0fe2d2b96c74457c7f65276e0ec1104947581",
-  "key": "f8121898b39b9b24dd62be6fe93b6857378d0dcd8894557232509e4b41041244",
+  "digest": "ae408d82a0f5a31eab6dd66bfa63f94dc6fd472aa8711011f64c18c0dd1063e5",
+  "key": "6f0f5ba05f0dd33ec4ce974f58af50fdbaffe6d6c41d95333b819fb3ecede26b",
   "operation": "ruleLines",
   "origin": {
     "model": "sonnet",

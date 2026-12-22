@@ -1,6 +1,9 @@
 {
-  "digest": "710ad2a52fb58e84ca04e053d7af637ab92546214e3638d91c9608fc1b784e88",
-  "key": "1b2a7ed8ce7a8a4e62442244783767228cb21044abac592eabffdf231194cb14",
+  "digest": "5c78bd229b8c742aba8e90d4fa504f2733a98ba8a1bfb7702cafc9fc28733292",
+  "key": "4aa92846a6e74fd8168844450515039ba82d331730aae7aad99826a751fa92b7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to cached text, the rule's scenarios must pass.",
   "rule": "cached-text",
   "text": "The cached text of an entry, for a key and a field, is the entry's value of that field when the entry is an object whose \"key\" is exactly that key and that value is text; otherwise there is none, because \"There is no cache entry.\" when the entry is not an object, \"The cache entry was made for another key.\" when its \"key\" is not exactly that key, and otherwise \"The cache entry has no text \" followed by the field's name and a full stop",

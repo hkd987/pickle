@@ -1,6 +1,9 @@
 {
-  "digest": "4382ab84cf1c7eaeeda7648ea323e8e5d75bd0f01cb9b4d53f4f777e3677035f",
-  "key": "8bf835d534959ee2212e14f9403399326ca8df483c0f42091a53a9ee770dbb5b",
+  "digest": "2512102d86e6c432702fa21c91341064ab9bc8cd99ebbddcf95dd9a219935c11",
+  "key": "c6df49365ab7eae2509f6dd6bea13fa505b07c7b1b7f180857e59c46683d3db6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to contract type, the rule's scenarios must pass.",
   "rule": "contract-type",
   "text": "A field's type as the contract says it is, for a machine field, a state with the states of the first of the shape's machines with the field's machine name, and no states when no machine has that name; for a field that is a link, a link to the entity it links to; and otherwise a scalar with the field's scalar",

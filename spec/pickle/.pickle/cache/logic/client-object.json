@@ -1,9 +1,12 @@
 {
-  "basis": "aac71ea5ae9cce7e4852b8f2892fe7c9242fbd670ad9023bc39ebda4ca720403",
+  "basis": "2b2371262a8ab0e3692a5c3cc93ca09228fffce8389c64ccae8c7f2bd40d3c5b",
   "body": "if (fields.length === 0) {\n  return 'Record<string, never>';\n}\nreturn '{ ' + fields.map((f) => clientField(f)).join('; ') + ' }';",
-  "digest": "ab979f82c5fb7f4069d0f79f970e3c78dd39dcca328eba992286ebc02eec5839",
-  "key": "4660f1962c26671e07799abcf0122810221b507e9abbf566f35d95c89663f89f",
+  "digest": "5c7f01f3805c38bd44dd227b79facb901e4c8e4bf2b76c838b9702463a4de01f",
+  "key": "cae60b4da676e8fb2b25c5749a40300d0b17dd1411275120f4f0caf817008805",
   "operation": "clientObject",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-object"
   ]

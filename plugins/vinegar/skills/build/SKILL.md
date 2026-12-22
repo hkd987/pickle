@@ -12,6 +12,7 @@ the project's folder with `--dir`.
 | --------------------------------------------- | ------------------------------------------------------------------- |
 | `bun run pickle check --dir <project>`        | lists every problem in pickle.json, the shape file and the feature files; builds nothing and asks no model |
 | `bun run pickle build --dir <project>`        | a dev build: asks a model for whatever is not in `.pickle/cache`, then verifies everything |
+| `bun run pickle build --rewrite logic/greet --dir <project>` | a dev build that has the model write that piece again; separate several with commas |
 | `bun run pickle build --release --dir <project>` | a release build: asks no model and builds from `.pickle/cache` alone |
 
 Always run `check` before a build, and fix its errors: they are free to find, and a build stops on
@@ -30,8 +31,9 @@ such a body as `carried`. A release build never does this: it needs the cache to
 under its exact key, so run a dev build after any change and commit the cache it writes.
 
 `PICKLE_MODEL_PROVIDER` chooses the model: `claude-cli`, the default, runs the `claude` command;
-`anthropic` calls the API and needs `ANTHROPIC_API_KEY`; `none` asks no model, so anything not
-cached fails. `PICKLE_MODEL_CALLS` sets how many calls run at once (4 by default); set it to 1
+`anthropic` calls the API and needs `ANTHROPIC_API_KEY`;
+`none` asks no model, so anything not cached fails. Changing the model in `pickle.json` keeps every
+cached piece: use `--rewrite` for the ones the new model should write. `PICKLE_MODEL_CALLS` sets how many calls run at once (4 by default); set it to 1
 when the provider limits your rate.
 
 **After a dev build that passes, commit `.pickle/cache`.** It holds every rule tree, logic body and

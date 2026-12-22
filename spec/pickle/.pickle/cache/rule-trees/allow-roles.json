@@ -1,6 +1,9 @@
 {
-  "digest": "c50b2524ae52df25d55f56e4f6c094581e9d6af798eef2104daf3bf0daeac871",
-  "key": "0aa552dad5c5f0fa0efd4483cff1c2c0f0acd7b9341784846e5d0c5a740cff2c",
+  "digest": "ab05882c0a28d3166fdfcc3b3f5f82f47ca277ddc26d5f5e02693bad97d1ebb6",
+  "key": "d324774778f643a92ed5bf25cbed75c4a401beac3a867d97ab70e5dfd0aa4fb7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-roles",
   "text": "A role a name's list names that roles does not list is an unknown-role problem with the message '\"allow.', the name, '\" names the role \"', the role, '\", which \"roles\" does not list.', once for each such role, in the order the list first names them; a name with an unknown role needs no role",

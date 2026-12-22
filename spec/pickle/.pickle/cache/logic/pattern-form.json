@@ -1,9 +1,12 @@
 {
-  "basis": "c4a9bc087a95af4ab12480725bd50b034eaf1e74d1df00c74723a4719c33c0a1",
+  "basis": "725dcc5b5f23a63b7d8a3f1e9e46b44268fc2064b107b571217607ae8ca1f039",
   "body": "switch (pattern) {\n  case 'bounds':\n    return '{\"kind\": \"bounds\", \"on\": \"<output path>\", \"min\": {\"value\": <integer>} or {\"ref\": \"<path>\"}, \"max\": {\"value\": <integer>} or {\"ref\": \"<path>\"}} (give min, max or both)';\n  case 'monotonic':\n    return '{\"kind\": \"monotonic\", \"in\": \"<input path>\", \"on\": \"<output path>\", \"direction\": \"increasing\" or \"decreasing\"}';\n  case 'conservation':\n    return '{\"kind\": \"conservation\", \"from\": [\"<input path>\", ...], \"to\": [\"<output path>\", ...]}';\n  case 'idempotent':\n    return '{\"kind\": \"idempotent\"}';\n  case 'total':\n    return '{\"kind\": \"total\"}';\n  case 'round-trip':\n    return '(not supported yet)';\n  default:\n    return '(not supported yet)';\n}",
-  "digest": "82442316e6f583040a8e56f8792f27f1017d338a13e30f337bdedb0c575ff988",
-  "key": "f90c173cc348c9adb54e7765d6f1904ec2a427d5f0aaf0f859c32b79dd2afec3",
+  "digest": "dd938fc1e1c83672e9ddd394c1dcda6e2b9e15fa605b5ee2a13b89f4f49166a3",
+  "key": "141fdf53b262d5ea02f27068633ffed8fd041e8bc64d1e0d03896ee6aec63159",
   "operation": "patternForm",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "pattern-form"
   ]

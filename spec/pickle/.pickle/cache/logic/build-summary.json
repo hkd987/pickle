@@ -1,8 +1,8 @@
 {
-  "basis": "c76eca8d7e72a2209593d351fa732fe604229f70ec41b28736bf4234d20d72f4",
+  "basis": "f9f57a5d2569a8700578c3ef6b521733b7cb1d40c11fad8ff3a600a3a914f2b7",
   "body": "const lines: string[] = [];\nfor (const p of report.problems) {\n  lines.push(problemLine(p));\n}\nfor (const q of report.questions) {\n  lines.push('question about rule ' + q.rule + ': ' + q.question);\n}\nif (report.rules.length > 0) {\n  lines.push('');\n  lines.push(report.service + ' ' + report.version);\n  for (const r of report.rules) {\n    for (const l of ruleLines(r)) {\n      lines.push(l);\n    }\n  }\n}\nfor (const f of report.failures) {\n  lines.push('  failure: ' + f);\n}\nif (report.units.length > 0) {\n  lines.push('');\n  lines.push(unitCounts(report.units));\n  lines.push(\n    'gate rounds ' + report.rounds +\n    '; model calls ' + report.modelCalls +\n    ' (' + costText(report.costMicroUsd) + ')' +\n    '; template share ' + shareText(report.templateLines, report.modelLines)\n  );\n}\nlines.push(report.ok ? 'build verified' : 'build failed');\nreturn lines.map((l) => l + '\\n').join('');",
-  "digest": "bc15f7b21cfab98e8b02b4f338b2642bf1cda7db448f8fb8806626ffca20499c",
-  "key": "0acca960e771a55008d5140bd0c2d70056d0b7e973bc1384ffab4242386b905a",
+  "digest": "9459ae5572265e951d983c7152c8342f18ed072a3025fc83bdaea186bcce3f75",
+  "key": "65a70e4847111a4df61adbc87a2746f538d30f758903baaf53f1b6d9ee06060c",
   "operation": "buildSummary",
   "origin": {
     "model": "sonnet",

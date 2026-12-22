@@ -1,6 +1,9 @@
 {
-  "digest": "3e0e506977fe706281cd190e36500453861cb30784d5de426997207ee29a3050",
-  "key": "569a3a184611e3c97d31e1556c4debb6b3b1db3d6c80192924faf3b3b9ea580f",
+  "digest": "26b7568602a928d5213ebfe90e2594a11ae19d1515257479bd0700b118cfad8e",
+  "key": "b7b927789e1aafa5534dfaac2d14d00fa15e2cb3bd28dd1e3a492cf54d4e6ea1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owned-order",
   "text": "owned's problems come in this order: those of the list itself, in the order it names them; then each entity's, in the order the shape declares them, an entity's owned-public problem before its owner-field problem; then each operation's, in the order the shape declares them; then each job's, in the order the shape declares them",

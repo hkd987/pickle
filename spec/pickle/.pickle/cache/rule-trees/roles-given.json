@@ -1,6 +1,9 @@
 {
-  "digest": "e1d778064f213bbdb201effab9a4bd6da682fbdfc2eff85580e4a8683c66cf2b",
-  "key": "26ddc23802cdf5392b77a189adc2cd821121b9936ad650e27137f010ab0221fa",
+  "digest": "062e06fa048771e9df5e7e55414a605d8f67998ab71995167a8147ae4963b00e",
+  "key": "73ffa36fa486f45ccf30c24a510b8ccaef1b3b102f17bd4f05f0e7a534343d1e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "roles-given",
   "text": "The entities and operations come back in the order they were given, each as it was given with the roles it needs: an entity whose name allow maps has createRoles, the roles its name needs; an entity with a machine field allow maps has moveRoles, one for each such field in the order the entity declares its fields, with the field's name and the roles it needs; an entity with a field allow closes that is not a machine field has closed, the names of those fields in the order the entity declares its fields; an operation whose name allow maps has roles, the roles its name needs; the roles a name needs are those its list names, each once, in the order the list first names them, and a closed field's are none; an entity or operation that needs no role leaves those out, except that an entity keeps each machine field it closes in moveRoles; an entity that closes no field but machine fields leaves out closed",

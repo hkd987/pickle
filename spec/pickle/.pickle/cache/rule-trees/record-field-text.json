@@ -1,6 +1,9 @@
 {
-  "digest": "4c5e7dab7c86f8b94c21fef0ed4e346b9ea1a597ea0ed9f30dd5301e79ec6405",
-  "key": "f2bfaeea8cd4ce7d7331973c1fd4cbe1a04a891136733d0b9c3cb68ed7c08232",
+  "digest": "28fa94553c260df2f6e08132c3a2504eab74f5b219033f4e53fef2f4221aa72d",
+  "key": "fc52b5b8a0543e30e570b520f09be1488c351e71b73fb64f1e2e139a967d50fc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to record field text, the rule's scenarios must pass.",
   "rule": "record-field-text",
   "text": "A declared field's text is \"readonly \", its name, \"?\" when it may be left out, \": \" and its type in TypeScript with no prefix",

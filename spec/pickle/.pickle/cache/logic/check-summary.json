@@ -1,9 +1,12 @@
 {
-  "basis": "8c6d9a360566c673ed9ede9729b8bee31d06a89ce6e1ad9f9defe5e7a3df37df",
+  "basis": "6fe3e040017b54851ac0cfa29c35e3f4f6bf5f94444590a2d5a9b2bc664ff7b4",
   "body": "const plural = (n: number, noun: string): string =>\n  `${n} ${noun}${n === 1 ? '' : 's'}`;\nlet out = '';\nfor (const p of outcome.problems) {\n  out += problemLine(p) + '\\n';\n}\nconst project = outcome.project;\nif (project !== undefined) {\n  const last = project.kind === 'library' ? 'function' : 'operation';\n  out +=\n    project.name +\n    ': ' +\n    plural(project.features, 'feature file') +\n    ', ' +\n    plural(project.rules, 'rule') +\n    ', ' +\n    plural(project.callables, last) +\n    '\\n';\n}\nconst hasError = outcome.problems.some((p) => p.severity === 'error');\nout += project !== undefined && !hasError ? 'check passed\\n' : 'check failed\\n';\nreturn out;",
-  "digest": "8f8f4c57880e6f7bbea403f191821aa82ffbf3b9388dd26ecc8188a81951c3ae",
-  "key": "e5ecb8ed13b863e1f33f680f942e3188aa6fa8ea8ee6dee01a9bfc5b2b7afbb9",
+  "digest": "c73848d3ce0d135efe84e5159ff47a2153f23dc853e46af0038aaf8a8cfe31a5",
+  "key": "8b73bb42b8c2a4dd4d98ebd28a309d6f2fe4face3b0996cb9256289c4417aa6e",
   "operation": "checkSummary",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "check-summary"
   ]

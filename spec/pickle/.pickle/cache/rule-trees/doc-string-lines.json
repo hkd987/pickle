@@ -1,6 +1,9 @@
 {
-  "digest": "43647c78d53b9c07ec8528945c7529edc1c4dcbb12bb6facb36718287d417d22",
-  "key": "9cea69642834a9f6bb2c5e21b7f2c03ec8798ca286457eacca59cf6340b5f7c9",
+  "digest": "c867039b3452e8b0f8c5d0f1c9545edc797cb3894050b5d87a17e03d0c599502",
+  "key": "31c9687e7b6b860391350293d60d993d0ea5bcf1e7b467807711d3994877876c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to doc string lines, the rule's scenarios must pass.",
   "rule": "doc-string-lines",
   "text": "A step's doc string lines, with a pad, are none when the step has no doc string; otherwise they are three double quotes after the pad, then each line of the doc string, split at each line feed, with any carriage return kept in its line, after the pad unless the line is empty, which stays empty, and then three double quotes after the pad",

@@ -1,6 +1,9 @@
 {
-  "digest": "79912bf843362914ba2f243074d79042d4291c1fae4ad75c543d5741435a817d",
-  "key": "98b4292cd1626674b20f7ab83ccc6ba1e9d39393818df4eb661ea2c195b31272",
+  "digest": "208d1d16db04f46e2619b85c065bcb4c9423b36a22f8751ba20f75246c4257d4",
+  "key": "77095290d6fa41bcef9a97517846687306bbadf7d8d115c9d2f0c43a289c674b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to repair lines, the rule's scenarios must pass.",
   "rule": "repair-lines",
   "text": "A repair's lines, for what was answered, are: an empty line; \"Your previous \", what was answered, and \" failed the checks:\"; three backticks; the previous answer with the white space at both of its ends removed; three backticks; an empty line; \"The failures, each found by a deterministic check:\"; \"- \" and each failure, in order; an empty line; and \"Fix every failure. Change only what the failures require.\"",

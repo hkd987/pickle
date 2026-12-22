@@ -1,6 +1,9 @@
 {
-  "digest": "aac5fa6cadbf83898037a38b19467dcfd32c61f731dc1802932cad92cd84c19f",
-  "key": "745d43463c3df38fc27b838ff5f86c71f89591b8d10a1024b826babd87778ce5",
+  "digest": "81952a57310c035c07be24b2b594692b502974d9cfd061a8eea90c4719c0877e",
+  "key": "d049d583c07fe3c82c44969b052bb001c55d95b1c744bf85caa15b9a90076c9b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to problem line, the rule's scenarios must pass.",
   "rule": "problem-line",
   "text": "A problem line is the problem's severity, a colon and a space; then, when the problem has a location, the location's file, a colon, its line, a colon and a space; and then the problem's message",

@@ -1,6 +1,9 @@
 {
-  "digest": "bf4a3193cc38bbd961d9cffe7bf6e857662573eb6f02f71a9244f0449cafab61",
-  "key": "9292a37e3d7796e0bc9843e853b711b975da17fade9c6b9d872f7a300368a40f",
+  "digest": "c286720ba0bfa9e1c43ccb816607718c2c0771be411ee73960af383f3d921526",
+  "key": "4c1ca64a852e12836fb2da57320799b34930f1b019d5b0e1b44f5923ea9f7061",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to callable label, the rule's scenarios must pass.",
   "rule": "callable-label",
   "text": "A callable's label is, for a function, its name and \" (a function)\"; for an operation that acts on an entity, its name, \" (acts on one \", the entity's name and \")\"; and for any other operation, its name",

@@ -1,6 +1,9 @@
 {
-  "digest": "cd213f35bc902b2ac4d3e4ef1214d0b1652b35839466751eaeda8721fba255f2",
-  "key": "b3a48d8bf9658b4f7baac6f8897f1fa03030d3b00ee7927138ef22e4c9c0f7d1",
+  "digest": "f53c88dcc3beaac180ab2d2a57006f85c53ca8db7d38817fb9401e8bf2de9c98",
+  "key": "341fd02a792f529071f1fcc668b118d4e5557b779c8d9f7b93420c28201e60e7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to function file, the rule's scenarios must pass.",
   "rule": "function-file",
   "text": "A function's logic file is the header of a logic file for \"workflow\", when the function lists ports, or else \"function\", and the function's name, with the rules; then its imports, which are \"import * as T from '../types/index.ts';\" when the function uses the types module, and, for each function it uses, \"import { \", that function's name, \" } from './\", the name in kebab case, and \".ts';\"; an empty line when it has any imports; \"export async function \" for a workflow, or else \"export function \", then its signature and \" {\"; the body's lines; \"}\"; and an empty line; all joined by line breaks",

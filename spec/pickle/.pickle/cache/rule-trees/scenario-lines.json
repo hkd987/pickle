@@ -1,6 +1,9 @@
 {
-  "digest": "2a87e2c02a93ddd81d41934afdaaef462c2c64386863251b23ffad6906021ef8",
-  "key": "f8f028de3e309a4d16ff60079b149ae25ce403e540fe56ddd9d873b158cbb825",
+  "digest": "e818a9618456212bb9100b9d0e40ece6578d37cf8d35134ad16a9b59803204ad",
+  "key": "4ab681ba5aee585bf9c3bd99d960aecae3b2ab5cfedc7bcf0092413d5490fe3f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to scenario lines, the rule's scenarios must pass.",
   "rule": "scenario-lines",
   "text": "A rule's scenario lines, with a pad, are for each of its scenarios in order: the pad, \"Scenario Outline\" when the scenario has examples tables and \"Scenario\" when it has none, \": \" and its name; then for each of its steps, the pad, two spaces, the step's keyword, a space and its text, followed by the step's doc string lines with the pad and four more spaces; and then for each of its examples tables, the pad, two spaces and \"Examples:\", followed by its header and each of its rows as a row of a table in a prompt, after the pad and four more spaces",

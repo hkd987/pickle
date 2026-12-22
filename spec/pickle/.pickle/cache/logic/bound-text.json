@@ -1,9 +1,12 @@
 {
-  "basis": "b37e8b566ed5fed1b9196ef01132c0ba22347470a3fc4127e966fb82a46e8f9f",
+  "basis": "c0c6ef5826b5a45183e5292a7d098425fbb084515430074aa25790f3ed24b6fd",
   "body": "switch (bound.kind) {\n  case 'value':\n    return String(bound.value);\n  case 'ref':\n    return bound.ref;\n}",
-  "digest": "35576c100978a97cefef3154ea8ae92190a3fcbe2b93fe5ce15768f13ac09f73",
-  "key": "95667b10bb6931732a3869d5c221558de3a508fc2cbc50223bc437d62dac6336",
+  "digest": "57993476b18736013be6031a6a74c8a3b85effa54b04b58f28fa16359be75fcf",
+  "key": "3f90717c8a9ec6bc88157e8d876eda4c6bb956da4c9c0d4664b790e9e72986f5",
   "operation": "boundText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "bound-text"
   ]

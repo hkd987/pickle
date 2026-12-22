@@ -1,6 +1,9 @@
 {
-  "digest": "4013c3900af0ed9957720b07a03e8346496be012058816264e3246dbfd41938c",
-  "key": "4736f36ebe75f55b84b23895d45d07bad609a0788d5c008903c1e2c1666368fb",
+  "digest": "2049ddc438b18c6cfa101b3ca1c5c96a119599c84705af9aa466c8c9d2f0dc58",
+  "key": "3a93b14c842389dd06e466cc60c1fca44f6a019d6ded80ab79da855708573da2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to examples text, the rule's scenarios must pass.",
   "rule": "examples-text",
   "text": "A check's examples are written \"[\", then each example as a line break, four spaces, its canonical JSON and \",\", then, when there are any, a line break and two spaces, and \"]\"",

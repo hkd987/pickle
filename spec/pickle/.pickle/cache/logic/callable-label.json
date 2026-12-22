@@ -1,9 +1,12 @@
 {
-  "basis": "a3b502c9da4c2ef802b62f3faa9a5575a0dae3c291b0b421360f1399c08e254e",
+  "basis": "f0060ce94c7ac883e2cc87e4f5b18752fb0a5d9b490341aa254863c10f3732ca",
   "body": "switch (callable.kind) {\n  case 'function':\n    return callable.name + ' (a function)';\n  case 'operation':\n    if (callable.on !== undefined) {\n      return callable.name + ' (acts on one ' + callable.on + ')';\n    }\n    return callable.name;\n}",
-  "digest": "1f3ece12ef924d6d760c7f9b199c19945774c7c7582c26f64bd8e4711e168e35",
-  "key": "4b00aa08e6621d7d617781714ce5199734cb7f591b7d27b8743ac56b9ec48611",
+  "digest": "72c9e418cb36c0c59111dd1354cdfeb776040b55078c7e5a82741671a7d7255f",
+  "key": "1d5cfdd71a915ad5b9b7fa8c5c55df52a0b8e0d1a8571bbfb28f042f63858ac2",
   "operation": "callableLabel",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "callable-label"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "4c3813ea7e8f3132799ea4851d4cb23203360376a9382c1ec82e21c3a60a6154",
+  "basis": "6f172757b4417f4add3bea4daa7fd59d791547f34116a3e0696baa8205a51298",
   "body": "const n = word.length;\nif (n >= 4 && word.endsWith(\"ies\")) {\n  const c = word.charAt(n - 4);\n  if (c !== \"a\" && c !== \"e\" && c !== \"i\" && c !== \"o\" && c !== \"u\") {\n    return word.slice(0, n - 3) + \"y\";\n  }\n}\nif (\n  word.endsWith(\"sses\") ||\n  word.endsWith(\"shes\") ||\n  word.endsWith(\"ches\") ||\n  word.endsWith(\"xes\") ||\n  word.endsWith(\"zzes\")\n) {\n  return word.slice(0, n - 2);\n}\nif (n >= 2 && word.endsWith(\"s\")) {\n  const p = word.charAt(n - 2);\n  if (p !== \"s\" && p !== \"u\" && p !== \"i\") {\n    return word.slice(0, n - 1);\n  }\n}\nreturn word;",
-  "digest": "afa12a4198da408d5d00cc602d03c154589f7de531aa04e11ba9776d92ecb5dc",
-  "key": "920d3eefaed324496411a0518b8613e5c38c4b29755ddeee9ac8381b3daffa3c",
+  "digest": "ebbd1b4bb83afd23d18862b07fe7da83ac8afef50d2585d460ed0fec1a79dfe2",
+  "key": "5785cd205d49abe3fe2b15c8266f06bcf2a7e95f1cc9ba975978912b9e6fff15",
   "operation": "singular",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "singular-word"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "d21924b81543ed8f55e502cdd03a2316e8da154f12725e10caa0111e564e017f",
+  "basis": "fed355109fdd382331f37f0ddbf83d972d12eb666c8e7ffb95636fe33207aca3",
   "body": "const escaped = cells.map((c) =>\n  c\n    .replace(/\\\\/g, \"\\\\\\\\\")\n    .replace(/\\|/g, \"\\\\|\")\n    .replace(/\\n/g, \"\\\\n\")\n);\nreturn \"| \" + escaped.join(\" | \") + \" |\";",
-  "digest": "6abbae001fa578aa570c20b7d9046b0acd17e94e6676aba91137e4e435d9eee7",
-  "key": "9ec3e3dca2f1eb84c1d3b31e27a6abc74f23c15b424c498b2123a95075338d72",
+  "digest": "74a0dfae8efcd971fa9337b092450c92eb6a529d7829fcf9bca1221ee6f73c4d",
+  "key": "8f2fabe862b8bb4e691d9f8f8dd362a343dcef2b57f4c285fd23b4ebccb44b63",
   "operation": "tableRow",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "prompt-table-row"
   ]

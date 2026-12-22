@@ -1,9 +1,12 @@
 {
-  "basis": "878f1094a9ed6ee878a83b65c7e941211c2aa3525156740ffee438386e63dac3",
+  "basis": "b0fa8b2abb8d42a414adf94b0a33a4f2e1ba630528a1b0c0f28178aee4db69a2",
   "body": "const changing = limitsChanging(entity, fields);\nif (changing.length === 0) {\n  return '';\n}\nconst prefix = '422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: ';\nconst parts: string[] = [];\nfor (const limit of changing) {\n  let target = '';\n  for (const field of entity.fields) {\n    if (field.name === limit.link) {\n      switch (field.type.kind) {\n        case 'scalar':\n          target = field.type.link === undefined ? '' : field.type.link;\n          break;\n        case 'machine':\n          target = '';\n          break;\n      }\n      break;\n    }\n  }\n  let text =\n    'at most ' + String(limit.atMost) + ' of the ' + entity.name +\n    ' records may name one ' + target + ' as their ' + limit.link;\n  if (limit.counting !== undefined) {\n    text += ' while their ' + limit.counting.field + ' is ' + limit.counting.states.join(' or ');\n  }\n  parts.push(text);\n}\nreturn prefix + parts.join(', and ');",
-  "digest": "929b21bcdfd54ed874487e65af12cbaf73694343d02ca18adda8f5d780455f11",
-  "key": "0e67a94affd87edd783952e1d0d428fe79b8a508eb18acfbad8c72f39aa766d7",
+  "digest": "b6978fbcd1dfad971a72bb60ed36f8c5d2ede99d4b65e3a560622d8852d2bfee",
+  "key": "0c35e606aec0bd82e48687decc92f3ba4c07f4c4502da10c638f85e6d9fd5d29",
   "operation": "limitReply",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "limit-reply"
   ]

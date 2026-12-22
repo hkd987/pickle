@@ -1,6 +1,9 @@
 {
-  "digest": "2a2eb404b68f823b7e95fce2f0374677cc83402794862ade39d76be1c187bcf2",
-  "key": "f1c5a13b5891c6fc62c737ce9d135f73e32242344aaf74a47c8150d48fbd9240",
+  "digest": "b4281970f7d10d924138729a696b427c0699fc3b3c2d59f9aab343d8229246ae",
+  "key": "2d784fa418103fbb49b224a25a036d08ce357d95d5f7221b46d794d9b72772e7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to entity calls, the rule's scenarios must pass.",
   "rule": "entity-calls",
   "text": "An entity's calls are one for each of its three routes, in order, each with the group, the entity's collection path in camel case, and the route's method, path, access and summary, and its roles when it has any: create, with no query, an input of each field that is neither a machine field nor closed, in order, with its name, its type as the contract says it, nullable true when the field may hold null, optional true when the field may hold null or the entity's setting for the field gives a start, the field's limit when it has one, and, from the entity's setting for the field, its start, atLeast and atMost when it gives them, and notBlank, true, when it is notBlank, in that order, each left out otherwise, status 201, a reply of a record of the entity, and no reasons; list, with a query of limit and after, each an optional scalar int, and then each of the entity's fields that is a link, in order, an optional link with the field's name, no input, status 200, a reply of a page of the entity's records, and no reasons; and get, with no query, no input, status 200, a reply of a record of the entity, and no reasons; a field is closed when it is not a machine field and the entity's closed list names it; the entity's setting for a field is the first of its settings whose field is the field's name, and an entity with no settings has none",

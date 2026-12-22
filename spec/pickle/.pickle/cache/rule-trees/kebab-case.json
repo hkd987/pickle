@@ -1,6 +1,9 @@
 {
-  "digest": "8164f8895b6886d26e6b12e28a1663837aa6fb5761b06eef27ff7b60d828a4a5",
-  "key": "07522b1163cbad3b3e6920856d9241b814ce468c4b5e04bda758d08399f59731",
+  "digest": "ad65205166f6b2a676f4c56aff76d296bfa0f618884b8dc59a1afe8895123145",
+  "key": "ac10bc3e409a3150f8ddefda1fa30d3943fdf6cb218c946ccf3c5a5324d96ad6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to kebab case, the rule's scenarios must pass.",
   "rule": "kebab-case",
   "text": "Kebab case joins the words of a name with hyphens",

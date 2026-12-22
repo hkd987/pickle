@@ -1,6 +1,9 @@
 {
-  "digest": "91930745eef36a81a2630c19ddc2c870ae45f6d1670d7def047ecfbe8473520d",
-  "key": "3e9adee5d02346ccabbb9c68ec719ac0f33a0684cfda58ca58ee411cf1aa58f4",
+  "digest": "5f6cf1eac37e5cbaae863dd6eeb0abbc3dc1cc224f755d5251a953b5c270fe08",
+  "key": "b9a4d87beb45131e4062bab59270e106a9ca4dcd6f982bb8461e6a3598b7c7eb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to type files, the rule's scenarios must pass.",
   "rule": "type-files",
   "text": "An app's type files are, for a service, or for a library that needs a types module, the types module at the types path and then, for each declared type in order, its declared type file at the declared-type path of its name; a library that needs no types module has none; a template writes each",

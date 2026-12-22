@@ -1,6 +1,9 @@
 {
-  "digest": "2eb55286db0aedd1017c87855bb1e21ce6c5234361c59f2b7c3412a341ae7127",
-  "key": "423ecc6af1f2b7856dd709e0759dd551033c6cc3b57931c43207625b5e664029",
+  "digest": "ab973c1fd772512c0e9273900d8c7ff653e1ac5c7dcab58dda0929933a71b874",
+  "key": "e7641abb00adfe8846ec2a934e8414aa1c5e3809d89e260f6f4aaffad31903a0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-questions",
   "text": "A rule tree's ambiguities, left out, are none; otherwise they must be a list of text, or they are the problem '\"ambiguities\" must be a list of questions.'; each one that is empty, or only white space that JavaScript's trim removes, is dropped, and the rest are kept as questions for the spec owner, as written",

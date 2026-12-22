@@ -1,9 +1,12 @@
 {
-  "basis": "b64666d6d538489b3193eec58b6333627ae0d6ef9aa05d8663b8f604ed65b754",
+  "basis": "68b51893db16ea36cc4cb470d7bf3f9dbbfced7177d3ffe28fab8d3369d14589",
   "body": "const lines = fields.map((field) => {\n  const range = assumedRange(assumes, prefix + '.' + field.name);\n  let spec = valueSpec(field.type, shape, range);\n  let numeric = false;\n  switch (field.type.kind) {\n    case 'scalar':\n      numeric = field.type.scalar === 'int' || field.type.scalar === 'money';\n      break;\n    case 'machine':\n      numeric = false;\n      break;\n  }\n  if (numeric && field.limit !== undefined) {\n    const idx = spec.lastIndexOf(' }');\n    if (idx >= 0) {\n      spec = spec.slice(0, idx) + ', limit: ' + String(field.limit) + spec.slice(idx);\n    }\n  }\n  if (field.optional === true) {\n    spec = \"{ kind: 'nullable', of: \" + spec + ' }';\n  }\n  return pad + '  ' + field.name + ': ' + spec + ',';\n});\nreturn \"{ kind: 'object', fields: {\\n\" + lines.join('\\n') + '\\n' + pad + '} }';",
-  "digest": "f01e58a169be20e9df26d309b10337cb239f0bf517d687d17f9e5c418b92382f",
-  "key": "b00239e4bb1c19260e661e75d867458422a21578dc512184345e976a63960329",
+  "digest": "444f6936c9aa3e66708828a5919a700f4afaa8ada6e7c774165ee2cba2047d6a",
+  "key": "c9ad53822f0b26c5edb7ef24576169bcae74f8db48ee448a154ae7b14a6531c3",
   "operation": "objectSpec",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "object-spec"
   ]

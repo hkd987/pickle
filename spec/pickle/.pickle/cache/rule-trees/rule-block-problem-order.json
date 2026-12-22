@@ -1,6 +1,9 @@
 {
-  "digest": "dc35955f52797c1cf3b9b0d57d94858daf41389aff2c6935c62bc7c28e06bea2",
-  "key": "2f0b876e69a7812506934902d461c606040ba496bf35f7b3872bc713bce8341a",
+  "digest": "0c43f2569ede37ea1de5658e070576e76ffc631a7602676bf4d467d1a523edd4",
+  "key": "27eead3633b19a000ed466255d86e2f88434ee9b9d4977a3b827a41665b4b48a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-problem-order",
   "text": "A rule's problems come in this order: proves-tag; several-patterns or unknown-pattern; prove-needs-pattern; several-ids or bad-id; no-scenario; then each names-technology error, in the order of the texts: the rule's text, its assumptions, then each scenario's name followed by its step texts",

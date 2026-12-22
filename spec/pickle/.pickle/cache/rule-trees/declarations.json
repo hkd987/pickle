@@ -1,6 +1,9 @@
 {
-  "digest": "169e40dda2ffbb2d0958e3eac22d8a17297c9f04bc36bae748b327ee69cd2086",
-  "key": "5e7b5824489410ab2d34767191404dd5ba3cc20574831964921b97f11917dd7a",
+  "digest": "b104fa69e672a59294a656afe15b1fcd297cdc07265d16d46202206f76047b2c",
+  "key": "f840eb8d3d90fb320c651dbbd4fee0cd3276beb5d38b7ae9d35c5ab8947c5362",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read decl, the rule's scenarios must pass.",
   "rule": "declarations",
   "text": "A declaration under types is read at \"types.\" and the type's name: a list is an enum; a mapping whose one key is union is a union; any other mapping is a record; anything else is refused as bad-type-decl, with the message where it is, then \" must be a list of values (an enum), a mapping of field names to types (a record), or { union: ... }.\"; a refused declaration, or an enum whose values are refused, declares nothing; a record or union is declared with the fields or variants that could be read, whatever their problems",

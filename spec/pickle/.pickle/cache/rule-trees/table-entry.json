@@ -1,6 +1,9 @@
 {
-  "digest": "04118b9854dc6050fa1bdac40b07669ae141d1c159f596e638e2ba177dca9fa3",
-  "key": "9d8c66c0dd1b6a0b86f844b388296831db5869abe92a26d87883d5fbffa1bf45",
+  "digest": "9a2983bfb9910ac4e6fd23bedacb75dd7a53712aee4cb336f7ef18d3ac60a8d1",
+  "key": "62de156292e1609d2cb824f113ad9ee824f3153f7de6b6de00f7d030ff13333c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "table-entry",
   "text": "What tables maps an entity to is a mapping with the key table, whose value is a table name, and the key columns, whose value is a mapping or null, which may be left out; anything else, such as a value that is not a mapping, table left out or not a table name, columns that is neither a mapping nor null, or a key other than table and columns, is a bad-table problem with the message '\"tables.', the entity's name, '\" must name the table it adopts, such as {table: staff, columns: {name: full_name}}.', and the entity adopts nothing",

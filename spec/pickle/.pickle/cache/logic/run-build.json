@@ -1,8 +1,8 @@
 {
-  "basis": "70570c743840fd6930a837a1839e83e0edb0dee776957f148bc3d2907a1096b1",
+  "basis": "efb5c83ca27f54923621faed418714b4faeaf6c73dcd7455f36b7d9562b25fae",
   "body": "const loaded = await loadProject(ports, root);\nconst project = loaded.project;\nif (project === undefined) {\n  const report = stoppedReport('', mode, loaded.problems);\n  return { report, files: [] };\n}\nreturn await buildProject(ports, project, loaded.problems, mode);",
-  "digest": "6c317c60d6820501b2ea56dcadb07560764986417f61e596b82aeddfaebe8ebf",
-  "key": "77e9d28e4139e5fa1058f6d62558046f28f1e6756e0a004d33e9100e0982581c",
+  "digest": "420417f6c4046b4edb7e19b8cf47fe14300943edcece72066816f698be2bc70d",
+  "key": "21657317e749e84e2780bdcfcb51ec8c7b7510d31bf9315125b9d75f281b5e1f",
   "operation": "runBuild",
   "origin": {
     "model": "sonnet",

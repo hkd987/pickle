@@ -1,9 +1,12 @@
 {
-  "basis": "11f820ebb863390adcf4dc001f5cba689998483405ea1f10a236cd4aff79a775",
+  "basis": "8b2e91203d75e91556ba728b8a22e221b24e396b43b9575d23fbaf49bead7bcb",
   "body": "const values = valuesConst(machine.name);\nconst type = machineType(machine.name);\nconst transitions = transitionsConst(machine.name);\nconst states = machine.states.map((s) => quote(s)).join(', ');\nconst lines: string[] = [\n  'export const ' + values + ' = [' + states + '] as const;',\n  'export type ' + type + ' = (typeof ' + values + ')[number];',\n  'export const ' + transitions + ': readonly (readonly [' + type + ', ' + type + '])[] = [',\n];\nfor (const t of machine.transitions) {\n  lines.push('  [' + quote(t.from) + ', ' + quote(t.to) + '],');\n}\nlines.push('];');\nlines.push('');\nreturn lines;",
-  "digest": "aede18771e883fd0e8b51f76778a54f4306be997aca3302bef7f94ba034cc7e5",
-  "key": "7dad10818a0affb2a7e15cf936d7503a50fdc8578be8a78f1b6fec234f53929a",
+  "digest": "e7e1c7f374e5cb24cf81930d6d64f8de46a94b06699af81610edf7a25d916381",
+  "key": "6d942f034378aba1381f5c887d9d1fd7a04d15c43d36725fed09b953f1854f84",
   "operation": "machineLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "machine-lines"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "bca5ae78071a1e2b1929ae67e535f9b0bf823737deb24c9fe59730c60ad20cf0",
-  "key": "a687996d5aada7766946098b47b5a78ee21a3b50f817c7afa9a389b573982069",
+  "digest": "40866286f34b01162d47cf4b7167a93c2a4dfd92a480a123f31f3d16f066712a",
+  "key": "712e86059330b4fc99eb5d78542461bbfb6661daa23336c9cef30306788d1143",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to unit counts, the rule's scenarios must pass.",
   "rule": "unit-counts",
   "text": "The unit counts of a list of unit reports are three parts, for the kinds rule-tree, logic and steps in that order, joined by a semicolon and a space; each part is \"rule trees\", \"logic\" or \"steps\", a space, the number of units of that kind, a space and, in parentheses, the numbers of those units that were reused, carried, generated, repaired and failed, written as \"R reused, C carried, G generated, P repaired, F failed\"",

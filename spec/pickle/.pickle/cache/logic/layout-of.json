@@ -1,9 +1,12 @@
 {
-  "basis": "dfde330322819ee1e9a8c76a2fa00312b680b8c37f7d02f69d2ebaa278084e31",
+  "basis": "fa2205509c071a0fb5d48ec601237768781420f5fb74372c68f99b4245a2629b",
   "body": "return {\n  root,\n  cache: joinPath([root, \".pickle/cache\"]),\n  build: joinPath([root, \".pickle/build\"]),\n  app: joinPath([root, \".pickle/build/app\"]),\n  report: joinPath([root, \".pickle/build/report.json\"]),\n  rejected: joinPath([root, \".pickle/build/rejected\"]),\n  releases: joinPath([root, \".pickle/releases\"]),\n};",
-  "digest": "371acdabf3f223d3f005d3565dcc48a7bd126a9ab0518bcef3bf4aac360bad6b",
-  "key": "ec865efa6155bba14bec92ff107dc4390ffe3cc739e76d5002d2dc7d5104968d",
+  "digest": "ac04581c9edfc5dc6c1a9a41b5d2ab42398a0eb11f9f1b576c5196d9985e21c0",
+  "key": "66691ce9e7e203dac55db19dc018a237fa833b3de355e33e292e9e7157247e9f",
   "operation": "layoutOf",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "project-layout"
   ]

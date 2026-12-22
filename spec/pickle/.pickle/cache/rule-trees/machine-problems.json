@@ -1,6 +1,9 @@
 {
-  "digest": "e6d83a24f63012ba1bd99c9deb41efec589ec6d00fe06c453edaabd34742fbff",
-  "key": "65330584902fbd5473a58783ad5fa7b0a6ff879cde9c05807ee358a16601a364",
+  "digest": "1c5adf78132cb0ceb79f365cf274b17ab7d79eeaead3e1ba808aa7b11a149857",
+  "key": "42781fa8c1413be37f5f542f1c22fc35394a732e8efb4799431050e3fffe4aa8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-problems",
   "text": "A machine's problems come in this order: its name's, its keys', its states', its transitions', and then those of what its states require",

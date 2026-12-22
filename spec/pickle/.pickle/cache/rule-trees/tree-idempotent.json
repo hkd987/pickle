@@ -1,6 +1,9 @@
 {
-  "digest": "f1fbd017d11b66cdaf1e2eacf710000d05079e938b3570d7debfbefbbc32174b",
-  "key": "81551c36dbfb236d7db2e4fbb43645024a05cfc7158da322e75032babb83da8b",
+  "digest": "7f91f8fb12771b7aac71e31ef3a14a1bc402f1a320012c6caa08c4509d8edc9e",
+  "key": "af6883e46b29ad8afefaa80bb152369e5bfd0d67312dc188261b4e97fa1f3d50",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-idempotent",
   "text": "An idempotent pattern needs, for a function, exactly one parameter whose type is written the same as its result's type, or it is the problem \"An idempotent rule needs a function with exactly one parameter of its result's type (\", the result's type as the shape file writes it, \"), to feed the result back into.\"; and for an operation, an entity it acts on, no output, and at least one change, or it is the problem \"An idempotent rule needs an operation that only changes fields of its entity.\"; the pattern is read as its kind alone",

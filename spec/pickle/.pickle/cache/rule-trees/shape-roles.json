@@ -1,6 +1,9 @@
 {
-  "digest": "5d3aeb9cee5f89867247dfe39eac36fcda370d37ee5e281dee6aeb32e3be384a",
-  "key": "35868b18ead429a19b0393702adac650c09cb723bf4cad0e1f1b5ab090e1b8b8",
+  "digest": "3bfcc54c9baecb9e182eb8df68df3dc907b1cefe4fb6476d863176769baf3933",
+  "key": "80bb5ac8db77e3c64e68af075e17eba2e41e4d3d70cb6d8aa79e87aef3f23aea",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "shape-roles",
   "text": "The shape file's roles and allow are read, each read as null when left out, with the entities as owned marks them and the operations, each with the access public gives it; in the shape, the entities and the operations are those reading roles gives back",

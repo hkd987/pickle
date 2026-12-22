@@ -1,6 +1,9 @@
 {
-  "digest": "11077cb68202c0c02d3c85a306cf94892e84bdd6de9421b33fd8494a748d495a",
-  "key": "258e4f99f3ec61fd770cd6a6f806e498a1fdb2c2f6a7b69457cbc636df0f15e5",
+  "digest": "b5bb525e0c3d55e00a5ab0e156565818e5f0be3fc1a9eabfd8e321bfadc0d9e2",
+  "key": "24fb0d44e9007300546bbb31aca5af75d906c838d78d617519b317fba62f4f72",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-requires",
   "text": "A machine's requires maps a state to the states that must come before it, and requires left out are none; requires that are not a mapping, null among them, are a bad-requires problem with the message where the machine is, then \".requires must map a state to the states that must come before it.\", and give none; for each state it maps, in order, a state the machine does not list is an unknown-state problem with the message where the machine is, '.requires names unknown state \"', the state, and '\".'; states before it that are not a list of at least one piece of text are a bad-requires problem with the message where the machine is, \".requires.\", the state, and \" must list states.\", and that state requires nothing; otherwise each state before it that the machine does not list is an unknown-state problem with the message where the machine is, \".requires.\", the state, ' names unknown state \"', the state before it, and '\".', and the states before it are kept as listed",

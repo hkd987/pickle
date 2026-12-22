@@ -1,6 +1,9 @@
 {
-  "digest": "2be30bacf8c1a69feb983ba7f0df3d7e1f684365f7100f68fc241263954b25c1",
-  "key": "7e306b0ff8f820adaa641fc73898bca8ae24f6fc2d010012d4b587d64dd3272a",
+  "digest": "f6c555db0d4a32884cc58ac95f9e26973c3170d152f412bba0ef3c39bcc03d5d",
+  "key": "93dc8967e5a6ffe75a34968e8f381b236f79605c24879d15a628bd8d62f858fe",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to collection path, the rule's scenarios must pass.",
   "rule": "collection-path",
   "text": "The collection path of an entity joins the words of its name with hyphens, with the last word made plural; a name with no words gives items",

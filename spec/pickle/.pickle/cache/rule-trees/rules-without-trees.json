@@ -1,6 +1,9 @@
 {
-  "digest": "cdcf30773600885f7048db18a7ee467dffe58973d803c146cd34f6ef9b4cfe17",
-  "key": "2fa51b6d2781d8bcb41ae00ac0ece4cb7e61c7dc90ad45bea94f6c8f87c6feb2",
+  "digest": "e6decfc99e7070a10fc0725a08853b44086eae5418c799233d48c0c49a2e456d",
+  "key": "4af7b215d0f39b4b23ac7672103d64a80364956c4120b39188baf33ad1ff9115",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tree problems, the rule's scenarios must pass.",
   "rule": "rules-without-trees",
   "text": "Each rule with no tree and no questions is an error rule-not-understood at the rule's location, \"Rule \", its id, \" could not be turned into a checkable claim: \" and its problems joined by spaces; and when every rule has a tree, each of the shape's operations and functions, in the order of its callables, that no rule's tree names is an error, with no location, whose code is its kind and \"-without-rule\", and whose message is \"Operation \" or \"Function \", its name, and \" has no rule, so nothing says what it should do. Add a Rule: about it to a feature file.\"; the rules' problems come first",

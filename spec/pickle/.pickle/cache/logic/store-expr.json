@@ -1,9 +1,12 @@
 {
-  "basis": "cdddaa024961f434a101d17e7b81bf291901a611477612ae4384581f549a2b58",
+  "basis": "299c2e513b7c3541c071c0454aff16e236f953b8e3f24439009d522cb4287afa",
   "body": "switch (field.type.kind) {\n  case 'scalar': {\n    if (field.type.scalar === 'bool') {\n      if (field.optional === true) {\n        return \"(\" + value + \" === null ? null : flag(\" + value + \"))\";\n      }\n      return \"flag(\" + value + \")\";\n    }\n    return value;\n  }\n  case 'machine': {\n    return value;\n  }\n}",
-  "digest": "cf8f6960570071b020651eb778ad9fa7b1dbc04d8f3410cb756652accaf13b26",
-  "key": "2af806aaa0175d58a8ffc599cde735a29c568716be21c0462df13cd213b563f6",
+  "digest": "ca4e1baa2ea76457f6319d913e6f56e6482032c7480574d8cbab0a9fa7973996",
+  "key": "53483e52c3307c92769798c6dd2f1e1685fa0daaee74b7bfebbf9dd3458c8631",
   "operation": "storeExpr",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "stored-value"
   ]

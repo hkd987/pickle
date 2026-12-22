@@ -1,9 +1,12 @@
 {
-  "basis": "28912a116440681ffd0100209d998314042b43aa1760b74ffb78ffebdc6c9393",
+  "basis": "1e53fe1136345eb601b9985f0ce844b304fc3f4a3a29ed1904bca43e88c3a41c",
   "body": "const pa = a.split(\"/\");\nconst pb = b.split(\"/\");\nif (pa.length !== pb.length) {\n  return false;\n}\nfor (let i = 0; i < pa.length; i++) {\n  const x = pa[i];\n  const y = pb[i];\n  if (x === undefined || y === undefined) {\n    return false;\n  }\n  if (x === y) {\n    continue;\n  }\n  if (x.startsWith(\":\") && y.startsWith(\":\")) {\n    continue;\n  }\n  return false;\n}\nreturn true;",
-  "digest": "3e40a0dbb4950b79e85461fc1cb50bcacccdf8493c0cd870b2821202e8e6e7de",
-  "key": "9c9e7a35bb1e736eeac6b29c9a7d2863b158392831c982547a3adac4cadadde3",
+  "digest": "2121251315b88d35ab3cce70f11a0f0f97acdeff192fab95ce937b0d317c431e",
+  "key": "c8327af3b78090d34eb24b1b5a851a1214a2276623610850f596b81056d6241b",
   "operation": "samePath",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "same-path"
   ]

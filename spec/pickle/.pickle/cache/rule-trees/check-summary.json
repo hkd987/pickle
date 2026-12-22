@@ -1,6 +1,9 @@
 {
-  "digest": "15b8f1b9102f813861954c8ea27e649b08ccb54da00f9171224642fa8f1e3443",
-  "key": "1aab0e32b31f0084b1260e78f995b6dd15b1b6ec3579df56647bfcd0ea16b317",
+  "digest": "99972f4bfa0a50379fb6f3d8dd77ca5d5efa5855c5b8a1793d1cd70b6dc07ca2",
+  "key": "b5666251d9e8fb1a647cd0ae3a9fef6b1624e866d6a3538f37f55038ea5b85f3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check summary, the rule's scenarios must pass.",
   "rule": "check-summary",
   "text": "A check summary is lines, each ending in a line feed: a problem line for each problem; when the check read the project, its name, a colon and a space, then the counts of its feature files, its rules, and its functions for a library or its operations for a service, separated by a comma and a space, each count a number, a space and the noun (\"feature file\", \"rule\", \"function\" or \"operation\"), with an \"s\" added unless the number is 1; and last \"check passed\" when the check read the project and none of the problems is an error, otherwise \"check failed\"",

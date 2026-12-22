@@ -1,6 +1,9 @@
 {
-  "digest": "d39829da813ed70ebb1f1c5415cd11801eddc66f3673c9351e36cdb5b8b4908c",
-  "key": "bc2c2b9bd11f6a85a24f68d1ec24cdbe7e8a3547228fa37135533ea9428ecc8d",
+  "digest": "51f895f1b89dc6b0a63bcfdfabcacd49fd03ef4a06b1815ae01e23885bfd2cec",
+  "key": "7da3bd6b4232788c3e582e8cdab0ee5b952feeca5619640a3a7d355b912d3231",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-object",
   "text": "A rule tree must be a mapping; anything else is refused with the one problem \"The record must be a JSON object.\"",

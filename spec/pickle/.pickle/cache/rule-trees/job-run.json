@@ -1,6 +1,9 @@
 {
-  "digest": "1985515631133693548541966044bc5728826523ee5ba68ed443a6f02fa5a700",
-  "key": "e895d4ee74eecb5f2c94c583a48ba5943576213babdc7888e5e457bc58b4e194",
+  "digest": "1fc35bc291bffb75acdae0f98f2e33a863573d50b74c28ff1f30c886a7a1b5cd",
+  "key": "a53230e2aa4ffd562ddd5c7f39d644915da1c7540a54aead67e32163ffcbc78b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-run",
   "text": "A job's run must be the name of an operation the shape declares, written as text, or it is an unknown-operation problem with the message where the job is, \".run names \", the value written as JSON with no white space and its keys in the order written, or null when run is left out, and \", which is not a declared operation.\"; its into, when it is there, must be the name of an entity the shape declares, written as text, or it is an unknown-entity problem with the message where the job is, \".into names \", the value written the same way, and \", which is not a declared entity.\"; an into that names the entity each names is a same-entity problem with the message where the job is, ' makes a record of the entity it reads; \"into\" must name another entity.'; a job with any of these problems declares nothing",

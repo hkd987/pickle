@@ -1,6 +1,9 @@
 {
-  "digest": "49c2839aacf27c91db8a60b5e39f9dfc1e3d00023fb8355279c596ea60d5af35",
-  "key": "eaea30589277741429582734a58c1c85b5e58f31ce5970672f6375bd1f709312",
+  "digest": "9f6dacd68e3f4a48f31dd3febd3e6370ca5cee08faf0b605f92870f7676498a6",
+  "key": "beedd175519f41470fbb832115d21bb07e3d69accb335935e687b3d17f7c4a12",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to steps prompt, the rule's scenarios must pass.",
   "rule": "steps-instructions",
   "text": "A steps prompt's instructions are three sentences, joined by spaces: the instructions of the surface of the task's kind of app; \"You never see the implementation: test what the feature file says.\"; and \"Answer with exactly one ```ts block that holds the whole module.\"",

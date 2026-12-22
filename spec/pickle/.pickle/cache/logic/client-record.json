@@ -1,9 +1,12 @@
 {
-  "basis": "3fdf4f86ac3de168c7ea10c45ef66260effcc6054504875037731fc8e21a5c10",
+  "basis": "b5c4e6243701be6504282570bfbf4c42ac38837f924da6b3503bd161ebbef93a",
   "body": "const header: readonly string[] = [\n  \"/** A \" + record.name + \", as the service gives it back. */\",\n  \"export interface \" + record.name + \" {\",\n];\nconst body: readonly string[] = record.fields.map(\n  (field: T.ContractField): string => \"  \" + clientField(field) + \";\",\n);\nreturn [...header, ...body, \"}\"];",
-  "digest": "b72fabd6370d0769496a479fe62268f427f31f4a9b463270bdc3cebcbd1eac4e",
-  "key": "ea7f2ca12384ba0eba7fcb70a3a8792c49f914b16177bad60627485cae57d101",
+  "digest": "3cd613e7fae5e11f8f97f13056370b01b19a31e1dac82bc913a07e6a6c71526d",
+  "key": "25c36863a7bf1049a437f76d5822e4c0fdeb581714a2b6d59c8151df71761dca",
   "operation": "clientRecord",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-record"
   ]

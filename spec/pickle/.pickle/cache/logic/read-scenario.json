@@ -1,9 +1,12 @@
 {
-  "basis": "47e5e3d487fcb9456b96fc537761ec5a6058b7b96d83c3e470c104042af65d28",
+  "basis": "692f6bb64f254b324508cf1d01209e1ef8277a7d00782e5da72692320d386c8b",
   "body": "return {\n  name: wordingOf(scenario.name, wordings).normalized,\n  line: scenario.line,\n  steps: scenario.steps.map((s) => readStep(s, wordings)),\n  examples: scenario.examples ?? [],\n};",
-  "digest": "c1879822a06db419e99291f58d62f9a07c28bdefc7bda32f19a277566f2044e7",
-  "key": "04e7d7858e89ab50380967d58a897c1f97d6153b7114b1adfdaca4aaa6e72c54",
+  "digest": "fc428b3cbaeeb746c0de52720dc8674a7b2b3cfa179d5632b1e9f5f9c2d3773f",
+  "key": "de63f7c027ae19e7375571bc1251e1f6079072fd572f6effb0542626493f0b6e",
   "operation": "readScenario",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "scenario-read"
   ]

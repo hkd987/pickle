@@ -1,6 +1,9 @@
 {
-  "digest": "1662d35d4fe4fd703ee5673f48b6a43ab2d311ded66e2d3ae2d19f66bf5239de",
-  "key": "74a527b8245d539600ac57bdc10ce3245a1ba999a40dc28ebca936809ef684f1",
+  "digest": "2f772e3fce0ab019b2f5393862e895be1fdd0eef24759e844c218b8bcf8f6e89",
+  "key": "5c0532cc77843f1a011674c642902088b54f6849cb06c77de037733eb22057bd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read routes, the rule's scenarios must pass.",
   "rule": "read-routes",
   "text": "Routes are read from an object whose routes is a list, with each item of the list read as a route at the path \"routes[\" and its position \"]\"; they are the routes in that order; a value that is not such an object fails with \"the routes must be an object with a list of routes\", and the first route that fails, in order, fails them with its error",

@@ -1,6 +1,9 @@
 {
-  "digest": "266b1c9dc9f7ed62358a6a95f5369e8fc436e4bf064a8b31a73f63cc15c1102e",
-  "key": "faf82c5bdd2a59d2e9205fa79b5ae26e078200006e9fa9488f62d934dda657f3",
+  "digest": "4738380617acad248d65e0df8d0acda6c85322a3040f9963ddb84dc660746700",
+  "key": "973c05965299a0cfd46be6a1df88df67e506b009870a0e9fb3cd19690650d214",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-in-job",
   "text": "For each job, in order: when the first entity named as its into has a field that is a link, a link-in-job problem with the message \"jobs.\", the job's name, \" makes \", that entity's name, \" records, which have links; a job cannot fill in a link.\"; then, when the first operation named as its run acts on an entity, each of its changes, in order, that names a field of that entity, the first field of that name, which is a link, is a link-in-job problem with the message \"jobs.\", the job's name, \" runs \", the operation's name, , which changes the link \", the change, \"; a job cannot check a link.\"; then, when the first operation named as its run has any reads, whether it acts on an entity or not and whatever its reads name, a link-in-job problem with the message \"jobs.\", the job's name, \" runs \", the operation's name, \", which reads \", its reads separated by \", \", \"; a job cannot read a linked record yet.\"; a job whose into or run names nothing declared has no link problems for it",

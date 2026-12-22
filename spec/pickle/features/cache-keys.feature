@@ -2,7 +2,9 @@ Feature: Cache keys
   Pickle keeps what the model wrote in its cache, each output under a key, and reuses an output
   while its key is the same. A key is the hash of a value, taken over the value written as
   canonical JSON. This feature says what each key's value holds: everything whose change should
-  make the model write that output again, and nothing else. A rule is known by the hash of its
+  make the model write that output again, and nothing else. The model itself is not in a key: the
+  gates decide what is kept, whoever wrote it, so a project moves to another model without writing
+  its accepted code again (docs/adr/0024). A rule is known by the hash of its
   fingerprint, and each entry of the shape, such as entity:Cart, by a hash of its own.
 
   Rules, shapes, rule trees, hashes and keys are written as JSON; hashes here are short stand-ins.
@@ -145,14 +147,14 @@ Feature: Cache keys
         | ["constructor", "toString", "", "Entity:Cart"] | {"constructor": "k1", "toString": "missing", "": "e1", "Entity:Cart": "missing"} |
 
   @id:logic-key
-  Rule: The logic key input of an operation or a function is an object: "stage" is "logic"; "prompt" is 1, the prompt version; "ports" is 1, the port version; "model" is the model; "reads" is the read hashes of its reads; and "rules" lists its rules sorted by id in order of their UTF-16 code units, rules with the same id keeping their order, each as an object of "hash", the rule's hash, and "tree", its rule tree written as JSON
+  Rule: The logic key input of an operation or a function is an object: "stage" is "logic"; "prompt" is 1, the prompt version; "ports" is 1, the port version; "reads" is the read hashes of its reads; and "rules" lists its rules sorted by id in order of their UTF-16 code units, rules with the same id keeping their order, each as an object of "hash", the rule's hash, and "tree", its rule tree written as JSON
 
     Scenario: the logic key of an operation
       Given these unit hashes:
         """
         [{"unit": "operation:applyCoupon", "hash": "a1"}, {"unit": "entity:Cart", "hash": "c1"}, {"unit": "operation:splitBill", "hash": "b1"}]
         """
-      When the logic key input of the operation "applyCoupon" is made for the model "m1" from these rules:
+      When the logic key input of the operation "applyCoupon" is made from these rules:
         """
         [
           {"id": "beta", "hash": "hb", "tree": {"rule": "beta", "operation": "applyCoupon", "pattern": {"kind": "bounds", "on": "output.discount", "min": {"kind": "value", "value": 0}, "max": {"kind": "ref", "ref": "input.cart.total"}}, "assumes": [{"on": "input.percent", "min": 0, "max": 100}]}},
@@ -162,7 +164,7 @@ Feature: Cache keys
         """
       Then the logic key input is:
         """
-        {"stage": "logic", "prompt": 1, "ports": 1, "model": "m1",
+        {"stage": "logic", "prompt": 1, "ports": 1,
          "reads": {"entity:Cart": "c1", "machine:CartStatus": "missing", "operation:applyCoupon": "a1"},
          "rules": [
            {"hash": "hz", "tree": {"rule": "Zeta", "operation": "applyCoupon", "assumes": []}},
@@ -176,7 +178,7 @@ Feature: Cache keys
         """
         [{"unit": "function:paint", "hash": "p1"}, {"unit": "type:Color", "hash": "t1"}, {"unit": "machine:Door", "hash": "d1"}]
         """
-      When the logic key input of the function "paint" is made for the model "m2" from these rules:
+      When the logic key input of the function "paint" is made from these rules:
         """
         [
           {"id": "same", "hash": "h2", "tree": {"rule": "same", "operation": "paint", "assumes": []}},
@@ -187,7 +189,7 @@ Feature: Cache keys
         """
       Then the logic key input is:
         """
-        {"stage": "logic", "prompt": 1, "ports": 1, "model": "m2",
+        {"stage": "logic", "prompt": 1, "ports": 1,
          "reads": {"function:paint": "p1", "machine:Door": "d1", "type:Color": "t1"},
          "rules": [
            {"hash": "h3", "tree": {"rule": "a-10", "operation": "paint", "assumes": []}},
@@ -202,35 +204,35 @@ Feature: Cache keys
         """
         []
         """
-      When the logic key input of the function "alone" is made for the model "" from these rules:
+      When the logic key input of the function "alone" is made from these rules:
         """
         []
         """
       Then the logic key input is:
         """
-        {"stage": "logic", "prompt": 1, "ports": 1, "model": "", "reads": {"function:alone": "missing", "function:missing": "missing"}, "rules": []}
+        {"stage": "logic", "prompt": 1, "ports": 1, "reads": {"function:alone": "missing", "function:missing": "missing"}, "rules": []}
         """
 
   @id:steps-key
-  Rule: The steps key input of a feature is an object: "stage" is "steps"; "prompt" is 1, the prompt version; "model" is the model; "feature" is the feature's text exactly as written; and "contract" is the hash of its contract
+  Rule: The steps key input of a feature is an object: "stage" is "steps"; "prompt" is 1, the prompt version; "feature" is the feature's text exactly as written; and "contract" is the hash of its contract
 
     Scenario Outline: the steps key of a feature
-      When the steps key input is made for the model "<model>" and the contract hash "<contract>" from this feature text:
+      When the steps key input is made for the contract hash "<contract>" from this feature text:
         """
         <text>
         """
       Then the steps key input is:
         """
-        {"stage": "steps", "prompt": 1, "model": "<model>", "feature": <written>, "contract": "<contract>"}
+        {"stage": "steps", "prompt": 1, "feature": <written>, "contract": "<contract>"}
         """
 
       Examples:
-        | model | contract | text                    | written                      |
-        | m1    | c1       | Feature: Carts          | "Feature: Carts"             |
-        | m2    |          | Feature: "Quoted" \\ x  | "Feature: \"Quoted\" \\\\ x" |
+        | contract | text                    | written                      |
+        | c1       | Feature: Carts          | "Feature: Carts"             |
+        |          | Feature: "Quoted" \\ x  | "Feature: \"Quoted\" \\\\ x" |
 
     Scenario: the steps key of a feature of several lines
-      When the steps key input is made for the model "m" and the contract hash "c" from this feature text:
+      When the steps key input is made for the contract hash "c" from this feature text:
         """
         Feature: Carts
 
@@ -238,21 +240,20 @@ Feature: Cache keys
         """
       Then the steps key input is:
         """
-        {"stage": "steps", "prompt": 1, "model": "m", "feature": "Feature: Carts\n\n  Rule: Totals are kept", "contract": "c"}
+        {"stage": "steps", "prompt": 1, "feature": "Feature: Carts\n\n  Rule: Totals are kept", "contract": "c"}
         """
 
   @id:rule-tree-key
-  Rule: The rule tree key input of a rule is an object: "stage" is "rule-tree"; "prompt" is 1, the prompt version; "model" is the model; and "rule" is the rule's hash
+  Rule: The rule tree key input of a rule is an object: "stage" is "rule-tree"; "prompt" is 1, the prompt version; and "rule" is the rule's hash
 
     Scenario Outline: the rule tree key of a rule
-      When the rule tree key input is made for the model "<model>" from the rule hash "<hash>"
+      When the rule tree key input is made from the rule hash "<hash>"
       Then the rule tree key input is:
         """
-        {"stage": "rule-tree", "prompt": 1, "model": "<model>", "rule": "<hash>"}
+        {"stage": "rule-tree", "prompt": 1, "rule": "<hash>"}
         """
 
       Examples:
-        | model | hash      |
-        | m1    | 9f86d081  |
-        | m2    | 9f86d081  |
-        |       |           |
+        | hash      |
+        | 9f86d081  |
+        |           |

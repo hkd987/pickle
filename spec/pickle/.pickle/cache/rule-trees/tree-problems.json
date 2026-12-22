@@ -1,6 +1,9 @@
 {
-  "digest": "51ffe7a1e215f05074b40fe6946d24cd38e2e2be18b28cc5e1ca00e0bfb6e731",
-  "key": "e12827c9bbc08dd10d93a03d70fd75eece1c24dccd5597550b403c4005850c27",
+  "digest": "b336e97d630cfe50a908b2481a97d4d1a4bb1b5d51a44c21c604acb0341ea8e8",
+  "key": "fb85281b0d1a46ca3a5118ecc69098fbd0599b4e2318f74c0c550a640fa85afc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-problems",
   "text": "A rule tree's problems come in this order: its ambiguities', its operation's, its pattern's, then its assumptions'; a rule tree with any problem is refused with all of them",

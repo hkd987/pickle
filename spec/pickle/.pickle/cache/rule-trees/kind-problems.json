@@ -1,6 +1,9 @@
 {
-  "digest": "505f5c95d6c327c84c4737fd38558ff9493d592dc73d76d79ddf66a4cfd693dc",
-  "key": "77e0ad8f2793de59e6eabfb086cfd45349c527948c5279d84181bb5945a1f767",
+  "digest": "cd01a608279b33ef7e3c5e59d5788cabf20c98f824d3a1e8b844df9afd42e043",
+  "key": "d60f5b92115274e93d4aa44b71359b67ad8a082674d4ea683d588ee98d30dd39",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to kind problems, the rule's scenarios must pass.",
   "rule": "kind-problems",
   "text": "A library declares functions, types, ports and machines only: entities or operations are a not-a-library problem with the message 'A library has functions, types, ports and machines only; entities and operations belong to a service. Set \"kind\": \"service\" in pickle.json, or remove them.', and no functions are an empty-library problem with the message 'A library needs at least one function under \"functions\".'; a service declares no functions, no types and no ports: functions are a functions-in-service problem with the message 'Functions are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"functions\".', types a types-in-service problem with the message 'Declared types are used by functions, which are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"types\".', and ports a ports-in-service problem with the message 'Ports are called by workflows, which are built into libraries. Set \"kind\": \"library\" in pickle.json, or remove \"ports\".'; the problems come in that order",

@@ -1,6 +1,9 @@
 {
-  "digest": "e81297fd9e56c97012a2dc81103e4a74fffa72792c89ff6c83cbea02e113c176",
-  "key": "1e2ecd294878b52a709b42cb96c8d6f445f63a429efbc2ce131fafc01c867bae",
+  "digest": "03c26d635511b4506443e1c06761ad6558a55c3e890690a2ad30e301634224f2",
+  "key": "99bedbe9faea24ddc9b59a1652d2ff033903b1270dce9f3503f48b08717a15bb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to testing api, the rule's scenarios must pass.",
   "rule": "testing-api",
   "text": "The testing surface is the JSON module's text without its lines that begin with \"import\", with the white space at its start and end left off, then a blank line, then the testing module's text without its lines that begin with \"import\", with the white space at its start and end left off",

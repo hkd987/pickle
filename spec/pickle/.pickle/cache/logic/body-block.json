@@ -1,9 +1,12 @@
 {
-  "basis": "af2929000596cea0bfce3a16c1a437e4f545452d542bc7428c3884be06399993",
+  "basis": "9e029fc3509df14f69de7fc00b2e5e63a56afda1f176c6ae56230a3908c3c0c2",
   "body": "const found = codeBlock(reply, ['ts', 'typescript']);\nif (!found.ok) {\n  return found;\n}\nconst code = found.value.trim();\nconst escaped = functionName.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst header = new RegExp(\n  '^(?:export\\\\s+)?function\\\\s+' + escaped + '\\\\s*\\\\([\\\\s\\\\S]*?\\\\)\\\\s*:\\\\s*[^{=;]+\\\\{'\n);\nconst m = header.exec(code);\nif (m === null) {\n  if (code === '') {\n    return T.err('The ts block is empty.');\n  }\n  return T.ok(code);\n}\nconst rest = code.slice(m[0].length).trimEnd();\nif (!rest.endsWith('}')) {\n  return T.err('The function in the ts block has no closing brace.');\n}\nreturn T.ok(rest.slice(0, rest.length - 1).trim());",
-  "digest": "f47af6fdd983d242597129fd7097b1010983a6da1a68478537818d84524779b8",
-  "key": "e40d8885fb3bce31aab4b41633ea22f277d23096f16d75cb7b1ee7cc8cf4f506",
+  "digest": "7e25d8647114969be01a91d3175f7ffd223ac3ebc584a3af545dd87351faaa05",
+  "key": "00b21ef6c1515a27fc74933c0ecab8685a11df5ce9ac3a12fb0b5c3d0728f611",
   "operation": "bodyBlock",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "function-body"
   ]

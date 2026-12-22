@@ -1,9 +1,12 @@
 {
-  "basis": "154adbf5bd4b9c41bebb3dc8099fca76586d04a06248b77332089b57e6104d47",
+  "basis": "83dc96beeb1782f37f65049c5ae841e9b335cf716a555d3ecf0e80ae2d1c1403",
   "body": "const isOperation = shape.operations.some((op) => op.name === misbinding.operation);\nconst kind = isOperation ? 'operation' : 'function';\nconst reached = misbinding.reached.length > 0 ? misbinding.reached.join(', ') : 'nothing';\nreturn 'rule ' + misbinding.rule + ': none of its scenarios calls ' + misbinding.operation + ', the ' + kind + ' its tree names, or a function that uses it; they call ' + reached + '. The next dev build asks for its tree again.';",
-  "digest": "ea6499aa811fd5e4d1b121a48eb100aa76da947a31e47323087addae489297e6",
-  "key": "a56d438ea9cd24da2343e7b7a3d9834fabaae0723ac3076422ba85aa493a474f",
+  "digest": "3569faa68990b66d598ca9d496cc3b406f0ffe77cfc9d81b0e78f02feac21cf7",
+  "key": "6485f368f6f2aa0628df9bd46ddd31a96f80f743a43fd3b497b3b029c25ed26e",
   "operation": "misbindingLine",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "misbinding-line"
   ]

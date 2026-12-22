@@ -1,6 +1,9 @@
 {
-  "digest": "2c41f3c5d12c0dceaba8ef427fae7e885e21f7e31b7a070af07cc9bf5b06bdbb",
-  "key": "d19d5e31ced1e552d12d71af4a7e5595d8b69d21a4bd25f95601129f2619d980",
+  "digest": "0fb92b56ee1d60643d1c28d9dfe0594bfda9e697e9ae317afdd71fc371e63072",
+  "key": "7b2b371e2dde66ab5b40baa881a8aa9c66509a7597e405c9409f76f94d350873",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-monotonic",
   "text": "A monotonic pattern reads back as the call, \", a larger \", the words of the field it reads in without a \"the \" that starts them, \" never gives a \", \"smaller\" when the direction is increasing and \"larger\" when it is decreasing, \" \", the words of the field it is on without a \"the \" that starts them, and \".\"",

@@ -139,7 +139,7 @@ describe('runCli', () => {
   test('help is shown on request, and as a mistake when no command is given', async () => {
     const asked = capture(['help']);
     expect(await runCli(asked.io)).toBe(0);
-    expect(asked.out.join('')).toContain('pickle build [--release] [--dir <folder>]');
+    expect(asked.out.join('')).toContain('pickle build [--release] [--rewrite <pieces>] [--dir <folder>]');
     expect(asked.out.join('')).toContain('pickle check [--dir <folder>]');
     expect(asked.out.join('')).toContain('PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none');
     const flag = capture(['--help']);

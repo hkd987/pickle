@@ -1,6 +1,9 @@
 {
-  "digest": "390e396cd77eb0468db687dce05fb1c3505a3cae72dfe700e76860b2f31da44a",
-  "key": "a212e4873ad16ef2da37c1fa0161658e45003f46d81e966999670bac26da982f",
+  "digest": "a10d6f0d3e8b1597351664e7ff0a15019014c642618f42284434b58e194d537a",
+  "key": "ea144cf66372915074073b7f8c577f3ffd41343f545033d285fee8f210d9d8eb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to is camel name, the rule's scenarios must pass.",
   "rule": "camel-names",
   "text": "A name is in camel case when it starts with a lowercase letter and every other character is a letter or a digit",

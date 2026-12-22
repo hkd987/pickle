@@ -8,6 +8,7 @@ export type StepsUnit = {
   readonly key: string;
   readonly basis: string;
   readonly source?: string;
+  readonly writer?: string;
   readonly generationError?: string;
   readonly status: UnitStatus;
   readonly attempts: number;

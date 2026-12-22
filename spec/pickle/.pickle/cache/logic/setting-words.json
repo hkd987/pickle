@@ -1,9 +1,12 @@
 {
-  "basis": "cfa58f1d01c8ba86016d94af39e4ec30f7aa85011d5b717c5875f0c24d02da7d",
+  "basis": "37e610355790473e5766bf4b97880f616bdc3bfd5b07748e6910359d284616d2",
   "body": "const parts: string[] = [];\nconst type = field.type;\nif (type.kind === 'scalar' && field.limit !== undefined) {\n  switch (type.scalar) {\n    case 'int':\n    case 'money':\n      parts.push('at most ' + String(field.limit) + ' either way from zero');\n      break;\n    case 'text':\n      parts.push('at most ' + String(field.limit) + ' characters');\n      break;\n    case 'bool':\n      break;\n  }\n}\nlet setting: T.FieldSetting | undefined = undefined;\nfor (const s of entity.settings ?? []) {\n  if (s.field === field.name) {\n    setting = s;\n    break;\n  }\n}\nif (setting !== undefined) {\n  const lo = setting.atLeast;\n  const hi = setting.atMost;\n  if (lo !== undefined && hi !== undefined) {\n    parts.push('from ' + String(lo) + ' to ' + String(hi));\n  } else if (lo !== undefined) {\n    parts.push(String(lo) + ' or more');\n  } else if (hi !== undefined) {\n    parts.push(String(hi) + ' or less');\n  }\n  if (setting.notBlank === true) {\n    parts.push('not blank');\n  }\n}\nif (setting !== undefined && setting.start !== undefined) {\n  const written = JSON.stringify(setting.start) ?? 'null';\n  parts.push(written + ' when left out');\n} else if (field.optional === true) {\n  parts.push('null when left out');\n}\nlet result = '';\nfor (const p of parts) {\n  result += ', ' + p;\n}\nreturn result;",
-  "digest": "a2afa853f2a524eb0e42cfe2903588a4284a52c4fc2641c52cb3a97cd8caddc5",
-  "key": "696544effb39fec0fa7adadb2b47af9399ea0f31440a90ce33a35e0c895ca4cf",
+  "digest": "bfcd3d12e5d1301e02d2e43b2ad09b058785e4ac305bea6a9c288302209e4af7",
+  "key": "cb841cda79b4dd1880d0ea2206e9bd6d51ee8b72c4c81b68ca72dccdd5a66140",
   "operation": "settingWords",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "setting-words"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "59f55557b1fb8cf0f6fc034ea3d7241e5afaf7ceae85ac3c8e2596e4ee2cb167",
-  "key": "ebac54151dc838cadd35de581cb9f08d797df39a636461561bbf2c9303ec8a44",
+  "digest": "8badb7ceda14a7c49cc63126537e7776ecc872501ae18f90b9050afaf599c1e7",
+  "key": "6284c8a3e58df5ea52a256501f70793f6e2952cb63935eb1ab158835e17a4625",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode property results, the rule's scenarios must pass.",
   "rule": "property-report",
   "text": "A property report is a list of property results, each an object; a report that is not a list is refused because \"The property report must be a list.\", and an item that is not an object because \"Each property result must be an object.\"; items are checked in order, and the first item with a problem decides the reason",

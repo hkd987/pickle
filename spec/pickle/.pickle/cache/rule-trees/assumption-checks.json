@@ -1,6 +1,9 @@
 {
-  "digest": "a61067b00d59f9233dce7324848f73cbc8931e88ec012cf7b1fb3dc6232755c2",
-  "key": "5e33a3ba4d23716307f225e3873ad892457ec7cc948e9240263bdd3c4481510d",
+  "digest": "4c38346aa4b34f9112d16e23245bfa89476828975d76411508e25e697b1258eb",
+  "key": "c7e2c224ca7dc650dc2ad41ea0c34af98b8d9f485f81fb19af8e0d4d971920ad",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to assumption checks, the rule's scenarios must pass.",
   "rule": "assumption-checks",
   "text": "An operation's assumption checks are, for each assumption of each rule tree in order, three lines: \" if (!(\", its condition, \")) {\"; \" unmet.push(\", the assumption described for the operation and quoted, \");\"; and \" }\"; an assumption whose condition is the same as an earlier one's is left out",

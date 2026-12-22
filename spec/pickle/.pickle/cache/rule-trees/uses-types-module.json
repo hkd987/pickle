@@ -1,6 +1,9 @@
 {
-  "digest": "170f810d98af6da3c52ce5f2fb3a76e63b0bcfca825281d3e46464fe8738c2eb",
-  "key": "30b4a283f67d3dff9ee4f34a1ec7e65539c5583e991f4fed05dea29934ffdda1",
+  "digest": "4b26cda39f00211a0002ed178c629f4fa7b0aaf9d648898777375cc24a139912",
+  "key": "aa10166eb2c9589a077b6d539a67409db72b3400d8c21064c48a14581e4a6acb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to uses types module, the rule's scenarios must pass.",
   "rule": "uses-types-module",
   "text": "A function's file uses the types module when the types of the function's own signature need at least one name from the types module, and a workflow's file always uses it, for the type of its ports",

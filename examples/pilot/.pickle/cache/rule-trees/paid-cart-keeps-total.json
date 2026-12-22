@@ -1,6 +1,9 @@
 {
-  "digest": "fccf004781389d6b211695bffac4e0d582c0d9db05eee4e6ef9cc69f056872bf",
-  "key": "3cd93b9c25b0e8e29d22c2593047396991a2f1619a308a3160f9c0d7e0579120",
+  "digest": "8b77d235ad5710c9681c1f893781b7aa3ec4db1413c7a15947c26c22687e1a46",
+  "key": "65c3eb5bcef3c2d7ffaff1d4d14fd6e3e4d9e72dfc275e510f3dd1e15f3b18d4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to apply coupon, the rule's scenarios must pass.",
   "rule": "paid-cart-keeps-total",
   "text": "A coupon does not change a paid cart",

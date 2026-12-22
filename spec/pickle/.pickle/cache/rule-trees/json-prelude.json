@@ -1,6 +1,9 @@
 {
-  "digest": "3db28b466b13b992be1bbac6ba8b5bb4efc1a64e6ea6c9d40350bb209fd3b483",
-  "key": "6c1d506b757e3a4b69d66e9ddd34f07d07327961cdb4fe7a8633e46f6cd1419a",
+  "digest": "3c452d0019a04751f71d56d4fd20fb4cdb61b396f5d9324906a8ddbc58114bbd",
+  "key": "690678e59aaa159d5a25e9441cb4c07acecb1234c6d5a423c3939e8108618a02",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to json prelude, the rule's scenarios must pass.",
   "rule": "json-prelude",
   "text": "The JSON prelude is the lines shown below: the Json type, the JsonObject interface, and the guards isObject and isJsonArray, each with its comment, each part followed by an empty line",

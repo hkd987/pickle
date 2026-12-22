@@ -1,6 +1,9 @@
 {
-  "digest": "8612fe13c78d0fabc9a62b0577b781c4119b099c40d2ce68cfa6a33386722467",
-  "key": "6259f5394536c0660d7d63057f02fd917a72b8d09cb7818248faf657d76828cf",
+  "digest": "36dd58fc7477ecbcc27b5e27d674973df93c72ae40a26865b0140151e3944e30",
+  "key": "c5a07769afa375c70dfc55d75cebc5ea26652d0b7a89d1a73151a64e5124d775",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to request type, the rule's scenarios must pass.",
   "rule": "request-type",
   "text": "An operation's request type is the operation's name in Pascal case followed by \"Request\"",

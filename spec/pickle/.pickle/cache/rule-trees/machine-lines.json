@@ -1,6 +1,9 @@
 {
-  "digest": "cc825a7f419a20be6a7dcefc68da0b5b88cbbdd6a11a3322264658407c3daaf3",
-  "key": "bbb6a7741ad69b481ace096064b4d0816d6a35892f195ddef1811e1b2802011b",
+  "digest": "9a560b6e2507d9ff3f980012920046d2ff8faf8e231b86b43d6a92a098840efb",
+  "key": "50563ff3a8332505d23f6943673d4b3b7381e36d4dac42f798d84675a8833326",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to machine lines, the rule's scenarios must pass.",
   "rule": "machine-lines",
   "text": "A machine's lines are \"export const \", its values constant, \" = [\", its states quoted and separated by \", \", and \"] as const;\"; \"export type \", its type name, \" = (typeof \", its values constant and \")[number];\"; \"export const \", its transitions constant, \": readonly (readonly [\", its type name, \", \", its type name again and \"])[] = [\"; for each transition, \" [\", its from state quoted, \", \", its to state quoted and \"],\"; \"];\"; and an empty line",

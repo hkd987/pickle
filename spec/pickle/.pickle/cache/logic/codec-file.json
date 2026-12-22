@@ -1,9 +1,12 @@
 {
-  "basis": "e7c23e58d9dd7476cc3c115eef7a63b924aacf062c6b223eafd8b90fe8db9784",
+  "basis": "992c8b02d7be92d5e90ac15f76cc9b1011fd1da0052c448ac1bcd893707b9aeb",
   "body": "const unique = (xs: readonly string[]): readonly string[] =>\n  xs.filter((x, i) => xs.indexOf(x) === i);\n\nconst bodyLines: string[] = [];\nfor (const entity of shape.entities) {\n  for (const line of entityCodec(shape, entity)) {\n    bodyLines.push(line);\n  }\n}\nfor (const operation of shape.operations) {\n  const own = trees.filter((tree) => tree.operation === operation.name);\n  for (const line of operationCodec(shape, operation, own)) {\n    bodyLines.push(line);\n  }\n}\nconst body = bodyLines.join('\\n');\n\nconst runtimeTypeNames = ['JsonValue', 'Row'];\nconst runtimeNames = [\n  'MAX_TEXT',\n  'flag',\n  'isInt',\n  'isMoney',\n  'isWithin',\n  'onlyKeys',\n  'readBool',\n  'readEnum',\n  'readFlag',\n  'readInt',\n  'readMoney',\n  'readObject',\n  'readText',\n  'rowId',\n];\nconst typeCandidates: string[] = ['Money'];\nfor (const machine of shape.machines) {\n  typeCandidates.push(machineType(machine.name));\n}\nfor (const entity of shape.entities) {\n  typeCandidates.push(pascalCase(entity.name));\n  typeCandidates.push(fieldsType(entity.name));\n}\nfor (const operation of shape.operations) {\n  typeCandidates.push(inputType(operation.name));\n  typeCandidates.push(outputType(operation.name));\n  typeCandidates.push(requestType(operation.name));\n}\nconst valueCandidates: string[] = shape.machines.map((machine) => valuesConst(machine.name));\n\nconst usedRuntimeTypes = wordsIn(unique(runtimeTypeNames), body);\nconst usedRuntime = wordsIn(unique(runtimeNames), body);\nconst usedTypes = wordsIn(unique(typeCandidates), body);\nconst usedValues = wordsIn(unique(valueCandidates), body);\n\nconst parts: string[] = [header('the shape file and the rule trees')];\nif (usedRuntimeTypes.length > 0) {\n  parts.push(\"import type { \" + usedRuntimeTypes.join(', ') + \" } from '@pickle/runtime';\");\n}\nif (usedRuntime.length > 0) {\n  parts.push(\"import { \" + usedRuntime.join(', ') + \" } from '@pickle/runtime';\");\n}\nif (usedTypes.length > 0) {\n  parts.push(\"import type { \" + usedTypes.join(', ') + \" } from '../types/index.ts';\");\n}\nif (usedValues.length > 0) {\n  parts.push(\"import { \" + usedValues.join(', ') + \" } from '../types/index.ts';\");\n}\nparts.push('');\nparts.push(body);\n\nreturn parts.join('\\n').trimEnd() + '\\n';",
-  "digest": "1f2a9c2c551a77c55e1c537c723a0cfdfc0ad63b5ebe81ef6516d01e549581fd",
-  "key": "d78712ab41cfc9b2ad184276a9054735091c3aa1d5584f9c71e8c6dda1e212e6",
+  "digest": "07154b3f6680af709de0687222ad19dca39d4ede7db8dc944b2463e0b634f81f",
+  "key": "cf1837025ebf769fa402b57472d1ac88718e20440b809ea6040ea00379c0d255",
   "operation": "codecFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "codec-file"
   ]

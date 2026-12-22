@@ -1,6 +1,9 @@
 {
-  "digest": "65d9f8f2572322aabcb37a36827584cbcc9625887c3cd5f9704395631bab5d5a",
-  "key": "7e7e6cc1262c184f94882562934575b083c383857688630c7e2d98b1e656bf65",
+  "digest": "98b3109982acf7c585ad3ca6a96de304f321fb2c267edc7355c08ed5690fa68f",
+  "key": "9269e8ad91d8f4ec76dd885d5420f2d3af76770a08d7266a1e0b16b790d5e072",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to function types, the rule's scenarios must pass.",
   "rule": "function-types",
   "text": "The declared types a function's body works with are the types reached from the types in its signature, in the order the shape declares them",

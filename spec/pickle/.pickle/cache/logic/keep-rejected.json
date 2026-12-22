@@ -1,9 +1,12 @@
 {
-  "basis": "e3a4998517af841af212ba5c1f25bb827ccf50791446b51012b0137a043bee68",
+  "basis": "d7558ccdc6bcbb7b0b02a45f25984d5075ee75af19e740ef4b55335cef6ea5a6",
   "body": "const dir = joinPath([rejected, 'round-' + String(round + 1)]);\nconst file = files.find((f) => f.path === path);\nif (file !== undefined) {\n  await ports.fs.writeText(joinPath([dir, path]), file.content);\n}\nconst text = failures.length === 0 ? '\\n' : failures.join('\\n\\n') + '\\n';\nawait ports.fs.writeText(joinPath([dir, path + '.failures.txt']), text);\nreturn file !== undefined;",
-  "digest": "6ef16dc2d67a01a3ff6ef108e94026b575550e53d51a18e6c18f4818d9fbdf5e",
-  "key": "4b9837c751726a1a94ba53ffea8de7525def1d24cd4d35c6e408bf80c9d4c9f3",
+  "digest": "b65e261d2abef12e4a5700ba7bbc2a493f78fbe19ff5e3a6044eb884ecd20b29",
+  "key": "7947ca02545e36074467455282ec402fee8c675091a1b9588b9af0b5bb90e336",
   "operation": "keepRejected",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "keep-rejected"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "887f1f440953c828ea7838c40bd016bfa500121e0ce17c3ba8caa77e579725e1",
-  "key": "c318e2cf5191837617bbf66450304909a20c9cd620153dcbe868a360ae45767e",
+  "digest": "3a1b834bbed68532ad6097774892d20cf95e4933f44d53968f129e9516093088",
+  "key": "1170ac8fdc40c0bd507cbefbad1893a83393a5ccf4b6d3695e7e1f8e9b178386",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to same path, the rule's scenarios must pass.",
   "rule": "same-path",
   "text": "Two paths name the same route when, split at each \"/\", they have the same number of parts, and each part of one is the same text as the part of the other at that position, or both parts start with \":\"",

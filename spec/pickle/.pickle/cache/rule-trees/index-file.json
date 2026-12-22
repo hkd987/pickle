@@ -1,6 +1,9 @@
 {
-  "digest": "b21249561a22aefc610208ed02aa7090a163e5d5220c9ecb7dd3ffb64e269cb5",
-  "key": "f5e6bcb46c3c6ce173e712de07c6706f176ebf9586eaa748304a4eb546c0ffe0",
+  "digest": "6a44bf382f106d79573d98d3d8ae417a1f2393fedcd1b9840d80aa0cc9a5559f",
+  "key": "7377f282d2be34060a499637fff3b4b40850f6c79a91685538b08ea81c257abc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to index file, the rule's scenarios must pass.",
   "rule": "index-file",
   "text": "A library's public module is the header of a file generated from \"the shape file\"; for each function that is not internal, \"export { \", its name, \" } from './logic/\", its name in kebab case and \".ts';\"; \"export * from './types/index.ts';\" when the module exports the types too; \"export * from './command.ts';\" when the library has a command line; and an empty line; all joined by line breaks",

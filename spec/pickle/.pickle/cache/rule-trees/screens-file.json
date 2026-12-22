@@ -1,6 +1,9 @@
 {
-  "digest": "713a114d1ac2ebb15873578214995d084689c1edda6778b2804cc69f2cf48a64",
-  "key": "180987f496116ebf6020648a68668fee9554c5c62cac0f7aff669fd832d383b3",
+  "digest": "8f3f9e7734246a82018d129dc89a13380eb65a5f733cb00d858c25805538e5cd",
+  "key": "e69654db5b908b5d84a30d6b6a5152e3b7602d26e0edefbc183738bc3ef25ddd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to screens file, the rule's scenarios must pass.",
   "rule": "screens-file",
   "text": "A service's screens file is the header of a file generated from \"the shape file\", an empty line, and the lines shown below, each followed by a line break; when the project binds its own design, the screens file imports neither plain from the UI library nor draws with it, but imports design from the project's adapter with the line \"import { design } from '../adapters/design.ts';\" after the UI library's import, and draws with it, as the second scenario shows",

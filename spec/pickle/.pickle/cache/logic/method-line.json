@@ -1,9 +1,12 @@
 {
-  "basis": "ac60007eefd056bc772c0534fc1df450c3b558f6f3a6627136699b54c49765fb",
+  "basis": "1596912952236148fb8cc2ccba38560402039db943adbc12cb177e441b5778f5",
   "body": "const params = method.params\n  .map((p) => p.name + \": \" + typeWords(p.type, shape))\n  .join(\", \");\nconst head = \"- `\" + port + \".\" + method.name + \"(\" + params + \")` answers \";\nconst out = method.output;\nif (out === undefined) {\n  return head + \"nothing.\";\n}\nconst words = typeWords(out, shape);\nif (method.optional) {\n  return head + words + \", or nothing.\";\n}\nreturn head + words + \".\";",
-  "digest": "a63f335d4883cd537cd055141b2443ea23d1fc3bc4dc6fba45cc311ca5ad4318",
-  "key": "cc0cb39c7e4b5a3dc2a0766157b261278aab48b1f143ac68a32b59286edec514",
+  "digest": "380192d801782d0d49c8a3028f498da525ad9d53e041ae508d65dac5dd4437b6",
+  "key": "0e6b54dc28b3610752dd1a95c9c4c05e85c1a6c87cc294c48be4df220e0a6fca",
   "operation": "methodLine",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "method-line"
   ]

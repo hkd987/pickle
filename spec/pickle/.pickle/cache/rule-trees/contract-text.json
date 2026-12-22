@@ -1,6 +1,9 @@
 {
-  "digest": "51f2079c22177484a322d554d5e70be375b52f948532722e16ac29afa5e49478",
-  "key": "2d92ea76b785e70c68c278fbe597795ab6184e9f93433dd7d1c48f0368a9d6ad",
+  "digest": "f59a56475af21e7af49983a85a119833fc25ee952bfca47069b9509248a7d6e0",
+  "key": "ccfd456f89f6ba84fb66041ee2de49a47f89abffe26f4fdf7484f3930c4d03b5",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to contract text, the rule's scenarios must pass.",
   "rule": "contract-text",
   "text": "An app's contract in words is, for a library, the library contract in words of its name and shape, and for a service, the service contract in words of its name and shape",

@@ -1,6 +1,9 @@
 {
-  "digest": "5b9a769a58f50bbfa5ecc14a208b12b57e4d9cf77222796cecda12a2e1f0c8a7",
-  "key": "4ccff792807810a4d698ae13976342bbdc366abcc93a83f804725a08a66ef688",
+  "digest": "c6386a16a4a6a41dd6a73fed5a72e2bc4616f779b86967f7d18c2e2bd568be6a",
+  "key": "4c20b8abb86bb67e573dc3efbb6400018cf29936c50afc5420f106dcf3744d38",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to function view, the rule's scenarios must pass.",
   "rule": "function-view",
   "text": "The view of the shape a function's body works with has no entities and no operations; its machines are the shape's machines, in order, that the types in the function's signature name, or the fields of the declared types it works with; its functions are the shape's functions, in order, that are the function or that it uses; its types are the declared types it works with; and a workflow's view has the shape's ports, in order, that it lists, while the view of a function that lists no ports has no ports at all, as a shape that declares none",

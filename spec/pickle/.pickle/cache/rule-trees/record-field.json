@@ -1,6 +1,9 @@
 {
-  "digest": "d79c532de6e07ddc12667072b59485cc738558939e278af2b6dd62016b5daa7e",
-  "key": "c13ae681dedaa5761995d4f619b7ae4018cf9bda6f7380f560a4cb0418744fae",
+  "digest": "f22d30044bcc6efe58332032b4305bd4cbdc217e57802a0caf4f1b88f8cf503b",
+  "key": "4d3c81b636876641c0a414f2a16e5133f96ce6de43e91f05ca8df06bd39de541",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "record-field",
   "text": "A name whose field is a declared record's is read only for its limit: when what fields maps it to is not a mapping whose only key is limit, it is an unsettable-field problem with the message '\"fields\" names ', the name, ', a field of the type ', the record's name, ', which may give only limit.'; otherwise, when the field's type is neither an int nor money, it is a bad-setting problem with the message '\"fields.', the name, '\" names a field that is neither an int nor money, so it has no limit.'; otherwise, when the limit is not a whole number from 1 to 9007199254740991, it is a bad-setting problem with the message '\"fields.', the name, '\" may give limit, a whole number from 1 to 9007199254740991.'; each of these sets nothing; otherwise the record's field has that limit as its limit; the record's other fields, and the entities, are left as they are",

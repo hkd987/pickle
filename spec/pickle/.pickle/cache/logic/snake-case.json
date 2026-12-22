@@ -1,9 +1,12 @@
 {
-  "basis": "ffe2549431fa2e7bd105dd77513e262c9bacc104c8b402856a803ce711f1fd77",
+  "basis": "55b3a217a917088d309bb5a3943411447b54358fd813421767a3d378b37d8e65",
   "body": "return words(name).join('_');",
-  "digest": "ee7db73b39660545e0b7d77b66def92707c2882374c86d8131efa20da8060782",
-  "key": "99c496b0f7248a8b48ae120d8febd8311698e29e0aca22ca542c6b52e0d74ab4",
+  "digest": "751aa9443b6285299b516e1553d0475c96886136ac87d3da8526f87d248eb80a",
+  "key": "71bdd19fbe3032aa6f6e4de9d72cc3351c8adc1329b2587bffcb634517d10853",
   "operation": "snakeCase",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "snake-case",
     "snake-case-is-stable"

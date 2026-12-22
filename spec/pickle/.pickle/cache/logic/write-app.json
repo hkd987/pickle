@@ -1,9 +1,12 @@
 {
-  "basis": "5e8d51f6e2db4c03ac6cd0c23fbd51e21c8cdf85bc04c7bc406e1e99c2264786",
+  "basis": "7106a9e0d5812710cb3924c988395355da8d16c59c3542cb3b5bcd2a0d1e9621",
   "body": "await ports.fs.removeOwned(app);\nlet count = 0;\nfor (const f of files) {\n  await ports.fs.writeText(joinPath([app, f.path]), f.content);\n  count += 1;\n}\nfor (const f of adapters) {\n  await ports.fs.writeText(joinPath([app, 'src/adapters', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.runtime) {\n  await ports.fs.writeText(joinPath([app, 'lib/runtime', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.profile) {\n  await ports.fs.writeText(joinPath([app, 'lib/profile', f.path]), f.content);\n  count += 1;\n}\nfor (const f of library.ui) {\n  await ports.fs.writeText(joinPath([app, 'lib/ui', f.path]), f.content);\n  count += 1;\n}\nreturn count;",
-  "digest": "e58aa6503c64bb3e717c661178316130fc2c65339b90966401976285b47f5f68",
-  "key": "bdd5de2e101d60f5645af109cee1f222e71ad4822d9699e4f19d192f1c7d81cb",
+  "digest": "ad79b1a1112f11d618eea1a8d69b00628cc3db298b54fb9a21ba69a9f855aefb",
+  "key": "c756d7194dcbbb05410af2819a2ef3a9832ceec7dacb673017371021b9d4c9b2",
   "operation": "writeApp",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "write-app"
   ]

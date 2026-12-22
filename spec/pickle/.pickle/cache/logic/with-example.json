@@ -1,9 +1,12 @@
 {
-  "basis": "e191e1696584d920173f955d7dc8375a045a2676c42ad0dd5bce50beb17e09e1",
+  "basis": "c496c7969b05acba385ee6c7a73d6bee7bef81ba270ca64f5973813ff4514a4d",
   "body": "const target = canonicalJson(example);\nfor (const item of examples) {\n  if (canonicalJson(item) === target) {\n    return examples;\n  }\n}\nreturn [...examples, example];",
-  "digest": "57cb05cfa69ef447ea1021904da3728b36a91063cd1fa592b8b3a389961a4c6f",
-  "key": "2cb7ddb61d471a3c1a41de8dc2c5f12c91252e78afba395697e7c1626c4e1a94",
+  "digest": "2393281744cc39fc4f8998196b0636710105fee05a24e9caac4a4d4744a5bd65",
+  "key": "2f5621ebb1785ed4b41a34e8006d28e2e49b8232c776bc349a61dfe7bb5eb98f",
   "operation": "withExample",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "with-example"
   ]

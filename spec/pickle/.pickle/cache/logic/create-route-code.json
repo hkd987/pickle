@@ -1,8 +1,8 @@
 {
-  "basis": "d2ec87ead6fd05d3f5f1f039a0da4dece2d6f8fd1fa61fc174e2c4a9e034571d",
+  "basis": "d9257d7dc94d36e059200e637f21aed0971c13f581cbb5cc27457e085024af43",
   "body": "const path = collectionPath(entity.name);\nconst policy = routePolicy(entity.access, entity.createRoles ?? []);\nconst pascal = pascalCase(entity.name);\nconst param = entityParam(entity.name);\nconst rowCall = param + 'Row(fields)';\n\nconst hasLink = entity.fields.some((f) => {\n  switch (f.type.kind) {\n    case 'scalar':\n      return f.type.link !== undefined;\n    case 'machine':\n      return false;\n  }\n  return false;\n});\n\nconst head: string[] = [\n  '{',\n  \"  method: 'POST',\",\n  \"  path: '/\" + path + \"',\",\n  '  policy: ' + policy + ',',\n  '  handle: async (request) => {',\n  '    const problems: string[] = [];',\n  '    const fields = decode' + pascal + 'Create(request.body, problems);',\n  '    if (fields === undefined) {',\n  '      return invalid(problems);',\n  '    }',\n];\n\nlet middle: string[];\nif (!hasLink) {\n  middle = [\n    '    const id = await ports.store.insert(TABLE, ' + rowCall + ');',\n    '    return reply(201, { ...fields, id });',\n  ];\n} else {\n  const checks = [\n    ...linkCheckLines('missing', entity.fields, 'fields'),\n    ...limitCheckLines(\n      entity,\n      entity.fields.map((f) => f.name),\n      'undefined',\n      rowCall,\n    ),\n  ].map((line) => '      ' + line);\n  middle = [\n    '    return ports.store.transaction(async (tx) => {',\n    ...checks,\n    '      const id = await tx.insert(TABLE, ' + rowCall + ');',\n    '      return reply(201, { ...fields, id });',\n    '    });',\n  ];\n}\n\nconst tail: string[] = ['  },', '}'];\n\nreturn [...head, ...middle, ...tail].join('\\n');",
-  "digest": "4d0b13811cdc0c6e8264c75976228f06a388ac94b55aeb3810f30e4582ac2603",
-  "key": "358b5b24b9cc51048115b3ba045294b7b649d3a49d823d0ff6f50925e0ca57fd",
+  "digest": "9bc217c2e670ee2b958eaf518d4ea7569471a6f484da2cd9df8b3504a949831f",
+  "key": "c133e928097e4e6101e79457b6efb7b5176cefb0cea98a4f0791f0cc124566ab",
   "operation": "createRouteCode",
   "origin": {
     "model": "sonnet",

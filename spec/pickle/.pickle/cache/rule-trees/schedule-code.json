@@ -1,6 +1,9 @@
 {
-  "digest": "baed98ff3dca51d47aeab6e3f034fb3b74eb0d9a38f4ade8d014d1f04c3fc8e4",
-  "key": "33f02adc33ddd8b291c8ae46e5efc9fc69b654d2428b8d2fca88c9123c35e6ec",
+  "digest": "ea1612dd0f22a78ce310e2287b08fa91e1b3bbe717268253acfe9f3325c3bc3e",
+  "key": "60d535c6f779d7b5ea74d9f598693a1c29bfae40ec601a2f72cb46b4106db657",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to schedule code, the rule's scenarios must pass.",
   "rule": "schedule-code",
   "text": "A schedule's code is \"{ text: \", its text quoted, then, for each of its seconds, minutes, hours, days, months and weekdays in that order, \", \", the field's name, \": [\", its values separated by \", \", and \"]\", and then \" }\"",

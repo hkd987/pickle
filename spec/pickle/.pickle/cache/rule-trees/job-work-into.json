@@ -1,6 +1,9 @@
 {
-  "digest": "c70e6f04cb6b5fc3f06d696451bc2d311e317e4ff940d6477d2dd108a525f18d",
-  "key": "47c9d7c2769124aba492cbf1152e075abbf0a7cb5cf40c497cedb1ba1a8b70b2",
+  "digest": "28d2db9fe8688dc5977500f7b24eed656236030b5fcfe37a7882f7c8296f37cb",
+  "key": "6255fab0c31cbc9ff9bfaf2028b15f5d9222b290c68fd0ed0f4da682accf4286",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-into",
   "text": "The work of a job with into is these lines: \"const problems: string[] = [];\"; \"const result = { records: 0, used: 0 };\"; \"let \", Q, \": \", the into entity's name in Pascal case, \"Fields = { \", for each of its fields, its name, \": \" and, for a bool field, false, or else its initial value, separated by \", \", \" };\"; \"for await (const row of rows) {\"; \" result.records += 1;\"; then, each after two spaces, the lines that read its record, its checked call, and the transition checks of its operation against Q; then \" \", Q, \" = { ...\", Q, then, for each of its operation's changes, \", \", the change, \": output.\" and the change, and \" };\"; \" result.used += 1;\"; \"}\"; \"if (result.used === 0) {\"; \" return { ...result, created: null };\"; \"}\"; \"const id = await tx.insert(\", the into entity's table name quoted, \", \", Q, \"Row(\", Q, \"));\"; and \"return { ...result, created: { ...\", Q, \", id } };\"; where Q is the parameter name of the into entity",

@@ -1,6 +1,9 @@
 {
-  "digest": "256f4b134f4474ae1f227a8b1935271cc3eb1b6b7fcfe32dbf82c7726040d3ee",
-  "key": "e597e87108a8f2647cf2855c6bc612b1a512e73ef91ba80cdabdc83e459b0ff9",
+  "digest": "bc77eec912b39fd5764b8ba652f6451d513242ae6dfdf31f63607b81826cec3b",
+  "key": "37197d856fa55c14015c35a545e5990f28bb0e08ca91dc1169da336b17ec0bf3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to object spec, the rule's scenarios must pass.",
   "rule": "object-spec",
   "text": "The spec of an entity's fields, under a prefix and with a padding, is \"{ kind: 'object', fields: {\", a line break, the fields' lines separated by line breaks, a line break, the padding, and \"} }\"; a field's line is the padding, two spaces, its name, \": \", the spec of its type within the range the assumptions give the path made of the prefix, a dot and its name, with \", limit: \" and its limit put before that spec's last \" }\" when it is an int or money field with a limit, written for a field that may hold null inside \"{ kind: 'nullable', of: \" and \" }\", and \",\"",

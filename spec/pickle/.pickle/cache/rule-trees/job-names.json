@@ -1,6 +1,9 @@
 {
-  "digest": "54f7eaaba4bf6235d5ce4cb12d7c7706228c24347d88918ca1b5e60da4439c7d",
-  "key": "2f1b9cf2cef420d2f47b71f4d78c5153de4d0166c836efbba0b74f821b459745",
+  "digest": "fbbb42472d934927721a35587abe38a5382aa75acc40126561e7672e1b6bf1d1",
+  "key": "4d3addb53e7aa51d79cb186c404757ca44af1ae1fb11b41410712eb23832a3fd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-names",
   "text": "A job's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Job \" and the name; a job whose name has problems is still read",

@@ -1,6 +1,9 @@
 {
-  "digest": "3aa192c55497433792bacbc25578fc3ee8b32a5776832481adc2df9f92160cac",
-  "key": "e71190745af19a217f3fc605319446acacc1d6f9bfc404ceda2c9ede1ed267d3",
+  "digest": "a9aa51c9c35841f8e34724e550b9dbd597cb02664ddb0c8aa8eacb830d5a6962",
+  "key": "1bc63ee5115ddaa21fce25b10bd0b9375d57d781ce8cad7f8f549b3d0092213f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to operation codec, the rule's scenarios must pass.",
   "rule": "operation-codec",
   "text": "An operation's codec lines are, in order: \"export function decode\", its name in Pascal case, \"Request(body: JsonValue | undefined, problems: string[]): \", its request type, \" | undefined {\"; \" const source = readObject(body, problems);\"; \" onlyKeys(source, [\", its input field names quoted and separated by \", \", \"], problems);\"; for each input field, \" const \", its name, \" = \", the call that reads it from \"source\" as sent, and \";\"; \" if (\", the conditions that each input field is undefined and \"problems.length > 0\", separated by \" || \", \") {\"; \" return undefined;\"; \" }\"; \" return { \", the input field names separated by \", \", \" };\"; \"}\"; an empty line; \"/** The preconditions of \", its name, \"'s rules (their Assumes: lines) that the input does not meet. */\"; \"export function unmet\", its name in Pascal case, \"Assumptions(\", the input's parameter name, \": \", its input type, \"): readonly string[] {\"; \" const unmet: string[] = [];\"; its assumption checks; \" return unmet;\"; \"}\"; an empty line; \"/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */\"; \"export function broken\", its name in Pascal case, \"Invariants(\", the input's parameter name, \": \", its input type, \", \", the output's parameter name, \": \", its output type, \"): readonly string[] {\"; \" const broken: string[] = [];\"; its output checks; \" return broken;\"; \"}\"; and an empty line; the input's parameter name is \"input\" when one of the checks that follow it has \"input.\" in it, and \"_input\" otherwise; the output's parameter name is \"output\" when one of its output checks has \"output.\" in it, and \"_output\" otherwise",

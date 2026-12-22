@@ -1,9 +1,12 @@
 {
-  "basis": "afeb172570bd3ac619f7276cd9f774886156d6107538e54b04752e4f36465703",
+  "basis": "69c7c6b02d67f209752dc6f473424944a2894328ae31ddf95d3d65fb9dc4738b",
   "body": "const first = new Map<string, string>();\nfor (const h of hashes) {\n  if (!first.has(h.unit)) {\n    first.set(h.unit, h.hash);\n  }\n}\nconst entries: [string, string][] = [];\nfor (const unit of units) {\n  const found = first.get(unit);\n  entries.push([unit, found === undefined ? 'missing' : found]);\n}\nreturn Object.fromEntries(entries);",
-  "digest": "0f37e904a7db570a69a5d18177f3c3f4f428380ba68f43404a2d7cd835505bcd",
-  "key": "f57285635d63a6447f06b8a9cb6c83c9f8fcadfa473fe3dc4b4a9695fc391d16",
+  "digest": "c223e50864e692ae4bb8eb89de44ad043ed541e91cc6563354b1732f4ff1655f",
+  "key": "d3cd26a4ff1f96e7d36cb658a511d6515d2744592622954c68acea1df6065b97",
   "operation": "readHashes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "read-hashes"
   ]

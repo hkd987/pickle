@@ -1,9 +1,12 @@
 {
-  "basis": "2ac8400c5f86feb6e80363d9b2bbf8144874b2df2832a1ed28542c785fbc93a6",
+  "basis": "4a895e30167c94d156b83c1ccc42d4d1278636891b19377038428dcab0e8a9a2",
   "body": "return { message: \"Hello, \" + input.name + \"!\" };",
-  "digest": "dd84a520ea4a79b5ab2bea87f7c9caca130cd633c86be228cb858ed931a3bd38",
-  "key": "ff7a4a0c72528f3e72998b847d730fa5084e14d0d3170c5df92fad7014844fbb",
+  "digest": "b436b92dad1b2a69a4864a3322fd49e8ed3b515cd619331ec9a40dbe325d6497",
+  "key": "21be6c454235e857b4ae1097529ff581ff8db723b050ed1863d1f1e83fa9983a",
   "operation": "greet",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "greeting-names-the-visitor"
   ]

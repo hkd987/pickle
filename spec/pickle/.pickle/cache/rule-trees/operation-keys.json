@@ -1,6 +1,9 @@
 {
-  "digest": "14a6766f981b15a283af07a474c8a2a2232b43452d3ed90c39d9a5118dae9056",
-  "key": "aa74906654251aedcaeb36e8dd0b70b9bdbd451e8c05611a55a260a5cb577eda",
+  "digest": "ef51084faecd25e84c4c582849eec8fd692a0568a26824904e97eb28155acbf5",
+  "key": "7343ac6ca4c28c5104a539f4e06692965e798759963814a1619ee30e0ad2368a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-keys",
   "text": "An operation is a mapping; anything else is refused as bad-operation, with the message where it is (\"operations.\" and its name), then \" must describe its input, changes or output.\", and declares nothing; keys other than on, input, changes, output, refuses and reads are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"",

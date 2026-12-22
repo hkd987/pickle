@@ -1,9 +1,12 @@
 {
-  "basis": "e30a1b4f165bd0a0853317c5086abba26c08e358756013287fb96ea71245c686",
+  "basis": "473f897763b9950eeebdf78efcafb917c567bf587d2295e3d66da4a28aae4568",
   "body": "for (const w of wordings) {\n  if (w.text === text) {\n    return w;\n  }\n}\nreturn {\n  text: text,\n  normalized: text,\n  slug: text,\n  isRuleId: false,\n  assumes: [],\n};",
-  "digest": "3e084cd8c3553c3d05971b2e118806180d19fb8a9e68f8c5710853ac519e6d4f",
-  "key": "2aba8d77c6f0b247c461b002fe9dff7448e3a806f6fb5bdb6e2339cfc5c1c695",
+  "digest": "2a6bfbe68a2eb4c19cf1f9fe8569635edc32e3035fbb98baa2155a70fa96a314",
+  "key": "22c03f528f0cbfa721c1490fb754d5e90af2a772b1f709f7523fd9ef256f7bdd",
   "operation": "wordingOf",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "wording-of-text"
   ]

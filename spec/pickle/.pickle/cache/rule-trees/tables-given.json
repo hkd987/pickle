@@ -1,6 +1,9 @@
 {
-  "digest": "2546e96660ab4b9a549e9d7b8b7e110f9677193d453c4af721ad29e67c7e15dd",
-  "key": "894c12768f7900d7c1e28ba06d3937750be792d6194fd0c4d54ecf3bab346ece",
+  "digest": "9a6523057b37896cc72ade30042a59af54f3e2b32382d571062a1e5e190cb88b",
+  "key": "d8885e7727b8c8140f6af9a355e1d6eb36b1a8dad47d46511ae32f48f411f0a5",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "tables-given",
   "text": "The entities come back in the order they were given, each as it was given, with adopts when tables maps it with no problem: the table it adopts, and columns, one for each of its fields that columns maps to a column of another name, in the order the entity declares its fields, with the field's name and the column; problems come in the order tables maps the entities, each entity's own problems together, and then the table-clash problems",

@@ -1,8 +1,8 @@
 {
-  "basis": "a44bf31847cbb39edb827bcae95cfa57afe17ea26460ba1eb30a00ee0bb30063",
+  "basis": "a0a91df99c38909376eb3d41c705389d41b87cabe88e62c4eba4bffcc1f8c268",
   "body": "const keys = ['service', 'records', 'calls'];\nconst entries: [string, T.Json][] = [];\nif (T.isObject(contract)) {\n  for (const key of keys) {\n    const value = contract[key];\n    if (value !== undefined) {\n      entries.push([key, value]);\n    }\n  }\n}\nconst data: T.Json = Object.fromEntries(entries);\nconst pretty = prettyJson(data);\nconst trimmed = pretty.endsWith('\\n') ? pretty.slice(0, -1) : pretty;\nreturn (\n  header('the shape file') +\n  '\\n' +\n  \"import type { UiContract } from '@pickle/ui';\\n\" +\n  '\\n' +\n  'export const contract: UiContract = ' +\n  trimmed +\n  ';\\n'\n);",
-  "digest": "dee7e855170836cda863e279b5c8f461e00a00aec2fc562f27eac4b9a8019f97",
-  "key": "95d285908d06ea79e5961eb5fa52e7b8182d9d8272a25ba751e08e90506ecac8",
+  "digest": "a1cbeef67f90730eded8df23e6cc52232335eb1e008ba57c7304a86c13b673be",
+  "key": "6b684a27e675eede0928d4046566ff30c05b941afce222cc263a5847ef31c2f4",
   "operation": "screensContractFile",
   "origin": {
     "model": "sonnet",

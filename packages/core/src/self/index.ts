@@ -36,6 +36,7 @@ export { buildReport } from './logic/build-report.ts';
 export { buildProject } from './logic/build-project.ts';
 export { runBuild } from './logic/run-build.ts';
 export { checkCommand } from './logic/check-command.ts';
+export { setAsidePieces } from './logic/set-aside-pieces.ts';
 export { buildCommand } from './logic/build-command.ts';
 export { schemaCommand } from './logic/schema-command.ts';
 export { reverseCommand } from './logic/reverse-command.ts';

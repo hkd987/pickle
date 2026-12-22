@@ -1,6 +1,9 @@
 {
-  "digest": "4f867a0592ccb1eeb8258a7a73dc8aec7a9261be4ed52c7679f4f3b1640ae86f",
-  "key": "73519c74347e35ce9999e6106880b4d6b15539ff96e7bde953eb472cbb4454e0",
+  "digest": "5321b5efc6c7de0bfb84ee51c2cbb64af329b49e895d43e68863911c12f608ad",
+  "key": "a91f6ba0535e8d084dffd7e310f7fb1e61304fee35934d3d78d2dd77a53160f0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to create read, the rule's scenarios must pass.",
   "rule": "create-read",
   "text": "A field's read from the body that creates a record is, when the entity has a setting for the field that gives a start, \"source['\", the field's name, \"'] === undefined ? \", the start written as JSON, \" : \" and the call that reads the field from \"source\" as sent; and otherwise that call alone; the entity's setting for a field is the first of its settings whose field is the field's name, and an entity with no settings has none",

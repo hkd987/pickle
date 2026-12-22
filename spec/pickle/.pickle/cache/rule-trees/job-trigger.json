@@ -1,6 +1,9 @@
 {
-  "digest": "848ad41b729f257ac571786ea2ffb37ccf02397920521202419de7e774f401b0",
-  "key": "602fa7406f774d158807fa06c54c92d2adfb940b41810c63380a54c12489e3f7",
+  "digest": "867ea26797cbcd0d65bd6681dff21c01af29905e7ab4852923c639e81ed14456",
+  "key": "28c7ce09913d44d3a6dca9bcad9bc76db228b2167c440301869d8b2fb9c3feb4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-trigger",
   "text": "A job has either schedule or enters; both are a bad-trigger problem with the message where the job is, ' must have \"schedule\" or \"enters\", not both.', and neither is a bad-trigger problem with the message where the job is, ' must say when it runs, with \"schedule\" or \"enters\".'; a schedule that is not text is a bad-schedule problem with the message where the job is, '.schedule must be a cron expression, such as \"0 * * * *\".'; a schedule that is text is read as a schedule, and each of its problems is a bad-schedule problem with the message where the job is, \".schedule \", its text written as JSON, \": \", the problem and \".\"; enters must be a mapping with exactly one key, or it is a bad-enters problem with the message where the job is, \".enters must map one machine field of \", the entity each names, \" to one of its states, such as {status: done}.\"; that key must be a field of the entity whose type is a machine, the first of the shape's machines with that machine's name, or it is a not-a-machine-field problem with the message where the job is, '.enters names \"', the key, '\", which is not a machine field of ', the entity, \".\"; its value must be text that is one of that machine's states, or it is an unknown-state problem with the message where the job is, \".enters names \", the value written as JSON with no white space and its keys in the order written, \", which is not a state of \", the machine's name, \".\"; a job whose trigger has a problem declares nothing; otherwise its trigger is its schedule, read, or the field and the state it enters",

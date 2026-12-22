@@ -1,6 +1,9 @@
 {
-  "digest": "0b40dd1dc23b4ccb8d3d43b01a8b86d61bebeb709dd107f736f0b9d9d0eb32ba",
-  "key": "e1fed68771db07062b20a2311d459c2f8853b0c7a0999bff3a6676af8717bf45",
+  "digest": "b555ce14399df31a63cc0be32ba65b3be6d2f28c5524f13161b749f6eb30d68f",
+  "key": "c3218aa23d5420c0d2acd4c72fe34606fd59928d789cbac3c2910e80f3d4bdd2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to apply coupon, the rule's scenarios must pass.",
   "rule": "discount-takes-percent-off",
   "text": "A coupon takes its percent off the cart total, and the new total is rounded down to the cent",

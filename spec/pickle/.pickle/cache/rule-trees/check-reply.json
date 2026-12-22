@@ -1,6 +1,9 @@
 {
-  "digest": "b3995345533587c06f97687731ae90752d76c7eb8a2aee0ae1cc5a5cbc2eb050",
-  "key": "5f3ccf6aff675602fa6c09edb156d73de2543ba5f818887ca6fb9fb843f16f91",
+  "digest": "771194ef5a61363f20aba7c38e29b5aff3e16f72cfec616ba0a677e142e4f726",
+  "key": "291674bd393bb09dd281443444c224feb2f756ac9dbd0a4b44cfc9a9ec7e037a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check reply, the rule's scenarios must pass.",
   "rule": "check-reply",
   "text": "A call's reply as check data is an object with its \"kind\" and then, for a record or a page, its \"entity\", and for fields, its \"fields\" as check data",

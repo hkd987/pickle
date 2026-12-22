@@ -1,6 +1,9 @@
 {
-  "digest": "56d5f63bb66d95e51745551de520be0d416b1a9bfbb6a0ddb75632b7292a1b63",
-  "key": "74ccc503e00c0c4b33ae3b58586133b4f795c8411a2cdfbd96e883acdffab3ce",
+  "digest": "6d7d6c5f381504ad7c2f7b546ae895cff78b20c285d73d8bdb8f079d56ab2961",
+  "key": "ee05485b6a96331398c28ffe819f32d0f45a725317636a7acba616d41267754d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read snapshot, the rule's scenarios must pass.",
   "rule": "snapshot-column",
   "text": "A column at a path P is read from an object with a name that is text, a type that is text, nullable that is true or false, defaulted that is true or false, initial that is left out, null, a number, a text, true or false, and values that is left out, null, or a list of texts, in that order; the column has initial only when initial is a number, a text, true or false, holding it as it is, and values only when values is a list, with its texts in their order; the first that is wrong fails the column: P and \" must be an object\", P and \".name must be text\", P and \".type must be text\", P and \".nullable must be true or false\", P and \".defaulted must be true or false\", P and \".initial must be a number, a text, true or false\", or P and \".values must be a list of texts\"",

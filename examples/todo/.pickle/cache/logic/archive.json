@@ -1,9 +1,12 @@
 {
-  "basis": "ec0c3ea29e0cbd5c9261f6fd9f53cac85731d8745d92817c1e04fe02e257d6fd",
+  "basis": "9d9b3b1860a8369089442579edf16b6f0c616f7f81e9ee2876cf6502b77aaded",
   "body": "if (input.todo.status === 'done') {\n  return { status: 'archived' };\n}\nreturn { status: input.todo.status };",
-  "digest": "753d23b56ed6ef0e3135b1ca41031f86773ee7a7b8c08f06eb00a6977a1b02ad",
-  "key": "27159ded3a28de065639180827a7e44d611e3503972a0253d87f127406052649",
+  "digest": "d4a0515a719c3b500f4cd13f2c2391d5bf0865e13f6c965eb5e43a6087401757",
+  "key": "68ffb704f20cf44c28f14cb20fb64d7a31224931d3051175ba7a517a69e5412a",
   "operation": "archive",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "archive-done-todo",
     "archive-leaves-unfinished"

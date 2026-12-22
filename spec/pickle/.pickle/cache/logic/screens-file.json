@@ -1,9 +1,12 @@
 {
-  "basis": "c2df8d850f143c0f643680f581019525b6d7c96155d4e8cd2808927a967c5177",
+  "basis": "56c9173894e98d9bd8d4d306931a2965e3cc4542d86394e2180dea937de55350",
   "body": "const head = header(\"the shape file\");\nconst uiImport = design\n  ? \"import { mountUi, tabSession } from '@pickle/ui';\"\n  : \"import { mountUi, plain, tabSession } from '@pickle/ui';\";\nconst lines: string[] = [uiImport];\nif (design) {\n  lines.push(\"import { design } from '../adapters/design.ts';\");\n}\nlines.push(\n  \"import { createClient } from '../client/index.ts';\",\n  \"import { contract } from './contract.ts';\",\n  \"\",\n  \"const session = tabSession(contract.service);\",\n  \"mountUi({\",\n  \"  contract,\",\n  \"  client: createClient({ url: location.origin, token: session.token }),\",\n  design ? \"  design,\" : \"  design: plain,\",\n  \"  session,\",\n  \"  root: document.body,\",\n  \"});\"\n);\nreturn head + \"\\n\" + lines.map((l) => l + \"\\n\").join(\"\");",
-  "digest": "67cca9a838f312909de0ff875187055e4cb967de4b0281957dd9230594d56112",
-  "key": "104f0d83cf5f1b951e041f2fbc030d1cc88b3bebe9dd536e6e16bae45ab018cf",
+  "digest": "7afdf693cd534f9b1f40266fa4d61ad650441f0265a6c947e331bfdfb259e196",
+  "key": "1b97c0b4f0e5b1b0797b7ce1ada2ea90a7454db9cd7ccdc5b61541b3ef676af7",
   "operation": "screensFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "screens-file"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "e3a0c6ca7ab028e8304474a659d351ee2e8e3fd939f6789ad3dcb4bab4f0a1df",
-  "key": "6c39db5fe9d98f54d43f054d2619a12c97ec542edbfdca77e2d98fed557b23e8",
+  "digest": "c73730489857e39bb4907b918f5f0f45331ee212f7c8e1d0aa3194b24e68f378",
+  "key": "e07bf70ad8e5fe6aa4863682aed23e5d73a052952ab158680708f470e3edac8b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to limit reply, the rule's scenarios must pass.",
   "rule": "limit-reply",
   "text": "An entity's limit reply for some fields is empty when none of its limits changes with the fields, and otherwise '422 {\"error\": \"limit-reached\", \"limit\", \"id\", \"atMost\"} when it would break a limit: ', then, for each of its limits that changes with the fields, in order, \"at most \", its atMost, \" of the \", the entity's name, \" records may name one \", the entity linked to by the first of the entity's fields whose name is the link, \" as their \", the link, then, when it has counting, \" while their \", the counting's field, \" is \" and its states separated by \" or \", separated by \", and \"",

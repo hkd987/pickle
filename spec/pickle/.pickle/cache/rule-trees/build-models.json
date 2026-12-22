@@ -1,6 +1,9 @@
 {
-  "digest": "852e4ff143288fb1a1274145afccf40e317a56a1bdeedeee192e2f09ad7652a5",
-  "key": "b0f6303e3103531e7a29247220f0f0265f8b1ee946859b51881ba7367ec5c544",
+  "digest": "9f438add5d93962e9e0c14b214cc7c9c250c450d8451e0d985033eefd07c317f",
+  "key": "ae26b71779aec3c768648c57ae457be2ab4b101acf03a1d427c673a52ca99d1a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-models",
   "text": "model and testModel, left out, are each sonnet; otherwise each must be text that is not empty, or it is a problem with the message \"build.\", the key, and \": must be a non-empty string\"",

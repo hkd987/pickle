@@ -1,6 +1,9 @@
 {
-  "digest": "2978dc2195b37a12d278001c541781aa050a3eabcacab41e298c4876a10b9a48",
-  "key": "5f35c53a54f80d01810eac56953a671af889057e0817654654a1eb9637b8d187",
+  "digest": "61924311be4ac86113fd5a93a142264e393191d0a645abb2ae8f7edf1ce3d849",
+  "key": "44c10e8b638e7a1f82b45754d094d4ef909fefa4f5c11424c747aa5d24363158",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to table name, the rule's scenarios must pass.",
   "rule": "table-name",
   "text": "An entity's table name is the entity's name in snake case",

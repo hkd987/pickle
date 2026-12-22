@@ -1,9 +1,12 @@
 {
-  "basis": "f05bf25be531b26d7c0d52e46f7667867696fffab464ea7906c93b860d5f6ad1",
+  "basis": "a56cd11cf08d7a49c72b060a92a5636cd91ea1679edd98e5817fd14942003173",
   "body": "const contractData = kind === 'library' ? libraryContractJson(name, shape) : contractJson(name, shape);\nconst contract = clientContract(name, shape);\nconst hasClient = kind === 'service' && contract.calls.length > 0;\nconst architecture = kind === 'library' ? libraryArchitectureFile() : architectureFile(hasClient);\n\nconst files: T.GeneratedFile[] = [\n  { path: filePath({ kind: 'contract-json' }), content: prettyJson(contractData), origin: 'template' },\n  { path: filePath({ kind: 'contract-md' }), content: contractText(kind, name, shape), origin: 'template' },\n  { path: filePath({ kind: 'tsconfig' }), content: tsconfigFile(kind), origin: 'template' },\n  { path: filePath({ kind: 'architecture' }), content: architecture, origin: 'template' },\n];\n\nif (hasClient) {\n  files.push({ path: filePath({ kind: 'client' }), content: clientFile(contract), origin: 'template' });\n}\n\nreturn files;",
-  "digest": "d02d4b8edb40e12c0515b00db3252bcee347d189c503eae50834f40c10717519",
-  "key": "90dd7b356be2192a44b2344a787193ca2a5d6d71f7b838f141abc37434417579",
+  "digest": "501553133f0677f68c25ee5c661a53364da11e2807397ed1728983428f913168",
+  "key": "8c6719ca2f7c3b4ac8eb262440ea2ca493455b3fadd1e25a1046a861ecf9186c",
   "operation": "projectFiles",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "project-files"
   ]

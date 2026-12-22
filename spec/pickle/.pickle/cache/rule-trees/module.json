@@ -1,6 +1,9 @@
 {
-  "digest": "121439bf2b263492e717a362db50c16586874f14952683f0b2571ec3bf8c75c1",
-  "key": "f1354e91f29387219d58a19a7552c6912fd9826477b3b043f282c10dcb50a3c5",
+  "digest": "a52e2e94ff0ca928b636aaa7ca6af8b3a12a694cdae81a4f1db00b3a29370ff0",
+  "key": "49ad716a012dac6b4c520506b55bce57e6f4f69d8ecd22c7c6cf43b39c71335d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to module block, the rule's scenarios must pass.",
   "rule": "module",
   "text": "A module is the code of the reply's one ts or typescript block with whitespace removed from both ends and a line break added at the end; code that is only whitespace is refused because \"The ts block is empty.\"; a reply without exactly one ts or typescript block is refused as a reply without its one code block is; whitespace is what JavaScript's trim removes",

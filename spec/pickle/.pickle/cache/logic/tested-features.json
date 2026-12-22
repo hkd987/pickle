@@ -1,9 +1,12 @@
 {
-  "basis": "9dbbeced2cb59fdbff1e7321826018dba70d169351199e7a1dfed458b4c35ab0",
+  "basis": "69d0ebe72e47c70c7ee647d7c09d503d5c015a0ca17b8571826d5659386521fe",
   "body": "return features.filter(\n  (f) =>\n    f.scenarios.length > 0 || f.rules.some((r) => r.scenarios.length > 0),\n);",
-  "digest": "961e32d64d3945391205ae63a9d580db3cd6da8e123607aa4c919cc879fdf2d9",
-  "key": "73d007c688aea5b9a649e27ba41dc32a3b5280cbf0e061b4ccec274c248a358b",
+  "digest": "246fa3455d83ec43f8eaf48293eecc25830e899d73688890ce69b4a4f579b83f",
+  "key": "4d8df885c786af8526bdecee51c0fd526b620c69f18ee0300b087998b0d14fc7",
   "operation": "testedFeatures",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "tested-features"
   ]

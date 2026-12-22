@@ -1,6 +1,9 @@
 {
-  "digest": "4fee47372abfb63d6cbdf2d2363975a4423f2f6d2b79cbfb8cca78c6adfb3e73",
-  "key": "5b6670a56cd0db2ba2274d1d6e48ee6e6cfc6f047ad8f413ea7b3e3e508a930e",
+  "digest": "c29cf292d5c4243e79cd869b0ecce38ce187449ca33b914d407779c77bd861ac",
+  "key": "64ecdac3379b2512c241e4fda7e5c4eb479d61c37cfe981dbc69fd464da0220a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to split top level, the rule's scenarios must pass.",
   "rule": "split-top-level",
   "text": "Text is split at each comma that has as many < as > before it, and each part is trimmed of white space at both ends as JavaScript's trim does; text with no such comma is one part, and empty text is one empty part",

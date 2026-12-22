@@ -1,6 +1,9 @@
 {
-  "digest": "b27772238804b58d89464b1a673d3bfc8cc9e67cb85eeed444a0cf422dda88fe",
-  "key": "6a9e6d648110b3f0eed5b65437b17ef54d3de726c8d8fb9681de84f10282a296",
+  "digest": "2daafda3054d83be81bd7510c26ac219356750a6b5af0ad1a9af51f59a8f45d5",
+  "key": "322b9e6955d88237f5999e5d24de35632ba73a2f51cab12fabf89dfccff276a0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read links, the rule's scenarios must pass.",
   "rule": "read-links",
   "text": "The links an operation reads are, for each name in its reads, in order, none when it has no reads: when its input has a field with that name, the first such field gives, when its type links to an entity, a link read by that name, of the entity it links to, from its input; otherwise, when the shape has an entity with the name the operation acts on and that entity has a field with that name, the first such field gives, when its type links to an entity, a link read by that name, of the entity it links to, not from its input; a name that gives no link is passed over",

@@ -1,6 +1,9 @@
 {
-  "digest": "d538b95fdc98409b4deaec25c326c6bf87ed50debd44b398116673587138005e",
-  "key": "6df697c7ff67d913eacfcd126c5838ea68eaef5a0ff12811b558c8a203088c51",
+  "digest": "9029c61faec95c7321d4a7eec706f5abc684cb976137d3ba2b97771e39f32169",
+  "key": "48f017ee47bb2936eb452b42a86a64cb2d3c18bc3182a1c97c68b0e0ca8b7746",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to load row lines, the rule's scenarios must pass.",
   "rule": "load-row-lines",
   "text": "The lines that load an entity's row are \"const row = await tx.get(TABLE, id);\"; \"if (row === undefined) {\"; \" return notFound(`No \", its name in lower case, \" has id ${id}.`);\"; \"}\"; \"const \", its parameter name, \" = decode\", its name in Pascal case, \"Row(row, problems);\"; \"if (\", its parameter name, \" === undefined) {\"; \" ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\"; \" return internalError();\"; and \"}\"",

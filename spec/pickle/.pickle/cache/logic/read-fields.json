@@ -1,9 +1,12 @@
 {
-  "basis": "ab9683a492a09a8ec79159a982c9fa7d2ff07f1a44dc0bd4a969a031b554777a",
+  "basis": "e2e63e52fb8bbae023f3478e31b66c61c463eaa80c4ec63fee896f8794842af1",
   "body": "if (!T.isObject(value)) {\n  return {\n    fields: [],\n    problems: [\n      {\n        severity: 'error',\n        code: 'bad-fields',\n        message: where + ' must map field names to types.',\n      },\n    ],\n  };\n}\nconst fields: T.Field[] = [];\nconst problems: T.Problem[] = [];\nfor (const key of Object.keys(value)) {\n  const isOptional = key.endsWith('?');\n  const name = isOptional ? key.slice(0, key.length - 1) : key;\n  const path = where + '.' + name;\n  for (const p of checkName('Field ' + path, name, 'camel')) {\n    problems.push(p);\n  }\n  const raw = value[key];\n  const read = readType(path, raw === undefined ? null : raw, machines, entities);\n  if (!read.ok) {\n    problems.push(read.error);\n    continue;\n  }\n  const type = read.value;\n  let neverNull = false;\n  switch (type.kind) {\n    case 'machine':\n      neverNull = true;\n      break;\n    case 'scalar':\n      neverNull = type.link !== undefined;\n      break;\n  }\n  if (isOptional && neverNull) {\n    problems.push({\n      severity: 'error',\n      code: 'never-null',\n      message: path + ' always holds a value, so it cannot be null; remove the \"?\".',\n    });\n    fields.push({ name, type });\n  } else if (isOptional) {\n    fields.push({ name, type, optional: true });\n  } else {\n    fields.push({ name, type });\n  }\n}\nreturn { fields, problems };",
-  "digest": "94c13e34d8a502ad8c78e349f97ec069332c5bce9542b05378fa2afbf9e2f85b",
-  "key": "8229dd2f4a50709a56672f28842f00582d71fe3b59389c3eafd939ebed21f5a7",
+  "digest": "9462ebb2621e39f7018645640ecc11c5e699e67e4d352bd86d6547971529e14b",
+  "key": "9476a5bdb427e853ad0dfc2dd09201cacd342906ac462c422e49dfc0b3b67681",
   "operation": "readFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "fields"
   ]

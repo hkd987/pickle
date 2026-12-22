@@ -1,6 +1,9 @@
 {
-  "digest": "febf6bf93ff333ffb99dfcf1f0de10f68bfa61ccdd249071a739f2ef8ae89c17",
-  "key": "4a611e4171eeaf4e8417e40477295be4f26b6b27eba87aa6d540502203bf4504",
+  "digest": "2d6bf2a6d3b84e908549f97bc3925dd08b501518bdfa7f2adbfeb14f286c6193",
+  "key": "16bb053ece4bd047e02c5238bc6ad96d9b376559c2a129446884a359ee1974e0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to result type, the rule's scenarios must pass.",
   "rule": "result-type",
   "text": "An operation's result type is its output type, followed, when it refuses, by \" | \" and its refusal type",

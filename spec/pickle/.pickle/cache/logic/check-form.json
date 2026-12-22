@@ -1,9 +1,12 @@
 {
-  "basis": "b1632cddc9c50e2925751e0923932bf9f635e8ac5655538db1a0d19dd63a2b0a",
+  "basis": "ac562cc45f80e606a206b632ca0bc1baa34e2a3305ba12edfa260e7bc9389fb1",
   "body": "const ok = form === 'camel' ? isCamelName(name) : isPascalName(name);\nif (ok) {\n  return [];\n}\nconst rule =\n  form === 'camel'\n    ? 'camelCase, starting with a lowercase letter.'\n    : 'PascalCase.';\nreturn [\n  {\n    severity: 'error',\n    code: 'bad-name',\n    message: `${kind} \"${name}\" must be written in ${rule}`,\n  },\n];",
-  "digest": "41d335f1368c366ccd88167702a849eb069e613f0a0774a421bbff196855a177",
-  "key": "e21d180c3e52d24d65dd3b3a6b58162d3713310eaeaed2210b4eab4f5c862228",
+  "digest": "ea28846958b1bff5bebbb9c9f6964c8790b47985907d78b788994afe06e59e9c",
+  "key": "a80f74c1737599716b92d0b883207ad6b801b2b3c81d0319b7a07f06b85cafa4",
   "operation": "checkForm",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "name-forms"
   ]

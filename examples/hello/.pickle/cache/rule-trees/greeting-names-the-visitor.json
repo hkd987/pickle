@@ -1,6 +1,9 @@
 {
-  "digest": "6f62387ed00871d5c34ccc98a9045a26ebdadb95189cddc429d667e56a7a69d3",
-  "key": "44b200180ba3c2ce9c86e25f98b9387094330eca6e54431e12efb729bb32fc47",
+  "digest": "34b72e72f34452839a7ed1e1cb0008e28aec4f80a24fddd0cc97a1b25d60df69",
+  "key": "e6ed14a5d10b146c4b0453c5979f99a5c51b08dff27617ebd3923eae7a5e51dc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to greet, the rule's scenarios must pass.",
   "rule": "greeting-names-the-visitor",
   "text": "A greeting is \"Hello, \", the visitor's name and \"!\"",

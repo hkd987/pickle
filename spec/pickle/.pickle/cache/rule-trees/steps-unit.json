@@ -1,9 +1,13 @@
 {
-  "digest": "d0c8838c35bd1a94d4d689c85fef4b9f704564e4cf40c88cbc7191ac78de5320",
-  "key": "cc08e2bd3e988a4eff2423208365ed7a156060597445e5ff8f9ce32f7f86a41c",
+  "digest": "4e3380d31aa5f68a9b9a8f3cec2f59d511e0f4a0d08afbfa2925bf8edad5f487",
+  "key": "3b487dfd33b287902d950dd0be18117a93f30186a0318ed041839ce60df856bd",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to steps unit, the rule's scenarios must pass.",
   "rule": "steps-unit",
-  "text": "A feature's steps unit, for an app's kind and name, the shape, the feature, the rule trees and a model, is the feature; its contract, the steps contract for the kind, the name, the shape, the feature and the trees; its key; its basis; no source and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the steps key input made from the feature's source, the contract's hash and the model; its basis is the hash port's answer for the canonical JSON text of that key input without its \"contract\", asked after the key; the contract's hash is the hash port's answer for the contract, asked first",
+  "text": "A feature's steps unit, for an app's kind and name, the shape, the feature and the rule trees, is the feature; its contract, the steps contract for the kind, the name, the shape, the feature and the trees; its key; its basis; no source, no writer and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the steps key input made from the feature's source and the contract's hash; its basis is the hash port's answer for the canonical JSON text of that key input without its \"contract\", asked after the key; the contract's hash is the hash port's answer for the contract, asked first",
   "tree": {
     "assumes": [],
     "operation": "stepsUnit",

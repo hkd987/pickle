@@ -1,8 +1,8 @@
 {
-  "basis": "6f2aaf2e2ad7040bc57589567257b25baf483bd6184c0903fabbd983e1f1af99",
+  "basis": "d3461d16e523c1674b744bb22744618072b1072db21337397a8174627460a684",
   "body": "const firstTreeOperation = new Map<string, string>();\nfor (const tree of trees) {\n  if (!firstTreeOperation.has(tree.rule)) {\n    firstTreeOperation.set(tree.rule, tree.operation);\n  }\n}\nconst result: T.SpecRule[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    if (firstTreeOperation.get(rule.id) === callable.name) {\n      result.push(rule);\n    }\n  }\n}\nreturn result;",
-  "digest": "6f0b86767076a2e4f80d00fc667df316aee080c07b6f1588d104719b17832473",
-  "key": "a457e6c09cd9d32d9abcd782d553e4b0655388fc8562900c4acd2f40022d8b79",
+  "digest": "3b25aa69100e7ef2811d89d8b6ec2ee0ad802f91eff019a97f31fb9a420dbfe1",
+  "key": "29568b37d4136ec4b4d1dab1046a365dfcca530ea3233661a28c1d308b423072",
   "operation": "rulesOf",
   "origin": {
     "model": "sonnet",

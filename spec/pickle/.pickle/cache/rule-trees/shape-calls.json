@@ -1,6 +1,9 @@
 {
-  "digest": "aececf4cba4a39f3ac4149cb4cf5a1312abd1c540b310a17b88dc157626728df",
-  "key": "345aaa34d1fdcb9bbfdeed7b2a3d289eddb5f394f662e557b318b67e67be0666",
+  "digest": "d2ed4497647a293f70699b8ae2859f91fda3e5dcd8ebcb260a242e0f25ff973d",
+  "key": "7de8f0221ba0ce0339b1eebca24038e724c8d74cc8177c85e41dafd8488931c0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to shape calls, the rule's scenarios must pass.",
   "rule": "shape-calls",
   "text": "A shape's calls are, for each of its entities in order, the entity's calls and then its transition calls, and then the call of each of its operations, in order",

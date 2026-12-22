@@ -1,6 +1,9 @@
 {
-  "digest": "5e6d166af24bae648fa85178886f5a34625d4cb3b8398515f675539a983d781c",
-  "key": "1aa16b3cb691a2424dd8e639e5c44f3e4b01718ee04c1ead0cc912dd3f55b7ed",
+  "digest": "286e7259d495d3bcfb7d51eb7d4f804c64de8efa314e9e151b6f662e6c30f0d2",
+  "key": "907f75455e50d660c2e4da9c6bd3e8f09dc75cd4d21a056822cf2444f342ece9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-total",
   "text": "A total pattern is read as its kind alone; a round-trip pattern is the problem \"Round-trip rules span two operations and arrive in version 2; use another pattern or remove the tag.\"",

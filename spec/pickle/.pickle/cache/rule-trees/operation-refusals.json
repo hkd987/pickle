@@ -1,6 +1,9 @@
 {
-  "digest": "3895f51199d049df43d963ea9a907d825965d114f63f2d707badae02da687952",
-  "key": "6e7bf628c0010454b0615163740c6e2490f59d42b14d599674b9b63586aaf839",
+  "digest": "00e6669acc9567c0cf96f6aa5e67852207931045794fc7b08c55feb84a86e6f4",
+  "key": "fcb11ef053478627dd0278edd423b7977cbb3c8b499d2d0958f0515e2fdbbff6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-refusals",
   "text": "An operation's refuses lists, as text, the reasons it may refuse a request, and refuses left out or null are none; refuses that are not a list of text are a bad-refuses problem with the message where the operation is, then \".refuses must list the reasons it refuses, such as [notEnoughPoints].\", and are none; otherwise each reason must be a name in camelCase that is neither reserved nor a keyword, checked as where the operation is, \".refuses\" and the reason's position in the list counted from 0 between square brackets, and a reason with problems is left out; a reason that repeats one kept before it is a duplicate-reason problem with the message where the operation is, '.refuses names \"', the reason, '\" twice.', and is left out; an operation that keeps any reason and gives back a name \"refused\" has a refused-field problem with the message where the operation is, ' may refuse, so it cannot give back a field named \"refused\".'",

@@ -1,6 +1,9 @@
 {
-  "digest": "0c2c5025b132da356d962f86a0a9d9ecf8a8791469192315af0c02797197f67a",
-  "key": "f5aea35c9e7426adbce406f123c97afac0f33165b23f327182219c014af410d3",
+  "digest": "4c477a897b475e0cd527d10712d1359dfef1c3d2db0026cdcbf504fc55387a46",
+  "key": "4b54eeb83b9dd21dfb31c8dfc0f16e995f922b3eeccbb169375ea0df143c0522",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode scenario results, the rule's scenarios must pass.",
   "rule": "scenario-result",
   "text": "A scenario result has a feature and a scenario that are text, a line that is a whole number, and a status of passed, failed, undefined, ambiguous or errored, or the report is refused because \"A scenario result is malformed: \" followed by the item as JSON.stringify writes it; a result keeps its example only when that is a whole number, its message only when that is text, and its step only when that is an object whose keyword and text are text and whose line is a whole number, keeping just those three fields of the step; its reached only when that is a list whose items are all text, kept as given; and its commanded only when that is true; every other field is dropped; a whole number here is one of at most 999999999999999 either way from zero",

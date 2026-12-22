@@ -1,9 +1,12 @@
 {
-  "basis": "fb8a7f12d396abcefa394c5d38d2ea3a28026278b74bbc67aeccd2ccbb8c9761",
+  "basis": "00d9511113ee18ce8f6e8f2ad8c022795442cc1fb26c2f03849be637f3387d65",
   "body": "const spread = spreadCall(fn, 'input');\nconst hasPorts = fn.ports !== undefined;\nconst hasParams = fn.params.length > 0;\nif (hasPorts) {\n  return (hasParams ? '(ports, input) => ' : '(ports) => ') + spread;\n}\nreturn (hasParams ? '(input) => ' : '() => ') + spread;",
-  "digest": "04d743bbb0048c1a92c687efe5ad6a8da1dbc287e90cf2807f2d43b27f7dfd33",
-  "key": "6582a40a0a2717587b8ff532637c81c29035ed77c768408811064e7924af4097",
+  "digest": "287fb76dbfd545df8bd3abd9660124bcc270026ddf20f0cf054c524d7b0c705e",
+  "key": "439381dcb24a990c17361922d331ab252778e0f1aa7c7c8968f656258e4137f3",
   "operation": "callArrow",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "call-arrow"
   ]

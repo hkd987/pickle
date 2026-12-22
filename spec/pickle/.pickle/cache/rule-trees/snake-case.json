@@ -1,6 +1,9 @@
 {
-  "digest": "31068dbdfea165072eeafdbd42a68309875472f008c99b1ed0939078562ac08d",
-  "key": "f63df7ac3fe401536e214a5a1284ce4456b3cb0300b7042c1bd896a16303a888",
+  "digest": "7b1a7ae2d703ecd19a4f03ae895bd39fa2f6d8562212a7e547305b59a9fe10f5",
+  "key": "55b1dd5afd0ec00f9c0d1d0517d325285ef6c5e2fb308c93e03df4323f882db5",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to snake case, the rule's scenarios must pass.",
   "rule": "snake-case",
   "text": "Snake case joins the words of a name with underscores",

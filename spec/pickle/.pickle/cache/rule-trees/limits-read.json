@@ -1,6 +1,9 @@
 {
-  "digest": "e0b2b9e2a420fc39e13fa4ca20866a96cf1fd9b9c59c29f85b82c444950bc7ab",
-  "key": "ab4f70dd9b9c36a2717ed30a09350bd37b633749241a64f38197fc0d0194647f",
+  "digest": "ac039f96d228532a76469b76f321006e6dedc35479fff78711cd159faefe6223",
+  "key": "90358b9c0fc38fb399739c6e5921225018dbb52c74a007a8d05ed6d8dada7468",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limits-read",
   "text": "The entities come back in the order they were given, each as it was given, with limits when limits gives it any: one for each name limits maps to a link of the entity with no problem, in the order limits maps them; the problems come in this order: the bad-limits problem; then, for each name in the order limits maps them, its unknown-limit problem, or its owned-limit problem, or its bad-limit problem, or its unknown-while problems; and then the limit-in-job problems",

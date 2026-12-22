@@ -1,0 +1,16 @@
+{
+  "digest": "9d0f15d106672f482690c5bf6157edd6d06404325d778b934160c4baae96aab8",
+  "key": "3cafb5e768d4e075494313dc8fed750620b3aeb33fdea1ab8e6dbe0fa42b2ab4",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
+  "restated": "For any call to set aside pieces, the rule's scenarios must pass.",
+  "rule": "set-aside",
+  "text": "Setting aside the pieces that a rewrite text names, for a build that is a release or not, takes as pieces the text's parts between commas, each with the white space at its two ends removed, leaving out empty parts and any part that came before; with no pieces, it gives 0 and asks the cache port nothing; otherwise, for a release, it is refused with the reason \"a release build asks no model, so it cannot rewrite anything\", and asks the cache port nothing; otherwise, when a piece does not start with \"rule-trees/\", \"logic/\" or \"steps/\", or the piece followed by \".json\" is not a file the cache port lists, it is refused for the first such piece, with the reason 'the cache holds no \"', the piece, '\" to rewrite: name a piece by its file in .pickle/cache, such as logic/double', and sets nothing aside; and otherwise it has the cache port set aside, for each piece in order, the piece followed by \".json\", and gives how many pieces there are",
+  "tree": {
+    "assumes": [],
+    "operation": "setAsidePieces",
+    "rule": "set-aside"
+  }
+}

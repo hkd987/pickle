@@ -1,6 +1,9 @@
 {
-  "digest": "1754f2593cee5ddbf107cec302516efc74fb0ed4f2bfac957b3dca200195dc29",
-  "key": "fcb050e14d331631b1ce59bcb126cefd0ccc7a29aa6d4567980b9bb6a7b65983",
+  "digest": "c0d08b7ca46673c4381e1e68fcb3a67ce9ce243f29f6fc3f8d18f9dee1bb2be6",
+  "key": "d89e7a5cbd618bd3e64e4f16eae3c23e6b65b4849202c03abda715f202ddab39",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "table-columns",
   "text": "columns maps fields of the entity to the columns that hold them in the table it adopts; a name columns maps that is not the name of one of the entity's fields is an unknown-column problem with the message '\"tables.', the entity's name, '.columns\" names \"', the name, '\", which is not a field of ', the entity's name, '.'; a value that is not text naming a column by the rule for table names is a bad-column problem with the message '\"tables.', the entity's name, '.columns.', the name, '\" must name a column: letters, digits and underscores, not starting with a digit.'; these come in the order columns maps the names, and a name with either problem maps no column",

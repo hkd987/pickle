@@ -1,6 +1,7 @@
 # 11. A body is carried forward when only what it reads changed
 
-Status: accepted.
+Status: accepted. [ADR 0024](0024-the-model-is-not-in-the-key.md) has since taken the model out of
+the key.
 
 ## Context
 

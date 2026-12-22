@@ -1,9 +1,12 @@
 {
-  "basis": "4c32bc14fa9acace92148c0af63e2d62dfe1d859550412626b3a1c685596cb05",
+  "basis": "e1fcd96e35f4bdae7bda6b53d99d415f5b601bf1c69ffdb8fd0127225ddccb69",
   "body": "if (input.task.status !== 'todo') {\n  return { refused: 'taskStarted' };\n}\nif (input.to.status === 'archived') {\n  return { refused: 'projectArchived' };\n}\nreturn { project: input.to.id };",
-  "digest": "a14f7a95bde833b421f6e5c1cf61949f43b24021932c7a0ec5f4344ba4b1e93e",
-  "key": "155ba9a108c5d688037ffe5fd4109e4530d9be0943cdb2fd208d864bf3cda295",
+  "digest": "0eb2a37deafccc1295938bdf64d9873d89284e313ffb05a9888dcf3f2f4ac184",
+  "key": "dd570914df7dfcf4ecbc6df04a50cf70b3dd7c18b69a4593283183f2f82b8d15",
   "operation": "move",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "move-task-to-do",
     "started-task-refused",

@@ -1,6 +1,9 @@
 {
-  "digest": "d5bb4c755555fae5d8a5b9e1081ed13f080066be7f8e2d9e3dcccea219fa2d21",
-  "key": "a5a357e98e4cf69f8eb82bd5bf1e4af9c19194f1675b80dc9eeeeb8979f82325",
+  "digest": "80c1aae1fb9fb547a28eb591e687b926c4805e35b958521048c19f129b8219bf",
+  "key": "21db4a1931e3613863c8e0920d04cb63f321dc11e313699b67f03b1589762e0f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to quote, the rule's scenarios must pass.",
   "rule": "quote",
   "text": "A quoted text is the text between single quotes, with each backslash written as two backslashes, each single quote as a backslash and a single quote, and each line break as a backslash and n",

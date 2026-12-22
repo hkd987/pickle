@@ -1,9 +1,12 @@
 {
-  "basis": "94b495e30f8a87d07e40def4d4b0f10d252b87c183cf71218a544758691dbbd8",
+  "basis": "61b4d71e1b2b6abda2fc2f36f2d9887422ad75bcc84c1e4b1483c421c8fd1ae4",
   "body": "const names = typeImports(libraryTypes(shape));\nconst needsResult = names.includes(\"Result\");\nconst needsJson = names.includes(\"Json\");\nif (!needsResult && !needsJson && shape.types.length === 0) {\n  return [];\n}\nconst lines: string[] = [\"\", \"## Types\", \"\"];\nif (needsResult) {\n  lines.push('- A `result<value, error>` is either {\"ok\": true, \"value\": <value>} or {\"ok\": false, \"error\": <error>}.');\n}\nif (needsJson) {\n  lines.push(\"- `json` is any JSON value.\");\n}\nfor (const decl of shape.types) {\n  lines.push(typeLine(decl, shape));\n}\nreturn lines;",
-  "digest": "f1448a71bec07afa81cd70f94b98a117fead692e25f3070959cc7c5d0b5f5ab3",
-  "key": "717b7c27af04dce3aad5ab26b80e9763e24c5010f20bbabd3539ff81f445dd1d",
+  "digest": "fc08b41258e7e93596bf754201ceb6c67bb5fa8bd41b17b91c3885ca362cf302",
+  "key": "8d61b0c95930cd35b4f913fa0982ce6aa626e0c48dd99420b7cde42352e9a9e6",
   "operation": "libraryTypeLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "library-type-lines"
   ]

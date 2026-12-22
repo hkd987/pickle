@@ -1,9 +1,12 @@
 {
-  "basis": "0afcefe285e1ab7673cb72305f3498575a4f6c0ed0c7cc9149efc5b7b0dac992",
+  "basis": "f662289b9932f6bd86c82e3d7fd5c1048490a41a9c8a93e51432c6b3529968d8",
   "body": "switch (kind) {\n  case 'library':\n    return libraryContractMarkdown(name, shape);\n  case 'service':\n    return contractMarkdown(name, shape);\n}",
-  "digest": "2a35b5996f24c6e40ef4c4bff0acf61a28baa09eae5d1266861617a9c665221f",
-  "key": "0ecaedef03bd9d4f083201ea68366992c34103e637802494403ae1b2975367d2",
+  "digest": "df60d7935db5f80928f12e099f979b2c18d40e67fd7f17c4e3c6442e071aa63b",
+  "key": "5ae45f2c72965e2fbb3263370e5e01ac2cfc4deebd956a675a9aa7c765929bbd",
   "operation": "contractText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "contract-text"
   ]

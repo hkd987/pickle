@@ -1,6 +1,9 @@
 {
-  "digest": "2f85da097b3b597b116a068a78605890d7949f5e5f006ca93e56312772ece1a5",
-  "key": "3d9b4db549042391e8fff59fe95c49bf07c83802ad16e6cf8743c775c1223208",
+  "digest": "481cb5dd13ba5512fd272eefa2820e96faeafd5930eba7ab764764800fa45a82",
+  "key": "1ef0e2c7561fe25625fd0e06d3e5e7621ba34c2c81aad87b6b3f1064a7cd96ab",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to route policy, the rule's scenarios must pass.",
   "rule": "route-policy",
   "text": "A route's policy is \"{ access: 'public', reason: 'declared public in the shape file' }\" for public access, whatever roles it is given; for authenticated access, it is \"{ access: 'authenticated' }\" when it needs no roles, and otherwise \"{ access: 'authenticated', roles: [\", the roles it needs, each quoted, separated by \", \", and \"] }\"",

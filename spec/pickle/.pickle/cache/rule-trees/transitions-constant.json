@@ -1,6 +1,9 @@
 {
-  "digest": "9070c3b0c18c3d96f0d96a0f83b6db40c04a4fe36acdad1ab1a6ef4c1c30912c",
-  "key": "54745742f1340747d2e569ac5f0ed8a5c7546831eda253b1de117a9328deb2e2",
+  "digest": "e298ee8e000ef1e585a3cf8efe2cd64b0a222835c0a71fd268670838d4c5e126",
+  "key": "fba98c316334012dd5b6f2f7cc812aea32ead7a30e821423acd87a5a60a17e03",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to transitions const, the rule's scenarios must pass.",
   "rule": "transitions-constant",
   "text": "A machine's transitions constant is the machine's name in snake case, in upper case, followed by \"_TRANSITIONS\"",

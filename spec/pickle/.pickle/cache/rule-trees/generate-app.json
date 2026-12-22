@@ -1,6 +1,9 @@
 {
-  "digest": "7e707a8fd5edffc1303e06f7b691acf2727d682cdd4895b5610c9fa9ddc67712",
-  "key": "1512de19209bdff5546de81e93ccd77452ca83acd0a6e0169e61f6156ed1e592",
+  "digest": "e3a9a0285246f5694967c9ecb6cd70b24f4a1f9626fd83f0dd1def61ab221e6a",
+  "key": "a2ec8bb339be8e994cbf909359aab54fd5ab399a275e349b3d42b27e82131cce",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to generate app, the rule's scenarios must pass.",
   "rule": "generate-app",
   "text": "An app's files are its type files, logic files, surface files, test data files, check files, feature files and project files, in that order, then sorted by path, comparing UTF-16 code units, files with the same path keeping their order",

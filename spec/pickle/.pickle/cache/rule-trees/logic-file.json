@@ -1,6 +1,9 @@
 {
-  "digest": "70af3d85a1db6d23cd01e21a85e363452d8304586da976951d68d31a5ea0f145",
-  "key": "96cef87372b486f443289d1d101b2419f65b2e3e9c54f52d4324112a918ae6f6",
+  "digest": "42f97b3d7b944b43403e5d8b8b3c88c57baf88619fb70dc2ae90162658fe351a",
+  "key": "8b5b58c2032f9dcc43f9835bb69defd019e32fe10cd38cf885a0e8132f663b5c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to logic file, the rule's scenarios must pass.",
   "rule": "logic-file",
   "text": "An operation's logic file is the header of a logic file for \"operation\" and the operation's name, with the rules; \"import type { \", its input type, \", \", its output type, then, when it refuses, \", \" and its refusal type, \" } from '../types/index.ts';\"; an empty line; \"export function \", its name, \"(input: \", its input type, \"): \", its result type, \" {\"; the body's lines; \"}\"; and an empty line; all joined by line breaks",

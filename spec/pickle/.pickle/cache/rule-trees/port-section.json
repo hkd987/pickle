@@ -1,6 +1,9 @@
 {
-  "digest": "f8cacc56890658000346ede8e597e6e0af2f6b2f5a41bf8b144bc1781022e129",
-  "key": "c85ff871d197d2fdf4eed9c0580ab431579e0555b7e7c271bab1d85869c0945f",
+  "digest": "75ca20d002e986cd20830ade328c7f4b1c5fae8dacfd5b02604757d2a4e084b7",
+  "key": "8da579c699fc28d2165b6d7cf268ddd4a88d1b848d94ee11ac7d4d7b7184e35c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read ports, the rule's scenarios must pass.",
   "rule": "port-section",
   "text": "The ports section maps each port's name to its methods, and each port is read in the order written; ports that are not a mapping are a bad-ports problem with the message '\"ports\" must map port names to their methods.', and are none; a port's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Port \" and the name; a port whose name in PascalCase is Ports, or the name of a declared type, is a name-clash problem with the message 'Port \"', its name, '\" gives the generated code a type named ', that name in PascalCase, ', which is taken; choose another name.'; a port whose methods are not a mapping is a bad-port problem with the message \"ports.\", its name, \" must map method names to their inputs and outputs.\", and has no methods; a port whose methods are a mapping with none in it is an empty-port problem with the message \"ports.\", its name, \" must declare at least one method.\"; otherwise each of its methods is read in order, and the methods that declare nothing are left out; a port is kept whatever its problems; a port's problems come in this order: its name's, then its methods', and the ports' problems come in the order of the ports; when there is at least one port, a declared type named Ports is a name-clash problem with the message '\"Ports\" is the name of the type of every port together in the generated code; rename the declared type.', after the ports' problems",

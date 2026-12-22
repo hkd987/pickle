@@ -1,9 +1,12 @@
 {
-  "basis": "9823a578c8941476f4600f4fa9c3cf646279f221d6f04f1258cf20795684002d",
+  "basis": "e873e99d22f51df006a4b8ac4a967993a2ebd66db3b6022685f0ddf768a35db5",
   "body": "switch (type.kind) {\n  case 'scalar': {\n    switch (type.scalar) {\n      case 'text':\n        return 'string';\n      case 'bool':\n        return 'boolean';\n      case 'int':\n      case 'money':\n        return 'number';\n    }\n    return 'number';\n  }\n  case 'link':\n    return 'number';\n  case 'state':\n    return type.states.map((s) => quote(s)).join(' | ');\n  case 'record':\n    return type.entity;\n}",
-  "digest": "114e8ab84cac03575bce90498107ef506e562d45049a06649fb4ca0bf5828eb0",
-  "key": "78f8f36d21f459833df5a9112269945e99016d42e3bff1caebfc54545313fe6c",
+  "digest": "f73c92fabab70af95cc4987bbcbffbb44a10a0b5faf469c43f221a7644b32912",
+  "key": "d3b7b84c94735b0a49c4a8acacf7f79b939ec248002fc45ac9e5f8697b64d628",
   "operation": "clientType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-type"
   ]

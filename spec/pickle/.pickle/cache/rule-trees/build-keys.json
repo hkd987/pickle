@@ -1,6 +1,9 @@
 {
-  "digest": "74698ca7aa38b32761744df921a33492934e9958f7789403f45c85336650b704",
-  "key": "c88a050eb8d596e59676cbadbd0dfd8a527bb0d03447c23d50bcc6fb4222abc3",
+  "digest": "653fa89517b0fa89b25ce045bb0eb4d67b44182a213271b3742ccf314231c6a1",
+  "key": "3e7bc5028a2933eea8376030f72ba6f6f9c4091b9b3ff12bee77a50a3afe7ccb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-keys",
   "text": "Build settings must be a mapping; anything else is the one problem \"build: must be an object\", and gives none; keys other than repairRetries, model, testModel, propertyRuns and targets are each a problem with the message \"build.\", the key, and \": unknown key\", in the order of its keys; the problems come in this order: the unknown keys', then those of repairRetries, model, testModel, propertyRuns and targets; build settings with problems give none",

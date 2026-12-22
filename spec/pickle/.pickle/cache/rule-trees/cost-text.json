@@ -1,6 +1,9 @@
 {
-  "digest": "4041c0e2aa6e0a028bb1e69c77004de8982d02abb77a2cd91d4815dc3e8a8b69",
-  "key": "5c347a11f48184ff4ead806f3067eb8babb5a0502b1ea0ee4ec69bd00d0ef97a",
+  "digest": "0037c11d19e7be4b6eeebc6241d98cba63d00a88693745cd549fdfaba14dbcbb",
+  "key": "d7a7408cfe86723dfc632fea6b186231d49dedb402e5f33ae05a65dce353d056",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to cost text, the rule's scenarios must pass.",
   "rule": "cost-text",
   "text": "A cost text, of an amount in whole millionths of a dollar, is a dollar sign and the amount rounded to the nearest ten-thousandth of a dollar, a half rounding up, written as the whole dollars, a point and exactly four digits",

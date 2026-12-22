@@ -1,6 +1,9 @@
 {
-  "digest": "ed3008e5ba5787ff3a4717d5970d27add028ff404956a6743ea78d1fad97689a",
-  "key": "49630dfef2275a39b7c9e9c1dd672d3ec6437fe0360f52d7fe2251d0c1a9463e",
+  "digest": "51fd5f7d9e8bd734deb06c08e85a92a975644759aaf787b1a82149efee9b9de9",
+  "key": "14ab11c35a0bbc55ac1d688faf16976794e723867297c005837e9c0d33d2f3ea",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to input type, the rule's scenarios must pass.",
   "rule": "input-type",
   "text": "An operation's input type is the operation's name in Pascal case followed by \"Input\"",

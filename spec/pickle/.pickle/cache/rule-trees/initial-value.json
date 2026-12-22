@@ -1,6 +1,9 @@
 {
-  "digest": "fe8c4ab1f132b64de8213209ee6097d6a8c941aa458f6d6916c5bd61df51f0a8",
-  "key": "88c7a356c623ee65ce76bfd89478b6d95185a7d9d73ec8e323e20ee527893efc",
+  "digest": "56415792a6d9ce5de12843467ad616f4e0b17f09480c92c0b122e9128ee0ba24",
+  "key": "cbe0ff9460d41544c9bc76d6fb228665a87ac536b00c95e125402a9dacd3c7e4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to initial value, the rule's scenarios must pass.",
   "rule": "initial-value",
   "text": "A field type's initial value is, for a machine, the initial state of the first of the shape's machines with the machine's name, between single quotes, or two single quotes when no machine has that name; two single quotes for text; and 0 for money, int and bool",

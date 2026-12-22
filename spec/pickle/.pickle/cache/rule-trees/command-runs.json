@@ -1,6 +1,9 @@
 {
-  "digest": "4d40f01a74b0d9d2726549f0b55328c1f5179d01715046b0c9778cc8e16e4f30",
-  "key": "1b55970d04c5b130c613f69c7bfffed9af6b0e1b075d930d095a6da8fdd7d617",
+  "digest": "e104c4c423897be4d019ca2be1af6aad15f1bbafe8539e483889e4635f4d00f6",
+  "key": "b419ade879c1c0ba3d6f8e1127a1191a4bcba2095a1cb30d8a16e3c18d627cd2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read command line, the rule's scenarios must pass.",
   "rule": "command-runs",
   "text": "A command whose options are all read runs the function of the shape that its runs names; when the shape has no such function, or the function lists no ports, or its parameters are not the command's options with the same names in the same order, each a bool for a flag and text for an option that takes a value, or it does not give an int, that is the problem command-mismatch, with the message 'Command \"', its name, '\" runs ', its runs, \", which must be a workflow that takes the command's options in order, a flag as bool and any other as text, and gives an int.\"",

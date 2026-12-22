@@ -1,6 +1,9 @@
 {
-  "digest": "e4291186a4c1f17747dd8b0c083c90b225a4ccb80e6d824a28d9b6c57dc03e6d",
-  "key": "b1a8505608a5d40795e432af20f6483c3159d539db68003444f29d9003763f76",
+  "digest": "6991f7c07f83d907bf5bb6ed6518b3c0a58108d45d161f327ad9d9a1e25472ef",
+  "key": "d0b8d426f86306ea8d6f689afe97bde2b76a0e61f0f852624e5969153931ef6a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "move-task-to-do",
   "text": "Moving a task that is still to do into an active project puts it in that project",

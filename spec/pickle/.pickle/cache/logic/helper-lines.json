@@ -1,9 +1,12 @@
 {
-  "basis": "bd53ab79a62fde400e9582391b0d4e7318e4e659a3d9c26cbe41e39d9f6e8667",
+  "basis": "9143738405701f1fc038d969bcd18d49478e3ae6d8ef7acb3015cde37f25ae1a",
   "body": "const first = helpers[0];\nif (first === undefined) {\n  return [];\n}\nconst firstName = first.fn.name;\nconst workflow = helpers.find((h) => h.fn.ports !== undefined);\nlet header =\n  'These functions are already imported by name, and are not in the types module: call each by its bare name, as ' +\n  firstName +\n  '(...), never as T.' +\n  firstName +\n  '(...). The body must call every one of them: an import it never calls fails the type check.';\nif (workflow !== undefined) {\n  header +=\n    ' A workflow among them is asynchronous: await it, and give it your own ports first, as await ' +\n    workflow.fn.name +\n    '(ports, ...).';\n}\nheader += ' Each satisfies its rules:';\nconst lines: string[] = [header];\nfor (const helper of helpers) {\n  lines.push('- ' + functionSignature(helper.fn));\n  for (const rule of helper.rules) {\n    lines.push('    ' + rule.id + ': ' + rule.text);\n  }\n}\nlines.push('');\nreturn lines;",
-  "digest": "1ec9c43752c7b5651e1926d967e91e9e50799a53af2b24178aa953ca21207a1c",
-  "key": "c03f0c9579630d4332202dfc41de861c8c744d9d5eb4ed30c031cc8d9c1584f6",
+  "digest": "4c1263d590f1e5a903011487c0fe6b6929319f6df0a4dea8afc814c904b94461",
+  "key": "0082886768802c3dd27c754c06eb9b8688766c0297ce4e29ce6489fc24c9cf95",
   "operation": "helperLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "helper-lines"
   ]

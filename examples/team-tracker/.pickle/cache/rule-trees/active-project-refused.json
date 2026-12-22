@@ -1,6 +1,9 @@
 {
-  "digest": "9abd8aba9e4e1aff6af6480f788f0865d7f96c1b15b4db969227ea3a713590e5",
-  "key": "5b9501ae4ea8c9f4780197cb590d3399dc58a574821456f4bee466d8fe3e146d",
+  "digest": "c7db74c3ad8b324de4b0882fe610db189b75b5b77f52357d89886b04cbec8054",
+  "key": "ed0c3f25b88e5e7cc623f28a9772b96da9a7567777ad1fb8482fe329cc4cc83c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to reopen, the rule's scenarios must pass.",
   "rule": "active-project-refused",
   "text": "Reopening a project that is active is refused as not archived, and the project stays active",

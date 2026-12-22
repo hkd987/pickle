@@ -1,6 +1,9 @@
 {
-  "digest": "c0459a1af099acc61c35fbfb0bfd7410dbdf35a2eaf81a56f8e68d95be3679f9",
-  "key": "18a9f03ac58adbcb15f059f82dc39b774917af574b21b8f143d8711a6816d227",
+  "digest": "55d1d5045c3044d224ea75a4ccbebfddf87a4fe0b9ce8e44fcf75d0d72e46572",
+  "key": "ae48b23f478ac086dbaf36af28abd4753f98867ec21f540df3055757e12f4201",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to declared type names, the rule's scenarios must pass.",
   "rule": "declared-type-names",
   "text": "The names a declared type uses from the types module are none for an enum; for a record, the names its fields' types need from the types module; for a union, the names that the types of the fields of its variants that name no record need, and the records its variants name, each once and sorted in order of their UTF-16 code units; a declared type never uses its own name",

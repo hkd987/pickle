@@ -1,6 +1,9 @@
 {
-  "digest": "52e050f682ed220b4dfd4886a301b8cbf0fc00906838d036e89fab7be888c654",
-  "key": "b870a9a19398ad1c769be57ee60aaa8086d85d8e55cf89badf9a6030df00735d",
+  "digest": "725e45c4845e4d6c4d70816a17d9dc6a57324d112a82c28ebe39ade8b8ff95ca",
+  "key": "d556122fcb3157ad07472eae33cf72f9070d5c88493b3e02c37871d59db12059",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to result prelude, the rule's scenarios must pass.",
   "rule": "result-prelude",
   "text": "The result prelude is the lines shown below: the Result type, and the constructors ok and err, each part followed by an empty line",

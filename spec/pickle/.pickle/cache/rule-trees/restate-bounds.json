@@ -1,6 +1,9 @@
 {
-  "digest": "0d59020ec3f237cb2bea90453cda41b0454cdc65282709723ee5e9a8986d1abe",
-  "key": "2db5c4d440d85823b6470838b85de9fbf4e4e03ec62771709719eeab469bbd45",
+  "digest": "470b99b965c87c9c15061fc41e4ef9db0d3c738eddab49946309bb4073c2e3fc",
+  "key": "e6c5dfefdb4e53fcd191160b2332d7e51b9774b7a78326a7de205fab182f48e7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-bounds",
   "text": "A bounds pattern reads back as the call, \", \", the words of the field it is on, \" is \", then \"at least \" and its min, when it has one, and \"at most \" and its max, when it has one, joined by \" and \", and \".\"; a bound that is a value is written as an amount for the field the pattern is on, and a bound that is a reference as the words of the field it names, or its path when the signature has no field with that path",

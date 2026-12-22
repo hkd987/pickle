@@ -1,9 +1,12 @@
 {
-  "basis": "234713e016aa8b9f0afd2cd202d18b392c2f7143e96e1861f1d44c6b75e21dd5",
+  "basis": "6e137f465db2adb31de22f195f6286cbaf94b86b9678809284a33cde2e22e62b",
   "body": "const loc = problem.location;\nconst where = loc === undefined ? '' : `${loc.file}:${loc.line}: `;\nreturn `${problem.severity}: ${where}${problem.message}`;",
-  "digest": "aea3df5d5e8facb937b41fb16e2e101f200a5856686803e499f5eed8ddbc673f",
-  "key": "0d2369fea40a830ea47a72015d70cdbf042eb3e6970cdf68e44314816f7f725a",
+  "digest": "deb1d48b4091c6f870c628aa32e6e06bcc159ab0ba79cb5ed4f6f73b28d8d238",
+  "key": "8bef9885806f0d8a8be447878d78f920bb91663ea3a33e0724f7c50d869460b5",
   "operation": "problemLine",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "problem-line"
   ]

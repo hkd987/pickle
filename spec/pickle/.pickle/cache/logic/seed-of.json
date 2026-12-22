@@ -1,9 +1,12 @@
 {
-  "basis": "5153aa53acb7d14ccc0676d2d3e1648d75199d38ad6e8661af392da0af46f267",
+  "basis": "78083d73f3f503bc096a8d72095f349976af151f74f878d594b396794ba03cb6",
   "body": "let hash = 2166136261;\nfor (let i = 0; i < rule.length; i++) {\n  hash = (hash ^ rule.charCodeAt(i)) >>> 0;\n  hash = Math.imul(hash, 16777619) >>> 0;\n}\nreturn hash >>> 0;",
-  "digest": "c7d02818a8ce042ddeb537cb28cb25d5c8355ebd67ecaae8fbacff55e8fe76c9",
-  "key": "a99eb037622e993bb0d10d6a15fd3ecb09ae669ffcfd5e52e0c217bc1e5464b7",
+  "digest": "4c305f48b5a15adc866c1f05c4e24b2f4e5c981123db658d612cabe71aa6ccfc",
+  "key": "72bcd0128cb09281ff9ed89983fcae1de32cfb745abe4670d34ca5332579e0fc",
   "operation": "seedOf",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "seed-of"
   ]

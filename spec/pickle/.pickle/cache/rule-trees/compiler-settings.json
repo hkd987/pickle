@@ -1,6 +1,9 @@
 {
-  "digest": "bd43612e26f373bf902de3779bde7d795519f24c6608777e0c24bf3f4865a411",
-  "key": "e8ad82ef84fb2973acf6055e857239749cae72832611a1c2de198c50cec3cf7a",
+  "digest": "90c37ecf3a65d41ef06218c6588081343b2abbd436a92551bd2ecb3ce2afdd76",
+  "key": "bc342351f83ec8a319a542bed5c33c55786d2391ca16220ea2ddb8edfc3e92c8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tsconfig file, the rule's scenarios must pass.",
   "rule": "compiler-settings",
   "text": "An app's compiler settings file is an object with \"compilerOptions\", the settings shown in the first scenario below, and \"include\", the folders \"src\", \"lib\" and \"test\", written as pretty JSON; a service's settings also have the library \"dom\" before \"es2023\", for its pages, and the path \"@pickle/ui\" to \"./lib/ui/index.ts\", as the second scenario shows",

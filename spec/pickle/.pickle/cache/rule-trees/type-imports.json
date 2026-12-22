@@ -1,6 +1,9 @@
 {
-  "digest": "152cc140da075967cfacc35129a167d14c3440dd1193ce0214cbe48c9ee99495",
-  "key": "dd3a95e31e9e753059a56cc753fb8947037777699688ff3cfcb8ca3eaeb63428",
+  "digest": "10dd6abd2b5728f4d8b50af28b3898b11c11d009751567d6acf9e763ba1013eb",
+  "key": "d0137eba33c6dde549ce1376ecb77798914c7eadce1d5149a3774e9b798aa08d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to type imports, the rule's scenarios must pass.",
   "rule": "type-imports",
   "text": "The names some types need from the types module are each name once, sorted in order of their UTF-16 code units: a machine needs its machine's type name; a list, its item's names; json, \"Json\"; a declared type, its name; a result, \"Result\" and its value's and its error's names; money, \"Money\"; int, text and bool need none",

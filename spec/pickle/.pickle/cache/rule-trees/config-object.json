@@ -1,6 +1,9 @@
 {
-  "digest": "b937745fc1c88be4dd577f4be6c3d0caedb2dd9a0f0a7dee6976fa88069d9d0a",
-  "key": "b092092f96c21736a9f99530de3f54fc3f3768bbecc076f954f5482a9fa3e701",
+  "digest": "8f150b4267685b119c2f9fa51f1bdcd61040884ee51d485879c8dfe5ca968ade",
+  "key": "a585db1dde8e467dbfc0647de54aedc8135ef373f5531f962657671876cb120b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-object",
   "text": "pickle.json must hold a mapping; anything else is refused with the one problem \"pickle.json must be a JSON object\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "d27b40d0b17d47ab2758aac25fc78625164bd36a56c52bec3c18e858222cb9d8",
-  "key": "5016ffe5356dad54227ebfe9874373b906ba8671fc6ea160e2d825fd20d3c5f8",
+  "digest": "6ca9a9a4641da9fb674d5db83ac30c4ffce1da6ef11bab18b11a8f82ff888ecb",
+  "key": "4fd2f1c760c7f24fce79d65a80b2aaf2dbd9347c7f1d8de143519047b54a3ab6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to feature files, the rule's scenarios must pass.",
   "rule": "feature-files",
   "text": "An app's feature files are, for each feature in order, its copy for Leadline at the feature path of its file, with its proved rules, written by a template; then, when there are step definitions for its file, the source of the first of them at the steps path of its file, written by the model; a feature's proved rules are, for each of its rules in order whose level is proved and whose rule tree names one of the shape's callables, the rule's line and the name its tree names; a rule's tree is the first rule tree with its id",

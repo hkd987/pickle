@@ -1,6 +1,9 @@
 {
-  "digest": "8392c6fcfab2b3852e7a04338639dfece6523285acca5fe2eea46d47b7074b1b",
-  "key": "169f896f049286743f258a7cd4e5be4da99b8214824e482d3b140f7ec1060ac8",
+  "digest": "ac9400e05c8ca59530fd64b39792a50164d04aaf4e54ac7753c0cbc599618e31",
+  "key": "f10375cb89c9b4fdc45b8438ed5f6c3c061301d40eaa6c6b8e37ba1343d9932e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to rename, the rule's scenarios must pass.",
   "rule": "rename-trims-title",
   "text": "Renaming an open todo gives it the new title, with the white space at both ends removed",

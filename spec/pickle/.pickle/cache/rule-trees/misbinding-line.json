@@ -1,6 +1,9 @@
 {
-  "digest": "740e75a495d0bab860d93289d5b810ffd7f6864dff5d6a62ef1c2971194f6d61",
-  "key": "2c98844674c5c3b8e0fa3f53e0788e0e93526f8e61273174c9587b8eec5c37ba",
+  "digest": "abbf7618f70e200bbf358cc87cda09b01f4dd66089c944ce6d9d1cb47ad6cf00",
+  "key": "39184cf2a203eb7eb98f540f5f9c6fc20cf018764feff1e8aae89e96b0c88c25",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to misbinding line, the rule's scenarios must pass.",
   "rule": "misbinding-line",
   "text": "A misbinding's line is \"rule \", its rule, \": none of its scenarios calls \", the name its tree names, \", the \", \"operation\" when the shape has an operation of that name and \"function\" otherwise, \" its tree names, or a function that uses it; they call \", the names they reached joined by \", \", or \"nothing\" when there are none, \". The next dev build asks for its tree again.\"",

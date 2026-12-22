@@ -1,6 +1,9 @@
 {
-  "digest": "a650d94360f06bf8126d37e5dc03c19d7523744a3850408b4c370edfe22d76b9",
-  "key": "e58aae9acb0761a5f513843bf9f188f7dad6c04f6268808a8e02b74514ddcee4",
+  "digest": "ea43544a9709ecab127cd662add7bb0000a749a81f158b9772fa47b97e640e96",
+  "key": "eb57058bddc73fc5c62b381c2ba8c7040219e09d54e48c866cd53252cad2fa97",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to blame after, the rule's scenarios must pass.",
   "rule": "blame-after",
   "text": "After a round, the blame keeps each entry, and for each scenario blamed on the steps, or on the logic of a unit that went back to the model, the entry for its key becomes that party, changed where it stands or added at the end",

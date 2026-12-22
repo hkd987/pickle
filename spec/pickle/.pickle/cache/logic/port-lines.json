@@ -1,9 +1,12 @@
 {
-  "basis": "b6b51ce25206e0ab45821bff5a8957c7227b4479d0d9a5f159ca6f38a4a005fb",
+  "basis": "7d89ddd72b425bda46d59df8baf0bdfb2391ab8738fbb69c7b8e578c49359d73",
   "body": "const lines: string[] = [];\nlines.push('/** The port ' + port.name + ': the code that imports the library provides it. */');\nlines.push('export interface ' + pascalCase(port.name) + ' {');\nfor (const method of port.methods) {\n  const params = method.params\n    .map((p) => p.name + ': ' + tsType(p.type, ''))\n    .join(', ');\n  let answer = 'void';\n  if (method.output !== undefined) {\n    answer = tsType(method.output, '');\n    if (method.optional) {\n      answer = answer + ' | undefined';\n    }\n  }\n  lines.push('  ' + method.name + '(' + params + '): Promise<' + answer + '>;');\n}\nlines.push('}');\nlines.push('');\nreturn lines;",
-  "digest": "a33ab5ca81a58cd872a591b99a76e8c1fbb8a8c9ad6a01618a7abc6fdb3b82a7",
-  "key": "6b214635c70ff4336e2ba18ff376f098611ac639a9e045e4eab1a5542009fd78",
+  "digest": "215caff1f47614e662e0f48ca2c2901be953d6257ec349deb04a42859ba6141c",
+  "key": "378d31ff7dd9ab3aba4e5d2b742866013414d8a29ad4f92443f5ab1c7cc2f961",
   "operation": "portLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "port-lines"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "0fecabee6ec90c3b5e4b5996f71e6609a569d184fa0029f3e32b9175f55ceb98",
-  "key": "14293cf03a64e6041de8065d163ef0e7113dd78d48a14bb033db4953246c1622",
+  "digest": "6a2ea42f827aacd81290fcd85a56e8d841aa68a78e9a42f5c9fcaa36e3b4412e",
+  "key": "9e32003e6dd697fb119beaa21dd5cb388c0ad1630ef4df221f69eb08a5d29d6f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to page file, the rule's scenarios must pass.",
   "rule": "page-file",
   "text": "A service's page file is the lines shown below, each followed by a line break, with the service's name as the page's title, each \"&\" in it written as \"&amp;\", each \"<\" as \"&lt;\" and each \">\" as \"&gt;\"",

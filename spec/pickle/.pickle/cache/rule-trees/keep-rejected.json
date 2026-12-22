@@ -1,6 +1,9 @@
 {
-  "digest": "3b58f48dcac16ebff1f811ee3fbc711a6fd3cdd72587f7a31ef4398cd89b5b43",
-  "key": "6b38eee2484cac31ca1d0bc6a757007080ec5571ffaa2f6badce0a09cc4ab5f5",
+  "digest": "f1e91c2688edd8ff0f42e2ec257dab424fda824d004f23e51bbd7d2a6361e2de",
+  "key": "98c80aa6efc6c7335726dd49aa7a024291dcd92a4bd2cca3f37f74c30097de43",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to keep rejected, the rule's scenarios must pass.",
   "rule": "keep-rejected",
   "text": "Keeping a rejected file, for the rejected folder, a round counted from 0, the generated files, a path and failures, writes into the rejected folder joined with \"round-\" and the round plus 1: first the generated file with that path, at its path with its content, when there is one; then, at that path followed by \".failures.txt\", the failures joined by two line breaks and followed by one; it answers whether there was a generated file with that path",

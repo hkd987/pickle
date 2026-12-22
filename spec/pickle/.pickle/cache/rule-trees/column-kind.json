@@ -1,6 +1,9 @@
 {
-  "digest": "69784fd6c68b14c35475d39dc17e6a36aa9a3f966e44a84bad0ffdfb01a14a95",
-  "key": "57280fb3f01525adcc5c5c516b81b4a39d4995e8331618207c267af0debe6b60",
+  "digest": "23e52518c03b3c6dce55f5bd9d3cae44fa19ac18c14e875c7c40cc82843d1e42",
+  "key": "d1777de1de4bb1e099cab1959b6ed05cff9909046af0f3c78a9698912080158f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to column kind, the rule's scenarios must pass.",
   "rule": "column-kind",
   "text": "A field type's column kind is integer for money, int and bool, and text for text and for a machine",

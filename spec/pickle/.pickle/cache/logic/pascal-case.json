@@ -1,9 +1,12 @@
 {
-  "basis": "3869ddcad5663206f0ddd0369cb85d11a73651f3a866de34de228a1cd04ab056",
+  "basis": "a45e14a287a8df6607b18b9f0035535e1271f2cd2f098d8f371ea2acf68542eb",
   "body": "return words(name)\n  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))\n  .join('');",
-  "digest": "2927b5dd6dc7a2b356f63cd7da56111d89e25a336672c9f1959c0f230b43fc91",
-  "key": "a73d54d11ef88f94521a1cf3f7a1a99ef4ad727468ea9267b00661a82079f67a",
+  "digest": "ad2cfbb05373209360baae60c1f74b5437a92a71b185fef30b9962a4f2688572",
+  "key": "273d0e20419d4fc620f2efaba0008ec318f198d39cc35fe4453b6dfc341dc8d7",
   "operation": "pascalCase",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "pascal-case"
   ]

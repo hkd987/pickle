@@ -1,6 +1,9 @@
 {
-  "digest": "a1e833fa77021da880a436311259bfb56837f0cf49e28f95d9251a072bf1a960",
-  "key": "84b3bd34b01e7bb538446289c6a852f9438649f2d8fe54854283f6325ba0aebb",
+  "digest": "4cd9c6fa0abf3a330a287987beae02d24e567c3a843c3f4660b7bff57a534eac",
+  "key": "b1693fce75c6b8a715a7d94a55c5cc46cfc8977bd539ae64c0225dfe81e0d092",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limit-in-job",
   "text": "For each job, in order, when the first operation named as its run acts on an entity, whichever entity the job reads and whether or not it has into, each limit that entity is given here, in order, whose counting's field is one of the operation's changes, is a limit-in-job problem with the message 'jobs.', the job's name, ' runs ', the operation's name, ', which changes ', the field, ', and limits.', the entity's name, '.', the limit's link, ' counts records by their ', the field, '; a job cannot check a limit yet.'; a job whose run names no operation has no such problem",

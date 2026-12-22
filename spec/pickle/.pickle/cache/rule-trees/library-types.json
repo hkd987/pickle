@@ -1,6 +1,9 @@
 {
-  "digest": "fdbb8a64bb8f246325c083c3d649dba45e5f3ea10b50fe83c818def54ec904af",
-  "key": "b16dae580e11d08d43aff1d60748ed273c9e9c10237bfcff2e76ded1d7c759f2",
+  "digest": "efc9152ffe9f937624a5b9a344410a4b86e2bc97f34cd9b21b77671fa9c4010f",
+  "key": "e6dc0cf5ba4a95b41ad4a7404a04d1eb2511310129e789d669d3b46fcda9d977",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to library types, the rule's scenarios must pass.",
   "rule": "library-types",
   "text": "A library's types are the types of each function's own signature, the functions in the order the shape declares them, then the type of each of the fields of each declared type, in the order the shape declares the types, then, for each port in order, for each of its methods in order, the types of its parameters, in order, and its output when it has one",

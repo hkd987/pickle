@@ -1,9 +1,12 @@
 {
-  "basis": "25182e807fc49a0d6ee69a50f72da68e23f4384d4e4ea30e1adc29ecb9bf0f88",
+  "basis": "546d42ff26b6121cf4b08eb3e87f7307b8d3bdd20f8191d3071c1afb08322c5f",
   "body": "return [\n  \"/** Any JSON value. */\",\n  \"export type Json = string | number | boolean | null | readonly Json[] | JsonObject;\",\n  \"export interface JsonObject {\",\n  \"  readonly [key: string]: Json;\",\n  \"}\",\n  \"\",\n  \"/** Whether a value is a JSON object: not null and not a list. */\",\n  \"export function isObject(value: unknown): value is JsonObject {\",\n  \"  return typeof value === 'object' && value !== null && !Array.isArray(value);\",\n  \"}\",\n  \"\",\n  \"/** Whether a JSON value is a list. Unlike `Array.isArray`, it keeps the items typed as JSON. */\",\n  \"export function isJsonArray(value: Json | undefined): value is readonly Json[] {\",\n  \"  return Array.isArray(value);\",\n  \"}\",\n  \"\",\n];",
-  "digest": "2406c2b7fd188daea7e2b0b354c4535ae5134280fdb7cda26a4f2394bba5e47b",
-  "key": "7724fed96955892e2d1675669149cbb567084d21d67a320f95730bc1c8dbd5ad",
+  "digest": "073217f2b7878fc631dda49a78de44ffe33416240a6a82779db68f81b35b6692",
+  "key": "0954ef12ade145ed9ac9b734823e09a600dcc613908608a1fc83de5d254e7709",
   "operation": "jsonPrelude",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "json-prelude"
   ]

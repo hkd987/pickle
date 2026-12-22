@@ -1,7 +1,10 @@
 {
-  "basis": "e30d2c8ef5201da778022047646dc063f9a1243c97af3b07cb7f41aea22bb878",
-  "digest": "a90b7019169b6c09491aee539954b6e1697e6cb3c5955798a0464effab23973b",
+  "basis": "e95ad6550854f9cfa7ecb483468e17872c1e49eebee27587210e7145c5c4a73f",
+  "digest": "0db44977f45e51f77b778c2fa6a86c6a7fe20dd0bbbd9daedcdab9641e672172",
   "feature": "features/tags.feature",
-  "key": "12be55d7408170bc3c0a34a5274324d5d7eca956b3424994c556165cc6cb0f17",
+  "key": "5f1807968af12e954c9bd879693a51c950a5777a702624b79f80559a93f70aee",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { StepDefinition, JsonValue } from '@pickle/runtime';\n\nfunction isList(value: JsonValue | undefined): value is readonly JsonValue[] {\n  return Array.isArray(value);\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'the tags are read from this text:',\n    run: async (world, args) => {\n      const text = args.docString ?? '';\n      world.remember('result', world.call('noteTags', [text]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the tags are {string}',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('result'), [args.text(0)], 'tags');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the tags are {string}, {string}',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('result'), [args.text(0), args.text(1)], 'tags');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'there are no tags',\n    run: async (world) => {\n      const result = world.recall('result');\n      world.expectEqual(isList(result) ? result : 'not a list', [], 'tags');\n    },\n  },\n];\n"
 }

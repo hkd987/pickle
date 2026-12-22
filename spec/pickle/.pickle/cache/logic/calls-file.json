@@ -1,9 +1,12 @@
 {
-  "basis": "d8baa599f6f41cb881c984421c2ac2d9b523f1a0b9204a0632aff412213d1f41",
+  "basis": "88df1bb8e5d495bb599e23e3ecd17945528b5c12e0943c69381c06ecf983a98a",
   "body": "const hasPorts = (shape.ports ?? []).length > 0;\nconst hasTypes = shape.types.length > 0;\nconst lists = (fn: T.Fn): boolean => (fn.ports ?? []).length > 0;\n\nconst allTypes: T.ValueType[] = [];\nfor (const fn of shape.functions) {\n  for (const p of fn.params) {\n    allTypes.push(p.type);\n  }\n  allTypes.push(fn.output);\n}\nconst names: string[] = [...typeImports(allTypes)];\nif (hasPorts && !names.includes('Ports')) {\n  names.push('Ports');\n}\nnames.sort();\n\nconst lines: string[] = [];\nlines.push(header('the shape file'));\nlines.push(\n  hasPorts\n    ? \"import type { FunctionCall, PortSpec, WorkflowCall } from '@pickle/runtime';\"\n    : \"import type { FunctionCall } from '@pickle/runtime';\"\n);\nif (names.length > 0) {\n  lines.push('import type { ' + names.join(', ') + \" } from '../src/types/index.ts';\");\n}\nfor (const fn of shape.functions) {\n  lines.push('import { ' + fn.name + \" } from '../src/logic/\" + kebabCase(fn.name) + \".ts';\");\n}\nif (hasTypes) {\n  lines.push(\"import { VALUE_TYPES } from './value-types.ts';\");\n}\nlines.push('');\n\nconst plain = shape.functions.filter((fn) => !lists(fn));\nfor (const fn of plain) {\n  lines.push(\n    'const call_' + fn.name + ': FunctionCall<' + argsType(fn) + ', ' + tsType(fn.output, '') + '> = {'\n  );\n  lines.push('  name: ' + quote(fn.name) + ',');\n  lines.push('  params: [' + fn.params.map((p) => quote(p.name)).join(', ') + '],');\n  lines.push('  input: ' + paramsSpec(fn, shape, [], '  ') + ',');\n  lines.push('  output: ' + valueSpec(fn.output, shape, {}) + ',');\n  if (hasTypes) {\n    lines.push('  types: VALUE_TYPES,');\n  }\n  lines.push('  call: ' + callArrow(fn) + ',');\n  lines.push('};');\n  lines.push('');\n}\nlines.push('/** Every function of the library, as scenarios call them. */');\nlines.push(\n  'export const calls: readonly FunctionCall[] = [' +\n    plain.map((fn) => 'call_' + fn.name).join(', ') +\n    '];'\n);\nif (hasPorts) {\n  lines.push('');\n  for (const l of workflowLines(shape)) {\n    lines.push(l);\n  }\n}\nlines.push('');\nreturn lines.join('\\n');",
-  "digest": "b006ef73d803e7a6b3cedf6b6c0ca3bde0ad57ce393d5910a88a0102c741261b",
-  "key": "a92a0e403cbfddc08652f83658e03a3be0f52e8fdf87ca636258ae4254a1f503",
+  "digest": "7762fee3d9555aa539ba7262b1dc3bc5556b9e3fb4e81d8435f445988ae281af",
+  "key": "0bc970c4133885fa2fff03f39945fd1fb95f708f47f91f67ba66d653927e6156",
   "operation": "callsFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "calls-file"
   ]

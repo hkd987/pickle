@@ -1,9 +1,12 @@
 {
-  "basis": "cdb923fd4af0ffae3bb9f3e1dcf1e2da0bcd043b6f162e56e8f62640e0bbff7a",
+  "basis": "c49f606c21b2ebde31df5f40ba534c7bebc59e39c1df5c1d88b43ab3879a4133",
   "body": "if (!T.isObject(entry)) {\n  return T.err('There is no cache entry.');\n}\nif (entry['key'] !== key) {\n  return T.err('The cache entry was made for another key.');\n}\nconst value = entry['field' === field ? 'field' : field];\nif (typeof value === 'string') {\n  return T.ok(value);\n}\nreturn T.err('The cache entry has no text ' + field + '.');",
-  "digest": "e8cb29002242195ba78dcdbdc8c64f978a055e1019538b3fd1b411b2cca94b71",
-  "key": "1afa4967668d4c955cb71fbb45f2c5207c2ef9c3a7880a73db1223bbb33d2f45",
+  "digest": "67bbda23d6312653ffa60a198f31a1c50e38610d38ff8b04b1736165dcee6076",
+  "key": "3db01f6df28158f375479bce28fcd31824c3b56f414fe6f47465e4be2ffd2a72",
   "operation": "cachedText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "cached-text"
   ]

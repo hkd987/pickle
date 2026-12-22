@@ -1,6 +1,9 @@
 {
-  "digest": "47b2d83914dc3a0e8998e9c98c65ddaa919700d8e87668df0a94cd4eb5360c94",
-  "key": "de06b581f556478ffe3b13a4bbdf72a8182aca9f0a03db469060574a06d4cb2f",
+  "digest": "778e989cc699add9d34d8da9170c5c5251dd4180d7258ac6b1c80f59da454774",
+  "key": "4a04496eee1ecb6fa9ce5cd54d34caebea66d52c9ed6f81aaef667166e8abf12",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to feature slug, the rule's scenarios must pass.",
   "rule": "feature-slug",
   "text": "A feature file's slug is its path without one \".feature\" at its end and then without one \"features/\" at its start, with each \"/\" read as \"-\", written in kebab case",

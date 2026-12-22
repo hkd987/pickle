@@ -1,6 +1,9 @@
 {
-  "digest": "c7a1371f88b70d7bbb37f4e8fea2d04347bf7bb4ef09bbb63ba1d872e8290fb3",
-  "key": "3e49a371e634e942b79131f7a253ce39fe1292351510ac091816e46071979fc0",
+  "digest": "f3648a51f07716e4cc3a39b4d3d315e6305cc03820b3c43f0c7eddb03f652adf",
+  "key": "60b8535f7afd07f5681bba1a8b64b04ebae1d0432300b32aaab736d5e2fe080c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read method, the rule's scenarios must pass.",
   "rule": "method-name",
   "text": "A method's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Method ports.\", the port, a dot and the name; a method whose name has problems is still read",

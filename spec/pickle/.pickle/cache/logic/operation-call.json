@@ -1,9 +1,12 @@
 {
-  "basis": "d3ed0759d260a2fc7f9817a127d486bfa51a480c828c043a2e969d4f1a1ca082",
+  "basis": "19c1a4df2753f6db9e8967a27978bd414c3e86463922c4917176da03bf539e74",
   "body": "const route = operationRoute(shape, operation);\nconst inputFields: readonly T.ContractField[] = operation.input.map((field) => ({\n  name: field.name,\n  type: contractType(field.type, shape),\n}));\nconst outputFields: readonly T.ContractField[] = operation.output.map((field) => ({\n  name: field.name,\n  type: contractType(field.type, shape),\n}));\nconst roles = operation.roles;\nconst rolesPart: { readonly roles?: readonly string[] } =\n  roles !== undefined && roles.length > 0 ? { roles } : {};\nconst reasons: readonly string[] = operation.refuses ?? [];\nconst entityName = operation.on;\n\nif (entityName !== undefined) {\n  const recordField: T.ContractField = {\n    name: entityParam(entityName),\n    type: { kind: 'record', entity: entityName },\n  };\n  return {\n    group: camelCase(collectionPath(entityName)),\n    name: operation.name,\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    ...rolesPart,\n    query: [],\n    input: inputFields,\n    status: 200,\n    reply: { kind: 'fields', fields: [recordField, ...outputFields] },\n    reasons,\n  };\n}\n\nreturn {\n  group: 'operations',\n  name: operation.name,\n  method: route.method,\n  path: route.path,\n  access: route.access,\n  summary: route.summary,\n  ...rolesPart,\n  query: [],\n  input: inputFields,\n  status: 200,\n  reply: { kind: 'fields', fields: outputFields },\n  reasons,\n};",
-  "digest": "91f23b4fc6cb64cbfca955ccc447c4f8a1ab5497f5aad52d64ee86b46ac2d4af",
-  "key": "968b9511d22dcb3fe6a77a1e3c5a75d5e312e242a9c7f51babe43b23558d16d5",
+  "digest": "22d1f5116f007cb77dbf0bc5fd9e5cd2663a1ac49c64bab340287622105b313e",
+  "key": "0a4159a2cd282a71a2660f9aec5e38556ac5f835aa43fc95afd7c50440189803",
   "operation": "operationCall",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "operation-call"
   ]

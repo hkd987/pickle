@@ -1,6 +1,9 @@
 {
-  "digest": "8d49616ad7d8cc760ccbaef09bd444db17aca24886bfb51bcf51c4fe45c4252d",
-  "key": "b354c6788cdf952c429d0d37ee8b0b520052052462cc8bfb48300ffdbc14a482",
+  "digest": "dc622a468476dc1dfbfcbd772a88f59cd405f1720b93e19487c1cda7c56462e3",
+  "key": "27d91ff564cb24e67ae5f436cc6688b3d29724aacaa08e69eb0176b339c77a27",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "table-clash",
   "text": "A table holds the records of one entity; each entity's table is the one it adopts, when tables maps it with no problem of its own, and otherwise its table name; two entities with the same table, at least one of which adopts it, are a table-clash problem with the message '\"tables\" puts both ', the first entity's name, ' and ', the second's, ' in the table \"', the second's table, '\".', where the first is the one the shape declares first; there is one for each such pair, in the order the shape declares the second of the two, and for the same second, the first; these come after every entity's own problems, and an entity with a clash adopts nothing",

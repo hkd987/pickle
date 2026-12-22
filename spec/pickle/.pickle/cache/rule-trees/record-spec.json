@@ -1,6 +1,9 @@
 {
-  "digest": "5a7512c1a5f2f270f58344c16f3f9fc3565108a1b450484992a81832c166a510",
-  "key": "294aecc298ac2b1b03787e20ae9747fcdd17f08d90896303245ee85b40eccc2a",
+  "digest": "85daf87e2e17a4f49b398c065d2fb48f3856239b3744a6b734434268ead959cd",
+  "key": "3a1eaaded8d2ae82e5221c8a740a5233cdfe82efd665cdda78384805403ea722",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to record spec, the rule's scenarios must pass.",
   "rule": "record-spec",
   "text": "A record's spec is \"{ kind: 'object', fields: {\", then, when it has any entries, a space, its entries separated by \", \" and a space, then \"}\", then, when any of its fields may be left out, \", optional: [\", their names quoted and separated by \", \", and \"]\", and then \" }\"; its entries are, for each tag, \"kind: { kind: 'enum', values: [\", the tag quoted, and \"] }\", then, for each field, its name, \": \" and the spec of its type with no range, where the spec of an int or money field with a limit has \", limit: \" and its limit put before its last \" }\"",

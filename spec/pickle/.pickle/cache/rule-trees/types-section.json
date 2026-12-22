@@ -1,6 +1,9 @@
 {
-  "digest": "bc76a59dd67d975fc0cdd5d6a4c75e8f75a13fe4729051a9996b8e5066df02c0",
-  "key": "28ebdaea549f566e4505d1dabb9cca83a0962c244973acbb686115600de3ebb1",
+  "digest": "e0869e4bab4f01f04e3b4653f9643d94ccc48d3f5a62bc68d8040060b3721819",
+  "key": "9769bf691bbb6491db79a1a129b29e7fbdf2a26147fcab0f1dd40b6439ce5ede",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read types, the rule's scenarios must pass.",
   "rule": "types-section",
   "text": "The types section maps type names to declarations, read in order; each name must be in PascalCase, checked as \"Type \" and the name; a name that is also a machine's is a name-clash problem with the message '\"', the name, '\" is both a type and a machine.'; Json, JsonObject, Money and Result are taken, and declaring one is a name-clash problem with the message '\"', the name, '\" is a type pickle defines itself; choose another name.'; each declaration's own problems follow its name's; then the records that unions name are tagged, and those problems follow; then each type with no finite value is a problem; a section that is not a mapping is refused as bad-types, with the message '\"types\" must map type names to records or enums.', and declares nothing",

@@ -1,9 +1,12 @@
 {
-  "basis": "76e75962f7a8bc932f17cf3270cbc871064f7746f960fd7d7a3daa1cad6039ce",
+  "basis": "d22541c4c199bda3a8fb2a91bd389707c047ad0e64dc68885428bc7a6cce583c",
   "body": "const links = readLinks(shape, operation);\nconst entries: string[] = [];\nconst hasEntity = operation.on !== undefined && shape.entities.some((e) => e.name === operation.on);\nif (operation.on !== undefined && hasEntity) {\n  const param = entityParam(operation.on);\n  entries.push(param + ': ' + param + 'Fields(' + param + ')');\n}\nfor (const link of links) {\n  if (!link.fromInput) {\n    entries.push(link.name + ': linked' + pascalCase(link.name));\n  }\n}\nfor (const field of operation.input) {\n  const isLink = links.some((l) => l.fromInput && l.name === field.name);\n  if (isLink) {\n    entries.push(field.name + ': linked' + pascalCase(field.name));\n  } else {\n    entries.push(field.name + ': request.' + field.name);\n  }\n}\nconst reply = (call: string): string =>\n  promised ? 'return Promise.resolve(' + call + ');' : 'return ' + call + ';';\nconst pascal = pascalCase(operation.name);\nconst lines: string[] = [];\nlines.push('const input: ' + inputType(operation.name) + ' = { ' + entries.join(', ') + ' };');\nlines.push('const unmet = unmet' + pascal + 'Assumptions(input);');\nlines.push('if (unmet.length > 0) {');\nlines.push('  ' + reply('preconditionFailed(unmet)'));\nlines.push('}');\nlines.push('const output = ' + operation.name + '(input);');\nif (operation.refuses !== undefined && operation.refuses.length > 0) {\n  lines.push(\"if ('refused' in output) {\");\n  lines.push('  ' + reply('refused(output.refused)'));\n  lines.push('}');\n}\nlines.push('const broken = broken' + pascal + 'Invariants(input, output);');\nlines.push('if (broken.length > 0) {');\nlines.push(\"  ports.logger.error('invariant-broken', { operation: \" + quote(operation.name) + ', broken });');\nlines.push('  ' + reply('internalError()'));\nlines.push('}');\nreturn lines;",
-  "digest": "1f6cd2f627e8964fb05b09a9cd388c73a15595f065f36148be204c09b9833825",
-  "key": "af9cca1d44385cf682893b0abb0ac1a2b0eacda5de1ff7b04a24896f4f51d267",
+  "digest": "929861ce27a920481f3c1a668b401fc271a1cbbfe3d29fb8d891dc787caf9df4",
+  "key": "60a291bffa8c7c6a9c5fcd97621de524b40abcdc931348581ebdd23c85e9c1f0",
   "operation": "checkedCallLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "checked-call-lines"
   ]

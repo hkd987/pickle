@@ -1,9 +1,12 @@
 {
-  "basis": "70857b44ab5ba67430adafe1488d046d2cc6dc1d1eced2a50654cc95d671b87f",
+  "basis": "fe640a37c0a25d570727f47b6398889d177e0d7b2b3627bd675dfe483474dd63",
   "body": "if (fn.params.length === 0) {\n  return \"Readonly<Record<string, never>>\";\n}\nconst parts = fn.params.map((p) => \"readonly \" + p.name + \": \" + tsType(p.type, \"\"));\nreturn \"{ \" + parts.join(\"; \") + \" }\";",
-  "digest": "6397c8479b1268977c369302cac6638871dc960858fdc9277968d16d843885bb",
-  "key": "9324414bfcbdf3974661b19414bb8753494baa38abf6a9c8eb0fbccae39ce015",
+  "digest": "8d0506b463ac68f429fc13f2c1c31ec530b55bc8397a96bfc0ac3a0807fc8e9d",
+  "key": "31c30027594851b48cdda188eb1cd3f86772c421602a4b97d1af943452582311",
   "operation": "argsType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "args-type"
   ]

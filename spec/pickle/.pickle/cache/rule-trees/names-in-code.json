@@ -1,6 +1,9 @@
 {
-  "digest": "8497ff1dda3be5945d2029d1b3a282e5d77e1e4ff4e30a00015f080e77930e3f",
-  "key": "7247b9c9fc28c5a768b0db7e2062015d740d12cb7a5ed2a66e00828ef0958500",
+  "digest": "f021c85c5f2be987057ee5a9b7ff3baf2ff175c9cd337772441a8d4623ac74e5",
+  "key": "985ac163250c67699eb663e5d87c07f70078d8018b1be64ee690f26954fe8af1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check name, the rule's scenarios must pass.",
   "rule": "names-in-code",
   "text": "A name that generated code uses as a variable, column or function name must be in its form, and then must be neither a reserved name nor a keyword; a name not in its form has only the form's problem, and a reserved name or keyword in its form is refused as reserved-name with the message: the kind of thing it names, a space, the name in double quotes, and \" uses a reserved word; choose another name.\"",

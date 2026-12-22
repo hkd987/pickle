@@ -1,6 +1,9 @@
 {
-  "digest": "a8afc905511a4dcf9d77d8af352ec43b5af48948d9341b31e2a0428f71b3ee6e",
-  "key": "fd85057ea5692d90ea8cdd6d2e1cb77313988e56c2280dfbaa472d42b2063dbe",
+  "digest": "96f389d7bc3a7dc64f4491dbfeaaf0b805064747076384500715f525eeafa6bd",
+  "key": "ffa41fed9861873cd4334229e1a6aaec511ba589b3acbbff2f61313dd3bf22e8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read enum values, the rule's scenarios must pass.",
   "rule": "enum-values",
   "text": "An enum's values are a non-empty list of non-empty text, kept as listed; anything else is refused as bad-enum, with the message where the enum is, then \" must list at least one value, each a non-empty piece of text.\", and has no values; each later repeat of a value is a duplicate-value problem with the message 'Value \"', the value, '\" is listed twice in ', where the enum is, and \".\"",

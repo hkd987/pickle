@@ -1,9 +1,12 @@
 {
-  "basis": "6ef75a36151c3f0809861e3236649e16e337659bc70fd93b84a778164f39f9d4",
+  "basis": "6ecd855d8e7f6e1ac7b9424bf2a8b31666fc583c4e98d241e6c90ff52164d49c",
   "body": "const strip = (text: string): string =>\n  text\n    .split(\"\\n\")\n    .filter((line) => !line.startsWith(\"import\"))\n    .join(\"\\n\")\n    .trim();\nreturn strip(json) + \"\\n\\n\" + strip(testing);",
-  "digest": "7f49a37d7e8d4fffa0e5d73d3f89a858b7d3b74ca9f6fed302fd2c682a38aa31",
-  "key": "ba72b4a818e8ad7aa21a7488e779bd5da1db70f870df6a0fe0d98f71746935c5",
+  "digest": "14168bbbf44b19f7fa0430b1f3c1567d833adc9aa3c5dfb9eddc4972cbd9a1a9",
+  "key": "3c0b82ddebea1a5bd3c19ad7f0c8baed418671cbef278c94b0a3344654ba589c",
   "operation": "testingApi",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "testing-api"
   ]

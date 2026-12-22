@@ -1,6 +1,9 @@
 {
-  "digest": "8cb48cbe5c8ce4aa60a958d4392f02100469f735a9bfafa9ed414c2ed5b3f600",
-  "key": "052768180c6797afe851dee8d93b083ee445a93f4db3aa8c4dd47646cc54daf0",
+  "digest": "9c05ade2c676c6cba7da8f9f6a30eaa3a2ccfb07954c31e45704c403034f63db",
+  "key": "f248bb498b4da1d1d0c861532468cbfe5fe64312b2cc527621d6bc53b315ba57",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to technology word, the rule's scenarios must pass.",
   "rule": "technology-word-form",
   "text": "Only a technology word made of the lowercase letters a to z and the digits 0 to 9, in one or more groups joined by single spaces, can be found in a text; any other word in the list, such as an empty one, one with another character, one with a space at either end, or one with two spaces in a row, is never found",

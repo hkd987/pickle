@@ -1,6 +1,9 @@
 {
-  "digest": "e98750ed0f964dea9b41cdeb477786740ed082499bb4f18bd8b0b235dd423101",
-  "key": "c244c136b9a302fc0a0d419e4b411d313ac8dd12670cb1a964d3a24375b2135d",
+  "digest": "a38cd1c4ab98e162e027fdaa328923ab817ac66994729cb63d2339017d05e17d",
+  "key": "75712c18d8264bc6afd168faa601ef60de77fd46683b6ddf02b78f557042a50c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to load project, the rule's scenarios must pass.",
   "rule": "project-loaded",
   "text": "The project's rules come from reading its parsed features, in order, with the wordings the identity port gives for their wording texts, asked in order, pickle's technology words and pickle.json's subject words; the problems of that reading come after the parse problems, followed by the folded-step problems of the parsed features with those wordings; loading gives a project only when the shape was read and no problem is an error, and the project then holds the project's folder, pickle.json decoded, the shape, the shape file's text, the features and rules read, the adapters' files, and the command line read from the shape file, when it has one; the problems come in every case",

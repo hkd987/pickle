@@ -1,6 +1,9 @@
 {
-  "digest": "4f76c3c5e3f1f15ebd292d63d28e3cdd422ad8ce469d02d4a6cdd136be7cc812",
-  "key": "5bb2978786e1f2437f8dfc467c39e3d6e2025fa439869705cd83049acca5dd2b",
+  "digest": "83c79cece86f277978941af083f20886429008b59b2a0314726bd7ab7481918a",
+  "key": "239fa4396351e2546163e669534a44ea94970c709cccc65ee5b62dc07289bf58",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to spread call, the rule's scenarios must pass.",
   "rule": "spread-call",
   "text": "A function's spread call from an object is its name and, in parentheses, each parameter as the object, a dot and the parameter's name, joined by \", \"; a workflow's spread call has \"ports\" before its parameters",

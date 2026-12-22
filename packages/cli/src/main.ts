@@ -86,11 +86,12 @@ function binding(io: CliIo, onModelCall?: () => void): (call: CommandCall) => Pr
 /**
  * Runs pickle's command line and returns its exit code. A build whose every input is the same as
  * the last build's, which passed and asked no model, is not run again: its summary is shown, with
- * a line saying so. Tests that replace the ports, and PICKLE_ALWAYS_BUILD=1, always run it.
+ * a line saying so. Tests that replace the ports, a build asked to rewrite a piece, and
+ * PICKLE_ALWAYS_BUILD=1 always run it.
  */
 export function runCli(io: CliIo): Promise<number> {
   const read = parseCommandLine(io.argv);
-  if (read.ok && read.call.command === 'build' && io.ports === undefined && !alwaysBuild(io.env)) {
+  if (read.ok && read.call.command === 'build' && read.call.rewrite === '' && io.ports === undefined && !alwaysBuild(io.env)) {
     return keptOrBuilt(io, read.call.release, resolve(io.cwd, read.call.dir === '' ? '.' : read.call.dir));
   }
   return runCommandLine(io.argv, binding(io), { out: io.out, err: io.err });

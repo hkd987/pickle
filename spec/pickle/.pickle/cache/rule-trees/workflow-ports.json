@@ -1,6 +1,9 @@
 {
-  "digest": "d73fcd49751ba170016163a8f6fbad22a27da7b129f244ffea3e577a168330e8",
-  "key": "322481192f5e4b1bfd1fc09bc8959208caa43084a58146875314c287256f9b8e",
+  "digest": "f2ae2cb8c1a692e19ae4b57240923f6f0add05532a0eff407bda8a47b6586982",
+  "key": "7611290889b2ba8d31d7d39f472a06c66ab03557daa83b7ded981fef49224934",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check ports, the rule's scenarios must pass.",
   "rule": "workflow-ports",
   "text": "Each workflow may list only declared ports, each once, and may use only what its ports allow; the functions' problems come function by function, in order, and each function's in this order: each port it lists, in order, has the first of these problems that applies: a name no port has is an unknown-port problem with the message \"functions.\", the function, '.ports names \"', the name, '\", which is not a declared port.'; a port it lists earlier is a duplicate-port problem with the message \"functions.\", the function, '.ports lists \"', the name, '\" twice.'; then a workflow's parameter named ports is a name-clash problem with the message \"Parameter functions.\", the function, \".ports has the name the workflow's ports are given; choose another name.\"; then each name it uses, in order, of a function that lists ports: when it lists none itself, a uses-workflow problem with the message \"functions.\", the function, '.uses names \"', the name, '\", a workflow, but only a workflow may use one: give ', the function, ' the ports it needs.'; otherwise, for each port that function lists, in order, that it does not list, a missing-port problem with the message \"functions.\", the function, '.uses names \"', the name, '\", which needs the port \"', the port, '\"; list it under ports.'; a name it uses that no function has adds nothing",

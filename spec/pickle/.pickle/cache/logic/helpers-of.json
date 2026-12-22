@@ -1,9 +1,12 @@
 {
-  "basis": "d1b3b0a63e11eafcb37ef075d3e628a06f3a3f9b3a99e1a0be7fdf3848b9cf1c",
+  "basis": "8a226fd942582988cc7704930e4dec5df499ce2f3d4810ace97ad1480cfac9bb",
   "body": "switch (callable.kind) {\n  case 'operation':\n    return [];\n  case 'function': {\n    const result: T.Helper[] = [];\n    for (const name of callable.uses) {\n      const fn = shape.functions.find((f) => f.name === name);\n      if (fn === undefined) {\n        continue;\n      }\n      const matched = rules.filter((rule) =>\n        trees.some((tree) => tree.rule === rule.id && tree.operation === name)\n      );\n      result.push({ fn, rules: matched });\n    }\n    return result;\n  }\n}",
-  "digest": "0943c13aafec35d613af0bbbed271a4b80df1112150aca798b447af6f3827811",
-  "key": "711a04e552790ad22b5b8cafb60bcac33a876a0b350cdea96e8204d8fb3f52f4",
+  "digest": "b4e74831ed9f0cd9cb80af18c8a50337f57199b3dea16fde5c1584e8ce266210",
+  "key": "64b84797536d542d22beec73310cc61ace22142837506a9afb1f2a2cce5afc2e",
   "operation": "helpersOf",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "helpers"
   ]

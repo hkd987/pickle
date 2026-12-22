@@ -1,9 +1,12 @@
 {
-  "basis": "161f5690d85616e2dd45d19edfe1827ea07df1575bf4f4c8ceb0960a4106780c",
+  "basis": "9d0d6b6cf57e3e5749ceb3a68fd505b867355e0ad3c1100ac92de20ce7df7937",
   "body": "const lines: string[] = [];\nfor (const m of attribution.internal) {\n  lines.push(\"compiler: \" + m);\n}\nfor (const u of attribution.logic) {\n  for (const f of u.failures) {\n    lines.push(\"logic \" + u.unit + \": \" + f);\n  }\n}\nfor (const u of attribution.steps) {\n  for (const f of u.failures) {\n    lines.push(\"steps \" + u.unit + \": \" + f);\n  }\n}\nreturn lines;",
-  "digest": "3f8020507c532298ee6a4a8989ef0f4f7610612b5c7ce0658ab281e2b436db9d",
-  "key": "30598b510d312224ffec4a4cf9938530450cfd974712800584dfdc4532939e0f",
+  "digest": "4c47810e320399ff25fc5aeee53d4f85906a64d3f14e4a605e34eb8270a1acc0",
+  "key": "32d881bd253fa449e0f2dc799515b104034715f944c66c231d10a7a3dc01232d",
   "operation": "failureLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "failure-lines"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "28b93fd8841691057d556340d2eafc9d80c3bed5f150c2259f73bb604d80beed",
-  "key": "eaf5df9f64c209d6a0a2b0923e25f51f531658dc429af6a87e77664a0f73fc3d",
+  "digest": "06b6b5f8c3714255ada3fddff813ca6c925d05864ed2e0cae7071abba3b48101",
+  "key": "caede96f6dd958dedb54d7077592f4e0fd44fb9d6fd2e55144d4b2edc1261fb1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read fields, the rule's scenarios must pass.",
   "rule": "fields",
   "text": "The fields of an entity, or of an operation's input or output, are a mapping of field names to field types, read in order, each type read with the given machines and entities; a key that ends in \"?\" names a field that may hold null: its name is the key without that last \"?\", and the field is optional, while a field whose key does not end in \"?\" has its name as written and leaves optional out; a field's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Field \" followed by where the fields are, a dot and the name; a field whose type is refused is left out; a field that may hold null whose type is a machine or a link is refused as never-null with the message where the fields are, a dot, the name, ' always holds a value, so it cannot be null; remove the \"?\".', and is kept with optional left out; the problems come field by field, the name's, then the type's, then never-null; fields that are not a mapping are refused as bad-fields with the message where they are, then \" must map field names to types.\", and there are none",

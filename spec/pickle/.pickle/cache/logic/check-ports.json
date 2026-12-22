@@ -1,9 +1,12 @@
 {
-  "basis": "df928b4f3bb2c57d3eac8bd73c0b3943d07005fda9136cd9b063cc9f3e490f00",
+  "basis": "082a505346b73eb06c36c7d3ddf030def88ea50bace4e3429ffdf006b34671db",
   "body": "const problems: T.Problem[] = [];\nconst portNames = new Set<string>();\nfor (const p of ports) {\n  portNames.add(p.name);\n}\nconst lookup = new Map<string, T.Fn>();\nfor (const f of functions) {\n  if (!lookup.has(f.name)) {\n    lookup.set(f.name, f);\n  }\n}\nfor (const fn of functions) {\n  const listed: readonly string[] = fn.ports ?? [];\n  const seen: string[] = [];\n  for (const name of listed) {\n    if (!portNames.has(name)) {\n      problems.push({\n        severity: 'error',\n        code: 'unknown-port',\n        message: 'functions.' + fn.name + '.ports names \"' + name + '\", which is not a declared port.',\n      });\n    } else if (seen.includes(name)) {\n      problems.push({\n        severity: 'error',\n        code: 'duplicate-port',\n        message: 'functions.' + fn.name + '.ports lists \"' + name + '\" twice.',\n      });\n    }\n    seen.push(name);\n  }\n  if (listed.length > 0) {\n    if (fn.params.some((p) => p.name === 'ports')) {\n      problems.push({\n        severity: 'error',\n        code: 'name-clash',\n        message:\n          'Parameter functions.' + fn.name + \".ports has the name the workflow's ports are given; choose another name.\",\n      });\n    }\n  }\n  for (const used of fn.uses) {\n    const callee = lookup.get(used);\n    if (callee === undefined) {\n      continue;\n    }\n    const calleePorts: readonly string[] = callee.ports ?? [];\n    if (calleePorts.length === 0) {\n      continue;\n    }\n    if (listed.length === 0) {\n      problems.push({\n        severity: 'error',\n        code: 'uses-workflow',\n        message:\n          'functions.' + fn.name + '.uses names \"' + used + '\", a workflow, but only a workflow may use one: give ' + fn.name + ' the ports it needs.',\n      });\n    } else {\n      for (const port of calleePorts) {\n        if (!listed.includes(port)) {\n          problems.push({\n            severity: 'error',\n            code: 'missing-port',\n            message:\n              'functions.' + fn.name + '.uses names \"' + used + '\", which needs the port \"' + port + '\"; list it under ports.',\n          });\n        }\n      }\n    }\n  }\n}\nreturn problems;",
-  "digest": "396117e04d064a97318a9f557b2a0e06dd2672cde18e9b23cc1351ed1703a6c6",
-  "key": "7a0511547af0904ddf19ba8ac1f21717be4a2f3c84b1456fcab00adefac68613",
+  "digest": "e2e673e5f2516445d487dedb4a4bf700dec9590ffc7ed8595d5bab2c89e821ef",
+  "key": "cc8d40bfd7ab1f8f52dd5adacce44a77d9af37d1e44a1078d9adec4bd6278daf",
   "operation": "checkPorts",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "workflow-ports"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "dc92050fb351b498eb084fc91a0ac46374868dc27d5a5593a14d7e798d6c23c3",
+  "basis": "3b8168f141255cd1c35105078713324d761afb4f00520e0838dcadb2ba9617e0",
   "body": "const from = signatureTypes(shape, fn);\nreturn reachableTypes(shape.types, from);",
-  "digest": "99a60ff147929e381d5165b835bbaf353d0c4f3c6c9a8be6194c5b324d62428a",
-  "key": "54c0424e9e7beb2f54e449679db00aac9ab95c0df8d7ed6011ca3504e28e7732",
+  "digest": "b5b16d786be87965de8d80befbade2d7b5d5f3e4383694a6d82b36ae0ae79773",
+  "key": "2b1df97cee40e6ef453646e195a610cd7b129d2bd266e500c6465e144f1db536",
   "operation": "functionTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "function-types"
   ]

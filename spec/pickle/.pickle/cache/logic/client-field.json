@@ -1,9 +1,12 @@
 {
-  "basis": "31f9ef5bb24c47f3e9da55e4ad0134273ae95fdbd8dc8c25efc6841469499424",
+  "basis": "00125943507eef4e6f754c802d4d285cae8e6d1b505638802f1e69f7c8251bea",
   "body": "const optionalMark = field.optional === true ? '?' : '';\nconst nullableSuffix = field.nullable === true ? ' | null' : '';\nreturn 'readonly ' + field.name + optionalMark + ': ' + clientType(field.type) + nullableSuffix;",
-  "digest": "27ea030edef430b306eb475aa800d7008dcb5ff1c68312ee9d523a1bfc3f7b39",
-  "key": "7ac7be8bcd04178d48297f8f50dec0a2783c3298749659c59ed8447dac142a64",
+  "digest": "cc32e7e78321338b05a2ea6ebb93c48df232a01282451ed3a8506258fb62a0c1",
+  "key": "bbbfb50839000c6978bbaa25f19aa41520c21263c06eeafc178c71f2a5ffa4e7",
   "operation": "clientField",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-field"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "921adba3ea460d8ddcdde239e1949cfcb3bc7dfad02d6744957cbbc83343a4fc",
-  "key": "32fc20289b740a61fe7671e51638467d472e1afa1335eb6cde88e124f20c0315",
+  "digest": "15e601eb11e7666a53aabb55c3f2608cbacacc39b5467de22668af0f4f9adf3e",
+  "key": "3b53418b98b373c91665f2bd8973ea36e1b7297d9744faaeb4ba0725617857a3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to share text, the rule's scenarios must pass.",
   "rule": "share-text",
   "text": "A share text, of a count of template lines and a count of model lines, is the template lines' share of all the lines in tenths of a percent, rounded to the nearest tenth, a half rounding up, written as the whole percent, a point, one digit and a percent sign; with no lines at all, the share text is \"100.0%\"",

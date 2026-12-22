@@ -1,6 +1,9 @@
 {
-  "digest": "2ca05316c077cf0e4e7f81d6c665713662e92aaa0d8ffa6ce1259ead5f2e9f06",
-  "key": "bf708466c54d4380227a6bb4522dd975b2887c5c7f04a28de8ed53c46e194e9e",
+  "digest": "ea55e6fe13a7b810911500acb18f9711d1d3a2519bf23518803a3e9c9fbf23e1",
+  "key": "00a0d3e5128d5fbe4b3c8af663623ac0ed59361d6520fed9d4157479e6da4566",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-feature-read",
   "text": "A feature file is read as its path; its name, as Leadline's normalized wording of it; its source, exactly; the rules kept from it; its scenarios outside a rule, each read; and its background steps, each read; the rules of the spec are the rules kept, feature file by feature file",

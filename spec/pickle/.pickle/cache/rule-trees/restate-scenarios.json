@@ -1,6 +1,9 @@
 {
-  "digest": "3f542baffb9615968919bf15460fd9c45b02ad24a9bf3b3f76dd1e8e0b3fc42e",
-  "key": "d045f92060701053ee2d163bd35abbd5c31966daa24ae21ea446fc354b92feda",
+  "digest": "9daaf32c9c2909b141e4ffea05275c1aab9d376dc422b67b739effacc8b47cf8",
+  "key": "90a8f56c3d4c25246348444072f4269f6c15e22b5d053ffee2f7f1974e2e2c95",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-scenarios",
   "text": "A rule tree with no pattern reads back as the call, then \", the rule's scenarios must pass.\"",

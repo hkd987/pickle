@@ -1,6 +1,9 @@
 {
-  "digest": "b1e127f0686e6c341eedf2fbdc86c922df85fdb0e10402cebc65eba501eca35c",
-  "key": "79544895186abbdcc3f0974d482504675cb335d9e0f61b32decf1547dd977029",
+  "digest": "21e0b3483e5821de3af832c2492841d1ae62db6d5e03e0370af176cf6dce64ea",
+  "key": "f2f47d39a0c82b1e05d16459dcb4b4386f8d309e0e98876a2cae6e4c89cfcbb3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to with example, the rule's scenarios must pass.",
   "rule": "with-example",
   "text": "A list of examples with one more example is the list as it is when an example in it has the same canonical text as the new one, and otherwise the list with the new example added at the end",

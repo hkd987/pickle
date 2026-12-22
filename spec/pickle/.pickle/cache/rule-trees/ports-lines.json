@@ -1,6 +1,9 @@
 {
-  "digest": "0868f02bfe512f14b4ad93b233a1c959bd716e9768f09ece4b7042a618954e4d",
-  "key": "704233634b74081bbc9c05bbab075adba757bdd0ebe43f8d1a398aaf10daf321",
+  "digest": "ce22904a996f3b0098acdfdbb310f7384532b724fac959bf32a24cb4c028e7ee",
+  "key": "80d40985ec9d97d346f5fbbf31792598015dabba1fbb8acb0f7efb1629706ffe",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to ports lines, the rule's scenarios must pass.",
   "rule": "ports-lines",
   "text": "The ports' lines are \"/** Every port of the library: a workflow is given the ports it lists. */\"; \"export interface Ports {\"; for each port, in order, \" readonly \", its name, \": \", its name in PascalCase and \";\"; \"}\"; and an empty line",

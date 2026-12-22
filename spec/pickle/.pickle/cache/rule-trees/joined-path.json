@@ -1,6 +1,9 @@
 {
-  "digest": "a49f3ecf0758647c471de560fa1010efbe08411444bdb5bffcdf98931e97a576",
-  "key": "afbfdf92f766a3e66c7017137a88165bfe12a91a54a18def433ec49a1d52e1f0",
+  "digest": "b6a7d3b4686ba805fbd6365f792474e06470e5a5c8962e598d374864c7039c06",
+  "key": "cf01bd0d3fe0d509be6ad9d32b737ef0c7db5516e1bb366958d568de3ccc39da",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to join path, the rule's scenarios must pass.",
   "rule": "joined-path",
   "text": "A joined path is the parts that are not empty, in their order, joined by a slash, with every run of two or more slashes in the result made one slash",

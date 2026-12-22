@@ -1,6 +1,9 @@
 {
-  "digest": "1ea7e7b542605dc1e4d7cb1b01953f93a97c1715b95dd0ca2f66930a8a356859",
-  "key": "6fdf2b7f773b4d8bafe35524703d85f46c12a71147f220b791d161ccdbbff935",
+  "digest": "7219c9877d7962d0f27e0193cb78f6d14b964068f3ef45d1dfe4e84a866a5613",
+  "key": "e161aa641f0c46344c4cfb2d25fc5b961df7ce9f78393b09bab371ef2fbcb136",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-monotonic",
   "text": "A monotonic pattern reads in an input field, named \"pattern.in\", and is on an output field, named \"pattern.on\"; its direction must be increasing or decreasing, or it is the problem 'pattern.direction must be \"increasing\" or \"decreasing\".'; the problems come in that order; the pattern is read as its kind, the field it reads in, the field it is on, and its direction",

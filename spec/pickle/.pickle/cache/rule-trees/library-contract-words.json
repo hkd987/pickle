@@ -1,6 +1,9 @@
 {
-  "digest": "bde7811f3e74c42f791fa2848c88cd6bbd5e9c68f7ded3d9cdee565fd437a245",
-  "key": "dfd7c168f52d6c9e840ad677db2bc0d67efe31cf94b196787f01c338718256fb",
+  "digest": "37cc67600b5a3411beab3ee8a91e4a3b03201a7b19d614c4c169106833d6a64b",
+  "key": "d4fc91ea2617b86936ee3d602b6b9312099971154cdc394a0170e2472149403c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to library contract markdown, the rule's scenarios must pass.",
   "rule": "library-contract-words",
   "text": "A library's contract in words is \"# \", the library's name and \": functions\", an empty line, the four lines of the preamble shown below, then, when the library declares ports, the five lines about workflows shown below, an empty line, \"## Functions\", an empty line, a line for each of its functions, in order, then, when it declares ports, an empty line, \"## Ports\", an empty line and the line of each method of each port, in order, and then its type lines, each line followed by a line break; a function's line is \"- \", a backtick, its name, \"(\", each parameter as its name, \": \" and its type in words, separated by \", \", \")\", a backtick, \" returns \", its output's type in words and \".\", then, for a workflow, \" A workflow: it calls \", each port it lists as a backtick, its name and a backtick, separated by \", \", and \".\", and then, for an internal function, \" Internal: the library does not export it, but scenarios may call it.\"",

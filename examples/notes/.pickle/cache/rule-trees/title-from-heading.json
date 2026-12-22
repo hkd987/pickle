@@ -1,6 +1,9 @@
 {
-  "digest": "4eae0a99ac6139112e616a64d1ec812734ca64657dc27eb975cbfbc0f2259fc6",
-  "key": "08d1c968de13b7d9d6f493d998ae3f9374814c34b8d0ffdb3ee1ce1ec2145982",
+  "digest": "e6e668ac8dd82af13a77eb621df03f379275c11f76c042ad8eec24c31e57133a",
+  "key": "45a15f73b56bae95f15a58c6b8515f25ed49bcd108ddc1d15252a4f55ef373c8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to note title, the rule's scenarios must pass.",
   "rule": "title-from-heading",
   "text": "A note's title is the text after \"# \" on its first line that starts with \"# \" and has more than white space after it, with the white space at both ends of that text removed; a note with no such line is titled by its file name: the part of its path after the last \"/\", without a \".md\" ending",

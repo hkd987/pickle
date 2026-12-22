@@ -1,9 +1,12 @@
 {
-  "basis": "3a651a2d15c7e4d5342807652fc3ef3548e8f40da025018317b1a808f67bbb59",
+  "basis": "3f552c7846301153a28aabd3613c5bee5971128de2860586188a0c76c9d7fc30",
   "body": "switch (decl.kind) {\n  case 'enum':\n    return [];\n  case 'record': {\n    const out: string[] = [];\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n  case 'union': {\n    const out: string[] = [];\n    for (const v of decl.variants) {\n      if (v.record !== undefined) out.push(v.record);\n    }\n    for (const f of declFields(decl)) {\n      for (const n of namedIn(f.type)) out.push(n);\n    }\n    return out;\n  }\n}",
-  "digest": "db632a2323c48d0426a86d48c87b84949a30399dc0865b3cbf81375fa1f7e6ed",
-  "key": "29069fcaf3b17740adf2cbfe9d8795433ecb39764f3633440dc52003e737abf7",
+  "digest": "a3c5a8cb2b94856693558122bcdb6e7822e25f6987a40aff8f76cbfc67a4fd23",
+  "key": "5fe34fd5c7853c614f75ae1ab0fe9142feca6d943c319bdd610a9f01b5daca88",
   "operation": "typeUses",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "type-uses"
   ]

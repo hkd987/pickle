@@ -1,6 +1,9 @@
 {
-  "digest": "f80a0e7151d96a2fb314e39f1a55f06bfcf5d8c382cd41d7ef83fd5abf8555af",
-  "key": "2e3468de37808811071e4a286e9c544fdd1db2de9bfa9ee19e23249e5f837861",
+  "digest": "c9d4e0d9300a80bfb6cc9504b53a51aa334cb132d53154e2d40c7ae192451123",
+  "key": "32d7ebf819dd88d9b6822b84fa276bf1e147dc5dd0ec655841afd0ed7fdea84d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to shape hashes, the rule's scenarios must pass.",
   "rule": "shape-hashes",
   "text": "A shape's hashes are, for each of its units in order, the unit's id and the hash port's answer for the canonical JSON text of the unit, asked in that order",

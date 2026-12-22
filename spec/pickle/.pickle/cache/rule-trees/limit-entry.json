@@ -1,6 +1,9 @@
 {
-  "digest": "c74490047186e53fd70bde604deb3c568162a2f30e77c7e6718da47700df6c92",
-  "key": "f34fb4547c28696c34b4f59dad6bd06001378e4dbe335807a6ae47599e127cba",
+  "digest": "950c9195872872c29b0234ce0f74b344425bd4c883183ca7250b4682caf2acf9",
+  "key": "9577bea8fb830239e274884684e2c849857c9578429323d7c33d2f5a28abda20",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "limit-entry",
   "text": "What limits maps a link to is a mapping with the key atMost, whose value is a whole number from 1 to 10000, and the key while, whose value is null or a mapping of exactly one name to a list of one or more texts, which may be left out; anything else, such as a value that is not a mapping, atMost left out, atMost that is not a number, not whole, less than 1 or more than 10000, while that is neither null nor such a mapping, or a key other than atMost and while, is a bad-limit problem with the message '\"limits.', the name, '\" must give atMost, the most records that may name one record, from 1 to 10000, and may give while, one machine field and the states in which a record counts, such as {atMost: 3, while: {status: [requested, out]}}.', and the name limits nothing; a limit has the link, atMost, and counting when while is a mapping",

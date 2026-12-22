@@ -1,9 +1,12 @@
 {
-  "basis": "30a624b4e5ec10f232edc9190318f187beb4f199e7653389d7d628ed1931de87",
+  "basis": "7f79cb5959f011d317560ea32a4a08860487147c7297b7539af251fb9133d2f6",
   "body": "const param = entityParam(entity.name);\nconst pascal = pascalCase(entity.name);\nconst lower = entity.name.toLowerCase();\nreturn [\n  \"const row = await tx.get(TABLE, id);\",\n  \"if (row === undefined) {\",\n  \"  return notFound(`No \" + lower + \" has id ${id}.`);\",\n  \"}\",\n  \"const \" + param + \" = decode\" + pascal + \"Row(row, problems);\",\n  \"if (\" + param + \" === undefined) {\",\n  \"  ports.logger.error('stored-record-invalid', { table: TABLE, id, problems });\",\n  \"  return internalError();\",\n  \"}\",\n];",
-  "digest": "0dfba8d104c9323558b24e0d43c97ef9a94f475502f01ebf47e1759659dbeff9",
-  "key": "010dfe705fb1a27af967bc5e01ffe1e671178085951ab85aaff103cfc68fe28f",
+  "digest": "42be62e183f54d581083f1b8401967544d57dbc2145c935dd74e6aba2ab21129",
+  "key": "0d32269d04857fe1aec704a6411e8c28c3c49275e1020ac913d4a068b17c568d",
   "operation": "loadRowLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "load-row-lines"
   ]

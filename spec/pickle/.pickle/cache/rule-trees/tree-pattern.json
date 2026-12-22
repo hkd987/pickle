@@ -1,6 +1,9 @@
 {
-  "digest": "f8d88b30bfad2aad91786260f04375e6cae64889b5ed2452fa4c4a75b0ad3b6b",
-  "key": "1237bb38db94401250fc51213574850381c894e56a7b1c335513da6d646b63a7",
+  "digest": "6deb31283b1479b555d6b3c27f8c6629c081a51fbb84d974bba68368c6dc3dce",
+  "key": "dae2b0a1f4e2c471e3fbc9bb5d5e9b49f6a27b1777c2653aef1cadae2cca548a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-pattern",
   "text": "A rule tree's pattern is read only for a rule with a @pattern tag; for such a rule, the pattern must be a mapping whose kind is the rule's pattern, or it is a problem: \"pattern.kind\" in double quotes, then \" must be \", the rule's pattern in double quotes, and \", the rule's @pattern tag.\"; but when its tree names a workflow, the pattern is not read and the problem is '\"operation\" names the workflow \"', the workflow's name, '\", which only scenarios check; a rule with a @pattern tag must be about a function that lists no ports.'; for a rule with no @pattern tag, a tree's pattern is ignored",

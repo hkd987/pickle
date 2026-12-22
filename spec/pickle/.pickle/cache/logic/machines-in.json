@@ -1,9 +1,12 @@
 {
-  "basis": "689ed598251d3db441e9e253060f18fa0d4ce3f1de972c77e2fbca657271f4c8",
+  "basis": "1fe85b22a81bbd0857db8e4695342a29556a8bfa9ec733e677eddd1acfdd59bc",
   "body": "switch (type.kind) {\n  case 'machine':\n    return [type.machine];\n  case 'list':\n    return machinesIn(type.of);\n  case 'result':\n    return [...machinesIn(type.value), ...machinesIn(type.error)];\n  case 'scalar':\n    return [];\n  case 'json':\n    return [];\n  case 'named':\n    return [];\n}",
-  "digest": "e50f4e993ce30c5f73d62a0f685fa029f9840cc6a88fe1207f0a284ce084c583",
-  "key": "282c1fb5d47cb8fc82a8e930b2ab7b6c5e12faff59de379a7e54eb4d50ffbbed",
+  "digest": "4bd5840de1e32ce8ce799885560d0669a4ab27d8fc8f91551c9aa742493dbb22",
+  "key": "cf046e33b0125d856df07c8d87f9b3095f6304e9766fffa794d017c1a1a6f029",
   "operation": "machinesIn",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "machines-in"
   ]

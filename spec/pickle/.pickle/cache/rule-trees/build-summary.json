@@ -1,6 +1,9 @@
 {
-  "digest": "0071121880bfaeb6b188ca6c68e71bc16085c90e2eba7ae13f1eb2afb026b64c",
-  "key": "f5a218dd6749cba020b8000b4ca1505e0562be1676795f13b3d3551eb657d729",
+  "digest": "607653619449de616f453cc0a4b4bd1241e0a167e65735429283856888cf8e88",
+  "key": "836962dfdad067f31ead95487e744d5a2477b023df0d433a4c5ef9604efcbbb6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to build summary, the rule's scenarios must pass.",
   "rule": "build-summary",
   "text": "A build summary is lines, each ending in a line feed: a problem line for each problem; for each question, \"question about rule \", its rule, a colon, a space and the question; when the report has rules, an empty line, then the service, a space and the version, then the lines of each rule; for each failure, two spaces, \"failure: \" and the failure; when the report has units, an empty line, then their unit counts, then \"gate rounds \", the rounds, \"; model calls \", the model calls, a space, the cost text of the cost in parentheses, \"; template share \" and the share text of the template lines and the model lines; and last \"build verified\" when the build is ok, otherwise \"build failed\"",

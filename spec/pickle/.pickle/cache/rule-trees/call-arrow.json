@@ -1,6 +1,9 @@
 {
-  "digest": "f6985e276f5a32bef96afad5857e21849edae8293e132205f62307d01d9c1229",
-  "key": "0a4dabd541658acdc515e561a676f107a05bd2bef252759ea908212d5f8310b5",
+  "digest": "e02612c1c0313a5cd69ff211d1f537fbddebe04cb79960498ef1db693a3f39de",
+  "key": "45add14fda6470acbdb7bc118ec4649e7381abaf3c9679ea5094a4455b8827a7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to call arrow, the rule's scenarios must pass.",
   "rule": "call-arrow",
   "text": "A function's call arrow is \"() => \", its name and \"()\" when it has no parameters; otherwise it is \"(input) => \" and the function's spread call from \"input\"; a workflow's call arrow is \"(ports) => \" and its spread call from \"input\" when it has no parameters, and otherwise \"(ports, input) => \" and that spread call",

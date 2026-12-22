@@ -1,6 +1,9 @@
 {
-  "digest": "4b78fad1893fb18c8c712c1087029942587d4b1cd4db85daaa132417728c67d0",
-  "key": "7360cce0a678d3a8e42a358721a4e8fdb934e00d5b3e2bc30dc211685c738bd4",
+  "digest": "39ef4676d273a0660c65171f04b6520021ffc886c24e0b941e3b812807938387",
+  "key": "571342fc13972be4009c3002a34eb6be27dc581ccaca129bfe6f19e68c461d5b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-limits",
   "text": "The shape file's limits is read, as null when left out, with the entities as reading tables gives them back, its machines, the operations as reading roles gives them back, and its jobs",

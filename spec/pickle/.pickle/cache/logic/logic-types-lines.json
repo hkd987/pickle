@@ -1,9 +1,12 @@
 {
-  "basis": "af7ea8f499f562c9941d0484c9b7a3de6dc3eb0bd61df4b575dc14a6ac5eb549",
+  "basis": "9d38dc889e716b85ab06a25ef653a64c42a63eaaf169374e3c91bb41d2b7b3b5",
   "body": "const op = task.operation;\nif (op.kind === 'operation') {\n  return [\n    'These types are already defined in the types module (do not redeclare or import anything):',\n    '```ts',\n    task.types.trim(),\n    '```',\n    '',\n  ];\n}\nif (!usesTypesModule(op)) {\n  return [];\n}\nconst view = functionView(task.shape, op);\nreturn [\n  \"The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:\",\n  '```ts',\n  typesText(view).trim(),\n  '```',\n  '',\n];",
-  "digest": "1762898fff7ada22645ec768546ada45bf225f233e3cd56302839ed03b484fc9",
-  "key": "0fe58520e856becb0f172c25daf347304da42e6f4713221456bc6c3fdcdb025b",
+  "digest": "1549cf14b7b7251bd885154d7e504a7ea836ed5babe44d253d4c9de4b25b284a",
+  "key": "699dd12646d8231e2f1571aa5064d81fff2b8575a0334f40abef84592670ba7c",
   "operation": "logicTypesLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "logic-types-lines"
   ]

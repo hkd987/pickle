@@ -1,9 +1,12 @@
 {
-  "basis": "e6cbbe3fd0f39e5768c1dc36654a660b23bf401e53507e882b91b23e99bb0878",
+  "basis": "3f08d29dda3a010f676c7e359b19b41226c4271b326e020dea29cb91f04ccad8",
   "body": "const fields: T.RecordField[] = [];\nconst problems: T.Problem[] = [];\nif (!T.isObject(value)) {\n  if (!variant) {\n    problems.push({ severity: 'error', code: 'empty-type', message: where + ' needs at least one field.' });\n  }\n  return { fields, problems };\n}\nconst keys = Object.keys(value);\nif (keys.length === 0) {\n  if (!variant) {\n    problems.push({ severity: 'error', code: 'empty-type', message: where + ' needs at least one field.' });\n  }\n  return { fields, problems };\n}\nfor (const key of keys) {\n  const optional = key.endsWith('?');\n  const name = optional ? key.slice(0, key.length - 1) : key;\n  const path = where + '.' + name;\n  for (const p of checkForm('Field ' + path, name, 'camel')) {\n    problems.push(p);\n  }\n  if (variant && name === 'kind') {\n    problems.push({\n      severity: 'error',\n      code: 'kind-field',\n      message: where + ' has a field called \"kind\"; in a union, kind names the variant.',\n    });\n  }\n  if (fields.some((f) => f.name === name)) {\n    problems.push({\n      severity: 'error',\n      code: 'duplicate-field',\n      message: where + ' has the field \"' + name + '\" twice.',\n    });\n  }\n  const raw = value[key];\n  const read = readValueType(path, raw === undefined ? null : raw, scope);\n  if (read.ok) {\n    fields.push({ name, type: read.value, optional });\n  } else {\n    for (const p of read.error) {\n      problems.push(p);\n    }\n  }\n}\nreturn { fields, problems };",
-  "digest": "fde512814d5634c8bbd3204b0540598a3418ab20893ac5b7f38db5a57579ed7c",
-  "key": "420bcd083528734a223b995ed522e69b89750fec3cd24ceca47215c0a54088f5",
+  "digest": "e89e220f09c1dd9b6e1677ea2fa2a4260405b2669bc5dfd37962a8cda3f2e4ff",
+  "key": "4e792a786691aea568c1351206542adafca01b04f8b2aa9b86f1209a9e1cc5c4",
   "operation": "readRecordFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "record-fields"
   ]

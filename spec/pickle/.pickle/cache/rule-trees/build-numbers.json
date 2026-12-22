@@ -1,6 +1,9 @@
 {
-  "digest": "3e576df4ed4a93da1b45cad275dc8d978c0ee5fe72391a84acd2237b3910e445",
-  "key": "e8bd1513b80a1de62be4456f9dc49c903b831875e4d618103235f997c7772fd5",
+  "digest": "4073f266284703471dd4ab8c2ddf1038a3b0c779c149ebe2243acf07163cc400",
+  "key": "5803f2d43f79228eb388a753d0cd3e3687390e1b8a592dfe8d030b1f0fb56cbd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-numbers",
   "text": "repairRetries, left out, is 3, and propertyRuns, left out, is 200; otherwise repairRetries must be a whole number from 0 to 10 and propertyRuns one from 10 to 100000, or it is a problem with the message \"build.\", the key, \": must be an integer from \", the least, \" to \", and the most",

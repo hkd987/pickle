@@ -1,9 +1,12 @@
 {
-  "basis": "6b4c5c433ebb54b36dc45c77eb829917450a26e939eae1dc845b6d3cfdc2dfb8",
+  "basis": "982ad458c80a7a64220245dba956b4dd357a63afe0046ef85aed4055eca54ce2",
   "body": "const names = declaredTypeNames(type);\nconst lines = declaredTypeLines(type);\nconst importPart =\n  names.length > 0\n    ? \"import type { \" + names.join(\", \") + \" } from '../index.ts';\\n\\n\"\n    : \"\";\nconst text = header(\"the shape file\") + \"\\n\" + importPart + lines.join(\"\\n\");\nreturn text.trimEnd() + \"\\n\";",
-  "digest": "b579d85f3b06602692b0f26f6774d0d845fd97639fe30b2f95c6afc3b4a16ba4",
-  "key": "7090c0873a59cc0e38ffd7eac0adacd7917c2f61a30649128fd7b47c5fd68570",
+  "digest": "756a852cbcceffb6500dbdf8c454104188d2c80e672aa6caf0abaddb200a0694",
+  "key": "6b9e6014c2cb731116c3851b5b2cb30e6bae68bd9f7cab359937c7615f795bfa",
   "operation": "declaredTypeFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "declared-type-file"
   ]

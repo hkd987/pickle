@@ -1,6 +1,9 @@
 {
-  "digest": "9ed9d78dc4cf1ff8638bbd2374fa1c723df3591332e15d827764f38ac9f78574",
-  "key": "7e9aecec7b05f7023a880bce9558b5ac1d14d9a31631e407bd46ea8c0df0dd15",
+  "digest": "d580e631258bbce0410c53b66e181a1965a648cd73ee6ae90a9f744b96355af7",
+  "key": "7ebd8b33f6ef02e20d881be1aa0bf679b4233ae47cb4fd01d94c266ffc16030b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to is keyword, the rule's scenarios must pass.",
   "rule": "keywords",
   "text": "A name is a keyword when it is a word that JavaScript in strict mode does not allow as the name of a variable or parameter, exactly as written, letter case included; the keywords are exactly those in the examples below",

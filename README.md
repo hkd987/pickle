@@ -65,7 +65,7 @@ Run them as `bun run pickle <command>`. `--dir` names the project folder.
 | command | what it does |
 | --- | --- |
 | `check [--dir <folder>]` | Lists every problem in the project, with its file and line. Builds nothing and asks no model, so run it after every edit. |
-| `build [--release] [--dir <folder>]` | Builds the project and runs the gates. `--release` asks no model. When nothing it reads has changed since a build that passed, it prints that build's summary and says so; `PICKLE_ALWAYS_BUILD=1` runs it anyway. |
+| `build [--release] [--rewrite <pieces>] [--dir <folder>]` | Builds the project and runs the gates. `--release` asks no model. `--rewrite logic/greet` has the current model write that piece again; separate several with commas. When nothing it reads has changed since a build that passed, it prints that build's summary and says so; `PICKLE_ALWAYS_BUILD=1` runs it anyway. |
 | `schema [--dir <folder>]` | Reads the tables of the Postgres database `PICKLE_DATABASE_URL` names into `schema.lock.json`. |
 | `reverse [--dir <folder>]` | Drafts a shape file from `schema.lock.json`. Needs no database and no model. |
 | `routes [--dir <folder>] [--from <file or folder>]` | Reads the routes a service's TypeScript or JavaScript source declares into `routes.lock.json`, and compares them with the shape. |
@@ -138,6 +138,10 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 A dev build asks for independent pieces together: every rule tree at once, then every logic body
 and step definition. `PICKLE_MODEL_CALLS` sets how many model calls run at once, 4 by default.
 Set it to 1 if your provider limits your rate.
+
+`build.model` and `build.testModel` in `pickle.json` name the models, `sonnet` by default. Changing
+them keeps every piece already in the cache. The new model writes only what is missing, or what
+`--rewrite` names ([ADR 0024](docs/adr/0024-the-model-is-not-in-the-key.md)).
 
 Commit `.pickle/cache` after a dev build. Each entry in it is sealed with a digest of its
 contents. A build or `pickle check` stops on an entry changed by hand
@@ -264,6 +268,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0021](docs/adr/0021-kept-builds-and-incremental-types.md) | A build with nothing changed is not run again, and the type check checks only what changed |
 | [0022](docs/adr/0022-modules-for-requests-and-changes.md) | Modules for requests and changes, and what sixteen real modules found |
 | [0023](docs/adr/0023-a-column-no-field-uses-stops-the-service.md) | A column no field uses stops the service |
+| [0024](docs/adr/0024-the-model-is-not-in-the-key.md) | The model is not in the key |
 
 ## Done means pickle builds pickle
 

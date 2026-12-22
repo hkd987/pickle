@@ -1,12 +1,12 @@
 {
-  "basis": "a65acc8d44b004291b8e2b70bb31b3e6ff9d87f313d0fd6c4eb8b49dff3fd477",
-  "body": "const contract = stepsContract(kind, name, shape, feature, trees);\nconst contractHash = await ports.hash.of(contract);\nconst keyInput = stepsKeyInput(feature.source, contractHash, model);\nconst key = await ports.hash.of(canonicalJson(keyInput));\nconst rest: T.Json = T.isObject(keyInput)\n  ? Object.fromEntries(\n      Object.entries(keyInput).filter(([k]) => k !== 'contract'),\n    )\n  : {};\nconst basis = await ports.hash.of(canonicalJson(rest));\nreturn {\n  feature,\n  contract,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
-  "digest": "b2ecbda0b186ed8c28ffe10fbd06c8bf4b5e2bef439981a5c5c59c4ec4c234e4",
-  "key": "9896bdd4e6d7277da7a8ec01cdf01ed6a717541652bd5d7fca6b01ffd2decd2f",
+  "basis": "45464cda827e5b9f7a659186c22f44dfa32dae0f596cc311bb98a4c161ea8982",
+  "body": "const contract = stepsContract(kind, name, shape, feature, trees);\nconst contractHash = await ports.hash.of(contract);\nconst input = stepsKeyInput(feature.source, contractHash);\nconst key = await ports.hash.of(canonicalJson(input));\nconst basisInput: T.Json = T.isObject(input)\n  ? Object.fromEntries(Object.entries(input).filter(([property]) => property !== 'contract'))\n  : input;\nconst basis = await ports.hash.of(canonicalJson(basisInput));\nreturn {\n  feature,\n  contract,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
+  "digest": "2fd8e83383dc852608ecd85fc937cbe8332b743b306247bc6d3efcb4f0b02fab",
+  "key": "3650c83cb0bc64a67bcff8ff8e85739d02c24d4dcb27fda8a3fd9a803e692930",
   "operation": "stepsUnit",
   "origin": {
     "model": "sonnet",
-    "status": "repaired"
+    "status": "generated"
   },
   "rules": [
     "steps-unit"

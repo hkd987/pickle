@@ -1,6 +1,9 @@
 {
-  "digest": "3f27b42da0bfe98c431a2b361c7d9d6e332625f25c325ea0a31d2b888d56555f",
-  "key": "fbc128126895de1881209b94d696c70c1b7ae69d05650b7ea2fba5f0d24e2e3f",
+  "digest": "cdc87a9f61af623191dcd6b3046a4b08afea6fb4727150e42fe137b0d28a79be",
+  "key": "88b63c034fd97cc72804d7b4ff004855ca1bd627c012d315e6b3fb5481d38d68",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-call",
   "text": "A rule tree is read back for the operation or function it names, looked for among the shape's operations and then among its functions; a tree that names neither reads 'The rule names an unknown operation \"', the name, and '\".'; otherwise the reading starts \"For any call to \" and the name as words, then, when the tree has assumptions, \" where \" and each assumption read back, joined by \", and \"",

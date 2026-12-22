@@ -1,6 +1,9 @@
 {
-  "digest": "5563bce78832abcb704b3a9f3e142e6b931d8f159deb4c7d32184656ca823892",
-  "key": "bd54080f25bb43cad07aa698cefffe64fd6b79703de571d4c6bd812f1c37c69c",
+  "digest": "c8a5a9a071fbe7c73652277951a3a187ad5636f62f93f120c2e69f245433123e",
+  "key": "f31335e4cbd7b2fd6f748008262335eb69f5dba56a8e44e8d5aae0ea31d540f7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-ports",
   "text": "A function's ports list, as text, the ports it may call, which makes it a workflow; ports left out, null or empty are none, and a function with none lists no ports at all; ports that are not a list of text are a bad-ports problem with the message where the function is, then \".ports must list ports by name.\", and are none; ports are kept as listed",

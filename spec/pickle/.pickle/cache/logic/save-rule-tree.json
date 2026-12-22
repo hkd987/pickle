@@ -1,9 +1,13 @@
 {
-  "basis": "1a9a5172610f4e078b2bd8a074a98c4223328cf0a12bc90491c7ff16c44b8691",
+  "basis": "a6913684f361b4f30ade3b5c4125eeb15a37749893155dab8716a299ef7585d0",
   "body": "const tree = unit.tree;\nif (tree === undefined || unit.status === 'reused') {\n  return false;\n}\nconst entry: T.Json = {\n  key: unit.key,\n  rule: unit.rule.id,\n  text: unit.rule.text,\n  restated: restate(tree, shape),\n  tree: encodeRuleTree(tree),\n  origin: { status: unit.status, model: model },\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('rule-tree', unit.rule.id), sealed);\nreturn true;",
-  "digest": "e750b34d1a7b7b748f1d6fcf17346dbebb824bfbf0f222001fa6cb588f1cca1f",
-  "key": "43f93e803ce718a0ed19d7331020e30307cc23e5639cbec9ad2b0cdec0f23a2d",
+  "digest": "1d326377dbdda959ddad84b767b50d1f20158022a68b70494af456c97263b2aa",
+  "key": "e82b0cb10ab916bdb449a59c0a399b4c6d6f7887a0ef29e475112fb7918cb69e",
   "operation": "saveRuleTree",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "save-tree"
   ]

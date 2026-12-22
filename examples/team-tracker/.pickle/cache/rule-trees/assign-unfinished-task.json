@@ -1,6 +1,9 @@
 {
-  "digest": "9dbc11c6fa45984863d5ec8e33ccee5c74e1b79506e7bbbf9b3a4218c0349bd8",
-  "key": "09f2f0477209728a8193b69e9ecf23db4a3b02eba3127a28af0aa56f82862bf3",
+  "digest": "b299f4b26b2f7b07d4427eeef16c36c69b202e17b60d5eaccfda40186c1fcb91",
+  "key": "342fe08beef6ce83a502075a772a5fac099b18016a405abcb786fb6259baa3b1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "assign-unfinished-task",
   "text": "Assigning a task that is not done, in an active project, gives it to the member named",

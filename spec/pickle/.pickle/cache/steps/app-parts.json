@@ -1,8 +1,8 @@
 {
-  "basis": "1d7feeb08a55dcc27845a8d39d96e9a28e3518a5203b1fcbdbbdb8c4c69e6369",
-  "digest": "88dfafd8ffa54f89bede686c7863764258ad0611c3c40f8884fc3d6f39b5844a",
+  "basis": "0c526a07b0d405699dd61bf2bc902d3daaefd63b42936af4a9e3b95660205524",
+  "digest": "813f5a432e75b3f900acd885b43cb3387c9988823e56975110789cb5efd7d467",
   "feature": "features/app-parts.feature",
-  "key": "8caa1de34311178d84b064088c559554ae15b1a9d88bc35cc2bc344caab74004",
+  "key": "c12db74cdacc5f1e1101aa8f4864d49b80a0096f741797e67d05de9baf5cec5b",
   "origin": {
     "model": "sonnet",
     "status": "carried"

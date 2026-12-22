@@ -1,6 +1,9 @@
 {
-  "digest": "0420bf06c60d7004c8073434e757d2e50154d6367ce2ecbd4690e6689bd18a1d",
-  "key": "c60e8fe833026f3c4dabd3f3225d8a9352300a855966fca000f755ec39c545f6",
+  "digest": "f0fe42d3bd15cba1605d74b768925eb1f6cf36e1db1ce32d7c2e4f267223c380",
+  "key": "8ee049d4f9f51f485732767b0ee6a97b699ba8abb09549ace37f0cec6d74d439",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read command line, the rule's scenarios must pass.",
   "rule": "command-entry",
   "text": "A command of a command line is refused as the problem bad-command, with the message 'Command \"', its name, '\" must be named in kebab case, not help, and have help and runs, and options if it takes any.', when its name is not in kebab case or is help, or its value is not a mapping, has keys other than help, runs and options, has help or runs that is not text, or has options that are neither left out, null nor a mapping; otherwise each of its options, in order, is a flag when its value is \"flag\", and takes a value when its value is text that starts with \"<\" and ends with \">\" with a name in kebab case between them, which is the name of its value; any other option is the problem bad-option, with the message 'Option \"', its name, '\" of command \"', the command's name, '\" must be flag, or a placeholder such as <folder>.'; a command with options left out or null has none; the problems of a command line's commands come in the order of its commands, and of a command's options in the order of its options",

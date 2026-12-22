@@ -1,6 +1,9 @@
 {
-  "digest": "cea476802ee644baf8fab79bda6e138a7e1734630df1a4de5d6b62b66887b296",
-  "key": "f6356adefcedc0c06c72c3dd39d4770ef87af966799da47ab8e463abeda81bbe",
+  "digest": "ab85f45093a81e3b36d560144201597461bf1588b4259ece31121ab75485a849",
+  "key": "c943d6381018674c6d139ca614995c758323d92d44b7068b214b13170831f46d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to declared type lines, the rule's scenarios must pass.",
   "rule": "declared-type-lines",
   "text": "A declared type's lines are, for an enum, \"export const \", the values constant of its name, \" = [\", its values quoted and separated by \", \", \"] as const;\", then \"export type \", its name, \" = (typeof \", the values constant, \")[number];\" and an empty line; for a record, \"export type \", its name, \" = {\", then \" readonly kind: \", its tag quoted, and \";\" when it has a tag, then each field as two spaces, the field's text and \";\", then \"};\" and an empty line; for a union, \"export type \", its name and \" =\", then for each variant \" | \" and either the record it names or \"{ \", \"readonly kind: \" and the variant's name quoted, then each of its fields' texts, all separated by \"; \", and \" }\", with \";\" after the last variant, and then an empty line",

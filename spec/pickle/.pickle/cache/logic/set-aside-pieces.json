@@ -1,0 +1,14 @@
+{
+  "basis": "c9aa3139a76f42c65988f2d9fae2d3f70509d4df7e3ddedac3f01b7e3db16077",
+  "body": "const pieces = [...new Set(rewrite.split(',').map((part) => part.trim()).filter((part) => part !== ''))];\nif (pieces.length === 0) {\n  return T.ok(0);\n}\nif (release) {\n  return T.err('a release build asks no model, so it cannot rewrite anything');\n}\nconst held = new Set(await ports.cache.files());\nconst prefixes = ['rule-trees/', 'logic/', 'steps/'];\nconst missing = pieces.find(\n  (piece) => !prefixes.some((prefix) => piece.startsWith(prefix)) || !held.has(`${piece}.json`),\n);\nif (missing !== undefined) {\n  return T.err(\n    `the cache holds no \"${missing}\" to rewrite: name a piece by its file in .pickle/cache, such as logic/double`,\n  );\n}\nfor (const piece of pieces) {\n  await ports.cache.setAside(`${piece}.json`);\n}\nreturn T.ok(pieces.length);",
+  "digest": "a33c471cb579d2de10dbbc489926fbb6a03085991a30b65baee554306b058b1a",
+  "key": "e6449833470746e4ca0fac31a2c3e2de48debbfcfcb897120297c1ca416c5a16",
+  "operation": "setAsidePieces",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
+  "rules": [
+    "set-aside"
+  ]
+}

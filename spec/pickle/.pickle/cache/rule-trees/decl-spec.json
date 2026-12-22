@@ -1,6 +1,9 @@
 {
-  "digest": "7f0b8ad96f585c31f269cc0553db1f8c191255e6b24350227728457e5cd01a16",
-  "key": "8e1e2d7e14553388e86252ac78eb6312404e9296d3bf79afe5665f8b327753b8",
+  "digest": "1753d0193990992ec3ffbe3576323f382e90234e8e9cad98611df95d884b8a7b",
+  "key": "e700023f00ecdf36cae01b3450237980e9d9785249e0790805d229a43cee81d5",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decl spec, the rule's scenarios must pass.",
   "rule": "decl-spec",
   "text": "A declared type's spec is, for an enum, \"{ kind: 'enum', values: [\", its values quoted and separated by \", \", and \"] }\"; for a record, the spec of its fields with its tag, if it has one, as the only tag; and for a union, \"{ kind: 'union', variants: { \", each variant as its name quoted, \": \" and the spec of its own fields with no tags, separated by \", \", and \" } }\"",

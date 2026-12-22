@@ -1,6 +1,9 @@
 {
-  "digest": "1a37fe7eb1c1cfbe3811db1b3f7fbd669b339cde9a5ade63ad299b9a05b48504",
-  "key": "7782e0b2b87b009ce808f03fad80530c2e1efc6c2671eb2e940a2154d3d56279",
+  "digest": "ec4d6d1fba2bb67699a35842ae158b65d05198150e3902c37a80aa991d7271d9",
+  "key": "f9e8b21681119b0d6964c1070f6c8aad68f3017a41ec2399ddabe3dd47ca6d1c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-map",
   "text": "allow maps names to the roles that may do what each names, and allow left out or null maps none; allow that is not a mapping is a bad-allow problem with the message '\"allow\" must map what needs a role to the roles that may do it, such as Project: [lead].', and maps none; a name whose value is not a list of text is a bad-allow problem with the message '\"allow.', the name, '\" must list at least one role.', and needs no role, and so is a name whose value is an empty list, unless the name is one of an entity's fields",

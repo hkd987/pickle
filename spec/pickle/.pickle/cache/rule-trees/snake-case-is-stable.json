@@ -1,6 +1,9 @@
 {
-  "digest": "22ee0c983cd699299697c45f1d5335f1ec4c2d4a92ae1a1a40cf2fd20559f9a7",
-  "key": "abc59993068d3315fb388ab896fed361696238b977020b1bc96d606ac8a62847",
+  "digest": "8ce0f8a4d1b94ae4f9967bc04d06eda0ce6123d5e9b3cc4029e5b506a755a7b2",
+  "key": "a9239b449572a745609950f0091a67f75ef4e4e9c3390c4a297f3998d4aee399",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to snake case, calling it again on its result gives the same result.",
   "rule": "snake-case-is-stable",
   "text": "Writing a snake-case name in snake case again changes nothing",

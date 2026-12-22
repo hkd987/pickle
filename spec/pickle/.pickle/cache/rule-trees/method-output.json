@@ -1,6 +1,9 @@
 {
-  "digest": "b3657a3c648af1b01b7301eb515c7c177ada02fb2ffd668976066748ed738967",
-  "key": "734af9ea1a86748389fd32e0a1ccc521fb747db554cf442c91d00f915a593fd8",
+  "digest": "052f3f11e20569310ea06a3bd172b029b32bd7da6440eda9a7fee742aed80128",
+  "key": "94a7997e24085407b764b1e2ae5187722070363fd68b9753a7141092001a5b67",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read method, the rule's scenarios must pass.",
   "rule": "method-output",
   "text": "A method's output is a type read at where the method is, then \".output\", and it always gives that type; written output?, it is read at where the method is, then \".output?\", and the method may answer nothing; a method with neither has no output and is not optional; a refused output gives the type's problems, and the method declares nothing",

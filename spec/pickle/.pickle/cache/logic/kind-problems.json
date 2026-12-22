@@ -1,9 +1,12 @@
 {
-  "basis": "4e7c86e620fe1538ca2fe4e6a3c690dffcb83a5d376635019ce68bb9c82b5042",
+  "basis": "a7f0c9e072b50caa0ed6555060d331e1a9f3c6976a5555a112411a76c580fbe6",
   "body": "const problems: T.Problem[] = [];\nif (kind === 'library') {\n  if (shape.entities.length > 0 || shape.operations.length > 0) {\n    problems.push({\n      severity: 'error',\n      code: 'not-a-library',\n      message: 'A library has functions, types, ports and machines only; entities and operations belong to a service. Set \"kind\": \"service\" in pickle.json, or remove them.',\n    });\n  }\n  if (shape.functions.length === 0) {\n    problems.push({\n      severity: 'error',\n      code: 'empty-library',\n      message: 'A library needs at least one function under \"functions\".',\n    });\n  }\n} else {\n  if (shape.functions.length > 0) {\n    problems.push({\n      severity: 'error',\n      code: 'functions-in-service',\n      message: 'Functions are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"functions\".',\n    });\n  }\n  if (shape.types.length > 0) {\n    problems.push({\n      severity: 'error',\n      code: 'types-in-service',\n      message: 'Declared types are used by functions, which are built into libraries for now. Set \"kind\": \"library\" in pickle.json, or remove \"types\".',\n    });\n  }\n  if ((shape.ports ?? []).length > 0) {\n    problems.push({\n      severity: 'error',\n      code: 'ports-in-service',\n      message: 'Ports are called by workflows, which are built into libraries. Set \"kind\": \"library\" in pickle.json, or remove \"ports\".',\n    });\n  }\n}\nreturn problems;",
-  "digest": "e8964b8bd5fe65a6de8b579645d14840180e84925eeb74fddaaf0d911509b4c5",
-  "key": "1db3edf8476851377a397ce52c732dc0386f6d33b8777188765ef9b972cb799a",
+  "digest": "a7f2e59fda8d3c8eaad54a1f99331578194eefd2f55cdcfd0b672ceef199a258",
+  "key": "aa5d91c72305a1dac675a5248cabd8ed35c28fbce4db3b5d62ddca0c88e110c4",
   "operation": "kindProblems",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "kind-problems"
   ]

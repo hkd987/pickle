@@ -1,6 +1,9 @@
 {
-  "digest": "63c9d076de05ef7a629a11703bac47ad39a50998806d8b431eedff3aa5311521",
-  "key": "dffaace07cdcdd4474514d16987b9e9e8c9bc18a446d9d2779fc9e963879e214",
+  "digest": "2e31f74c187cdb11dfc4fa2d74d2d6c1df15e74f6fb37f1be29b1db8b021634d",
+  "key": "a388560a6c12aee6db013f2b8750f5272da01894856e1765f1ebe421e491beae",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to announce, the rule's scenarios must pass.",
   "rule": "notice-shortens-titles",
   "text": "A notice announcing a title uses at most the title's first 100 characters, counting each Unicode code point as one character",

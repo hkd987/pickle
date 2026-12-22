@@ -1,6 +1,9 @@
 {
-  "digest": "879965ac337dfbbdd7589b7e18ada44dfef72232cf0c506cf8feb74042040a4e",
-  "key": "fe1257114e54163f431a6ed5c8cf880b828fd01a41afc7fbe247bf74fb0a6336",
+  "digest": "c1a4792650ef25e7edd0c873b68be8da30a659fefc8617f14f67280a2f2a166a",
+  "key": "1024177e924d58c2a1151b76a110a857b0e1c0c27f54acfe09f0cd6abd1f3391",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to bound text, the rule's scenarios must pass.",
   "rule": "bound-text",
   "text": "A bound's text is its value written in decimal, with a minus sign when it is below zero, or the name it refers to",

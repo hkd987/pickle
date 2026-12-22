@@ -1,6 +1,9 @@
 {
-  "digest": "0d13bf51c471eea701b35afbe39765f86e4fb68890b9bbf944d1bad056f119c0",
-  "key": "b83b146b5204ce782b359fbb617e1a7c98bbf0cc8039e3e9918cd4e1cc62c509",
+  "digest": "f16d6d61f1e4f4b510f1abaab0ab1ab99a81a20bd447c1cf8984a944c3fd6461",
+  "key": "fd2365482836e4c1b07d2e65e7e1bf1c8f68d0211bba4c9dd0654c46b7a978bb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to words, the rule's scenarios must pass.",
   "rule": "words",
   "text": "A name splits into lowercase words: at every character that is not a letter or digit, which is dropped; between a lowercase letter or digit and an uppercase letter after it; and, in a run of two or more uppercase letters that a lowercase letter follows, before the run's last uppercase letter",

@@ -1,6 +1,9 @@
 {
-  "digest": "c60a15fe05ad814f4936f85f7fd3e021a476cc02eda80e1b308b413f65414757",
-  "key": "f1bec9272b02e699d3ffcf38d7323d802061a1c3b15db0088f9670ec2f9c609a",
+  "digest": "419522d101d84f747eb2dfa0522181cda5166cdd4c2f21e028c326e90a9ee562",
+  "key": "60f13fd5d8d29c8ceb651b256b1a552eeecb776d77cc8b68a94169c3bb8d99bc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to types file, the rule's scenarios must pass.",
   "rule": "types-file",
   "text": "A shape's types file is its types module with its declared types in their own files",

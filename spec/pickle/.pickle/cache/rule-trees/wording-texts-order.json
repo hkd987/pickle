@@ -1,6 +1,9 @@
 {
-  "digest": "26f4ae74f2641bea3d11297d3ce01f250f4ed00106d547ffe5b5b0610e32a718",
-  "key": "5745a4d946c81baa5cd22420ef2c781a9de777b60d1862e52a196aedbc3f6a29",
+  "digest": "a5b0ac31d61be3cf4ac62182b80c6e4875cbe2fa7339c783fcca7390e06586b0",
+  "key": "8e23fa963a97d85af581211f9bc0c30b93d118dfe9f90ed29308e19e2a0b71f7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to wording texts, the rule's scenarios must pass.",
   "rule": "wording-texts-order",
   "text": "The texts to ask Leadline about are, for each feature file in the order given: its name; the texts of its background steps; for each of its rules, the rule's name, its description, the value of each of its tags that starts with \"@id:\", without those four characters, and, for each of the rule's scenarios, the scenario's name and the texts of its steps; then, for each scenario outside a rule, its name and the texts of its steps",

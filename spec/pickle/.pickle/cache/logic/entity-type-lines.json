@@ -1,9 +1,12 @@
 {
-  "basis": "eeb43d8e7271aee3facc26962a4535f5e383a94caeeba07616c2e48ceb190c19",
+  "basis": "6d0bc71a011df11485d534d4a44f01eba2e52a8223d07fff09fac6f7d4dac6ac",
   "body": "const fields = fieldsType(entity.name);\nconst lines: string[] = [];\nlines.push('export type ' + fields + ' = {');\nfor (const field of entity.fields) {\n  const base = tsType(field.type, '');\n  const nullable = field.optional === true ? ' | null' : '';\n  lines.push('  readonly ' + field.name + ': ' + base + nullable + ';');\n}\nlines.push('};');\nlines.push('export type ' + pascalCase(entity.name) + ' = ' + fields + ' & { readonly id: number };');\nlines.push('');\nreturn lines;",
-  "digest": "6798b895458abd7ed33112b33a113e45c493134225a330d0fb7494cec9ff78d8",
-  "key": "23756635fdb2c6b43e7e77a9900aad1533acf9da63c5f3b9adebc1defb2019c8",
+  "digest": "b345f8d677d557ef9bcd02a93589d091e4ccf067ac8cef44f92aeb0a292f4344",
+  "key": "2704762062c7a3d7cab1bdfbbe3639d9f35b076715caeb06db2bcb743545053a",
   "operation": "entityTypeLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "entity-type-lines"
   ]

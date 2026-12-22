@@ -1,9 +1,12 @@
 {
-  "basis": "bfed63e38fcb88edceb31fc59772345282f2bfda619e398c4739bd887f730751",
+  "basis": "c8ca28b481204a6133688d544f77d6bb53daa345c0845aed24e8766e42eb962a",
   "body": "switch (reply.kind) {\n  case 'record':\n    return { kind: 'record', entity: reply.entity };\n  case 'page':\n    return { kind: 'page', entity: reply.entity };\n  case 'fields':\n    return { kind: 'fields', fields: checkFields(reply.fields) };\n}",
-  "digest": "bc0694b3dfa139390532f99aa1dfc9a1ddbd05f0aa5ffb8c55cbf3144e0b262f",
-  "key": "eac51c37c054dec9e32f904be58c4ff48233aaa2fbde9fd553a546fa149772b3",
+  "digest": "2b739490cb613b7c1a80fd91d055be674e95e24fc391a331555dc9798e63bb0e",
+  "key": "ec75f02af683fa23add568793056696b50f96a10f7dd380cd4cf759e6e6ed5b5",
   "operation": "checkReply",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "check-reply"
   ]

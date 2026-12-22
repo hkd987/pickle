@@ -1,8 +1,8 @@
 {
-  "basis": "65b96dee81dfbda7a79a15b3f6785cc47c7a98d1fbef17e38e4da3b54ce71aed",
+  "basis": "becd08f92e9a924b2e08c78202f722736f6847b0fcc03123134869778557e9ec",
   "body": "return proofs\n  .filter((p) => p.outcome === 'refuted')\n  .map((p) => `rule ${p.rule}: the prover refuted it: ${p.reason}`);",
-  "digest": "33f9a38896c1e84603330a6e9df834fcc49c9392d4b8099c3b2fb69d053ded06",
-  "key": "8694b7fd4ee14b70518570dcdd62b71162afc87afbf2ac61f8fb646877a40821",
+  "digest": "9382d3c1e9522e67c973081e9b4a7aad8ab589cb514314ab075e08caa8c23b8f",
+  "key": "6dc507cabb93d2f841f706e06ec23a8d7093cae73e386e27cb6759f9d1212368",
   "operation": "proofFailures",
   "origin": {
     "model": "sonnet",

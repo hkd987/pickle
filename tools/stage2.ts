@@ -2,7 +2,8 @@
 // once with the working tree's, then compares the apps they write, their reports and their logs. Run
 // it after a change to the compiler, core or templates, before committing. Differences are printed
 // for review; the exit code is 1 only when the working tree's release build fails where HEAD's
-// passed.
+// passed. Both build the working tree's examples. After a change to the cache's keys HEAD cannot
+// read their cache, so its build is run again with the cache HEAD committed.
 //
 //   bun tools/stage2.ts [example ...]     (default: every project in examples/)
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
@@ -44,7 +45,15 @@ try {
     const dirs = { head: join(work, `${name}-head`), tree: join(work, `${name}-tree`) };
     copyExample(name, dirs.head);
     copyExample(name, dirs.tree);
-    const head = run(['bun', 'packages/cli/src/bin.ts', 'build', '--release', '--dir', dirs.head], old);
+    const buildHead = (): ReturnType<typeof run> => run(['bun', 'packages/cli/src/bin.ts', 'build', '--release', '--dir', dirs.head], old);
+    let head = buildHead();
+    const committed = join(old, 'examples', name, '.pickle', 'cache');
+    if (head.code !== 0 && existsSync(committed)) {
+      rmSync(join(dirs.head, '.pickle'), { recursive: true, force: true });
+      cpSync(committed, join(dirs.head, '.pickle', 'cache'), { recursive: true });
+      console.log(`${name}: HEAD cannot build it from the working tree's cache, so it is given the cache HEAD committed`);
+      head = buildHead();
+    }
     const tree = run(['bun', 'packages/cli/src/bin.ts', 'build', '--release', '--dir', dirs.tree], REPO);
     const apps = run(['diff', '-rq', join(dirs.head, '.pickle', 'build', 'app'), join(dirs.tree, '.pickle', 'build', 'app')], work);
     const logs = [head.out.replaceAll(dirs.head, '<dir>'), tree.out.replaceAll(dirs.tree, '<dir>')];

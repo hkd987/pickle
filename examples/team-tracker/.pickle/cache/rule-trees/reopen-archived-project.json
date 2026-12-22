@@ -1,6 +1,9 @@
 {
-  "digest": "e666dac953b03776a7647d6fc2add86ab2b0a6ea663a9d1118b93634c17bb474",
-  "key": "57c68369e35a969bf80e9f811f28169b70381cc8348f55ff9a450bbc261aa334",
+  "digest": "6be0ed62fbc1357600a81ac527970919da1984c449695d167507d0b61b2f8015",
+  "key": "eb24b81e85b95346a2c21ef74657ab583768577868ad467582192033fc3f8e7f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to reopen, the rule's scenarios must pass.",
   "rule": "reopen-archived-project",
   "text": "Reopening an archived project makes it active again",

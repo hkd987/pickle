@@ -1,6 +1,9 @@
 {
-  "digest": "471e979ce2319a049cb3fb1c1485f0baf582a088b2a14a716a25ca0ced8a8275",
-  "key": "3cae6c631517c5270b318766feca652d6a9e48bd00e03f7f376396d3d3eac26a",
+  "digest": "d5b1d30a9cf16ab5f55fa7f3d0846517424246165bd9698802e70de7387ab8ff",
+  "key": "c5ccb0c5cfe411cf16ae78987fa960910be13cf1375479f4a93f9d168bf6cc52",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to args type, the rule's scenarios must pass.",
   "rule": "args-type",
   "text": "A function's arguments type is \"Readonly<Record<string, never>>\" when it has no parameters; otherwise it is \"{ \", then each parameter as \"readonly \", its name, \": \" and its type with no prefix, joined by \"; \", then \" }\"",

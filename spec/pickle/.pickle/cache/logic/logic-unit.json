@@ -1,12 +1,12 @@
 {
-  "basis": "50f163cf9bc3d463aec965132fef3f7c617fd76717d9ff77c89a54e9d4145d48",
-  "body": "const hashed: T.HashedRule[] = [];\nfor (const check of rules) {\n  const hash = await ports.hash.of(canonicalJson(ruleFingerprint(check.rule)));\n  hashed.push({ id: check.rule.id, hash, tree: check.tree });\n}\nconst keyInput = logicKeyInput(shape, callable, hashed, hashes, model);\nconst key = await ports.hash.of(canonicalJson(keyInput));\nlet basisInput: T.Json = keyInput;\nif (T.isObject(keyInput)) {\n  basisInput = Object.fromEntries(\n    Object.entries(keyInput).filter(([name]) => name !== 'reads'),\n  );\n}\nconst basis = await ports.hash.of(canonicalJson(basisInput));\nreturn {\n  callable,\n  rules,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
-  "digest": "f7134e482ded806223922fdec9ca4053fae4e12eeab7faaca4cb881d7d3b8746",
-  "key": "178bffb801c1ec23ef40b30b844774a0b6b4c5ef60e4185b60186195c0bf2a95",
+  "basis": "659887c2d8998acd386a0d584052660fa3446a440c83595d1c3fdf6c4785c151",
+  "body": "const hashed: T.HashedRule[] = [];\nfor (const check of rules) {\n  const hash = await ports.hash.of(canonicalJson(ruleFingerprint(check.rule)));\n  hashed.push({ id: check.rule.id, hash, tree: check.tree });\n}\n\nconst input = logicKeyInput(shape, callable, hashed, hashes);\nconst key = await ports.hash.of(canonicalJson(input));\n\nconst withoutReads: T.Json = T.isObject(input)\n  ? Object.fromEntries(Object.entries(input).filter(([name]) => name !== 'reads'))\n  : input;\nconst basis = await ports.hash.of(canonicalJson(withoutReads));\n\nreturn {\n  callable,\n  rules,\n  key,\n  basis,\n  status: 'failed',\n  attempts: 0,\n  failures: [],\n};",
+  "digest": "0c50455307b3fc55335703307a6465bc2ece9a7cad995e046024185fcbb14488",
+  "key": "ad38b15bcbbc9d32c37a7321ee021ffb72f5a885e65dcb22e9eac0240bf29f17",
   "operation": "logicUnit",
   "origin": {
     "model": "sonnet",
-    "status": "repaired"
+    "status": "generated"
   },
   "rules": [
     "logic-unit"

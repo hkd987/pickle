@@ -1,9 +1,12 @@
 {
-  "basis": "b277e7c42d3ff98b25e105a9e4b17f6de5cef6f213089238b329fa7c003ff05d",
+  "basis": "929a3d22942bb8e3684021c4a7420b9fe0f4f555d2167b7c4402e6e66100f6e1",
   "body": "const declared = new Set<string>();\nfor (const t of types) {\n  declared.add(t.name);\n}\nconst finite = new Set<string>();\n\nconst typeHas = (v: T.ValueType): boolean => {\n  switch (v.kind) {\n    case 'scalar':\n      return true;\n    case 'machine':\n      return true;\n    case 'json':\n      return true;\n    case 'list':\n      return true;\n    case 'named':\n      return !declared.has(v.name) || finite.has(v.name);\n    case 'result':\n      return typeHas(v.value) || typeHas(v.error);\n  }\n};\n\nconst fieldsOk = (fields: readonly T.RecordField[]): boolean => {\n  for (const f of fields) {\n    if (!f.optional && !typeHas(f.type)) {\n      return false;\n    }\n  }\n  return true;\n};\n\nconst declOk = (t: T.TypeDecl): boolean => {\n  switch (t.kind) {\n    case 'enum':\n      return true;\n    case 'record':\n      return fieldsOk(t.fields);\n    case 'union': {\n      if (t.variants.length === 0) {\n        return true;\n      }\n      for (const v of t.variants) {\n        if (fieldsOk(v.fields)) {\n          return true;\n        }\n      }\n      return false;\n    }\n  }\n};\n\nlet changed = true;\nwhile (changed) {\n  changed = false;\n  for (const t of types) {\n    if (!finite.has(t.name) && declOk(t)) {\n      finite.add(t.name);\n      changed = true;\n    }\n  }\n}\n\nconst out: string[] = [];\nfor (const t of types) {\n  if (finite.has(t.name)) {\n    out.push(t.name);\n  }\n}\nreturn out;",
-  "digest": "80b8dd1d9cdf54c174be23ae582aefe8dd5db56e6630d1e7a652e029d19eb4aa",
-  "key": "75d0d71845f1cdf7bb1f815acb3f53f77cdf59af28ea87934ea0aa98f99ddffd",
+  "digest": "4f7423547aac3cbd553980d7408bfb9acec6ef069d345407172b3c8a685a7288",
+  "key": "4a47682e5ec49659b839570f9f227759ebd7fed2bd0244ae58df47fdcf5cd616",
   "operation": "finiteTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "finite-types"
   ]

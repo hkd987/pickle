@@ -1,6 +1,9 @@
 {
-  "digest": "984b2ce1bbc6922748aceb78ca4a03fe544dd6a653c5a30151416ebaed3713fd",
-  "key": "0b18bc5024139a40420998ea28c01bb4fa232507169b69ab59e438a7cad09289",
+  "digest": "288162451d3a635102269c690cfb2bedeb202a2804291b5672f4c57b4ae59ff1",
+  "key": "c7d5b7f2f642f5d469c71c6a017b8ff3d3b4b13a212966711976c8bc153c9752",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-null",
   "text": "In a rule tree, a key whose value is null is read as if it were left out",

@@ -1,9 +1,12 @@
 {
-  "basis": "ac6ac3ab5f2ce5726448f22a53b53b0ceb95bb027d67537225f1d6027d3b6272",
+  "basis": "99384176fca24051ca30cc68345a7e6516970a6b7a16e5ba88fb07ca030047ec",
   "body": "switch (type.kind) {\n  case 'scalar': {\n    if (type.link !== undefined) {\n      return 'id of a ' + type.link;\n    }\n    return type.scalar;\n  }\n  case 'machine': {\n    const found = shape.machines.find((m) => m.name === type.machine);\n    const states = found === undefined ? [] : found.states;\n    return 'one of ' + states.join(' | ');\n  }\n  case 'list':\n    return 'list of ' + typeWords(type.of, shape);\n  case 'json':\n    return 'json';\n  case 'named':\n    return type.name;\n  case 'result':\n    return 'result<' + typeWords(type.value, shape) + ', ' + typeWords(type.error, shape) + '>';\n}",
-  "digest": "2bfba64f1a18fc0bc4120e0156fa9fe2bc93abf3f4f6e45eba9b0d71ae135222",
-  "key": "311e35318847d8cb7c1dbcb9c8b9b0cbe8bff63a4b0d70b56ba95747b507c0ce",
+  "digest": "8a9e22f276b6323ba8487269124c766c1a1f88aff95312c1d01e25a59617adbb",
+  "key": "f08f0b0964ed639b3637e790475fe3139539aefcaa3f7d6b7fce529c5f4cff8f",
   "operation": "typeWords",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "type-words"
   ]

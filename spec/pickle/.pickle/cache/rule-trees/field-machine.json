@@ -1,6 +1,9 @@
 {
-  "digest": "c7cce585ce41865bf348d10eb1d69483014e015ce2e41f4942d46ec2d7674f28",
-  "key": "e07f06dc0f31341b6d3eb29c35b908d80e2275197986171889e18c1ed1db0d5b",
+  "digest": "aaee45c8e1d5c2d752fb884beb4f178b7602a140101ab6096914d8994d9b2e49",
+  "key": "401cd470d6ab8dc3f68dd69129d6d4f73a3a9d0ba78aaba92710ea71817acfc9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to field machine, the rule's scenarios must pass.",
   "rule": "field-machine",
   "text": "A field type's machine is the first of the shape's machines with the name of the type's machine, as a list of one; there is none when no machine has that name, or when the type is a scalar",

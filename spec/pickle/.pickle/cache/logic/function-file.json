@@ -1,9 +1,12 @@
 {
-  "basis": "5881dcd83710e76628a3a6d91accb5cff3909313312013adac4967a85ef8d45e",
+  "basis": "b114c4e6add88f5e4ce9ca7a60921082ae7b952b54ffc7f4dca5d0b3753071c0",
   "body": "const isWorkflow = fn.ports !== undefined && fn.ports.length > 0;\nconst header = logicHeader(isWorkflow ? 'workflow' : 'function', fn.name, rules);\nconst imports: string[] = [];\nif (usesTypesModule(fn)) {\n  imports.push(\"import * as T from '../types/index.ts';\");\n}\nfor (const used of fn.uses) {\n  imports.push(\"import { \" + used + \" } from './\" + kebabCase(used) + \".ts';\");\n}\nconst spacer: string[] = imports.length > 0 ? [''] : [];\nconst opener = (isWorkflow ? 'export async function ' : 'export function ') + functionSignature(fn) + ' {';\nconst lines: string[] = [\n  ...header,\n  ...imports,\n  ...spacer,\n  opener,\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
-  "digest": "a30672e907dd4c808563e289e91562cc0386144917b546b0748a2caa55563530",
-  "key": "b83e6b1ae80bcf04611a47a01394b46a0d5fd6329c264bb9ecd75044c995f452",
+  "digest": "01c80a03ee2ac76ae8b3def1f2f6d638cb24e9c7bc07ed5ea48ff0ac912d06ab",
+  "key": "64f754ae76b9026e4ddb0c91a66a2960a2df91f04de067823bbe2262bdbbbf6d",
   "operation": "functionFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "function-file"
   ]

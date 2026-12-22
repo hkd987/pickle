@@ -1,6 +1,9 @@
 {
-  "digest": "d5fe42819f3ea3051c49bdb61dcc17ad88ec29c9001a6f4c562b86f3c5de8513",
-  "key": "b47b67c183f56f6f0ac3bd21cc01e248fb3d60341c8edcf18e851cc5e9c31dc4",
+  "digest": "2967dec279c2ed9b662b641107f1166371885ff52032daa0efb7f217b043dd60",
+  "key": "6e082b8419e6b67a7a040f11704f499430e5f61a84d3470cdb34e6918ecaf52a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "failures-of-properties",
   "text": "A property check that did not pass belongs to the logic of the operation its rule's tree names, or to the check's own operation when no tree is about its rule; when it errored and has no counterexample, it is \"The check of rule \", the rule, \" could not run: \", its message or \"unknown error\" when it has none, and a full stop; otherwise it is \"Rule \", the rule, \" fails for input \", its counterexample as canonical JSON or null when it has none, \": \", its message or \"the property does not hold\" when it has none, and a full stop; when a tree is about the rule, either goes on with \" The rule, as checked: \" and the tree as checked among the trees, restated; and each counterexample is kept for its rule, a later one for the same rule taking the place of the earlier",

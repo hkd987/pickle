@@ -1,6 +1,9 @@
 {
-  "digest": "bd6145b8425d7e65a8704836a694c3551b9fa0bbc2151030777d5a2fc949a356",
-  "key": "395f7f0747449d82c31be46f86b1d899cdc3b9d29452c46aac6fae9fad117392",
+  "digest": "290a3b0ac9df70678b69e4d8e483377577dfa53813b2c878edc60e0cca3678f5",
+  "key": "18f8524022921693e9a4ecb6a7e3907418f0febdc182fc6dfb2facff32c39e63",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-problems",
   "text": "An operation's problems come in this order: its name's, its keys', what it acts on, its input's, its output's, its changes', its refuses', its reads', its names', no-output, and refused-field; the operation is declared, whatever its problems, unless it is refused; it has the kind operation, its name, the entity it acts on when it acts on one, its input, the changes kept, its output, the reasons kept when it keeps any, the reads kept when it keeps any, and the access authenticated",

@@ -1,6 +1,9 @@
 {
-  "digest": "25fc37a57f58a722076095b1ed16db4371d07fd7caade5fa9d71d0ea71555177",
-  "key": "dc6129195d410741b6b43e1084d78f48741548ce03c9f0f4abe4fe8ab506222a",
+  "digest": "4fcc7831c08d14ad621e1aaa2bbf9a77efbbb6122dd307642314b501377bd835",
+  "key": "2d7ee0e21755a21188664210bfdb3a3acf478788cc0983bed2372c1a28c4dc0e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to steps prompt, the rule's scenarios must pass.",
   "rule": "steps-task",
   "text": "A steps prompt's task is these lines, joined by line breaks: \"The feature file (\", the feature's file and \"):\"; three backticks and \"gherkin\"; the feature's source with the white space at both of its ends removed; three backticks; an empty line; the heading of the contract of the surface of the task's kind of app; the task's contract with the white space at both of its ends removed; an empty line; the line shown below that introduces the testing types; three backticks and \"ts\"; the task's testing types with the white space at both of its ends removed; three backticks; an empty line; the six lines shown below that open the form of the module; the surface's example lines; the four lines shown below that close the form, the last of them empty; \"Requirements:\"; the three requirements shown below that come first; the surface's requirement lines, as they are; the two requirements shown below that come last; and, when the task has a repair, the repair's lines for \"module\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "b81db79da92e34a1afdb8285f5058f17b15810fc8eb9474d73f08589b62bff72",
-  "key": "3468f5ebb3ab7a6ac60a99f3a296b7654a05776e3b9357645af801ebdff96477",
+  "digest": "b57052ffa8ff976317337c989fc449c88c01f4748c0693e61e3d3435f29ccbd4",
+  "key": "31dbfddbe70cc757cdf4fd06619a13fe2dfd59e9ed2a851eacf5556be70b421b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to attribute, the rule's scenarios must pass.",
   "rule": "attribution-order",
   "text": "Internal failures start with the harness's, in order; each unit's failures are in the order they were found, the findings first, then the property checks, then the scenarios, each in the order given; and the units are in the order of their first failure",

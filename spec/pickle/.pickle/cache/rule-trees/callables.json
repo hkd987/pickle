@@ -1,6 +1,9 @@
 {
-  "digest": "7947694ce8320abd065bb22014edf384ea187d4d509c664c3bdc67fb826118e7",
-  "key": "c919b4355add45885d3eeb8ebd54bfa1ecfd843757e4cdb5745cf3f5c439ffaf",
+  "digest": "9c65161fbf5c1b7827e2bfc632c8c839630def0dd9ac7f5e685844b1382f0dae",
+  "key": "31ae02e15065b4c8302f50e34f9aee1024ff5ba565174ac372db16cb6928c568",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to callables, the rule's scenarios must pass.",
   "rule": "callables",
   "text": "The callables of a shape are its operations, in order, then its functions, in order",

@@ -1,9 +1,12 @@
 {
-  "basis": "a58842a8b87090ba4edacfc0055bcb0c6c4a798406de62cbde3c5b930e27e6f1",
+  "basis": "810f699565b47fe9cce8cac94b35cde3aed8b60c4dbf4d93c3f066f8a0d8e6ce",
   "body": "return [\n  \"\",\n  \"Your previous \" + what + \" failed the checks:\",\n  \"```\",\n  repair.previous.trim(),\n  \"```\",\n  \"\",\n  \"The failures, each found by a deterministic check:\",\n  ...repair.failures.map((f) => \"- \" + f),\n  \"\",\n  \"Fix every failure. Change only what the failures require.\",\n];",
-  "digest": "af9b54e9c08604b7610d138b9b883e4b56375f3c57bc7b09e7014ba92a09627f",
-  "key": "7b889ec62fa2d9a034dbd6431195b164e7aec756a04eb95e6e03bb9196db48ac",
+  "digest": "9bd08ed972202cadc4f587a80c70751afc5aebc55899472ce6a1ee1cb7842e99",
+  "key": "3462a3e6f8762ea70064d677903ae9997c19efc009463392fed127e3845c844e",
   "operation": "repairLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "repair-lines"
   ]

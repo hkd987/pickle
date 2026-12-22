@@ -1,6 +1,9 @@
 {
-  "digest": "557b2fae440b2c48a31265b63a1350bc11c22442cbae4c845df0c30bcaaeb57a",
-  "key": "6b941ed5a94f69663f504677b615d44bed7c146a3cee1a15d0f325574649cba0",
+  "digest": "64daac8cb466271e4bc6d814fd0fa5b9fd75b6dade4aa8457ae357e4877fb607",
+  "key": "4465023ac4c45bddb20b3d4e46e3bdfcbd1e6ae9f049a194783874ab21b1372c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client record, the rule's scenarios must pass.",
   "rule": "client-record",
   "text": "A contract record's client record is these lines: \"/** A \", its name, \", as the service gives it back. */\"; \"export interface \", its name, \" {\"; for each of its fields, in order, two spaces, its client field and \";\"; and \"}\"",

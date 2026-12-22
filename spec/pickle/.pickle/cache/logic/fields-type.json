@@ -1,9 +1,12 @@
 {
-  "basis": "55ef3ff90ada99b79ef994c1c78104e0de382a5f8682344946780e7ac30062fc",
+  "basis": "1cbb6b02fd9c200e0bcad96743713cea5c9ca2a3d957d2661f2afc1a3f070909",
   "body": "return pascalCase(entity) + \"Fields\";",
-  "digest": "d14fd9e75e37cad9dad3bbd9f4c9670b71c3b59597d6f047ec6409761fe22187",
-  "key": "2bebd9980ff88a29cd80b1a858da3fdd264d113bcd2296a6289d7b8698984a00",
+  "digest": "7c71b35aab370e6eb69d8502f3a2ddb966c7055c41dbfe193522ffeb13b7d724",
+  "key": "51ac7920c0315c3a271c675b58dc0b0afc8f763f3b21f77906624abaeef1996d",
   "operation": "fieldsType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "fields-type"
   ]

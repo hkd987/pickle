@@ -1,9 +1,12 @@
 {
-  "basis": "b494cff03058f1be442e0f6a06c805ae76802bd4f16c5ea9a093090b2aa3e139",
+  "basis": "45f821579208cb714fcd4e19fd3ccf672110ef294d8546cf59a6b1d162de3366",
   "body": "const first: string = failures[0] ?? '';\nconst lineFeed = first.indexOf('\\n');\nconst firstLine: string = lineFeed === -1 ? first : first.slice(0, lineFeed);\nconst shown = firstLine.length > 200 ? firstLine.slice(0, 200) + '...' : firstLine;\nconst more = failures.length > 1 ? ' (and ' + String(failures.length - 1) + ' more)' : '';\nreturn '  repair: ' + party + ' for ' + unit + ': ' + shown + more;",
-  "digest": "38b563e9ba6ce149f55a330c422e7a89228a2ee9a9e9ba4e160899b6fd6b77d1",
-  "key": "d7e5c51938c23933fa7b24c6e05c3be32b74fdebbe2578dc68d166e0aab118e8",
+  "digest": "b627d041b1afdfdc0f19fdadac6e750676d3ab44f41fe19f2d9c14a4c61b525c",
+  "key": "d691789434f2cffd47cc5b0ac9ce0109d09f322510767c60ba386cc1cb9c66d4",
   "operation": "repairLine",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "repair-line"
   ]

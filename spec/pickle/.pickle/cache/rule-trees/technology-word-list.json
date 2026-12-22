@@ -1,6 +1,9 @@
 {
-  "digest": "5a73858dc45d0661d3f43ed3679c7ea12aba638a474f170d4cb3c90efe95f083",
-  "key": "a29549ccd33c5d61e3a573ba5eb4376870941654b0d153c286af918dfeaab63a",
+  "digest": "7fb02e7740c984a6208795b4c467f9f35e3043ea74bb3e29b58df57818ee13b9",
+  "key": "1111b41b82986cf589387e549b5b59e2995f38c93bc951512c0f4d62da795a87",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to technology words, the rule's scenarios must pass.",
   "rule": "technology-word-list",
   "text": "The technology words are a fixed list of thirty-one words and phrases, given in order by the scenario below",

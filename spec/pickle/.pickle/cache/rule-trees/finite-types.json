@@ -1,6 +1,9 @@
 {
-  "digest": "be84096efaea051a46f4b25d984835e9fe153e2921cdb353b1b580dd26b44b19",
-  "key": "838e337629f0590b83d473359bb5a3ab38dddefd3ec7fcdad44417e0ef8011a7",
+  "digest": "fc576257ddc331cec3593963101f26b25f5fd507b67e670041c9610c3e3c5334",
+  "key": "5b444851fc903bcada3dc40e4d7b186d10b85e720686a3c119e928149aa333c7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to finite types, the rule's scenarios must pass.",
   "rule": "finite-types",
   "text": "A type has a finite value when it is an enum, a record whose required fields all have one, or a union with no variants or with one variant whose required fields all have one; a variant is judged by the fields it holds, never by the type it names, so a variant that names something other than a declared record, which holds no fields, has one; a field has one when its type is a scalar, a machine, json, a list, a name that is not declared, a declared type with a finite value, or a result whose value or error has one; optional fields do not count; the finite types are listed in the order they are declared",

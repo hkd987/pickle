@@ -1,6 +1,9 @@
 {
-  "digest": "4dfc83f36fa1ce1554a4ade26c6a4a161e444d74b2065c5a17034832d82938c6",
-  "key": "bfa09bdefc3f33f4aa3e213b0183a94b2323f9563d01568aca2f235caf303c8e",
+  "digest": "7c4fd0c67d3575c0426cbb9cf417d2098b2d1f9ec104209791216eac0fecea38",
+  "key": "4af1dc758b58ab8a507acaf76368adeca37ef88bcd6d385c37cc8c6f209e71cf",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-closed",
   "text": "An empty list for one of an entity's fields that is not a link closes the field, so that only the operations on the entity that change it change it; a closed field that no operation on its entity changes is a never-moves problem with the message '\"allow.', the name, '\" lists no roles, so only operations on ', the entity's name, ' may change ', the field's name, ', and none of them changes it.', and is closed all the same; closing a field gives no role to anyone, so it needs no roles listed and may close a field of an entity that needs no sign-in",

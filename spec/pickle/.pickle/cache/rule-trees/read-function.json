@@ -1,6 +1,9 @@
 {
-  "digest": "40616b431a8e065508cb95c9d365c9a8c02929dd6fd5dd53a4c0bed458cc9726",
-  "key": "ba68abc9e47eb802f8925ee022113e8029efa2554844e47a57bb74772952d936",
+  "digest": "25e2c12c4247252b09bfc731f3b1efa9fcd19d2455eb7ad1f55ebfafe701dfc9",
+  "key": "0420f6160be01f4283c3b7ed8a79c899af26ac30eb3a35142fbf1c8242ba4283",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read routes, the rule's scenarios must pass.",
   "rule": "read-function",
   "text": "A function reached at a path P is read from an object with a name that is text and a line that is a whole number from 1, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".name must be text\", or P and \".line must be a whole number from 1\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "cf7952b349b924847ac3bb1dd3a17eea123deaca83ebd631197a107eb09542a4",
-  "key": "9afabf39125e13bbe8b0a824a02dd7b585326f2c0ed29735fb06c9aa883ecb74",
+  "digest": "ba52f4c3a9c29ad8ade48f2f6e151158c3c7531e8f50fdfa3a25c4244b4670b6",
+  "key": "07d2d280ef3e5e5b2ded354f8f08a0415200be8fbb3e8dc07d39c0ccf02db4bf",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to library contract json, the rule's scenarios must pass.",
   "rule": "library-contract-data",
   "text": "A library's contract as data is an object with \"library\", the library's name, \"money\", \"whole cents\", \"functions\", each of its functions as an object with \"name\", its name, \"params\", each parameter as an object with \"name\", its name, and \"type\", its type in words, \"output\", its output's type in words, \"exported\", which is true unless the function is internal, and then, only for a workflow, \"ports\", the ports it lists; then \"ports\", each declared port as an object with \"name\", its name, and \"methods\", each of its methods as an object with \"name\", its name, \"params\", its parameters written as a function's are, \"output\", its output's type in words, or null when it has no output, and \"optional\", whether it may answer nothing, only when the library declares any ports; and then \"types\", the entry of each declared type, in order, only when the library declares any; the keys of every object are in the order given here",

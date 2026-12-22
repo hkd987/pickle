@@ -1,7 +1,10 @@
 {
-  "basis": "65325692668164182c6173a99be141f9609f94096b267ece47829fcde1fbab15",
-  "digest": "8948137abfef4f7e49d8d278d0baec84747212b41dae1430e09921f3419561d3",
+  "basis": "9fdb9eb3e621fc2af2c026063d342dc493d1fbe36dff8ad35e455b0b5aad7d99",
+  "digest": "46edee9660826b58f494307d9008b74022923db0290ef07162fec9ae1e4b1e28",
   "feature": "features/greetings.feature",
-  "key": "418e48950f707a360436e8dec6caa20b514562261f4ba07e765387ac72d0929e",
+  "key": "6031dba134b25f3e82c02a803597a9501650c25f02f8774743eb93506bd5b61b",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'a visitor named {string} asks for a greeting',\n    run: async (world, args) => {\n      await world.requestAnonymously('POST', '/operations/greet', { name: args.text(0) });\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the message is {string}',\n    run: async (world, args) => {\n      const reply = world.last();\n      world.expectStatus(reply, 200);\n      world.expectEqual(world.text(reply.body, 'message'), args.text(0), 'message');\n    },\n  },\n];\n"
 }

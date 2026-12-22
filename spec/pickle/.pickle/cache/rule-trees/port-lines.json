@@ -1,6 +1,9 @@
 {
-  "digest": "52338c8edd5ea7cb12c01dae49abb5d81b7f9809b6a13be47c2edb7892e039e5",
-  "key": "b291bd03a6c09eb1cfa9bbbfb8ea6c613241bcde40ed0b46027f579302e019cd",
+  "digest": "3bbc9ee0fc21fafb64f5b5b7e176119d97b786aea3bf0aff30a0bd3de8260fcf",
+  "key": "9709376139bc1328923bc95bbdd52148bea7365323b332ba732d28f1404f760a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to port lines, the rule's scenarios must pass.",
   "rule": "port-lines",
   "text": "A port's lines are \"/** The port \", its name, \": the code that imports the library provides it. */\"; \"export interface \", its name in PascalCase, \" {\"; for each method, two spaces, its name, \"(\", each parameter as its name, \": \" and its type in TypeScript with no prefix, joined by \", \", \"): Promise<\", what it answers, and \">;\", where what it answers is \"void\" when it has no output, its output's type in TypeScript with no prefix, and that followed by \" | undefined\" when it may answer nothing; \"}\"; and an empty line",

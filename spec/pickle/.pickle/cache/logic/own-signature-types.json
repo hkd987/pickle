@@ -1,9 +1,12 @@
 {
-  "basis": "dee8cbf10a02f42bd3b1174fd33115ec51aa05e6a5bf6bd74fa18a7f2ca23453",
+  "basis": "619e34d3bef910d40171c3963d821ece648031c2ce1b7cc7c6bfb3adc7fe43f8",
   "body": "return [...fn.params.map((p) => p.type), fn.output];",
-  "digest": "5c3bee9c3487b35270726aede5305ff2be2582f36c310790e01085c69dd5221f",
-  "key": "c3e474a465119dbf557394fdea23b325b743120682c2c18f83a4d0950b0bf015",
+  "digest": "80ec6b42463a2f56ce248aac950aa9c7f14ea9c399fc6b50379f9f22325cd3dc",
+  "key": "b5ded7f6c8d501b4e93594d275539d553378b17af82ad27b5728761e07fac659",
   "operation": "ownSignatureTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "own-signature-types"
   ]

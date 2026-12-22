@@ -1,6 +1,9 @@
 {
-  "digest": "dff0ae2c45aae55905aa054c2239f44c7ed18304ddf415f6bad78155bc864459",
-  "key": "a7957edb7914b85938ede65155472e5d5bf04b62208ab038c23687f6dbf6fe41",
+  "digest": "d87a032c477c0594e3dbb44c48c176f0e06d40f1665d9f9321c74082ea790d46",
+  "key": "c594a46f8168ac77ba901dda93d6e0938f45ae89b5a7299adf5dad1187d59fd1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-names",
   "text": "A function's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Function \" and the name; check, calls, ok, err, isObject and isJsonArray are names the generated library uses itself, and a function with one of them is a reserved-name problem with the message 'Function \"', the name, '\" has a name the generated library uses itself; choose another name.', after the name's own problems; a function whose name has problems is still read",

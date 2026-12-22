@@ -1,6 +1,9 @@
 {
-  "digest": "8aaaee0ac83dc72cf983054f10cb5b0119bd8d4e5ea6e6865560ef67c4e42af5",
-  "key": "17e63dfb60d5789662d364a720afb9e160f1a2ad43417151be545e8295fdff73",
+  "digest": "8f1337612dbb8c84ffaffcb07bc2ad0015215c8dbf5ab11975ddcc5e82a26c6e",
+  "key": "4b6dbfb8b3e435db28405ef85c774abf096d0318546e984172c80024d44bb007",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to declared type file, the rule's scenarios must pass.",
   "rule": "declared-type-file",
   "text": "A declared type's file is the header of a file generated from \"the shape file\", then, when the type uses any names from the types module, \"import type { \", those names separated by \", \", \" } from '../index.ts';\" and an empty line, and then its lines, all joined by line breaks, with the white space at the end replaced by one line break",

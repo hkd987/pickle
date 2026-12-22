@@ -1,6 +1,9 @@
 {
-  "digest": "d6fc9dc77efda99a8287848e6fca1cb8bbb767cbea62cb4bdd3026e5c70d4a64",
-  "key": "c5f9ed40fa7cff47875299017c20b09740b71cb8cbc7b1454be1af941d0cefca",
+  "digest": "752dbb97f488d808ba4f7d6075463afef1bb3676def57f1ef7f6a375f42d5784",
+  "key": "21d1c6e42680588bd22fc29d4b31abe071756525e6cb61316410cc816986dea0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to draft text, the rule's scenarios must pass.",
   "rule": "draft-text",
   "text": "A draft's text is these lines, each followed by a line feed: the three comment lines shown below; \"entities:\", and then, for each entity in order, \" \", its name and \":\" followed by, for each of its fields, \" \", the field's name, \"?\" when it is optional, \": \" and its type, or, when it has no fields, the one line \" \", its name and \": {}\"; or, when the draft has no entities, the one line \"entities: {}\" in place of all these; then, when it has machines, an empty line, \"machines:\", and for each machine in order \" \", its name and \":\", \" states: [\", its states separated by a comma and a space, and \"]\", and \" transitions: []\"; then, when it has entities, an empty line, \"tables:\", and for each entity in order \" \", its name and \":\", \" table: \" and its table, and, when any of its fields holds a column other than its own name, \" columns:\" and, for each such field in order, \" \", its name, \": \" and its column; then, when any field of its entities has a start or a limit, an empty line, \"fields:\", and for each entity in order, for each of its fields that has a start or a limit, in order, \" \", the entity's name, \".\", the field's name, \": {\", then \"default: \" and the start written as JSON when it has a start, \", \" when it has both, \"limit: \" and the limit when it has a limit, and \"}\"",

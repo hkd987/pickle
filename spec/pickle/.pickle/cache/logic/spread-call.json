@@ -1,9 +1,12 @@
 {
-  "basis": "74b7f6189688c9fd1e0a65f985fb0420ec70a6e18944dc3b2cf083a909c45416",
+  "basis": "94ecd496d6d651e72a64e8774c030a03dff42d1e88a446c3b8310c8ee85c3a3d",
   "body": "const args: string[] = [];\nif (fn.ports !== undefined) {\n  args.push('ports');\n}\nfor (const p of fn.params) {\n  args.push(from + '.' + p.name);\n}\nreturn fn.name + '(' + args.join(', ') + ')';",
-  "digest": "edf3c44ea30e7cedbc8cb842ed85abc8f4cebb61955ab9968ae8518ed4e17fdb",
-  "key": "1f1b8bdd019397a4d90242dbe7c6ce72e1847c906c149278f278556ddcd41f36",
+  "digest": "f2e688b4ccb99a95ee16947682602898ee3b2874856f6a89ad74027e7231b248",
+  "key": "ddd55dbb8199117f7e0ebb7ff04fbbc031e63acf9352d633f94cbfc17f792e21",
   "operation": "spreadCall",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "spread-call"
   ]

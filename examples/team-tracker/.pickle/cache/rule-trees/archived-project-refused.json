@@ -1,6 +1,9 @@
 {
-  "digest": "c2511f7b499c76d2186741b74e775035518962363e0db5742695fe23dc445ab3",
-  "key": "507abb3642328710086b0c9800b57bfa74941a0d7bbf0318a094ce16f7013675",
+  "digest": "499378142c360c8b9e02bd482e5141bb27d5cd3a7568cd93f8a041751461f781",
+  "key": "cee5ef2027fd4ac111afb907ebd364b9f463d753914b5303cd0f0446f191a824",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archived-project-refused",
   "text": "Archiving a project that is already archived is refused as already archived, and the project stays archived",

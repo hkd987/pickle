@@ -1,6 +1,9 @@
 {
-  "digest": "b749923a682c0e6459d991ebe04f4e1cd187afcd91941efc8197828e34d202d5",
-  "key": "0d2cd9cdd32d3526867a4f78ceff9b708112fcc3bd97c9ed8e6dba97794785a0",
+  "digest": "f9fadbacc86886a68286cdccfd5402be6190e8a2f066919e14c7ef103837dcc7",
+  "key": "07fc48c16415a78dfe0d3525641af2dcf859781dfd9c4476e6716c61cc9401b1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read contract reply, the rule's scenarios must pass.",
   "rule": "contract-read-reply",
   "text": "A contract reply at a path P, with the names of the contract's records, is read from an object by its kind: \"record\" or \"page\", with an entity that names one of the contract's records; and \"fields\", with fields read as contract fields at P and \".fields\", with those names; the reply has its kind and that entity or those fields only; the first that is wrong fails it: P and \" must be an object\", P and \".entity must name one of the contract's records\", the error of its fields, or, for any other kind, P and \".kind must be record, page or fields\"",

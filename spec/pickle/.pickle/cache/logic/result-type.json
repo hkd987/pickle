@@ -1,9 +1,12 @@
 {
-  "basis": "483e1074c5384872f351eb65d01401b7f99ef2cd817ababbc97f06d24d99af02",
+  "basis": "bd1d37af09f23d815001b1940ab96169661c28b4c027532b49719f9670810992",
   "body": "const out = outputType(operation.name);\nconst refuses = operation.refuses;\nif (refuses !== undefined && refuses.length > 0) {\n  return out + \" | \" + refusalType(operation.name);\n}\nreturn out;",
-  "digest": "ccea658724dbb81f375946aae81e077780db7b940fde257c7b91839a5fcd9443",
-  "key": "f0bfb8efc7b55f8afab440e224180ecf1c15a99990c1ed21d42c498b00ebf82e",
+  "digest": "928877521090974eaad8a1d4aec04fcdb02a3a82619d3f15580b140dcaf6ef11",
+  "key": "78244eedf1be36354adbac07297cc29f46047f42794b82703eb977356cdcf05b",
   "operation": "resultType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "result-type"
   ]

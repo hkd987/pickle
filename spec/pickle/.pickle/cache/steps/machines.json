@@ -1,7 +1,10 @@
 {
-  "basis": "c82a22f11d4c4e5e333d210cff9d192f5b5567f14b3ef88f3748b295dec535de",
-  "digest": "4a4f742c5e954c799af79831db4f82a72d232880295cb20569a14ea7bbb82671",
+  "basis": "5ab6ec450fe14cfc04c01f7a9b45f611477b5d49efccfd2aa460d63d0d79077c",
+  "digest": "bb2405833793db75217d66d28ceedf32824d33490be8e2c1d6879afcb285fde4",
   "feature": "features/machines.feature",
-  "key": "4a34e524e70a06f534799ce6cc523b60443376d3bff1e3782c3236c130489dfe",
+  "key": "c7068148f9df451f4e926758829a8b5c7125f70ec7e3c234d585e1cc568efc16",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { JsonValue, StepDefinition, World } from '@pickle/runtime';\n\nfunction parse(text: string): JsonValue {\n  const value: JsonValue = JSON.parse(text);\n  return value;\n}\n\nfunction doc(text: string | undefined): JsonValue {\n  return parse(text === undefined ? 'null' : text);\n}\n\nfunction lastRead(world: World): JsonValue {\n  return world.recall('read');\n}\n\nfunction hasMachine(read: JsonValue): boolean {\n  return typeof read === 'object' && read !== null && !Array.isArray(read) && 'machine' in read;\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'the machine {string} is read from:',\n    run: async (world, args) => {\n      const value = doc(args.docString);\n      world.remember('read', world.call('readMachine', [args.text(0), value]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the machine is:',\n    run: async (world, args) => {\n      const read = lastRead(world);\n      world.expectEqual(world.get(read, 'machine'), doc(args.docString), 'machine');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'nothing is declared',\n    run: async (world) => {\n      const read = lastRead(world);\n      if (hasMachine(read)) {\n        world.expectEqual(read, { problems: [] }, 'a read that declares nothing');\n      }\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the problems are:',\n    run: async (world, args) => {\n      const read = lastRead(world);\n      world.expectEqual(world.get(read, 'problems'), doc(args.docString), 'problems');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the transitions are:',\n    run: async (world, args) => {\n      const read = lastRead(world);\n      world.expectEqual(world.get(read, 'machine.transitions'), doc(args.docString), 'transitions');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the states required are:',\n    run: async (world, args) => {\n      const read = lastRead(world);\n      world.expectEqual(world.get(read, 'machine.requires'), doc(args.docString), 'states required');\n    },\n  },\n];\n"
 }

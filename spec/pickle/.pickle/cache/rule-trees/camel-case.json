@@ -1,6 +1,9 @@
 {
-  "digest": "0fcc255075e5417406779fa9df7bef77949663b207e023d753796bccaa767e9e",
-  "key": "b3f406de9c7c439afd07c074fa166397a45733ba783d5d23820721a182fa417d",
+  "digest": "9af59a47c565306fb96f5f45ce917aef26d5e799036ecce29c35c1edbfc62ccb",
+  "key": "83698bdbdf619049a6cf2177d474482d6ac942d67300047f915baf4edbacb296",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to camel case, the rule's scenarios must pass.",
   "rule": "camel-case",
   "text": "Camel case joins the words of a name with nothing between them, keeping the first word as it is and starting every later word with its first character in upper case",

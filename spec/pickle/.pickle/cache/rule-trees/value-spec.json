@@ -1,6 +1,9 @@
 {
-  "digest": "ab4fe9551a911ff84b9cad66ea89f673e9dc9ccbb0d4b05eb1f288648c0058bd",
-  "key": "534742ac20a414a8c9d98971cd2a696f7a3d38aa57ec3ef4f25ff8335d940af6",
+  "digest": "4985955dc80642c04c8e3b54503c30f2158e592fb5dbde1b407918f32980809e",
+  "key": "09926316dafd75695198dd496a829a88b99a1594111bf44a3a07f91c9f167751",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to value spec, the rule's scenarios must pass.",
   "rule": "value-spec",
   "text": "A value's spec, within a range, is: for a machine, \"{ kind: 'enum', values: [\", the states of the first machine of that name quoted and separated by \", \", and \"] }\", with no states when the shape has no such machine; for a list, \"{ kind: 'list', of: \", the spec of its items with no range, and \" }\"; for json, \"{ kind: 'json' }\"; for a named type, the named type's spec; for a result, \"{ kind: 'result', value: \", the spec of its value, \", error: \", the spec of its error, both with no range, and \" }\"; for text, \"{ kind: 'text' }\"; for bool, \"{ kind: 'bool' }\"; and for money or an int, \"{ kind: '\", money or int, \"', min: \", the least, \", max: \", the most, and \" }\", where its limit is 1000000000 for money and 1000000 for an int, the least is the greater of the range's minimum and minus the limit, the most is the lesser of the range's maximum and the limit, a minimum or maximum the range leaves out counts as minus the limit or the limit, and numbers are written in decimal with a minus sign when below zero",
