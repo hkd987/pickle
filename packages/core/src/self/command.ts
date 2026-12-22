@@ -50,7 +50,7 @@ export const commandUsage = [
   '  pickle help                                                      Show this help',
   '',
   'A dev build asks the model for what is not in .pickle/cache; a release build asks no model.',
-  'Environment: PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none (dev builds; default claude-cli).',
+  'Environment: PICKLE_MODEL_PROVIDER=claude-cli|anthropic|openai|none (dev builds; default claude-cli).',
   'Environment: PICKLE_DATABASE_URL=<postgres url> (schema).',
   '',
 ].join('\n');

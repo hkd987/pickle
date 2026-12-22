@@ -52,13 +52,16 @@ export interface ModelReply {
   readonly costMicroUsd: number;
 }
 
+/** What came of a call: a reply, or why there is none and, when it is known, what the call cost all the same. */
+export type ModelAnswer = { readonly ok: true; readonly value: ModelReply } | { readonly ok: false; readonly error: string; readonly costMicroUsd?: number };
+
 /**
  * Where generated text comes from. A release build binds the `none` provider: any request is a
  * failure, so a release can never depend on a model.
  */
 export interface ModelProvider {
   readonly name: string;
-  complete(request: ModelRequest): Promise<Result<ModelReply, string>>;
+  complete(request: ModelRequest): Promise<ModelAnswer>;
 }
 
 /** The type gate and the lints over generated TypeScript. */

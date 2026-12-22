@@ -136,13 +136,16 @@ describe('a kept build', () => {
     expect(await buildKey(join(dir, 'missing'), true, {})).toBeUndefined();
   });
 
-  test('the key covers the variables a build reads, and only whether the API key is set', async () => {
+  test('the key covers the variables a build reads, and only whether an API key is set', async () => {
     const dir = await hello();
     const plain = await buildKey(dir, false, {});
     expect(await buildKey(dir, false, { PICKLE_MODEL_CALLS: '2' })).not.toBe(plain);
     expect(await buildKey(dir, false, { PICKLE_DATABASE_URL: 'postgres://elsewhere' })).toBe(plain);
-    expect(await buildKey(dir, false, { ANTHROPIC_API_KEY: 'one' })).toBe(await buildKey(dir, false, { ANTHROPIC_API_KEY: 'two' }));
-    expect(await buildKey(dir, false, { ANTHROPIC_API_KEY: 'one' })).not.toBe(plain);
+    for (const name of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY']) {
+      const set = await buildKey(dir, false, Object.fromEntries([[name, 'one']]));
+      expect(set).toBe(await buildKey(dir, false, Object.fromEntries([[name, 'two']])));
+      expect(set).not.toBe(plain);
+    }
   });
 
   test('a copy of a built project in another folder runs in full', async () => {
