@@ -111,6 +111,11 @@ bun <project>/.pickle/build/app/src/main.ts serve --port 8080
   in the SQLite file `PICKLE_DATABASE`, which is `data.sqlite` by default.
 - `PICKLE_API_TOKENS` lists the accepted sign-in tokens as `name=token` pairs, separated by commas.
 - `PICKLE_LOG=silent` turns logging off.
+- `PICKLE_LEAVE_COLUMNS` lists columns whose field is gone and whose values may stay behind, as
+  `table.column`, separated by commas. Without it, a service whose table has a column no field uses
+  logs `migrate-failed` and stops, since a renamed field would start empty. Ask the person which they
+  meant: renamed (then they rename the column too, and keep the values) or removed (then this
+  setting). Never set it to get past the message.
 
 `.pickle/build/app/contract.md` lists every route, with its body, its reply and its errors.
 `.pickle/build/app/src/client/index.ts` is a typed client for those routes, which a UI or another

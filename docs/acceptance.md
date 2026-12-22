@@ -44,7 +44,7 @@ is a library. Every other test stops with an error when `PICKLE_TEST_POSTGRES_UR
 | --- | --- | --- |
 | `hello-acceptance.test.ts` | `hello` | The exact greeting for any name a request may carry; no sign-in; bad requests; the command line. |
 | `pilot-acceptance.test.ts` | `pilot` | Coupon maths against exact arithmetic across the whole money range; a cart's states; sign-in on every route; carts that outlive a restart. |
-| `todo-acceptance.test.ts` | `todo` | On Postgres: titles kept exactly; renaming; states; each person sees only their own todos, with Postgres enforcing it too; paging; logging; restarts and two copies of the service. |
+| `todo-acceptance.test.ts` | `todo` | On Postgres: titles kept exactly; renaming; states; each person sees only their own todos, with Postgres enforcing it too; paging; logging; restarts, two copies of the service, and a renamed field. |
 | `todo-jobs-acceptance.test.ts` | `todo` | The three jobs, for each person on their own: a digest every minute, a nightly archive, and a notice when a todo is done. |
 | `team-tracker-acceptance.test.ts` | `team-tracker` | On Postgres: links between records, refusals, roles, members kept in an existing `staff` table, and at most three open tasks for each member. |
 | `notes-acceptance.test.ts` | `notes` | The built library, with a `files` port over real folders: titles, tags, the index it writes, and its command line. |
@@ -320,6 +320,9 @@ identity provider.
   is ever written to the log.
 - Todos outlive a restart. Two copies of the service on one database hand out distinct ids, and
   only one of ten moves to done sent at once succeeds.
+- When the `title` column has a field's older name, the service refuses to start and names it.
+  Renaming the column brings every title back. A column listed in `PICKLE_LEAVE_COLUMNS` stays in
+  the database with its values, and the service starts.
 
 ### `todo-jobs-acceptance.test.ts`
 

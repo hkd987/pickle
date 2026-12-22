@@ -565,7 +565,8 @@ fields:
   left out`.
 - Its column may hold null. pickle makes it so in a table it keeps, and an adopted table's column
   must allow null too. pickle never changes a column it made, so a field that gains or loses its
-  `?` stops the service at start, until a person changes the column.
+  `?` stops the service at start, until a person changes the column. So does a field that is renamed
+  or removed: its values are still in the old column.
 - In a logic body the field's type is `string | null`, so the code must say what null means.
 
 Only a field that holds a value of its own may be left empty:

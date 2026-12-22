@@ -1,12 +1,14 @@
 import { SQL } from 'bun';
 import type { DatabaseReason, EntityStore, Row, RowValue, Scope, ScopedTx, TableSpec } from '@pickle/runtime';
 import { DatabaseRefused } from '@pickle/runtime';
-import type { ColumnInfo, Ownership, Places } from './sql.ts';
+import type { ColumnInfo, KeptTable, Ownership, Places } from './sql.ts';
 import {
+  LEAVE_COLUMNS,
   OWNER,
   addColumn,
   checkAdoption,
   checkKept,
+  checkStranded,
   checkedScope,
   columnIn,
   columnsOf,
@@ -196,7 +198,7 @@ async function stillOwned(query: Query, table: string): Promise<void> {
   const { rows } = await query('SELECT 1 AS found FROM pg_policies WHERE schemaname = current_schema() AND tablename = $1 AND policyname = $2', [table, OWNER_POLICY]);
   if (rows.length > 0) {
     throw new Error(
-      `The table ${table} holds owned records, but it is no longer given as owned. pickle will not show every owner's records to every caller by itself: to do that, drop the policy ${OWNER_POLICY} on ${table} and turn off its row-level security by hand.`,
+      `The table ${table} holds owned records, but it is no longer given as owned. pickle will not show every owner's records to every caller by itself: to do that, drop the policy ${OWNER_POLICY} on ${table} and turn off its row-level security by hand, and add ${table}.${OWNER} to ${LEAVE_COLUMNS}.`,
     );
   }
 }
@@ -245,8 +247,10 @@ async function prepareRole(query: Query, tables: readonly TableSpec[]): Promise<
  * Owned tables are protected by row-level security, so the database itself refuses another
  * owner's rows: each transaction sets its scope where the policy reads it, and drops to
  * `pickle_rls` first when the connection's user would skip the policies.
+ *
+ * `left` lists the columns, as `table.column`, that a person has said may be left behind with no field.
  */
-export function postgresStore(url: string): EntityStore {
+export function postgresStore(url: string, left: ReadonlySet<string> = new Set()): EntityStore {
   // No named prepared statements: when another copy of the service adds a column, a cached
   // `SELECT *` would fail on every later call with "cached plan must not change result type".
   const sql = new SQL({ url, max: 1, bigint: true, prepare: false });
@@ -260,6 +264,15 @@ export function postgresStore(url: string): EntityStore {
         const drop = await sql.begin(async (tx) => {
           const query = queryOn(tx);
           await query(TRANSACTION_LOCK);
+          const kept: KeptTable[] = [];
+          for (const table of tables.filter((spec) => spec.adopts === undefined)) {
+            // Asked first: a table that stopped being owned also has an owner column no field uses.
+            if (table.owned !== true) {
+              await stillOwned(query, table.name);
+            }
+            kept.push({ table, found: await columnsIn(query, table.name) });
+          }
+          checkStranded(kept, left);
           for (const table of tables) {
             if (table.adopts !== undefined) {
               name(table.adopts);
@@ -274,7 +287,9 @@ export function postgresStore(url: string): EntityStore {
                 await query(addColumn(table.name, column, column.kind === 'integer' ? 'BIGINT' : 'TEXT'));
               }
             }
-            await (table.owned === true ? protect(query, table.name) : stillOwned(query, table.name));
+            if (table.owned === true) {
+              await protect(query, table.name);
+            }
           }
           const owned = tables.some((t) => t.owned === true) || ownershipOf.owned.size > 0;
           const skips = owned && (await skipsRowSecurity(query));

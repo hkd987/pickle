@@ -264,6 +264,54 @@ export function checkKept(table: TableSpec, found: readonly ColumnInfo[]): void 
   }
 }
 
+/** The setting that lists the columns a person has said may be left behind, as `table.column`, separated by commas. */
+export const LEAVE_COLUMNS = 'PICKLE_LEAVE_COLUMNS';
+
+/** The columns PICKLE_LEAVE_COLUMNS lists. A part that is not a table and a column stops the service, so a slip is not taken for a yes. */
+export function leftColumns(setting: string | undefined): ReadonlySet<string> {
+  const parts = (setting ?? '').split(',').map((part) => part.trim()).filter((part) => part.length > 0);
+  const wrong = parts.find((part) => part.split('.').length !== 2 || !part.split('.').every((word) => NAME.test(word)));
+  if (wrong !== undefined) {
+    throw new Error(`${LEAVE_COLUMNS} must list columns as table.column, separated by commas, and ${JSON.stringify(wrong)} is not one.`);
+  }
+  return new Set(parts);
+}
+
+/** A table pickle keeps, as its spec says it and as the database has it: no columns when it is not made yet. */
+export interface KeptTable {
+  readonly table: TableSpec;
+  readonly found: readonly ColumnInfo[];
+}
+
+/** What a table holds that no field uses, in words, and the fields it has no column for yet: one of them may be the new name. */
+function strandedWords({ table, found }: KeptTable, stranded: readonly string[]): string {
+  const added = columnsOf(table).filter((spec) => !found.some((info) => info.name === spec.name)).map((spec) => spec.name);
+  const holds = `the table ${table.name} holds ${stranded.join(', ')}`;
+  const owners = stranded.includes(OWNER) ? `, where ${OWNER} says whose each record is, so leaving it behind shows every record to every caller` : '';
+  return `${holds}${owners}${added.length === 0 ? '' : ` (new there: ${added.join(', ')})`}`;
+}
+
+/**
+ * Refuses to start while a table pickle keeps has a column no field uses, unless a person has said
+ * the column may be left behind. A field renamed in the shape file is a new column to the store, so
+ * it would start empty and leave every value in the old one, where nobody would see them.
+ */
+export function checkStranded(kept: readonly KeptTable[], left: ReadonlySet<string>): void {
+  const stranded = kept.flatMap(({ table, found }) => {
+    const used = new Set(['id', ...columnsOf(table).map((spec) => spec.name)]);
+    const names = found.map((info) => info.name).filter((column) => !used.has(column) && !left.has(`${table.name}.${column}`));
+    return names.length === 0 ? [] : [{ kept: { table, found }, names }];
+  });
+  if (stranded.length > 0) {
+    const every = stranded.flatMap((at) => at.names.map((column) => `${at.kept.table.name}.${column}`));
+    throw new Error(
+      `The database has columns that no field of the shape file uses: ${stranded.map((at) => strandedWords(at.kept, at.names)).join('; ')}. ` +
+        'If a field was renamed, rename its column to match, or the new field starts empty and the old values are left behind. ' +
+        `If the values may be left behind, say so with ${LEAVE_COLUMNS}=${every.join(',')}, added to any it lists already.`,
+    );
+  }
+}
+
 /** Refuses to adopt a table that cannot hold the spec's records, naming everything in the way. */
 export function checkAdoption(table: TableSpec, adopts: string, found: readonly ColumnInfo[]): void {
   const problems = adoptionProblems(table, found);

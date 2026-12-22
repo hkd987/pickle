@@ -3,6 +3,7 @@ import { ADMIT_ALL, NO_EVENTS } from '@pickle/runtime';
 import { tokenAuth } from './auth.ts';
 import { oidcAuth } from './oidc.ts';
 import { postgresStore } from './postgres.ts';
+import { LEAVE_COLUMNS, leftColumns } from './sql.ts';
 import { sqliteStore } from './store.ts';
 
 export { tokenAuth } from './auth.ts';
@@ -56,10 +57,14 @@ export function bunHttp(): HttpServer {
   };
 }
 
-/** The store the settings choose: Postgres at PICKLE_DATABASE_URL when it is set, else SQLite. */
+/**
+ * The store the settings choose: Postgres at PICKLE_DATABASE_URL when it is set, else SQLite.
+ * PICKLE_LEAVE_COLUMNS lists the columns a person has said may be left behind with no field.
+ */
 export function storeFor(settings: Settings): EntityStore {
   const url = settings['PICKLE_DATABASE_URL'];
-  return url !== undefined && url.length > 0 ? postgresStore(url) : sqliteStore(settings['PICKLE_DATABASE'] ?? 'data.sqlite');
+  const left = leftColumns(settings[LEAVE_COLUMNS]);
+  return url !== undefined && url.length > 0 ? postgresStore(url, left) : sqliteStore(settings['PICKLE_DATABASE'] ?? 'data.sqlite', left);
 }
 
 /**

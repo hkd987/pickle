@@ -53,9 +53,9 @@ async function emptied(): Promise<void> {
   await direct().unsafe('CREATE SCHEMA public');
 }
 
-async function fresh(tables: readonly TableSpec[]): Promise<EntityStore> {
+async function fresh(tables: readonly TableSpec[], left?: ReadonlySet<string>): Promise<EntityStore> {
   await emptied();
-  const store = postgresStore(url);
+  const store = postgresStore(url, left);
   await store.migrate(tables);
   return store;
 }
@@ -340,7 +340,14 @@ describe('row-level security on Postgres', () => {
     const again = postgresStore(url);
     const error = await failure(again.migrate([{ name: 'todos', columns: todos.columns }]));
     expect(error.message).toContain('no longer given as owned');
+    // Once the policy is dropped by hand, the owner column is still one no field uses.
+    await direct().unsafe(`DROP POLICY ${OWNER_POLICY} ON todos; ALTER TABLE todos NO FORCE ROW LEVEL SECURITY; ALTER TABLE todos DISABLE ROW LEVEL SECURITY`);
+    expect((await failure(again.migrate([{ name: 'todos', columns: todos.columns }]))).message).toContain('leaving it behind shows every record to every caller');
     await again.close();
+    const opened = tested(postgresStore(url, new Set(['todos.owner'])));
+    await opened.migrate([{ name: 'todos', columns: todos.columns }]);
+    expect((await opened.list('todos', 10)).length).toBeGreaterThan(1);
+    await opened.close();
   });
 
   test('a service with no owned table needs no role and sets no policy', async () => {

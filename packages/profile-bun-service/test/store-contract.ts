@@ -14,8 +14,8 @@ const carts: TableSpec = {
 
 const counters: TableSpec = { name: 'counters', columns: [{ name: 'value', kind: 'integer', initial: 0 }] };
 
-/** Opens a store on empty storage and migrates it with the tables given. */
-export type OpenStore = (tables: readonly TableSpec[]) => Promise<EntityStore>;
+/** Opens a store on empty storage, which may leave these columns behind, and migrates it with the tables given. */
+export type OpenStore = (tables: readonly TableSpec[], left?: ReadonlySet<string>) => Promise<EntityStore>;
 
 /** A store as the tests use it: generated code's view in one scope, with the port's migrate and close. */
 export interface Tested extends Store {
@@ -60,8 +60,8 @@ function ticks(): Promise<void> {
 }
 
 export function storeContract(open: OpenStore): void {
-  async function withStore(run: (store: Tested) => Promise<void>, tables: readonly TableSpec[] = [carts]): Promise<void> {
-    const store = tested(await open(tables));
+  async function withStore(run: (store: Tested) => Promise<void>, tables: readonly TableSpec[] = [carts], left: ReadonlySet<string> = new Set()): Promise<void> {
+    const store = tested(await open(tables, left));
     try {
       await run(store);
     } finally {
@@ -299,7 +299,7 @@ export function storeContract(open: OpenStore): void {
         expect((await failure(store.insert('carts', { 'total) VALUES (1); --': 1 }))).message).toContain('Not a valid table or column name');
         const id = await store.insert('carts', {});
         expect((await failure(store.update('carts', id, { 'status = 1 --': 'x' }))).message).toContain('Not a valid table or column name');
-        expect((await failure(store.migrate([{ name: 'carts', columns: [{ name: 'a b', kind: 'text', initial: '' }] }]))).message).toContain(
+        expect((await failure(store.migrate([{ ...carts, columns: [...carts.columns, { name: 'a b', kind: 'text', initial: '' }] }]))).message).toContain(
           'Not a valid table or column name',
         );
       }));
@@ -339,11 +339,46 @@ export function storeContract(open: OpenStore): void {
         expect(await store.get('carts', second)).toEqual({ id: second, total: 0, status: 'open', coupon: 'SAVE10', items: 3 });
       }));
 
-    test('never drops a column that the specs no longer name', () =>
+    test('refuses to start when a renamed field would leave its values behind, naming the column and the new field, and changes nothing', () =>
       withStore(async (store) => {
-        const id = await store.insert('carts', { total: 8 });
-        await store.migrate([{ name: 'carts', columns: [] }]);
-        expect(await store.get('carts', id)).toEqual({ id, total: 8, status: 'open' });
+        const id = await store.insert('carts', { total: 8, status: 'paid' });
+        const renamed: TableSpec = { name: 'carts', columns: [{ name: 'total', kind: 'integer', initial: 0 }, { name: 'state', kind: 'text', initial: 'open' }] };
+        expect((await failure(store.migrate([counters, renamed]))).message).toBe(
+          'The database has columns that no field of the shape file uses: the table carts holds status (new there: state). ' +
+            'If a field was renamed, rename its column to match, or the new field starts empty and the old values are left behind. ' +
+            'If the values may be left behind, say so with PICKLE_LEAVE_COLUMNS=carts.status, added to any it lists already.',
+        );
+        expect(await store.get('carts', id)).toEqual({ id, total: 8, status: 'paid' });
+        expect(await failure(store.list('counters', 1))).toBeInstanceOf(Error);
+      }));
+
+    test('names every column no field uses, of every table, in one refusal', () =>
+      withStore(
+        async (store) => {
+          const { message } = await failure(store.migrate([{ name: 'carts', columns: [] }, { name: 'counters', columns: [] }]));
+          expect(message).toContain('the table carts holds total, status; the table counters holds value.');
+          expect(message).toContain('PICKLE_LEAVE_COLUMNS=carts.total,carts.status,counters.value,');
+        },
+        [carts, counters],
+      ));
+
+    test('leaves a column behind once a person has said it may, keeping its values, and still refuses any other', () =>
+      withStore(
+        async (store) => {
+          const id = await store.insert('carts', { total: 8, status: 'paid' });
+          await store.migrate([{ name: 'carts', columns: [{ name: 'total', kind: 'integer', initial: 0 }] }]);
+          expect(await store.get('carts', id)).toEqual({ id, total: 8, status: 'paid' });
+          expect(await store.insert('carts', { total: 9 })).toBe(id + 1);
+          expect((await failure(store.migrate([{ name: 'carts', columns: [] }]))).message).toContain('the table carts holds total.');
+        },
+        [carts],
+        new Set(['carts.status', 'counters.total']),
+      ));
+
+    test("an adopted table's other columns are another system's, and stop nothing", () =>
+      withStore(async (store) => {
+        await store.migrate([{ name: 'baskets', adopts: 'carts', columns: [{ name: 'total', kind: 'integer', initial: 0 }] }]);
+        expect(await store.list('baskets', 1)).toEqual([]);
       }));
 
     test('creates several tables at once, each with its own ids', () =>
@@ -389,7 +424,7 @@ export function storeContract(open: OpenStore): void {
 
     test('refuses a column initial that is not a whole number', () =>
       withStore(async (store) => {
-        const error = await failure(store.migrate([{ name: 'carts', columns: [{ name: 'rate', kind: 'integer', initial: 0.5 }] }]));
+        const error = await failure(store.migrate([{ ...carts, columns: [...carts.columns, { name: 'rate', kind: 'integer', initial: 0.5 }] }]));
         expect(error.message).toBe('A column default must be a whole number: 0.5');
         expect(await store.insert('carts', {})).toBe(1);
       }));
