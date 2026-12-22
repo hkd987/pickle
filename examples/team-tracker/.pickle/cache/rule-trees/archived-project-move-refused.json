@@ -1,6 +1,9 @@
 {
-  "digest": "d66acfe1d841b3e432408a4d0429fcb30e726aeeb36b5e264c92db971d669296",
-  "key": "e37906af3e89ca6dc17dedbdd022dd5c2f8b163bbddce5bf9209e29642fe5c57",
+  "digest": "9cd9fe92d2b166bbc53f3e851daaa90cc37465b3ec9939c152c15f3ecbe1314d",
+  "key": "b1636a1ad3057776280c2467b2d2d9980f76bc5043214eca00ecf64ceaaab8b3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "archived-project-move-refused",
   "text": "Moving a task that is still to do into an archived project is refused as project archived, and the task stays in its project",

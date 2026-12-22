@@ -1,6 +1,9 @@
 {
-  "digest": "093bfdc2a50046fe193effbe0bc0bc435f6de18b28ed3fe751de2d6c8e19f9a8",
-  "key": "84d761427fe0e1b94e7ebfe7f893393be02c5b6df277bcd61cd7ba9e98b977f8",
+  "digest": "8841afbc946c5cbbf22a000d39a481763589e834baa6d1caa689e8cb49c89e6f",
+  "key": "f477d3e0613024ea720570a18562c9489226c2057c99c05a4715c7c4468f0d18",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client command, the rule's scenarios must pass.",
   "rule": "client-command",
   "text": "Running the client command with a contract file and a client file, when either is empty text, writes through the shell port the line \"pickle: pickle client needs --from, a service's contract.json, and --to, the file to write the client to\" and exits with 1; otherwise it reads the file at the absolute path the shell port gives for the contract file; when there is no such file, it writes the line \"pickle: there is no file \" and that path, and exits with 1; when the data port refuses the file's text as JSON, the line \"pickle: \", that path, \" is not JSON: \" and the error, and exits with 1; when the JSON is an object with the key \"library\", the line \"pickle: \", that path, \" is a library's contract; a library is imported, not called, so it has no client\", and exits with 1; when reading a client contract from its JSON fails, the line \"pickle: \", that path, \" is not a contract pickle can read: \" and the error, and exits with 1; when the contract has no calls, the line \"pickle: \", that path, \" has no calls, so there is nothing for a client to call\", and exits with 1; otherwise it writes the client file of the contract to the absolute path the shell port gives for the client file, then the line \"wrote \", that path, \": \", the number of calls and \" call\", or \" calls\" when the number is not 1, and exits with 0; it writes no other file, and none when it exits with 1",

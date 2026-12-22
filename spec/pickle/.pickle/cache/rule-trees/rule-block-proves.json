@@ -1,6 +1,9 @@
 {
-  "digest": "a29b2c3f34660c6dd8ff300845e3b5a4278af83826f01f2a764fc1ad9a17e6a5",
-  "key": "359f3d73f9303366740ceccfded8b71c3bece19b723e2f3a64e2bb0c2990b0f9",
+  "digest": "bc3a5a44aecf1329df3e8fb357543e10a826cdbda6d1953424166d5cbf5ce42c",
+  "key": "f45847e81eaa19900612a85d9f4c3c40418d424527fb71bb8c74b95cdfb964e6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-proves",
   "text": "A rule with a tag that starts with \"@proves:\", or in a feature file with such a tag, has the error proves-tag, with the message \"Rule \", the rule's text in double quotes, and \" has a @proves tag. Leave it out: the compiler binds each rule to its code.\", at the rule's location",

@@ -1,6 +1,9 @@
 {
-  "digest": "f82fb9183da0a6cf101aa3a12b4ad4e40784c2d150a31b2c2addbb8461b7bb11",
-  "key": "7d3462283e9b044398d3be6f3b99d2247b2008a377be02f80feb1e3d7961ba97",
+  "digest": "ca134fbdaeb228c6b14797f76bd016218ea9b8b38acd0e59e33f3c8fa1c8ee3f",
+  "key": "55ec143081afc8b3a201c392885d54347f07e64f7ab82699d74bcb096425bd35",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to cached examples, the rule's scenarios must pass.",
   "rule": "cached-examples",
   "text": "The cached examples of an entry, for a signature, are the entry's \"examples\" when the entry is an object whose \"signature\" is exactly that signature and whose \"examples\" are a list; otherwise there are none",

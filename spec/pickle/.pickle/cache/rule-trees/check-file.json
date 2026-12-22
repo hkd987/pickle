@@ -1,6 +1,9 @@
 {
-  "digest": "6ffb5179618caa97e9ae79212b5cbc740208075bb6f42ff86f841fc719464283",
-  "key": "631cfe03876bd2eef6ab4df6d3ef4f54b6f83b4214a640feee01028671acba93",
+  "digest": "60d89246cca2540c8442d633f01362f70981d8dcffeeb46eb8dce5339c0d318e",
+  "key": "8a6935851e464ff38350c56ddbb6d161e44ef2ce13f9e2792c6435def032ceff",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check file, the rule's scenarios must pass.",
   "rule": "check-file",
   "text": "An operation's check file is the check file's header; \"import type { RuleCheck } from '@pickle/runtime';\"; \"import { \", its name, \" } from '../../src/logic/\", its name in kebab case, \".ts';\"; \"import type { \", its input type, \", \", its output type, then, when it refuses, \", \" and its refusal type, \" } from '../../src/types/index.ts';\"; an empty line; \"export const check: RuleCheck<\", its input type, \", \", its result type, \"> = {\"; \" rule: \" and the rule's id quoted; \" text: \" and the rule's text quoted; \" operation: \" and its name quoted; \" seed: \" and the seed; \" runs: \" and the runs; \" input: \" and its input spec with the tree's assumptions, exactly as the input spec writes it; \" output: { kind: 'object', fields: {\", a line break, for each of its output fields four spaces, its name, \": \", the spec of its type with no range and \",\", separated by line breaks, a line break and \" } }\"; \" property: \" and the tree's property; \" examples: \" and the examples; when it refuses, \" refuses: [\", each of its reasons quoted, separated by \", \", and \"]\"; when the tree has an assumption with a ref, \" assumes: (input) => \" and the conditions of the tree's assumptions that have a ref, in order, joined by \" && \"; \" call: \" and its name; each of those from rule to call followed by \",\"; then \"};\" and an empty line; all joined by line breaks",

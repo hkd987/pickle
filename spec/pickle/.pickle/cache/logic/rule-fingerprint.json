@@ -1,9 +1,12 @@
 {
-  "basis": "f2507745e5609704fb10f178b318d1c5b33b216b5cbccada1899bcc43de1a4ed",
+  "basis": "43807dd66bc24c96c0334a38b98cccc095a0ed410630210fadc7b4421af1f2c4",
   "body": "const scenarios: T.Json[] = rule.scenarios.map((scenario): T.Json => {\n  const steps: T.Json[] = scenario.steps.map((step): T.Json => {\n    const head = step.keyword + ' ' + step.text;\n    if (step.docString !== undefined) {\n      return head + '\\n' + canonicalJson(step.docString);\n    }\n    return head;\n  });\n  const base: T.JsonObject = { name: scenario.name, steps };\n  if (scenario.examples.length > 0) {\n    const examples: T.Json[] = scenario.examples.map((table): T.Json => {\n      const rows: T.Json[] = [table.header, ...table.rows];\n      return rows;\n    });\n    return { ...base, examples };\n  }\n  return base;\n});\nconst pattern: T.Json = rule.pattern === undefined ? null : rule.pattern;\nreturn {\n  id: rule.id,\n  text: rule.text,\n  assumes: rule.assumes,\n  pattern,\n  level: rule.level,\n  scenarios,\n};",
-  "digest": "da8575256b1ef3a618e7ca1ea953791179b56263ce66675e475057e361f0d5c6",
-  "key": "d76f7e649a190881b30d3a12ddd512b0efe2b34f15f67ee3092243aae8391830",
+  "digest": "cacf1f8ec523dd049031f38d86fecb9926d356111c46bcab01492bee11741796",
+  "key": "0fed082a1b6af1ef30cb21a6174965aa121e8be6d1bfe84b70387bae351df430",
   "operation": "ruleFingerprint",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "rule-fingerprint"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "13d6a223106b7cc0513f74c9e2176383f01122435771bf338c8ab619b94a51c5",
-  "key": "0614a85de8098a7d3351234326b831ed38d603b4254309c88737c42f3b2a61fc",
+  "digest": "79f82f1bda3dd6fb986bb49de9e59fc1b3ff01a7458861ff5ccdbdcecaea7c6b",
+  "key": "046c9493a2920e4e6626370efdf90536840ed70f1d04577f22fc6d46c766f119",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "started-task-refused",
   "text": "Moving a task that is in progress or done is refused as task started, whatever project it is moved to, and the task stays in its project",

@@ -1,6 +1,9 @@
 {
-  "digest": "c77ab715cf37e13b1f4618d2a19f29b545c80a3eb719afe37f707d6e6a04ba70",
-  "key": "ebd259041a0b5dd9e423beed01aba9d18b309739cb6c42c2f62cdfdca5042070",
+  "digest": "7a979308277da45f68a740a8a5216442dea745f368bea2788ec177cdd3b6f9f4",
+  "key": "e0076e8d3661069026851466d81ce8e28673aa85a8ecc03d02f4c6cd85f184a3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "config-build",
   "text": "pickle.json's build, left out, is 3 repair retries, the model sonnet, the test model sonnet, 200 property runs and the one target bun-linux-x64; otherwise it is read as build settings, and their problems are pickle.json's",

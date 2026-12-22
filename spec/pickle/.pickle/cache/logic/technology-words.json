@@ -1,9 +1,12 @@
 {
-  "basis": "86ebae8359ffdccbaf8b4eeaa927f3fd8beddf68b579279746b186ae130b7174",
+  "basis": "12e10079a43be201160fe9705cceebd8e006290f209cedc73ed1c17c39ff9dba",
   "body": "return [\n  \"sql\",\n  \"sqlite\",\n  \"postgres\",\n  \"postgresql\",\n  \"mysql\",\n  \"mongodb\",\n  \"database\",\n  \"http\",\n  \"https\",\n  \"api\",\n  \"endpoint\",\n  \"json\",\n  \"xml\",\n  \"yaml\",\n  \"graphql\",\n  \"url\",\n  \"typescript\",\n  \"javascript\",\n  \"bun\",\n  \"nodejs\",\n  \"react\",\n  \"docker\",\n  \"kubernetes\",\n  \"redis\",\n  \"kafka\",\n  \"jwt\",\n  \"oauth\",\n  \"status code\",\n  \"request body\",\n  \"response body\",\n  \"query string\",\n];",
-  "digest": "18b4efc89ed577b1130293ee00b4ec911d54e86c398fa195b893638859ae4e2d",
-  "key": "27722673793b6acbe79866dfa328e21b2be37d78c0e4ba9c8c7f705e23aec1d5",
+  "digest": "444b590b55c65be39d1bebaae51347223006a9016eae5d8330daa59badbae7ec",
+  "key": "c41e539ff0c13a28837bc13d97faf70a0a3ce5847c2c03326868aa1843ba0ea3",
   "operation": "technologyWords",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "technology-word-list"
   ]

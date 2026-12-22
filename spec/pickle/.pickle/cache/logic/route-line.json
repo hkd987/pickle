@@ -1,8 +1,8 @@
 {
-  "basis": "6874ec50e2511ba47a2d971e266f9743f4a9a743c9ce442ed8c089f6137f7da8",
+  "basis": "a845c0a114c543186dab8965c5a71188eace8a3a27d6528995398a26e43c3742",
   "body": "const location = route.file !== undefined\n  ? ` (${route.file}:${route.line})`\n  : ` (line ${route.line})`;\nlet result = `${route.method} ${route.path}${location}`;\nif (route.body.length > 0) {\n  result += `, body: ${route.body.join(', ')}`;\n}\nif (route.query.length > 0) {\n  result += `, query: ${route.query.join(', ')}`;\n}\nreturn result;",
-  "digest": "a707d959760ef5d5e06eb7ea7f58f61947f02b3578709671fb27335cdd6620be",
-  "key": "f39081195c583f4c37a28ce99d3e74101042016af89db350f8d6f49c8dd47f8b",
+  "digest": "6faa564d86026a0d7a4e2ab0ec5f99a2540540413545991d3377b1419feb4c5b",
+  "key": "ea55fc3d5cf027530f2cca5beece82b56fd862f558d6fc41443563c1380b6cbb",
   "operation": "routeLine",
   "origin": {
     "model": "sonnet",

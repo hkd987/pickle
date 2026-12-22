@@ -1,6 +1,9 @@
 {
-  "digest": "ff6373b77291b2298d75cf0471bf4cf41caf7de6a5692d3f3e3bca88b3f39af4",
-  "key": "bb987e989d17855c712311b15b474fab0f2823efab1f574ce021d5f386bd1938",
+  "digest": "22b1c89c2435fb2dcae430b3c25fa603ded7a3789a677ccec13bbb54f459f331",
+  "key": "7b43767b3d0841d9664c9c57742ef492e8ba0b4ac4cf836df3809f615083ed96",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to line share, the rule's scenarios must pass.",
   "rule": "line-share",
   "text": "The lines of a text are its parts between line feeds, and a line counts when it holds something other than white space; the template's lines are those of the files a template wrote and of each library text, and the model's lines are those of the files the model wrote",

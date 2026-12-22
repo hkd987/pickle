@@ -1,6 +1,9 @@
 {
-  "digest": "0684f4d468d2ddeb1cf1f9a7c927700cd08d5720e58c5902a8d901c98228f504",
-  "key": "3ef3128416a0a6c441785fd276357777b7f5363167987864aa06cb5bf1596c68",
+  "digest": "cca974bd45c5895367d7b80871e2ec9a26d7fe0f06173f4ac565933cbb15db9c",
+  "key": "4c8777edd826f26b87435ede148c04cb14316adff2aff19703b499327add9334",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read schedule, the rule's scenarios must pass.",
   "rule": "schedule-read",
   "text": "A schedule's problems come in this order: that of its number of fields, then each field's, in the order second, minute, hour, day, month and weekday, then that no date matches, which is checked only when its fields have no problems; a schedule with a problem gives none; otherwise the schedule has its text as given and the values of each of its fields",

@@ -1,6 +1,9 @@
 {
-  "digest": "c364756e5d20c6cb5a734965cc712bd54c07bce73798798a458976ea66669ea4",
-  "key": "f7576dc0e4b46e9893b0e48b6e704046bf405b24f8d70a7312217a5ffc46fcf0",
+  "digest": "4100ba20fa22ef5e79088d126e9e91dd92128480ed505b329861eb4d8ff384f3",
+  "key": "f879731cf051ff7598e1af500a03611fd8242382019911c61bc3469a5102fa2c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to round ends, the rule's scenarios must pass.",
   "rule": "round-ends",
   "text": "A round ends the build when nothing failed, with no logic, steps or internal failures; when anything internal failed; in a release build; or when the round has reached the number of repairs allowed",

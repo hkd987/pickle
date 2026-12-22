@@ -1,6 +1,9 @@
 {
-  "digest": "a69c340157be27b66206ed84cf4b5a066c08bc892a1a3f873142b3492047a369",
-  "key": "223ab81c49e669b107b8ba2e008cb5a0d4a233d1d639e7757423cf4be2bea68a",
+  "digest": "99e4915640e9f6b1be96840dec53be682ae1b0f8f8ad6b344d423234b622669b",
+  "key": "8036a1da1274b5cc4fcf21d7db36948d336337fb8c43806816e724f25a5284dc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to prompt type words, the rule's scenarios must pass.",
   "rule": "prompt-type-words",
   "text": "A type's words in a prompt are, for a scalar, the scalar's name; for any JSON value, \"any JSON value\"; for a named type, its name; for a list, \"list of \" and the words in a prompt of its items' type; for a result, \"result<\", the words in a prompt of its value's type, \", \", those of its error's type, and \">\"; and for a machine, the machine's name, \": one of \" and the states of the shape's first machine with that name, each between single quotes, separated by \" | \", with nothing after \": one of \" when the shape has no machine with that name",

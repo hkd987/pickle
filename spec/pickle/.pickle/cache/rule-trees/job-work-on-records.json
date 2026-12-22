@@ -1,6 +1,9 @@
 {
-  "digest": "07b5c1d5d4d9403b4ce20f674e652f1279c12f917b043d55c974f4475ce0b432",
-  "key": "ee5af850da4519f3bb928692ece386ac796b009e0cf35254da93bc916111fa8c",
+  "digest": "b461c8aea0efb4523419545580e65e176ad729107a48d77342898f752fe9cb7c",
+  "key": "8c55578d3e3bc812fb7535c2cce5e6bbf15d5eb13bbad1c592968c14e3e8915a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-on-records",
   "text": "The work of a job without into is these lines: \"const problems: string[] = [];\"; \"const result = { records: 0, changed: 0 };\"; \"for await (const row of rows) {\"; \" result.records += 1;\"; then, each after two spaces, the lines that read its record, its checked call, and the transition checks of its operation against P; then \" if (\", for each of its operation's changes, \"output.\", the change, \" === \", P, \".\", the change, separated by \" && \", or true when it changes none, \") {\"; \" continue;\"; \" }\"; \" const updated: \", the entity's name in Pascal case, \" = { ...\", P, then, for each change, \", \", the change, \": output.\" and the change, and \" };\"; \" await tx.update(\", the entity's table name quoted, \", \", P, \".id, \", P, \"Row(updated));\"; \" result.changed += 1;\"; \"}\"; and \"return result;\"; where P is the parameter name of the entity the job reads",

@@ -1,9 +1,12 @@
 {
-  "basis": "8b2d6066cc26032609af3cbc385089a1fbaa128634b7c07a094e2e8882f0e8de",
+  "basis": "fc8798a008c57435563a68c970b24973230e2e7932371b73993ebdbd7b02a706",
   "body": "if (!T.isJsonArray(value)) {\n  return T.err(path + ' must be a list');\n}\nconst fields: T.ContractField[] = [];\nconst seen: string[] = [];\nfor (let i = 0; i < value.length; i++) {\n  const item = value[i];\n  if (item === undefined) {\n    return T.err(path + '[' + i + '] must be an object');\n  }\n  const itemPath = path + '[' + i + ']';\n  const read = readContractField(item, itemPath, records);\n  if (!read.ok) {\n    return T.err(read.error);\n  }\n  if (seen.includes(read.value.name)) {\n    return T.err(itemPath + ' has the name of an earlier field');\n  }\n  seen.push(read.value.name);\n  fields.push(read.value);\n}\nreturn T.ok(fields);",
-  "digest": "38c01f8ab023860dc0320df9ef4caf732fe8d559283ac2032c1ab04ca853df6d",
-  "key": "3320af87cdef502bf6607a81c940fac00855a1063dbd0d5fd44fb72f6618a4e7",
+  "digest": "bc3ed92ded0730d0ead46dbaab72d28bc67e4501d939caf2419bfec24ff76b5f",
+  "key": "c6b67ef4aea5d63b6e1a61a7f861250d31efd178ba700a4e18d0309c53b608ec",
   "operation": "readContractFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "contract-read-fields"
   ]

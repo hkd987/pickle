@@ -1,9 +1,12 @@
 {
-  "basis": "a0d00d4eee8a47e66978cc8409eaef6e9d49af4c4cc76e784f45f0a447d0038b",
+  "basis": "091747421e34a8ed4a23e8a18dbfd4b03e7ddc53d8a7d0531e55f1bf4ee0ed87",
   "body": "const trees = task.rules.map((rc) => rc.tree);\nconst header = (() => {\n  const op = task.operation;\n  switch (op.kind) {\n    case 'operation':\n      return '   Examples, run end to end through the service:';\n    case 'function': {\n      const ports = op.ports;\n      if (ports !== undefined && ports.length > 0) {\n        return '   Examples, run by calling the workflow on fake ports:';\n      }\n      return '   Examples, run by calling the function directly:';\n    }\n  }\n})();\nconst out: string[] = [];\ntask.rules.forEach((rc, index) => {\n  out.push(`${index + 1}. ${rc.rule.id}: ${rc.rule.text}`);\n  for (const a of rc.rule.assumes) {\n    out.push(`   Assumes: ${a}`);\n  }\n  const checked = treeAsChecked(rc.tree, trees, task.shape);\n  out.push(`   Checked as: ${restate(checked, task.shape)}`);\n  out.push(header);\n  for (const line of scenarioLines(rc.rule, '     ')) {\n    out.push(line);\n  }\n});\nreturn out;",
-  "digest": "25e3889cafa542cb705b754d0c7260360d8d718af284de71e994288843aa1259",
-  "key": "5cccbf31cfb1fdb1dfefd3d250485da1984caa34e602791916b2cb3889eb16f4",
+  "digest": "017aa327dc1ddd48d80456972ee7c627328af1835bd9f6d14cde01e9b741699d",
+  "key": "e3f79398bca6e969c81a4e81ee0269f3bf2f6ea15c20de7f643398bad5e0b407",
   "operation": "logicRuleLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "logic-rule-lines"
   ]

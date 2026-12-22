@@ -1,9 +1,12 @@
 {
-  "basis": "c69e20cfea08ffc50b5b6dd31240a9985bfdf0afe70f9645e9f1f51ab23ce5e7",
+  "basis": "e96280a01c5689de2c71567150aa9ccec71ed245e23d9a1656701e7b4e388e48",
   "body": "const lines: string[] = [\n  \"# A draft that pickle reverse made from schema.lock.json. Each entity adopts the table it was\",\n  \"# read from. Add what only you know: who may call what, the operations and their rules, and how\",\n  \"# each machine's states may change.\",\n];\nif (draft.entities.length === 0) {\n  lines.push(\"entities: {}\");\n} else {\n  lines.push(\"entities:\");\n  for (const e of draft.entities) {\n    if (e.fields.length === 0) {\n      lines.push(\"  \" + e.name + \": {}\");\n    } else {\n      lines.push(\"  \" + e.name + \":\");\n      for (const f of e.fields) {\n        lines.push(\"    \" + f.name + (f.optional === true ? \"?\" : \"\") + \": \" + f.type);\n      }\n    }\n  }\n}\nif (draft.machines.length > 0) {\n  lines.push(\"\");\n  lines.push(\"machines:\");\n  for (const m of draft.machines) {\n    lines.push(\"  \" + m.name + \":\");\n    lines.push(\"    states: [\" + m.states.join(\", \") + \"]\");\n    lines.push(\"    transitions: []\");\n  }\n}\nif (draft.entities.length > 0) {\n  lines.push(\"\");\n  lines.push(\"tables:\");\n  for (const e of draft.entities) {\n    lines.push(\"  \" + e.name + \":\");\n    lines.push(\"    table: \" + e.table);\n    const renamed = e.fields.filter((f) => f.column !== f.name);\n    if (renamed.length > 0) {\n      lines.push(\"    columns:\");\n      for (const f of renamed) {\n        lines.push(\"      \" + f.name + \": \" + f.column);\n      }\n    }\n  }\n  const hasExtras = draft.entities.some((e) =>\n    e.fields.some((f) => f.start !== undefined || f.limit !== undefined),\n  );\n  if (hasExtras) {\n    lines.push(\"\");\n    lines.push(\"fields:\");\n    for (const e of draft.entities) {\n      for (const f of e.fields) {\n        if (f.start === undefined && f.limit === undefined) continue;\n        let body = \"\";\n        if (f.start !== undefined) body += \"default: \" + JSON.stringify(f.start);\n        if (f.start !== undefined && f.limit !== undefined) body += \", \";\n        if (f.limit !== undefined) body += \"limit: \" + String(f.limit);\n        lines.push(\"  \" + e.name + \".\" + f.name + \": {\" + body + \"}\");\n      }\n    }\n  }\n}\nreturn lines.join(\"\\n\") + \"\\n\";",
-  "digest": "aadbe8116d7772584d4f3db1d521c1b75ac086cf171d34d728f28da0954f5f48",
-  "key": "b2fdf892d7c5a28a2a4ed3c4c4c0fdcca50a664fca20ca2724dc2ee71c4d10a5",
+  "digest": "00aaf1cc78a206fe360c10b9aa17aa6c6d9723603a82f5bb3cc00d73f6b92888",
+  "key": "3549a17412aed74545b5370d43d27e972a42f3440624504494bf977a6a2f2cca",
   "operation": "draftText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "draft-text"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "055f7884bbfd9ba71a83a866c8ca07ab9ec36044e94b2ec28e3dce4541c6a31d",
+  "basis": "4de6bf996ca98c5b6a7d194584cec6e4af4e6760045ea6481e719f99318184de",
   "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst name = value['name'];\nif (typeof name !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(name)) {\n  return T.err(path + '.name must be a name in camel case');\n}\nconst rawType = value['type'];\nconst typeValue: T.Json = rawType === undefined ? null : rawType;\nconst typeResult = readContractType(typeValue, path + '.type', records);\nif (!typeResult.ok) {\n  return T.err(typeResult.error);\n}\nconst nullable = value['nullable'];\nif (nullable !== undefined && typeof nullable !== 'boolean') {\n  return T.err(path + '.nullable must be true or false');\n}\nconst optional = value['optional'];\nif (optional !== undefined && typeof optional !== 'boolean') {\n  return T.err(path + '.optional must be true or false');\n}\nconst field: T.ContractField = {\n  name,\n  type: typeResult.value,\n  ...(nullable !== undefined ? { nullable } : {}),\n  ...(optional !== undefined ? { optional } : {}),\n};\nreturn T.ok(field);",
-  "digest": "45ff713ba7c20fae70e29b33c04f67a67ad81694c0eccd2a8b5228e07fd81cf7",
-  "key": "14856ec1ddcdae7f44427045637d1c631363a263030269eff65ca41df397018f",
+  "digest": "cd94138b15910d410ebe043e1b35b9d6ca1411f1036843e49c6556a3672552c0",
+  "key": "94b9be5f41ee75abe02dc40a8696d9d69d8dd2373a9dbc23e84256d23c8af38d",
   "operation": "readContractField",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "contract-read-field"
   ]

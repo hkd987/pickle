@@ -1,6 +1,9 @@
 {
-  "digest": "a72077fdac006ec868c1f98b5efc62f6dee93e487170b24ac2f00958a2c94e1c",
-  "key": "3f76c33aec7b6161544ea97d1c51c33f1138a399c01cc0641d05c287dfff0a8a",
+  "digest": "1af2483be4d5e3c941cdcbbb1738230b99587b4a1d4853449c35cf5a12ed8f6a",
+  "key": "2278091aedeeb24ec69c1ebd8ccf8f94c0abca3c7bb0d0ccf407750d4e105bcd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to entity type lines, the rule's scenarios must pass.",
   "rule": "entity-type-lines",
   "text": "An entity's type lines are \"export type \", its fields type and \" = {\", then each field as \" readonly \", its name, \": \", its type in TypeScript with no prefix, \" | null\" when the field may hold null, and \";\", then \"};\", then \"export type \", its name in Pascal case, \" = \", its fields type and \" & { readonly id: number };\", and an empty line",

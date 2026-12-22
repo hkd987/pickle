@@ -1,9 +1,12 @@
 {
-  "basis": "6160477a108cb451e276ffb4965654255a0ac3ed98271947eb455ed3f1d2bfec",
+  "basis": "bdb467d43c43d4cdafae7686c34edd9eb1702e4fd7a102b4bad3184047be9a3c",
   "body": "const fieldEntry = (f: T.RecordField): T.Json => ({\n  name: f.name,\n  type: typeWords(f.type, shape),\n  optional: f.optional,\n});\nswitch (type.kind) {\n  case 'enum':\n    return { name: type.name, values: [...type.values] };\n  case 'record': {\n    const fields = type.fields.map(fieldEntry);\n    if (type.tag !== undefined) {\n      return { name: type.name, kind: type.tag, fields };\n    }\n    return { name: type.name, fields };\n  }\n  case 'union': {\n    const variants = type.variants.map((v): T.Json => {\n      const fields = v.fields.map(fieldEntry);\n      if (v.record !== undefined) {\n        return { kind: v.name, record: v.record, fields };\n      }\n      return { kind: v.name, fields };\n    });\n    return { name: type.name, variants };\n  }\n}",
-  "digest": "6bfb7804fa4d3cc2aab49f3ecceab1fbe43f6f002ca7a9449028eea5073d63cf",
-  "key": "43d3d6569edb2edfcd6116de2a2b41a6e3076393f8683e8ac907394f5ca53c40",
+  "digest": "256351b6b0245316b494a162613cf622bb5bbbb7cce10d52d97c32c2dc7fba31",
+  "key": "fb651828e4c777c9f9d2323403b8e13f838eda774ad9cff1909cbc2f4dc9b9a3",
   "operation": "typeEntry",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "type-entry"
   ]

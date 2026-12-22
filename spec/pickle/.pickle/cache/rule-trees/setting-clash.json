@@ -1,6 +1,9 @@
 {
-  "digest": "6942d26fbae200d67fafb5faebf9c871683ffececf9de354b4a5a9869d2dabe0",
-  "key": "33e387e6f21afa93bc153dcf4755dc88c1dc07e8e9dc49dedf770b4941fc41a6",
+  "digest": "807b4243d5dca31d63f3ee8242d2e838d4abfa665de24bbfa914838fb14d6350",
+  "key": "e6b74539804b176265a5eb955fda5707e95a13baae3dbcc41091a78b7f17cdf1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "setting-clash",
   "text": "A setting whose atLeast is more than its atMost is a setting-clash problem with the message '\"fields.', the name, '\" gives atLeast ', atLeast, ', more than atMost ', atMost, '.'; otherwise a default that is less than atLeast, more than atMost, or blank when blank is false is a setting-clash problem with the message '\"fields.', the name, '\" gives a default that its own checks refuse.'; either sets nothing; numbers are written in decimal, with a minus sign when below zero; a text is blank when it is empty once String.prototype.trim has trimmed it",

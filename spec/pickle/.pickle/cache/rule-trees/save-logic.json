@@ -1,9 +1,13 @@
 {
-  "digest": "997f5b4c0581b6fcde0b17c9901e89c97298ee65142468204126b12afea48975",
-  "key": "e58014d0825f5fa361dec78cefa5c717603724cb38bb6431d05a4837b15b3234",
+  "digest": "e1d21983760853e8bbb9cd0e0533533043c2b3ca982d0e20e1c75390ee3fa8c9",
+  "key": "c42a47281a4db99d38af8b98af8cef23995fd40e2ac3871176083fd9e592a573",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to save logic, the rule's scenarios must pass.",
   "rule": "save-logic",
-  "text": "Saving a logic unit, for the model, writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, sealed, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"operation\", the callable's name; \"rules\", the ids of its rules in order; \"body\", its body; and \"origin\", with the fields \"status\", the unit's status, and \"model\", the model",
+  "text": "Saving a logic unit writes its entry only when the unit has a body and its status is not reused, and answers whether it wrote; the entry goes to the logic file for the callable's name, sealed, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"operation\", the callable's name; \"rules\", the ids of its rules in order; \"body\", its body; and \"origin\", with the fields \"status\", the unit's status, and, only when the unit has a writer, \"model\", its writer",
   "tree": {
     "assumes": [],
     "operation": "saveLogic",

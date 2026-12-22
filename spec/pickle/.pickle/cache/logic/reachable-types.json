@@ -1,9 +1,12 @@
 {
-  "basis": "e755602391cff7fdac50572eff4ee12bd8650f9dc2d382791a3778f33c474c02",
+  "basis": "6f7a7700466280d21200fa8e7fb7c82984a19df7ff3365b6eacedcc439cd1c14",
   "body": "const byName = new Map<string, T.TypeDecl>();\nfor (const d of types) {\n  if (!byName.has(d.name)) byName.set(d.name, d);\n}\nconst seen = new Set<string>();\nconst queue: string[] = [];\nfor (const v of from) {\n  for (const n of namedIn(v)) queue.push(n);\n}\nwhile (queue.length > 0) {\n  const n = queue.pop();\n  if (n === undefined || seen.has(n)) continue;\n  const d = byName.get(n);\n  if (d === undefined) continue;\n  seen.add(n);\n  for (const u of typeUses(d)) {\n    if (!seen.has(u)) queue.push(u);\n  }\n}\nconst result: T.TypeDecl[] = [];\nconst emitted = new Set<string>();\nfor (const d of types) {\n  if (seen.has(d.name) && !emitted.has(d.name)) {\n    emitted.add(d.name);\n    result.push(d);\n  }\n}\nreturn result;",
-  "digest": "22f1bff1d2c87cbdfa110dfb6dabf614a489c3d7367b0c98fc7f9c6339f87af2",
-  "key": "daa9c3979fea1cbcd3a87abe0f0e8deb900aa9522fa62d136273b16a11f41358",
+  "digest": "181579ff8dcb063ea42545b6d82781c7d5daabe08718995c6da46634a440f766",
+  "key": "d9a795fa4e96f8e889ee7056681988f0e74067e2c014ed2299b73d11abaf24f1",
   "operation": "reachableTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "reachable-types"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "9c26549563a7a0185e3443be5e61a1ed25d4e6d50d1d7718a563a2f7f9b96f94",
-  "key": "f1838a480820590d3c2a26c87c39ed202b4e0fc846683a6d584640c3ec65730b",
+  "digest": "693359b193c2e3d7fc552d82e02951fd651f34df90012fb85cac6fa2640677c0",
+  "key": "9ed663312335aabe8c8069d8076848cbefd451d3d059b557eeadd0b2d99c2aeb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to output fields, the rule's scenarios must pass.",
   "rule": "output-fields",
   "text": "An operation's output fields are, for each of its changes in order, the first field of its entity with that name, and then the fields of its output; a change its entity does not have, and every change of an operation whose entity the shape does not declare, gives no field",

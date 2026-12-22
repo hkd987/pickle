@@ -53,6 +53,12 @@ ports:
     # Every entry file the cache holds, relative to its folder, in order of their paths.
     files:
       output: text[]
+    # From now on, reads the file as if it were not there, and leaves it out of files, until it is
+    # written or put back. What the file holds stays as it is.
+    setAside:
+      input: { file: text }
+    # Gives every file that was set aside what it held then, whatever was written to it since.
+    putBack: {}
   # The model. The compiler counts each call and what it cost; a release build's model refuses
   # every request.
   model:
@@ -165,17 +171,17 @@ functions:
 
   # Building units (features/build-units.feature): workflows over the cache, the model and the hash.
   ruleTreeKey:
-    input: { rule: SpecRule, model: text }
+    input: { rule: SpecRule }
     output: text
     uses: [ruleFingerprint, canonicalJson, ruleTreeKeyInput]
     ports: [hash]
   logicUnit:
-    input: { shape: Shape, callable: Callable, rules: 'RuleCheck[]', hashes: 'UnitHash[]', model: text }
+    input: { shape: Shape, callable: Callable, rules: 'RuleCheck[]', hashes: 'UnitHash[]' }
     output: LogicUnit
     uses: [ruleFingerprint, canonicalJson, logicKeyInput]
     ports: [hash]
   stepsUnit:
-    input: { kind: AppKind, name: text, shape: Shape, feature: Feature, trees: 'RuleTree[]', model: text }
+    input: { kind: AppKind, name: text, shape: Shape, feature: Feature, trees: 'RuleTree[]' }
     output: StepsUnit
     uses: [stepsContract, stepsKeyInput, canonicalJson]
     ports: [hash]
@@ -200,12 +206,12 @@ functions:
     uses: [cacheFile, restate, encodeRuleTree, sealEntry]
     ports: [cache, hash]
   saveLogic:
-    input: { unit: LogicUnit, model: text }
+    input: { unit: LogicUnit }
     output: bool
     uses: [cacheFile, sealEntry]
     ports: [cache, hash]
   saveSteps:
-    input: { unit: StepsUnit, model: text }
+    input: { unit: StepsUnit }
     output: bool
     uses: [cacheFile, sealEntry]
     ports: [cache, hash]
@@ -333,10 +339,15 @@ functions:
     output: int
     uses: [loadProject, cacheFaults, staleCacheEntries, checkSummary]
     ports: [fs, data, gherkin, identity, cache, hash, shell]
+  # Pieces to write again (features/rewriting.feature).
+  setAsidePieces:
+    input: { rewrite: text, release: bool }
+    output: result<int, text>
+    ports: [cache]
   buildCommand:
-    input: { release: bool, dir: text }
+    input: { release: bool, rewrite: text, dir: text }
     output: int
-    uses: [runBuild, buildSummary]
+    uses: [setAsidePieces, runBuild, buildSummary]
     ports: [fs, data, gherkin, identity, code, tests, library, hash, cache, model, reporter, prover, shell]
   schemaCommand:
     input: { dir: text }
@@ -728,14 +739,14 @@ functions:
     input: { units: 'text[]', hashes: 'UnitHash[]' }
     output: json
   logicKeyInput:
-    input: { shape: Shape, callable: Callable, rules: 'HashedRule[]', hashes: 'UnitHash[]', model: text }
+    input: { shape: Shape, callable: Callable, rules: 'HashedRule[]', hashes: 'UnitHash[]' }
     output: json
     uses: [operationReads, readHashes, encodeRuleTree]
   stepsKeyInput:
-    input: { source: text, contractHash: text, model: text }
+    input: { source: text, contractHash: text }
     output: json
   ruleTreeKeyInput:
-    input: { ruleHash: text, model: text }
+    input: { ruleHash: text }
     output: json
 
   # Types in TypeScript (features/typescript-types.feature).
@@ -2629,8 +2640,8 @@ types:
     problems: text[]
     questions: text[]
   # A callable's body as a build got it: the rules on it with their trees, its key, its basis (what
-  # the key covers but what the callable reads), the body once there is one, why the latest attempt
-  # gave none, how it was got, how many times the model was asked, and the gates' failures from the
+  # the key covers but what the callable reads), the body once there is one, the model that wrote it
+  # when that is known, why the latest attempt gave none, how it was got, how many times the model was asked, and the gates' failures from the
   # last round.
   LogicUnit:
     callable: Callable
@@ -2638,18 +2649,21 @@ types:
     key: text
     basis: text
     body?: text
+    writer?: text
     generationError?: text
     status: UnitStatus
     attempts: int
     failures: text[]
   # A feature's step definitions as a build got them; contract is what the steps prompt shows of
-  # the app, which the key covers and the basis does not.
+  # the app, which the key covers and the basis does not; writer is the model that wrote the source,
+  # when that is known.
   StepsUnit:
     feature: Feature
     contract: text
     key: text
     basis: text
     source?: text
+    writer?: text
     generationError?: text
     status: UnitStatus
     attempts: int
@@ -2783,10 +2797,11 @@ command:
       options:
         dir: <folder>
     build:
-      help: Build and verify the project; --release asks no model
+      help: Build and verify the project; --release asks no model, and --rewrite has the model write pieces such as logic/double again
       runs: buildCommand
       options:
         release: flag
+        rewrite: <pieces>
         dir: <folder>
     schema:
       help: Read the schema of the database PICKLE_DATABASE_URL names into the project's schema.lock.json

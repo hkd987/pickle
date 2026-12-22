@@ -1,6 +1,9 @@
 {
-  "digest": "491b181376092fcfdb7400acdb96477ace9fb6e4284ed9fb02c63132b5db7229",
-  "key": "489f204498481bb98a6c814c7cf0a559f55789750d654145d6af603c49a5b5ec",
+  "digest": "2202f569981cb0a08e665b472a0937f7a57edff708ff002be5c89748c2b1b0b5",
+  "key": "51cd6e64134076489fa93cb0587acfa85646db08e79699c5c3ec8583b6f8d7b3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to encode rule tree, the rule's scenarios must pass.",
   "rule": "tree-encoding",
   "text": "A rule tree is written as JSON as its rule, its operation, its pattern when it has one, and its assumptions, as it holds them, except that a bounds pattern writes each bound it has as the model writes it: a value as {\"value\": the value} and a reference as {\"ref\": the path}; reading the JSON back for the same rule gives the same tree",

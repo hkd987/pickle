@@ -1,6 +1,9 @@
 {
-  "digest": "11427cf7ed8776d696387ecae2db6399249967f7e390a7568e7d23e57cd32413",
-  "key": "663176bb3b3873356a23553d4ea9e3729f1b0fe9bfe2f7d5891f8379c043a951",
+  "digest": "76340843966fe05b4cf6496dd8e8c8ceb984d0885239530b9abcca5ed183da49",
+  "key": "8a05af08c4f530b8e66b653402b4bbae2acecdf41a63807b1490b990e415ae86",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read step, the rule's scenarios must pass.",
   "rule": "step-read",
   "text": "A step is read as its keyword without the white space at either end, as JavaScript's trim removes it; its text, as Leadline's normalized wording of it; its line; and its doc string, exactly as given, when it has one",

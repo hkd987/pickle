@@ -1,6 +1,9 @@
 {
-  "digest": "eed46b9285994cd821c99dedab2f370cce7376e8f28f14400fac9747ad4152ff",
-  "key": "f7a4e0821747bfdb25ccd737726047f5d45015ea71ca120948a281e74c060ea6",
+  "digest": "a60faf0d4666df8961ce53413d4043d15cf0d0be83ff092a73eb9a09b8337618",
+  "key": "6d279e26672bc5609c0d79dd84d25c9cdff3a5c7195f820fdc6baa459f0e2163",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read hashes, the rule's scenarios must pass.",
   "rule": "read-hashes",
   "text": "The read hashes of a list of entries are an object that maps each entry to the hash of the first unit hash for that entry, or to \"missing\" when no unit hash is for it",

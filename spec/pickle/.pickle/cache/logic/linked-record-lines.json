@@ -1,9 +1,12 @@
 {
-  "basis": "72e4b0ab36181813964b8b5144ee9bdb8335be5f4d1e7f37f74385b18ef9fd58",
+  "basis": "15afcad8a4e71c45ae2a0328e2dd76e42a670e1ba559210b746bc54caf2c14c3",
   "body": "const lines: string[] = [];\nfor (const link of readLinks(shape, operation)) {\n  const r = pascalCase(link.name);\n  const t = tableName(link.entity);\n  const id = link.fromInput\n    ? 'request.' + link.name\n    : entityParam(operation.on === undefined ? '' : operation.on) + '.' + link.name;\n  lines.push(\"const linked\" + r + \"Row = await tx.get('\" + t + \"', \" + id + \");\");\n  lines.push(\"if (linked\" + r + \"Row === undefined) {\");\n  lines.push(\"  return linkNotFound('\" + link.name + \"', '\" + link.entity + \"', \" + id + \");\");\n  lines.push(\"}\");\n  lines.push(\"const linked\" + r + \" = decode\" + pascalCase(link.entity) + \"Row(linked\" + r + \"Row, problems);\");\n  lines.push(\"if (linked\" + r + \" === undefined) {\");\n  lines.push(\"  ports.logger.error('stored-record-invalid', { table: '\" + t + \"', id: \" + id + \", problems });\");\n  lines.push(\"  return internalError();\");\n  lines.push(\"}\");\n}\nreturn lines;",
-  "digest": "a398c7b41b08afedf74eecaa0d2cf018728cff1f2ea9423ae11ea0b9654d446d",
-  "key": "855a2cdcf446100896cdbd998fb5e87db503c1add18941bc4d1cfb3a2dfd53cf",
+  "digest": "1b90348d329324b4415790f367e28fe21e5b4494cfbfd2c795d61ccde9c109bf",
+  "key": "644eeb44b3d09e447b964260af8878e9986d6038552c966b942c3a44876dcadd",
   "operation": "linkedRecordLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "linked-record-lines"
   ]

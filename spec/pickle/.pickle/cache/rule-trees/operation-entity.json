@@ -1,6 +1,9 @@
 {
-  "digest": "ecd317bb9e4bc9251d6ee8e4fbfa6cad8b0759092dff85853fca576a0b53f23c",
-  "key": "b28b6656c5920d45930dc5f857fe2df53df6e0aae6ccfee1b0c8166776d96ab0",
+  "digest": "d6b9ef63db14bfa16f1da5c4d972c58ef381366a4669451212c49698c63b6249",
+  "key": "ae6713739b77bd535cefcfaa81b8a6dd5872f3812ac1b18dea1f9c20e04a493d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-entity",
   "text": "An operation's on, when it is there, must be the name of an entity the shape declares, written as text; anything else is an unknown-entity problem with the message where the operation is, \".on names \", the value written as JSON with no white space and its keys in the order written, and \", which is not a declared entity.\", and the operation declares nothing; an operation without on acts on no entity",

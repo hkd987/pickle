@@ -1,6 +1,9 @@
 {
-  "digest": "daf64c3939f0d31f7df615fc2e85b7f60e3db3ee8cc1728164cc6c485cf58749",
-  "key": "75fdd2e0fa9695c4f57e2bec226b8513a5c9e9efd14cae1e5d1948a118b833c1",
+  "digest": "b19255c07c93bbd05aee58a1dc227640c98557ab8d67ca009905f90480b5c838",
+  "key": "ed3531a86303f9e14474d61a8f8279472247c4dc606248080e020dbed86802fe",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-keys",
   "text": "pickle.json may hold only the keys $schema, schemaVersion, name, kind, features, shape, profile, adapters, settings, subjectWords and build; every other key is a problem with the message the key and \": unknown key\", in the order of its keys; $schema may hold anything",

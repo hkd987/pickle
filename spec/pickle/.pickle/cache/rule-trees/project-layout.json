@@ -1,6 +1,9 @@
 {
-  "digest": "11cd9be3425fe586c1d9d658aba554fa98498bc0ed3a6b6c31defb8d71f158af",
-  "key": "7ec4f5cc9d38ff6f9a9e93fe79ec4dbba8ce5afcccce94fd4cb706887129cf74",
+  "digest": "804e8c83e65bbe23306e4b17df7fe06d40ec29ccef21fbc580d6fa6e67a38b67",
+  "key": "8eda21f55fca9e89cecc256e6135ca6801c3cf5a5e4b6cd495e7a28030f4e9fb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to layout of, the rule's scenarios must pass.",
   "rule": "project-layout",
   "text": "The layout of a project's folder has the folder as its root, and as its cache, build, app, report, rejected and releases the folder joined with \".pickle/cache\", \".pickle/build\", \".pickle/build/app\", \".pickle/build/report.json\", \".pickle/build/rejected\" and \".pickle/releases\"",

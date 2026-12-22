@@ -1,9 +1,13 @@
 {
-  "digest": "00fc19dd0fd10c1747c7b77d2ca4b9956573965e494b0dd51ca262f6f3ed2cfd",
-  "key": "da1fdae39885c48641f25e314e466e8840ecf7239368e3763c3faf7e12960a13",
+  "digest": "a0356fca54fd2ef477079c3310bf028cbc4fa67397544032af0b865be3f13bbe",
+  "key": "bcad9c59e6aa09640f5d2d86fb369d33dcecda3a8e8863ea989e2fe7361141cd",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to rule tree key input, the rule's scenarios must pass.",
   "rule": "rule-tree-key",
-  "text": "The rule tree key input of a rule is an object: \"stage\" is \"rule-tree\"; \"prompt\" is 1, the prompt version; \"model\" is the model; and \"rule\" is the rule's hash",
+  "text": "The rule tree key input of a rule is an object: \"stage\" is \"rule-tree\"; \"prompt\" is 1, the prompt version; and \"rule\" is the rule's hash",
   "tree": {
     "assumes": [],
     "operation": "ruleTreeKeyInput",

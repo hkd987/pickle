@@ -1,9 +1,12 @@
 {
-  "basis": "f83c8f85235ac41b12428e11691bc4b21b0b23efe98b9845e1ccc3da4856a0e2",
+  "basis": "b5869fcb03a6138aa7d4d1d8decd0237420b336c70280622173d417096fa1008",
   "body": "if (input.todo.status !== 'open') {\n  return { title: input.todo.title };\n}\nconst trimmed = input.title.trim();\nif (trimmed.length === 0) {\n  return { title: input.todo.title };\n}\nreturn { title: trimmed };",
-  "digest": "5549ea61821df871c9aefdb346ee341ed54815702f082ffc13e657c96329517e",
-  "key": "395558f18b5241c532dde10912695ed93f3f5dc706696f484ddcee9d99698517",
+  "digest": "963d6d0511253ed1cec1d0299e867dc9b7ea71337de936ed6a166ae584d38d53",
+  "key": "a01078c13281b5a8f556d6ca01b474492a283c1c770603deafd8c52009e9ab10",
   "operation": "rename",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "rename-trims-title",
     "rename-needs-words",

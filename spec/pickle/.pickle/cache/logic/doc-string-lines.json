@@ -1,9 +1,12 @@
 {
-  "basis": "f6323694cbe48209db7136a20a677999a14809573b4eacc3791fa37753f63695",
+  "basis": "02444eddb30a75d2a1b861f1c3462d9c5cc8332c1aae93fec805116864d6f8f3",
   "body": "if (step.docString === undefined) {\n  return [];\n}\nconst quotes = pad + '\"\"\"';\nconst body = step.docString\n  .split('\\n')\n  .map((line) => (line === '' ? '' : pad + line));\nreturn [quotes, ...body, quotes];",
-  "digest": "e8eb83e224075cf02b73795a8be94de84f2c4c474ae0cbfca5d1ace88bf8f35b",
-  "key": "81d04b28b7319a6f0cb4afa6b51786703eb3e9458ec0efd959907fb076622965",
+  "digest": "89542beb47cbfd7b189fb72d7655c671ca32e7b54e8cdc5ca75b79c00e72c32c",
+  "key": "82be307829ff92f524dc775d9b2b9e45498beebf9e0f74dee74246f922d978b0",
   "operation": "docStringLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "doc-string-lines"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "dca9aa2318bf3c695bad79ee50f43b4686600699a1b5d67e31f3c1433ae54522",
+  "basis": "823d5c93c277c6e4c42bf228c7395303038ba0d14d6588d82b8648f4543127ff",
   "body": "let out = \"'\";\nfor (const ch of text) {\n  if (ch === \"\\\\\") {\n    out += \"\\\\\\\\\";\n  } else if (ch === \"'\") {\n    out += \"\\\\'\";\n  } else if (ch === \"\\n\") {\n    out += \"\\\\n\";\n  } else {\n    out += ch;\n  }\n}\nreturn out + \"'\";",
-  "digest": "74b7ab3808b34841730ef22402b77fbd584568eb4b7db87617a954e118632c07",
-  "key": "8b0cf80750df70eee32cad106148f0bc01fb76c0b056ee689e4b03cb79f695b5",
+  "digest": "6f648297244ef96477d19702be2c93920f109902cf7ce4427555d4a84fb06559",
+  "key": "e63430d4c28380c153001ee26b00e16c674a455779d9dd0de9abfbc785beeb6c",
   "operation": "quote",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "quote"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "aaa34f2dc2aac84f33794db411e8166c160977a4a48d7b3b06caee9f3162413f",
-  "key": "c03a5fe1f050239bb89369fdc3c3c552ab752e2fdef8647445349ba66ab7b6c4",
+  "digest": "7689cd045ee2f5670a5f55a12001b72977fbc62725b3db99030c6d1b7b3400f3",
+  "key": "bd626c2c3d0a5030eeb08cafcfb1a35803cdc12c057f00135c7a37964e2b7768",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "owned-list",
   "text": "owned lists, as text, the entities whose records belong to the user who created them, and owned left out or null lists none; owned that is not a list of text is a bad-owned problem with the message '\"owned\" must list the entities whose records belong to the user who created them.', and owns none; a name that is not a declared entity is an unknown-owned problem with the message '\"owned\" names \"', the name, '\", which is not a declared entity.'; the owned entities are the declared entities owned names, each once, in the order owned first names them",

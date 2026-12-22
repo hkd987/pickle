@@ -1,6 +1,9 @@
 {
-  "digest": "1bf9fc1e2911a1bb69ce03359e8395a12a4819e74381d6659e2e9ffecca276b8",
-  "key": "191dc0dbccad6810057a2514a505f3ab56e5eb24c06b96ac21008f69893ec9b1",
+  "digest": "23fd2900cc0b0de705d1f84a41bf754a95a86030cde3369b30a0c80acb34ebc1",
+  "key": "30913eeffc1e677b39360947deb249f0fd431e43988b381f3d6915d3487bbf34",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to job code, the rule's scenarios must pass.",
   "rule": "job-work-parts",
   "text": "The lines that read a job's record are \"const \", P, \" = decode\", the entity's name in Pascal case, \"Row(row, problems);\"; \"if (\", P, \" === undefined) {\"; \" return jobFailed('stored-record-invalid', { table: \", its table name quoted, \", problems });\"; and \"}\", where P is the parameter name of the entity the job reads; a job's checked call is \"const input: \", its operation's input type, \" = { \", its input entries separated by \", \", \" };\"; \"if (unmet\", the operation's name in Pascal case, \"Assumptions(input).length > 0) {\"; \" continue;\"; \"}\"; \"const output = \", the operation's name, \"(input);\"; \"const broken = broken\", the operation's name in Pascal case, \"Invariants(input, output);\"; \"if (broken.length > 0) {\"; \" return jobFailed('invariant-broken', { operation: \", the operation's name quoted, \", broken });\"; and \"}\"; its input entries are, without into, P, \": \", P, \"Fields(\", P, \")\"; and with into, the into entity's parameter name, then, for each input field of the operation, its name, \": \", P, \".\" and its name; the transition checks of an operation against a name R are, for each of its changes that names a field of the entity it acts on, the first field of that name, when the shape has the machine that field's type names, these three lines: \"if (output.\", F, \" !== \", R, \".\", F, \" && !canTransition(\", that machine's transitions constant, \", \", R, \".\", F, \", output.\", F, \")) {\"; \" return jobFailed('transition-not-allowed', { field: \", F quoted, \", from: \", R, \".\", F, \", to: output.\", F, \" });\"; and \"}\"; where F is the change",

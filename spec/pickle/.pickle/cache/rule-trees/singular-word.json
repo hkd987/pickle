@@ -1,6 +1,9 @@
 {
-  "digest": "efd25a359618bb2e39d8f4812e69815ee2d10ba3b4e8a325161b10e4a64d97c4",
-  "key": "8a2ddcbb6d0759a5c6b83fba1c3cb40a99d9f69b01c98ac4ad4329ee10af1d20",
+  "digest": "58bb958cb49a04411052cf3eac20396790390135d95be4f18cbc758e947b4854",
+  "key": "55084748ec8471cf0c74b4940166efbf294f0d166eb09e402ab0c45aea84d359",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to singular, the rule's scenarios must pass.",
   "rule": "singular-word",
   "text": "The singular of a word that ends in ies after a character other than a, e, i, o or u replaces that ies with y; otherwise a word that ends in sses, shes, ches, xes or zzes drops its last two characters; otherwise a word that ends in s after a character other than s, u or i drops that s; any other word is kept as it is",

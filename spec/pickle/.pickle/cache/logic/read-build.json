@@ -1,9 +1,12 @@
 {
-  "basis": "431f6b59911aee307284b57c92e91f13490c75d28952a08c8c8afc721398dd90",
+  "basis": "61d9d9df4082c50a5de503027721ff1082d662d0c1d51dd86d217859336fb394",
   "body": "const targetNames: readonly string[] = [\n  'bun-linux-x64',\n  'bun-linux-arm64',\n  'bun-darwin-x64',\n  'bun-darwin-arm64',\n  'bun-windows-x64',\n];\nif (!T.isObject(value)) {\n  return { problems: ['build: must be an object'] };\n}\nconst known: readonly string[] = ['repairRetries', 'model', 'testModel', 'propertyRuns', 'targets'];\nconst problems: string[] = [];\nfor (const key of Object.keys(value)) {\n  if (!known.includes(key)) {\n    problems.push('build.' + key + ': unknown key');\n  }\n}\n\nconst readInt = (key: string, def: number, min: number, max: number): number => {\n  if (!(key in value)) {\n    return def;\n  }\n  const v = value[key];\n  if (typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max) {\n    return v;\n  }\n  problems.push('build.' + key + ': must be an integer from ' + min + ' to ' + max);\n  return def;\n};\n\nconst readText = (key: string): string => {\n  if (!(key in value)) {\n    return 'sonnet';\n  }\n  const v = value[key];\n  if (typeof v === 'string' && v.length > 0) {\n    return v;\n  }\n  problems.push('build.' + key + ': must be a non-empty string');\n  return 'sonnet';\n};\n\nconst repairRetries = readInt('repairRetries', 3, 0, 10);\nconst model = readText('model');\nconst testModel = readText('testModel');\nconst propertyRuns = readInt('propertyRuns', 200, 10, 100000);\n\nlet targets: string[] = ['bun-linux-x64'];\nif ('targets' in value) {\n  const v = value['targets'];\n  const list: string[] = [];\n  let ok = false;\n  if (T.isJsonArray(v) && v.length > 0) {\n    ok = true;\n    for (const item of v) {\n      if (typeof item === 'string' && targetNames.includes(item)) {\n        list.push(item);\n      } else {\n        ok = false;\n      }\n    }\n  }\n  if (ok) {\n    targets = list;\n  } else {\n    problems.push('build.targets: must list one or more of ' + targetNames.join(', '));\n  }\n}\n\nif (problems.length > 0) {\n  return { problems };\n}\nreturn {\n  build: { repairRetries, model, testModel, propertyRuns, targets },\n  problems: [],\n};",
-  "digest": "94fdac393209d28d14fdf87c1194441de412cf9e8c3446746f5ccbabcf635496",
-  "key": "4eed304251d4e7581badec80ae5ed7c43449a7aae704d9ae83694a31de2b39ca",
+  "digest": "48af5e5518c491f95796dbdf7f639d42557d7d5c08631f1b12bc67ae6babc66f",
+  "key": "a761173f3132f55a55ff3d7d01b676231085756eabee4be7455e26e936a0d58f",
   "operation": "readBuild",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "build-keys",
     "build-numbers",

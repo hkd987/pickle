@@ -1,6 +1,9 @@
 {
-  "digest": "9c38cce75793398dcc5165e336a267b72f04ec798ec46447cdd48dad5cf4f2d0",
-  "key": "cc1ab786d4a212398316b526f3a9cc2a1fd76244a4e1df232242198d5e341efa",
+  "digest": "5be2b47a672cf0b1d6691b21e94760cacdadbbd334bb140bbbcabcad908a1ce8",
+  "key": "71158d089157e0dce2b9a0fcbbcd74b8b14eca53a0994ceba47f59c488201e75",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to rename, the rule's scenarios must pass.",
   "rule": "rename-needs-words",
   "text": "A new title that is empty once the white space at both ends is removed leaves the title as it was",

@@ -1,6 +1,9 @@
 {
-  "digest": "c1fa1ddc84864c8c1bd9dabf51889d584ae491b690bfbfe300aa5c46a8671ee1",
-  "key": "ee7d82536a74f20b1b9e23befedc697bb9216ebb65cf96897969ca799a1c52a1",
+  "digest": "f738622e46c55e2f8505e31124028cfd44d853a9d513243213e4169e6cb70824",
+  "key": "28d9079114b79500d49dd68127b8ea10583bf62538ddb7c9403056b905252990",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to kebab case, calling it again on its result gives the same result.",
   "rule": "kebab-case-is-stable",
   "text": "Writing a kebab-case name in kebab case again changes nothing",

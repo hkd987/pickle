@@ -1,6 +1,9 @@
 {
-  "digest": "59a93963194a8110ca3d8b4a6683710156656312720afd288323cb5f4b77a9f9",
-  "key": "8ecdcac851e686903eb58ab39f0347484864cb12208a12fd7ee87fe2ef86fb44",
+  "digest": "709461ebe5e259b10fe7c58b22ab7e60b28189c0cf412918190a15a60802a5e8",
+  "key": "8552a62cbcce6a984f12a8944044a6c4400746977a082f625afe69b87d4dabd8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tree as checked, the rule's scenarios must pass.",
   "rule": "tree-as-checked",
   "text": "A rule tree as checked, among a list of rule trees, is the tree itself unless the first of the shape's callables with the name it names is an operation; then it is the tree with, as its assumptions, those of each tree in the list that names that operation, in the list's order, and then the tree's own, leaving out each assumption on the same field, with the same ref, the same min and the same max, as an earlier one, where two of them are the same when both are left out or both are given and equal",

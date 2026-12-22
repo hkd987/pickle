@@ -1,9 +1,12 @@
 {
-  "basis": "9047fc1593dcc1b7de5c8f65c26af033b9e497345207659d563435ee6be26caa",
+  "basis": "7dac1a497bc0bdf456b8c0cefea5f46ca88e3f8a0fad2f3a455df19390a3857b",
   "body": "const routes: T.ContractRoute[] = [];\nfor (const field of entity.fields) {\n  if (field.type.kind !== 'machine') {\n    continue;\n  }\n  const machineName = field.type.machine;\n  const moveRule = (entity.moveRoles ?? []).find((m) => m.field === field.name);\n  if (moveRule !== undefined && moveRule.roles.length === 0) {\n    continue;\n  }\n  const machine = shape.machines.find((m) => m.name === machineName);\n  const allowed = machine\n    ? machine.transitions.map((t) => t.from + ' -> ' + t.to).join(', ')\n    : '';\n  const initial = machine ? machine.initial : '?';\n  const summary =\n    'Move ' + field.name + ' to another state. Allowed: ' + allowed + '. New records start as ' + initial + '.';\n  const limit = limitReply(entity, [field.name]);\n  let reply =\n    '200 with the updated ' +\n    entity.name +\n    '; 409 {\"error\": \"transition-not-allowed\", \"field\", \"from\", \"to\"} when the move is not allowed';\n  if (limit !== '') {\n    reply += '; ' + limit;\n  }\n  const base: T.ContractRoute = {\n    method: 'POST',\n    path: '/' + collectionPath(entity.name) + '/:id/' + kebabCase(field.name),\n    access: entity.access,\n    summary,\n    body: [{ name: 'to', type: typeWords(field.type, shape) }],\n    reply,\n  };\n  if (moveRule !== undefined) {\n    routes.push({ ...base, roles: moveRule.roles });\n  } else {\n    routes.push(base);\n  }\n}\nreturn routes;",
-  "digest": "609e6a7febfa35413d75e86b7131f63ea4fc597c75117bf37584e6fe9fe25751",
-  "key": "64f3d137f6e5f8e6172b9684375e4df7d21ce1e0d9b621a2e9a20c777f574a4d",
+  "digest": "f4ff6e3306db58687a82f168d34c615bae6f0f52ae4d5d7c6306481c6ce532cc",
+  "key": "5f37252a6a2201a067627b9ae6b1195342c15849990e756da5791bf3f1acac91",
   "operation": "transitionRoutes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "transition-routes"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "33f048299167e2e5d46bda6b8dffa742fe0ec2e9480e4f064507e989aa32755c",
+  "basis": "80a8a31b84d9cd67c953689af44ee32a01344785ef7d0db1ec9f13b676356c12",
   "body": "const refuses = operation.refuses !== undefined && operation.refuses.length > 0;\nconst inType = inputType(operation.name);\nconst outType = outputType(operation.name);\nconst names = refuses ? [inType, outType, refusalType(operation.name)] : [inType, outType];\nconst lines: string[] = [\n  ...logicHeader('operation', operation.name, rules),\n  \"import type { \" + names.join(', ') + \" } from '../types/index.ts';\",\n  '',\n  'export function ' + operation.name + '(input: ' + inType + '): ' + resultType(operation) + ' {',\n  ...bodyLines(body),\n  '}',\n  '',\n];\nreturn lines.join('\\n');",
-  "digest": "fe3b44917ddf2e1443b7f222b6db9b665f41b4f7368b782be5dc74fe807fa856",
-  "key": "ee3f5b76256b493bfa83457e2714c7fc94c8ac7d55e55697fa75a4c267172936",
+  "digest": "9ee1ff78f31e0efa51e8066ca411b8d4c1892925e9547a4aa0e93e93f524802e",
+  "key": "3f6523de45e42badec017ac2a8ff010b949a78b7bb92a795a7dae1cdb7529626",
   "operation": "logicFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "logic-file"
   ]

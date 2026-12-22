@@ -1,6 +1,9 @@
 {
-  "digest": "3848404d0ffcc7dfa7eb091ff7bfb6cf25889dfec476e378316e401fa770e3d7",
-  "key": "0bff3e1b214c790f33aa4b39709035b8a2525c7d3bf8fecd7c35295f9a1940bf",
+  "digest": "5898511ff2d84d19c1307af1c70a99dad537c57b42caaf4afbf9549bba6b1887",
+  "key": "90817d06892c86edc3d5e1ad7e1666b5cb28ec0ee2278f7769cfec64e175aed0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to rule tree prompt, the rule's scenarios must pass.",
   "rule": "rule-tree-instructions",
   "text": "A rule-tree prompt's instructions are three sentences, joined by spaces: \"You read one business rule from a feature file and record, as JSON, which \", what it constrains, \" it constrains and what it claims.\"; \"Use only the \", what it lists, \" and field paths listed. Never invent one.\"; and \"Answer with exactly one ```json block and nothing else.\"; for a library, what it constrains is \"function of the library\" and what it lists is \"functions\", and for a service, they are \"operation of the service\" and \"operations\"",

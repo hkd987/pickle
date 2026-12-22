@@ -1,9 +1,12 @@
 {
-  "basis": "5263a1f70956b5fe63dbd9dd29817fbe10c0063a5057fa8bd210b39ade193ea8",
+  "basis": "04108ab09632e8831548cbcf6b73f3e1f8375f5c5c96e02a37ecc4de38f1314c",
   "body": "const walk = (t: T.ValueType, out: string[]): void => {\n  switch (t.kind) {\n    case 'named':\n      out.push(t.name);\n      return;\n    case 'list':\n      walk(t.of, out);\n      return;\n    case 'result':\n      walk(t.value, out);\n      walk(t.error, out);\n      return;\n    case 'scalar':\n    case 'machine':\n    case 'json':\n      return;\n  }\n};\nconst result: string[] = [];\nwalk(type, result);\nreturn result;",
-  "digest": "041bfbc21fb84c959c740048e9a5049d88d8b6881e83cf18b63e115d560b2741",
-  "key": "ec0fc790397a604bf45076ff5fbc40ce65aa6871d1b17aed06f74279c8fd852d",
+  "digest": "617779ef53b79174a210aaceb8761ffcc4a04ff9eb459be57e5c2f192c0ccac1",
+  "key": "a9dabba5ea7efff95ddadc3063261349863e924ccc1660d1c5356665ad2812da",
   "operation": "namedIn",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "named-in"
   ]

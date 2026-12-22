@@ -1,6 +1,9 @@
 {
-  "digest": "b95ba6d00a1e2490fa83193a452d7bcbb00437f32fa0d075031b48b48ec41920",
-  "key": "1e375992007dd5ac1d677f4a798648bc096a846cfca1d99092d7071993970d95",
+  "digest": "5726bf16c03fc91554263ea36ca583f38241ce7b297adc076e2aadb484110060",
+  "key": "ae0c6420a8c79ba55ec9f1a5046e271f9899f7856149d5610b552d629c00700a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "shape-fields",
   "text": "The shape file's fields is read, as null when left out, with the entities as reading limits gives them back, the operations as reading roles gives them back, and the declared types; in the shape, the entities and the declared types are those reading fields gives back",

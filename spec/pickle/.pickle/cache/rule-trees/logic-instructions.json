@@ -1,6 +1,9 @@
 {
-  "digest": "b251419751b96abb2f0f38c051e240dc191aad3bc99d846f1d5684704d248244",
-  "key": "988867205c339f1698c16e1694e4e387cd76716f995ee8cbf1b20e1aab33aace",
+  "digest": "97a1a2f4724f73090a8b184ec9aa19dd4193c486d53529af375c24a3c0c5d508",
+  "key": "63598621278a389acb8473abf54f3bb3aaa4aae58809a36b32cecd460caefcaa",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to logic prompt, the rule's scenarios must pass.",
   "rule": "logic-instructions",
   "text": "A logic prompt's instructions are, for an operation or a function that lists no ports, the same three sentences shown below, and for a workflow, the four sentences shown below for a workflow, each joined by spaces",

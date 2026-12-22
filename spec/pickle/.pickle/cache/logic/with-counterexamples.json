@@ -1,9 +1,12 @@
 {
-  "basis": "b8638ae38fea9a94eba42f7fed2f0a2ea13db1a2b6d4e1d24f0d2d250257b1a0",
+  "basis": "8c9eca4249ca1492dce0111f57499d55059ff2ec100099cca90fc0c4461d3562",
   "body": "let result: readonly T.RuleExamples[] = examples.map((entry) => ({\n  rule: entry.rule,\n  examples: entry.examples,\n}));\nfor (const counterexample of counterexamples) {\n  const index = result.findIndex((entry) => entry.rule === counterexample.rule);\n  if (index === -1) {\n    result = [\n      ...result,\n      {\n        rule: counterexample.rule,\n        examples: withExample([], counterexample.example),\n      },\n    ];\n  } else {\n    result = result.map((entry, i) =>\n      i === index\n        ? {\n            rule: entry.rule,\n            examples: withExample(entry.examples, counterexample.example),\n          }\n        : entry,\n    );\n  }\n}\nreturn result;",
-  "digest": "f2a55a51bb434ef38f3d2c6327b6acb0469a0d932bf80e804c59eb38be9aafed",
-  "key": "5da73190c4f1f2929d5ad0be0ffdb0406a23d7fb967b4ddc96d7671e29883829",
+  "digest": "364a48e35574136eee19fbc43f5f4bbe35eb51dd33a6271cd1ebeeadb57e5b51",
+  "key": "1fd718ace94e4faa68be8cf1abaf2bcb977629338a833a7e70955fbe60282e8e",
   "operation": "withCounterexamples",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "with-counterexamples"
   ]

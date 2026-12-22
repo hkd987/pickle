@@ -1,6 +1,9 @@
 {
-  "digest": "3e9bfcac5b68862306a5f9e365535b90d15a63927de0f7f24b2fa054966dc9ca",
-  "key": "ade0a4c852016f7e901eaac5f354bcf640c3792424bbaa7eadb3b0dd1e7c3405",
+  "digest": "bb6984c7b299f445d1580ff788560c41d3dba4c9438417d4473250c342ce1d0f",
+  "key": "1b590a1cffbc34fd5352067123fc31b34dc2dd59b20e0c95798f95e84c13184e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to run gates, the rule's scenarios must pass.",
   "rule": "run-gates",
   "text": "Running the gates over an app's folder, for its generated files, its steps units, the shape and the app's kind, gives its diagnostics: those of the type check of the folder, then, for each generated file in order, the workflow lint's when its path is the logic file of one of the shape's functions whose ports are given, even as an empty list, otherwise the logic lint's when its path starts with \"src/logic/\", the steps lint's when it starts with \"test/steps/\", and none otherwise, each lint given the file's path and content; its property results: when any generated file's path starts with \"test/checks/\", those the test runner gives for the folder and those paths, in order, and otherwise none, with nothing run; its scenario results: when any steps unit has a source, those the test runner gives for the folder, for each such unit, in order, the feature file's path for its feature's file and the steps file's path for its feature's file, never its name, and for the kind, and otherwise none, with nothing run; and its harness failures: \"Property checks: \" and the test runner's reason when the property checks give one, then \"Scenarios: \" and its reason when the scenarios give one; checks that give a reason give no results",

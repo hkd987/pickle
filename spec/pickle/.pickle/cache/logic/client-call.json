@@ -1,9 +1,12 @@
 {
-  "basis": "183490d01186e7aabeb690b5055fdd33d5956dc4c0c033eabe751b159f863048",
+  "basis": "5da05e4f68dd7859f358166e22221112aa1187de85b17b461b5fbb9f5c890fea",
   "body": "const needsCaller = call.access === 'authenticated';\nconst roles = call.roles ?? [];\nlet doc = '/** ' + call.summary;\nif (needsCaller) {\n  if (roles.length === 0) {\n    doc += ' Needs a signed-in caller.';\n  } else {\n    doc += ' Needs a signed-in caller with one of these roles: ' + roles.join(', ') + '.';\n  }\n}\ndoc += ' */';\n\nconst hasQuery = call.query.length > 0;\nconst hasInput = call.input.length > 0;\n\nconst params: string[] = [];\nif (call.path.includes(':id')) {\n  params.push('id: number');\n}\nif (hasQuery) {\n  params.push('query: ' + clientObject(call.query) + ' = {}');\n}\nif (hasInput) {\n  params.push('input: ' + clientObject(call.input));\n}\nconst signature = call.name + ': (' + params.join(', ') + ') =>';\n\nconst idToken = '$' + '{id}';\nconst path = call.path.split(':id').join(idToken);\n\nconst parts: string[] = [];\nparts.push(\"method: '\" + call.method + \"'\");\nparts.push('path: `' + path + '`');\nif (hasQuery) {\n  parts.push('query');\n}\nif (hasInput) {\n  parts.push('input');\n} else if (call.method === 'POST') {\n  parts.push('input: {}');\n}\nparts.push(needsCaller ? 'authenticated: true' : 'authenticated: false');\nparts.push('status: ' + String(call.status));\nparts.push('reply: ' + canonicalJson(checkReply(call.reply)));\n\nlet send = '  send<' + clientValue(call.reply);\nif (call.reasons.length > 0) {\n  send += ', ' + call.reasons.map((r) => quote(r)).join(' | ');\n}\nsend += '>(options, { ' + parts.join(', ') + ' }),';\n\nreturn [doc, signature, send];",
-  "digest": "63cde5e20e0d48eac4315ef042420e4e068b0f46ed71faae56dde66de2525af3",
-  "key": "78f5a1c46f34f8d5165944b84d6cffe531864ea54bcd9a36d8ab7227a12f2ad6",
+  "digest": "d674242b62cac827a760dc48637bebcf068d23c7409429e16cc952823c032701",
+  "key": "22d43de79756b73aa3294bf8928dc4263b27ed2b4efc801f1b214f01b2874b98",
   "operation": "clientCall",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-call"
   ]

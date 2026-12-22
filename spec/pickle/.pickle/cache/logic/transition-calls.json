@@ -1,9 +1,12 @@
 {
-  "basis": "f88d6c8213729bc6428d1464bb453fb03964f5b87ff859db4e7988dc064a718c",
+  "basis": "e6b416e6b08454765602765e34fcd5a7232d61cfe96c8859d98d28bb5ff1d3eb",
   "body": "const routes = transitionRoutes(shape, entity);\nconst moveRoles = entity.moveRoles ?? [];\nconst openFields: T.Field[] = [];\nfor (const f of entity.fields) {\n  if (f.type.kind !== 'machine') continue;\n  let closed = false;\n  for (const mr of moveRoles) {\n    if (mr.field === f.name) {\n      closed = mr.roles.length === 0;\n      break;\n    }\n  }\n  if (!closed) openFields.push(f);\n}\nconst group = camelCase(collectionPath(entity.name));\nconst calls: T.ContractCall[] = [];\nfor (let i = 0; i < routes.length; i++) {\n  const route = routes[i];\n  const field = openFields[i];\n  if (route === undefined || field === undefined) continue;\n  let moves: T.Transition[] = [];\n  if (field.type.kind === 'machine') {\n    const machineName = field.type.machine;\n    const machine = shape.machines.find((m) => m.name === machineName);\n    if (machine !== undefined) {\n      moves = machine.transitions.map((t) => ({ from: t.from, to: t.to }));\n    }\n  }\n  const input: T.ContractField = { name: 'to', type: contractType(field.type, shape) };\n  const base: T.ContractCall = {\n    group,\n    name: 'move' + pascalCase(field.name),\n    method: route.method,\n    path: route.path,\n    access: route.access,\n    summary: route.summary,\n    query: [],\n    input: [input],\n    status: 200,\n    reply: { kind: 'record', entity: entity.name },\n    reasons: [],\n    moves,\n  };\n  if (route.roles !== undefined && route.roles.length > 0) {\n    calls.push({ ...base, roles: route.roles });\n  } else {\n    calls.push(base);\n  }\n}\nreturn calls;",
-  "digest": "3870193a8c35b5bbade78f90a46b579d5ca561c3aa2f4fd9e16f8c31bb9f270b",
-  "key": "2d720189809b1a99be632dd2c73a61310efefe4e919bca113d84e4f83f21b2b5",
+  "digest": "aab13b300b95da1eb0bf6ee26aa660c00ce62ecf8ddcb36bb249a925b68554b3",
+  "key": "5c213d9b77b0ae0b1898c66077f52cf03cb3ed89bd2cf17ef34636aa62ad0668",
   "operation": "transitionCalls",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "transition-calls"
   ]

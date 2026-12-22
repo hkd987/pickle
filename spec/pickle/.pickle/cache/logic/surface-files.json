@@ -1,8 +1,8 @@
 {
-  "basis": "444033c846b01f18f5259055e0d38bb99220af8eca3907b2f2a8da647028e50c",
+  "basis": "594ac501da62596ef911896bf08a0ce99e2bdbe58d3a47a4f525cd2ea30c5ddc",
   "body": "const file = (kind: T.AppFile, content: string): T.GeneratedFile => ({\n  path: filePath(kind),\n  content,\n  origin: 'template',\n});\n\nif (app.kind === 'library') {\n  const withTypes = needsTypes(app.shape);\n  const commandLine = app.commandLine;\n  const files: T.GeneratedFile[] = [\n    file({ kind: 'index' }, indexFile(app.shape, withTypes, commandLine !== undefined)),\n  ];\n  if (commandLine !== undefined) {\n    files.push(file({ kind: 'command' }, commandFile(commandLine, app.shape)));\n  }\n  return files;\n}\n\nconst contract = clientContract(app.name, app.shape);\nconst pages = contract.calls.length > 0;\nconst files: T.GeneratedFile[] = [\n  file({ kind: 'codec' }, codecFile(app.shape, app.trees)),\n  ...routeFiles(app.shape),\n  file({ kind: 'schema' }, schemaFile(app.shape)),\n  file({ kind: 'main' }, mainFile(app.name, app.version, app.adapters, app.settings, pages)),\n];\nif (pages) {\n  files.push(file({ kind: 'page' }, pageFile(app.name)));\n  files.push(file({ kind: 'screens' }, screensFile(app.adapters.includes('design'))));\n  files.push(\n    file({ kind: 'screens-contract' }, screensContractFile(contractJson(app.name, app.shape))),\n  );\n}\nreturn files;",
-  "digest": "e07b38011d24f6e54c4c9c1464dde00968611de78fd91fb92e005525780555bd",
-  "key": "de7b5b6e8af70f752eb9b6a1afa44d55d1f36db844170f5ce822439e549967aa",
+  "digest": "166daa8b93b17d1e246ad9bb2b8c764d2f05324603ee7fcf044b34eb1e9da50d",
+  "key": "640753ccec50b6be1c752d4779b2563e62662213888909d8c2ad2a501217ade3",
   "operation": "surfaceFiles",
   "origin": {
     "model": "sonnet",

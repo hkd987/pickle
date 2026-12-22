@@ -1,9 +1,12 @@
 {
-  "basis": "fc2aa82f24a462c63c05367de6ea6867149f563fa97920d8cf96c2fa6b1d020e",
+  "basis": "307313b884885e472c3b398c8deeed749275564590be1b37493cea70d2597ebc",
   "body": "const problems: T.Problem[] = [];\nconst ports: T.Port[] = [];\n\nif (!T.isObject(value)) {\n  problems.push({\n    severity: 'error',\n    code: 'bad-ports',\n    message: '\"ports\" must map port names to their methods.',\n  });\n  return { ports, problems };\n}\n\nfor (const name of Object.keys(value)) {\n  const body = value[name];\n  for (const p of checkName('Port ' + name, name, 'camel')) {\n    problems.push(p);\n  }\n  const pascal = pascalCase(name);\n  if (pascal === 'Ports' || scope.types.includes(pascal)) {\n    problems.push({\n      severity: 'error',\n      code: 'name-clash',\n      message:\n        'Port \"' + name + '\" gives the generated code a type named ' + pascal + ', which is taken; choose another name.',\n    });\n  }\n  const methods: T.PortMethod[] = [];\n  if (!T.isObject(body)) {\n    problems.push({\n      severity: 'error',\n      code: 'bad-port',\n      message: 'ports.' + name + ' must map method names to their inputs and outputs.',\n    });\n  } else {\n    const methodNames = Object.keys(body);\n    if (methodNames.length === 0) {\n      problems.push({\n        severity: 'error',\n        code: 'empty-port',\n        message: 'ports.' + name + ' must declare at least one method.',\n      });\n    } else {\n      for (const methodName of methodNames) {\n        const raw = body[methodName];\n        const read = readMethod(name, methodName, raw === undefined ? null : raw, scope);\n        for (const p of read.problems) {\n          problems.push(p);\n        }\n        if (read.method !== undefined) {\n          methods.push(read.method);\n        }\n      }\n    }\n  }\n  ports.push({ name, methods });\n}\n\nif (ports.length > 0 && scope.types.includes('Ports')) {\n  problems.push({\n    severity: 'error',\n    code: 'name-clash',\n    message:\n      '\"Ports\" is the name of the type of every port together in the generated code; rename the declared type.',\n  });\n}\n\nreturn { ports, problems };",
-  "digest": "fd3d4191db9462f207945cc3cab7fc85c385a7ad1ccf8ecf0f571143671dee8c",
-  "key": "28dc976d3126247cef4ffd7b94576e0477ae137e5f44ffc88a65fe60760029ff",
+  "digest": "37478ea635af095e856d2f84a6920402ae83552077066bba4d90f0846946b566",
+  "key": "e27b89a1bd80ebde362b706303ba928100e2ecbe7bd4ac41f8fb792103142064",
   "operation": "readPorts",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "port-section"
   ]

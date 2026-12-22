@@ -1,6 +1,9 @@
 {
-  "digest": "622fc8187ffd6e8762295c8f3d6743d716b5ab63390e396f14f111d9f335775d",
-  "key": "f50f7ebd6c9521ef0d1987d256d90b9a463bc7d3bf54c3c4c716965a1d0f28a0",
+  "digest": "3c74b322695014d870739f5192f3eb40fcccbe4c0cd8f2811a4abaafa63bb542",
+  "key": "e981cdb3c945bde7533fc1fb7ece521b683c7b5662f1fd9fedaa7a77ac255d4e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to assumed condition, the rule's scenarios must pass.",
   "rule": "assumed-condition",
   "text": "An assumption's condition is the path it is on, \" >= \" and its bound for its min when it has a min, and the path it is on, \" <= \" and its bound for its max when it has a max, separated by \" && \"; with no ref, a bound is the amount as JavaScript's String writes it; with a ref, a bound is the ref, then nothing when the amount is zero, \" + \" and the amount when it is above zero, or \" - \" and the amount with its minus sign left off when it is below zero",

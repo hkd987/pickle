@@ -1,9 +1,12 @@
 {
-  "basis": "b6739a44948244e5517ae497929eafe70cdee41708f2bf27ccd7f6fb0b7a9621",
+  "basis": "bcd2f7a6f9226ef23d8eba6e4a745a7299e8d300e4d7ab814564a15548e50cf2",
   "body": "return \"  wait: logic for \" + unit + \" until \" + waits.join(\", \") + \" pass\";",
-  "digest": "4d2eff05faefb38814880d66cbd19368fae23f54ecdc8b0f66c792588cf6caef",
-  "key": "d7cc75dbd657dfb546267943ff26c6ba8a02297c94c2a89e762edd0b9475e183",
+  "digest": "bfcf0d7953c7529e6b27ea29b3f224d4638d57cc26fe13644ffa1d41ab11d697",
+  "key": "ed5312b06c3883f84bbbd6ac9e872941da047f36a66df60d8e73c164bbc61c14",
   "operation": "waitLine",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "wait-line"
   ]

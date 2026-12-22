@@ -1,6 +1,9 @@
 {
-  "digest": "503b446fa990e796f63633c4821545fb0f39635fc422758c00488491905a31c7",
-  "key": "03b8b726bdf504e6480ad00364e52a854da261d4f4d39cdbb6878be8710a584d",
+  "digest": "4c32c380cf167316ac16faf35d8ecac737ce06340e0d21eed42cc5d8b8251b8c",
+  "key": "43304e02a048196f02670bfb1669784b4ce5b0a459b39e05eb8dfd45fcbd6676",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to with missing, the rule's scenarios must pass.",
   "rule": "missing-units",
   "text": "A unit that was not written fails: its failures start with \"nothing was generated: \" and its error, or \"no answer\" when it has none, before any it had, and a unit that had none is added after the others; units that were written keep their failures, and the internal failures, counterexamples and blame are kept",

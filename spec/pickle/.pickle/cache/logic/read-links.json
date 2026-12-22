@@ -1,9 +1,12 @@
 {
-  "basis": "6cc12414f89adb4661d57c186fae092ee9f5cc189ad25403cef914b9924b0153",
+  "basis": "9b10b4bbdc650e53baa90e1c227d13cd4226c0e52d1b0813e924a15eff123e19",
   "body": "const links: T.ReadLink[] = [];\nconst reads = operation.reads;\nif (reads === undefined) {\n  return links;\n}\nconst linkOf = (type: T.FieldType): string | undefined => {\n  switch (type.kind) {\n    case 'scalar':\n      return type.link;\n    case 'machine':\n      return undefined;\n  }\n};\nconst entity =\n  operation.on === undefined\n    ? undefined\n    : shape.entities.find((e) => e.name === operation.on);\nfor (const name of reads) {\n  const inputField = operation.input.find((f) => f.name === name);\n  if (inputField !== undefined) {\n    const target = linkOf(inputField.type);\n    if (target !== undefined) {\n      links.push({ name, entity: target, fromInput: true });\n    }\n    continue;\n  }\n  if (entity === undefined) {\n    continue;\n  }\n  const entityField = entity.fields.find((f) => f.name === name);\n  if (entityField === undefined) {\n    continue;\n  }\n  const target = linkOf(entityField.type);\n  if (target !== undefined) {\n    links.push({ name, entity: target, fromInput: false });\n  }\n}\nreturn links;",
-  "digest": "822351e750064a1f2b2a57fc38bbd87e529f6c725259f319b095452c85818fd6",
-  "key": "b37c7bbff810c5e83a313e0cf76ea4e2aa7e7dde12106032e1f96a75c0759a0f",
+  "digest": "a4858ba74931b0a6c0a81a29a92bf36b06875e65480996bdae6d549b29f774b4",
+  "key": "53e983bab6091cc0d1a3c9e2081efbeb567932d38fb8cd8d18fde4953c546104",
   "operation": "readLinks",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "read-links"
   ]

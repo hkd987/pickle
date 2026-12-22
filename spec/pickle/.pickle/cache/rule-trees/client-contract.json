@@ -1,6 +1,9 @@
 {
-  "digest": "c33d1a1dc2eb10e9f8f2a155e7028e57817eabbcc23d441382db632029ebb1b1",
-  "key": "bd0eebad337046cc2034b5dbf720688b79a4e7405324ae8f69b516eef8ebbc48",
+  "digest": "90a053f4da39b4a03edf9d34ba5f6832f0a48d4d877c4578af6d13cacdc458d9",
+  "key": "d5df918550b6f991a416fcea975475f53ac5ce6b77bc122cbc709db69dfaa01d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client contract, the rule's scenarios must pass.",
   "rule": "client-contract",
   "text": "A service's client contract has the service's name, the record of each of the shape's entities, in order, and the shape's calls",

@@ -1,9 +1,12 @@
 {
-  "basis": "7ed3272ffaad169a9446db858b9e5102297c4f35aa3d98caf6517156d2a94269",
+  "basis": "a0e1acb311d6dea82f22ab200ee8a1be30547ab31a6b176f399e35d0b4573f91",
   "body": "const spaced = entity\n  .replace(/([a-z0-9])([A-Z])/g, '$1 $2')\n  .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');\nconst words = spaced\n  .split(/[^A-Za-z0-9]+/)\n  .filter((w) => w.length > 0)\n  .map((w) => w.toLowerCase());\nreturn camelCase(words.join(' '));",
-  "digest": "4ff8047e9bea39abce6211e15b0134feb65247be98c7b6566bb2053ac102f1be",
-  "key": "cace5add04692cae648f5c0cdc26c6dec4c5686ecfe85e03655384d02c412eb8",
+  "digest": "7ef82f0f5bc0cd1cc0944c4a3aa012a59deb985869c8b4416bc1d0c048ed5b18",
+  "key": "6b22bcb523c423cb1740eb656ae8754ae3d03a6fa8ca2d88fc17cdf3663d1abf",
   "operation": "entityParam",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "entity-parameter"
   ]

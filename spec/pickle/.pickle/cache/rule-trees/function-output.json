@@ -1,6 +1,9 @@
 {
-  "digest": "b3464618f0f1db9c628d2b9dd1dd4b374ce94c26a6eb8cab9fa6bee1750a3cc6",
-  "key": "cc47db7ca5e332ec3d018fb0d9bc07f99c70a85d9c7a892839c2ebd09c8b48a1",
+  "digest": "56dbf7cbd0a0da6b94428c30cb3e0c5fdec3f39147895a523466718855301a64",
+  "key": "f1e00dcba2635339b2a86c868cf0d8f78147beaf1ba03e5038bba5e85da133ee",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-output",
   "text": "A function's output is a type read at where the function is, then \".output\"; a refused output gives the type's problems, and the function declares nothing, though its uses, ports and internal are still checked",

@@ -1,6 +1,9 @@
 {
-  "digest": "b4c89bbd4c4f16eaabda956cfe536893093d2257b70ddf7bd6098e909f79ac15",
-  "key": "c7b37081b83dab7b41d0d4381fb2957dc318f4cdca3d2232e69907b3683b7b77",
+  "digest": "000e0d7501c6cc71c4afbd94f3680189a79be46400f9fc287e758eaca5edebf5",
+  "key": "24c609d3ebfeb209d30595492d0291cd10e27bf15a364077a1dc06ce9d549f55",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to machines in, the rule's scenarios must pass.",
   "rule": "machines-in",
   "text": "The machines a type names are: a machine type's own machine; a list's item's; a result's value's and then its error's; and none for a scalar, a declared type or json; a machine is listed each time it appears",

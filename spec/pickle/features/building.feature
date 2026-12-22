@@ -88,7 +88,7 @@ Feature: Building a project
       Then it is "{\"function:double\":\"missing\"}"
 
   @id:prepare-units
-  Rule: Preparing a build's units, for the project and the shape's hashes, gets, first, for each of the project's rules, its tree unit, for the rule, the shape, the rule's tree key for the build settings' model, and that model; then, once every tree unit is got, both for each callable of the shape its logic unit, for the shape, the callable, each rule whose tree, among the tree units, has the callable's name as its operation, in the order of the rules and with that tree, the hashes and the build settings' model, and for each feature that needs step definitions its steps unit, for the project's kind and name, the shape, the feature, the trees the tree units have, in order, and the build settings' test model; and last, for each rule whose tree's operation names a callable of the shape, in order, the examples the cache gives back from the entry it holds in the examples file for the rule's id, or from null when it holds none, under the examples signature of that callable with the hashes; the units of the first step, and those of the second, are each asked for all at once, none waiting for another to be got, since a tree unit may wait on a model, and the tree, logic and steps units keep the order of their rules, callables and features
+  Rule: Preparing a build's units, for the project and the shape's hashes, gets, first, for each of the project's rules, its tree unit, for the rule, the shape, the rule's tree key and the build settings' model; then, once every tree unit is got, both for each callable of the shape its logic unit, for the shape, the callable, each rule whose tree, among the tree units, has the callable's name as its operation, in the order of the rules and with that tree, and the hashes, and for each feature that needs step definitions its steps unit, for the project's kind and name, the shape, the feature and the trees the tree units have, in order; and last, for each rule whose tree's operation names a callable of the shape, in order, the examples the cache gives back from the entry it holds in the examples file for the rule's id, or from null when it holds none, under the examples signature of that callable with the hashes; the units of the first step, and those of the second, are each asked for all at once, none waiting for another to be got, since a tree unit may wait on a model, and the tree, logic and steps units keep the order of their rules, callables and features
 
     Scenario: trees from the cache, and the examples it holds
       Given the hash port answers "k"
@@ -124,7 +124,7 @@ Feature: Building a project
       And the model was asked once, for rule-tree, "twice-it" and the model "sonnet"
 
   @id:save-units
-  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, takes the misbound rules for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; then, for each tree unit in order, when a misbinding is its rule's, whatever the unit's status, it writes to the cache, in the rule-tree file for the rule's id, the entry, sealed, with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; and "misbound", with the fields "tree", the unit's tree encoded, and "reached", the misbinding's reached names; otherwise, when the unit has a tree whose operation has no failures among the loop's last attribution's logic failures, it saves the unit for the shape and the build settings' model; then each of the loop's logic units that has no failures, for the build settings' model; then each of its steps units that has no failures, for the build settings' test model; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry, sealed, with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
+  Rule: Saving a build's units after the gate loop, for the project, the shape's hashes, the tree units and the loop, takes the misbound rules for the project's features, the trees the tree units have, in order, its shape and the loop's scenario results; then, for each tree unit in order, when a misbinding is its rule's, whatever the unit's status, it writes to the cache, in the rule-tree file for the rule's id, the entry, sealed, with these fields in this order: "key", the unit's key; "rule", the rule's id; "text", the rule's text; and "misbound", with the fields "tree", the unit's tree encoded, and "reached", the misbinding's reached names; otherwise, when the unit has a tree whose operation has no failures among the loop's last attribution's logic failures, it saves the unit for the shape and the build settings' model; then each of the loop's logic units that has no failures; then each of its steps units that has no failures; then, for each rule's examples in the loop, in order, when there is at least one example and the rule's tree, among the tree units, names a callable of the shape, it writes to the cache, in the examples file for the rule's id, the entry, sealed, with these fields in this order: "rule", the rule's id; "signature", the examples signature of that callable with the hashes; and "examples", the examples; it gives how many entries were written, counting each save that wrote
 
     Scenario: a body that still fails keeps its rule's tree out of the cache
       Given each rule's tree unit has its tree, the key "k" and the status generated
@@ -132,8 +132,8 @@ Feature: Building a project
       And the loop ended with these units:
         """
         [{"logic": "double", "body": "return n + n;", "status": "repaired", "attempts": 2, "failures": ["it fails"]},
-         {"logic": "twice", "body": "return double(double(n));", "status": "generated", "attempts": 1, "failures": []},
-         {"steps": "features/double.feature", "source": "export const steps = [];\n", "status": "generated", "attempts": 1, "failures": []}]
+         {"logic": "twice", "body": "return double(double(n));", "writer": "sonnet", "status": "generated", "attempts": 1, "failures": []},
+         {"steps": "features/double.feature", "source": "export const steps = [];\n", "writer": "haiku", "status": "carried", "attempts": 0, "failures": []}]
         """
       And the loop's last attribution has the logic failures [{"unit": "double", "failures": ["it fails"]}]
       And the loop's examples are [{"rule": "double-it", "examples": [{"n": 3}]}, {"rule": "twice-it", "examples": []}]
@@ -145,7 +145,7 @@ Feature: Building a project
         {"key": "k", "rule": "twice-it", "text": "twice-it text", "restated": "For any call to twice, the rule's scenarios must pass.", "tree": {"rule": "twice-it", "operation": "twice", "assumes": []}, "origin": {"status": "generated", "model": "sonnet"}, "digest": "d"}
         """
       And the entry written to "logic/twice.json" has the origin {"status": "generated", "model": "sonnet"} and the digest "d"
-      And the entry written to "steps/double.json" has the origin {"status": "generated", "model": "haiku"} and the digest "d"
+      And the entry written to "steps/double.json" has the origin {"status": "carried", "model": "haiku"} and the digest "d"
       And the entry written to "examples/double-it.json" is:
         """
         {"rule": "double-it", "signature": "{\"function:double\":\"h1\"}", "examples": [{"n": 3}], "digest": "d"}
@@ -571,7 +571,7 @@ Feature: Building a project
       And the build gives no files, and the reporter port wrote no report
 
   @id:build-command
-  Rule: Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise
+  Rule: Running the build command for a folder first sets aside the pieces its rewrite text names, for a release build when release is set; when that is refused, it writes through the shell port, in one write, "pickle build: ", the reason and a line feed, builds nothing, and the exit code is 2; otherwise it runs a build of the project at the absolute path the shell port gives for the folder, or for "." when the folder is empty text, a release build when release is set and a dev build otherwise, then, when any piece was set aside and the report is not ok, has the cache port put back what was set aside, once, and last writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise
 
     Scenario: a build from the command line, in a folder with no pickle.json
       Given the shell gives "/q" as the absolute path of "work", where no file is
@@ -586,6 +586,7 @@ Feature: Building a project
         """
         ["/q/pickle.json"]
         """
+      And the cache port was not told to put anything back
 
     Scenario: a release build of the folder the command runs in
       Given the shell gives "/q" as the absolute path of ".", where no file is
@@ -594,4 +595,35 @@ Feature: Building a project
       And the files read are:
         """
         ["/q/pickle.json"]
+        """
+
+    Scenario: a build that was to write a piece again, and fails
+      Given the shell gives "/q" as the absolute path of "work", where no file is
+      And the cache's files hold:
+        """
+        {"logic/double.json": {"key": "k", "operation": "double", "body": "return n * 2;"}}
+        """
+      When the command line is run with "build --rewrite logic/double --dir work"
+      Then it exits with 1
+      And the cache's files set aside are ["logic/double.json"]
+      And the cache port was told to put back what was set aside, once
+      And the files read are:
+        """
+        ["/q/pickle.json"]
+        """
+
+    Scenario: a release build writes nothing again
+      Given the cache's files hold:
+        """
+        {"logic/double.json": {"key": "k", "operation": "double", "body": "return n * 2;"}}
+        """
+      When the command line is run with "build --release --rewrite logic/double"
+      Then it exits with 2
+      And the shell wrote, in one write, these lines, each followed by a line feed:
+        """
+        pickle build: a release build asks no model, so it cannot rewrite anything
+        """
+      And the files read are:
+        """
+        []
         """

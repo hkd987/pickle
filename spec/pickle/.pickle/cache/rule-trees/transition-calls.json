@@ -1,6 +1,9 @@
 {
-  "digest": "e39981745fcb424b759a21a248252ef12c5c33d3d222154dbb6ce5d81c01ec7b",
-  "key": "681a17862de348f7c04df887051f94848201274704c2744c0b3368e8b4d1c361",
+  "digest": "9d4fe47cdc226b756295e11d876b192cc1339b39a97875d369166f70ee751b99",
+  "key": "667e18cb22724ef297c9a793731d70aa0e31a1cc560d3ec412bc4859dccd1a5b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to transition calls, the rule's scenarios must pass.",
   "rule": "transition-calls",
   "text": "An entity's transition calls are one for each of its transition routes, in order, each made from that route and the machine field it moves, the n-th route moving the n-th of the entity's machine fields that is not closed, a machine field being closed when the first of the entity's move roles whose field is its name lists no roles; each has the group, the entity's collection path in camel case, and the route's method, path, access and summary, and its roles when it has any, the name \"move\" followed by the field's name in Pascal case, no query, an input of one field named \"to\" whose type is the field's type as the contract says it, status 200, a reply of a record of the entity, no reasons, and moves: each transition of the first of the shape's machines with the field's machine name, in order, with its from and to, and none when no machine has that name",

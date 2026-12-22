@@ -1,6 +1,9 @@
 {
-  "digest": "3a75132e1633cf007ed06d834aafaf99283dda6e2391abd8ceb7e33a115489ee",
-  "key": "7df2155aa36fe30426ea609ed441000303cb88044a369b1999350663941d832c",
+  "digest": "a775cd763e8699e665d59d62bd8ba4b8465dc0d5586a5d6dfbff08021d21860f",
+  "key": "a8c0fa5cb92e8e326b7a203b3638a1e64991070e6d2c393d43d8c0975bd6fcf7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-names",
   "text": "An operation's name must be a name in camelCase that is neither reserved nor a keyword, checked as \"Operation \" and the name; an operation whose name has problems is still read",

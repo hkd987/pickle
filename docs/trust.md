@@ -141,8 +141,8 @@ Each of these can let a wrong app pass every gate.
 
   `.github/CODEOWNERS` names a reviewer for any change under `.pickle/cache`. It applies once
   branch protection requires a code owner's review. Each entry saved since the seal came in also
-  records its `origin`: the unit's status when it was saved and the model the settings named.
-  Entries sealed by the one-time migration have no origin. No entry records pickle's own version,
+  records its `origin`: the unit's status when it was saved and the model that wrote it. Entries
+  older than that record only the model. No entry records pickle's own version,
   because pickle has had no release yet.
 - **A carried body.** A dev build may keep a logic body or step definitions when only what they
   read changed. The carried code then handles a new case the way it happens to, until a gate fails

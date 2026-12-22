@@ -1,9 +1,12 @@
 {
-  "basis": "4227da9e655101aeca3c9986d939eea734f861483be62621a948f39fca11a43f",
+  "basis": "710a2985b4adcdd4fb718590a3181d1c272d0008c5fd35836efe89e94c849e16",
   "body": "let code = '';\nconst n = text.length;\nlet i = 0;\nwhile (i < n) {\n  const c = text.charAt(i);\n  const d = i + 1 < n ? text.charAt(i + 1) : '';\n  if (c === '/' && d === '/') {\n    let j = i + 2;\n    while (j < n && text.charAt(j) !== '\\n') {\n      j++;\n    }\n    code += ' ';\n    i = j;\n  } else if (c === '/' && d === '*') {\n    const end = text.indexOf('*/', i + 2);\n    code += ' ';\n    i = end < 0 ? n : end + 2;\n  } else if (c === '\"' || c === \"'\") {\n    let j = i + 1;\n    let closed = false;\n    while (j < n) {\n      const ch = text.charAt(j);\n      if (ch === '\\\\') {\n        j += 2;\n      } else if (ch === c) {\n        closed = true;\n        j++;\n        break;\n      } else {\n        j++;\n      }\n    }\n    code += ' ';\n    i = closed ? j : n;\n  } else {\n    code += c;\n    i++;\n  }\n}\nconst isWord = (ch: string): boolean => /^[A-Za-z0-9_]$/.test(ch);\nconst result: string[] = [];\nfor (const name of names) {\n  if (name.length === 0) {\n    continue;\n  }\n  let from = 0;\n  let found = false;\n  while (from <= code.length) {\n    const idx = code.indexOf(name, from);\n    if (idx < 0) {\n      break;\n    }\n    const before = idx > 0 ? code.charAt(idx - 1) : '';\n    const afterPos = idx + name.length;\n    const after = afterPos < code.length ? code.charAt(afterPos) : '';\n    if ((before === '' || !isWord(before)) && (after === '' || !isWord(after))) {\n      found = true;\n      break;\n    }\n    from = idx + 1;\n  }\n  if (found) {\n    result.push(name);\n  }\n}\nreturn result;",
-  "digest": "153e182fe6c8d83f651797d6e62908f69a105c646cc21f1cf97baf841af2718f",
-  "key": "1f09a2b503acf45090163b9090c3334d8f854d29d40f94cf4918aeb61f5c47b7",
+  "digest": "857e6f535a16b9cdd0319727abf0fbdc22fb8f019199aebda42c1dad41a7e76b",
+  "key": "eb9a45f62f3c03678eb6f05284135318e762e852672e08d8fadf9d1d996884c0",
   "operation": "wordsIn",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "words-in"
   ]

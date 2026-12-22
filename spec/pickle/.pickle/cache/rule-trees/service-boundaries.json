@@ -1,6 +1,9 @@
 {
-  "digest": "329360ac94e229d70a4faa0894dcfdbfaf179797278d2d847caaa2c012191d28",
-  "key": "83b6c4c653a6d6f79d946c8ac90e9d65d2d833d8e125666224ea24ae32fc7d91",
+  "digest": "588689b0db80362d0021f97fb5528c1684e5122bad0a5db2b28113bb926af5fb",
+  "key": "413f97bee1ca7af3193474237284c1f6f77070d5e5823916b5e27520a7f5cb28",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to architecture file, the rule's scenarios must pass.",
   "rule": "service-boundaries",
   "text": "A service's module boundaries file is version 1, the nine modules shown in the first scenario below with the path of each, the modules it may depend on, the files it makes public, the modules that alone may import it, and why, and no vendors, written as pretty JSON; a service with a client has two more modules, client and then screens, after main, and its main depends on screens too, as the second scenario shows",

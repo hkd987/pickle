@@ -1,9 +1,12 @@
 {
-  "basis": "99bdcdf2105a16af6148d828cefb18af93cf98435cf6d33a0d3cfe79614e0bba",
+  "basis": "9a98a3e5ca1f34784009febe7d302b9183b6af25b17974eb2077ba1e238ef81a",
   "body": "const lines: string[] = [];\nconst seen: string[] = [];\nfor (const tree of trees) {\n  for (const assumption of tree.assumes) {\n    const condition = assumedCondition(assumption);\n    if (seen.includes(condition)) {\n      continue;\n    }\n    seen.push(condition);\n    const text = describeAssumption(assumption, shape, operation);\n    lines.push('  if (!(' + condition + ')) {');\n    lines.push('    unmet.push(' + quote(text) + ');');\n    lines.push('  }');\n  }\n}\nreturn lines;",
-  "digest": "1bd6d9cd1230f0fcf837bfe70fa6c159995c3c4a8282433c584b0cefb48f787c",
-  "key": "3e80131f22c9d47685a98e8d26cbd3d7b6f57a487d08663487702d7811ae8d4e",
+  "digest": "a47f997ad7f7ba83891d939f64191d4840ffb6f705a1e829b2dfff03367ef7a1",
+  "key": "cca23a6300abca239573a49ddf36617b9f0dc5a43efef30e3a2d8568558dd6e1",
   "operation": "assumptionChecks",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "assumption-checks"
   ]

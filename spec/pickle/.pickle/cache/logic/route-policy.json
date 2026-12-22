@@ -1,9 +1,12 @@
 {
-  "basis": "79ef3c46dfb97c8570d4b2d5e4fb30dbf935b771872d684e24140fef79a78092",
+  "basis": "b6c28f1365498fa0e5b5d4df168db84ee0f6906f0d92b2e92b39e73f1eff7093",
   "body": "if (access === 'public') {\n  return \"{ access: 'public', reason: \" + quote('declared public in the shape file') + \" }\";\n}\nif (roles.length === 0) {\n  return \"{ access: 'authenticated' }\";\n}\nreturn \"{ access: 'authenticated', roles: [\" + roles.map((r) => quote(r)).join(', ') + \"] }\";",
-  "digest": "7ecef9d0a348386fe7043b7c0db68e4968e3b59dfb87c0a8f5d1a761dc9d5234",
-  "key": "fca25c1a808ea81f0c0465e03f8c006fe18760659c82fa48a4b2655b6a5d76cc",
+  "digest": "d8738996d2df120b0ac6a3ed4a98f62a593ae0392bda8a5e217546aa06915486",
+  "key": "c29f1113525a6d53365943d8fcef7b763ef8c5b5c4648f33df044fda094ab659",
   "operation": "routePolicy",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "route-policy"
   ]

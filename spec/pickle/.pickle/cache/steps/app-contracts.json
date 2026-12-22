@@ -1,8 +1,8 @@
 {
-  "basis": "81ee2f112d7b7bdbafb3ed1e863e98883ad26c5e7a9c02d4cab219082ae738b6",
-  "digest": "2fad370eb550975d6e31014f948100fac2d436359646109cc40bf026dad2fb43",
+  "basis": "8626e0903b1954810ce8a36184dbfd4a9f7166643986a5cfb2fc68413c987f2c",
+  "digest": "ce47c99025098d42738be7e528bb87c63d15f8e0893e7c17ab16c972873d9fda",
   "feature": "features/app-contracts.feature",
-  "key": "ea2dac42a4dec82d631858d707171391dee3b500ba13b687096cea4f090ab50e",
+  "key": "ec6b57e821661d989f60957848907bafc8462806a109b87e51e77079db5cc60a",
   "origin": {
     "model": "sonnet",
     "status": "generated"

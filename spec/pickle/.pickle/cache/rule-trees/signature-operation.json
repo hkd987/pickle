@@ -1,6 +1,9 @@
 {
-  "digest": "6c9d553c617e7d73fb061fc5f00bd5bb1d0bd9298f24dfa7f52c32d5c8fa29ac",
-  "key": "68f18c56a460549e8fdb2a5679048cd4cafd2b4bf87e299a97d1e93792cd6e99",
+  "digest": "d6334efc12039079a57d91c1d92441bc323940858f2ab921da2c533204afcfbb",
+  "key": "08ae6214fdb6dc96a5453406f2b0833772bc4a812af119c95be81fc9e0e29777",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to signature fields, the rule's scenarios must pass.",
   "rule": "signature-operation",
   "text": "An operation's signature lists, when it acts on an entity the shape declares, each of that entity's fields in order, with the path \"input.\", the entity's name in camelCase, \".\", and the field's name, the field's type, the side input, and the words \"the \", the entity's name as words, \"'s \", the field's name as words, and \" before\"; then the fields of each link it reads that is not from its input; then each field of its input, with the path \"input.\" and the field's name, its type, the side input, and the words \"the \" and its name as words, except that a field that is a link it reads gives the fields of that link in its place; then, for each of its changes in order, the first field of its entity with that name, when it has one, with the path \"output.\" and its name, the entity field's type, the side output, and the words \"the \", its name as words, and \" after\"; then each field of its output, with the path \"output.\" and the field's name, its type, the side output, and the words \"the resulting \" and its name as words; the fields of a link it reads are its id, with the path \"input.\", the link's name and \".id\", the type of an int that links to the link's entity, the side input, and the words \"the \", the link's name as words, and \"'s id\"; and then, when the shape has an entity with the link's entity as its name, each field of the first such entity, in order, with the path \"input.\", the link's name, \".\", and the field's name, the field's type, the side input, and the words \"the \", the link's name as words, \"'s \", and the field's name as words",

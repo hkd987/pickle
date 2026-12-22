@@ -1,6 +1,9 @@
 {
-  "digest": "3f39ed224d301e204ad433b21060e9968cf6e0d283b87962d57f67712d7a134b",
-  "key": "b9ec46558b8499541df311c7801a2af5349085d9d0a8dcb934153ca1efa1a8c3",
+  "digest": "bb40012a3c200989a0ae7199dab16163cae7c24fdeb82127f28f06eda8889c09",
+  "key": "974533b126070360cc4737fc92f09a21515d918d8c6f3a4ffa41cf5b844b00ea",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to index command, the rule's scenarios must pass.",
   "rule": "index-command",
   "text": "Running the index command for a folder, \".\" when the folder is empty text, writes the folder's index and shows \"Indexed \", the number of notes written, \" note\" when that number is 1 and \" notes\" otherwise, \" in \", the folder, \"/index.md\" and \".\"; with dry run it writes nothing and shows \"Would index \", the number of notes in the folder's index, \" note\" or \" notes\" in the same way, \" in \", the folder, \"/index.md\" and \".\"; either way the exit code is 0",

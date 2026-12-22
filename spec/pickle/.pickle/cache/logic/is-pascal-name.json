@@ -1,9 +1,12 @@
 {
-  "basis": "8aefcce207903586142e28b850ec7cf2feff7ea8ccc2e79c4a58f6eea6fccb69",
+  "basis": "d4829ade25f60dc824f930f89becfa0e16204c6a452297de44ff845a144a87fd",
   "body": "return /^[A-Z][A-Za-z0-9]*$/.test(name);",
-  "digest": "07e4c92c7eeff61d0e308ceef53314869f78f9f409f6a80d24998089555bcf53",
-  "key": "86feea7feb591a9a592c8ada7bd03a9ed20b03b660714eb0f1cc5f0d9af4ee24",
+  "digest": "2dc2da7b64071811c323f9e1d7e8cce7ccad72d14b69c7b764bcd9da370f1048",
+  "key": "7093005a5cdaf13864f3a5faaa18794f3cadd5ee7065f72480a796c7b38ec4fe",
   "operation": "isPascalName",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "pascal-names"
   ]

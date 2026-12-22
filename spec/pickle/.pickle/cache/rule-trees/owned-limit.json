@@ -1,6 +1,9 @@
 {
-  "digest": "a0c373f8c8bfa49613f9119a4ab8c2795df9a39b715f80def6b2e7cce3884064",
-  "key": "a10cf82d77db2b82368615d4de083e00f4786f5f4e6b0b6f6525a890e7eccc7b",
+  "digest": "4c0b7369a40dda6b16d92dd8f8da9d2262f078c3a1f2b56a9d6784f9a3e71305",
+  "key": "59f94799247195f8b6b54383a0b87908f1c407efeab4abbd40f280f2761aac39",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read limits, the rule's scenarios must pass.",
   "rule": "owned-limit",
   "text": "A name that names a link of an owned entity is an owned-limit problem with the message '\"limits\" names ', the name, ', but ', the entity's name, ' is owned: each caller sees only their own records, so the service could not count the others.', in place of any other problem with what limits maps it to, and limits nothing",

@@ -1,6 +1,9 @@
 {
-  "digest": "f4f4dca2863926b2e1dc0d68a874a06a4fff3e51918000627e3c7c4e4304ffbe",
-  "key": "ba8fbe136a9c629bfabe9dacbf480a9f1640465c15eb378fb462e853a2c3c0de",
+  "digest": "47a0d8169fab99ce70050179c952539a784300c860c0d47c0edee27f553d27a6",
+  "key": "642b78c49fc079fcf543a1a21ffee6e676fe970b3d71c750c92e87b1748cb5b7",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "profile-builtin",
   "text": "A source that starts with \"builtin:\" names a profile built into pickle: the rest of the source",

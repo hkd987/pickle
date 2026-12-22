@@ -1,6 +1,9 @@
 {
-  "digest": "7e88e4730e4566a7efe2c83dfd0852f51e7fe05ba342fcc98e057798ba9e74a4",
-  "key": "9efc716fcb6d5e8bcb5573e8dd475de5503af3ff4eea1881f6fb8072b34ff1ca",
+  "digest": "334085f971a4c0c2c14a0763a68cacdd914c3767ad1c54ace77eaa1e11dbf9d1",
+  "key": "08fa70cc17181584dbeccf2ca266c58bcc12435426b546a12f57c9fd870636b9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to describe assumption, the rule's scenarios must pass.",
   "rule": "restate-amounts",
   "text": "An amount for a field of type money is written in dollars: a minus sign when it is below zero, then its whole dollars, a point, and its cents as two digits; an amount for any other field is written as JavaScript's String writes the number",

@@ -1,6 +1,9 @@
 {
-  "digest": "d6600f2cbbb088e0d4013e6393fb50cf1dd4b1c6617f5c5831b9016c0c5c03d5",
-  "key": "4b42f67d0a7e55f1e5d53a12ea7a8a0d83dc54f5148cfb788ccc26983263c2d8",
+  "digest": "04afe33458e57668037135dfed677aa45e0e5526419114f64dbb6cd518440e91",
+  "key": "15c9ac843fcac600b88a1d460749d2ea4a7924f9a8292ab68a815849a154d5f2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to index notes, the rule's scenarios must pass.",
   "rule": "index-lists-notes",
   "text": "The index of a folder holds a note for each name the folder lists that ends in \".md\", except \"index.md\", in the order of the names' UTF-16 code units; a note's path is the folder, \"/\" and its name, and its title and tags are those of the text that reading its path answers; a name whose reading answers nothing is left out",

@@ -1,6 +1,9 @@
 {
-  "digest": "f9e972762ab66697e73df79d3f4b240744faf76551f1982fe40673b734915c3a",
-  "key": "87312f08711f01c749f23390f5bdf9a6915a48fdfd52406ef6cece6588016027",
+  "digest": "0e57cc5f5259993f2451cd0fa1607713c246260b33a50dc75c1e78d655c949c0",
+  "key": "619e141d3146e4111659885ca1ef3a294899ad4c71779b14a2cda95e16801a11",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to logic types lines, the rule's scenarios must pass.",
   "rule": "logic-types-lines",
   "text": "A body's types lines are, for an operation, \"These types are already defined in the types module (do not redeclare or import anything):\", three backticks and \"ts\", the task's types text with the white space at both of its ends removed, three backticks, and an empty line; for a function that does not use the types module, none; and for a function that uses it, \"The types module is already imported as T (`import * as T from '../types/index.ts'`): write T.<name> only for the names declared in it below, and import nothing else. It holds:\", three backticks and \"ts\", the types text of the task's shape as the function views it, with the white space at both of its ends removed, three backticks, and an empty line",

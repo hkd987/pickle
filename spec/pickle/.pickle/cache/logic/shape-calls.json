@@ -1,9 +1,12 @@
 {
-  "basis": "609fd977d5c902eccb25868826d415cc43668330b9cd38547ae3d29394108005",
+  "basis": "c511cd77c308c559b70da9363b3d316862c1715cd74f884abe89250ecf8f4aad",
   "body": "const result: T.ContractCall[] = [];\nfor (const entity of shape.entities) {\n  for (const call of entityCalls(shape, entity)) {\n    result.push(call);\n  }\n  for (const call of transitionCalls(shape, entity)) {\n    result.push(call);\n  }\n}\nfor (const operation of shape.operations) {\n  result.push(operationCall(shape, operation));\n}\nreturn result;",
-  "digest": "95bb253ddb732202ff0eed28ae7a84e5c81dc85362de1d37539bc72c710fd5d9",
-  "key": "43690ceda6fbacd7424eaee7d31eea5cd460d40b3655df19c2bde67971300231",
+  "digest": "2386850786361382180b118b88ba288dd043ffb9725c3b6720f0ff2f894b5b2e",
+  "key": "4605c99ecbdebf933165a6a8ffff90f4fbdd539336d161654b772e46d8087131",
   "operation": "shapeCalls",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "shape-calls"
   ]

@@ -1,9 +1,12 @@
 {
-  "basis": "1b8b0866b24b050e2d92d6825c5831a7135e9ff038c44975780ad652e4116d17",
+  "basis": "d69dc61dfd5c9287e15e1c25234f6d71b02f6c57149a41843f0769b161bae55b",
   "body": "const nothingFailed =\n  attribution.logic.length === 0 &&\n  attribution.steps.length === 0 &&\n  attribution.internal.length === 0;\nif (nothingFailed) return true;\nif (attribution.internal.length > 0) return true;\nif (mode === 'release') return true;\nreturn round >= retries;",
-  "digest": "f5d81a716258c35f96b594cc0644ba1b46aa9c3f533436694edfe05f7cca50b4",
-  "key": "590d3178d2be5a2156c138f65c86dcff2edf2e62186e4bb2395608c94d936bd7",
+  "digest": "9e427707e3342763943b8b56045086a02547cfe4b26ad9fca78aaea3fc4d2a43",
+  "key": "6ef589478fdaf3df814639028962ce23e6dcf08276d8e0033c2abe73c604905a",
   "operation": "roundEnds",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "round-ends"
   ]

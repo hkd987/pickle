@@ -1,6 +1,9 @@
 {
-  "digest": "a5493138af0f25784dbcdf99c5b84e1a464cd1a84dea992b11c829cc085f5fb4",
-  "key": "acc471e1077a3e4dbbe2eb279f18288809c265ff4f9a036e1d72256c2b930b4e",
+  "digest": "bf84331af7b41200845ac12175e0b211e22a0dc0513c2be5a1ca4a5590b69f25",
+  "key": "d55255ad2a46733a573d26868c12cd341d1a22ced692207afc7a41c503e056fb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to rule lines, the rule's scenarios must pass.",
   "rule": "rule-verdict-line",
   "text": "The first of a rule report's lines is its verdict line: two spaces, a mark of four characters (\"ok\" and two spaces when the rule is verified, \"FAIL\" when it failed, \"--\" and two spaces when it was not built), a space and the rule's id; then \" [@prove]\" when its level is proved; then, when it has a property result, a comma, a space, \"property \", the result's status, a space and, in parentheses, the result's runs and \" runs\"; then, when it has scenario results, a comma, a space, \"scenarios \", how many of them passed, a slash and how many there are",

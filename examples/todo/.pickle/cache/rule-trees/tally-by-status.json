@@ -1,6 +1,9 @@
 {
-  "digest": "07490bdd92e20149e4d1a781cc71483a282659db180a7045e1793f595692d6da",
-  "key": "2de96cccf00d5c4b8d3a547451541c2246407d69af7b43ce23121e01b5c7c011",
+  "digest": "7e42562a17cd2f326c0b46b31863e13f6fcfada7850e5ad94b8035f054dfe760",
+  "key": "efa860824dec5ff468118c52bc6cd3f64d82935bd215b7e95bbbd695b83ba1a9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tally where the digest's open before is at least 0 and at most 999999999999998, and the digest's done before is at least 0 and at most 999999999999998, and the digest's archived before is at least 0 and at most 999999999999998, the rule's scenarios must pass.",
   "rule": "tally-by-status",
   "text": "A digest tallies a todo by adding one to its count for the todo's status, and leaves its other two counts as they were",

@@ -1,9 +1,12 @@
 {
-  "basis": "fe820fee39a9b97e02d8d7ecce0a5778f231e2481fdb7286316953e115f0ebb4",
+  "basis": "9e97277883564f463d4b1895da98066544ade9adb3d86885a103c68593aecb84",
   "body": "const lines: string[] = [];\nconst fields = outputFields(shape, operation);\nfor (const field of fields) {\n  const type = field.type;\n  switch (type.kind) {\n    case 'machine': {\n      lines.push('  if (!' + valuesConst(type.machine) + '.includes(output.' + field.name + ')) {');\n      lines.push(\"    broken.push('\" + field.name + ' is not a ' + type.machine + \" state');\");\n      lines.push('  }');\n      break;\n    }\n    case 'scalar': {\n      switch (type.scalar) {\n        case 'money': {\n          if (field.limit === undefined) {\n            lines.push('  if (!isMoney(output.' + field.name + ')) {');\n          } else {\n            lines.push('  if (!isWithin(output.' + field.name + ', ' + String(field.limit) + ')) {');\n          }\n          lines.push(\"    broken.push('\" + field.name + \" is not money');\");\n          lines.push('  }');\n          break;\n        }\n        case 'int': {\n          if (field.limit === undefined) {\n            lines.push('  if (!isInt(output.' + field.name + ')) {');\n          } else {\n            lines.push('  if (!isWithin(output.' + field.name + ', ' + String(field.limit) + ')) {');\n          }\n          lines.push(\"    broken.push('\" + field.name + \" is not an int');\");\n          lines.push('  }');\n          break;\n        }\n        case 'text': {\n          if (operation.changes.includes(field.name)) {\n            const max = field.limit === undefined ? 'MAX_TEXT' : String(field.limit);\n            lines.push('  if (output.' + field.name + '.length > ' + max + ') {');\n            lines.push(\"    broken.push('\" + field.name + \" is too long');\");\n            lines.push('  }');\n          }\n          break;\n        }\n        case 'bool': {\n          break;\n        }\n      }\n      break;\n    }\n  }\n}\nfor (const tree of trees) {\n  const pattern = tree.pattern;\n  if (pattern === undefined) continue;\n  if (pattern.kind !== 'bounds') continue;\n  const conditions: string[] = [];\n  if (pattern.min !== undefined) {\n    conditions.push(pattern.on + ' >= ' + boundText(pattern.min));\n  }\n  if (pattern.max !== undefined) {\n    conditions.push(pattern.on + ' <= ' + boundText(pattern.max));\n  }\n  lines.push('  if (!(' + conditions.join(' && ') + ')) {');\n  lines.push('    broken.push(' + quote('rule ' + tree.rule + ': ' + restate(tree, shape)) + ');');\n  lines.push('  }');\n}\nreturn lines;",
-  "digest": "db66582e0e84539db8cb41dff337043c2912c01182fc1250da17737381bcf1d1",
-  "key": "818c4c3949c410e9c2c9bda5d2cce53860452884eb726bd20ba993b4b0344946",
+  "digest": "83067f93e8aee8627413e48dbd79c3a757ff0daee23b821b79a160df3e3be656",
+  "key": "0d59ff9fdaa86d6650efc77613ab5d54cab428f533a45918348249e39c2b0a87",
   "operation": "outputChecks",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "output-checks"
   ]

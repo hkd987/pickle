@@ -1,6 +1,9 @@
 {
-  "digest": "a22220d4140f0769fda5697fa704f41c35ca03268c114bf4d35ba38d42946a00",
-  "key": "e40b207be12a50a90577e808ad525b25c15ff9fb979aebfbd8fc78eba84a200c",
+  "digest": "df334b5ae70679ab94fabb2858de324b8065954fb98afb7540f1f39a4996d673",
+  "key": "a22b9f946d1160cb50f85f585954560383b611d20a3970548ea6463a47a711c0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to path ref, the rule's scenarios must pass.",
   "rule": "path-ref",
   "text": "A path's reference is \"[\", the parts of the path between its dots, each quoted, separated by \", \", and \"]\"",

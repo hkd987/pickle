@@ -1,6 +1,9 @@
 {
-  "digest": "c3a0c301ff5c970016a6b354935636a9b5aaa563a8f091d5c349ba2885e4bbd2",
-  "key": "963eed933a6079eaaf841d9a8114c9ac07036cddd55dfc22ae21e4769c694c97",
+  "digest": "d31c32d2bc1842f4a1916cf1748a5b2222cf2acd75095bd487d2dc0b8723d754",
+  "key": "07bac91d88da1c3c0389bdffaa03fcb310bcbdb25d2add6de6c2bfd98b1c8819",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to pascal case, the rule's scenarios must pass.",
   "rule": "pascal-case",
   "text": "Pascal case joins the words of a name with nothing between them, starting every word with its first character in upper case",

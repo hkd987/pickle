@@ -1,6 +1,9 @@
 {
-  "digest": "27b79163fd69a23b8cfdbab4e5c2b5e9b6aa66d2ce6c11dbcaafcd4dbc6f2e53",
-  "key": "896909b5e025f4994fdae2f0901259ca20a5f69f8177cf16b8a4b59be08308fa",
+  "digest": "2d128f7bed9713c8f231177b3a76deed61e64699a7eb15ac2cbdda373ca30e47",
+  "key": "184b68c6a4f70241f93e092945b12fa4f9f882b5d06a9129e8319aa44a013b4f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-off-record",
   "text": "For each operation that acts on no entity, in order, each of its input fields that is a link, in order, is a link-off-record problem with the message \"operations.\", the operation's name, \".input.\", the field's name, ' is a link, but the operation acts on no record, so nothing would check the link; add \"on\".'; a link in an operation's output, or in the input of an operation on an entity, is fine",

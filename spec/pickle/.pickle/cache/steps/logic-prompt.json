@@ -1,8 +1,8 @@
 {
-  "basis": "35b085d35d7fc731a793cdc3e92d5593f78438fcb141e1055dbd71a881b48fc9",
-  "digest": "08b68f71cc41041f29c586e1bfe5595c2e4568cac5a96cda80925148b4c41c5d",
+  "basis": "b1cc9183857dc402acc390f07da915ed3cc4d37d704c7839be182f2768843625",
+  "digest": "55e848090aaa2a82b4b51d4860b36e35e57ef74334375677ddaf0a548423d7b7",
   "feature": "features/logic-prompt.feature",
-  "key": "0f153ef9f6da776409a7e207069da007d771bc85c2d3e2ab02a76342ba6ffefc",
+  "key": "db069dac28b82fbb670679109f485a83998b9ddfe0e80feb1f7b7e56f6ea1f64",
   "origin": {
     "model": "sonnet",
     "status": "generated"

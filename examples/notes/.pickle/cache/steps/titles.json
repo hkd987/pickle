@@ -1,7 +1,10 @@
 {
-  "basis": "904c6729917aa7ad78b81363602b0a2f951651c8e0f0c7b93e81b66177d8c8f7",
-  "digest": "0c6e0eba7879dc2e23fcb76b96a82426cdcc42ccf96c1ca0010964daab098c32",
+  "basis": "216cf5cfcc9f2128f74cf341a017147d7187051d3121c4f48c4cdfc23c4ee94b",
+  "digest": "9dcabd39ffaf598bd427ddc746aaa01aeb00ae46a418eeb50e7df6fbe42a8137",
   "feature": "features/titles.feature",
-  "key": "5cc5ea24018fb36732942b5cbc6ce84a90973ac87fda378229498ef520baf200",
+  "key": "d5353a4d567bb270dfb3b413d3b0e54144abb273286c568f8a2cf60a8cd6b5cd",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { StepDefinition } from '@pickle/runtime';\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'the title of the note {string} is read from this text:',\n    run: async (world, args) => {\n      const text = args.docString;\n      if (text === undefined) {\n        throw new Error('expected a doc string with the note text');\n      }\n      world.remember('title', world.call('noteTitle', [args.text(0), text]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the title is {string}',\n    run: async (world, args) => {\n      world.expectEqual(world.recall('title'), args.text(0), 'title');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'the title is:',\n    run: async (world, args) => {\n      const expected = args.docString;\n      if (expected === undefined) {\n        throw new Error('expected a doc string with the title');\n      }\n      world.expectEqual(world.recall('title'), expected, 'title');\n    },\n  },\n];\n"
 }

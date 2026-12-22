@@ -1,9 +1,12 @@
 {
-  "basis": "770528d3ea70bbdd247f6a7a6871d56c4d87eb73ba4ec6f35fd98558589f82c7",
+  "basis": "5312c8ca1e21558c67b4c5b275719d9f94e3a7f40b0b0ca163f6025f62b5ae03",
   "body": "if (!T.isObject(value)) {\n  return T.err(path + ' must be an object');\n}\nconst kind = value['kind'];\nswitch (kind) {\n  case 'scalar': {\n    const scalar = value['scalar'];\n    for (const s of T.SCALAR_TYPE_VALUES) {\n      if (s === scalar) {\n        return T.ok({ kind: 'scalar', scalar: s });\n      }\n    }\n    return T.err(path + '.scalar must be money, int, text or bool');\n  }\n  case 'link':\n  case 'record': {\n    const entity = value['entity'];\n    if (typeof entity !== 'string' || !records.includes(entity)) {\n      return T.err(path + \".entity must name one of the contract's records\");\n    }\n    if (kind === 'link') {\n      return T.ok({ kind: 'link', entity });\n    }\n    return T.ok({ kind: 'record', entity });\n  }\n  case 'state': {\n    const states = value['states'];\n    const message =\n      path +\n      '.states must be a list of at least one state: lowercase letters, digits and underscores, starting with a letter';\n    if (!T.isJsonArray(states) || states.length === 0) {\n      return T.err(message);\n    }\n    const out: string[] = [];\n    for (const s of states) {\n      if (typeof s !== 'string' || !/^[a-z][a-z0-9_]*$/.test(s)) {\n        return T.err(message);\n      }\n      out.push(s);\n    }\n    return T.ok({ kind: 'state', states: out });\n  }\n  default:\n    return T.err(path + '.kind must be scalar, link, state or record');\n}",
-  "digest": "6b8ae47b741305fcfeb77a2dcfb79e8dc61fc7ed9315e00ef0e2a0c9f64b25f7",
-  "key": "d2902d2471c89c91f9c53545af88342ddbf4eca5cb3d52391a97cebd0c91cb1b",
+  "digest": "e0cc08aae7a5b51abb1da44b31b0596c1c49cff278f5c572938c9fa89bb6ec52",
+  "key": "53b76a318c9ab071825593312293c37de3d6959c7061cbd29ca59deb69aa110e",
   "operation": "readContractType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "contract-read-type"
   ]

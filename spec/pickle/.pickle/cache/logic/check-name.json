@@ -1,9 +1,12 @@
 {
-  "basis": "866d8b773eecb8b10a4cd598037a009cb7ee3c2d0144274224bee8d50071383b",
+  "basis": "738d11d8b86320c3fe8e2a4461aa4b84d3a9630fadd669e5c4ba8ead6707d6a9",
   "body": "const formProblems = checkForm(kind, name, form);\nif (formProblems.length > 0) {\n  return formProblems;\n}\nif (isReservedName(name) || isKeyword(name)) {\n  return [\n    {\n      severity: 'error',\n      code: 'reserved-name',\n      message: `${kind} \"${name}\" uses a reserved word; choose another name.`,\n    },\n  ];\n}\nreturn [];",
-  "digest": "2ad511d876f073f131fa9b28edcd7b1990407edc885a417d8ee8e16dd3c44d0d",
-  "key": "b81a648e6940d77d0ad23d8794e1a591f8b143459cd3c7958380aaba276c32f8",
+  "digest": "39368190fd2046bdfc29d40a12b5a4f622ae25fe3865980ea81e2dfa10f52ea3",
+  "key": "7e495db2f03cc647aaca933cd9d2830cc4690b8d25b854a65fed27091f917c4c",
   "operation": "checkName",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "names-in-code"
   ]

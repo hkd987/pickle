@@ -1,6 +1,9 @@
 {
-  "digest": "d15a88b45d68e254d648e86424d017bd019244aa45bb31f3a56e62f5da182c0a",
-  "key": "4d4f0f30fb8e3c28f4efa66ce0a46b4a408fcc685d3172572594135291c37acd",
+  "digest": "b63339334dbff63571b0caaae05d7890e72ef83b505f6d22cf22b9f691741e50",
+  "key": "e9ec580c101e9f10d44b0317ff881e49af92ee55c993f3a888912eaf4c5d5095",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-fields",
   "text": "An operation's input and output are fields, read at where the operation is, then \".input\" or \".output\", with the machines the shape declares and the names of the given entities; an input or output left out or null has no fields; a field of either that may hold null is refused as optional-in-operation with the message where the operation is, \".input.\" or \".output.\", the field's name and ' may hold null, but only the fields of an entity may; remove the \"?\".', and is kept with optional left out; the input's problems, those of reading its fields and then its optional-in-operation problems, come before the output's",

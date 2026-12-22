@@ -1,9 +1,13 @@
 {
-  "basis": "7876426a3f943fea4ef125fc59f33d3ffdb21e0ff76cfe27cd0203749fa033bc",
-  "body": "return {\n  stage: 'steps',\n  prompt: 1,\n  model: model,\n  feature: source,\n  contract: contractHash,\n};",
-  "digest": "cb9879bedde2bb8194f0d34b27ca57f3ceb633e4d93221adb59d06253d3bf6e6",
-  "key": "1f1f50b3a338a76785a854beb5a0cc7d1c2e5559cd117884bbd5bd805328bfff",
+  "basis": "9d5d324bff27f3e0c7bf11076c5a5b4a237fe24ce10bd304fc753ee661816707",
+  "body": "return { stage: 'steps', prompt: 1, feature: source, contract: contractHash };",
+  "digest": "19e408ec1b72779435183e52d2134438916be8e95a13bbd478aff6f49f6ccd9b",
+  "key": "35ae231add5dba03a2d31322a815b1efdd34358b0fe2d09cc0e4dc9b62b7d7dc",
   "operation": "stepsKeyInput",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "rules": [
     "steps-key"
   ]

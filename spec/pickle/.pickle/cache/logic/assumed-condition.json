@@ -1,9 +1,12 @@
 {
-  "basis": "a5612edf8d229eaa7e1a67689cb13025e08f6ef2ed301101269b8df488255a69",
+  "basis": "2dc8b6b37e7bef548c8c9124df60a00a94ff8a8c436767615b889c6dadaf7037",
   "body": "const bound = (amount: number): string => {\n  if (assumption.ref === undefined) {\n    return String(amount);\n  }\n  if (amount > 0) {\n    return assumption.ref + \" + \" + String(amount);\n  }\n  if (amount < 0) {\n    return assumption.ref + \" - \" + String(-amount);\n  }\n  return assumption.ref;\n};\nconst parts: string[] = [];\nif (assumption.min !== undefined) {\n  parts.push(assumption.on + \" >= \" + bound(assumption.min));\n}\nif (assumption.max !== undefined) {\n  parts.push(assumption.on + \" <= \" + bound(assumption.max));\n}\nreturn parts.join(\" && \");",
-  "digest": "3f3cc4208a78380aefa44b28f3eb3e8bd80c2499666e630b3df519e9e495cc76",
-  "key": "b258ae64a37433e3adc1736c20cd3a158425ec97372e5ff72665594f804c7de4",
+  "digest": "99808a66b8e8a64198c677b706382e158dbcea327c9f530f6c2f30377076c59a",
+  "key": "c91da7f3de99c25919c4da5241003419d6e5a014fcc7ee65f603ba1271290372",
   "operation": "assumedCondition",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "assumed-condition"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "a9bfc53b527b2b93daab3bea1ea4d9a96f3761ec01489a955556a0b8f5e23016",
-  "key": "7e611e50419e88373b0cba6e8d9520ba0657ddeb5d59095eae947b645c0dd6e2",
+  "digest": "fce7c6ffbcbbb3633fd364e2d063456f2655357f817fc7e5d0e4ef35db81d633",
+  "key": "3e68bc81d728da3b892d84455c2570bef85b2bf79a4b7687fc618c8ea30ff2b4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decl fields, the rule's scenarios must pass.",
   "rule": "decl-fields",
   "text": "A declaration's fields are a record's fields, or the fields of every variant of a union, variant by variant, a variant that names a record having that record's fields; an enum has none",

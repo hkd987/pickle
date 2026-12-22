@@ -1,6 +1,9 @@
 {
-  "digest": "5650cab049a6096f796b5dec04a720e5d87707c69e2b3cd5373d8b2733656516",
-  "key": "754bee48c4dff5e82ab09f384bc55a4607129faae3a5e8510a97e38062ad60bb",
+  "digest": "9c81c75bd8d8d770a03195a0c87beedeebd4e4f0fe933a1175cf3a9bd73b4ec2",
+  "key": "5926db3784ce639a7ca9463e212e5b69cb8db0b049fba8ab881adc6f16fdc184",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read snapshot, the rule's scenarios must pass.",
   "rule": "snapshot-link",
   "text": "A foreign key at a path P is read from an object with columns that are a list of texts, a table that is text, and references that are a list of texts with one text for each of its columns, in that order; the first that is wrong fails it: P and \" must be an object\", P and \".columns must be a list of texts\", P and \".table must be text\", or P and \".references must be a list of texts, one for each column\"",

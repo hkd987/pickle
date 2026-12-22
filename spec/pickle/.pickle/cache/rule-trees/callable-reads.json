@@ -1,6 +1,9 @@
 {
-  "digest": "b1b953ab2ef224ae417766c3e3c2f61327de3fa5c4ad38ec548c35bfe6f4f079",
-  "key": "11a5871e1b8334d8619eeaebf70c5af6fb73793ab5079a7392ff51f5783c1e3e",
+  "digest": "5a1b2dbc80f2674837ac86e39b24e59740dd601ae43745f23675434415bc61cb",
+  "key": "3b56a658f43a3f071e3ca4841b7b2e6b7782623c1ff4895e2f136b7da812bd66",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to operation reads, the rule's scenarios must pass.",
   "rule": "callable-reads",
   "text": "The reads of an operation or a function are the entries of the shape its signature depends on, each written as its kind, a colon and its name, and sorted in order of their UTF-16 code units: for an operation, \"operation:\" and its name, \"entity:\" and the entity it acts on, if any, and \"machine:\" and the name of each of the shape's machines that the types of that entity's fields, the operation's input or its output name; for a function, \"function:\" and its name, \"function:\" and each name it uses, as often as it is listed, \"type:\" and each declared type it works with, and \"machine:\" and each machine of its view of the shape; and for a workflow, also \"port:\" and each port it lists",

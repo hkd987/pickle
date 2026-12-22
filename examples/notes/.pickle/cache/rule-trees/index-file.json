@@ -1,6 +1,9 @@
 {
-  "digest": "4c7b4ab1e149d55df5b1b43e51b9fbc867c7d4806c8fda7ef992c2efaf401f4e",
-  "key": "ecc392334337d1c8609e0cd79c4bc29a474638ff35dba9f545d0538c1959cd9c",
+  "digest": "6801a354456689ceb808c8ed7a52baf5daf1f7af931cc46bcd4fe69132ef3612",
+  "key": "39f4b8a8afab5fa70bad2cddc86738cb4a1f4c045ecac78f766114ed049005e4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to write index, the rule's scenarios must pass.",
   "rule": "index-file",
   "text": "Writing a folder's index writes the folder's index to the path of the folder, \"/\" and \"index.md\", as the line \"# Index\", an empty line, and for each note of the index, in order, a line of \"- [\", its title, \"](\", the part of its path after the last \"/\", \")\" and then, for each of its tags, \" #\" and the tag; each line followed by a line break; the result is the number of notes written",

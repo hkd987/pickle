@@ -1,6 +1,9 @@
 {
-  "digest": "36dd95af57c0fa0be8c4681279c01bab9f5ab1054d19ec8d0dc4c5d896993559",
-  "key": "145af5d14cbf14e9e479845c8e70423120963af5406404c3187bdf5ecdb9a466",
+  "digest": "cae960f7a2dd39bc32786b71f01bbdf1ae651f249613b9f3771eef494b97892c",
+  "key": "8eb4569de87b83b763dac0a32cf00bf4905ca4c1b7b1e87465de9d4d24b2cdb2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "profile-later",
   "text": "A source that starts with \"npm:\" or \"git:\" is a problem with the message \"profile.source: npm: and git: profiles arrive in version 2; use builtin: or path:\"; any other source is a problem with the message 'profile.source: must be \"builtin:<name>\" or \"path:<folder>\"'",

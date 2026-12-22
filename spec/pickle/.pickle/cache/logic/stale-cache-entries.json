@@ -1,12 +1,12 @@
 {
-  "basis": "dfa474d644d61c976a445d416c66fd8b3aa7ab103b5be7069e2e853a7b424041",
+  "basis": "da263d635a7945c01744c5c15c22f8b83b60bddb0cf51d1fc2d8f21b4aa2a530",
   "body": "const valid = new Set<string>([\n  ...rules.map((id) => cacheFile('rule-tree', id)),\n  ...rules.map((id) => cacheFile('examples', id)),\n  ...callables.map((name) => cacheFile('logic', name)),\n  ...features.map((file) => cacheFile('steps', file)),\n]);\nconst files = await ports.cache.files();\nconst problems: T.Problem[] = [];\nfor (const file of files) {\n  if (!valid.has(file)) {\n    problems.push({\n      severity: 'warning',\n      code: 'stale-cache-entry',\n      message: 'No rule, operation, function or feature of the project uses this cache entry. Delete it.',\n      location: { file: folder + '/' + file, line: 1 },\n    });\n  }\n}\nreturn problems;",
-  "digest": "050d065894b110d53b64336fd18c3d51e5a9061fd5544821539d657a3ca9efc1",
-  "key": "7ac591e9251de6d962615e2d99b36b6d7ee3ccd3f2efe38660562f4445acd74c",
+  "digest": "558df86fdfdb2c849e1d28db70b65610e7b4666c62eb4cf46807118a99c6ed66",
+  "key": "c2d87d5b924f6665d88a5219f0d23398038c4c58f40f9075db3169a9438c439e",
   "operation": "staleCacheEntries",
   "origin": {
     "model": "sonnet",
-    "status": "generated"
+    "status": "carried"
   },
   "rules": [
     "stale-cache-entries"

@@ -1,6 +1,9 @@
 {
-  "digest": "2a332a22b1e57351de397bfd1ea15c2151bc2ac398a22f903f2fbf1666099bbe",
-  "key": "9794324b5b0797a86d7ccbaecb9b547436c15228c5ff06e4f784a6c90f236abd",
+  "digest": "5879b18bab87341f568adad172ea6f821d84350018e72e07b7451cd71ffb26d9",
+  "key": "0aed3a7a6829ca000313e81a0047c343c08edf49f62a34dc494ea38b79a3c2bd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to index notes, the rule's scenarios must pass.",
   "rule": "index-writes-nothing",
   "text": "Indexing a folder writes no file",

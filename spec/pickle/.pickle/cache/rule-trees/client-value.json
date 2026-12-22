@@ -1,6 +1,9 @@
 {
-  "digest": "0f7c15e33d258867c1f6336bcdff81b917cfc933a001d2848f2c8bde16e12a96",
-  "key": "633055e9349b0e86c9c45c9ccceaac9e5b46902cf13c41586c17bb1e89450f7b",
+  "digest": "544f1a7a44c360bd6c3f7b775fd4c66132924a79405fade803b6a00b1d8f196c",
+  "key": "7d65af62b8b36c317b25368ea28038d6ddf8b8f5409dd467d5df5f705cbf52f2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client value, the rule's scenarios must pass.",
   "rule": "client-value",
   "text": "A call's client value, the type of what it gives back, is, by the kind of its reply: a record, its entity's name; a page, \"ClientPage<\", its entity's name and \">\"; and fields, the client object of its fields",

@@ -1,6 +1,9 @@
 {
-  "digest": "fd910ee3f06913de994a0a95d7728612aeec10ef801a29b0cbac0b5f54c77075",
-  "key": "5dbd15bb97794b13a36ecb36e9ba1fdf567357eb91ad09fde9a8b890b83d2796",
+  "digest": "abf0c8601dd495a371574d60f8c4edf32efd9508338ef9c54af459fcdb6ef183",
+  "key": "b20fae15cf1b62b10478bfe6ec3dd42effb8d0b5bde78aac35c8f7e3d8fbea69",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read variants, the rule's scenarios must pass.",
   "rule": "variants",
   "text": "A union's variants are read in order from a mapping of variant names; a variant's name is lowercase letters and digits in words joined by single hyphens, starting with a letter, or it is a bad-name problem with the message \"Variant \", where the union is, a dot, the name, and \" must be lowercase words joined by hyphens.\"; a variant written as text names a declared record, and has no fields of its own yet; otherwise its fields are read as a variant's, at where the union is, a dot and the variant's name; a variant that is neither text nor a mapping is a bad-union problem with the message \"Variant \", where the union is, a dot, the name, and \" must map its field names to types ({} for none), or name a declared record.\", and has no fields; a variant's problems come in that order; no variants, or a value that is not a mapping, is refused as bad-union with the message where the union is, then \".union must map each variant's name to its fields ({} for none), with at least one variant.\"",

@@ -1,9 +1,12 @@
 {
-  "basis": "09e3df85312eb378b1de4c5c3605647667181d97e0dccba0a86430b210f85e33",
+  "basis": "79a725f8833669b9a253ad621be1b11cfa5e50150ffabe537eea7e67036feefd",
   "body": "return [\n  \"/** A value, or the reason it could not be produced. */\",\n  \"export type Result<T, E> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: E };\",\n  \"\",\n  \"export function ok<T>(value: T): { readonly ok: true; readonly value: T } {\",\n  \"  return { ok: true, value };\",\n  \"}\",\n  \"\",\n  \"export function err<E>(error: E): { readonly ok: false; readonly error: E } {\",\n  \"  return { ok: false, error };\",\n  \"}\",\n  \"\",\n];",
-  "digest": "62993ee1096c3832f202fe5d52dd7e36fec9d72fc942839c1c0226b90c1d493c",
-  "key": "26f5840a5bca192f19e591a815f99d89134c3015caa195818ef4796f0f089ab9",
+  "digest": "9b6885c617b476a5e58792d08b2d664c83033f5dbe15e9d6efd48fd88fa367f8",
+  "key": "03a9abb6b299751be6f452b8d6ab775bc68f7e80203487cb60c33c8ffa37d4f6",
   "operation": "resultPrelude",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "result-prelude"
   ]

@@ -1,6 +1,9 @@
 {
-  "digest": "c6ae021f3a962e06fb375d4ae1465273477fd03978d68e75e9126b7c1831f6ab",
-  "key": "bc8ff0fe26f96e0a6cb1ec022a72eac8c70305e650fb22c05101f0de91a4800c",
+  "digest": "f778fd20c40b57d0fda78aef11dda1ea042c65198e9293116c7248eaf0a718be",
+  "key": "da3e878170f41c8966d2d30af96d4d3dd1a4bee1cdb2f5569e327366e307f1de",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to give back where the days kept is at least 0, and the days kept is at most the loan's days before plus 180143985094819, the rule's scenarios must pass.",
   "rule": "back-on-time",
   "text": "Giving back a loan that is out, kept for no more days than the loan's days, makes it returned with a late fee of 0.00",

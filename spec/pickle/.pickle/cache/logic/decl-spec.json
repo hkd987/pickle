@@ -1,9 +1,12 @@
 {
-  "basis": "a6e0e172c726e3150ca3abcd6a337fc2170b6169266e2963fe6b58cd53fcc20d",
+  "basis": "f68e7e30893818f0d6b5f9de60943d090ca1286f54b8c44ac762169641dabc6f",
   "body": "switch (type.kind) {\n  case 'enum':\n    return \"{ kind: 'enum', values: [\" + type.values.map((v) => quote(v)).join(', ') + '] }';\n  case 'record':\n    return recordSpec(type.fields, shape, type.tag === undefined ? [] : [type.tag]);\n  case 'union':\n    return (\n      \"{ kind: 'union', variants: { \" +\n      type.variants.map((v) => quote(v.name) + ': ' + recordSpec(v.fields, shape, [])).join(', ') +\n      ' } }'\n    );\n}",
-  "digest": "abfa12d42797f311dc5dcb800ede70e65f0299bfb180a06113ffb0fb4b76b9ce",
-  "key": "36c8139c9c8b342dce50c691a2f234ff95284bba08b830254e1f30dbc226b945",
+  "digest": "982808e7581b58f03c4280d9636adf845d3566a0953dfcc277eba6c697dd31d7",
+  "key": "8fe7680139167eb67bf580ef466143c91ef083862473fa440d8b438deecbdec5",
   "operation": "declSpec",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "decl-spec"
   ]

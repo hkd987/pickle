@@ -1,6 +1,9 @@
 {
-  "digest": "a15961315c1d7c8cfa92b36d421c59efcba2c07a9d0b478cad5cd9a716e48989",
-  "key": "c68ff7c5dd250cb50520fe245cd5e044527be6ad80dbc59cb4def810084d1d0c",
+  "digest": "4521e34f0f85c72ca71263065a26cd3921b328e2619a32253e448d7313d1c3e0",
+  "key": "0a646e5dc6993040fab1a4e9240cbae0a53da16b7030d2654b95374c79ecb29e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-version",
   "text": "pickle.json's schemaVersion must be the number 1; anything else, or none, is a problem with the message \"schemaVersion: must be 1\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "b3db3f3e2e5208dcb196f3d18aae7f088bb304ff99adb9c1e93a37d84900b1b5",
-  "key": "5b5ef340886a53d911d4360f9566947612edfdbfb9049c68c7691bcc34c3763f",
+  "digest": "edb073072b840dc33517eb1b2c608d1de7356e57d6823748d278d9326b3d6dc2",
+  "key": "9921770eb7dcb541c062282d449872a7be1a762dc4b318cc7e29733cf5d65419",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tested features, the rule's scenarios must pass.",
   "rule": "tested-features",
   "text": "The features that need step definitions are those with a scenario, outside a rule or in one, in order",

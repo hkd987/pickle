@@ -1,6 +1,9 @@
 {
-  "digest": "3717928f13392c1a900b0e3a323c9f0d92ef7006e7413807d292de72f02304d3",
-  "key": "21a4bb5642768a0e79be2a78753c9a09d5ea53281f4c186296ea884fda408801",
+  "digest": "ad736d2962710a95c9c08dc3fd7e34f0291b0764cebefdfd520e7cb76b61b9a4",
+  "key": "d054ee5ae79b57ccd7529e5092cb0e11b13744056c6269328187ca7d7de02d4a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to output type, the rule's scenarios must pass.",
   "rule": "output-type",
   "text": "An operation's output type is the operation's name in Pascal case followed by \"Output\"",

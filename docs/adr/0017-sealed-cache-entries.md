@@ -25,7 +25,8 @@ git, or delete it and run a dev build to make it again.
 
 **An entry says where it came from.** A rule tree, body or step definitions saved since this
 change has an `origin`: the unit's status when it was saved (`generated`, `repaired`, `carried`)
-and the model the build settings named for it.
+and the model that wrote it. Until [ADR 0024](0024-the-model-is-not-in-the-key.md) it named the
+model the build settings named.
 
 **`CODEOWNERS` names a reviewer for every `.pickle/cache` folder.** It applies once branch
 protection requires a code owner's review.
@@ -42,7 +43,8 @@ version, because pickle has had no release.
 ## Consequences
 
 - Every entry of the seven committed caches was sealed once, by a script that used the generated
-  `sealEntry` and the real hash adapter. Entries sealed that way have no `origin`.
+  `sealEntry` and the real hash adapter. ADR 0024's migration sealed them again and filled in the
+  model of each `origin` they lacked.
 - A merge conflict resolved by hand inside an entry is a fault. Take one side of the conflict, or
   delete the entry and build again.
 - A tool that writes cache entries must seal them with `sealEntry`, or the next build refuses them.

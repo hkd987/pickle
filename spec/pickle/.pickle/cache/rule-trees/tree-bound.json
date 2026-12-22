@@ -1,6 +1,9 @@
 {
-  "digest": "1b1b49696bb9790e3d7c3dd739a159a20f70a6306b77535b0bd931c3ae6fb3c3",
-  "key": "c0e0d76c1c1520991080c4662a24d697929f713415428338bb5b215431eae31e",
+  "digest": "14d027a0d5335113f2bfb79e4ced18a3fa0c6c1ad53e4d75c53615d9c7d99518",
+  "key": "106348023281082401bfd0a897bf5fc0766912b078da9ebba9eb8c43fb6346d4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-bound",
   "text": "A bound is a mapping whose value is a whole number of at most 999999999999999 either way from zero, read as that value, or else whose ref is text, read as a reference to a numeric field on either side, named where the bound is and \".ref\"; anything else is the problem where the bound is, then ' must be {\"value\": <integer>} or {\"ref\": <field path>}.'",

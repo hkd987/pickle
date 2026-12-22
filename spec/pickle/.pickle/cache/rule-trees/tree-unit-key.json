@@ -1,9 +1,13 @@
 {
-  "digest": "5d0339f7d42c5313b83d4154a0651bf8f28d2b1bfd5e3a2f975000e64f8a338d",
-  "key": "5a7afbcb5e94004aca102fdba24aa187c3b51a8f97f5a08a161b61a94454d9e0",
+  "digest": "eeffa67bf9904dde9497619ff412e5b5fd46dbdbbf0e040e617b468c4d771f8c",
+  "key": "c884f423151600045bb3b4f9f0821b9ac5b8b04b100b74371db74c75d0fc9b6f",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to rule tree key, the rule's scenarios must pass.",
   "rule": "tree-unit-key",
-  "text": "A rule tree's key, for a rule and a model, is the hash port's answer for the canonical JSON text of the rule tree's key input made from the rule's hash and the model; the rule's hash is the hash port's answer for the canonical JSON text of the rule's fingerprint, asked first",
+  "text": "A rule tree's key, for a rule, is the hash port's answer for the canonical JSON text of the rule tree's key input made from the rule's hash; the rule's hash is the hash port's answer for the canonical JSON text of the rule's fingerprint, asked first",
   "tree": {
     "assumes": [],
     "operation": "ruleTreeKey",

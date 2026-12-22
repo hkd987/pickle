@@ -1,6 +1,9 @@
 {
-  "digest": "9f6e8f28490e4a60e3d06bc88d46301135ae6a89d47a3efbfd766c49e5fb0c26",
-  "key": "dba7d3821b0d423d5ec698cdfea5def88c4af46cb7304070a70985bfb401959a",
+  "digest": "74a33fa074343b17a96c9592affa17b037817e62a2c3f68e4b57206bb942b314",
+  "key": "a4010aebd9a6dffb6b8c8f24b0ae349ef6433a7b30bc08ce682947cf2b1131cd",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read function, the rule's scenarios must pass.",
   "rule": "function-parameters",
   "text": "A function's input maps parameter names to types, in order, and a function with no input has no parameters; an input that is there but is not a mapping is a bad-fields problem with the message where the function is, then \".input must map parameter names to types, in order.\", and gives no parameters; each parameter's problems come in this order: its name must be in camelCase, checked as \"Parameter \", where the function is, a dot and the name; a name in camelCase that is a keyword is a reserved-name problem with the message \"Parameter \", where the function is, a dot, the name, and \" is a JavaScript keyword; choose another name.\"; then its type is read at where the function is, \".input.\" and the name, and a parameter whose type is refused has the type's problems and is left out; a name that is reserved but is not a keyword is allowed, and a parameter whose name has problems is kept",

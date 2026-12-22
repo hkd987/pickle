@@ -1,9 +1,12 @@
 {
-  "basis": "563bcddd18a600b3aabcdcf7662dd2afed522a59fee6fb22a2bb183e222a3677",
+  "basis": "6df9df39146b1892184c0ab3992aa999a54f49c8f3c63cf56250014b1567ad2f",
   "body": "return \"readonly \" + field.name + (field.optional ? \"?\" : \"\") + \": \" + tsType(field.type, \"\");",
-  "digest": "7f3d0098e5c3dc80039862c43a8bd6340bb82bc96b83dee190a9bb1ae5507c6c",
-  "key": "3564b3d37f69680ea7678c1c112933c217820b68390fcd002bbb71adab92c54d",
+  "digest": "3218fff9bd193a269aa545e3ce3c50625670db9bc71d5ba7c68409f73984982c",
+  "key": "233c1be4f5fea1a210c04f0c15a0cb9554a9509d074226d39abfa2b7abbcedec",
   "operation": "recordFieldText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "record-field-text"
   ]

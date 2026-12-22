@@ -1,9 +1,13 @@
 {
-  "digest": "3ea6128a030df15cb501ad91b679fdbc76dbb01f2126738ccc4cd7b6b5a63f2b",
-  "key": "b137c687214bf4bcb7e950a94383cb0736b50cf858d13aecb455ab9002e3743e",
+  "digest": "c959ce2568339e9adafaee68f621de13b1cf9ddc9487753835635a7b3daa2ecc",
+  "key": "fea54df12e2cf925f75cbd382dd67b5a564322d64d4de14e35568466f9a8c4d8",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to logic unit, the rule's scenarios must pass.",
   "rule": "logic-unit",
-  "text": "A callable's logic unit, for the shape, the callable, the rules on it with their trees, the shape's entry hashes and a model, is the callable; the rules as given; its key; its basis; no body and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the logic key input made from the shape, the callable, each rule as the rule's id, its hash and its tree, in order, the entry hashes and the model; its basis is the hash port's answer for the canonical JSON text of that key input without its \"reads\", asked after the key; a rule's hash is the hash port's answer for the canonical JSON text of its fingerprint, asked for each rule in order before the key",
+  "text": "A callable's logic unit, for the shape, the callable, the rules on it with their trees and the shape's entry hashes, is the callable; the rules as given; its key; its basis; no body, no writer and no generation error; the status failed; no attempts; and no failures; its key is the hash port's answer for the canonical JSON text of the logic key input made from the shape, the callable, each rule as the rule's id, its hash and its tree, in order, and the entry hashes; its basis is the hash port's answer for the canonical JSON text of that key input without its \"reads\", asked after the key; a rule's hash is the hash port's answer for the canonical JSON text of its fingerprint, asked for each rule in order before the key",
   "tree": {
     "assumes": [],
     "operation": "logicUnit",

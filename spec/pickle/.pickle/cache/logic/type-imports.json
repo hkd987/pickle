@@ -1,9 +1,12 @@
 {
-  "basis": "8bbd0030166f93322d3f2edb2cb346fd014abed8dc13907329a63d296af3b675",
+  "basis": "5cae4e2e1c757aca248ded13c1d596b6fb5d0d8f42bc8b721313a1475d5361e0",
   "body": "const names = new Set<string>();\n\nconst visit = (type: T.ValueType): void => {\n  switch (type.kind) {\n    case 'scalar':\n      switch (type.scalar) {\n        case 'money':\n          names.add('Money');\n          break;\n        case 'int':\n        case 'text':\n        case 'bool':\n          break;\n      }\n      break;\n    case 'machine':\n      names.add(machineType(type.machine));\n      break;\n    case 'list':\n      visit(type.of);\n      break;\n    case 'json':\n      names.add('Json');\n      break;\n    case 'named':\n      names.add(type.name);\n      break;\n    case 'result':\n      names.add('Result');\n      visit(type.value);\n      visit(type.error);\n      break;\n  }\n};\n\nfor (const type of types) {\n  visit(type);\n}\n\nreturn Array.from(names).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));",
-  "digest": "190651a04fb8bf942cd34aa5d3b8cc8b79c9616c2f37e47f1c9f55b343c24f89",
-  "key": "f5342929589b7d1fb4e28106903c9824ca64a02977b6e4d054e91d570270f023",
+  "digest": "602e26cdf93c13af5a6c3147d3f5e1bbb3b0a6991ff321cc4437e71e6f20ea70",
+  "key": "7fa0a49d6a4ced6540c6ab0c836d9dcd075e0365d85dbb6a63fa0b4fdbb8a649",
   "operation": "typeImports",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "type-imports"
   ]

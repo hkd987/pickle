@@ -1,6 +1,9 @@
 {
-  "digest": "87771dd7564b6211b8b98c4ec911efe8dcaea1e8cd6dba5747718d8f9f33681b",
-  "key": "2829e23ed4b7c189a5bd42886ed5c71273e6c6b014fb6072cd74392a948fc39e",
+  "digest": "fc1a7ad2c8fa72f8e4ba657cd3175dcfc8cfd0edcf25d21e74f6170031fb58d3",
+  "key": "00294d3543832efc7e66201ff0ca80f6f1a1c0ae1b0e8b774fc26f86b4c7bf57",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to needs types, the rule's scenarios must pass.",
   "rule": "needs-types",
   "text": "A library needs a types module when it declares machines, types or ports, or when its types need at least one name from the types module",

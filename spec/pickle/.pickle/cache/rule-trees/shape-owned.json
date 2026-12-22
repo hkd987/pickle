@@ -1,6 +1,9 @@
 {
-  "digest": "a7f93f42dd177e428c22dcfc39e3727f13985737016a753d0e74593d47440829",
-  "key": "c88806d547badde2142f8390f4f5df7b5b485ac499302a96853aed36a7380320",
+  "digest": "4b5ec3965c157ddb243099a235e382ad96880f9f80b56a39e59ae8a3dea40a17",
+  "key": "71cdd274b378d7847db0be03cd37ec4a3fcc058698a45bd622ab47a369248b63",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "shape-owned",
   "text": "The shape file's owned is read with the entities and the operations that could be read, each with the access public gives it, and with the jobs that could be read, and owned left out is read as null; in the shape, each entity owned names is owned, and every other entity leaves owned out",

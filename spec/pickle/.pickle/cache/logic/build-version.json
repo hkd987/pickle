@@ -1,8 +1,8 @@
 {
-  "basis": "bc1ab4ce946e65868bd98518594c5edd743f39778f51a29e935f7c17e65c103b",
+  "basis": "bf20e419d64cba5711d18b8013adb77939f8cdcb565003ba3bc53c256ab388c8",
   "body": "const features: T.Json[] = project.features.map((feature): T.Json => [feature.file, feature.source]);\nconst list: T.Json = [project.shapeSource, ...features];\nconst digest = await ports.hash.of(canonicalJson(list));\nreturn '0.0.0+' + digest.slice(0, 12);",
-  "digest": "6d56f97594f7a0e0e33dca0415611ac27bcdcbd8a9db7e784dc46f03e8087e46",
-  "key": "1031d8a4ba35bde8a72d1abb9beec17e997b521205afacfd054c258f1b5ee8c6",
+  "digest": "cbfe30ba96db535dcd07e6054fa3f8c82ef304aa4f11adc4e10fa498ddead2e1",
+  "key": "131b5f6e767276a4df57c0fa18b7ee1d97bd01c80e2374390197f912040f10b7",
   "operation": "buildVersion",
   "origin": {
     "model": "sonnet",

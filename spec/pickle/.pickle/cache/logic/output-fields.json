@@ -1,9 +1,12 @@
 {
-  "basis": "b36322519c2285e862b10a1a69dac90580c7875a2d4eaf78307e1160deba324e",
+  "basis": "c834a58c751c2451bf91dc033301190bf1fb90dd8748676df55bcca8e71f47f0",
   "body": "const entity = shape.entities.find((e) => e.name === operation.on);\nconst result: T.Field[] = [];\nif (entity !== undefined) {\n  for (const change of operation.changes) {\n    const field = entity.fields.find((f) => f.name === change);\n    if (field !== undefined) {\n      result.push(field);\n    }\n  }\n}\nfor (const f of operation.output) {\n  result.push(f);\n}\nreturn result;",
-  "digest": "bcd8b974e66d3e8a142ec02228d1ab0afd1a6e164737a6500c48eea358640e62",
-  "key": "d142b159348164b317bc6f3ae8bab9fd7de1306e6f287c034a486eae01886252",
+  "digest": "b025635599d2970586bb4a2cccf707d8014e872f4cb3737c6251faa19fcb2791",
+  "key": "a4f4d4594efe14add968f614742961b5245d8df0e4ea0fc451ce0957358de40f",
   "operation": "outputFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "output-fields"
   ]

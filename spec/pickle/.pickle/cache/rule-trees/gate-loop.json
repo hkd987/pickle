@@ -1,6 +1,9 @@
 {
-  "digest": "5a6dc379d39741052b22a025094029490054ae86b7bb7d95d0e4df81edbd7958",
-  "key": "b27e4022f248e6c91f0d60880da07ee4ef308c1f770c1de4b9238d2bb218bf3a",
+  "digest": "29a3fe7c0169a64f35ce350f6c4e1fe56a136cb186672b45328f1d9bd2546f72",
+  "key": "138417dca7de6a6de155aa62d3cd69b8045f082ee6e8245f82f085d2d82ae4be",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to gate loop, the rule's scenarios must pass.",
   "rule": "gate-loop",
   "text": "The gate loop, for its task, the logic and steps units as first written and the examples, first removes the layout's rejected folder; then in each round, counted from 0, it makes the app from the app's input for the task, the units and the examples as they are; writes it into the layout's app folder with the task's adapters and library; reports \" gates: round \" and the round plus 1; runs the gates over the app folder for the files, the steps units, the shape and the project's kind; attributes the run to the logic units by their callables' names and the steps units by their features' files, with the trees, the features, the shape and the blame so far, which starts empty, and then adds the units the model gave nothing, each logic unit as its callable's name, whether it has a body and its generation error, and each steps unit as its feature's file, whether it has a source and its generation error; adds the attribution's counterexamples to the examples; gives each logic unit the attribution's failures for its callable's name and each steps unit those for its feature's file, or none; then, when the round ends for the attribution, the task's mode, the round and the build settings' repair retries, the loop ends with the round's files, the units, the examples, the attribution, the run's property and scenario results, and the round plus 1 as its rounds; otherwise the repair round for the round gives the units for the next round, and the blame for it is the blame after the attribution's blamed with the names the repair round sent",

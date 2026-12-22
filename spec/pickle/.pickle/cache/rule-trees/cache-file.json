@@ -1,6 +1,9 @@
 {
-  "digest": "e2f82bd33a3d240b3cb3c8e5f792bfbac7c37a6f25cbf2b4736efebd9c6692ae",
-  "key": "9da9e9206c22484dd98e7e6f96709aefae42205f1bf80ea585ec34d2cc55d181",
+  "digest": "22ab6f5304d5d93aa67f10cf9c171569f0e24fe6103ae060fec947ee5ee76d72",
+  "key": "2bff60c821e33fc4832e55fbc4ea6174d9add43b481aca1715907b27a095284c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to cache file, the rule's scenarios must pass.",
   "rule": "cache-file",
   "text": "The cache file of a unit is its path inside the cache folder: for a rule tree, \"rule-trees/\", the rule's id and \".json\"; for logic, \"logic/\", the name of its function or operation in kebab case and \".json\"; for steps, \"steps/\", the slug of its feature file and \".json\"; and for a rule's stored examples, \"examples/\", the rule's id and \".json\"",

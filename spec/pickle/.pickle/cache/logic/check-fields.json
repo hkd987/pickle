@@ -1,9 +1,12 @@
 {
-  "basis": "e23ce12356eb1d142668e1ee70a44d179912fb0d5eae819219c611b3958d32c0",
+  "basis": "10d19415801972afbbc077e555efda4e87ee54b69df745fd1925b01cf9603680",
   "body": "const typeData = (t: T.ContractType): T.Json => {\n  switch (t.kind) {\n    case 'scalar':\n      return { kind: 'scalar', scalar: t.scalar };\n    case 'link':\n      return { kind: 'link', entity: t.entity };\n    case 'record':\n      return { kind: 'record', entity: t.entity };\n    case 'state':\n      return { kind: 'state', states: t.states.map((s) => s) };\n  }\n};\nreturn fields.map((f): T.Json => {\n  const base: { [key: string]: T.Json } = {\n    name: f.name,\n    type: typeData(f.type),\n  };\n  if (f.nullable === true) {\n    base['nullable'] = true;\n  }\n  if (f.optional === true) {\n    base['optional'] = true;\n  }\n  return base;\n});",
-  "digest": "bfaff3579445b338a0c9a432255cc3515cc50934d1531da1d32273cc22819afc",
-  "key": "394cf77c9458c5f2fffd64b60e8d2b863b3454a0e845e433a7072fc3e60a1958",
+  "digest": "84b1ad5dc603c2dff4f8e06414538c59979e0e6e569c461c7e96b9138eb66271",
+  "key": "5a6528ea2f93b943f205e1bcf825dceb7dbefc94079d097d45d0d34cdc6b6b00",
   "operation": "checkFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "check-fields"
   ]

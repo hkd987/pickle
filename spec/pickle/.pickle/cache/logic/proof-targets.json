@@ -1,8 +1,8 @@
 {
-  "basis": "433e1ce34aae6896354afbc2bba1eab8d8f2e6a1b596479fe2ddd553bf204c7e",
+  "basis": "97eda25d435c12e4f667babe142fc2be1c5e7f5cbfc958b553a460b3aa997033",
   "body": "const targets: T.ProofTarget[] = [];\nfor (const rule of rules) {\n  if (rule.level !== 'proved') {\n    continue;\n  }\n  const tree = trees.find((t) => t.rule === rule.id);\n  if (tree === undefined) {\n    continue;\n  }\n  targets.push({ rule: rule.id, operation: tree.operation });\n}\nreturn targets;",
-  "digest": "afda5c04eea89394897e86efc4259902b7caeb0f59d05f1d0cae7039ae5df4af",
-  "key": "139d1dd3709c458aae8aaa2ee94972bbc2e6a890955231b3f4443c4e9d23a4a7",
+  "digest": "ba290515475c0220ef1daee88068a7187420a01ff5d5834747fcb48ec8343673",
+  "key": "116d4e8641c25641b380bbb643ede1a409580f4af007e6f9b66f5d5af2d23127",
   "operation": "proofTargets",
   "origin": {
     "model": "sonnet",

@@ -1,6 +1,9 @@
 {
-  "digest": "04970ea4dd94080e662391010eab8464dd9294f6a3039a8e8ca100ecf07c3e7a",
-  "key": "ac5c35a8fb5e7e5ce218bdca7d5e5488caa7d4afa127a92dec03622cf4eb15e4",
+  "digest": "1f44c5ef309f07179b9815e1afa5a15df60f96448d286c1fe0a00a0d7aebe058",
+  "key": "7b3720a086832a783bef83780aef584a34da5a7b49d00b2d3fb1aae0c03a9aee",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to draft shape, the rule's scenarios must pass.",
   "rule": "draft-tables",
   "text": "A draft keeps or leaves out each table of a snapshot, in order; a table is left out with the first of these warnings that applies, each with the message 'The table \"', its name, '\" is left out: ' and its reason: reverse-key when its key is not exactly the one column id, with the reason \"its key is not one column named id.\"; reverse-id when the first of its columns named id is not of a whole-number type, which is smallint, integer or bigint, exactly, or it has none, with \"its id column does not hold whole numbers.\"; reverse-id-default when the database does not fill in that column, with \"the database does not fill in its id, so a new record would have none.\"; reverse-table-name when its name is not a plain name, which is ASCII letters, digits and underscores, not starting with a digit, and not true, false or null in any letter case, with \"its name is not letters, digits and underscores, not starting with a digit.\"; reverse-entity-name when its entity name, the Pascal case of the singular of its name, is not a Pascal name or is reserved or a keyword, with 'it would be the entity \"', that name, '\", which is not a name pickle can use.'; and reverse-entity-clash when a table kept before it has the same entity name, with 'it would be the entity \"', that name, '\", as the table \"', that table's name, '\" is.'; every other table is kept, with its entity name",

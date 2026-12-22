@@ -1,6 +1,9 @@
 {
-  "digest": "0d3e66a4e71fa6ff1ba103b5d464342aa04a01d8bbb291d04801c8b8b00c8c6e",
-  "key": "54d45cdf2e99f3e85fad55c92d8355dd65dc1b2d037ba215f34a08065220d2d0",
+  "digest": "b268fd186435b30de1d56b126edae4043c26e5e945ddccd2c82ddd02f5abbb2e",
+  "key": "7682fa4e46c40c36c0cdd916eba7bd1a82c343aba67cb159c8ce754c31653819",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to tag records, the rule's scenarios must pass.",
   "rule": "tagged-records",
   "text": "A variant that names a declared record takes that record's fields, and the record takes the variant's name as its tag; a variant that names anything else is a bad-union problem with the message \"Variant types.\", the union, a dot, the variant, \" names \", the name, and \", which must be a record declared under types.\"; a record that variants of different names name keeps the first as its tag, and each later one is a kind-clash problem with the message: the record, ' is variant \"', the first variant, '\" of ', the first union, a dot, the first variant, ' and variant \"', the variant, '\" of ', the union, a dot, the variant, and \"; a record has one kind.\"; a record with a field called kind that a union names is a kind-field problem with the message: the record, ' has a field called \"kind\"; as a variant of ', the union, ', its kind is \"', the variant, and '\".'; a record that a variant names without a clash is a kind-field problem each time; unions are checked in the order they are declared, and their variants in order; the problems are only the tagging's",

@@ -1,6 +1,9 @@
 {
-  "digest": "5a271501170ca7353ca52ffaca7960002891e527f3558fe85eb86fb5b197792a",
-  "key": "fb850710543c4cb74fe2dd2d01238762fe1061a1c8b94c454e34d21ce0f4be98",
+  "digest": "8eddcb2575b12a25dad563efaf5088d0e25f106961e320ae65a96409fa866674",
+  "key": "8e0d71a183828bcc5c264d78ff000c55c6da28b2d52fdca0f6eb77fbfc2c1923",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "shape-tables",
   "text": "The shape file's tables is read, as null when left out, with the entities as reading roles gives them back; in the shape, the entities are those reading tables gives back",

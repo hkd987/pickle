@@ -1,6 +1,9 @@
 {
-  "digest": "cf52274a38c74c91cf248fc19eebddaf8948469e18629543b3cd7fe46cf1610f",
-  "key": "27c5715b52db992e4349c8406de7ff2f9b617475887dafbd9389f066e997bb12",
+  "digest": "14bbf724d236d0c36b721a1a1fc31511a0d66cf74a41430d351a4aa1c6f4c9a0",
+  "key": "b6cc66403130d36f8262f069013a0a5072ceb52f16add0f4e26c3afef2eae65a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-problems",
   "text": "The link problems of a shape's entities, operations and jobs are its links to owned entities', its links named for paging, its operations' links off a record, and its jobs' links, in that order",

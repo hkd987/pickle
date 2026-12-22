@@ -1,9 +1,12 @@
 {
-  "basis": "346d63fb53505379c5801a4e53b471c919179a3f13557f6b32883c770a820f67",
+  "basis": "b081838a4b1093800ad63b5e94bb56eebdd07fb12018b688abfe41dd1e1e70c4",
   "body": "const ops: readonly T.Callable[] = Array.isArray(shape.operations) ? shape.operations : [];\nconst fns: readonly T.Callable[] = Array.isArray(shape.functions) ? shape.functions : [];\nreturn [...ops, ...fns];",
-  "digest": "8e345f62805c7f51e1cc3e6815856f0a737ae75c7ad611190c0db4a4c9a7e96b",
-  "key": "614f419e227b9363eb7b1f4f43260bfb7948ac789c58a72ad5c2eaa2679c78ce",
+  "digest": "3b42b72634d082caa30250e78a31d1e7af5af59e68ba8d320856b93b5bd3d4db",
+  "key": "5f49677cb784d9aa7dd6abed6bc6923a1b3b79e9a1cf91b86ac2977433fc4181",
   "operation": "callables",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "callables"
   ]

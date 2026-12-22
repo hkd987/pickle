@@ -1,6 +1,9 @@
 {
-  "digest": "7d2e2e994e8eea433a1f819f7618d48ffa8ea41a6253d58bc9ac37e7f30640e1",
-  "key": "f8f19d8f66703c8d599954eb25149bba0c36ef46142a338801d4970a82b35e13",
+  "digest": "7acb1559245e265125c00de7db6ea7f1468f80659bb6957fcf9c260577f1a531",
+  "key": "5a28100ed468711dbe7b15600484162106aa9b6195e9b2307fac59462adfbe72",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read build, the rule's scenarios must pass.",
   "rule": "build-targets",
   "text": "targets, left out, are bun-linux-x64; otherwise they must be a list of at least one of bun-linux-x64, bun-linux-arm64, bun-darwin-x64, bun-darwin-arm64 and bun-windows-x64, kept as listed, or they are a problem with the message \"build.targets: must list one or more of \" and those five joined by a comma and a space",

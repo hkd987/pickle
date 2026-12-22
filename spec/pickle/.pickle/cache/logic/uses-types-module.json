@@ -1,9 +1,12 @@
 {
-  "basis": "a6e27ca894a2b18281a57ef794e913576c3cb973910dd4719b98d69ebcdd87d9",
+  "basis": "cfc9945b3fd570a2f077285ea904f8b2ea0d4ee573d6a1ad5054b4ee1a166fea",
   "body": "const names = typeImports(ownSignatureTypes(fn));\nif (fn.ports !== undefined) {\n  return true;\n}\nreturn names.length > 0;",
-  "digest": "3c148f31048bf1c5f9e6033616b4392d628d5a72662a72718f2b4dc6a8419a55",
-  "key": "9a6a84edfbf7bcf20cfa8c244178da7c700944723af2ee8696db95451c09f088",
+  "digest": "7220196678ff87b6e076b029825fcfcb9636401a656b67a0160d382673bb62c1",
+  "key": "ee17d04cff05f5bbe1e35ab41857dc0b44a11becda65ad32c7ebd3db32900d1b",
   "operation": "usesTypesModule",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "uses-types-module"
   ]

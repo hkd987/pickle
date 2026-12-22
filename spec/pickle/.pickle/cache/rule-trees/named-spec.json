@@ -1,6 +1,9 @@
 {
-  "digest": "1a9f7854a06398b2dcde8c8a70f766baecccbedcaa5f15667c9f455173051a15",
-  "key": "147d52b00e4687b989ace0995be34fe0f26914efdd40586c696140efecc187ed",
+  "digest": "80dbab0cb04a21166978dc678ee0cb01c7bda3c357a7d025c296c2db81d24f4e",
+  "key": "42e20a8e4f550d25bc0dde652218a644ab6630c049edf2c11bd1f13b089b14e5",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to named spec, the rule's scenarios must pass.",
   "rule": "named-spec",
   "text": "A named type's spec is \"{ kind: 'ref', name: \", its name quoted, and \" }\" when the shape declares a type of that name, and \"{ kind: 'json' }\" otherwise",

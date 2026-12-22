@@ -1,6 +1,9 @@
 {
-  "digest": "8f724eca94b71dca9d3887b46e1cd2218b6c0c35e0a1379a4e1166ce91953237",
-  "key": "da401fd63cfd39a3cf5d588706e2879d7596e52ebcff30ff130ac79bf049c1f1",
+  "digest": "eca1a4a2d7ecf6b9e7309b25429346de2fc32c79a251a4a1798c078eb6c560c5",
+  "key": "cad350dfdb312357887e1542c16b641e076a3ca2bb87b35ce45a2f59ff670338",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read job, the rule's scenarios must pass.",
   "rule": "job-each",
   "text": "A job's each must be the name of an entity the shape declares, written as text; each left out is a missing-each problem with the message where the job is, ' must name the entity whose records it reads in \"each\".'; anything else is an unknown-entity problem with the message where the job is, \".each names \", the value written as JSON with no white space and its keys in the order written, and \", which is not a declared entity.\"; either way the job declares nothing",

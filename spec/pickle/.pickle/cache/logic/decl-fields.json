@@ -1,9 +1,12 @@
 {
-  "basis": "2769e3cf9e5f4bab87cf96ec42919a71f99212cafef672892fb05d64156bdbd1",
+  "basis": "1851426e71b03337f0baf4bcef356b29136f75fbe2932243a1bbda2798b030fe",
   "body": "switch (decl.kind) {\n  case 'record':\n    return decl.fields;\n  case 'enum':\n    return [];\n  case 'union': {\n    const out: T.RecordField[] = [];\n    for (const variant of decl.variants) {\n      for (const field of variant.fields) {\n        out.push(field);\n      }\n    }\n    return out;\n  }\n}",
-  "digest": "6dc10711afe9f99dd8869d5ee3f006d6d9fd06144ed30cde389d24f9a39337e7",
-  "key": "1f9b5e00becd454e2647ad947368135d7cfe716e8f2cf9d91f083c89552b0ec9",
+  "digest": "bcd846d149d689b47caf6b987ad9a7c240678b92e4aff9969d811c1fb329a254",
+  "key": "b259a865937fe45013d9c6c4116fcad55fc4f4dbe9a959ebf7924ecebcb8fab4",
   "operation": "declFields",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "decl-fields"
   ]

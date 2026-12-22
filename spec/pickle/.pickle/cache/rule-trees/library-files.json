@@ -1,6 +1,9 @@
 {
-  "digest": "4f939a200b5f7971a7d2f7d0810780c8f6a036777d5994105aca0ccb97fc995b",
-  "key": "2173936c9d3f8fa4d681177954fa937e618ef590bd8218dcd2dccd39888d19ad",
+  "digest": "c77ef8bfcf55aca7b01e239a6cee131983fae9e7df7b0ec46a3f2424679d5e53",
+  "key": "2e6da4d7382f1679763be4e8733e0c1d1690ee677e7c44a1ea939fefa8600fdb",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to library files, the rule's scenarios must pass.",
   "rule": "library-files",
   "text": "A build's library files are the files the library port gives for the runtime library, asked first, the profile's files, and the UI library's files, which are none for a library, which asks for none, and for a service the files the library port gives for the UI library, asked last, once the profile's files are got; the profile's files are none for a library, which has no profile and asks for none; for a service with a built-in profile, the files the library port gives for the profile's name, or, when it gives nothing, the reason 'There is no built-in profile named \"', the name and '\".'; for a service whose profile is a folder in the project, the files the fs port lists in the project's folder joined with the profile's path for the pattern \"**/*.ts\", in the order listed, leaving out each whose path ends in \".test.ts\", each with its path as listed and the text reading the folder joined with that path answers, or empty text when it answers nothing; or, when the folder lists no files at all, the reason \"The profile folder \", the profile's path, \" has no TypeScript files.\"",

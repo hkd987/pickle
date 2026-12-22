@@ -1,8 +1,8 @@
 {
-  "basis": "a53e8a5b6b690bc7e3837f89049f3b845e609f01255e4b516e143c7356caa05d",
+  "basis": "1113b78edb020b07e9ebb5c2c82b526c6f29e3dc696e2a2d69a933f738584461",
   "body": "if (input.loan.status === 'returned') {\n  return { refused: 'alreadyReturned' };\n}\nconst lateDays = Math.max(0, input.daysKept - input.loan.days);\nreturn { status: 'returned', lateFee: Math.round(lateDays * 50) };",
-  "digest": "a4729b2a2622986b4d464266c9c3d1ade40e11598864c017fc170b73e2b547c7",
-  "key": "24ee26bd5d28ba83622c1cd08077862b7a64cee24a75877a258b44c1a4d7d4d0",
+  "digest": "f9a658657e7c279531deddfd52fa0dde9321c184d19c31cfd1c01c71c19a8608",
+  "key": "c89a249b834bb1e2df46caab0a0ce5d8df413a5ed014c9c9012b912bfa51c10a",
   "operation": "giveBack",
   "origin": {
     "model": "sonnet",

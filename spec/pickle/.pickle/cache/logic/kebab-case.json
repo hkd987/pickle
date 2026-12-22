@@ -1,9 +1,12 @@
 {
-  "basis": "abe0e4613e7f0ad2011442609d2dbbbd1590094c574e62a5928cb2f2e2243864",
+  "basis": "4c8c3e2db638b712db261055e5d363bc4d3b726a415fd2f97a448aa91c35fd7b",
   "body": "return words(name).join('-');",
-  "digest": "97e917830071363b5fefdd8e8c992d3236d0d2af90211bba60cae5e03f5723f8",
-  "key": "57567f31d09b292f7dfb775b29e171ea57ced08d3cff9aa3f32f0f1f8f1fbda2",
+  "digest": "fdb10eea3aab2fb1bf6a9a0ac38cd0037aafaec5f38ba33f08eaa441e3c67c55",
+  "key": "4e5545d12698971066a5e01a0e6bab66fbcad0db9eec5b2cff26b66f57dc1125",
   "operation": "kebabCase",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "kebab-case",
     "kebab-case-is-stable"

@@ -1,6 +1,9 @@
 {
-  "digest": "d7587f22532e71c040be4a703bee202126ce0f0288954b5a028f8dd0ec5ddbdd",
-  "key": "d86de931bc558de63e47b0969ec19435056c32a1043289198e5d85d8039da650",
+  "digest": "d559d7d7bf9b8e8d8d6d3ea1af1052581863fc7c7b3f0fa0df2f89d7f6735822",
+  "key": "b275a32c82d7b4221017b6b8fbc94e83022dd6df66c594977107a2071fe2bb13",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to technology word, the rule's scenarios must pass.",
   "rule": "technology-word-search",
   "text": "Searching a text for technology words starts at its start; at the first place where any technology word is found, the first of the words, in the order given, that is found there is taken, and the search goes on just after it",

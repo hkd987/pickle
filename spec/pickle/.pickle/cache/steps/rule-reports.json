@@ -1,8 +1,8 @@
 {
-  "basis": "b1d41556cb375f9f6d998bd8f6ad56f1d1bb91caf71370ba0f4eadd9c2b6c388",
-  "digest": "5d3c34fafeaa41238423d6df564bae06372de7befbcbf6c32c440bf9429708fe",
+  "basis": "0b470a560c3f95aecff6ae7840af29cc992a09b9a1e0f10102631ffdc953641b",
+  "digest": "b76539d9d4c406b052dee494b4e8ff40aee701d355e5e71a61a402dc64d6c2d8",
   "feature": "features/rule-reports.feature",
-  "key": "86727398e7c1f5e7b555f40b0f3fd448cfd6518640655411e9c4205426829a89",
+  "key": "e30d7c2f377a1aa18496a85a7c6e01d6cd189f0a099d90dc94c8c3a52115a43d",
   "origin": {
     "model": "sonnet",
     "status": "generated"

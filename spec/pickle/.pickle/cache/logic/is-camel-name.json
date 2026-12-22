@@ -1,9 +1,12 @@
 {
-  "basis": "26b5ba98d74f3be4d5132a0f7d53fab5df64dde393bd8085bbe1b4ccb7b6bb7b",
+  "basis": "78e3ede4a7c55e6a3606285fe31528be0ac0c4adcb20d4601707000be5a8347c",
   "body": "return /^[a-z][a-zA-Z0-9]*$/.test(name);",
-  "digest": "2fee285511fdde8697a7d0c1f1cedbad6ff4bc7ea7d43c201ca34e94a3979e53",
-  "key": "8edee24130e542c29bf469b930450aa58345f10dd79639505ad6446c3ff0b376",
+  "digest": "d10b2f5775ec65cc0f3259da6b83a7ff32d16386f0c2a3ac66ade5c103bfdb43",
+  "key": "939d225de18ea361b2462c48020d70c8f5d2257e4da7b12499aa3d9c438d08a9",
   "operation": "isCamelName",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "camel-names"
   ]

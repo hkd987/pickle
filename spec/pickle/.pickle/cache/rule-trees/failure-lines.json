@@ -1,6 +1,9 @@
 {
-  "digest": "a4410adb16e1edb394c5476fab437da3f5492593ec8b5a169e75b0b135ec4a9a",
-  "key": "458669a354e2d4f5171b89fc02d3225cb60c08856755777894d8132fa748c9c1",
+  "digest": "31249efb9555c268a2b5b0e7060eaa1729f03e0afc263d0c0a00d0dc5ea04637",
+  "key": "2a65dd9193b3878045b85ffd65464372f53ad6bf7c419cafee869294beb7da95",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to failure lines, the rule's scenarios must pass.",
   "rule": "failure-lines",
   "text": "A build's failure lines are each internal failure after \"compiler: \", then each logic unit's failures after \"logic \", the unit and \": \", then each steps unit's failures after \"steps \", the unit and \": \", in order",

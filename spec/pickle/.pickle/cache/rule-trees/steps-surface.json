@@ -1,6 +1,9 @@
 {
-  "digest": "5ac88c38910767e46e69867a4a95ae986de4481200eb711f58a5e66d992bca71",
-  "key": "ed75b37c4e3b7d029a2403d035691c82af5e099781c3f6074d262ff9bd35a1c2",
+  "digest": "80c6860a4c99e76273e3fecc831439cb34a4d77e2aa87d36d497e995d2f3f826",
+  "key": "4f4839969751625fe0d3c4abaa0eaaff61dc07a215edc341068104f75c16e7f4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to steps surface, the rule's scenarios must pass.",
   "rule": "steps-surface",
   "text": "How a steps prompt says the tests reach the app is the surface of its kind of app: for a library, the instructions, the heading of the contract, the example lines and the requirement lines shown below for a library; and for a service, those shown below for a service",

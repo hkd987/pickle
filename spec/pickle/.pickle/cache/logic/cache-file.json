@@ -1,9 +1,12 @@
 {
-  "basis": "ed756d1a392950d5fc12973e9e94d151bfb5a54292223e860336f4bf5eebf316",
+  "basis": "8597afc736402467bfa1c5eff11b70bb4c38e381b59a62f5ae7e89617945f1af",
   "body": "const logicName = kebabCase(name);\nconst stepsSlug = featureSlug(name);\nswitch (kind) {\n  case 'rule-tree':\n    return 'rule-trees/' + name + '.json';\n  case 'logic':\n    return 'logic/' + logicName + '.json';\n  case 'steps':\n    return 'steps/' + stepsSlug + '.json';\n  case 'examples':\n    return 'examples/' + name + '.json';\n  default:\n    return 'examples/' + name + '.json';\n}",
-  "digest": "7d73ea548cb12a41deb8819cd8827f8b943686136f64cb3a2bfbf5680dab249d",
-  "key": "e49f6bc9b9d354cf1b15b03c515037609f3ef450930bd4292febf42a97fbd0a7",
+  "digest": "6dd2f2f4a9131626fa9463f28aa9f3a14261f32fad4a3ecdd866a0354d03b587",
+  "key": "d6bee4843befc5fd0ff5282f7b82cb481a9a829857cbd9f7203702848c507d7a",
   "operation": "cacheFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "cache-file"
   ]

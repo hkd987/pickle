@@ -1,6 +1,9 @@
 {
-  "digest": "9573cbf68d2adb4025344f98edf8760a9bdd9df5945304cd40bfa02b034be171",
-  "key": "37eb9168d15a470f71c07cbd006c082891136a0c19dcd533df87044482541873",
+  "digest": "43004fc50c904cd950f4674fe4bfcdd3d27296e36e0ac71b704e30414f23eaa9",
+  "key": "cd4b09ff950c0f021f4989c7a9058f098cf277942a501200ce20d8821ae72f73",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to reachable types, the rule's scenarios must pass.",
   "rule": "reachable-types",
   "text": "The types reached from some types are the declared types they name, then the declared types those refer to, and so on; each is listed once, in the order the types are declared; a name that is not declared reaches nothing",

@@ -1,9 +1,12 @@
 {
-  "basis": "59efc28611c1f2197edc06ca01d7bbe4e4dc993556c239f14e626e83aaacd62a",
+  "basis": "0d3da5a44aab46e147a3dd42b93e1af67baefe821b460b29624f4620340ec638",
   "body": "const pascal = pascalCase(operation.name);\nconst names = operation.input.map((field) => field.name);\nconst quotedNames = operation.input.map((field) => quote(field.name));\nconst conditions = operation.input\n  .map((field) => field.name + ' === undefined')\n  .concat(['problems.length > 0']);\nconst assumptions = assumptionChecks(shape, operation, trees);\nconst outputs = outputChecks(shape, operation, trees);\nconst unmetInputName = assumptions.some((line) => line.includes('input.')) ? 'input' : '_input';\nconst brokenInputName = outputs.some((line) => line.includes('input.')) ? 'input' : '_input';\nconst outputName = outputs.some((line) => line.includes('output.')) ? 'output' : '_output';\nconst inType = inputType(operation.name);\nconst outType = outputType(operation.name);\n\nconst lines: string[] = [];\nlines.push(\n  'export function decode' + pascal + 'Request(body: JsonValue | undefined, problems: string[]): ' +\n    requestType(operation.name) + ' | undefined {',\n);\nlines.push('  const source = readObject(body, problems);');\nlines.push('  onlyKeys(source, [' + quotedNames.join(', ') + '], problems);');\nfor (const field of operation.input) {\n  lines.push('  const ' + field.name + ' = ' + readCall(field, 'source', false) + ';');\n}\nlines.push('  if (' + conditions.join(' || ') + ') {');\nlines.push('    return undefined;');\nlines.push('  }');\nlines.push('  return { ' + names.join(', ') + ' };');\nlines.push('}');\nlines.push('');\nlines.push(\n  \"/** The preconditions of \" + operation.name + \"'s rules (their Assumes: lines) that the input does not meet. */\",\n);\nlines.push(\n  'export function unmet' + pascal + 'Assumptions(' + unmetInputName + ': ' + inType + '): readonly string[] {',\n);\nlines.push('  const unmet: string[] = [];');\nfor (const line of assumptions) {\n  lines.push(line);\n}\nlines.push('  return unmet;');\nlines.push('}');\nlines.push('');\nlines.push(\"/** Invariants checked on every result before it is stored: declared types, and the rules' bounds. */\");\nlines.push(\n  'export function broken' + pascal + 'Invariants(' + brokenInputName + ': ' + inType + ', ' + outputName + ': ' +\n    outType + '): readonly string[] {',\n);\nlines.push('  const broken: string[] = [];');\nfor (const line of outputs) {\n  lines.push(line);\n}\nlines.push('  return broken;');\nlines.push('}');\nlines.push('');\nreturn lines;",
-  "digest": "77c6810fb18efbbde463930b36592ba6459c9b29bc48042cd420c6ec8bbab362",
-  "key": "4659c4682f7124fdb3f1569398ea057ea29e96a148408df886f427f59d7b251c",
+  "digest": "4ddda1faae36609cf85beb1f784ba642e660fd59a4ab2f6fc762249adba3dfcb",
+  "key": "de33c884ec5d0879a82d97c9714788305c6c163781e633f6663864661a3cf5d2",
   "operation": "operationCodec",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "operation-codec"
   ]

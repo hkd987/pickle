@@ -1,6 +1,9 @@
 {
-  "digest": "56af95daf16e4cfe9be5451afcd209a59d5409e5a5283a2eeea4eeb83d702a18",
-  "key": "2e40b3f0c976234631cde03e5c61e7fa108352f7d40b655a7b4b932416f31e35",
+  "digest": "62d34503eb3baab639928f9c4f3c2bd9569ef2d4511080c69174533cc66b229a",
+  "key": "06e2d8665f971762d28dcf1059599ad286438a74db9c44e7146a0f942634b6ea",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-duplicate-rule",
   "text": "Reading the spec, a rule whose id is already the id of a rule kept, in its own feature file or an earlier one, is the error duplicate-rule, with the message \"Rule id \", the id in double quotes, \" is already used at \", the kept rule's file, a colon, the kept rule's line, and \"; add an @id tag.\", at the rule's location, after the rule's own problems; that rule is left out of its feature file and of the rules of the spec",

@@ -1,9 +1,13 @@
 {
-  "digest": "765789178342d6b52dd4bdc0720404a01c8510545e560b77a0d851d66f31dd01",
-  "key": "48bf05fb11ddfff030d1fac3c680995259ae542e70c818da4902b7e35bfffcd6",
+  "digest": "05147b9bee589c46e2f5b48017305bb1ecc165dae33462fda41a65c07e0e1941",
+  "key": "a710038d768df50c294a9965e7e52d6af146eedf1e4a7bdfe5f090adc546a985",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to save steps, the rule's scenarios must pass.",
   "rule": "save-steps",
-  "text": "Saving a steps unit, for the model, writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, sealed, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"feature\", the feature's file; \"source\", its source; and \"origin\", with the fields \"status\", the unit's status, and \"model\", the model",
+  "text": "Saving a steps unit writes its entry only when the unit has a source and its status is not reused, and answers whether it wrote; the entry goes to the steps file for the feature's file, sealed, with these fields in this order: \"key\", the unit's key; \"basis\", its basis; \"feature\", the feature's file; \"source\", its source; and \"origin\", with the fields \"status\", the unit's status, and, only when the unit has a writer, \"model\", its writer",
   "tree": {
     "assumes": [],
     "operation": "saveSteps",

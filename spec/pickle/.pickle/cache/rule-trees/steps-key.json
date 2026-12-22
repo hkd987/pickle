@@ -1,9 +1,13 @@
 {
-  "digest": "1ddadb90381cabb023c9d2d7b817f2f66bbb333d08f39c69b862537b2bd725cb",
-  "key": "cd1a736f239dfa65c72abb92c1afd354656fa2149ba28212bb15717c4997afec",
+  "digest": "f2fea168632a8aa1feea2fbdbcebee0e9744f2f51d275311fd2e40c623c2c78d",
+  "key": "3aa400da2648839a33c71d4474363d9eaea89d2feec72d49ccf78470bc1d833c",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to steps key input, the rule's scenarios must pass.",
   "rule": "steps-key",
-  "text": "The steps key input of a feature is an object: \"stage\" is \"steps\"; \"prompt\" is 1, the prompt version; \"model\" is the model; \"feature\" is the feature's text exactly as written; and \"contract\" is the hash of its contract",
+  "text": "The steps key input of a feature is an object: \"stage\" is \"steps\"; \"prompt\" is 1, the prompt version; \"feature\" is the feature's text exactly as written; and \"contract\" is the hash of its contract",
   "tree": {
     "assumes": [],
     "operation": "stepsKeyInput",

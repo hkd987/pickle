@@ -1,9 +1,12 @@
 {
-  "basis": "f83da304dc7855ab5a6504a0050da0ebd8086756775ab1eb68cb5eaaee39c3db",
+  "basis": "b0b6494106193cb2e3dd9982938b45057effe43564ee65f6416d713cc843bd49",
   "body": "const points = Array.from(input.title);\nconst shortened = points.slice(0, 100).join('');\nreturn { message: 'Done: ' + shortened };",
-  "digest": "eb89f24840bac7be578b882d7889cff7838ea3f81679ba076f8baf4caa854ced",
-  "key": "389553051b71c4e73da7b9e0e7a1f312ed1579b70c6a86f9e5e65c4ad82f868a",
+  "digest": "fda4dba77250e030d2f1f83bc2812d91dcab5890baa6dcd07df84efa48b28692",
+  "key": "f4c5809f814e056598f99c6709e2f3c573838beea51df1f0bd2ffbb1565f2d59",
   "operation": "announce",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "notice-says-done",
     "notice-shortens-titles"

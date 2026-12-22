@@ -1,6 +1,9 @@
 {
-  "digest": "ff4384396cce903c500bbac24deb3253fbfaf2b05ad42a68daf2d89470928898",
-  "key": "2f3578f5d79ea5235d61e4825bb2582a95a0e68beefcbb4f9363eede1d593796",
+  "digest": "a8f5485390a354f5fd98eae71c624898f8cb9492c0780c62dc00e46674047cfc",
+  "key": "fac876f4d43fb33a5f775b54b72f9ac046568c7be2e1c5f356cacfbd3ff5de49",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to values const, the rule's scenarios must pass.",
   "rule": "values-constant",
   "text": "A machine's values constant is the machine's name in snake case, in upper case, followed by \"_VALUES\"",

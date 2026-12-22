@@ -1,6 +1,9 @@
 {
-  "digest": "d9c20e503d9cdf09963165af66caa34b1c339af39b7a72ca9ef21df2f34f693e",
-  "key": "fb47a9cd1d808ba8400de3b82ea862a9077db0078521ff3d9eb79e990a095bbe",
+  "digest": "9788058d935450df9c634f4b002f2857330d445680a8f4cfa9758e4db404bbe5",
+  "key": "c146989beb34eaf2f3d9f6604e313572388d6d62619856aa0c1f8c0969fdbc41",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to signature fields, the rule's scenarios must pass.",
   "rule": "signature-words",
   "text": "The words of a signature read each name with a space put between each lowercase letter from a to z, or digit, and a capital letter from A to Z right after it, and then with every letter in lower case",

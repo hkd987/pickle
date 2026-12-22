@@ -1,7 +1,10 @@
 {
-  "basis": "38857606d5cd5a5c3f62133bfe0d402f9187769c5ea416e5810a9e8f9fe3c2dd",
-  "digest": "24f354fedad216af24d683f2728b4a7b0ff6a0ab0aab5fad0f003f39b7c4874a",
+  "basis": "c531e5c59c7b5a8c5be3642d37f680b123af628afdf82988a638f279049cc4f7",
+  "digest": "fb0669483b929fdc7b3d09b6166caf2005673ef4aebe11bf44ecc842ca430592",
   "feature": "features/rule-tree-prompt.feature",
-  "key": "00602bd7024c5f916ad012b76ef98d98badd4e8ad8265c6dbd6ca944157678fe",
+  "key": "606e7584e648918e67048b9770d87863446d70899a6c6e8eae8e7373b0ced508",
+  "origin": {
+    "model": "sonnet"
+  },
   "source": "import type { StepDefinition } from '@pickle/runtime';\n\nfunction requireDoc(doc: string | undefined): string {\n  if (doc === undefined) {\n    throw new Error('this step needs a doc string');\n  }\n  return doc;\n}\n\nexport const steps: readonly StepDefinition[] = [\n  {\n    keyword: 'When',\n    expression: 'the rule-tree prompt is written for this task:',\n    run: async (world, args) => {\n      const task = JSON.parse(requireDoc(args.docString));\n      world.remember('prompt', world.call('ruleTreePrompt', [task]));\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'its instructions are:',\n    run: async (world, args) => {\n      const prompt = world.recall('prompt');\n      world.expectEqual(world.text(prompt, 'system'), requireDoc(args.docString), 'the prompt instructions');\n    },\n  },\n  {\n    keyword: 'Then',\n    expression: 'its task is:',\n    run: async (world, args) => {\n      const prompt = world.recall('prompt');\n      world.expectEqual(world.text(prompt, 'user'), requireDoc(args.docString), 'the prompt task');\n    },\n  },\n];\n"
 }

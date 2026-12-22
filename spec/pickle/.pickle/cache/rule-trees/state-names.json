@@ -1,6 +1,9 @@
 {
-  "digest": "cb88f41e41fe65a706a65eb9303f2e6231d3d930e243ec6c13e56319d1591525",
-  "key": "9edefc01f95631c077d72418100057469b788b2d45fbfec9517ed59e72fb5782",
+  "digest": "75de0e9f72ab43134458e32326261c201ef54e3fa3f2f75a1d96d689e5b804b8",
+  "key": "650cd9f846be6badf2d263adb36b1790e29f0b048196becc9bcaa09fd3f7bf15",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to is state name, the rule's scenarios must pass.",
   "rule": "state-names",
   "text": "A name is a state name when it starts with a lowercase letter and every other character is a lowercase letter, a digit or an underscore",

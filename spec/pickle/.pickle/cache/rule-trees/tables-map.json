@@ -1,6 +1,9 @@
 {
-  "digest": "5889acf64113b07b7bb3af10d8e77c8e7b85519e1323a7cec342f3609c8dc8dc",
-  "key": "2e683a86a767e298ac5d5b9f3586c1ed3e1370ba833fe345e63ad57c923838e4",
+  "digest": "c687644be186e0ef2bdd1329eb11c53666fd15266361d387507ccc47b2ebb49d",
+  "key": "730efd026393275a7b051b3a977d875ec2f9311b56a0f8f7c3344f647fd38e72",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "tables-map",
   "text": "tables maps the names of entities to the tables they adopt, and tables left out or null adopts none; tables that is not a mapping is a bad-tables problem with the message '\"tables\" must map entities to the tables they adopt, such as Member: {table: staff}.', and adopts none; a name tables maps that is not an entity's name is an unknown-tables problem with the message '\"tables\" names \"', the name, '\", which is not an entity.', and adopts nothing",

@@ -1,6 +1,9 @@
 {
-  "digest": "4fb32196f88f9bd034bea772d6ab9dbaa4951378de2b10b1d93ce50c280fa864",
-  "key": "e45536cf7a3524a7fe84736d5b9cb581851810d91c57547274a1fd4ef0776a11",
+  "digest": "dd6127cb8bb143bf2914d3187d52ff299816b97126468a5bac861e28f2e1b3a8",
+  "key": "d77e747f166434849e2a5d3bf410792127a0f90376065743dff072dd5b2a18b4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-pattern",
   "text": "A rule's pattern is the value of its tag that starts with \"@pattern:\", without those nine characters, when it has exactly one such tag and the value is one of bounds, conservation, round-trip, idempotent, monotonic and total; a rule with more than one such tag has no pattern and the error several-patterns, with the message \"Rule \", the rule's text in double quotes, and \" has more than one @pattern tag.\"; a rule whose one such tag has any other value has no pattern and the error unknown-pattern, with the message \"Unknown pattern \", the value in double quotes, and \"; use one of: bounds, conservation, round-trip, idempotent, monotonic, total.\"; both are at the rule's location",

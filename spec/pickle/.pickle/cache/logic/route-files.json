@@ -1,9 +1,12 @@
 {
-  "basis": "75c3eaf3b907440e245d88bd9e0af2d54db9cd073e19419a4020217cf5ba4881",
+  "basis": "261c5af27c77dde72d52ccaa04fe890cc4a0535f04f5cbe1c07d247caa4d89ca",
   "body": "const entityFiles: T.GeneratedFile[] = shape.entities.map((entity) => ({\n  path: filePath({ kind: 'entity-routes', entity: entity.name }),\n  content: entityRoutesFile(shape, entity),\n  origin: 'template',\n}));\nconst rest: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'operation-routes' }),\n    content: operationsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'jobs' }),\n    content: jobsFile(shape),\n    origin: 'template',\n  },\n  {\n    path: filePath({ kind: 'routes' }),\n    content: routesFile(shape),\n    origin: 'template',\n  },\n];\nreturn [...entityFiles, ...rest];",
-  "digest": "f4f99867f9c765304432f3beb64553069c462a46d0d6fb8ba919d15368aa3558",
-  "key": "42c740ce9d8d5a273cc7156c9856bded7288871302798b808e15771ae09537a6",
+  "digest": "8596825030fc768af8631e834f05a2a2073217fa76244dac9718cac9e3f8aaee",
+  "key": "81ebff82adb0e7503368765f315be58b27ea06437238ec33172737274a923857",
   "operation": "routeFiles",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "route-files"
   ]

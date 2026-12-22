@@ -1,6 +1,9 @@
 {
-  "digest": "9c6039f96fd461aea890543d4e996ac9f85fca37e7a5e76b9206c932332f2b4f",
-  "key": "48ec4a6d427c8bd04a07fefa4c840380205f5ddbb344dbca8aa9721ffb888b03",
+  "digest": "62c2502e9808a0564fa1e0db194acad4dae6c0dceb949fed4cebdcb73a11c5f3",
+  "key": "778a9b10e23267946d8a927c20d4b6d41668964ca286feb3ea066a04077e418b",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-no-scenario",
   "text": "A rule with no scenario has the warning no-scenario, with the message \"Rule \", the rule's text in double quotes, and \" has no scenario, so no end-to-end test checks it.\", at the rule's location",

@@ -1,6 +1,9 @@
 {
-  "digest": "e821eef2feeb68043288d0e8ae2c631f3bf5794438e7c2ab9b5fac72d8aa50b8",
-  "key": "787207a4baf9592ff3ad040b44cbbe3098812312b81d2d1f7efacdfd0b78032c",
+  "digest": "86786a8149220abcc6df69c8ad8ebe5463867479824d1b2471079d80cde576f0",
+  "key": "4dae8aac13b695762cd9eabe16b0ac3acc34fbcc13aa0f2c68abe69f0415814f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to signature fields, the rule's scenarios must pass.",
   "rule": "signature-function",
   "text": "A function's signature lists each of its parameters, in order, with the path \"input.\" and its name, its type, the side input, and the words \"the \" and its name as words; and then the path \"output\", the function's output type, the side output, and the words \"the result\"",

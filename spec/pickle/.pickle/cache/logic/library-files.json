@@ -1,8 +1,8 @@
 {
-  "basis": "efa4b7b6ea754a25ff4471df39ac4bba82407a4460ecbadc55d319bcbb524f8c",
+  "basis": "5d555ff02f6a46bc44a6f46c72b5dadbe715c847dc8bbc28fad6696bf5e9279a",
   "body": "const runtime = await ports.library.runtime();\n\nswitch (config.kind) {\n  case 'library':\n    return T.ok({ runtime, profile: [], ui: [] });\n  case 'service': {\n    let profile: readonly T.TextFile[] = [];\n    const source = config.profile;\n    switch (source.kind) {\n      case 'builtin': {\n        const files = await ports.library.profile(source.name);\n        if (files === undefined) {\n          return T.err('There is no built-in profile named \"' + source.name + '\".');\n        }\n        profile = files;\n        break;\n      }\n      case 'path': {\n        const dir = joinPath([root, source.path]);\n        const listed = await ports.fs.glob(dir, '**/*.ts');\n        if (listed.length === 0) {\n          return T.err('The profile folder ' + source.path + ' has no TypeScript files.');\n        }\n        const out: T.TextFile[] = [];\n        for (const path of listed) {\n          if (path.endsWith('.test.ts')) {\n            continue;\n          }\n          const text = await ports.fs.readText(joinPath([dir, path]));\n          out.push({ path, content: text === undefined ? '' : text });\n        }\n        profile = out;\n        break;\n      }\n    }\n    const ui = await ports.library.ui();\n    return T.ok({ runtime, profile, ui });\n  }\n}",
-  "digest": "b0598ac6973b8f39ca2e66b95c895df7effbb3b657c39be97c55cdd53847fc7b",
-  "key": "6855e8bb203defe93d973f3ff5617594e5ad46ebf951b98f51e6ba2b55f7fa0c",
+  "digest": "4fcdbd857cc3e2ac4ac656f7fcf167d4d6a77c53a77d61ed2f4ec8506813ac1f",
+  "key": "6c0554066bb8d0ece815e68113603ddb4c19a137b6b8d18b71893d08bb38f4c2",
   "operation": "libraryFiles",
   "origin": {
     "model": "sonnet",

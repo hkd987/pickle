@@ -1,6 +1,9 @@
 {
-  "digest": "bca65726f8fe69a7e8918f25c4ace989abd22556bab284305b36324c1ea67d86",
-  "key": "eb404c72d50b36bbc0f6e62d349233647118bad5cfb375cf88608da47d7bc690",
+  "digest": "e02e0b0499b4e80633ab8ee2f10c7f7b0cc8eb09289b467937587ba46a3d2c25",
+  "key": "c8f43fae54c7b01468e9f64746b93336a00c61f6a5bd053fa597e369feac18d8",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to cycle from, the rule's scenarios must pass.",
   "rule": "cycles",
   "text": "A type contains itself when following the types it refers to, depth first, in order, and never visiting a type twice, leads back to it; the chain is the type, each type passed through, and the type again; when it does not contain itself, or is not declared, there is no chain",

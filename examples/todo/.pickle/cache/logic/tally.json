@@ -1,9 +1,12 @@
 {
-  "basis": "f8b400a0fd319e52ef98fc6f1ef1c6461057a43f171c6ce53e0c769938389d11",
+  "basis": "3b165a4a2a12b736ee69d72ce5dac72cfd445ea8b2a974c2874739bf11eed79d",
   "body": "const d = input.digest;\nif (input.status === 'open') {\n  return { open: d.open + 1, done: d.done, archived: d.archived };\n}\nif (input.status === 'done') {\n  return { open: d.open, done: d.done + 1, archived: d.archived };\n}\nreturn { open: d.open, done: d.done, archived: d.archived + 1 };",
-  "digest": "d0b8d7a90eca1015dfdfe3ecdadfa23ff693008d6c5418fe2a713137a0b0c7ac",
-  "key": "a010c5c85a547a0590b280077e05caf1c9cab1d9aaa37d0e3b1bc0835b50e5b5",
+  "digest": "70616e24974f1ac1f79308faaef6063aa0a304ca2a732e6243628b825a8a9b71",
+  "key": "169243669e49cb1d8dff1ecaa9609a477608577e4f4108c27e671ce16ea8c5aa",
   "operation": "tally",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "tally-by-status"
   ]

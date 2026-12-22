@@ -1,9 +1,12 @@
 {
-  "basis": "c6a850cf442260f905b1c5732001cdda21aff33ea2fa7fbb5230092cc49d492e",
+  "basis": "75863830814ada2c6843719de9646e9781dfe31eb37912c95e8fe7fb7736f731",
   "body": "const items: string[] = [];\nfor (const f of fields) {\n  switch (f.type.kind) {\n    case 'scalar': {\n      const link = f.type.link;\n      if (link !== undefined) {\n        items.push(\"{ field: '\" + f.name + \"', entity: '\" + link + \"', table: '\" + tableName(link) + \"', id: \" + source + \".\" + f.name + \" }\");\n      }\n      break;\n    }\n    case 'machine':\n      break;\n  }\n}\nif (items.length === 0) {\n  return [];\n}\nreturn [\n  \"const \" + name + \" = await missingLink(tx, [\" + items.join(\", \") + \"]);\",\n  \"if (\" + name + \" !== undefined) {\",\n  \"  return \" + name + \";\",\n  \"}\",\n];",
-  "digest": "7737a85b9f71fc5eff13aca8d8843f419afe2e7bf2f0068c71f76d47f8b4c871",
-  "key": "0abb882e3672f454af31f4d520fa05cd0c1bd78bfd819fadee47d2eb65bc9939",
+  "digest": "38c8baf25c54eb58593102dec92b53e97c97a5357b75c97a61bc342a9d3c6670",
+  "key": "1030050c68d08c870afc2890c429be46d8e7d02009d42d70f64ba5a34d7760c5",
   "operation": "linkCheckLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "link-check-lines"
   ]

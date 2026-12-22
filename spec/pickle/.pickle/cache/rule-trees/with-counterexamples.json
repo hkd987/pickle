@@ -1,6 +1,9 @@
 {
-  "digest": "c97258246dbcb9b63a0b1abc227e89c436414016817e410969ca81f887825341",
-  "key": "66841df5254793fb69e488af0c57811aba3f7f50454561b1f8ca4c949e7a2f0d",
+  "digest": "cd792763bc3da5799963fd001dbb22a7b9651b555c4a6a6b0cf027e5195eada7",
+  "key": "e63bae5b2f0ed416270c3be15ded2eb645e7dd9ba9d650014658724c1fc66f70",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to with counterexamples, the rule's scenarios must pass.",
   "rule": "with-counterexamples",
   "text": "Adding counterexamples to the examples adds each counterexample, in order, to the examples of its rule, as a list of examples gets one more example; a rule with no examples yet is added after the rules already there, with that one example",

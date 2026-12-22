@@ -1,9 +1,12 @@
 {
-  "basis": "54d873b7ea84aedaafb12e5b20adf7be24a01b7207e6a765debe391050512a77",
+  "basis": "b4bde60324cf4efb4c70591538af83f017713e354bd38efd251ede074ec855c3",
   "body": "const result: T.ValueType[] = [];\nfor (const fn of shape.functions) {\n  for (const t of ownSignatureTypes(fn)) {\n    result.push(t);\n  }\n}\nfor (const decl of shape.types) {\n  for (const field of declFields(decl)) {\n    result.push(field.type);\n  }\n}\nconst ports = shape.ports ?? [];\nfor (const port of ports) {\n  for (const method of port.methods) {\n    for (const param of method.params) {\n      result.push(param.type);\n    }\n    if (method.output !== undefined) {\n      result.push(method.output);\n    }\n  }\n}\nreturn result;",
-  "digest": "f8329c9268b8982de5852f1d81d995429277a14f8fcd75bf612dfc0b67132898",
-  "key": "b88ea021e15c2474b68e49fa93a596266b1c48b6e9ac98c380b531396f8e4962",
+  "digest": "9b78d7d19035fb8a7cd471378650cbce8275cf789cd598cc7c6bf27190c6f8c4",
+  "key": "2ca4c3e0a039c9f20b732da2727efd35328b8400294cfb1c59106f4aa55bc169",
   "operation": "libraryTypes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "library-types"
   ]

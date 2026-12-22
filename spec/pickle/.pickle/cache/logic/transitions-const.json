@@ -1,9 +1,12 @@
 {
-  "basis": "8729e653e814ea592b566bb2e708a84228f2f358eb07ac32c013b7ff06004f8e",
+  "basis": "8e53ddc5bfdda87270219464d4c0f2265d85a49a14e0f0714209c07655d0ff62",
   "body": "return snakeCase(machine).toUpperCase() + \"_TRANSITIONS\";",
-  "digest": "802696e94e7f580724d397678686090356b7de1c1defa38e0db030fa679be471",
-  "key": "c1622536c7d0152adbacb13d98257fabb5762b041d7241d72965aa7a376b2665",
+  "digest": "00f00760711549c51810937a62ae0c7c50c774a7b010625e27d6d23c0dfd7eb7",
+  "key": "95d2c66940f4f63fc81915c2ed4c0a96589e23a32d365f1f1596a82df481f0d1",
   "operation": "transitionsConst",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "transitions-constant"
   ]

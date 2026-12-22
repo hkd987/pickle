@@ -1,6 +1,9 @@
 {
-  "digest": "f1fb6c6a43295417bc58683f8e7e905cb39eb2ee7e5d2d7d835f0eb12eaaab7b",
-  "key": "9a2690f28247e16925d2688506ab8913c301455b58565bc9c58c500f928e5df5",
+  "digest": "96407539c647c470835e8e661d32c1bb1d87d93b4f5d76b2fba6734c0c41c89f",
+  "key": "905033724f956c4a89bc3137ff368417b8b4e9dddfc469449389fb741933546c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "roles-problems",
   "text": "roles and allow's problems come in this order: those of roles, in the order it lists them; then allow's bad-allow problem when it is not a mapping; then, for each name in the order allow maps them, its bad-allow problem, or its unknown-allow problem, or its unknown-role problems and then its allow-public problem, or its never-moves problem; a name has at most one bad-allow problem",

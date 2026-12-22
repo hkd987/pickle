@@ -1,6 +1,9 @@
 {
-  "digest": "c3f4ec92544a5c244d62352880c87fee8d7e18319ce5145951b478232e18f62a",
-  "key": "72966447488185bfa9699dafaf072bd6f52d6ce66b06defe6a836fd1dd4e4cdf",
+  "digest": "3f20f8baf0ada97c0ce45acc3651a74ee97a1bbd6675953fe4bf4d6010f96e17",
+  "key": "28a2f7eef763b3ab3c44a29696c0fc5aeaa80bd9bcb5d3d6dd2c195ee431c4cf",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to operation call, the rule's scenarios must pass.",
   "rule": "operation-call",
   "text": "An operation's call is made from its route, with the route's method, path, access and summary, and its roles when it has any, the operation's name, no query, an input of each of its input fields, in order, with its name and its type as the contract says it, status 200, and the reasons it refuses for, none when it refuses none; for an operation on an entity, the group is the entity's collection path in camel case, and the reply is fields: first one named the entity's parameter name, a record of the entity, then each output field, in order, with its name and its type as the contract says it; for an operation on its own, the group is \"operations\", and the reply is fields: each of its output fields, in order, with its name and its type as the contract says it",

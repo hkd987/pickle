@@ -1,6 +1,9 @@
 {
-  "digest": "8f944167b7db770e1c0b67bfce3b975f72d1d68c16cd5a9093baf4a4ead21d47",
-  "key": "dfd2da0afb6ff2e08c264009ef8ebff57e98c6ddcd5c6fba4b933eff4315ede2",
+  "digest": "517da185691169d2348b74c035282e5e5797c2e1064f7c1d98495fd619911bc6",
+  "key": "5446f05efc9708f3d13a60e6e74548a67dae81ab83a97fc6fa60636ba7d3d5ff",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to canonical json, the rule's scenarios must pass.",
   "rule": "canonical-json",
   "text": "Canonical JSON writes a value with no whitespace between its parts and with the keys of every object in order of their UTF-16 code units; strings, keys and numbers are written as JSON.stringify writes them",

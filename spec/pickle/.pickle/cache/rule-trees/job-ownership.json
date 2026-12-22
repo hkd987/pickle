@@ -1,6 +1,9 @@
 {
-  "digest": "1a1df68ec2c293ab0318f831b96e42eb2da631829765bf96fa160f6a2894807f",
-  "key": "ea8b7b570a6e73868546c0bde81904c629182f9f00de708121599c5c621b83e9",
+  "digest": "4dd3d3233d4a3b057ed1c6d66158ea7a776c21630742f626efa2545eab57263d",
+  "key": "52ff1a059c562f497c35aa91f6cbc0edf3c274655fe4088cb2aa02ec5793ead1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read owned, the rule's scenarios must pass.",
   "rule": "job-ownership",
   "text": "A job that stores new records (into) must store an owned entity when the entity it reads (each) is owned, and an entity that is not owned when it is not; otherwise it is a job-ownership problem with the message \"jobs.\", its name, \" reads \", the entity it reads, \" and stores \", the entity it stores, \"; both must be owned, or neither.\"; a job that stores no new records may read any entity",

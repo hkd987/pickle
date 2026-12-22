@@ -1,9 +1,12 @@
 {
-  "basis": "90ae3ac08bb29e26bb6ac654767930f48b271c302f70890216ab357b803a225e",
+  "basis": "4c4e1054f5a4af1922ad0605a136f712d9f56ccee84fc6f820bbb1569eb06dfe",
   "body": "const entries: string[] = [];\nfor (const tag of tags) {\n  entries.push(\"kind: { kind: 'enum', values: [\" + quote(tag) + \"] }\");\n}\nfor (const field of fields) {\n  let spec = valueSpec(field.type, shape, {});\n  if (\n    field.limit !== undefined &&\n    field.type.kind === 'scalar' &&\n    (field.type.scalar === 'int' || field.type.scalar === 'money') &&\n    spec.endsWith(' }')\n  ) {\n    spec = spec.slice(0, spec.length - 2) + ', limit: ' + String(field.limit) + ' }';\n  }\n  entries.push(field.name + ': ' + spec);\n}\nlet out = \"{ kind: 'object', fields: {\";\nif (entries.length > 0) {\n  out += ' ' + entries.join(', ') + ' ';\n}\nout += '}';\nconst optionalNames: string[] = [];\nfor (const field of fields) {\n  if (field.optional) {\n    optionalNames.push(quote(field.name));\n  }\n}\nif (optionalNames.length > 0) {\n  out += ', optional: [' + optionalNames.join(', ') + ']';\n}\nout += ' }';\nreturn out;",
-  "digest": "acdb3b47d356d478d0a74d3a3a6c04bfbbab1e7e5940bdd651edd6cb5cf8d33f",
-  "key": "89c34dba1c8269894225e852ec3f9c51dbd30b1266f603e463aa74108e4209e7",
+  "digest": "fd0191b532b269ba80397f10e5f1d21bb7d93ca4a889dab4202d3e900c64f372",
+  "key": "afb03ce3cdceef1977e7946fded00c2cf52405440d17012bbe35c8dbed26e8dd",
   "operation": "recordSpec",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "record-spec"
   ]

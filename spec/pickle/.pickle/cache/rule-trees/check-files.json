@@ -1,6 +1,9 @@
 {
-  "digest": "e09ae8a06c463dcd72b4b67d7d7d579f956a0e990c5a408e0fcc10b15b595b7a",
-  "key": "623c1350c85aee3bed5b5e8742ee01c621fe19780361c2eda4386a5471b5426d",
+  "digest": "4d325a72fb41fdac872b0077a28105b6e62a1f6c99a204d2c61c3b4d3d33cb6a",
+  "key": "279f3257ff30fa2c8df39c8cb8feed518f2f222133471c7c9865ec6dc6f833b3",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to check files, the rule's scenarios must pass.",
   "rule": "check-files",
   "text": "An app's check files are, for each rule of every feature in order whose rule tree names one of the shape's callables that is not a workflow, a file at the check path of the rule's id: for a function, its function check file, and for an operation, its check file, each of the rule, its tree as checked among the app's rule trees against the shape, the shape, the first of the shape's callables with the name its tree names, its settings and its stored examples; its settings are the rule's seed and the app's property runs; its stored examples are those of the first stored examples for its id, or none; a rule's tree is the first rule tree with its id; a template writes each",

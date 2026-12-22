@@ -1,9 +1,12 @@
 {
-  "basis": "388c1a1dcdc31cecb340661b82be2f1a591f00893cf9ff1c956ac38ecbba1382",
+  "basis": "45438b3b0863d66e77dc6cdeb837904579bc50caf950265ea24967485ad4e99c",
   "body": "const lines: string[] = [];\nlines.push(\"import type { TableSpec } from '@pickle/runtime';\");\nlines.push('');\nlines.push('export const tables: readonly TableSpec[] = [');\nfor (const entity of shape.entities) {\n  lines.push('  {');\n  lines.push('    name: ' + quote(tableName(entity.name)) + ',');\n  const adopts = entity.adopts;\n  if (adopts !== undefined) {\n    lines.push('    adopts: ' + quote(adopts.table) + ',');\n  }\n  lines.push('    columns: [');\n  for (const field of entity.fields) {\n    const initial = field.optional === true ? 'null' : initialValue(field.type, shape);\n    let line =\n      '      { name: ' +\n      quote(field.name) +\n      \", kind: '\" +\n      columnKind(field.type) +\n      \"', initial: \" +\n      initial;\n    if (adopts !== undefined) {\n      const mapped = adopts.columns.find((c) => c.field === field.name);\n      if (mapped !== undefined) {\n        line += ', column: ' + quote(mapped.column);\n      }\n    }\n    line += ' },';\n    lines.push(line);\n  }\n  lines.push('    ],');\n  if (entity.owned === true) {\n    lines.push('    owned: true,');\n  }\n  lines.push('  },');\n}\nlines.push('];');\nreturn header('the shape file') + '\\n' + lines.map((l) => l + '\\n').join('');",
-  "digest": "36f954b54641990f909ceeae711c610ec6c909d0312faaea35b610e6566f34f2",
-  "key": "8f7ae383bdf8d30c111e4f6240f17205b97fbde6667e02cd6be73e1d4594df4a",
+  "digest": "ad4ee19bacc7b5a57eb684f08f88afa2be817e61c1bc27f8d8c244f2319931f0",
+  "key": "8400858f56eb5a5539376d8239af243094b13dbf78484836d9310845cb765140",
   "operation": "schemaFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "schema-file"
   ]

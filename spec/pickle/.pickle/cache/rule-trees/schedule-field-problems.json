@@ -1,6 +1,9 @@
 {
-  "digest": "701ea610bf17e6dae7a23d0c102716e46c45ab20bdfad9e91457620b03588058",
-  "key": "21ddce615109dac9cab45689bf343662ad0cbba1193405b824031a2a04d86a8d",
+  "digest": "ac02cd40f6fb7c24312b8fa0d74e90e9445582a562467cc69de51c471db3217e",
+  "key": "035eb4e14bb157e3844bbf77e1d714f2029c4e486b7348f7de8b3b3c803a3f5e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read schedule, the rule's scenarios must pass.",
   "rule": "schedule-field-problems",
   "text": "Each field has at most one problem, the first of these that applies: a part of any other form, which is the problem \"the \", the field's name, ' field \"', the field as written, '\" must be \"*\", or numbers, ranges a-b and steps */n or a-b/n, separated by commas'; a number N or an end of a range outside the field's least and most, the first such in the order written, which is the problem \"the \", the field's name, \" field allows \", its least, \" to \", its most, \", not \", N; a range whose start is greater than its end, the first such, which is the problem \"the \", the field's name, \" field has the range \", the range as written, \", which runs backwards\"; and a step S of 0, which is the problem \"the \", the field's name, \" field has a step of 0\"; a field's name is second, minute, hour, day, month or weekday",

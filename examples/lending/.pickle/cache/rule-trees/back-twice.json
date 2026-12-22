@@ -1,6 +1,9 @@
 {
-  "digest": "001b11034107c998abe228115d6a5d79c7cce15c12f715c5046843cdaf041cff",
-  "key": "f4fc43906db0c420a05c8d02130b5b62e6504a2c42d0d71a8f8466699dc39bbf",
+  "digest": "9fe94b07b45c175e4e01e3d8b9f8f36621f7225e5f6816ad07e96df964ae5ffa",
+  "key": "6a54adabcb2c1215dc06e4a3b2b36e22d3da002983c281ca1104b1d0b4d51bf9",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to give back, the rule's scenarios must pass.",
   "rule": "back-twice",
   "text": "Giving back a loan that is already returned is refused as already returned, and the loan keeps the late fee it was given",

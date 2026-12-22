@@ -40,7 +40,7 @@ describe('cache keys', () => {
     const withDoc = (docString: string): SpecRule => scenario(docString);
     expect(fingerprint(withDoc('one'))).not.toBe(fingerprint(withSteps));
     expect(fingerprint(withDoc('one'))).not.toBe(fingerprint(withDoc('three')));
-    expect(hashed(ruleTreeKeyInput(fingerprint(proved), 'm1'))).not.toBe(hashed(ruleTreeKeyInput(fingerprint(proved), 'm2')));
+    expect(hashed(ruleTreeKeyInput(fingerprint(proved)))).not.toBe(hashed(ruleTreeKeyInput(fingerprint(plain))));
   });
 
   test('operation reads cover the operation, its entity and its machines', () => {
@@ -69,10 +69,9 @@ describe('cache keys', () => {
       const tree = trees.get(rule.id);
       return tree === undefined ? [] : [{ id: rule.id, hash: fingerprint(rule), tree }];
     });
-    const key = hashed(logicKeyInput(shape, op, pairs, hashes, 'model'));
-    expect(hashed(logicKeyInput(shape, op, [...pairs].reverse(), hashes, 'model'))).toBe(key);
-    expect(hashed(logicKeyInput(shape, op, pairs.slice(1), hashes, 'model'))).not.toBe(key);
-    expect(hashed(logicKeyInput(shape, op, pairs, hashes, 'other'))).not.toBe(key);
+    const key = hashed(logicKeyInput(shape, op, pairs, hashes));
+    expect(hashed(logicKeyInput(shape, op, [...pairs].reverse(), hashes))).toBe(key);
+    expect(hashed(logicKeyInput(shape, op, pairs.slice(1), hashes))).not.toBe(key);
   });
 
   test('the steps key follows the feature text and the contract', () => {
@@ -80,8 +79,8 @@ describe('cache keys', () => {
     if (feature === undefined) {
       throw new Error('fixture');
     }
-    expect(hashed(stepsKeyInput(feature.source, 'c1', 'm'))).not.toBe(hashed(stepsKeyInput(feature.source, 'c2', 'm')));
-    expect(hashed(stepsKeyInput(feature.source, 'c1', 'm'))).not.toBe(hashed(stepsKeyInput(`${feature.source}\n`, 'c1', 'm')));
+    expect(hashed(stepsKeyInput(feature.source, 'c1'))).not.toBe(hashed(stepsKeyInput(feature.source, 'c2')));
+    expect(hashed(stepsKeyInput(feature.source, 'c1'))).not.toBe(hashed(stepsKeyInput(`${feature.source}\n`, 'c1')));
   });
 });
 

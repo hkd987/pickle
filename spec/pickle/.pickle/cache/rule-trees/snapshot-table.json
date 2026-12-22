@@ -1,6 +1,9 @@
 {
-  "digest": "1aabac06fa954c2e78bf25f59a0514906ff7459a02f301e6d502357d943b4a36",
-  "key": "526e4bc3c7676768470b544889949810973026aa0e1ce3798349c67605020c7a",
+  "digest": "f66102bb60e22921fb20e09a6c1e75ed1a13d4c8b8d8c3efe989d487fca53166",
+  "key": "11905ba8daf1127d1a1121c20ea3ec44f1bd18975cb53f97087fd428b5291121",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read snapshot, the rule's scenarios must pass.",
   "rule": "snapshot-table",
   "text": "A table at a path P is read from an object with a name that is text, columns that are a list, each item read as a column at P, \".columns[\", its position and \"]\", a key that is a list of texts, and links that are a list, each item read as a link at P, \".links[\", its position and \"]\"; they are read in that order, and the first that is wrong fails the table: P and \" must be an object\" when it is not an object, P and \".name must be text\", P and \".columns must be a list\", the first column's error, P and \".key must be a list of texts\", P and \".links must be a list\", or the first link's error",

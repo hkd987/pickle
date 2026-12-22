@@ -1,6 +1,9 @@
 {
-  "digest": "3a7561c628a0b143a9c0d133440f119a5181fd3b5205edb94878e55322f42c77",
-  "key": "71d0ffecc57c5c1612b5d59750b39b22872e4aacaf8f6725bc90d7cc5ec4832d",
+  "digest": "85a522553a39b181364535e5b7e294ba567592dc0de4b3150366d108f8bd7d24",
+  "key": "6b407350cbf39706a8c835eb1b2aead237951111075190234c38b60b50b26960",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to contract markdown, the rule's scenarios must pass.",
   "rule": "contract-words",
   "text": "A service's contract in words is \"# \", the service's name and \": public surface\", an empty line, the five lines of the preamble shown below, an empty line, \"## Routes\", an empty line, and then a line for each of the shape's routes, in order, each line followed by a line break; a route's line is \"- \", a backtick, its method, a space, its path and a backtick, then \" (public)\" when its access is public, \": \" and its summary, then, when it has roles, \" Roles: \", its roles separated by \", \", and '; 403 {\"error\": \"forbidden\"} for a caller who holds none of them.', then, when it is not a GET route, \" Body: {\", each field of its body as a quote, its name, a quote, \": \" and its type, separated by \", \", and \"}.\", and then \" Reply: \", its reply and \".\"",

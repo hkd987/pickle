@@ -1,6 +1,9 @@
 {
-  "digest": "8dc502ba2b9bba1c9bc9fa473edc6e28f6363d4932354c4e2162679ac7b64536",
-  "key": "0eb1bcac2949c2328d5f4cb7c2d5dc62779290bfc585b26ee0e1e9c6e2f4c9ec",
+  "digest": "fdcee730157611f908ee1b195a0d85f0ad87c63806c8f56ae6a60d86ab3a6a89",
+  "key": "2c2d76e3e289b2a7668309707b4b7e83cb43579e7a629ff8273215589584849f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to routes file, the rule's scenarios must pass.",
   "rule": "routes-file",
   "text": "The routes module is the header of a file generated from \"the shape file\"; \"import type { Command, Ports, Route } from '@pickle/runtime';\"; for each entity, \"import { \", its parameter name, \"Routes } from './\", its name in kebab case, \".ts';\"; \"import { operationCommands, operationRoutes } from './operations.ts';\"; \"export { jobs } from './jobs.ts';\"; an empty line; \"export function routes(ports: Ports): readonly Route[] {\"; \" return [\", for each entity \"...\", its parameter name and \"Routes(ports)\", then \"...operationRoutes(ports)\", all separated by \", \", and \"];\"; \"}\"; an empty line; \"export function commands(ports: Ports): readonly Command[] {\"; \" return operationCommands(ports);\"; \"}\"; and an empty line; all joined by line breaks",

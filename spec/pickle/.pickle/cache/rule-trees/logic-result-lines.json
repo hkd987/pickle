@@ -1,6 +1,9 @@
 {
-  "digest": "20597d87ac72e890bf723f710f9cb6e5b0f8363d5a8754a82e9ba63013d0142e",
-  "key": "52056e0a6449dc76b3030673d7ba77c9f33ec1c6b65d8d03daea24e0e64e86e8",
+  "digest": "45b4389934cbc617aadb05b3010d3477471d46750b09595d7135f977e2e1ad4e",
+  "key": "a2b1d48843dde4099c0720c271e7fd68f9fea57d523553f96819645af71dfd78",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to logic result lines, the rule's scenarios must pass.",
   "rule": "logic-result-lines",
   "text": "A body's result lines are, for an operation, \"- Return an object literal with exactly these fields: \", the names of its output fields separated by \", \", and \".\", followed, when it refuses, by \"- When a rule says the request is refused, return { refused: '\", its first reason, \"' } in place of those fields, with one of these reasons: \", each of its reasons between single quotes, separated by \", \", \". Nothing is saved for a refused request.\"; and for a function, \"- Return a value of type \", the TypeScript type of its output, written with the namespace \"T.\" when the function uses the types module and with no namespace when it does not, and \".\"; then \"- Read a JSON object's keys with brackets, value['key']. Tell JSON values apart with T.isObject(value), T.isJsonArray(value) and typeof.\" when the names its signature's types need from the types module include \"Json\"; \"- Build results with T.ok(value) and T.err(error).\" when they include \"Result\"; and \"- Tell a union's variants apart with a switch on its kind field, and handle every variant.\" when a declared type of the shape as the function views it is a union",

@@ -1,8 +1,8 @@
 {
-  "basis": "6f61d8619bea2d2f525704e86fea8795eff488ad39eafe0e6fbf847c2255ff48",
+  "basis": "18fcb7d7da6ce70f4ee9796c71440a083d0ffb5a67dc32e00636b988329ce542",
   "body": "const target = await ports.shell.absolute(dir === '' ? '.' : dir);\nconst loaded = await loadProject(ports, target);\nconst project = loaded.project;\nif (project === undefined) {\n  const outcome: T.CheckOutcome = { problems: loaded.problems };\n  await ports.shell.write(checkSummary(outcome));\n  return 1;\n}\nconst cacheFolder = '.pickle/cache';\nconst faults = await cacheFaults(ports, cacheFolder);\nconst callables = [\n  ...project.shape.operations.map((o) => o.name),\n  ...project.shape.functions.map((f) => f.name),\n];\nconst stale = await staleCacheEntries(\n  ports,\n  cacheFolder,\n  project.rules.map((r) => r.id),\n  callables,\n  project.features.map((f) => f.file),\n);\nconst counts: T.ProjectCounts = {\n  name: project.config.name,\n  kind: project.config.kind,\n  features: project.features.length,\n  rules: project.rules.length,\n  callables:\n    project.config.kind === 'library'\n      ? project.shape.functions.length\n      : project.shape.operations.length,\n};\nconst outcome: T.CheckOutcome = {\n  problems: [...loaded.problems, ...faults, ...stale],\n  project: counts,\n};\nawait ports.shell.write(checkSummary(outcome));\nreturn faults.length === 0 ? 0 : 1;",
-  "digest": "046954ea7ea68d53c5ac4191318fbe73b891591c8c3b5f515b442907a372d936",
-  "key": "8c83fc923bba8ef0e6762d13cbd772ba7175d479efbacf079ee830e212f0d008",
+  "digest": "2104e00cbf69a8e0adc4e2f40e100676a178680b0aee525b48cb9149ae9c265b",
+  "key": "043e22d133ca14d3d1be8c62e8a724d637d3074de02c5f738b0ac1b3cb7e7be1",
   "operation": "checkCommand",
   "origin": {
     "model": "sonnet",

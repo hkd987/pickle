@@ -1,6 +1,9 @@
 {
-  "digest": "2c14a29f6d976b8e5a4c7ba41229e8fc267f61ef08bf9f4bb2849edc75b47b78",
-  "key": "c18e2d4fb890e89148d2b70903ec977ae7d179a7e9d5d76624300343091320d6",
+  "digest": "c88933e615c55ae9165980d663ddf3effffa9c28c42c6a911f7d6452d58dfe52",
+  "key": "82c13b0b099fb5eac4ebf56c0190b6cc110fe87b3899958aaad9a4ef2d8edc96",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read shape, the rule's scenarios must pass.",
   "rule": "shape-read",
   "text": "The shape file's problems come in this order: its keys', its externals', its machines', its entities', its operations', its types', its ports', its functions', how they use each other, how they use ports, its jobs', its public's, its owned's, its links', checked on its entities as its owned marks them, its operations and its jobs, its roles', its tables', its limits', and its fields'; when there are none, the shape's calls are checked, and a call with the group and the name of an earlier call is a call-clash problem with the message 'The typed client would have two calls named ', its group, '.', its name, '; choose another name for the operation.'; a shape file with any problem declares no shape; otherwise the shape has its entities, machines, operations, functions and declared types, its jobs when it declares at least one, and its ports when it declares at least one, each in the order the shape file writes them",

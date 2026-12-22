@@ -1,6 +1,9 @@
 {
-  "digest": "e58e20f4195b299df9ce96375be851621f7821ab7df626720cad4a3b517ba070",
-  "key": "6dbdb8f19716dd572076d659aa0907a5980f997007821bd38a0bb56ca162f65f",
+  "digest": "5aba5591e7f4b948b73a0548765fc26e8a668432febbbb93ed29c2231e237280",
+  "key": "3f6caad697490ece0c2028ffdba320ac51a49808c938a2cad6d385fd81bd8e95",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to technology word, the rule's scenarios must pass.",
   "rule": "technology-word-subject",
   "text": "The technology word found in a text is the first word taken, as the text writes it, whose form with its letters in lower case and each run of white space as one space is not one of the subject words, as they are written; it is empty text when there is none",

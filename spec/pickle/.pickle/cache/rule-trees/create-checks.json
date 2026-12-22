@@ -1,6 +1,9 @@
 {
-  "digest": "ab69dd08934591c930c5744beab14efd74f339a6fb1aa46f192fb95d654bcb15",
-  "key": "f349767975caa1c865ca4090f0a35a8d08f6e0653a86f1f4e99e738d50cad48b",
+  "digest": "f614ad2bf3850b7cdfe00c8bdc5e3d721cc3926590b82ff5cab36dd26b4303d4",
+  "key": "184e1d542e8c3bf4658876a102a5981d91406ac2a2f90b31044bd9c654d2b995",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to create checks, the rule's scenarios must pass.",
   "rule": "create-checks",
   "text": "A field's create checks are, when the entity's setting for the field gives atLeast or atMost, three lines: \" if (\", the guard, the test, \") {\", \" problems.push(\", the message quoted, \");\" and \" }\", where the message is a double quote, the field's name, a double quote, \" must be \", the range and \".\"; when the setting gives both, the test is \"(\", the name, \" < \", atLeast, \" || \", the name, \" > \", atMost, \")\" and the range is \"from \", atLeast, \" to \" and atMost; when it gives only atLeast, the test is the name, \" < \" and atLeast, and the range atLeast and \" or more\"; and when it gives only atMost, the test is the name, \" > \" and atMost, and the range atMost and \" or less\"; then, when the setting is notBlank, three more lines: \" if (\", the guard, the name, \".trim() === '') {\", \" problems.push(\", the message quoted, \");\" and \" }\", where the message is a double quote, the name, a double quote and \" must not be blank.\"; the guard is the name and \" !== undefined && \", and then, for a field that may hold null, the name and \" !== null && \", so null, like a value that could not be read, is not checked; a field with no setting, or whose setting gives none of these, has no checks; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name",

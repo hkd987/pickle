@@ -1,6 +1,9 @@
 {
-  "digest": "161b3814c223d2817cb73b332a90d75e7b2b2da0d08fe2c910e5081319fc8639",
-  "key": "548d49b3c204d930f200478ee617be9a240d1b89252e1ca23f86664e1a83ac3d",
+  "digest": "227f8619b4f5f718c9498d8726f8e4e571a675743f1c3ed6633f7a2ac9879141",
+  "key": "2d9a9d990100586ffef0d2f8ca30e6a0deb5752e3b57a7fde809146415ebd31a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to wording of, the rule's scenarios must pass.",
   "rule": "wording-of-text",
   "text": "Leadline's wording of a text is the first wording given whose text is exactly that text; when none is, the text is worded as itself: normalized as itself, with itself as its slug, not a rule id, and with no assumptions",

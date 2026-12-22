@@ -1,6 +1,9 @@
 {
-  "digest": "f89811b49f9b2f95cd3802850f8fffc95a15241c1957cefc6e48e060bb3dfce1",
-  "key": "40a960e44e6d1410a7b3bc9eabd8ed3992da04ea3294d7c33181b8a8ec9fd042",
+  "digest": "4cc9e36bf2235dd8f837b6a3115ee4f4440d1cb07436ccb9a7129da7afd0420e",
+  "key": "fc3673e755421afb8b3c06b397ab98e2e1b1e931e7c36c5e422d01afcd116b6a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "settings-read",
   "text": "The entities come back in the order they were given, each as it was given, with settings when fields gives it any: one for each of its fields, in the order the entity declares them, that fields names with no problem and whose mapping sets something; a setting has the field's name, start when the mapping gives a default, atLeast and atMost when it gives them, and notBlank, true, when blank is false; a mapping that gives none of these, such as {}, {blank: true} or {limit: 20000}, sets nothing; and each of its fields that fields names with no problem, and whose mapping gives a limit, has that limit as its limit, with the field's other keys as they were given; the declared types come back in the order they were given, each as it was given, but with the limits that reading a declared record's fields gives them; the problems come in this order: the bad-field-map problem, and then, for each name in the order fields maps them, its unknown-setting problem, or its unsettable-field problem, or its bad-setting problem, or its setting-clash problem, or its check-on-changed problems",

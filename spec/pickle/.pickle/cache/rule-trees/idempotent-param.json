@@ -1,6 +1,9 @@
 {
-  "digest": "4981803c4f7510951dfd6b119d3387912f7b3aadd5bdd8e9fad8724f61724207",
-  "key": "662e1040e535912978527aaab43f87f684f4e7524a4c297f988724457776f723",
+  "digest": "6dab36dcd4213c1475a226518128fb89d56233e9aff1d222e5cad27bd5d77d1f",
+  "key": "78d1f14e2ce7bfcf0eac9fd11f69100fef3441d19123474a93f56892533bcdef",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to idempotent param, the rule's scenarios must pass.",
   "rule": "idempotent-param",
   "text": "The parameter an idempotent function's result is fed back into is its one parameter whose type is written the same as the function's output type; a function with no such parameter, or more than one, has none, and its name is empty text",

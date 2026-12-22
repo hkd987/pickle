@@ -1,6 +1,9 @@
 {
-  "digest": "e8adecdecb8f50862cac3ffcb08737e6f39666f9398a9761bd2939ebdaf8ec1c",
-  "key": "d9ccf268ad04a7fa79de60ee21bdcb71b88ca882483f547df5c57a82bfa454f9",
+  "digest": "d3d8ddfca03c0677f7d6d70647ebf1b01c92a348ffc951b54819104996436979",
+  "key": "77907bbe17de5a1edcb23177d4dc46b8bfc95006ff2ccd25d8f79ac755b0f64f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-fields",
   "text": "Where a rule tree names a numeric field, it must name one of the paths of the signature whose type is money or int, on the side that place asks for: the input, the output, or either; anything else is the problem where in the tree it is, \" must be one of \", the paths that place may name, in the signature's order, joined by a comma and a space, or \"(no numeric field)\" when there are none, then \"; got \", the value written as JSON, null when it is left out, and \".\"",

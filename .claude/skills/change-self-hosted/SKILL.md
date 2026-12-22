@@ -88,10 +88,11 @@ imports something `src/self` does not define yet.
 - **A body keeps failing the same way across functions.** The prompt or a template is at fault.
   Prompts are built from the `prompt` features in `spec/pickle/features`; change them there and go
   round the loop again.
-- **The cache key.** A logic body's key holds its stage, the prompt and port versions, the model,
-  the hashes of what it reads, and its rules' hashes and trees. It does not hold the prompt's text,
-  so rewording a prompt reuses every cached body. To regenerate, change the rule or bump the version
-  in `spec/pickle/features/cache-keys.feature`.
+- **The cache key.** A logic body's key holds its stage, the prompt and port versions, the
+  hashes of what it reads, and its rules' hashes and trees. It holds neither the prompt's text nor
+  the model (ADR 24), so changing either reuses every cached body. To have pieces written again, name
+  them: `pickle build --rewrite logic/greet,steps/greetings`. To have every piece written again, bump
+  the version in `spec/pickle/features/cache-keys.feature`.
 - **Bodies you did not touch are asked again.** A port is a unit that a workflow reads, so a method
   added to a port changes the key of every workflow that reaches it. Diff each body asked again
   against `packages/core/src/self` before the swap.

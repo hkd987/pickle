@@ -1,6 +1,9 @@
 {
-  "digest": "107d25a97b16394b2a42cd020df74e25911c91cd45992d6d7e5477f1a683e83d",
-  "key": "9d079f52cf0a1d2159b9e2a819a31b9041b8bcbcec3e131d2dabb24f0899ba2c",
+  "digest": "31ec697f2b0492fffa0255eedf352fd86fecda43b7d41fa8041c3464d7369889",
+  "key": "9b5bc99a6994349c0cb4a1e1e2c28ba394b0a19d7f388123b846d79aff51f537",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to value types file, the rule's scenarios must pass.",
   "rule": "value-types-file",
   "text": "A value types file is the header of a file generated from \"the shape file\"; \"import type { ValueTypes } from '@pickle/runtime';\"; an empty line; \"/** Every declared type, as property checks and scenario calls see it. */\"; \"export const VALUE_TYPES: ValueTypes = {\"; for each declared type, two spaces, its name, \": \", its spec and \",\"; \"};\"; and an empty line; all joined by line breaks",

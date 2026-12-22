@@ -1,6 +1,9 @@
 {
-  "digest": "18ecacb71b635168d0e389bd053ebeece3edea189a3a368fcb406eef568d4fa1",
-  "key": "cf468d6997fffe5803dec851ccb360435f42144a45752a6857283495dc2f9ddb",
+  "digest": "a59b79067fbaabac94bc505e2f5a7f9aaf219e4f36988ff01b4de0944e3a90e1",
+  "key": "3a777899abd94c895ed107e723226c5de7883ba92ee87b21d409612a9af99265",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to list route code, the rule's scenarios must pass.",
   "rule": "list-route-code",
   "text": "An entity's list route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"',\"; \" policy: \", the policy for its access needing no roles, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const list = readList(request.query, [\", the names of its fields that are links, each between single quotes, separated by \", \", \"], problems);\"; \" if (list === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const rows = await ports.store.find(TABLE, list.where, list.limit + 1, list.after);\"; \" const items = rows.slice(0, list.limit).flatMap((row) => {\"; \" const unread: string[] = [];\"; \" const record = decode\", its name in Pascal case, \"Row(row, unread);\"; \" if (record === undefined) {\"; \" ports.logger.error('stored-record-invalid', { table: TABLE, id: row['id'] ?? null, problems: unread });\"; \" return [];\"; \" }\"; \" return [record];\"; \" });\"; \" return reply(200, { items, next: nextAfter(rows, list.limit) });\"; \" },\"; and \"}\". So a stored row the service cannot read is left out of the list and logged with its id, and the list still gives the rest and the page after",

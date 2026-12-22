@@ -1,6 +1,9 @@
 {
-  "digest": "5d7499d58565fc180701c650349f463b8e656ecbdb1a630687ad8aed9d32fffa",
-  "key": "3b519efdfcf24f40eb04ae82d646ebc58c6645a7b5c010fcf3fc81ea4d388ed8",
+  "digest": "cdc517bdba9ca13d4c8baf1b752c1cbcc973a66a212e87cbcc358d15e12dbb8c",
+  "key": "756a9b5310c99fe0822c9a9f795a121078864c29b403e3a00840681e596dd08f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to apply coupon where the cart's total before is at least 0.00, and the percent is at least 0 and at most 100, the total after is at least 0.00 and at most the cart's total before.",
   "rule": "discount-never-negative",
   "text": "A discount never makes the cart total negative and never raises it",

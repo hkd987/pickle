@@ -1,6 +1,9 @@
 {
-  "digest": "2f7719a77aa9f4ebaba29127f7dc64ef19e289231261909b1ebcab578c8a66b1",
-  "key": "e5167e54ebe782d1436f5a1fbbff3879442b8f347e034c72b482da78c778129c",
+  "digest": "34302ae532eacb66ca1b7abf80def4ecd288e9d09d60884f7be9e2d0bbb0baad",
+  "key": "b30a85eb6aa10c977d6637b7c4eea32cc6de95866adf2ccd9f9ece5a760b2fae",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client call, the rule's scenarios must pass.",
   "rule": "client-call",
   "text": "A call's client call is three lines. The first is \"/** \", its summary, then, when it needs a signed-in caller, \" Needs a signed-in caller.\" when it lists no role, and otherwise \" Needs a signed-in caller with one of these roles: \", its roles separated by \", \", and \".\"; then \" */\". The second is its name, \": (\", its parameters separated by \", \", and \") =>\", where its parameters are \"id: number\" when its path holds \":id\"; then \"query: \", the client object of its query and \" = {}\" when its query has fields; then \"input: \" and the client object of its input when its input has fields. The third is \" send<\", its client value, then, when it has reasons, \", \" and its reasons, each quoted, separated by \" | \", then \">(options, { \", its parts separated by \", \", and \" }),\", where its parts are \"method: '\", its method and \"'\"; \"path: `\", its path with each \":id\" written \"${id}\", and \"`\"; \"query\" when its query has fields; \"input\" when its input has fields, or else \"input: {}\" when its method is POST; \"authenticated: true\" when it needs a signed-in caller, and otherwise \"authenticated: false\"; \"status: \" and its status; and \"reply: \" and the canonical JSON of its reply as check data",

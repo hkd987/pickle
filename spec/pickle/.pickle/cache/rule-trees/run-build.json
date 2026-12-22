@@ -1,6 +1,9 @@
 {
-  "digest": "38eb75ef070e7dc0d5ec84378348e81879994845aaba2a47352286943e534083",
-  "key": "5007ef5f654e7ebb1e01fd49f7125d62702e0fbc450fce5f8d1d6c00c88e9eca",
+  "digest": "4db0ecb795b5f974e25454315b2a72a76fbda14acf5d8992c29b98606e6e2430",
+  "key": "6be1bdd986b163047b91297ee2ff94d6aa94388b4837114775985eeb7bcfec46",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to run build, the rule's scenarios must pass.",
   "rule": "run-build",
   "text": "Running a build of the project in a folder, in a mode, loads the project there; when loading gives no project, the build stops with the report of a build that stopped, for an empty name, the mode and the loading problems, gives no files, and writes no report; otherwise it is the build of the loaded project, for the loading problems and the mode",

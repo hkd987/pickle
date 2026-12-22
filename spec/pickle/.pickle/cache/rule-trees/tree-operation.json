@@ -1,6 +1,9 @@
 {
-  "digest": "ca1351616c1b7cf6fe9c7d5e078ac4bedf6cef3ce4191cc99f03d2fbea418f6b",
-  "key": "40dcf016f73258cf7e9e883d4eb8aea30645c97fe4bb8eb2ad2d682a71a9b03f",
+  "digest": "6a507d8f5c41162c1810cec421cdf0296d6681f957546f6c51f413d2cf86003d",
+  "key": "036703b4412644aa1335b24f666be5f668a88fd25c56aee9a7296685a603dbea",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-operation",
   "text": "A rule tree's operation must be the name of one of the shape's operations or functions, looked for among its operations and then its functions; anything else is refused with the problems found before it and then a problem: \"operation\" in double quotes, then \" must name one of the shape file's \", then \"operations\" when the shape has no functions, \"functions\" when it has functions and no operations, and \"operations and functions\" otherwise, then \": \", the names of its operations and then of its functions joined by a comma and a space, then \"; got \", the operation written as JSON, null when it is left out, and \".\"; nothing after the operation is read",

@@ -1,6 +1,9 @@
 {
-  "digest": "fb5bd2271f59a4b8ce86ba701525820d8bba60970d7741c5464bb87c8aa14977",
-  "key": "47fe2c9367fc280801c16f3110d70af977d0b0b9d5d3ef5a9312ac8aaaf4d025",
+  "digest": "3085bf207128f25bf6f0ca503cd51ffac4cd4e0aa23a33695e6adf4dfaf1c6b9",
+  "key": "0ad340ffd664f47ad4ed5b5c2dd5935404122b0a0dfac1173782cc1f3f4f2792",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to empty ranges, the rule's scenarios must pass.",
   "rule": "empty-ranges",
   "text": "For each rule whose tree names an operation or function, the first of the shape's callables with that name, take its tree as checked among all the trees, and for each field its assumptions are on together with their ref, or no ref, in the order they first come, the greatest of the mins and the least of the maxes of its assumptions on that field with that ref; when there is a min and a max and the greatest min is above the least max, and no problem was made yet for that field and ref of that operation, or for a function, of that rule, it is an error assumptions-leave-no-input at the rule's location; for an operation it names the rules, in the order they are given, whose trees name the operation and assume something on the field with that ref, a rule's tree being the first tree with its id, and its effect is \"so \", the operation and \" would refuse every request\"; for a function it names the rule, and its effect is \"so no check of the rule can draw an input\"; and its message is \"Rule \" and the id, or \"Rules \" and the ids joined by \", \", then \" assumes \" or \" assume \", the assumption on the field, with that ref when there is one, from that min to that max, described for the callable exactly as the description reads, \", which no input can be, \", the effect, and \". Read back each rule's assumptions, and fix its Assumes: lines.\"",

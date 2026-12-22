@@ -1,9 +1,12 @@
 {
-  "basis": "88af50c343fed3ba7e5873eaa57452c95bcffd47c225aff89c248e737f68084b",
+  "basis": "c66c7bbdba0b19bcefb0c388f72abac1ee14baed0b827d4d8fc02b859e208a11",
   "body": "const out: T.Problem[] = [];\nfor (const feature of features) {\n  for (const rule of feature.rules) {\n    for (const scenario of rule.scenarios) {\n      for (const step of scenario.steps) {\n        const w = wordingOf(step.text, wordings);\n        if (w.normalized !== step.text) {\n          out.push({\n            severity: 'warning',\n            code: 'folded-step',\n            message:\n              'Step \"' +\n              step.text +\n              '\" is shown to the model as \"' +\n              w.normalized +\n              '\", with its white space folded. Write a value whose white space matters in a doc string.',\n            location: { file: feature.file, line: step.line },\n          });\n        }\n      }\n    }\n  }\n}\nreturn out;",
-  "digest": "3cddac7551f5f2ebc6b322e16729c25c7f7ade930d43ec4cfd4bb8a5fef9e3a8",
-  "key": "05d0e94ce9e75b1c4102a2ff724c527d72486ef3550404323a606574dcd37314",
+  "digest": "1a34115c1ac77792814f74b419aee2bdcea6617e229941230bebd362cb1413d8",
+  "key": "778a5405404a9aca8856cbc22bd604d9ad2e37018869596cbcaa58f390857d69",
   "operation": "foldedSteps",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "folded-step"
   ]

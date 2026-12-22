@@ -1,9 +1,12 @@
 {
-  "basis": "1f09a970e49078e8afa8dc9a2ff84d3adc86e886412e17e940351d06f64e8c3b",
+  "basis": "35e9d1b2c63330768f5adcc52408f5cfba80eabc1792fd2fa4746146990687f8",
   "body": "const found = codeBlock(reply, ['ts', 'typescript']);\nif (!found.ok) {\n  return T.err(found.error);\n}\nconst trimmed = found.value.trim();\nif (trimmed.length === 0) {\n  return T.err('The ts block is empty.');\n}\nreturn T.ok(trimmed + '\\n');",
-  "digest": "6665925ba4882277a4d7dce12f1f19b5673b283ee5dc67c623784ad2c0a348c1",
-  "key": "0033cea6106d198743b0215c75f265958d9db0f981622fd47888362604a9ce25",
+  "digest": "6a754600b83e0c4d86c149604acf225e0afae809ac041462a3913ea7d9212304",
+  "key": "e6ab98779d1e95b93ef846012e77edbb09438088b00d814be24bd4e3dea5fec3",
   "operation": "moduleBlock",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "module"
   ]

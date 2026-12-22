@@ -1,6 +1,9 @@
 {
-  "digest": "5868ee93d06473a452684c994dc31d44981fdf8b910cba3d6e257b53fa266f38",
-  "key": "2cbfea8bf578847590de29c48f39c636a278b24bc60808746bafb98ac6004f04",
+  "digest": "9368d41154ac20656d309da9890a2be67211f6b2699983693ce266e481d0499c",
+  "key": "125e46190545a280cafec7c74e7725b09dacd144c63898fa43c2c664b2092d35",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to params spec, the rule's scenarios must pass.",
   "rule": "params-spec",
   "text": "A function's parameters spec, with a padding, is \"{ kind: 'object', fields: {} }\" when it has no parameters, and otherwise \"{ kind: 'object', fields: {\", a line break, a line for each parameter, separated by line breaks, a line break, the padding and \"} }\"; a parameter's line is the padding, two spaces, its name, \": \", the spec of its type within the range the assumptions give \"input.\" and its name, and \",\"",

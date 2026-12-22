@@ -1,6 +1,9 @@
 {
-  "digest": "a9e14c784c439456cb0076b5b009ebcd99e3a3dcc072ec523ed2e7030364c961",
-  "key": "7af6cd334f5bc01107a49440f05ca010cafb018c5e831f6cf68370d0650e2674",
+  "digest": "a463f40c2cfc8e9f3eb3cd79e51eeab24a04ddd08acc28957877b064b1dd7ee0",
+  "key": "2b712db16f1c9ee6650554c243b6237c4fcdb19bafe4aaf06089f8f8e1ef5080",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read tables, the rule's scenarios must pass.",
   "rule": "owned-adopted",
   "text": "An owned entity that tables maps is an owned-adopted problem with the message '\"tables\" names ', the entity's name, ', whose records are owned; pickle cannot add an owner to a table it adopts.', in place of any other problem with what tables maps it to, and adopts nothing",

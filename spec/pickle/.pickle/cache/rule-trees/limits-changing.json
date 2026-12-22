@@ -1,6 +1,9 @@
 {
-  "digest": "50b8a3fd69cbf0efe4f03a636bc380e48e2de697dc01abf557c454af55a18aa3",
-  "key": "83ee0a6524adbba73ff84703db279f0b94e0bdaa6302b62e79c887ef4f10e524",
+  "digest": "55cfc28a90703d373f1466430909049615f747fe7a985abaae20e366cd43949d",
+  "key": "82311c29adc6a065d51e394d60c9727c6ad0daca4803c5b0ff4b4e99980ec581",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to limits changing, the rule's scenarios must pass.",
   "rule": "limits-changing",
   "text": "The limits of an entity that change with some fields are its limits, in order, whose link is one of the fields or whose counting's field is one of them; an entity with no limits has none",

@@ -1,9 +1,12 @@
 {
-  "basis": "8bd7e52e75b741e8b352207c5f44714b4517deafdf6d203de11cacbcec243ca7",
+  "basis": "a9111cd99acdd84bb505090bb13668bf4ddfa47dfcd9288cc9b154b517d1f85b",
   "body": "let p = feature;\nif (p.endsWith(\".feature\")) {\n  p = p.slice(0, p.length - \".feature\".length);\n}\nif (p.startsWith(\"features/\")) {\n  p = p.slice(\"features/\".length);\n}\nconst joined = p.split(\"/\").join(\"-\");\nreturn kebabCase(joined);",
-  "digest": "2d9699d7efefeee8296f49d22003b0e150b543330adc645c003802c5bab01ff5",
-  "key": "68f160a98a5358a33b8987a9f4d2f849582ef71d9ed6cc04f793200d7bdce99c",
+  "digest": "a5f849347063c91fb72baceef47dd1c528df7544db8d65502d3932ca3957c5dd",
+  "key": "944add8f81388ee6634e13044e0384a725fc2d7bc5d2ecdfff98d68aa19907ff",
   "operation": "featureSlug",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "feature-slug"
   ]

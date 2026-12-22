@@ -1,6 +1,9 @@
 {
-  "digest": "e50c49632baa37e1908b9707f53a6dcdec38a265f0fecc97b45ff401bf9f2620",
-  "key": "efb036f91a1153a981eefa306f740ad7b750004ecd3049c1cd0027136ad21843",
+  "digest": "0e47eff7397ffa7dc6a3af5f154a6db6dad120a72c7b3645a663b9f37e59ce3a",
+  "key": "260ac3c4f11d0f5aaef76a3097ad230d19727f1cae1e37a9398de315213a9fd2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read call, the rule's scenarios must pass.",
   "rule": "read-call",
   "text": "A field's read call reads the field from a source and records any problem: for a machine field it is \"readEnum(\", the source, \", '\", the field's name, \"', \", the values constant of the field's machine and \", problems)\"; for a scalar field it is the reader's name, \"(\", the source, \", '\", the field's name, \"', problems\", then \", \" and the field's limit when it has one, and \")\", where the reader is readMoney for money, readInt for int, readText for text, and for bool readFlag when the field is stored and readBool when it is given; for a field that may hold null, that call is written inside \"(\", the source, \"['\", the field's name, \"'] === undefined || \", the source, \"['\", the field's name, \"'] === null ? null : \" and \")\", so a field that is missing or null reads as null",

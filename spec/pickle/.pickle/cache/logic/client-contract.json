@@ -1,9 +1,12 @@
 {
-  "basis": "5b74d796bac704476dc7f56a3c46903be4444d38ff3da092aab85a0590301ac3",
+  "basis": "eb02705c5672380e5d35c529ad1cad420b854c083c420658b25277a933672ddb",
   "body": "return {\n  service: name,\n  records: shape.entities.map((entity) => contractRecord(shape, entity)),\n  calls: shapeCalls(shape),\n};",
-  "digest": "8bca6d2d7d70258cc2fb23dd3ae1e8af0b88bf8472205fe751457a84858a53cc",
-  "key": "abb71ea5936d639123bd55b55ccafe29745ea5bee32e953e6d0e4079811dad38",
+  "digest": "4f06c1c31d6567c7923b53736fa4d7c142a8c0ad6c4a834b07be19ac5c69a414",
+  "key": "6f296051febfc1078dc50a1900d4189f2e570340920e225128368640ffbcce19",
   "operation": "clientContract",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-contract"
   ]

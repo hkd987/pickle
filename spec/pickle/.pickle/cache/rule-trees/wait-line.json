@@ -1,6 +1,9 @@
 {
-  "digest": "d304e67f1ea933728acf81d74aa6da9f61ce7f48117340e0c9d8be9a79c0e3c6",
-  "key": "7ef88dd5f2bf27625d6c5d72b3f98fab659ea49ef9cd95d26367c8a8b31894eb",
+  "digest": "5e6482b9ef11f758ce5b834cc3b765d30209d76cee23dd103015828d20877a81",
+  "key": "19674806246c85b5c0c2ef44b365c16c0439135b88c7fa3f5cf7f4321ff721ef",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to wait line, the rule's scenarios must pass.",
   "rule": "wait-line",
   "text": "A wait line is \" wait: logic for \", the function, \" until \", the functions it waits for joined by \", \", and \" pass\"",

@@ -1,9 +1,12 @@
 {
-  "basis": "f82fa5f3dce935f924ecdc2a85394b2817ae7e814ef264617fb1f10a72c898aa",
+  "basis": "556a7276c346f90870ac8b39d75bcd0e26f0c3da976876fb555bea05665a9670",
   "body": "const declared = shape.types.some((t) => t.name === name);\nif (declared) {\n  return \"{ kind: 'ref', name: \" + quote(name) + \" }\";\n}\nreturn \"{ kind: 'json' }\";",
-  "digest": "1ef1809a38d03cb7d3ceb152eae6f72b71ccc95fcc720b82f69e2662bd9c59e3",
-  "key": "ffeaccd7b3bd9396177f25b9c718d90a356fb1302c23a36dd23f0d35f352b5cc",
+  "digest": "bf07dd76496cc4b941b33d657c49dc27d59d72be19ff5f33da29a959ea89f53e",
+  "key": "8f37744de37edfa1ec28806f41b820a66014b047a3f77b578188473ad56e5f27",
   "operation": "namedSpec",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "named-spec"
   ]

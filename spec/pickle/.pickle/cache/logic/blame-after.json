@@ -1,9 +1,12 @@
 {
-  "basis": "fd2756a0194ed7f005e8d1f4956d9e9956d82a121a3fd5df8ed00330bb33245a",
+  "basis": "ea08ccd0419db3eb0140fd4c5cf8348413f39f443a68f8be57015ae9046f2f24",
   "body": "let result: T.BlameEntry[] = blame.map((e) => ({ key: e.key, party: e.party }));\nfor (const b of blamed) {\n  const applies = b.party === 'steps' || (b.party === 'logic' && sent.includes(b.unit));\n  if (!applies) {\n    continue;\n  }\n  if (result.some((e) => e.key === b.key)) {\n    result = result.map((e) => (e.key === b.key ? { key: e.key, party: b.party } : e));\n  } else {\n    result.push({ key: b.key, party: b.party });\n  }\n}\nreturn result;",
-  "digest": "3b5becd789c848e2d2170aca3ea519c3f19fc60dc7bd7ad1a2b5840c30eff584",
-  "key": "647a9897f8dbb73a51856b4adc60594139773a7ba4ba31e6ceacf28db76e1c4a",
+  "digest": "702a89064055e5c4c9be92e3a76660f1a4ba8cf8f6b303411e9ff7dd7d529a6c",
+  "key": "9a120592aa78927e1e45bbc90a9b89f9b3c3311f52f6fa26bba926e15a689aaa",
   "operation": "blameAfter",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "blame-after"
   ]

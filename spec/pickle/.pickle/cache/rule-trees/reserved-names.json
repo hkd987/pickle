@@ -1,6 +1,9 @@
 {
-  "digest": "ef6463e19923334c1e2d08c3d62cb55887fc4f59bba34f3fbd0469f98c449f9c",
-  "key": "806e2d5db8f85a3f685d2f21a54efc3031ce50166b5bb7460709a4a64b3a583d",
+  "digest": "df61b9fb7042db8f687044039e638fcf324b61bdbdee44a554cc5ee4e6d62067",
+  "key": "5aeb92943ece75b87e9711e2c9975de21af5def3271ec2b92b17e10e728ba032",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to is reserved name, the rule's scenarios must pass.",
   "rule": "reserved-names",
   "text": "A name is reserved when, ignoring letter case, it is one of the words that generated code uses itself, which are exactly the reserved words in the examples below",

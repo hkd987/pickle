@@ -1,6 +1,9 @@
 {
-  "digest": "1bf3d23cffcb3ba78f97a24a2c31c2f9a473da453627a261592d7edb801996a6",
-  "key": "ced3943d5e6be5d4d730f16ed53a34810aeed4fc6f96c25def17af40758712aa",
+  "digest": "562ce184fd2d913536dfeebfe41019c14aae0c60ea792ceff924954de4dc68b0",
+  "key": "f4716e0c45e827dce22c6fa1c8ba0d78c69de2b8d99eee08313e219265c17ca2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read method, the rule's scenarios must pass.",
   "rule": "method-keys",
   "text": "A method is a mapping; anything else is refused as bad-method, with the message where it is (\"ports.\", the port, a dot and the method's name), then \" must be a mapping of its input and its output.\", and declares nothing; keys other than input, output and output? are an unknown-key problem with the message where it is, \" has unknown keys: \", those keys in order joined by a comma and a space, and \".\"; a method with both output and output? is a two-outputs problem with the message where it is, then ' gives both \"output\" and \"output?\"; keep one.', and declares nothing; a method's problems come in this order: its name's, its keys', its input's, its output's",

@@ -1,9 +1,12 @@
 {
-  "basis": "2ad8a20e802891d62430c9c59f2900b71de5adb866ea239d7281d4cf829e9cff",
+  "basis": "aa051203da407fd09e4df7696dd45fb31b15a09ec8d6adfcb2c6306f4e4d1950",
   "body": "const needs = needsTypes(shape);\nconst wanted = kind === 'service' || needs;\nif (!wanted) {\n  return [];\n}\nconst files: T.GeneratedFile[] = [\n  {\n    path: filePath({ kind: 'types' }),\n    content: typesFile(shape),\n    origin: 'template',\n  },\n];\nfor (const decl of shape.types) {\n  files.push({\n    path: filePath({ kind: 'declared-type', name: decl.name }),\n    content: declaredTypeFile(decl),\n    origin: 'template',\n  });\n}\nreturn files;",
-  "digest": "0c84860b9c14f7a6062c6aa531a05bfa9fddd30e955cbc4a22f7c73bc85a58ea",
-  "key": "9dd7bcbdd0ece188f41d7533f801793f94abc79a8a3adba6337f77de8f715b19",
+  "digest": "619ce455d29ef85fb350c4068f30516a55abb806dccf85ef38419dfe1f8e480c",
+  "key": "9cae49935b476ed9ac00882e4722506ba80fa3e39d1c806c4b7319dc752439e9",
   "operation": "typeFiles",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "type-files"
   ]

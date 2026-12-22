@@ -1,6 +1,9 @@
 {
-  "digest": "cc50f13762425107565e5c1c92e292b8f3d7d373baf34f63211895028ee35e33",
-  "key": "b338f23f9e01d98bb0c56ffbb0bf19987eea315639d3eec3d0c731ae4d911ee8",
+  "digest": "722796b9e905a025a5287d9764ee9aa1a5b929f2d79a43208bd73247a38ea819",
+  "key": "36512ba3a65c461fd4b6784c971fa62b24285441d0edc343890753ed86a3553f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read route code, the rule's scenarios must pass.",
   "rule": "read-route-code",
   "text": "An entity's read route is these lines, joined by line breaks: \"{\"; \" method: 'GET',\"; \" path: '/\", its collection path, \"/:id',\"; \" policy: \", the policy for its access needing no roles, \",\"; \" handle: async (request) => {\"; \" const problems: string[] = [];\"; \" const id = readId(request.params, problems);\"; \" if (id === undefined) {\"; \" return invalid(problems);\"; \" }\"; \" const tx = ports.store;\"; the lines that load its row, each after four spaces; \" return reply(200, \", its parameter name, \");\"; \" },\"; and \"}\"",

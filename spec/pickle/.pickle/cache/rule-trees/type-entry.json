@@ -1,6 +1,9 @@
 {
-  "digest": "5ac1b2993f60d3a70fdf915bf4bd06933c570776e1001b726fd307b1ec75597d",
-  "key": "ff8af40f5b5ab0b618cae63925dd7a26ee9b347af525885d55934114803f3a1b",
+  "digest": "267ef7a93c559ac7edfa92a9b45a28df2f3f47872a0c377620953c28489cef76",
+  "key": "7c792a3cf05b9818055cb68c8fb537a1154a363e8342cb3c61ad756adb0ddbf1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to type entry, the rule's scenarios must pass.",
   "rule": "type-entry",
   "text": "A declared type's entry is an object: for an enum, \"name\", its name, and \"values\", its values; for a record, \"name\", its name, then \"kind\", its tag, when it has one, and \"fields\", its fields; for a union, \"name\", its name, and \"variants\", each an object with \"kind\", the variant's name, then \"record\", the record it names, when it names one, and \"fields\", the variant's fields; each field is an object with \"name\", the field's name, \"type\", its type in words, and \"optional\", whether it may be left out; the keys of every object are in the order given here",

@@ -1,6 +1,9 @@
 {
-  "digest": "adaf1c046a8382ffd194c0a52625f0369a093b50f7ca803fdd5a8336bc66cdd1",
-  "key": "ec9e6f75b7253d16849073abf3c8183f4e6d9a2e29cd27c674f0430bbd507c9b",
+  "digest": "d598e94975e1839f44f38a03dd5e525e4923e584c1398aa5a604d81854f25503",
+  "key": "6cfd5eb3c1899864a1959ee59c5814d5a228cf6e5c6c8dde2c8b43872ebe869d",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to move, the rule's scenarios must pass.",
   "rule": "only-a-lead-moves",
   "text": "Moving a task needs the role lead: the service refuses a caller who is not a lead before the move is considered, and the task stays in its project",

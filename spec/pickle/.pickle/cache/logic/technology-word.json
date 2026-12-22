@@ -1,9 +1,12 @@
 {
-  "basis": "c902b3b90cc019f0007cdfaad5aab395f1c121d64c6a0cdad20cfb47586b1c87",
+  "basis": "501fab4578749825744a1b4d1bf9f840696919b39b8c46a9f21ecb6f18a0935f",
   "body": "const isWordChar = (c: string): boolean => /^[A-Za-z0-9_]$/.test(c);\nconst valid = /^[a-z0-9]+( [a-z0-9]+)*$/;\nconst words = technologyWords.filter((w) => valid.test(w));\n\nconst matchAt = (word: string, start: number): number => {\n  let p = start;\n  for (let k = 0; k < word.length; k++) {\n    const wc = word.charAt(k);\n    if (wc === \" \") {\n      let n = 0;\n      while (p < text.length && /\\s/.test(text.charAt(p))) {\n        p++;\n        n++;\n      }\n      if (n === 0) return -1;\n    } else {\n      if (p >= text.length) return -1;\n      const tc = text.charAt(p);\n      const code = tc.charCodeAt(0);\n      let lower = tc;\n      if (code >= 65 && code <= 90) {\n        lower = String.fromCharCode(code + 32);\n      }\n      if (lower !== wc) return -1;\n      p++;\n    }\n  }\n  if (p < text.length && isWordChar(text.charAt(p))) return -1;\n  return p;\n};\n\nlet i = 0;\nwhile (i < text.length) {\n  if (i > 0 && isWordChar(text.charAt(i - 1))) {\n    i++;\n    continue;\n  }\n  let end = -1;\n  for (const w of words) {\n    const m = matchAt(w, i);\n    if (m >= 0) {\n      end = m;\n      break;\n    }\n  }\n  if (end < 0) {\n    i++;\n    continue;\n  }\n  const found = text.slice(i, end);\n  const norm = found.toLowerCase().replace(/\\s+/g, \" \");\n  if (!subjectWords.includes(norm)) return found;\n  i = end;\n}\nreturn \"\";",
-  "digest": "a76dbe29dfb156b5e9e0aeb66c5fc0d13c4c062438770e74f175dc1cebea5f41",
-  "key": "75cc9871ea78baeb9dfe9994d75fd990cccf4d835e5e13f9cab3433225493e4e",
+  "digest": "ac0e02d186fe5852a7e1598a9d1c573d469029611c3d94fbb7ccce3cf87cc1fd",
+  "key": "a40bf9a9717aff98ff5ee1e6302bab2c16f744405249feb20a0a217b9e9c58e3",
   "operation": "technologyWord",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "technology-word-form",
     "technology-word-spelling",

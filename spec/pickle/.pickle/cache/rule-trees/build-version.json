@@ -1,6 +1,9 @@
 {
-  "digest": "a3908aa671ee3f5945bfe3f3da45d57de318ac97f3b044d44a8169e94e1f1b7f",
-  "key": "31b1a3cb72c72c8b920806ceed87dfc4d6d8fba6cb685dbf67036ae138932024",
+  "digest": "112ceada8aa92543f4c4d6a0794ccacb9c0e21a6fdf43e2ef1f8b9b7c21ebb16",
+  "key": "8f7a216cd6e1b8beef95daa282441351afc3515f4d297e8ce812bf7f2ee87909",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to build version, the rule's scenarios must pass.",
   "rule": "build-version",
   "text": "A build's version is \"0.0.0+\" followed by the first 12 characters of the hash port's answer for the canonical JSON text of a list: the project's shape file text, then, for each feature in order, the list of its file and its text",

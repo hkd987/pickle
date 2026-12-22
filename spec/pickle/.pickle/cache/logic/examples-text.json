@@ -1,9 +1,12 @@
 {
-  "basis": "4938b11a80621fd8bc77e741c4c00f8cfd09607c9e12583e14317ad491fbc028",
+  "basis": "a14ebba886c95770226f623ea45adcf1a2aa41f685c8f7e1b82b10eca06986c0",
   "body": "let out = '[';\nfor (const example of examples) {\n  out += '\\n    ' + canonicalJson(example) + ',';\n}\nif (examples.length > 0) {\n  out += '\\n  ]';\n} else {\n  out += ']';\n}\nreturn out;",
-  "digest": "30fd81222c25db702c07c604cf41c4342ecbb2109dfc12e64796c0a47dd42b0e",
-  "key": "1155a47768d78dff4b04209c8bf944b731b9f8c4af3cc8eed91d0393a7944270",
+  "digest": "a392d99beafc1780237b6a824b050459400bb019cc9ca259a04d6ff507587421",
+  "key": "a5fdf9006a3ae87e793a18bc2d081b725143db35079c96d6d5624fd15ab4d560",
   "operation": "examplesText",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "examples-text"
   ]

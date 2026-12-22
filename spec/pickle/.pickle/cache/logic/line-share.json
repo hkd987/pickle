@@ -1,9 +1,12 @@
 {
-  "basis": "d326406bb66a051c15bfeeb2077449da233e68aedf0cb84824107a515ebfc71c",
+  "basis": "dcab414a69c0e93b4902fda111d9d3c3dd7914ffe1c3f055477d4cbd91c34a9b",
   "body": "const countLines = (text: string): number => {\n  let n = 0;\n  for (const line of text.split('\\n')) {\n    if (/\\S/.test(line)) {\n      n += 1;\n    }\n  }\n  return n;\n};\n\nlet template = 0;\nlet model = 0;\nfor (const file of files) {\n  if (file.origin === 'template') {\n    template += countLines(file.content);\n  } else if (file.origin === 'model') {\n    model += countLines(file.content);\n  }\n}\nfor (const text of library) {\n  template += countLines(text);\n}\nreturn { template, model };",
-  "digest": "ee4a1dbbea927530c6805442c9b8bd47615ada5b8b0ec01dcc078ab8c6d75f59",
-  "key": "7ae73914d842cfc9ceee8c7da3ba84c85323bef1c20ce0018f15a3b949063072",
+  "digest": "f7d39bdde13401ac4ce1a2ba8917b63de0f11d752525f438a9afa449c398466b",
+  "key": "3fdb89e2497ac66e7749b40d36415c65a0ba5f994dbaa344d6a7df97ce49a188",
   "operation": "lineShare",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "line-share"
   ]

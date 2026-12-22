@@ -1,6 +1,9 @@
 {
-  "digest": "6f3cbc6f83669cec2ff5dd0602b73ccd43918f42e048e2b229fee51ae3d53f31",
-  "key": "d270291cdd5529c15fcecc4c2ef5c98f9c466f43eea0dbab2afbf888f2f6d7b4",
+  "digest": "1ac22d8ccac105a3bc1391c404698b20d4b58e76dc84b2230e84a5796c1998ff",
+  "key": "cb9770e41e6c0a4b9e46048401301c586b1a5b095eed0d28f0e537cb368ece5a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read machine, the rule's scenarios must pass.",
   "rule": "machine-names",
   "text": "A machine's name must be a name in PascalCase that is neither reserved nor a keyword, checked as \"Machine \" and the name; a machine whose name has problems is still read",

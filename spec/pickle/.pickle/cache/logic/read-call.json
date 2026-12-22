@@ -1,9 +1,12 @@
 {
-  "basis": "205c36d625fda85ce39c66eaceb5afbbef1ab903352e891537162ea9866c7cad",
+  "basis": "7921f4a3fc649a846930018ee0ceed15a1274e8fec8d5fb9dd25ecf0c185672c",
   "body": "const type = field.type;\nlet call: string;\nswitch (type.kind) {\n  case 'machine': {\n    call = \"readEnum(\" + source + \", '\" + field.name + \"', \" + valuesConst(type.machine) + \", problems)\";\n    break;\n  }\n  case 'scalar': {\n    let reader: string;\n    switch (type.scalar) {\n      case 'money':\n        reader = 'readMoney';\n        break;\n      case 'int':\n        reader = 'readInt';\n        break;\n      case 'text':\n        reader = 'readText';\n        break;\n      case 'bool':\n        reader = stored ? 'readFlag' : 'readBool';\n        break;\n    }\n    const limitPart = field.limit === undefined ? '' : ', ' + String(field.limit);\n    call = reader + '(' + source + \", '\" + field.name + \"', problems\" + limitPart + ')';\n    break;\n  }\n}\nif (field.optional === true) {\n  const access = source + \"['\" + field.name + \"']\";\n  return '(' + access + ' === undefined || ' + access + ' === null ? null : ' + call + ')';\n}\nreturn call;",
-  "digest": "4dd94c395c5ca53243a1f3d0ba6d8f7a823b9092987bf39f3ad1072d839274d9",
-  "key": "904db5d090455cfeb3ada034466287ce1bd82eeda7694e869f4a54565618db85",
+  "digest": "adf3a46dad1c2a2b956864e5408d70bbed504451aef4ad5ed8f6679e8915955c",
+  "key": "65322e49c5c9afcb1e1700a49350238106ae8f0951967b28676965ac7720d0b6",
   "operation": "readCall",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "read-call"
   ]

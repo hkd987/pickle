@@ -1,9 +1,12 @@
 {
-  "basis": "96802d8b32e69d8d4277ee5fbd9948aa6f6995234d4258f72c23f6419a2e4038",
+  "basis": "1c30d69e15ee76e8d72c89675791db384817d536b039d8a3e0f0f9ebae817a87",
   "body": "if (shape.ports === undefined || shape.ports.length === 0) {\n  return [];\n}\nconst lines: string[] = [];\nconst workflowFns = shape.functions.filter(\n  (fn) => fn.ports !== undefined && fn.ports.length > 0,\n);\nfor (const fn of workflowFns) {\n  const portNames = fn.ports === undefined ? [] : fn.ports;\n  lines.push(\n    'const run_' + fn.name + ': WorkflowCall<' + argsType(fn) + ', ' + tsType(fn.output, '') + ', Ports> = {',\n  );\n  lines.push('  name: ' + quote(fn.name) + ',');\n  lines.push('  params: [' + fn.params.map((p) => quote(p.name)).join(', ') + '],');\n  lines.push('  ports: [' + portNames.map((p) => quote(p)).join(', ') + '],');\n  lines.push('  input: ' + paramsSpec(fn, shape, [], '  ') + ',');\n  lines.push('  output: ' + valueSpec(fn.output, shape, {}) + ',');\n  if (shape.types.length > 0) {\n    lines.push('  types: VALUE_TYPES,');\n  }\n  lines.push('  run: ' + callArrow(fn) + ',');\n  lines.push('};');\n  lines.push('');\n}\nlines.push('/** Every workflow of the library, as scenarios run them. */');\nlines.push(\n  'export const workflows: readonly WorkflowCall[] = [' +\n    workflowFns.map((fn) => 'run_' + fn.name).join(', ') +\n    '];',\n);\nlines.push('');\nlines.push('/** Every port of the library, as scenarios fake them. */');\nlines.push('export const ports: readonly PortSpec[] = [');\nfor (const port of shape.ports) {\n  lines.push('  { name: ' + quote(port.name) + ', methods: [');\n  for (const m of port.methods) {\n    const outputPart =\n      m.output === undefined ? '' : ', output: ' + valueSpec(m.output, shape, {});\n    lines.push(\n      '    { name: ' + quote(m.name) +\n        ', params: [' + m.params.map((p) => quote(p.name)).join(', ') + ']' +\n        outputPart +\n        ', optional: ' + (m.optional ? 'true' : 'false') + ' },',\n    );\n  }\n  lines.push('  ] },');\n}\nlines.push('];');\nreturn lines;",
-  "digest": "49ced4b1bc7af6cb100d6fd511a830865d4e7a1616d371033b2057dad39a292a",
-  "key": "acab975b6b096169c8836d103bb7910740b4a7a739ee41891888cc95fbdf5f67",
+  "digest": "5aed1887441fb4240a899c90b26c99174da109419bbeefcd4d6e23421b02f129",
+  "key": "16c5b1798017d0d1ddf687af525c70bed3181023e0ded0fd6572c7de73beb509",
   "operation": "workflowLines",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "workflow-lines"
   ]

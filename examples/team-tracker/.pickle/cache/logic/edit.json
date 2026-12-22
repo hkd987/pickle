@@ -1,9 +1,12 @@
 {
-  "basis": "4806c89cc314cb8b03310a6e55bf49353a23a41c932ea9cb90e5048d8d8d1fb2",
+  "basis": "3fd44095a91a42320d6ff2606aef78b9d96c343f39b6bd0d039e55bc194d4a63",
   "body": "const trimmed = input.message.trim();\nconst message = trimmed.length === 0 ? input.comment.message : trimmed;\nreturn { message };",
-  "digest": "014f1e9be1e77a49100c856175474c1b5a1374e4b3b06bed8724b61335a47e9e",
-  "key": "b7151ab7bf972c093f9ef223e6c94937f0e310ad8b981bf03476248449877f8a",
+  "digest": "1ee162b5dd6b5fa7c6b1217ce92c4a877870e9e0e069004c264ba398c003a7a5",
+  "key": "1eb95a3a148697b43fb6cafd2deac86b425d794139ccac1f30b37fa1a6a48a64",
   "operation": "edit",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "edit-trims-message",
     "edit-needs-words"

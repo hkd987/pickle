@@ -1,9 +1,12 @@
 {
-  "basis": "164bffd06a9ea5571c53ea0c481a1f3343193e8da93f5d310c12ae87ca0d9b55",
+  "basis": "61f3576a22ae87ad40b8d7cc08fc05ebfa3d68016e903011d681544b18f85c46",
   "body": "const out = typeText(fn.output);\nlet found = '';\nlet count = 0;\nfor (const p of fn.params) {\n  if (typeText(p.type) === out) {\n    count += 1;\n    found = p.name;\n  }\n}\nreturn count === 1 ? found : '';",
-  "digest": "89566e6a0b4558c385b8fead0609549d60f7cc0a1e7300870a087e207b5d4fc4",
-  "key": "b33fbf0a6967ee124cca610dd869a6d1f22d62dc91f99a75b70aa0891cdfd11b",
+  "digest": "b87982aee6b25dd9d12c79b668a3c3061600cfbd73fe6be324191dc826c36705",
+  "key": "70491e02fa47b133fb7d44b025fc08bd29cbd1f6d159266c86b2edc7e978923c",
   "operation": "idempotentParam",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "idempotent-param"
   ]

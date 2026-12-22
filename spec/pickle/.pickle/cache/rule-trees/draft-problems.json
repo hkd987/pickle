@@ -1,6 +1,9 @@
 {
-  "digest": "02c955f10a5f575b7821da5821ed39b62943b7617633957860dc20b8100ed57f",
-  "key": "3a9eda1ca65f6fdd4b261eb907c5496d3b551e4a1cf5e078e5e9c52916ebab74",
+  "digest": "3a8098924ef38b229bd4d296f1a665b8482474503162f1bde5c277ce9a6f14bf",
+  "key": "6cca6b10a50d29dfedc71017b07413d2c9eb619fdba8341cda52eae7db0b2b04",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to draft table, the rule's scenarios must pass.",
   "rule": "draft-problems",
   "text": "The problems of the draft of a kept table are, first, for each of its foreign keys that does not link, in order, a foreign key linking when it has one column, the kept tables list the table it refers to, and it refers to exactly the column id, the warning reverse-link with the message 'The foreign key of \"', the table's name, '\" on ', its columns separated by a comma and a space, ' is not a link: pickle links one column to the id of a table it keeps.'; then, for each column it leaves out, in order, a problem with the code and reason it was left out for, and the message 'The column \"', the table's name, '.', the column's name, '\" is left out: ', the reason, and then, when the column may hold null or the database fills it in, \" The database fills it in for new records.\", as a warning, and otherwise \" The new service could not add a record without it.\", as an error",

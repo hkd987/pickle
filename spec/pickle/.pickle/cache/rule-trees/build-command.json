@@ -1,9 +1,13 @@
 {
-  "digest": "6300319db1347a0b7ab297979ae6b311fb3fab6c39b48d489c3943d4bf18793b",
-  "key": "82b774b8dd16f4deb9a3b6bcec2d5640c5c5dc2c9979b4d5de541cf13b003b2b",
+  "digest": "bae872c89d41ef5462b38eb53fb1c00ad14de9dc3c0fece515253ba9ca13e38f",
+  "key": "c5179a7c1438a663f67af2d357a95110414bfd4d77b7b7f8bdb07bcdb5295909",
+  "origin": {
+    "model": "sonnet",
+    "status": "generated"
+  },
   "restated": "For any call to build command, the rule's scenarios must pass.",
   "rule": "build-command",
-  "text": "Running the build command for a folder runs a build of the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, a release build when release is set and a dev build otherwise, and writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise",
+  "text": "Running the build command for a folder first sets aside the pieces its rewrite text names, for a release build when release is set; when that is refused, it writes through the shell port, in one write, \"pickle build: \", the reason and a line feed, builds nothing, and the exit code is 2; otherwise it runs a build of the project at the absolute path the shell port gives for the folder, or for \".\" when the folder is empty text, a release build when release is set and a dev build otherwise, then, when any piece was set aside and the report is not ok, has the cache port put back what was set aside, once, and last writes through the shell port, in one write, the build summary of the build's report; the exit code is 0 when the report is ok, and 1 otherwise",
   "tree": {
     "assumes": [],
     "operation": "buildCommand",

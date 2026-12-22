@@ -1,6 +1,9 @@
 {
-  "digest": "b20c0cc1c97a69fc3fa59cec86b93f02ba230777bf1717e21e0497c85c62321a",
-  "key": "4c1f615a2e603853db43c29778218fb85f9e42c256ec27c243d5a68412f4fe65",
+  "digest": "5ab58b7bb00175c829e94a17f833fe2611875af9e341bb615bd063c6b21ac11c",
+  "key": "ab737ea2dedcb0952792f8e3ff605851264785a4969321384974dff461ff9be0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to table row, the rule's scenarios must pass.",
   "rule": "prompt-table-row",
   "text": "A row of a table in a prompt is \"| \", its cells separated by \" | \", and \" |\", where in each cell every backslash is written twice, then every pipe is written after a backslash, and then every line feed is written as a backslash and the letter n, while a carriage return is kept as it is",

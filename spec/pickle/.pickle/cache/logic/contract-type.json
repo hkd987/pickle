@@ -1,9 +1,12 @@
 {
-  "basis": "3dce07918b92bbb2f51a79213f2d3eaaa4287c0ed4c2ab46a17808e0ba0b1e5b",
+  "basis": "25fb46d3bd8611b77670d8e6d364dc7770fdbf13c582bdba39d476f54cee6cc1",
   "body": "switch (type.kind) {\n  case 'machine': {\n    const machineName = type.machine;\n    const found = shape.machines.find((m) => m.name === machineName);\n    return { kind: 'state', states: found ? found.states : [] };\n  }\n  case 'scalar': {\n    if (type.link !== undefined) {\n      return { kind: 'link', entity: type.link };\n    }\n    return { kind: 'scalar', scalar: type.scalar };\n  }\n}",
-  "digest": "ddd1638293808eb492eb79290c26a1a6804c9d178c35f2ffaf8b1beb1e920aab",
-  "key": "dbb55ca2b37538437ec52a6c211660db98b374c698a7348c817ff1150310d519",
+  "digest": "3b9fe3537de6a4c591c73e9400c17035dbf4aee4572c32c0d3780a505df51863",
+  "key": "a0a7f8581040ede495b49932d9e234615cb998990c58056651e6cb9eb836a02f",
   "operation": "contractType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "contract-type"
   ]

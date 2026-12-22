@@ -1,6 +1,9 @@
 {
-  "digest": "60697a637184c3c57dbedbf6b538394001edee8d8a569a317a446cacc7a8ef85",
-  "key": "f8d9c3d207d7748f839cd3a407f1f71749f2b1b6a77a7666a6c63cd4539609cf",
+  "digest": "2904ad355de51ef051cf62d500f544d9b77158b0330c3004e8291a181a47dc6d",
+  "key": "13dcb02f1bed29c153aa3473fc44d69fca3b9a25a88a6a51fc3bfefe665d5a3e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode scenario results, the rule's scenarios must pass.",
   "rule": "scenario-report",
   "text": "A scenario report is a list of scenario results, each an object; a report that is not a list is refused because \"The scenario report must be a list.\", and an item that is not an object because \"Each scenario result must be an object.\"; items are checked in order, and the first item with a problem decides the reason",

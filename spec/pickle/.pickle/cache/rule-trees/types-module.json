@@ -1,6 +1,9 @@
 {
-  "digest": "aa1b11fc53719cb38d2c5654c20c17c64e74a87cf9378922cd9ef43aabdb2e2b",
-  "key": "7c49baa48e4e054e2176a213693d3d7ede358c3a48ccc3c94e22454fd52f824b",
+  "digest": "e5976dcccbf0464cf64111fcc4e4c622905eac632aabc76e9a69a0b03de6bdd1",
+  "key": "aa38c9f18a8952800627bafc82f5dd91210ec14674af906b9d220130d1833904",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to types module, the rule's scenarios must pass.",
   "rule": "types-module",
   "text": "A types module is the header of a file generated from \"the shape file\"; then, when its declared types are written in their own files, for each name that the types of its ports' methods' parameters and outputs need from the types module and that is a declared type's name, in that order, \"import type { \", the name, \" } from './declared/\", the name in kebab case and \".ts';\", followed by an empty line when there are any, since a port's lines name those types in this file; then, for a service, which has entities or operations, or when the library's types need \"Money\" from the types module, the lines \"/** An amount of money in whole cents: 10 dollars is 1000. */\", \"export type Money = number;\" and an empty line; the JSON prelude when the library's types need \"Json\"; the result prelude when they need \"Result\"; the lines of each machine; the declarations, which are the lines of each declared type when they are written in place, and otherwise, for each declared type, \"export * from './declared/\", its name in kebab case and \".ts';\"; then, when there are declarations and the last of them is not an empty line, an empty line; the lines of each port, in order, and then the ports' lines, when the shape declares ports; the type lines of each entity; and the type lines of each operation; all joined by line breaks, with the white space at the end replaced by one line break",

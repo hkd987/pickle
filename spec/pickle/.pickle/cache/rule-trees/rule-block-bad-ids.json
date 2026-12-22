@@ -1,6 +1,9 @@
 {
-  "digest": "aee682992e03453a7f76a851bf374d35e207ce27068a492c2fe6d9094eb3adac",
-  "key": "492de71606c6b52bdf5758eff9935f217237a9aa1ae224cd466fcfa5ec2209fd",
+  "digest": "a6080d58b4a6d01e30fb712a24d31fabb5c50e262740cf86ad7d76eb2d86fecd",
+  "key": "7e735bfd904e0c9d458aaa80dd92d461971d5b8ad61fc6a7dc23502678b1d1d6",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read rule, the rule's scenarios must pass.",
   "rule": "rule-block-bad-ids",
   "text": "A rule with more than one tag that starts with \"@id:\" has the error several-ids, with the message \"Rule \", the rule's text in double quotes, and \" has more than one @id tag.\"; a rule with exactly one, whose value Leadline's wording says is not a rule id, has the error bad-id, with the message \"@id:\", the value, and \" must be lowercase words joined by hyphens.\"; both are at the rule's location",

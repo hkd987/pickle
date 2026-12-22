@@ -1,6 +1,9 @@
 {
-  "digest": "967bc8695e6b30f3e97a6c8615425c1d2c010013e6b16ab5fb6c956a06c49622",
-  "key": "a7d7841227df4795bc892a3cd19879a0a34776d0e4af7d78e4bfea3b48a812ea",
+  "digest": "7ac5cc125004795170dcaabfb043009de3e94a0fc63dafe85770d260d5ef3183",
+  "key": "5b900e8f657203953249531a1c4177b87363fd181859634dc9ebf67593f9c578",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to missing body, the rule's scenarios must pass.",
   "rule": "missing-body",
   "text": "The body of an operation or a function that the model has not written yet is \"throw new Error('not generated yet');\"",

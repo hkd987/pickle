@@ -1,6 +1,9 @@
 {
-  "digest": "5664f52ccf1e5567574bf97193796ca482c0afed277965baae67aabf54a35fcb",
-  "key": "cffc65e8ad4eeb2b2be021abaae517e7e1d6a8322a966f8356d519450778ae34",
+  "digest": "41358168e8c2099485b3f0b4445c75f0efe5c4d5e1aad33cf0610c6b21cd943b",
+  "key": "9f429b8f2ee1c11866b6736bb70ed364796f3a2ade48996e20d4d37b87522a79",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to own signature types, the rule's scenarios must pass.",
   "rule": "own-signature-types",
   "text": "The types of a function's own signature are the types of its parameters, in order, then its output's type; the functions it uses add nothing",

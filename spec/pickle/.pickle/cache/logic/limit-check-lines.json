@@ -1,8 +1,8 @@
 {
-  "basis": "f3eac4ecd5c480633ad45a81dd6161621203f3d913ec80ea575621982645d09d",
+  "basis": "d37d71725e6bc843aa10cfad164b183fe2a5aecb990ffa679c0ebff5e113dbe4",
   "body": "const changing = limitsChanging(entity, fields);\nif (changing.length === 0) {\n  return [];\n}\nconst items = changing.map((limit) => {\n  const field = entity.fields.find((f) => f.name === limit.link);\n  let linksTo = '';\n  if (field !== undefined) {\n    switch (field.type.kind) {\n      case 'scalar':\n        linksTo = field.type.link ?? '';\n        break;\n      case 'machine':\n        linksTo = '';\n        break;\n    }\n  }\n  let text =\n    \"{ entity: '\" + entity.name +\n    \"', table: TABLE, link: '\" + limit.link +\n    \"', linksTo: '\" + linksTo +\n    \"', linksToTable: '\" + tableName(linksTo) +\n    \"', atMost: \" + String(limit.atMost);\n  if (limit.counting !== undefined) {\n    const states = limit.counting.states.map((s) => \"'\" + s + \"'\").join(', ');\n    text += \", counting: { field: '\" + limit.counting.field + \"', states: [\" + states + '] }';\n  }\n  return text + ' }';\n});\nreturn [\n  'const limited = await reachedLimit(tx, [' + items.join(', ') + '], ' + before + ', ' + after + ');',\n  'if (limited !== undefined) {',\n  '  return limited;',\n  '}',\n];",
-  "digest": "93ef5de691623ffec439b1fc75f70110190f7d01dc929fff65ff355cf46c4eae",
-  "key": "258e81e5383410e6529c2853ab661fd5841183ff4332cd3af07237c1030d5310",
+  "digest": "0150fa8132f075059f34d0a95ddd8f4ab41bae1b309e02b21b18fefffb60c7ef",
+  "key": "94561aee874c38df700d6168fe978393de97d4d03608023c9a3870bdf867d1cf",
   "operation": "limitCheckLines",
   "origin": {
     "model": "sonnet",

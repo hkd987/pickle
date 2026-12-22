@@ -1,9 +1,12 @@
 {
-  "basis": "669cad13bffc08e4fecac8b526aeace2fb586741e0e4cf65dee979c20bee59f0",
+  "basis": "fd27dcc6cf9613bc02199849efcc3f11f9fca810e939de04b665270267ba4f1d",
   "body": "return \"throw new Error('not generated yet');\";",
-  "digest": "79ec1fa37429042bc3668b01e5c325181e6064c742f14bad3b1e4e7602beb4d3",
-  "key": "3a08edb7576c33e3077cf3a53997506df46e1934ce81b159bb077bbf7196d7f2",
+  "digest": "67d0090933e8929a946c1b85beacc9c28c2307c7f760623961b8d95f2e6b2e2a",
+  "key": "9aaceda036c5f1ac3252ef93cc7b0cc92b49df4ca459eaae4784955bb78f6919",
   "operation": "missingBody",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "missing-body"
   ]

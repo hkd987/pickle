@@ -1,6 +1,9 @@
 {
-  "digest": "d845a04ed4e6149aa76e393e4add977e4333e8fa6292ebbd74534138c84a1250",
-  "key": "b8fac43f7cfc23d79f4eebceb34526406481631cdcb7abc67021eb6302118124",
+  "digest": "4647eef1244d3b34e7839c7c18b841df96a4b4c61ae0dad90bc7a16693b8f331",
+  "key": "42c42f0f741a737d9588cb38170dc896f5dab192fc5fdcdb85f41aa19a575e5c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to property spec, the rule's scenarios must pass.",
   "rule": "property-spec",
   "text": "The property a rule tree asks for is \"{ kind: 'total' }\" when it has no pattern; for bounds, \"{ kind: 'bounds', on: \", the bounded path's reference, then \", min: \" and the minimum when it has one, then \", max: \" and the maximum when it has one, and \" }\", a bound being \"{ value: \", its value in decimal, and \" }\", or \"{ ref: \", the reference of the path it names, and \" }\"; for monotonic, \"{ kind: 'monotonic', in: \", the reference of the path it varies, \", on: \", the reference of the path it watches, \", direction: '\", its direction, and \"' }\"; for idempotent on a function, \"{ kind: 'idempotent-function', param: \", the function's idempotent parameter quoted, and \" }\"; for idempotent on an operation, \"{ kind: 'idempotent', entity: '\", the parameter name of the entity it is on, or nothing when it is on none, \"', changes: [\", its changes quoted and separated by \", \", and \"] }\"; for conservation, \"{ kind: 'conservation', from: [\", the references of its from paths, \"], to: [\", the references of its to paths, each separated by \", \", and \"] }\"; and for total, \"{ kind: 'total' }\"",

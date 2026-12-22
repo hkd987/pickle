@@ -1,6 +1,9 @@
 {
-  "digest": "90a2d6d7410e23f4ba3f27d323835408e2c3330d239ce7dbcc9d6ef241faa599",
-  "key": "c69d22ec8530589bded6085a90481e23a37af1dd3b1accf98d26afedb825e797",
+  "digest": "27a4f9365f90ba2aff4e2d9971dd1a7dadbbc83d403cda188264806a8fae8ff7",
+  "key": "9e6830a9ec942dcd13fcbb71d131b750e3360604cc70eba1b36ef45d24367f3e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to testing surface, the rule's scenarios must pass.",
   "rule": "testing-surface",
   "text": "The testing surface step definitions are written against is the testing types made from the content of the runtime file json.ts and that of the runtime file testing.ts, each empty text when the runtime library has no such file",

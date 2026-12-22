@@ -1,6 +1,9 @@
 {
-  "digest": "b1ef31559e415ab3544546ff35f0f181e67157c79102f91343da8d12442f1ad0",
-  "key": "4b5f484f350c88bb1d5c096d50d25295830d42c59dbd754ebdb6db0dc6159021",
+  "digest": "6c792e93a375109e7204bde2d5949b3f1e0aae232a3a2f70cb227a0bac6d84a5",
+  "key": "b6da0402fe973a16e92126494f30b9b4c90120caa9bc5de5f8e8793706a4fc7e",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to setting words, the rule's scenarios must pass.",
   "rule": "setting-words",
   "text": "A field's setting words are, in this order, each of these that applies, each after a comma and a space: \"at most \", the field's limit and \" either way from zero\" when it is an int or money field with a limit; \"at most \", the field's limit and \" characters\" when it is a text field with a limit; \"from \", atLeast, \" to \" and atMost when the entity's setting for the field gives both; atLeast and \" or more\" when it gives only atLeast; atMost and \" or less\" when it gives only atMost; \"not blank\" when it is notBlank; and the start written as JSON and \" when left out\" when it gives a start, or, when the field may hold null and no start is given, \"null when left out\"; so they are empty for a field with no limit and no setting that may not hold null; numbers are written in decimal, with a minus sign when below zero; the entity's setting for a field is the first of its settings whose field is the field's name",

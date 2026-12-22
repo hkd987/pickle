@@ -1,6 +1,9 @@
 {
-  "digest": "a6bde954ba8894e6e2437221be052253a79ef3e1b8468e942df684d35be8693e",
-  "key": "348160a2bd59c9d05c4c1d553dc83f2e5a250f8a1a8d5dbc389988b304206095",
+  "digest": "56d9d937a846922719d1cc2911209e2fcd1a7a940b73a918de180a2b99444bf1",
+  "key": "1e99d1f254d0a8eba8dc1ca2548185d7f93097b7a86fb6f3f3eb131d72976777",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read profile, the rule's scenarios must pass.",
   "rule": "profile-source",
   "text": "A profile must be a mapping whose source is text; anything else is the one problem 'profile.source: must be \"builtin:<name>\" or \"path:<folder>\"', and gives no profile; keys other than source are each a problem with the message \"profile.\", the key, and \": unknown key\", in the order of its keys, before the problems of its source; a profile with problems gives no profile",

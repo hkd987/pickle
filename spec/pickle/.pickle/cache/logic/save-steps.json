@@ -1,9 +1,13 @@
 {
-  "basis": "c946319069cbff7f2d91b1509e897375ddfd6dcb5af37bc905e918fbd39b5522",
-  "body": "const source = unit.source;\nif (source === undefined || unit.status === 'reused') {\n  return false;\n}\nconst file = unit.feature.file;\nconst slug = file\n  .replace(/\\.feature$/, '')\n  .replace(/^features\\//, '')\n  .replace(/[^A-Za-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '');\nconst entry: T.Json = {\n  key: unit.key,\n  basis: unit.basis,\n  feature: file,\n  source: source,\n  origin: {\n    status: unit.status,\n    model: model,\n  },\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('steps', slug), sealed);\nreturn true;",
-  "digest": "f6cc7a8d7853c45e71fe01d8b9bfda9aae8e6c67e20a0826653a91944d31bddf",
-  "key": "3441b11c98fde9abed7df3e6d5d1f27627f07d14104028d602e0f13f97f01029",
+  "basis": "cb58b0afe233b276294052907cf2941865a81ac97c17fab2c355fde548f9d1c6",
+  "body": "if (unit.source === undefined || unit.status === 'reused') {\n  return false;\n}\nconst origin: T.JsonObject =\n  unit.writer === undefined ? { status: unit.status } : { status: unit.status, model: unit.writer };\nconst entry: T.JsonObject = {\n  key: unit.key,\n  basis: unit.basis,\n  feature: unit.feature.file,\n  source: unit.source,\n  origin,\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('steps', unit.feature.file), sealed);\nreturn true;",
+  "digest": "d9a50048d350578089a5f14b85214375739471c281f62bdc4e6174af1340e721",
+  "key": "b3df9f8308082d5e6bc374626f9e23df11929b5423506a4a6460deea30f793c1",
   "operation": "saveSteps",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "save-steps"
   ]

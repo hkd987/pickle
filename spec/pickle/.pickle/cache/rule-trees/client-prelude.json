@@ -1,6 +1,9 @@
 {
-  "digest": "c0c4825b9f370fae494f1fe23c3814872c30403a1a150b253fe9706c4e3618a0",
-  "key": "fd92970d946f53b878e1405a114c62745bcb141075ddb0c06334aea59a914763",
+  "digest": "555f75b479766f693fc8df2a1b34ab223c06ec36911ace0a8e6b5781f1337f92",
+  "key": "41270a324cd5630f95079ac3399b095c1a5d09980f3c9d1e2f5d48486a32b088",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client prelude, the rule's scenarios must pass.",
   "rule": "client-prelude",
   "text": "The client prelude is the lines shown below: the interface ClientPage, the types ClientReply and ClientFetch, and the interface ClientOptions, each with its comment and each followed by an empty line",

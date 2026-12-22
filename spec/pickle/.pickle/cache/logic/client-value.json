@@ -1,9 +1,12 @@
 {
-  "basis": "6bcd1c45521e923794eec306ef02a556b6ae2883e667488a15c1478b4603c1d0",
+  "basis": "361956f437dbf734504690737f76042d176094ae409194214eebbb3ade11ba98",
   "body": "switch (reply.kind) {\n  case 'record':\n    return reply.entity;\n  case 'page':\n    return 'ClientPage<' + reply.entity + '>';\n  case 'fields':\n    return clientObject(reply.fields);\n}",
-  "digest": "6bb375fe23b517b494b7ad6cb55c414d01111d023226b850513c1fa6f31176fb",
-  "key": "5566115f8cebd2649f3703736acfbde83c79602250a376d4899d26965451d688",
+  "digest": "e04a8e9ab1a51c4cb3e3f324f1a754acfbca2d65405ba5cc412b21e517cd5440",
+  "key": "62e918d8ce0f4c8acbc27141b7ad80a86d12747a30d6532a6fc3504d9c261937",
   "operation": "clientValue",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "client-value"
   ]

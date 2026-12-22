@@ -1,6 +1,9 @@
 {
-  "digest": "11e7a9812e2a448a8d20d408e198f2b55002db49114c30c45689f951f8865259",
-  "key": "a5825c76d14a9a01b9c19405743fa09257e410cda058c406d80bb79a6a89d5d0",
+  "digest": "5d9827ea578b85cfda0d5ae29bdad4e1b59de1acd3167314421850d4bbb6f026",
+  "key": "66cfbd8ba7371b7d6d4626e213ee120557a6d40fc11c5616dba93e0bc1a8acb0",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to restate, the rule's scenarios must pass.",
   "rule": "restate-conservation",
   "text": "A conservation pattern reads back as the call, \", \", the words of the fields it goes to joined by \" plus \", \" equals \", the words of the fields it comes from joined by \" plus \", and \".\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "4f56d2ab141de96c61cbab54c913b163e9e183a8d80019066d6337a7f6226eeb",
-  "key": "ed2291d3e036e6e78af36d2f4a2964a9c3a6de271788b92ed882d84358d20839",
+  "digest": "67abd8b17899ee2ad5d7f813ce4b1d6c7bfcdb0e6c3716ca07247317b9f56247",
+  "key": "4188a81f384cd7bd90c86c49b6e81250fec5f483242218016ea2f3f88d1ea29f",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to file path, the rule's scenarios must pass.",
   "rule": "file-path",
   "text": "A file's path in the app folder is, by its kind: types, \"src/types/index.ts\"; declared-type, \"src/types/declared/\", its name in kebab case and \".ts\"; logic, \"src/logic/\", its name in kebab case and \".ts\"; index, \"src/index.ts\"; calls, \"test/calls.ts\"; value-types, \"test/value-types.ts\"; codec, \"src/http/codec.ts\"; entity-routes, \"src/http/\", its entity in kebab case and \".ts\"; operation-routes, \"src/http/operations.ts\"; jobs, \"src/http/jobs.ts\"; routes, \"src/http/routes.ts\"; schema, \"src/schema.ts\"; main, \"src/main.ts\"; command, \"src/command.ts\"; check, \"test/checks/\", its rule and \".check.ts\"; steps, \"test/steps/\", its feature's slug and \".steps.ts\"; feature, \"features/\" and its file, less one leading \"features/\"; contract-json, \"contract.json\"; contract-md, \"contract.md\"; tsconfig, \"tsconfig.json\"; architecture, \"architecture.json\"; client, \"src/client/index.ts\"; page, \"src/ui/index.html\"; screens, \"src/ui/main.ts\"; and screens-contract, \"src/ui/contract.ts\"",

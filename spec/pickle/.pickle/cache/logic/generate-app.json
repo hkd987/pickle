@@ -1,8 +1,8 @@
 {
-  "basis": "fc840b2f90fa73ec5a04210a960acd9384584d8b45aa4ec25b0c03156f62ff2d",
+  "basis": "0330734354a801e051387b9a1b00f2dca532c510c6c5c19e84493918b2e908ba",
   "body": "const all: T.GeneratedFile[] = [\n  ...typeFiles(app.kind, app.shape),\n  ...logicFiles(app),\n  ...surfaceFiles(app),\n  ...testDataFiles(app.shape),\n  ...checkFiles(app),\n  ...featureFiles(app),\n  ...projectFiles(app.kind, app.name, app.shape),\n];\nconst indexed = all.map((file, index) => ({ file, index }));\nindexed.sort((a, b) => {\n  if (a.file.path < b.file.path) return -1;\n  if (a.file.path > b.file.path) return 1;\n  return a.index - b.index;\n});\nreturn indexed.map((entry) => entry.file);",
-  "digest": "78240c5077c80658dbaa8e3ae305fad70dc72c5eac2ddc7f946029d380e193fc",
-  "key": "416aa3fac8029221a99517e9df55b267ff6a1332701bc8108536e8e67b15110e",
+  "digest": "01520c3b935cf7c8d0014c972b49bf20ed07c1ce88e27314d8bd5ffe38e0a478",
+  "key": "b44e1adb104da2c09fc131e907474022229ef4a412672e61764ce81bdb557393",
   "operation": "generateApp",
   "origin": {
     "model": "sonnet",

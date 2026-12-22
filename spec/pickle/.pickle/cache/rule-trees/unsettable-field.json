@@ -1,6 +1,9 @@
 {
-  "digest": "fb556dbeaea5aedfcb47f04f5d5b18d7631697b0c7ef7a657ad5ce3a1ad2b395",
-  "key": "55ea11e68fefe84ca23f6551ae318d754a49e4264d32cfabc0bc1871b089594f",
+  "digest": "1cb184ee1290df1ad7b31704144e62bc97288092ced8562ccbd37f5b454e56ba",
+  "key": "8c6229813e98c29368de9442ccb03686af985dda275466b1ef4449f923592878",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "unsettable-field",
   "text": "A name whose field is an entity's machine field or link is an unsettable-field problem, and so is a name whose field the entity's closed list names, unless what fields maps it to is a mapping whose only key is limit; this problem comes in place of any other problem with what fields maps the name to, and sets nothing; its message is '\"fields\" names ', the name, ', ' and then, for a machine field, 'a machine field; a new ', the entity's name, ' starts in the initial state of its machine.'; for a link, 'a link, which has no default and no checks.'; and for a field the closed list names, 'which allow closes; a new ', the entity's name, ' starts with its zero, and only operations change it, so it may give only limit.'",

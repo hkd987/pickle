@@ -1,6 +1,9 @@
 {
-  "digest": "d2d59972cb029360f7e16562c70e6b11f1c51a1fa3b326b9a3e996d8a3ff6782",
-  "key": "e814a86edb30915ef2d8e7ab48ff8a534fd9095e70f7b9ab54f8be77cdee51dc",
+  "digest": "555422aced4a934ec39597d0c4579c2ca951510c457ebb481d0aa5bbe789a771",
+  "key": "e576085b8f6912c1dd26c4109ebdbbca97554f81ec39dca169f76af959027655",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client field, the rule's scenarios must pass.",
   "rule": "client-field",
   "text": "A contract field's client field is \"readonly \", its name, \"?\" when it is optional, \": \", its client type, and \" | null\" when it is nullable",

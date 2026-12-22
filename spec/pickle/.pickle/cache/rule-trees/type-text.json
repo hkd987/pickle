@@ -1,6 +1,9 @@
 {
-  "digest": "69ab75273adfdaf9360059e166add78ab6d2b10ef25f98f802e975656d3e45c9",
-  "key": "b292ec1021b42ae6dde3d9271a94da940ccac4c29b30380ee8a0c75446737c2f",
+  "digest": "81102ee29f8e0edb631b88e42ebf2deb147c84ae680ebea7c7c23a09109b684e",
+  "key": "7288ce3ff638727bef5a464155c3fca0abbb04f1d2871a2d842b000ce39f57d4",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to type text, the rule's scenarios must pass.",
   "rule": "type-text",
   "text": "A type is printed as the shape file writes it: a scalar, a machine or a declared type as its name, json as json, a list as the text of its item followed by [], and a result as result< then the value's text, a comma and one space, the error's text, and >",

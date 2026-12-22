@@ -1,9 +1,12 @@
 {
-  "basis": "8e4efca70f9734495ecfccfc0c27ddfbc0e847fdfb13c90b69b1f4af62f626e7",
+  "basis": "1b88a77bc868b729371c5e859f9f00c12fde10328e2f1f0e86196f4d65f7a303",
   "body": "return snakeCase(entity);",
-  "digest": "6232432d8c767f784dcffd8bd9c04ce347a960b9af2f2ec857a77d75c5254a0f",
-  "key": "8f9cdca9fe3684bba4e4de43b95f12ec108befed3e6c68f0b980d0f2fa43a806",
+  "digest": "dfd9027c807e2a610329ce13ac55becaa5380cfa110a7b5e45b49ad6cc4434b3",
+  "key": "a889f2d32b9ed97ce054bf77b0bbc5a22aa997b6f01c3bd93a9a5f972af88a5a",
   "operation": "tableName",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "table-name"
   ]

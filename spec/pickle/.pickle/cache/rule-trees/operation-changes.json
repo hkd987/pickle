@@ -1,6 +1,9 @@
 {
-  "digest": "e69a52b8e8b1da645263989dba093455b664e845b06ea90bbdbe669209815ce6",
-  "key": "26d717dea018e5c7dc1c3d6b3bde994fb247b17dc07d0f9aaaa3c51ece24070d",
+  "digest": "ccbe3a73e1570f84944a22cfe35991a363d28dd1a108ee13e1c2de581ab80fdf",
+  "key": "9fb3d4013b8e7df0798da86aeda9ecc962e0db3b99afa03b1ddd20d949d17d57",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read operation, the rule's scenarios must pass.",
   "rule": "operation-changes",
   "text": "An operation's changes list, as text, the fields of its entity that it changes, and changes left out or null are none; changes that are not a list of text are a bad-changes problem with the message where the operation is, then \".changes must list fields of the entity.\", and are none; changes listed by an operation that acts on no entity are a changes-without-entity problem with the message where the operation is, then ' lists changes but acts on no entity; add \"on\".', and are none; otherwise, change by change, each change that is not a field of the entity is an unknown-field problem with the message where the operation is, '.changes names \"', the change, '\", which ', the entity, \" does not have.\", and is left out, and each change that names a field of the entity that may hold null is a changes-optional problem with the message where the operation is, '.changes names \"', the change, '\", which may hold null; an operation cannot change a field that may hold null yet.', and is left out",

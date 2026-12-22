@@ -1,6 +1,9 @@
 {
-  "digest": "49c9b7b976600ad4968ab6408ac1dec67abf7a25db3a66b7bbc5ea8b07decc2d",
-  "key": "3e889f1166c1bf1fdc26af94502504651f9a96ba6497de6cd902dfac16408a4a",
+  "digest": "163ea6b86c93ad62f5ec2f450674eda00d91cd6385eb4ec61f2afaca51794ac4",
+  "key": "8a17e23c60519d33309142d9599e6c7917b4ba1d81404f7609639ec94de73bec",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read roles, the rule's scenarios must pass.",
   "rule": "allow-public",
   "text": "A name allow maps to one or more roles that needs no sign-in is an allow-public problem with the message '\"allow\" names \"', the name, '\", which needs no sign-in; a caller who has not signed in holds no roles.', and needs no role; an entity needs no sign-in when its access is public, and so does each of its machine fields; an operation needs no sign-in when its access is public, whatever the entity it is on",

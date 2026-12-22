@@ -1,6 +1,9 @@
 {
-  "digest": "30e6042ee4785903196bf06166ccf408489be5625dc6b515e9f96e7417925b83",
-  "key": "4273efcf373fcda59063ab0e1a27c981f36c7925a8b4e011385505257abcdf49",
+  "digest": "1bdc61acdb70a34c7572502a9814be8767a9a8ec5f2358f6d307851ff95937ff",
+  "key": "997861439cc3ae395608112205f442e02d1ba442f532286353971d57e6011a35",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to link problems, the rule's scenarios must pass.",
   "rule": "link-to-owned",
   "text": "For each entity that is not owned, in order, each of its fields that links to an owned entity, in order, is a link-to-owned problem with the message \"Entity \", the entity's name, \" links to \", the linked entity's name, \" in its field \", the field's name, \", but \", the linked entity's name, \" is owned and \", the entity's name, \" is not: anyone could see which record it names.\"",

@@ -1,9 +1,12 @@
 {
-  "basis": "b23f039527f61a26a8537e46c778bd2f9f792a797db2c61059f353c10c8484a2",
+  "basis": "700c0a194162bed70f50ee56325dd87986b5e8a4625faeecd234bf32e3d4b970",
   "body": "return pascalCase(operation) + \"Input\";",
-  "digest": "b409f0fe27bd146bd3dca6223e509aced47b9bac141fe4138487a0ba0b9667b0",
-  "key": "458065fde353eb55a02c0a810ae14ecb98b665aae5e2982784cac43d5f804c9b",
+  "digest": "b42639d88928cc03d2abf3e76b7a6195a5805d0a8eb78fa76848c727aca6c00c",
+  "key": "1fa1203ee918b9058141089f229c34524e9df8f972000309abc3bf45266b985b",
   "operation": "inputType",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "input-type"
   ]

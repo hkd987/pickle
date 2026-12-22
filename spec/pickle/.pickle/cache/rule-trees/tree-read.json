@@ -1,6 +1,9 @@
 {
-  "digest": "1fd7e114038e80e332d25cca0204f6a828fa3b9c0c40152c09421423c09f312c",
-  "key": "4807dc5c868a04f1b7a0929dfd2f344418d6ea1632e7abf774fa06390f2ee0ad",
+  "digest": "a773aff415c4f7f0ca5f7ed8bb7cd86de5d77e783d3e5a6674edfa7118a3be2b",
+  "key": "d90ce7cd4869d83c605072fe5f15705c76e1b02d8dca4febffee3fe2055b10bc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode rule tree, the rule's scenarios must pass.",
   "rule": "tree-read",
   "text": "A rule tree with no problems is read as the rule's id, the name of the operation or function it names, its pattern when the rule has a @pattern tag, and its assumptions when the rule has Assumes: lines, with the questions kept from its ambiguities; anything else the tree holds is ignored",

@@ -1,6 +1,9 @@
 {
-  "digest": "33b443534d15ef462748b9b87cb73e43dc11aa0980d73507185c8cc84d82ccda",
-  "key": "123df69caf09a9e7600c600381e72adceb412a89959b2bae4663e5006e1a8941",
+  "digest": "b54f00aeb79423783c7d28ef4d019d01ec4f1c0c92da7ab2ca645de71731cd12",
+  "key": "0005709e06fb08f8f15436968f6ee64b41f055ca34f8d8c0cdbe05a591da5a02",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to assign, the rule's scenarios must pass.",
   "rule": "done-task-refused",
   "text": "Assigning a task that is done is refused as task done, whatever its project, and the task stays with the member who did it",

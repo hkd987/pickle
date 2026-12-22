@@ -1,6 +1,9 @@
 {
-  "digest": "e7203919660750d59e335768c694e8ee07c46f9c0f1f042e331865cf01351836",
-  "key": "0cc46926c5418bddcf22c8c000c64345a3097a0b645385b6bbbfed102fc065a6",
+  "digest": "9830cb8bdc78a631678d0c39532423dfeed24ed7e2404457e24c963a84c48a41",
+  "key": "78361ecc787fa7f9f7cd69ee0c5f69267749bf6e782e61f5df4dc987b7d9a84a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to operation handler code, the rule's scenarios must pass.",
   "rule": "operation-handler-code",
   "text": "An operation's handler is these lines, joined by line breaks: \"/** \", its name, \": \", the names of its input fields separated by \", \", or \"no input\" when it has no input fields, \" to \", the names of its output fields separated by \", \", and \". */\"; \"function \", its name, \"Handler(ports: Ports): (raw: RouteRequest) => Promise<Reply> {\"; \" return (raw) => {\"; \" const problems: string[] = [];\"; \" const request = decode\", its name in Pascal case, \"Request(raw.body, problems);\"; \" if (request === undefined) {\"; \" return Promise.resolve(invalid(problems));\"; \" }\"; its checked call with replies promised, each line after four spaces; \" return Promise.resolve(reply(200, { \", each of its output fields as its name, \": output.\" and its name, separated by \", \", \" }));\"; \" };\"; and \"}\"",

@@ -1,6 +1,9 @@
 {
-  "digest": "a48ab2f8592f12a9a7f4e6b8c23517bb7cd6cd38e6749a98fe367822762bb080",
-  "key": "cd4335be89b13504708b2e4d0603821234db2d67fa0298ecbccd7bd6d958e2a5",
+  "digest": "cfd442b5569a402b7fa00c90bb39af1dbd5f4c5ff601ff9753f852e6b025ebb7",
+  "key": "e51e2c0c5fa049e16b473cead1a9f261bc53b9adc9b40e029e88bce758df02e1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to code block, the rule's scenarios must pass.",
   "rule": "code-blocks",
   "text": "A code block starts with three backticks, then a language of letters only, which may be empty, then optional spaces or tabs and a line break; its code is everything after that line break up to the first line break that is followed by optional spaces or tabs and three backticks; a carriage return just before either of those two line breaks is part of neither; blocks are found from left to right, each one starting at the earliest place where a whole block fits, and they never overlap",

@@ -1,9 +1,12 @@
 {
-  "basis": "db4fc545c43321bc546353b765deadecdd74441e8db47d30e906b90ccb81fed2",
+  "basis": "62858254baf0b87cfcc867ffa99c284955c08562f0c938ec853bed03de7476fe",
   "body": "const ws = words(name);\nlet out = \"\";\nlet first = true;\nfor (const w of ws) {\n  if (first) {\n    out += w;\n    first = false;\n  } else if (w.length > 0) {\n    out += w.charAt(0).toUpperCase() + w.slice(1);\n  }\n}\nreturn out;",
-  "digest": "ffbe34dc0e5fe7aa06a941a6c206bc8884ad29e955a8a12337fd143504e4703b",
-  "key": "d46765af0752e21b0d3ffb20137684a6ea7e7427f13a6f77be31b1c8d092cf7e",
+  "digest": "c13eef04e66ffdf47a138988dced82f6f7c5ad2b9fb230c08c46ef8ab2646c9e",
+  "key": "e71a58a39339d4f87bcdc148842e6fd62003533d500aad9f353c3457b162bbbb",
   "operation": "camelCase",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "camel-case"
   ]

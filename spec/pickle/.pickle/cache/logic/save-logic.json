@@ -1,9 +1,13 @@
 {
-  "basis": "deb558cf5d34f36cd7aabba6074789cb734ff963c70b5de278a1997061fdba53",
-  "body": "if (unit.status === 'reused') {\n  return false;\n}\nconst body = unit.body;\nif (typeof body !== 'string') {\n  return false;\n}\nconst name = unit.callable.name;\nconst entry: T.Json = {\n  key: unit.key,\n  basis: unit.basis,\n  operation: name,\n  rules: unit.rules.map((check) => check.rule.id),\n  body: body,\n  origin: {\n    status: unit.status,\n    model: model,\n  },\n};\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('logic', name), sealed);\nreturn true;",
-  "digest": "2d0b397269335c61004ace05dcc3074d751bbce3b3c39242e94f010ec72a47a7",
-  "key": "15ca5dc94360358c77c771e6811cf922c86bf8e27bb0e545014527fb89059298",
+  "basis": "e7d737452143df7e28afef862a2852cfe0d89a7ff1c8c3ed4af1856e36bd1edf",
+  "body": "if (unit.body === undefined || unit.status === 'reused') {\n  return false;\n}\n\nconst origin: T.JsonObject =\n  unit.writer === undefined\n    ? { status: unit.status }\n    : { status: unit.status, model: unit.writer };\n\nconst entry: T.JsonObject = {\n  key: unit.key,\n  basis: unit.basis,\n  operation: unit.callable.name,\n  rules: unit.rules.map((check) => check.rule.id),\n  body: unit.body,\n  origin,\n};\n\nconst sealed = await sealEntry(ports, entry);\nawait ports.cache.write(cacheFile('logic', unit.callable.name), sealed);\nreturn true;",
+  "digest": "863ab8943792b39845a0bdcecba393059c3105609a29c28a1f0d428ffcf56410",
+  "key": "af2886b6a9e6b34e13a3570d031ef28306389479b1cbaa76929aa6f6c3233bcd",
   "operation": "saveLogic",
+  "origin": {
+    "model": "sonnet",
+    "status": "carried"
+  },
   "rules": [
     "save-logic"
   ]

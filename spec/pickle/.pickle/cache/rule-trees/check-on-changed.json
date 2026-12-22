@@ -1,6 +1,9 @@
 {
-  "digest": "1acace8f5e923690905519b96af33e28f99d783887253dfa8b9e4090fa3d30ab",
-  "key": "ee9fecc85413147252e5428e56c663a611f1eff1cb395ed55aa9977a650908fe",
+  "digest": "b3b688e374e5dc7e66bf47f29e827e8388887b43b953a6d9cfb6dbea0efa6cca",
+  "key": "d01e8986c00bd30c5d953cea6a60bb25a21fe8d59c855b756d7e29cc1bd7b711",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read field settings, the rule's scenarios must pass.",
   "rule": "check-on-changed",
   "text": "A setting that checks its field, by giving atLeast, atMost, or blank as false, has a check-on-changed problem for each operation on the field's entity whose changes include the field, in the order of the operations, with the message '\"fields.', the name, '\" checks what a new ', the entity's name, ' is given, but the operation ', the operation's name, ' changes ', the field's name, ', and the result of an operation is not checked yet.'; a setting with such a problem sets nothing; a limit is not a check, so a setting that gives only a limit, a default, or both, and an operation on another entity, make no such problem",

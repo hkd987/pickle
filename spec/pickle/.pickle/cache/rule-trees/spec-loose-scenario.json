@@ -1,6 +1,9 @@
 {
-  "digest": "0bb2f8721ad06d93dea8d90961217ab6a9116ef5c597c7ed20df22b19ece1a47",
-  "key": "3d1e001800e42251f5317cfb1b3ff2d6c487dfa090098856b45341ac02352fc6",
+  "digest": "b49f7913de03fe1d35572ab5a99b140b8f632a75f8e8891fe072f35895571a0c",
+  "key": "f9933d917f4aa20b2b82c8878e7d604777af0b34146688a56e99e2f21258f6a2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to read spec, the rule's scenarios must pass.",
   "rule": "spec-loose-scenario",
   "text": "Reading the spec, each scenario outside a rule has the warning scenario-outside-rule, with the message \"Scenario \", its name as read in double quotes, and \" belongs to no Rule:, so it tests no rule.\", at its line",

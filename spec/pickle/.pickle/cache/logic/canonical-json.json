@@ -1,9 +1,12 @@
 {
-  "basis": "d15c4d26327fb31088155e37b66e6b63750274447b756aa06e345ed122c4b81f",
+  "basis": "a27ebde7185eb3b8ba288e280dd3435275075bb3aab8e173fc81a1b641d41c81",
   "body": "if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {\n  return JSON.stringify(value);\n}\nif (value === null) {\n  return 'null';\n}\nif (T.isJsonArray(value)) {\n  return '[' + value.map((item) => canonicalJson(item)).join(',') + ']';\n}\nif (T.isObject(value)) {\n  const keys = Object.keys(value).sort();\n  const parts: string[] = [];\n  for (const key of keys) {\n    const item = value[key];\n    if (item === undefined) {\n      continue;\n    }\n    parts.push(JSON.stringify(key) + ':' + canonicalJson(item));\n  }\n  return '{' + parts.join(',') + '}';\n}\nreturn 'null';",
-  "digest": "52a2e2bd4d526ffa18614b55e1ffeaccfccc8291a367cede56e28271307069a4",
-  "key": "3a828e6ebfb158374910f662711d52a14450fc835a4e0e339f8464907a766e0e",
+  "digest": "6e1f4aeb3a0ff857b800bf61334d99d23f23849fab75262b8943e3cadaad60d7",
+  "key": "3ef82b4ea1624d1d2feed11b99d30fd987d48a6d60598686c44d3b4755da6513",
   "operation": "canonicalJson",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "canonical-json"
   ]

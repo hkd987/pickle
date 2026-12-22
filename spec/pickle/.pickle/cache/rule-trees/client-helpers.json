@@ -1,6 +1,9 @@
 {
-  "digest": "6d77bb461c81a54ddd3d1908c8209fb0bb186d0573da1b541f4358d73efcbf68",
-  "key": "3015c511127b155ce0f8ba862a14bef16d18d08125173430429c5d688489be1a",
+  "digest": "4727f61a6bb53127dc3150966f498adb8d0cdbadaece94d6f212280de08539d5",
+  "key": "4cc4cc5b4f02113c2b0d07a02e8e8531a3a1eb95ead3bb21aca02a9888d11244",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client helpers, the rule's scenarios must pass.",
   "rule": "client-helpers",
   "text": "The client helpers are the lines shown below: the function send, which sends one call, reads its reply and checks it is what the call gives back; parse, fieldOf and textOf, which read a reply; the types CheckType, CheckField and CheckReply, of what a client holds as check data; and fits, fitsFields and fitsType, which check a value against check data; each with its comment, with an empty line between each two",

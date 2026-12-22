@@ -1,6 +1,9 @@
 {
-  "digest": "d0abc9c8662daf563f33485dec353650b206863d322cc50ff101731cbf32b0c5",
-  "key": "ede3b23854aedf7eabd2cdd3a68ee960a7001e0371b07196f401788b5484fb15",
+  "digest": "f4e5df89a649c476b3e857a1730172e46771b60a30d5285c14b5e9922c000b46",
+  "key": "581db31f7683e7e464b0e44c70fecf783de948b2f9542e725842bcac28bf8376",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to test data files, the rule's scenarios must pass.",
   "rule": "test-data-files",
   "text": "An app's test data files are its calls file at the calls path when its shape has functions, then its value types file at the value-types path when its shape has declared types; a template writes each",

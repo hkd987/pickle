@@ -1,9 +1,12 @@
 {
-  "basis": "84ca9eedd685677494b874771cbec2bcd489944c485eadf7811ca4b1f436b47a",
+  "basis": "cf5e2441749cdccf0e1bc09daf48cd8548c62003534408d4a7331b27b20ba999",
   "body": "const folder = dir === '' ? '.' : dir;\nconst notes = await indexNotes(ports, folder);\nconst lines: string[] = [];\nfor (const note of notes) {\n  if (tag === '' || note.tags.includes(tag)) {\n    let line = note.path + ': ' + note.title;\n    for (const t of note.tags) {\n      line += ' #' + t;\n    }\n    lines.push(line);\n  }\n}\nif (lines.length === 0) {\n  await ports.terminal.show('No notes.');\n  return 1;\n}\nfor (const line of lines) {\n  await ports.terminal.show(line);\n}\nreturn 0;",
-  "digest": "7e91b9a52c9f36f385c0249abf17bd7e83e7f9667bd29c0a5a709da46c5a2438",
-  "key": "222aa5e8da051a60e82308fed63e1b0626350a71dc04baad7b481f48506d925c",
+  "digest": "afa0d8a40d3108c989f9f2eea109d4f37abe6af95636f9cf4c3ad2502d44db18",
+  "key": "5b2d40fc7a3c7475ab01b82a2f2268b7e146b96bc83f37ffc545afd7263be1c9",
   "operation": "listCommand",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "list-command"
   ]

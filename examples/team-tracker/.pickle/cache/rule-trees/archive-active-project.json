@@ -1,6 +1,9 @@
 {
-  "digest": "10d20e6d35d197cefab8afd044ddfb5a1238c5a8b7911e52c306e096edf520f9",
-  "key": "6cf5541411cf04846797c76ce72134d39e3e00316e8a2daf8fe2e1914f840bea",
+  "digest": "f176044a759976207aa16db8c95fdc5b28fa6f071684124079223b437fda80b8",
+  "key": "fac7caa032fc13960eccd46fd589a91695228c440105527ba4a7e5ab2718c81a",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archive-active-project",
   "text": "Archiving an active project makes it archived",

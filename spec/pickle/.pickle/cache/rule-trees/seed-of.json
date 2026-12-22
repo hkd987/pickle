@@ -1,6 +1,9 @@
 {
-  "digest": "a21316e4ad4724ccd1a019fd7a94e17ad9f2f40cc13c1a1349d6e3bea016dcde",
-  "key": "5d7379613157f68e738b912f25ef30a008905a8bf1a4904f2c2f1e8a857583ac",
+  "digest": "14215a7c4617bfb68746471d460569d643d19f0420f6ed525d0fabb52edf27fb",
+  "key": "a39367cc12bb9f723dff5276518de798e694f6af6fcc0a46edad6b116a54982c",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to seed of, the rule's scenarios must pass.",
   "rule": "seed-of",
   "text": "A rule's seed is the 32-bit FNV-1a hash of its id: the hash starts at 2166136261; for each UTF-16 code unit of the id in order, the hash becomes the exclusive or of the hash and the code unit, then that times 16777619, keeping its low 32 bits; the seed is the hash read as an unsigned 32-bit integer",

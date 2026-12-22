@@ -1,6 +1,9 @@
 {
-  "digest": "f86f4d1044070a9fa9718a38627bfba4821f42b65c23bd1e9e927a2691ac6c6c",
-  "key": "ce997036cba7e4c92611f6de717b244378a87b1702379afd284f8b1a9e7c1f24",
+  "digest": "9a007e754e5ccf0ef24ee8a0b5e7623f03bb4310f6c4f9147d71a7617766d0c7",
+  "key": "ae91ec9efe1bd027b2ec6ed39f8b6937b46b7f39c02f5d4ce7c12bc2b03b7311",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to archive, the rule's scenarios must pass.",
   "rule": "archive-done-todo",
   "text": "Archiving a done todo makes it archived, and keeps its title",

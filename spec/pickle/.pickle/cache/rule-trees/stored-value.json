@@ -1,6 +1,9 @@
 {
-  "digest": "777403f91863278c8f308e2aa1afa7827534cb1638ac813bbcd515b76296b19a",
-  "key": "91173615903d09e12ba62d72de1eacbdcb506d8a80aa655b3ab688ea111364a9",
+  "digest": "f513edb1f469f6d82f2c4660601b49b4285dddda7f0b422fb12f7b428e64b0bf",
+  "key": "42893f50b65ce3d62a8dbb3f4c34c1dfa11a213a8da7e0e083bd6880ba5a90b2",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to store expr, the rule's scenarios must pass.",
   "rule": "stored-value",
   "text": "A field's stored value is \"flag(\", the value and \")\" for a bool field, and the value itself for any other field; for a bool field that may hold null, it is \"(\", the value, \" === null ? null : flag(\", the value, \"))\", and for any other field that may hold null, the value itself",

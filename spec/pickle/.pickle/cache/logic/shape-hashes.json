@@ -1,9 +1,12 @@
 {
-  "basis": "abca069a7363911329c25a716320d8170e0b96e469d569660a9783ce26c5340e",
+  "basis": "51e7dd55c9e8ea8522b6acd404b17a770eb5ae59611d70ae7a0adc07686536b6",
   "body": "const units = shapeUnits(shape);\nconst result: T.UnitHash[] = [];\nfor (const u of units) {\n  const text = canonicalJson(u.unit);\n  const hash = await ports.hash.of(text);\n  result.push({ unit: u.id, hash });\n}\nreturn result;",
-  "digest": "c965dd706b5ed48182761174fa28f65a2c8b670553e9fe3c826128e7a04ecd9f",
-  "key": "dc950778716db61710e6f5531c37667774b20dc86c8a7db34ddfd1ca9e14a2e6",
+  "digest": "edbfc3254acf035c1bf5b30e61fcbd45005a91caf64a7aeb0201baa54f909724",
+  "key": "4e4fefaa04f2968edd7b94e7769aa13572057dae5ba122b0dad173835147313b",
   "operation": "shapeHashes",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "shape-hashes"
   ]

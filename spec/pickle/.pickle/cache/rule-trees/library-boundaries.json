@@ -1,6 +1,9 @@
 {
-  "digest": "cf53fc56f6160f8bcd5b18887e6d30622a7dfdcc72fe1adad0b99e8eead0e106",
-  "key": "29b4d9224b38f23ab5b50b9a81dc44c0d55ab987c55a6885316894acbe03a4e6",
+  "digest": "a86bc3473412c369c67fa64393349ddfb782be2eca48663caf577ae2f32f497a",
+  "key": "50a8887dade266fe35c50e9c0c1117614fba8eebd7aaf3a1a702aec249d1fae1",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to library architecture file, the rule's scenarios must pass.",
   "rule": "library-boundaries",
   "text": "A library's module boundaries file is version 1, the five modules shown below with the path of each, the modules it may depend on, the files it makes public and why, and no vendors, written as pretty JSON",

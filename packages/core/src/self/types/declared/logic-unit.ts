@@ -8,6 +8,7 @@ export type LogicUnit = {
   readonly key: string;
   readonly basis: string;
   readonly body?: string;
+  readonly writer?: string;
   readonly generationError?: string;
   readonly status: UnitStatus;
   readonly attempts: number;

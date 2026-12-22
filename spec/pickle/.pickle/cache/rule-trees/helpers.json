@@ -1,6 +1,9 @@
 {
-  "digest": "afa81c57501588240a1232286a90eec5ecebd8b773e5e96fa4bb46c0c1c0bcf1",
-  "key": "a36b54f84e76b693f32ed5286ebb4be26434e95e105ce62c2c73b60fb7c3b0e1",
+  "digest": "063a4419b069348942a0d0a39cf7e589df3d68912bb861ac6cb3236bc3e97881",
+  "key": "7ba1ef55b488ab4c4aa642bffd2766dbad17b7a0d975481d42851867834241dc",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to helpers of, the rule's scenarios must pass.",
   "rule": "helpers",
   "text": "An operation has no helpers; a function's helpers are the shape's functions it uses, in the order it lists them, each the first function with that name and the rules whose trees name it, in order, and a name the shape has no function for is left out",

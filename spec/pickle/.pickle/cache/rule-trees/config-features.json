@@ -1,6 +1,9 @@
 {
-  "digest": "342a50d9e451455b80f3a054cc9ec064043a2d1f2a313df69a1eda6dbe98b3ec",
-  "key": "e7dd35201909ad904c5e0a66d2406f4a67d25950eac8ac7940d0056861dfcc5a",
+  "digest": "f62f2726f2d7a852f436b54ef62af00be6e7de9ec5abed8d6ad1f86acd55c995",
+  "key": "538541440a6334b12cd8c64c3017310992b696da1a47d7c406abe47cddd867ec",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to decode config, the rule's scenarios must pass.",
   "rule": "config-features",
   "text": "pickle.json's features, left out, are [\"features/**/*.feature\"]; otherwise they must be a list of at least one piece of text, kept as listed, or they are a problem with the message \"features: must list one or more globs\"",

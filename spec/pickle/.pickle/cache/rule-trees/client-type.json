@@ -1,6 +1,9 @@
 {
-  "digest": "149305a0318dc2104a7b505683fbe9128dc2f84bb04971d1d6457d21498f0ab8",
-  "key": "5e8aacb4beee3811d1ca1392827c35bd9a9df5c369fc1368afd37085544338a2",
+  "digest": "5c55d60bd11b2f24798122886566ed62a6a4e744797b80c0aecf922f9a9f2d5c",
+  "key": "ecd21953382ee3ff4702afdddcf04bb8930d9eb260a322d25bc871dd42b52a19",
+  "origin": {
+    "model": "sonnet"
+  },
   "restated": "For any call to client type, the rule's scenarios must pass.",
   "rule": "client-type",
   "text": "A contract type's client type is its type in TypeScript, by its kind: a scalar is \"string\" for text, \"boolean\" for bool, and \"number\" for int and money; a link is \"number\", the id of the record it names; a state is each of its states quoted, separated by \" | \"; and a record is its entity's name",

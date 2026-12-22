@@ -1,9 +1,12 @@
 {
-  "basis": "48a73b34bf90124bec47e89b0fd200281581951c77b8ce48e6a93493e36eef44",
+  "basis": "08dd85a6641d1c80f1aa370f85cc6d8b593abf002c56d23e9ddccdf320c3fe90",
   "body": "return typesModule(shape, false);",
-  "digest": "4062b3db7793cb6d843c905b268991b296361674193822e9792d19e62de6a8bf",
-  "key": "85715a3ab761cd20692bb6ad8b72049eccf7e2d033c473392502b851b6f4a5e0",
+  "digest": "84389b195d3b6c1c258d73a1a838d998bd3f8aad985bdf2b5676f5fe7ca21688",
+  "key": "fcd2cf949dac1665cc584c047c61f669e5c71b62dd7cea132f544d7b8e38016d",
   "operation": "typesFile",
+  "origin": {
+    "model": "sonnet"
+  },
   "rules": [
     "types-file"
   ]

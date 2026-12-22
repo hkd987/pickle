@@ -1,12 +1,12 @@
 {
-  "basis": "509d1cdd41f66bb01b0ccb72205c91e1eb6c8151626deaa3bb0ca6f9a640846b",
-  "body": "const target = dir === '' ? '.' : dir;\nconst root = await ports.shell.absolute(target);\nconst built = await runBuild(ports, root, release ? 'release' : 'dev');\nawait ports.shell.write(buildSummary(built.report));\nreturn built.report.ok ? 0 : 1;",
-  "digest": "f60448b9a315c9c19676ba5f34d389f7fc641342522e45d078bfae4aaed42f7f",
-  "key": "7570f9c3e23fd8c2790c86033c4384de579186c024472413f712a9b441898420",
+  "basis": "034d856ef444750d04c34edbb4ae235529720387bf58db5c8c80b408a895613d",
+  "body": "const setAside = await setAsidePieces(ports, rewrite, release);\nif (!setAside.ok) {\n  await ports.shell.write(`pickle build: ${setAside.error}\\n`);\n  return 2;\n}\nconst root = await ports.shell.absolute(dir === '' ? '.' : dir);\nconst built = await runBuild(ports, root, release ? 'release' : 'dev');\nif (setAside.value > 0 && !built.report.ok) {\n  await ports.cache.putBack();\n}\nawait ports.shell.write(buildSummary(built.report));\nreturn built.report.ok ? 0 : 1;",
+  "digest": "cf963a222370ac2e7e8df356e8aca09196bbfec28efe300254c4a1a3606b7122",
+  "key": "60b16ddbab6899de04fb07c9fe2ac06dbb553d8add950152a4ef77bfacad513c",
   "operation": "buildCommand",
   "origin": {
     "model": "sonnet",
-    "status": "carried"
+    "status": "generated"
   },
   "rules": [
     "build-command"
