@@ -127,11 +127,16 @@ describe('modelProvider', () => {
     expect(modelProvider('dev', { PICKLE_CLAUDE_COMMAND: '/opt/claude' })).toMatchObject({ name: 'claude-cli' });
     expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'none' })).toMatchObject({ name: 'none' });
     expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k' })).toMatchObject({ name: 'anthropic' });
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'openai', OPENAI_BASE_URL: 'https://models.example/v1' })).toMatchObject({ name: 'openai' });
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'openai', OPENAI_BASE_URL: 'https://models.example/v1', OPENAI_API_KEY: 'k', PICKLE_REASONING: 'none', PICKLE_MODEL_PRICES: '{"glimmer": {"input": 1, "output": 2}}' })).toMatchObject({ name: 'openai' });
   });
 
   test('a misconfigured provider is explained, not guessed', () => {
     expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'anthropic' })).toBe('PICKLE_MODEL_PROVIDER=anthropic needs ANTHROPIC_API_KEY.');
-    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'gpt' })).toBe('Unknown PICKLE_MODEL_PROVIDER "gpt": use claude-cli, anthropic or none.');
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'openai', OPENAI_API_KEY: 'k', OPENAI_BASE_URL: '' })).toBe('PICKLE_MODEL_PROVIDER=openai needs OPENAI_BASE_URL, the address of the API up to /chat/completions, such as https://api.example.com/v1.');
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'k', PICKLE_REASONING: 'none' })).toBe('PICKLE_REASONING must be one of low, medium, high, xhigh, max for PICKLE_MODEL_PROVIDER=anthropic, not "none".');
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'openai', OPENAI_BASE_URL: 'https://models.example/v1', PICKLE_MODEL_PRICES: '2' })).toStartWith('PICKLE_MODEL_PRICES must be JSON');
+    expect(modelProvider('dev', { PICKLE_MODEL_PROVIDER: 'gpt' })).toBe('Unknown PICKLE_MODEL_PROVIDER "gpt": use claude-cli, anthropic, openai or none.');
   });
 });
 
@@ -141,7 +146,7 @@ describe('runCli', () => {
     expect(await runCli(asked.io)).toBe(0);
     expect(asked.out.join('')).toContain('pickle build [--release] [--rewrite <pieces>] [--dir <folder>]');
     expect(asked.out.join('')).toContain('pickle check [--dir <folder>]');
-    expect(asked.out.join('')).toContain('PICKLE_MODEL_PROVIDER=claude-cli|anthropic|none');
+    expect(asked.out.join('')).toContain('PICKLE_MODEL_PROVIDER=claude-cli|anthropic|openai|none');
     const flag = capture(['--help']);
     expect(await runCli(flag.io)).toBe(0);
     const bare = capture([]);

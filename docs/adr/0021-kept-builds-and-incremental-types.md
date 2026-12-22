@@ -23,8 +23,8 @@ builds:
 - every file of pickle's own source, under `packages/*/src`, and each package's `package.json`;
 - `bun.lock`, and the `package.json` installed for each package pickle's packages name;
 - Bun's version, the platform, the project's path and the build's mode;
-- the variables a build reads: `PICKLE_MODEL_PROVIDER`, `PICKLE_CLAUDE_COMMAND`,
-  `PICKLE_MODEL_CALLS`, `PATH` and `HOME`, and whether `ANTHROPIC_API_KEY` is set, not its value.
+- the variables a build reads, which `BUILD_VARIABLES` in `packages/cli/src/kept-build.ts` lists. An
+  API key counts only as set or not set, never by its value.
 
 A build that passed, asked no model, and left that hash the same is kept in
 `.pickle/build/gates/build.json`, with its summary and a hash of what it wrote. The next build

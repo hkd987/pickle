@@ -25,8 +25,9 @@ export interface KeptBuild {
 /** What the build left in its folder that a kept build does not compare: the gates' kept passes and this record. */
 const PASSES = 'gates';
 
-/** The variables a build reads. The API key is kept only as whether it is set. */
-const BUILD_VARIABLES = ['PICKLE_MODEL_PROVIDER', 'PICKLE_CLAUDE_COMMAND', 'PICKLE_MODEL_CALLS', 'PATH', 'HOME'];
+/** The variables a build reads, and those that hold a secret, which are kept only as whether they are set. */
+const BUILD_VARIABLES = ['PICKLE_MODEL_PROVIDER', 'PICKLE_CLAUDE_COMMAND', 'PICKLE_MODEL_CALLS', 'PICKLE_REASONING', 'PICKLE_MODEL_PRICES', 'ANTHROPIC_BASE_URL', 'OPENAI_BASE_URL', 'PATH', 'HOME'];
+const SECRET_VARIABLES = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY'];
 
 /** Folders no build reads, at any depth. */
 const NEVER_READ = new Set(['node_modules', '.git']);
@@ -65,7 +66,7 @@ export async function buildKey(project: string, release: boolean, env: Env): Pro
     project,
     release ? 'release' : 'dev',
     ...BUILD_VARIABLES.map((name) => `${name}=${env[name] ?? '(unset)'}`),
-    `ANTHROPIC_API_KEY ${env['ANTHROPIC_API_KEY'] === undefined ? 'unset' : 'set'}`,
+    ...SECRET_VARIABLES.map((name) => `${name} ${env[name] === undefined ? 'unset' : 'set'}`),
     ...parts[0],
     ...parts[1].flat(),
     ...parts[2],

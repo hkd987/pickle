@@ -12,11 +12,13 @@
     "test": "bun test --coverage"
   },
   "dependencies": {
-    "@pickle/core": "workspace:*",
-    "@pickle/ports": "workspace:*",
-    "@leadline/core": "file:../../.deps/leadline/packages/core",
+    "@anthropic-ai/sdk": "1.24.0",
     "@cucumber/gherkin": "43.1.1",
     "@cucumber/messages": "35.0.0",
+    "@leadline/core": "file:../../.deps/leadline/packages/core",
+    "@pickle/core": "workspace:*",
+    "@pickle/ports": "workspace:*",
+    "openai": "7.80.0",
     "typescript": "6.0.3"
   },
   "nx": {

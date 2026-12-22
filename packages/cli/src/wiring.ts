@@ -1,6 +1,8 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { ModelApiOptions } from '@pickle/adapters';
 import {
+  ANTHROPIC_PRICES,
   anthropicApi,
   bunData,
   bunTestRunner,
@@ -12,6 +14,9 @@ import {
   leadlineProver,
   localFiles,
   noModel,
+  openAiApi,
+  readModelPrices,
+  REASONING_LEVELS,
   sha256,
   typescriptChecker,
 } from '@pickle/adapters';
@@ -24,7 +29,7 @@ export const REPO = join(PACKAGES, '..');
 
 export type Env = Readonly<Record<string, string | undefined>>;
 
-/** The model provider for a dev build: the Claude CLI by default, or the API with a key. */
+/** The model provider for a dev build: the Claude CLI by default, Anthropic's API, or any OpenAI-style API. */
 export function modelProvider(mode: BuildMode, env: Env): ModelProvider | string {
   if (mode === 'release') {
     return noModel;
@@ -34,14 +39,46 @@ export function modelProvider(mode: BuildMode, env: Env): ModelProvider | string
     case 'claude-cli':
       return claudeCli({ ...(env['PICKLE_CLAUDE_COMMAND'] === undefined ? {} : { command: env['PICKLE_CLAUDE_COMMAND'] }) });
     case 'anthropic': {
-      const apiKey = env['ANTHROPIC_API_KEY'];
-      return apiKey === undefined ? 'PICKLE_MODEL_PROVIDER=anthropic needs ANTHROPIC_API_KEY.' : anthropicApi({ apiKey });
+      const apiKey = set(env, 'ANTHROPIC_API_KEY');
+      const baseUrl = set(env, 'ANTHROPIC_BASE_URL');
+      const settings = apiSettings(env, 'anthropic');
+      if (apiKey === undefined) {
+        return 'PICKLE_MODEL_PROVIDER=anthropic needs ANTHROPIC_API_KEY.';
+      }
+      return typeof settings === 'string' ? settings : anthropicApi({ ...settings, apiKey, ...(baseUrl === undefined ? {} : { baseUrl }), prices: new Map([...ANTHROPIC_PRICES, ...settings.prices]) });
+    }
+    case 'openai': {
+      const baseUrl = set(env, 'OPENAI_BASE_URL');
+      const apiKey = set(env, 'OPENAI_API_KEY');
+      const settings = apiSettings(env, 'openai');
+      if (baseUrl === undefined) {
+        return 'PICKLE_MODEL_PROVIDER=openai needs OPENAI_BASE_URL, the address of the API up to /chat/completions, such as https://api.example.com/v1.';
+      }
+      return typeof settings === 'string' ? settings : openAiApi({ ...settings, baseUrl, ...(apiKey === undefined ? {} : { apiKey }) });
     }
     case 'none':
       return noModel;
     default:
-      return `Unknown PICKLE_MODEL_PROVIDER "${name}": use claude-cli, anthropic or none.`;
+      return `Unknown PICKLE_MODEL_PROVIDER "${name}": use claude-cli, anthropic, openai or none.`;
   }
+}
+
+/** A variable's text, with an empty one read as not set. */
+function set(env: Env, name: string): string | undefined {
+  const text = env[name];
+  return text === '' ? undefined : text;
+}
+
+/** What an API takes from PICKLE_REASONING and PICKLE_MODEL_PRICES, or what is wrong with one of them. */
+function apiSettings<Api extends keyof typeof REASONING_LEVELS>(env: Env, api: Api): ModelApiOptions<Api> | string {
+  const level = set(env, 'PICKLE_REASONING');
+  const levels: readonly (typeof REASONING_LEVELS)[Api][number][] = REASONING_LEVELS[api];
+  const reasoning = levels.find((known) => known === level);
+  if (level !== undefined && reasoning === undefined) {
+    return `PICKLE_REASONING must be one of ${levels.join(', ')} for PICKLE_MODEL_PROVIDER=${api}, not "${level}".`;
+  }
+  const prices = readModelPrices(set(env, 'PICKLE_MODEL_PRICES') ?? '{}');
+  return prices.ok ? { prices: prices.value, ...(reasoning === undefined ? {} : { reasoning }) } : prices.error;
 }
 
 /** How many model calls a dev build runs at once: PICKLE_MODEL_CALLS, or the default when it is not set. */

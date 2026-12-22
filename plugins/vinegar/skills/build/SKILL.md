@@ -31,7 +31,8 @@ such a body as `carried`. A release build never does this: it needs the cache to
 under its exact key, so run a dev build after any change and commit the cache it writes.
 
 `PICKLE_MODEL_PROVIDER` chooses the model: `claude-cli`, the default, runs the `claude` command;
-`anthropic` calls the API and needs `ANTHROPIC_API_KEY`;
+`anthropic` calls Anthropic's API and needs `ANTHROPIC_API_KEY` and a full model id; `openai` calls
+any OpenAI-style API at `OPENAI_BASE_URL`, and needs the model's prices in `PICKLE_MODEL_PRICES`;
 `none` asks no model, so anything not cached fails. Changing the model in `pickle.json` keeps every
 cached piece: use `--rewrite` for the ones the new model should write. `PICKLE_MODEL_CALLS` sets how many calls run at once (4 by default); set it to 1
 when the provider limits your rate.

@@ -59,11 +59,9 @@ export async function ask(session: Session, purpose: ModelPurpose, unit: string,
     return session.ports.model.complete({ purpose, unit, model, prompt });
   });
   session.modelCalls += 1;
-  if (!reply.ok) {
-    return err(reply.error);
-  }
-  session.costMicroUsd += reply.value.costMicroUsd;
-  return ok(reply.value.text);
+  // A refused or cut-off reply is paid for too.
+  session.costMicroUsd += reply.ok ? reply.value.costMicroUsd : (reply.costMicroUsd ?? 0);
+  return reply.ok ? ok(reply.value.text) : err(reply.error);
 }
 
 /**

@@ -132,7 +132,8 @@ A dev build (`pickle build` without `--release`) asks a model for anything missi
 | value | what it uses |
 | --- | --- |
 | `claude-cli` (default) | The `claude` command. `PICKLE_CLAUDE_COMMAND` names another command. |
-| `anthropic` | The Messages API. Needs `ANTHROPIC_API_KEY`. |
+| `anthropic` | Anthropic's API. Needs `ANTHROPIC_API_KEY`, and a full model id such as `claude-sonnet-5-6`. |
+| `openai` | Any OpenAI-style API, hosted or your own. Needs `OPENAI_BASE_URL`, up to `/chat/completions`, and `OPENAI_API_KEY` if the server wants one. |
 | `none` | No model: anything missing from the cache fails. |
 
 A dev build asks for independent pieces together: every rule tree at once, then every logic body
@@ -142,6 +143,14 @@ Set it to 1 if your provider limits your rate.
 `build.model` and `build.testModel` in `pickle.json` name the models, `sonnet` by default. Changing
 them keeps every piece already in the cache. The new model writes only what is missing, or what
 `--rewrite` names ([ADR 0024](docs/adr/0024-the-model-is-not-in-the-key.md)).
+
+Two more variables apply to `anthropic` and `openai`
+([ADR 0025](docs/adr/0025-models-through-an-api-at-a-known-price.md)):
+
+| variable | meaning |
+| --- | --- |
+| `PICKLE_MODEL_PRICES` | Dollars per million tokens: `{"my-model": {"input": 0.5, "cachedInput": 0.05, "output": 2}}`. pickle knows Anthropic's prices, and refuses to call a model it has no price for. |
+| `PICKLE_REASONING` | How hard the model thinks: `low`, `medium`, `high`, `xhigh` or `max`, and for `openai` also `none` or `minimal`. |
 
 Commit `.pickle/cache` after a dev build. Each entry in it is sealed with a digest of its
 contents. A build or `pickle check` stops on an entry changed by hand
@@ -269,6 +278,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0022](docs/adr/0022-modules-for-requests-and-changes.md) | Modules for requests and changes, and what sixteen real modules found |
 | [0023](docs/adr/0023-a-column-no-field-uses-stops-the-service.md) | A column no field uses stops the service |
 | [0024](docs/adr/0024-the-model-is-not-in-the-key.md) | The model is not in the key |
+| [0025](docs/adr/0025-models-through-an-api-at-a-known-price.md) | Models through an API, at a known price |
 
 ## Done means pickle builds pickle
 
