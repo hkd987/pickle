@@ -109,6 +109,7 @@ Start it with `bun <app>/src/main.ts serve`. It reads its settings from the envi
 | `PICKLE_PORT` | The port, when `--port` is not given. Default 8080. |
 | `PICKLE_DATABASE_URL` | A Postgres database for the records, with row-level security for owned records. |
 | `PICKLE_DATABASE` | Without `PICKLE_DATABASE_URL`: the SQLite file. Default `data.sqlite`. |
+| `PICKLE_LEAVE_COLUMNS` | Columns no field uses that may be left behind, as `table.column`, separated by commas. |
 | `PICKLE_API_TOKENS` | Bearer tokens as `name=token` pairs, separated by commas. `ada:lead+member=token` gives ada two roles. |
 | `PICKLE_AUTH_ISSUER` | Sign-in with an identity provider's tokens (OpenID Connect), in place of `PICKLE_API_TOKENS`. Setting both is refused. |
 | `PICKLE_AUTH_AUDIENCE` | The audience its tokens must name. Needed with `PICKLE_AUTH_ISSUER`. |
@@ -117,6 +118,11 @@ Start it with `bun <app>/src/main.ts serve`. It reads its settings from the envi
 | `PICKLE_LOG` | `silent` turns logging off, a project's own logger included. |
 
 With neither tokens nor an issuer, nobody is signed in, and only calls open to everyone answer.
+
+A service adds a column for each new field, and never changes or drops one. When you rename or
+remove a field, its values stay in the old column. So the service refuses to start, and names the
+column. Rename the column to match the new field, or list it in `PICKLE_LEAVE_COLUMNS` to leave
+its values behind. ([ADR 0023](docs/adr/0023-a-column-no-field-uses-stops-the-service.md))
 
 ## Dev builds and the model
 
@@ -257,6 +263,7 @@ Each decision is recorded in [docs/adr](docs/adr). All are built except
 | [0020](docs/adr/0020-model-calls-at-once.md) | A dev build asks the model for independent pieces at once |
 | [0021](docs/adr/0021-kept-builds-and-incremental-types.md) | A build with nothing changed is not run again, and the type check checks only what changed |
 | [0022](docs/adr/0022-modules-for-requests-and-changes.md) | Modules for requests and changes, and what sixteen real modules found |
+| [0023](docs/adr/0023-a-column-no-field-uses-stops-the-service.md) | A column no field uses stops the service |
 
 ## Done means pickle builds pickle
 

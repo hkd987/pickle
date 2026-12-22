@@ -22,8 +22,8 @@ async function tempFile(): Promise<string> {
 }
 
 describe('the SQLite store', () => {
-  storeContract(async (tables) => {
-    const store = sqliteStore(':memory:');
+  storeContract(async (tables, left) => {
+    const store = sqliteStore(':memory:', left);
     await store.migrate(tables);
     return store;
   });

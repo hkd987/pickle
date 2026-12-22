@@ -90,9 +90,11 @@ export interface ScopedTx extends EntityStoreTx {
  */
 export interface EntityStore {
   /**
-   * Creates missing tables and adds missing columns. Never drops or changes a column. Tables it is
-   * given as owned get their owner column and, where the database can, a policy that enforces it.
-   * Call it before any transaction: the store learns which tables are owned from it.
+   * Creates missing tables and adds missing columns. Never drops or changes a column, and refuses,
+   * changing nothing, a table it keeps that has a column no spec names: a renamed field's values are
+   * in it. A person can say that a column may be left behind. Tables it is given as owned get their
+   * owner column and, where the database can, a policy that enforces it. Call it before any
+   * transaction: the store learns which tables are owned from it.
    */
   migrate(tables: readonly TableSpec[]): Promise<void>;
   /**

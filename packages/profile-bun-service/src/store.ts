@@ -6,6 +6,7 @@ import {
   addColumn,
   checkAdoption,
   checkKept,
+  checkStranded,
   checkedScope,
   columnIn,
   columnsOf,
@@ -151,9 +152,10 @@ function columnsIn(db: Database, table: string): readonly ColumnInfo[] {
 /**
  * The entity store on SQLite (bun:sqlite). Calls are serialized, so a transaction that awaits never
  * interleaves with another caller's reads or writes. Owned tables are kept to the transaction's
- * scope by a condition in every query: SQLite has no row-level security.
+ * scope by a condition in every query: SQLite has no row-level security. `left` lists the columns,
+ * as `table.column`, that a person has said may be left behind with no field.
  */
-export function sqliteStore(path: string): EntityStore {
+export function sqliteStore(path: string, left: ReadonlySet<string> = new Set()): EntityStore {
   const db = new Database(path, { create: true });
   if (path !== ':memory:') {
     db.run('PRAGMA journal_mode = WAL');
@@ -167,6 +169,7 @@ export function sqliteStore(path: string): EntityStore {
       return serial(() => {
         db.run('BEGIN IMMEDIATE');
         try {
+          checkStranded(tables.filter((table) => table.adopts === undefined).map((table) => ({ table, found: columnsIn(db, table.name) })), left);
           for (const table of tables) {
             if (table.adopts !== undefined) {
               checkAdoption(table, table.adopts, columnsIn(db, table.adopts));

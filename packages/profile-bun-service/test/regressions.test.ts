@@ -1,9 +1,13 @@
 // Each test here pins a bug that was found and fixed; the comment names what used to happen.
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { TableSpec } from '@pickle/runtime';
 import { tokenAuth } from '../src/auth.ts';
-import { bindPorts, jsonLogger } from '../src/index.ts';
+import { bindPorts, jsonLogger, storeFor } from '../src/index.ts';
 import { sqliteStore } from '../src/store.ts';
-import { tested } from './store-contract.ts';
+import { failure, tested } from './store-contract.ts';
 
 describe('update', () => {
   // An update with no columns but the id returned true without looking, even for a missing record.
@@ -15,6 +19,47 @@ describe('update', () => {
     expect(await store.update('carts', id, { id })).toBe(true);
     expect(await store.update('carts', 999, {})).toBe(false);
     await store.close();
+  });
+});
+
+describe('migrate', () => {
+  // A field renamed in the shape file was a new column to the store: it started empty, the old
+  // values stayed in the old column, and nothing said so.
+  test('a renamed field stops the service at start, until its column is renamed or may be left behind', async () => {
+    const file = join(await mkdtemp(join(tmpdir(), 'pickle-renamed-')), 'data.sqlite');
+    const spec = (field: string): readonly TableSpec[] => [{ name: 'todos', columns: [{ name: field, kind: 'text', initial: '' }] }];
+    const before = tested(storeFor({ PICKLE_DATABASE: file }));
+    await before.migrate(spec('title'));
+    await before.insert('todos', { title: 'milk' });
+    await before.close();
+
+    const renamed = tested(storeFor({ PICKLE_DATABASE: file }));
+    expect((await failure(renamed.migrate(spec('text')))).message).toContain('the table todos holds title (new there: text)');
+    await renamed.close();
+
+    const leaving = tested(storeFor({ PICKLE_DATABASE: file, PICKLE_LEAVE_COLUMNS: 'carts.total, todos.title' }));
+    await leaving.migrate(spec('text'));
+    expect(await leaving.list('todos', 10)).toEqual([{ id: 1, title: 'milk', text: '' }]);
+    await leaving.close();
+    await rm(dirname(file), { recursive: true, force: true });
+  });
+
+  // On SQLite, a table taken out of `owned` in the shape file showed every person's records to
+  // every caller. Postgres refused it; SQLite said nothing.
+  test('a table that stops being owned is not opened to every caller by itself', async () => {
+    const port = sqliteStore(':memory:');
+    const todos: TableSpec = { name: 'todos', owned: true, columns: [{ name: 'title', kind: 'text', initial: '' }] };
+    await port.migrate([todos]);
+    expect((await failure(port.migrate([{ name: 'todos', columns: todos.columns }]))).message).toContain(
+      'the table todos holds owner, where owner says whose each record is, so leaving it behind shows every record to every caller',
+    );
+    await port.close();
+  });
+
+  test('a PICKLE_LEAVE_COLUMNS that names no column is refused, not taken for a yes', () => {
+    for (const setting of ['title', 'todos.', 'todos.title.x', 'todos title', 'carts.total,*']) {
+      expect(() => storeFor({ PICKLE_DATABASE: ':memory:', PICKLE_LEAVE_COLUMNS: setting })).toThrow('PICKLE_LEAVE_COLUMNS must list columns as table.column');
+    }
   });
 });
 

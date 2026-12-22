@@ -439,4 +439,40 @@ describe('the database is the only state', () => {
       await second.stop();
     }
   }, 30_000);
+
+  test('a renamed field stops the service until its values are moved, or a person says they may stay behind', async () => {
+    const kept = await create('Not left behind');
+    await service.stop();
+    const refusedWith = async (more: Record<string, string>): Promise<string> => {
+      try {
+        await (await serve(app, { ...env(), ...more })).stop();
+        return 'started';
+      } catch (error) {
+        return error instanceof Error ? error.message : String(error);
+      }
+    };
+    // What this version finds when the one before it called the field "heading".
+    await db.unsafe('ALTER TABLE todo RENAME COLUMN title TO heading');
+    const refused = await refusedWith({});
+    expect(refused).toContain('migrate-failed');
+    expect(refused).toContain('the table todo holds heading (new there: title)');
+    expect(refused).toContain('PICKLE_LEAVE_COLUMNS=todo.heading');
+    expect(await refusedWith({ PICKLE_LEAVE_COLUMNS: 'todo.other' })).toContain('the table todo holds heading');
+    const columns: { column_name: string }[] = await db.unsafe("SELECT column_name FROM information_schema.columns WHERE table_name = 'todo' ORDER BY ordinal_position");
+    expect(columns.map((c) => c.column_name)).toEqual(['id', 'heading', 'status', 'owner']);
+
+    // Moved: the column takes the field's new name, and every value is there.
+    await db.unsafe('ALTER TABLE todo RENAME COLUMN heading TO title');
+    service = await serve(app, env());
+    expect((await call('GET', `/todos/${kept.id}`)).body).toEqual(kept);
+
+    // Left behind: a person says so, and the old values stay in the database, out of the service's sight.
+    await service.stop();
+    await db.unsafe("ALTER TABLE todo ADD COLUMN colour text NOT NULL DEFAULT 'red'");
+    expect(await refusedWith({})).toContain('the table todo holds colour.');
+    service = await serve(app, { ...env(), PICKLE_LEAVE_COLUMNS: 'todo.colour' });
+    expect((await call('GET', `/todos/${kept.id}`)).body).toEqual(kept);
+    expect(await db.unsafe('SELECT colour FROM todo WHERE id = $1', [kept.id])).toEqual([{ colour: 'red' }]);
+    await db.unsafe('ALTER TABLE todo DROP COLUMN colour');
+  }, 60_000);
 });
