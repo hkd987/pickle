@@ -1,4 +1,6 @@
 export { bunData, consoleReporter, leadlineIdentity, localFiles, sha256, toCoreJson } from './basics.ts';
+export type { Break } from './breaks.ts';
+export { breaksOf, fileTypeCheck } from './breaks.ts';
 export { typescriptChecker } from './code.ts';
 export type { DatabaseSchema } from './database.ts';
 export { postgresSchema } from './database.ts';

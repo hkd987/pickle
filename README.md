@@ -244,6 +244,7 @@ When the same mistake happens twice, it becomes a check here: a lint rule, a tes
 Passing the gates does not prove an app does what was meant. So each example also has a
 hand-written acceptance test that drives its release build as a client would.
 [docs/acceptance.md](docs/acceptance.md) says what they check and what they found.
+[docs/planted-bugs.md](docs/planted-bugs.md) says which bugs planted in the examples the gates miss.
 [docs/trust.md](docs/trust.md) says what a passing build claims, what it trusts, and its known
 holes.
 

@@ -124,7 +124,8 @@ Each of these can let a wrong app pass every gate.
   fail a scenario.
 - **A rule with no pattern.** Its tree reads "the rule's scenarios must pass". Its property check
   shows only that each call returns a value of its declared type, without throwing. What the rule
-  says is covered by its scenarios alone.
+  says is covered by its scenarios alone. Bugs planted in the examples found 12 breaks no scenario
+  notices ([planted-bugs.md](planted-bugs.md)).
 - **A rule about a workflow.** It gets no property check at all, only its scenarios
   ([ADR 0009](adr/0009-workflows-over-ports.md)).
 - **Sampling.** A property check tries as many inputs as `propertyRuns` in `pickle.json` says
